@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="422" height="106" fill="none"><g filter="url(#a)"><path fill="#fff" fill-rule="evenodd" d="M211.5 53c17.673 0 32-14.327 32-32 0-4.56 3.279-9 7.839-9H398a8 8 0 0 1 8 8v58a8 8 0 0 1-8 8H24a8 8 0 0 1-8-8V20a8 8 0 0 1 8-8h147.661c4.56 0 7.839 4.44 7.839 9 0 17.673 14.327 32 32 32Z" clip-rule="evenodd"/>
+</g>
+<defs>
+<filter id="a" width="422" height="106" x="0" y="0" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" result="hardAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+<feOffset dy="4"/>
+<feGaussianBlur stdDeviation="8"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix values="0 0 0 0 0.913725 0 0 0 0 0.909804 0 0 0 0 0.92549 0 0 0 1 0"/>
+<feBlend in2="BackgroundImageFix" result="effect1_dropShadow_361_51"/>
+<feBlend in="SourceGraphic" in2="effect1_dropShadow_361_51" result="shape"/>
+</filter>
+</defs>
+</svg>

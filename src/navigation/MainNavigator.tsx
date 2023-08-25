@@ -4,7 +4,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { NavigationContainer } from '@react-navigation/native';
 import { BottomTabBarButtonProps, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Path, Svg } from 'react-native-svg';
+import BottomBarBackground from './components/BottomBarBackground';
+import { Platform } from 'react-native';
 
 function HomeScreen() {
   return (
@@ -49,20 +50,11 @@ const Tab = createBottomTabNavigator();
 
 function CentralTabBarButton(props: BottomTabBarButtonProps) {
   return (
-    <Pressable onPress={props.onPress} style={styles.centralBtn}>
-      <Ionicons name="search" size={16} color="black" />
+    <Pressable onPress={props.onPress}>
+      <View style={[styles.centralBtn, Platform.OS === 'ios' && styles.centralBtnShadowIOS]}>
+        <Ionicons name="search" size={16} color="black" />
+      </View>
     </Pressable>
-  );
-}
-
-function TabBarBackground() {
-  return (
-    <Svg width="100%" height={74} style={styles.tabBarBg}>
-      <Path
-        d="M195.5 41C213.173 41 227.5 26.6731 227.5 9C227.5 4.4406 230.779 0 235.339 0H382C386.418 0 390 3.58172 390 8V66C390 70.4183 386.418 74 382 74H8C3.58172 74 0 70.4183 0 66V8C0 3.58172 3.58172 0 8 0H155.661C160.221 0 163.5 4.4406 163.5 9C163.5 26.6731 177.827 41 195.5 41Z"
-        fill="white"
-      />
-    </Svg>
   );
 }
 
@@ -74,10 +66,15 @@ export default function MainNavigator() {
         screenOptions={{
           tabBarHideOnKeyboard: true,
           tabBarStyle: {
-            backgroundColor: '#f2f2f2',
+            backgroundColor: '#fff',
             borderWidth: 0,
+            shadowColor: 'transparent',
+            shadowOpacity: 0,
+            borderTopColor: 'transparent',
+            height: 74,
+            paddingVertical: 20,
           },
-          tabBarBackground: () => <TabBarBackground />,
+          tabBarBackground: () => <BottomBarBackground />,
         }}
       >
         <Tab.Screen
@@ -133,20 +130,17 @@ export default function MainNavigator() {
 }
 
 const styles = StyleSheet.create({
-  tabBarBg: {
-    shadowColor: '#E9E8EC',
-    shadowOffset: { width: 0, height: -10 },
-    shadowOpacity: 1,
-    shadowRadius: 6,
-  },
   centralBtn: {
-    backgroundColor: 'white',
-    top: -18,
+    backgroundColor: '#fff',
+    elevation: 2,
+    top: -25,
     width: 51,
     height: 51,
     borderRadius: 51 / 2,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  centralBtnShadowIOS: {
     shadowColor: '#E9E8EC',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 1,
@@ -156,6 +150,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f2f2f2',
+    backgroundColor: '#fff',
   },
 });
