@@ -5,7 +5,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { NavigationContainer } from '@react-navigation/native';
 import { BottomTabBarButtonProps, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import BottomBarBackground from './components/BottomBarBackground';
-import { Platform } from 'react-native';
+import { Shadow } from 'react-native-shadow-2';
 
 function HomeScreen() {
   return (
@@ -51,9 +51,9 @@ const Tab = createBottomTabNavigator();
 function CentralTabBarButton(props: BottomTabBarButtonProps) {
   return (
     <Pressable onPress={props.onPress}>
-      <View style={[styles.centralBtn, Platform.OS === 'ios' && styles.centralBtnShadowIOS]}>
+      <Shadow style={styles.centralBtn} containerStyle={{ top: -25 }} offset={[0, 4]} startColor="#E9E8EC" distance={2}>
         <Ionicons name="search" size={16} color="black" />
-      </View>
+      </Shadow>
     </Pressable>
   );
 }
@@ -132,19 +132,11 @@ export default function MainNavigator() {
 const styles = StyleSheet.create({
   centralBtn: {
     backgroundColor: '#fff',
-    elevation: 2,
-    top: -25,
     width: 51,
     height: 51,
     borderRadius: 51 / 2,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  centralBtnShadowIOS: {
-    shadowColor: '#E9E8EC',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 1,
-    shadowRadius: 6,
   },
   screen: {
     flex: 1,
