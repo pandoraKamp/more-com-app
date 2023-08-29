@@ -51,7 +51,13 @@ const Tab = createBottomTabNavigator();
 function CentralTabBarButton(props: BottomTabBarButtonProps) {
   return (
     <Pressable onPress={props.onPress}>
-      <Shadow style={styles.centralBtn} containerStyle={{ top: -25 }} offset={[0, 4]} startColor="#E9E8EC" distance={2}>
+      <Shadow
+        style={styles.centralBtn}
+        containerStyle={{ top: -2 }}
+        offset={[0, 3]}
+        startColor="rgba(233, 232, 236, 0.4)"
+        distance={4}
+      >
         <Ionicons name="search" size={16} color="black" />
       </Shadow>
     </Pressable>
@@ -66,13 +72,14 @@ export default function MainNavigator() {
         screenOptions={{
           tabBarHideOnKeyboard: true,
           tabBarStyle: {
-            backgroundColor: '#fff',
             borderWidth: 0,
             shadowColor: 'transparent',
             shadowOpacity: 0,
             borderTopColor: 'transparent',
             height: 74,
-            paddingVertical: 20,
+            borderTopWidth: 0,
+            elevation: 0,
+            backgroundColor: '#fff',
           },
           tabBarBackground: () => <BottomBarBackground />,
         }}
