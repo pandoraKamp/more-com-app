@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		00E356F31AD99517003FC87E /* MoreAppTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 00E356F21AD99517003FC87E /* MoreAppTests.m */; };
+		0A9BF3B212854D38A6020FC6 /* MoreIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9C252625BA134A438FCC808B /* MoreIcons.ttf */; };
 		13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		13B07FC11A68108700A75B9A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
@@ -41,6 +42,7 @@
 		37D9966EFC19267E1FFC8D42 /* libPods-MoreApp.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-MoreApp.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		7D4746E760BFD52EBB76C336 /* Pods-MoreApp.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MoreApp.release.xcconfig"; path = "Target Support Files/Pods-MoreApp/Pods-MoreApp.release.xcconfig"; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = MoreApp/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		9C252625BA134A438FCC808B /* MoreIcons.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = MoreIcons.ttf; path = ../assets/fonts/MoreIcons.ttf; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		EDBF55B4FAFCABCD5276E8D4 /* Pods-MoreApp.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MoreApp.debug.xcconfig"; path = "Target Support Files/Pods-MoreApp/Pods-MoreApp.debug.xcconfig"; sourceTree = "<group>"; };
 		FF5A6A9577E96804578F286B /* Pods-MoreApp-MoreAppTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MoreApp-MoreAppTests.release.xcconfig"; path = "Target Support Files/Pods-MoreApp-MoreAppTests/Pods-MoreApp-MoreAppTests.release.xcconfig"; sourceTree = "<group>"; };
@@ -106,6 +108,15 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
+		5B9C6D39718742DCB7DBDA2E /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				9C252625BA134A438FCC808B /* MoreIcons.ttf */,
+			);
+			name = Resources;
+			path = "";
+			sourceTree = "<group>";
+		};
 		832341AE1AAA6A7D00B99B32 /* Libraries */ = {
 			isa = PBXGroup;
 			children = (
@@ -122,6 +133,7 @@
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				BBD78D7AC51CEA395F1C20DB /* Pods */,
+				5B9C6D39718742DCB7DBDA2E /* Resources */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -244,6 +256,7 @@
 			files = (
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
+				0A9BF3B212854D38A6020FC6 /* MoreIcons.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
