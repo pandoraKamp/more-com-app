@@ -61,7 +61,12 @@ export default function MainNavigator() {
           tabBarActiveTintColor: Theme.colors.purple[500],
           tabBarInactiveTintColor: Theme.colors.grey[900],
           tabBarBackground: () => <BottomBarBackground />,
-          tabBarLabel: ({ color, children }) => <Text style={[styles.label, { color }]}>{children}</Text>,
+          tabBarLabel: ({ color, children }) => (
+            <Text style={[styles.label, { color }]} allowFontScaling>
+              {children}
+            </Text>
+          ),
+          headerShown: false,
         }}
       >
         <Tab.Screen
@@ -116,28 +121,24 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: '#f9f9f9',
   },
   tabBarContainer: {
     borderWidth: 0,
     shadowColor: 'transparent',
     shadowOpacity: 0,
     borderTopColor: 'transparent',
-    height: 74,
+    height: 82,
     borderTopWidth: 0,
     elevation: 0,
-    backgroundColor: '#fff',
+    backgroundColor: '#f9f9f9',
   },
   itemContainer: {
-    flex: 1,
-    flexDirection: 'column',
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingTop: 25,
-    paddingBottom: 12,
+    paddingTop: 20,
+    paddingBottom: 20,
   },
   label: {
-    fontSize: 8,
-    fontWeight: '400',
+    fontSize: 10,
+    fontWeight: '600',
   },
 });

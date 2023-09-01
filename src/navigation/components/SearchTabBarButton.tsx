@@ -11,7 +11,12 @@ export default function SearchTabBarButton(
 
   return (
     <Pressable onPress={onPress}>
-      <Shadow style={styles.centralBtn} offset={[0, 3]} startColor="rgba(233, 232, 236, 0.4)" distance={4}>
+      <Shadow
+        style={styles.centralBtn}
+        startColor="rgba(232, 232, 236, 0.8)"
+        distance={4}
+        containerStyle={{ top: -10 }}
+      >
         <MoreIcons name="search" size={32} color={active ? activeColor : inactiveColor} />
       </Shadow>
     </Pressable>
