@@ -13,9 +13,9 @@ export default function SearchTabBarButton(
     <Pressable onPress={onPress}>
       <Shadow
         style={styles.centralBtn}
-        startColor="rgba(232, 232, 236, 0.8)"
+        startColor="rgba(232, 232, 236, 0.5)"
         distance={4}
-        containerStyle={{ top: -10 }}
+        containerStyle={styles.centralBtnContainer}
       >
         <MoreIcons name="search" size={32} color={active ? activeColor : inactiveColor} />
       </Shadow>
@@ -31,5 +31,8 @@ const styles = StyleSheet.create({
     borderRadius: 51 / 2,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  centralBtnContainer: {
+    top: -12,
   },
 });
