@@ -1,17 +1,58 @@
 /* eslint-disable react/no-unstable-nested-components */
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { Button, StyleSheet, Text, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { BottomTabBarButtonProps, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import BottomBarBackground from './components/BottomBarBackground';
 import SearchTabBarButton from './components/SearchTabBarButton';
 import { MoreIcons } from '../components/icons';
 import { Theme } from '../theme';
+import { AuthorizeResult, authorize, logout } from 'react-native-app-auth';
 
 function HomeScreen() {
+  const [authState, setAuthState] = useState<AuthorizeResult>();
+
+  const config = {
+    issuer: 'https://preview-login.more.com/',
+    clientId: 'interactive.public',
+    redirectUrl: 'io.identityserver.demo:/oauthredirect',
+    scopes: ['openid', 'profile', 'offline_access'],
+    useNonce: false,
+  };
+
   return (
     <View style={styles.screen}>
       <Text>Home!</Text>
+      <Button
+        title="Login"
+        onPress={async () => {
+          try {
+            const state = await authorize(config);
+            console.log(state);
+            setAuthState(state);
+          } catch (error) {
+            console.log(error);
+          }
+        }}
+      />
+      {authState && (
+        <Button
+          title="Logout"
+          onPress={async () => {
+            try {
+              const state = await logout(config, {
+                idToken: authState.idToken,
+                postLogoutRedirectUrl: config.redirectUrl,
+              });
+
+              console.log(state);
+              setAuthState(undefined);
+            } catch (error) {
+              console.log(error);
+            }
+          }}
+        />
+      )}
     </View>
   );
 }
