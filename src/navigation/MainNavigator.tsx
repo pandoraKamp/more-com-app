@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f9f9f9',
+    backgroundColor: Theme.colors.grey[200],
   },
   tabBarContainer: {
     borderWidth: 0,
@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
     height: 82,
     borderTopWidth: 0,
     elevation: 0,
-    backgroundColor: '#f9f9f9',
+    backgroundColor: Theme.colors.grey[200],
   },
   itemContainer: {
     paddingTop: 20,
