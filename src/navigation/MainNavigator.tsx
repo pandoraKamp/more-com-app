@@ -7,51 +7,20 @@ import BottomBarBackground from './components/BottomBarBackground';
 import SearchTabBarButton from './components/SearchTabBarButton';
 import { MoreIcons } from '../components/icons';
 import { Theme } from '../theme';
-import { AuthorizeResult, authorize, logout } from 'react-native-app-auth';
+import { authorizeUser, refreshUserToken, revokeUserToken } from '../auth';
 
 function HomeScreen() {
-  const [authState, setAuthState] = useState<AuthorizeResult>();
-
-  const config = {
-    issuer: 'https://preview-login.more.com/',
-    clientId: 'interactive.public',
-    redirectUrl: 'io.identityserver.demo:/oauthredirect',
-    scopes: ['openid', 'profile', 'offline_access'],
-    useNonce: false,
-  };
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
 
   return (
     <View style={styles.screen}>
       <Text>Home!</Text>
-      <Button
-        title="Login"
-        onPress={async () => {
-          try {
-            const state = await authorize(config);
-            console.log(state);
-            setAuthState(state);
-          } catch (error) {
-            console.log(error);
-          }
-        }}
-      />
-      {authState && (
-        <Button
-          title="Logout"
-          onPress={async () => {
-            try {
-              const state = await logout(config, {
-                idToken: authState.idToken,
-                postLogoutRedirectUrl: config.redirectUrl,
-              });
-
-              console.log(state);
-              setAuthState(undefined);
-            } catch (error) {
-              console.log(error);
-            }
-          }}
-        />
+      <Button title="Login" onPress={() => authorizeUser().then((res) => setIsAuthenticated(res))} />
+      {isAuthenticated && (
+        <>
+          <Button title="Refresh" onPress={() => refreshUserToken()} />
+          <Button title="Revoke" onPress={() => revokeUserToken().then((res) => setIsAuthenticated(!res))} />
+        </>
       )}
     </View>
   );
