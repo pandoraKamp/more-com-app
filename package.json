@@ -15,6 +15,8 @@
     "@react-navigation/native": "^6.1.7",
     "@react-navigation/native-stack": "^6.9.13",
     "@shopify/react-native-skia": "^0.1.202",
+    "@transifex/native": "^5.4.0",
+    "@transifex/react": "^5.4.0",
     "react": "18.2.0",
     "react-native": "0.72.4",
     "react-native-app-auth": "^7.0.0",

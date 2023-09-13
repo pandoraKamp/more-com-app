@@ -4,6 +4,7 @@ declare module 'react-native-config' {
     AUTH_CLIENT_ID: string;
     AUTH_REDIRECT_URL: string;
     AUTH_SCOPES: string;
+    TX_TOKEN: string;
   }
 
   export const Config: NativeConfig;
