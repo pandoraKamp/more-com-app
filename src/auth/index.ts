@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { Platform } from 'react-native';
+import Config from 'react-native-config';
 import { prefetchConfiguration, authorize, refresh, revoke, AuthorizeResult } from 'react-native-app-auth';
 import { MMKV, useMMKVListener } from 'react-native-mmkv';
 
 const config = {
-  issuer: 'https://preview-login.more.com',
-  clientId: 'interactive.public',
-  redirectUrl: 'io.identityserver.demo:/oauthredirect',
-  scopes: ['openid', 'profile', 'ProfileAPI', 'offline_access'],
+  issuer: Config.AUTH_ISSUER,
+  clientId: Config.AUTH_CLIENT_ID,
+  redirectUrl: Config.AUTH_REDIRECT_URL,
+  scopes: Config.AUTH_SCOPES.split(','),
   warmAndPrefetchChrome: true,
 };
 
