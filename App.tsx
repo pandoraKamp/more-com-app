@@ -5,9 +5,11 @@ import Config from 'react-native-config';
 import { tx } from '@transifex/native';
 import MainNavigator from './src/navigation/MainNavigator';
 import { Theme } from './src/theme';
+import MemoryCache from './src/utils/MemoryCache';
 
 tx.init({
   token: Config.TX_TOKEN,
+  cache: new MemoryCache(),
 });
 
 function App(): JSX.Element {
