@@ -1,21 +1,23 @@
 import React from 'react';
-import { SafeAreaView, StatusBar, useColorScheme } from 'react-native';
+import { StatusBar, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Config from 'react-native-config';
 import { tx } from '@transifex/native';
 import MainNavigator from './src/navigation/MainNavigator';
+import { Theme } from './src/theme';
 
 tx.init({
   token: Config.TX_TOKEN,
 });
 
 function App(): JSX.Element {
-  const isDarkMode = useColorScheme() === 'dark';
-
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: 'white' }}>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor="white" />
-      <MainNavigator />
-    </SafeAreaView>
+    <SafeAreaProvider>
+      <View style={{ flex: 1, backgroundColor: Theme.colors.grey[200] }}>
+        <StatusBar barStyle="dark-content" backgroundColor={Theme.colors.grey[200]} />
+        <MainNavigator />
+      </View>
+    </SafeAreaProvider>
   );
 }
 
