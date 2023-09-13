@@ -1,17 +1,27 @@
 /* eslint-disable react/no-unstable-nested-components */
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Button, StyleSheet, Text, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { BottomTabBarButtonProps, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import BottomBarBackground from './components/BottomBarBackground';
 import SearchTabBarButton from './components/SearchTabBarButton';
 import { MoreIcons } from '../components/icons';
 import { Theme } from '../theme';
+import { useAuth, refreshUserToken } from '../auth';
 
 function HomeScreen() {
+  const { isAuthenticated, login, logout } = useAuth();
+
   return (
     <View style={styles.screen}>
       <Text>Home!</Text>
+      <Button title="Login" onPress={() => login()} />
+      {isAuthenticated && (
+        <>
+          <Button title="Refresh" onPress={() => refreshUserToken()} />
+          <Button title="Revoke" onPress={() => logout()} />
+        </>
+      )}
     </View>
   );
 }
