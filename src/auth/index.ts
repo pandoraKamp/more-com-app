@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { Platform } from 'react-native';
-import { prefetchConfiguration, authorize, refresh, revoke } from 'react-native-app-auth';
-import { MMKV } from 'react-native-mmkv';
+import { prefetchConfiguration, authorize, refresh, revoke, AuthorizeResult } from 'react-native-app-auth';
+import { MMKV, useMMKVListener } from 'react-native-mmkv';
 
 const config = {
   issuer: 'https://preview-login.more.com',
@@ -9,6 +10,8 @@ const config = {
   scopes: ['openid', 'profile', 'ProfileAPI', 'offline_access'],
   warmAndPrefetchChrome: true,
 };
+
+export type AuthState = Pick<AuthorizeResult, 'accessToken' | 'accessTokenExpirationDate' | 'refreshToken' | 'idToken'>;
 
 if (Platform.OS === 'android') {
   prefetchConfiguration(config);
@@ -19,38 +22,27 @@ const authStorage = new MMKV({
   encryptionKey: 'to_be_replaced',
 });
 
-export async function authorizeUser() {
-  try {
-    const { accessToken, accessTokenExpirationDate, refreshToken, idToken } = await authorize({
-      ...config,
-      additionalParameters: { prompt: 'login' },
-      iosPrefersEphemeralSession: true,
-    });
+export function getAccessToken() {
+  const storedAuthState = authStorage.getString('auth');
 
-    authStorage.set('auth.accessToken', accessToken);
-    authStorage.set('auth.accessTokenExpirationDate', accessTokenExpirationDate);
-    authStorage.set('auth.refreshToken', refreshToken);
-    authStorage.set('auth.idToken', idToken);
-
-    return true;
-  } catch (error) {
-    return false;
-  }
+  return storedAuthState ? (JSON.parse(storedAuthState) as AuthState).accessToken : undefined;
 }
 
 export async function refreshUserToken() {
   try {
-    const storedRefreshToken = authStorage.getString('auth.refreshToken');
+    const storedAuthState = authStorage.getString('auth');
 
-    if (storedRefreshToken) {
+    if (storedAuthState) {
+      const storedRefreshToken = (JSON.parse(storedAuthState) as AuthState).refreshToken;
+
       const { accessToken, accessTokenExpirationDate, refreshToken, idToken } = await refresh(config, {
         refreshToken: storedRefreshToken,
       });
 
-      authStorage.set('auth.accessToken', accessToken);
-      authStorage.set('auth.accessTokenExpirationDate', accessTokenExpirationDate);
-      authStorage.set('auth.refreshToken', refreshToken ?? '');
-      authStorage.set('auth.idToken', idToken);
+      authStorage.set(
+        'auth',
+        JSON.stringify({ accessToken, accessTokenExpirationDate, refreshToken: refreshToken ?? '', idToken }),
+      );
 
       return true;
     }
@@ -61,27 +53,58 @@ export async function refreshUserToken() {
   }
 }
 
-export async function revokeUserToken() {
-  try {
-    const storedAccessToken = authStorage.getString('auth.accessToken');
-    const storedRefreshToken = authStorage.getString('auth.refreshToken');
+export function useAuth() {
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
 
-    if (storedAccessToken && storedRefreshToken) {
-      await revoke(config, {
-        tokenToRevoke: storedAccessToken,
+  useMMKVListener((key) => {
+    const storedAuthState = authStorage.getString(key);
+    setIsAuthenticated(!!storedAuthState);
+  }, authStorage);
+
+  async function login() {
+    try {
+      const { accessToken, accessTokenExpirationDate, refreshToken, idToken } = await authorize({
+        ...config,
+        additionalParameters: { prompt: 'login' },
+        iosPrefersEphemeralSession: true,
       });
 
-      await revoke(config, {
-        tokenToRevoke: storedRefreshToken,
-      });
+      authStorage.set(
+        'auth',
+        JSON.stringify({ accessToken, accessTokenExpirationDate, refreshToken: refreshToken ?? '', idToken }),
+      );
+
+      return true;
+    } catch (error) {
+      return false;
     }
-
-    return true;
-  } catch (error) {
-    return false;
   }
-}
 
-export function getAccessToken() {
-  return authStorage.getString('auth.accessToken');
+  async function logout() {
+    try {
+      const storedAuthState = authStorage.getString('auth');
+
+      if (storedAuthState) {
+        const authState = JSON.parse(storedAuthState) as AuthState;
+
+        await revoke(config, {
+          tokenToRevoke: authState.accessToken,
+          includeBasicAuth: true,
+        });
+
+        await revoke(config, {
+          tokenToRevoke: authState.refreshToken,
+          includeBasicAuth: true,
+        });
+      }
+
+      authStorage.clearAll();
+
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  return { isAuthenticated, login, logout };
 }
