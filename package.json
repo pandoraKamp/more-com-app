@@ -8,6 +8,7 @@
     "lint": "eslint .",
     "start": "react-native start",
     "test": "jest",
+    "tx-push": "txjs-cli push src/ --token=$TX_TOKEN_MORE --secret=$TX_SECRET_MORE",
     "pod-install": "RCT_NEW_ARCH_ENABLED=1 bundle exec pod install"
   },
   "dependencies": {
