@@ -1,8 +1,10 @@
 /* eslint-disable react/no-unstable-nested-components */
 import React from 'react';
 import { Button, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
 import { BottomTabBarButtonProps, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useT } from '@transifex/react';
 import BottomBarBackground from './components/BottomBarBackground';
 import SearchTabBarButton from './components/SearchTabBarButton';
 import { MoreIcons } from '../components/icons';
@@ -60,14 +62,17 @@ function FavoritesScreen() {
 const Tab = createBottomTabNavigator();
 
 export default function MainNavigator() {
+  const t = useT();
+  const insets = useSafeAreaInsets();
+
   return (
     <NavigationContainer>
       <Tab.Navigator
         initialRouteName="Home"
         screenOptions={{
           tabBarHideOnKeyboard: true,
-          tabBarStyle: styles.tabBarContainer,
-          tabBarItemStyle: styles.itemContainer,
+          tabBarStyle: [styles.tabBarContainer],
+          tabBarItemStyle: [styles.itemContainer, { marginBottom: -insets.bottom }],
           tabBarActiveTintColor: Theme.colors.purple[500],
           tabBarInactiveTintColor: Theme.colors.grey[900],
           tabBarBackground: () => <BottomBarBackground />,
@@ -83,6 +88,7 @@ export default function MainNavigator() {
           name="Home"
           component={HomeScreen}
           options={{
+            title: t('Home'),
             tabBarIcon: ({ color }) => <MoreIcons name="home" size={16} color={color} />,
           }}
         />
@@ -90,6 +96,7 @@ export default function MainNavigator() {
           name="Favourites"
           component={SettingsScreen}
           options={{
+            title: t('Favourites'),
             tabBarIcon: ({ color }) => <MoreIcons name="heart" size={16} color={color} />,
           }}
         />
@@ -111,6 +118,7 @@ export default function MainNavigator() {
           name="Tickets"
           component={FavoritesScreen}
           options={{
+            title: t('Tickets'),
             tabBarIcon: ({ color }) => <MoreIcons name="ticket" size={16} color={color} />,
           }}
         />
@@ -118,10 +126,12 @@ export default function MainNavigator() {
           name="Profile"
           component={ProfileScreen}
           options={{
+            title: t('Profile'),
             tabBarIcon: ({ color }) => <MoreIcons name="profile" size={16} color={color} />,
           }}
         />
       </Tab.Navigator>
+      <View style={[styles.bottomPadding, { height: insets.bottom }]} />
     </NavigationContainer>
   );
 }
@@ -150,5 +160,9 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 10,
     fontWeight: '600',
+  },
+  bottomPadding: {
+    backgroundColor: 'white',
+    bottom: 0,
   },
 });
