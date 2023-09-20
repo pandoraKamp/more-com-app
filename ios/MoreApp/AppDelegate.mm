@@ -1,6 +1,9 @@
 #import "AppDelegate.h"
 
 #import <React/RCTBundleURLProvider.h>
+#import <IntercomModule.h>
+
+#import "RNCConfig.h"
 
 @implementation AppDelegate
 
@@ -10,6 +13,11 @@
   // You can add your custom initial props in the dictionary below.
   // They will be passed down to the ViewController used by React Native.
   self.initialProps = @{};
+
+  NSString *apiKey = [RNCConfig envFor:@"INTERCOM_IOS_API_KEY"];
+  NSString *appId = [RNCConfig envFor:@"INTERCOM_APP_ID"];
+
+  [IntercomModule initialize:apiKey withAppId:apiKey];
 
   return [super application:application didFinishLaunchingWithOptions:launchOptions];
 }
