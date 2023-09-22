@@ -15,9 +15,12 @@
 		46E3A4F1A883261B9096128A /* libPods-MoreApp-MoreAppTests.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 7CBFFF99AC5042CD11D33D3F /* libPods-MoreApp-MoreAppTests.a */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
 		D8E19AA5E74D0F0FA7A9EE9D /* libPods-MoreApp-MoreAppTests.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 1CDF58B65157D9DF03DB8D75 /* libPods-MoreApp-MoreAppTests.a */; };
+		36A023D67E011F7CCD968115 /* libPods-MoreApp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 37D9966EFC19267E1FFC8D42 /* libPods-MoreApp.a */; };
 		3997B0B7CADF4F72AB3FF1BA /* AvertaPE-Regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = B78C553F4E7B43CD8CF0938B /* AvertaPE-Regular.otf */; };
-		CAAB6CCE97484EA88E2A82F2 /* AvertaPE-RegularItalic.otf in Resources */ = {isa = PBXBuildFile; fileRef = A38443677F7D4FFD9D087124 /* AvertaPE-RegularItalic.otf */; };
 		80329687809946258472ABBD /* AvertaPE-Semibold.otf in Resources */ = {isa = PBXBuildFile; fileRef = 78DDAD3B149344AA80EC6123 /* AvertaPE-Semibold.otf */; };
+		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		CAAB6CCE97484EA88E2A82F2 /* AvertaPE-RegularItalic.otf in Resources */ = {isa = PBXBuildFile; fileRef = A38443677F7D4FFD9D087124 /* AvertaPE-RegularItalic.otf */; };
+		D8E19AA5E74D0F0FA7A9EE9D /* libPods-MoreApp-MoreAppTests.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 1CDF58B65157D9DF03DB8D75 /* libPods-MoreApp-MoreAppTests.a */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -40,20 +43,18 @@
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = MoreApp/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = MoreApp/Info.plist; sourceTree = "<group>"; };
 		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = MoreApp/main.m; sourceTree = "<group>"; };
-		4137211D317A850A281C0362 /* Pods-MoreApp-MoreAppTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MoreApp-MoreAppTests.release.xcconfig"; path = "Target Support Files/Pods-MoreApp-MoreAppTests/Pods-MoreApp-MoreAppTests.release.xcconfig"; sourceTree = "<group>"; };
-		57211A03E81C61BC85717633 /* Pods-MoreApp.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MoreApp.release.xcconfig"; path = "Target Support Files/Pods-MoreApp/Pods-MoreApp.release.xcconfig"; sourceTree = "<group>"; };
-		69F0B32A91014C042F791818 /* libPods-MoreApp.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-MoreApp.a"; sourceTree = BUILT_PRODUCTS_DIR; };
-		7CBFFF99AC5042CD11D33D3F /* libPods-MoreApp-MoreAppTests.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-MoreApp-MoreAppTests.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		1CDF58B65157D9DF03DB8D75 /* libPods-MoreApp-MoreAppTests.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-MoreApp-MoreAppTests.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		31D49A157E6AA64E0B9AF909 /* Pods-MoreApp-MoreAppTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MoreApp-MoreAppTests.debug.xcconfig"; path = "Target Support Files/Pods-MoreApp-MoreAppTests/Pods-MoreApp-MoreAppTests.debug.xcconfig"; sourceTree = "<group>"; };
+		37D9966EFC19267E1FFC8D42 /* libPods-MoreApp.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-MoreApp.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		78DDAD3B149344AA80EC6123 /* AvertaPE-Semibold.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "AvertaPE-Semibold.otf"; path = "../assets/fonts/AvertaPE-Semibold.otf"; sourceTree = "<group>"; };
+		7D4746E760BFD52EBB76C336 /* Pods-MoreApp.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MoreApp.release.xcconfig"; path = "Target Support Files/Pods-MoreApp/Pods-MoreApp.release.xcconfig"; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = MoreApp/LaunchScreen.storyboard; sourceTree = "<group>"; };
-		B98AC564D126341D2348DB75 /* Pods-MoreApp-MoreAppTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MoreApp-MoreAppTests.debug.xcconfig"; path = "Target Support Files/Pods-MoreApp-MoreAppTests/Pods-MoreApp-MoreAppTests.debug.xcconfig"; sourceTree = "<group>"; };
-		CD231A45AAF28BA5F6691D11 /* Pods-MoreApp.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MoreApp.debug.xcconfig"; path = "Target Support Files/Pods-MoreApp/Pods-MoreApp.debug.xcconfig"; sourceTree = "<group>"; };
+		A38443677F7D4FFD9D087124 /* AvertaPE-RegularItalic.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "AvertaPE-RegularItalic.otf"; path = "../assets/fonts/AvertaPE-RegularItalic.otf"; sourceTree = "<group>"; };
+		B78C553F4E7B43CD8CF0938B /* AvertaPE-Regular.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "AvertaPE-Regular.otf"; path = "../assets/fonts/AvertaPE-Regular.otf"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		EDBF55B4FAFCABCD5276E8D4 /* Pods-MoreApp.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MoreApp.debug.xcconfig"; path = "Target Support Files/Pods-MoreApp/Pods-MoreApp.debug.xcconfig"; sourceTree = "<group>"; };
 		F464421E153546B881765483 /* MoreIcons.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = MoreIcons.ttf; path = ../assets/fonts/MoreIcons.ttf; sourceTree = "<group>"; };
 		FF5A6A9577E96804578F286B /* Pods-MoreApp-MoreAppTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MoreApp-MoreAppTests.release.xcconfig"; path = "Target Support Files/Pods-MoreApp-MoreAppTests/Pods-MoreApp-MoreAppTests.release.xcconfig"; sourceTree = "<group>"; };
-		B78C553F4E7B43CD8CF0938B /* AvertaPE-Regular.otf */ = {isa = PBXFileReference; name = "AvertaPE-Regular.otf"; path = "../assets/fonts/AvertaPE-Regular.otf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
-		A38443677F7D4FFD9D087124 /* AvertaPE-RegularItalic.otf */ = {isa = PBXFileReference; name = "AvertaPE-RegularItalic.otf"; path = "../assets/fonts/AvertaPE-RegularItalic.otf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
-		78DDAD3B149344AA80EC6123 /* AvertaPE-Semibold.otf */ = {isa = PBXFileReference; name = "AvertaPE-Semibold.otf"; path = "../assets/fonts/AvertaPE-Semibold.otf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
