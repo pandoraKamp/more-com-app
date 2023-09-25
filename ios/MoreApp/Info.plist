@@ -39,6 +39,9 @@
 	<string/>
 	<key>UIAppFonts</key>
 	<array>
+		<string>AvertaPE-Regular.otf</string>
+		<string>AvertaPE-RegularItalic.otf</string>
+		<string>AvertaPE-Semibold.otf</string>
 		<string>MoreIcons.ttf</string>
 	</array>
 	<key>UILaunchStoryboardName</key>

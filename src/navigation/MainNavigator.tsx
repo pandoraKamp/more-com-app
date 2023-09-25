@@ -7,9 +7,12 @@ import { BottomTabBarButtonProps, createBottomTabNavigator } from '@react-naviga
 import { useT } from '@transifex/react';
 import BottomBarBackground from './components/BottomBarBackground';
 import SearchTabBarButton from './components/SearchTabBarButton';
-import { MoreIcons } from '../components/icons';
-import { Theme } from '../theme';
-import { useAuth, refreshUserToken } from '../auth';
+import { MoreIcons } from '@components/icons';
+import { Theme } from '@theme';
+import { useAuth, refreshUserToken } from '@auth';
+
+// Screens
+import Profile from '../screens/Profile';
 
 function HomeScreen() {
   const { isAuthenticated, login, logout } = useAuth();
@@ -44,13 +47,6 @@ function SearchScreen() {
   );
 }
 
-function ProfileScreen() {
-  return (
-    <View style={styles.screen}>
-      <Text>Profile!</Text>
-    </View>
-  );
-}
 function FavoritesScreen() {
   return (
     <View style={styles.screen}>
@@ -124,7 +120,7 @@ export default function MainNavigator() {
         />
         <Tab.Screen
           name="Profile"
-          component={ProfileScreen}
+          component={Profile}
           options={{
             title: t('Profile'),
             tabBarIcon: ({ color }) => <MoreIcons name="profile" size={16} color={color} />,
@@ -158,6 +154,7 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
   },
   label: {
+    fontFamily: 'AvertaPE-Regular',
     fontSize: 10,
     fontWeight: '600',
   },

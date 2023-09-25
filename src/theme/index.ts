@@ -122,7 +122,11 @@ export const Theme = {
     },
   },
   fonts: {
-    fontFamily: 'Averta PE',
+    fontFamily: {
+      normal: 'AvertaPE-Regular',
+      italic: 'AvertaPE-RegularItalic',
+      semibold: 'AvertaPE-Semibold',
+    },
     fontWeight: {
       regular: 'normal',
       semibold: '800',

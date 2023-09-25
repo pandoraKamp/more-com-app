@@ -2,8 +2,20 @@
   "migIndex": 1,
   "data": [
     {
+      "path": "assets/fonts/AvertaPE-Regular.otf",
+      "sha1": "0c5346ac5b77e0038a428b2363efc1b5fa92b09d"
+    },
+    {
+      "path": "assets/fonts/AvertaPE-RegularItalic.otf",
+      "sha1": "ac9e2d4ca50da5578bbd31232d88e391e772c41e"
+    },
+    {
+      "path": "assets/fonts/AvertaPE-Semibold.otf",
+      "sha1": "d935a160c78f43e7c9d88b9e88be5a3f31482273"
+    },
+    {
       "path": "assets/fonts/MoreIcons.ttf",
-      "sha1": "7790e1f399a3a9d31f437189b36628f79e47909d"
+      "sha1": "91ea1f41c01bd17b24aee9caab5af0654fb9a6a6"
     }
   ]
 }

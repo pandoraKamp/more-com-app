@@ -1,3 +1,19 @@
 module.exports = {
   presets: ['module:metro-react-native-babel-preset'],
+  plugins: [
+    [
+      'module-resolver',
+      {
+        alias: {
+          // This needs to be mirrored in tsconfig.json
+          '@components': './src/components',
+          '@navigation': './src/navigation',
+          '@theme': './src/theme',
+          '@types': './src/types',
+          '@utils': './src/utils',
+          '@auth': './src/auth',
+        },
+      },
+    ],
+  ],
 };
