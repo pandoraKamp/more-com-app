@@ -3,10 +3,10 @@ import { StatusBar, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Config from 'react-native-config';
 import { tx } from '@transifex/native';
-import MainNavigator from './src/navigation/MainNavigator';
-import { Theme } from './src/theme';
-import MemoryCache from './src/utils/MemoryCache';
-import { chooseLocale } from './src/utils/localizationUtils';
+import MainNavigator from '@navigation/MainNavigator';
+import { Theme } from '@theme';
+import MemoryCache from '@utils/MemoryCache';
+import { chooseLocale } from '@utils/localizationUtils';
 
 tx.init({
   token: Config.TX_TOKEN,
