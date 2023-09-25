@@ -1,19 +1,22 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Theme } from '../../theme';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Theme } from '@theme';
 import ProfileAvatar from './ProfileAvatar';
 import ProfileButtons from './ProfileButtons';
 import SignOutButton from './SignOutButton';
+import ProfileHeader from './ProfileHeader';
 
 export default function Profile() {
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
+      <ProfileHeader />
       <ProfileAvatar />
       <View style={styles.buttonsContainer}>
         <ProfileButtons />
         <SignOutButton />
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -21,9 +24,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Theme.colors.grey[300],
-    padding: '5%',
+    padding: 16,
   },
   buttonsContainer: {
-    height: '60%',
+    marginTop: 40,
   },
 });

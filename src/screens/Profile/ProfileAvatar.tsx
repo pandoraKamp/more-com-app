@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Theme } from '../../theme';
+import { Theme } from '@theme';
 
 export default function ProfileAvatar() {
   return (
@@ -14,13 +14,7 @@ export default function ProfileAvatar() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Theme.colors.grey[200],
-    padding: '5%',
-  },
   avatarContainer: {
-    flex: 1,
     flexDirection: 'column',
     justifyContent: 'center',
     alignItems: 'center',

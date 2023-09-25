@@ -1,45 +1,66 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableHighlight, View } from 'react-native';
-import { MoreIcons } from '../../components/icons';
-import { Theme } from '../../theme';
+import { StyleSheet, View } from 'react-native';
+import { Theme } from '@theme';
+import ProfileButton from './components/ProfileButton';
 
 export default function ProfileButtons() {
   return (
     <View style={styles.container}>
-      <TouchableHighlight onPress={() => console.log(1)} underlayColor={Theme.colors.grey[200]}>
-        <View style={styles.topButtonContainer}>
-          <View style={styles.innerContainer}>
-            <MoreIcons name="profile" color={Theme.colors.darkBlue[900]} size={24} style={{ marginRight: 4 }} />
-            <Text style={styles.buttonText}>Manage account</Text>
-          </View>
-          <MoreIcons name="chevron-right" size={24} color={Theme.colors.darkBlue[900]} />
-        </View>
-      </TouchableHighlight>
-      <TouchableHighlight onPress={() => console.log(1)} underlayColor={Theme.colors.grey[200]}>
-        <View style={styles.middleButtonContainer}>
-          <View style={styles.innerContainer}>
-            <MoreIcons name="ticket" color={Theme.colors.darkBlue[900]} size={24} style={{ marginRight: 4 }} />
-            <Text style={styles.buttonText}>Ticket profiles</Text>
-          </View>
-          <MoreIcons name="chevron-right" size={24} color={Theme.colors.darkBlue[900]} />
-        </View>
-      </TouchableHighlight>
-      <TouchableHighlight onPress={() => console.log(1)} underlayColor={Theme.colors.grey[200]}>
-        <View style={styles.middleButtonContainer}>
-          <View>
-            <Text style={styles.buttonText}>Shipping addresses</Text>
-          </View>
-          <MoreIcons name="chevron-right" size={24} color={Theme.colors.darkBlue[900]} />
-        </View>
-      </TouchableHighlight>
-      <TouchableHighlight onPress={() => console.log(1)} underlayColor={Theme.colors.grey[200]}>
-        <View style={styles.bottomButtonContainer}>
-          <View>
-            <Text style={styles.buttonText}>Support</Text>
-          </View>
-          <MoreIcons name="chevron-right" size={24} color={Theme.colors.darkBlue[900]} />
-        </View>
-      </TouchableHighlight>
+      <ProfileButton
+        title="My Profile"
+        onPress={() => console.log(1)}
+        underlayColor={Theme.colors.grey[200]}
+        leftIconProps={{
+          name: 'profile-profile',
+          color: Theme.colors.darkBlue[900],
+          size: 24,
+        }}
+        style={styles.topButtonContainer}
+      />
+      <ProfileButton
+        title="Account Settings"
+        onPress={() => console.log(1)}
+        underlayColor={Theme.colors.grey[200]}
+        leftIconProps={{
+          name: 'profile-account',
+          color: Theme.colors.darkBlue[900],
+          size: 24,
+        }}
+        style={styles.middleButtonContainer}
+      />
+      <ProfileButton
+        title="Ticket Profiles"
+        onPress={() => console.log(1)}
+        underlayColor={Theme.colors.grey[200]}
+        leftIconProps={{
+          name: 'profile-ticket',
+          color: Theme.colors.darkBlue[900],
+          size: 24,
+        }}
+        style={styles.middleButtonContainer}
+      />
+      <ProfileButton
+        title="Shipping addresses"
+        onPress={() => console.log(1)}
+        underlayColor={Theme.colors.grey[200]}
+        leftIconProps={{
+          name: 'profile-shipping',
+          color: Theme.colors.darkBlue[900],
+          size: 24,
+        }}
+        style={styles.middleButtonContainer}
+      />
+      <ProfileButton
+        title="Support"
+        onPress={() => console.log(1)}
+        underlayColor={Theme.colors.grey[200]}
+        leftIconProps={{
+          name: 'profile-support',
+          color: Theme.colors.darkBlue[900],
+          size: 24,
+        }}
+        style={styles.bottomButtonContainer}
+      />
     </View>
   );
 }
@@ -58,13 +79,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
-  buttonText: {
-    fontFamily: 'AvertaPE-Regular',
-    lineHeight: 24,
-    fontSize: 16,
-    fontWeight: '400',
-    color: Theme.colors.darkBlue[900],
-  },
   middleButtonContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -77,9 +91,5 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingHorizontal: 16,
     paddingBottom: 16,
-  },
-  innerContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
   },
 });
