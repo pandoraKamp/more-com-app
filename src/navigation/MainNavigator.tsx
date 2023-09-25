@@ -7,9 +7,9 @@ import { BottomTabBarButtonProps, createBottomTabNavigator } from '@react-naviga
 import { useT } from '@transifex/react';
 import BottomBarBackground from './components/BottomBarBackground';
 import SearchTabBarButton from './components/SearchTabBarButton';
-import { MoreIcons } from '../components/icons';
-import { Theme } from '../theme';
-import { useAuth, refreshUserToken } from '../auth';
+import { MoreIcons } from '@components/icons';
+import { Theme } from '@theme';
+import { useAuth, refreshUserToken } from '@auth';
 
 // Screens
 import Profile from '../screens/Profile';
@@ -154,6 +154,7 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
   },
   label: {
+    fontFamily: 'AvertaPE-Regular',
     fontSize: 10,
     fontWeight: '600',
   },

@@ -2,7 +2,7 @@ import React from 'react';
 import { BottomTabBarButtonProps } from '@react-navigation/bottom-tabs';
 import { Pressable, StyleSheet } from 'react-native';
 import { Shadow } from 'react-native-shadow-2';
-import { MoreIcons } from '../../components/icons';
+import { MoreIcons } from '@components/icons';
 
 export default function SearchTabBarButton(
   props: BottomTabBarButtonProps & { active: boolean; activeColor: string; inactiveColor: string },
