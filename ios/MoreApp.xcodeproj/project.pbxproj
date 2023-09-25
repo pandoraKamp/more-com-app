@@ -14,7 +14,10 @@
 		13B07FC11A68108700A75B9A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
 		46E3A4F1A883261B9096128A /* libPods-MoreApp-MoreAppTests.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 7CBFFF99AC5042CD11D33D3F /* libPods-MoreApp-MoreAppTests.a */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
-		9DAFDAF4E696D36A6B5F8C67 /* libPods-MoreApp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 69F0B32A91014C042F791818 /* libPods-MoreApp.a */; };
+		D8E19AA5E74D0F0FA7A9EE9D /* libPods-MoreApp-MoreAppTests.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 1CDF58B65157D9DF03DB8D75 /* libPods-MoreApp-MoreAppTests.a */; };
+		3997B0B7CADF4F72AB3FF1BA /* AvertaPE-Regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = B78C553F4E7B43CD8CF0938B /* AvertaPE-Regular.otf */; };
+		CAAB6CCE97484EA88E2A82F2 /* AvertaPE-RegularItalic.otf in Resources */ = {isa = PBXBuildFile; fileRef = A38443677F7D4FFD9D087124 /* AvertaPE-RegularItalic.otf */; };
+		80329687809946258472ABBD /* AvertaPE-Semibold.otf in Resources */ = {isa = PBXBuildFile; fileRef = 78DDAD3B149344AA80EC6123 /* AvertaPE-Semibold.otf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -45,7 +48,12 @@
 		B98AC564D126341D2348DB75 /* Pods-MoreApp-MoreAppTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MoreApp-MoreAppTests.debug.xcconfig"; path = "Target Support Files/Pods-MoreApp-MoreAppTests/Pods-MoreApp-MoreAppTests.debug.xcconfig"; sourceTree = "<group>"; };
 		CD231A45AAF28BA5F6691D11 /* Pods-MoreApp.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MoreApp.debug.xcconfig"; path = "Target Support Files/Pods-MoreApp/Pods-MoreApp.debug.xcconfig"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
-		F464421E153546B881765483 /* MoreIcons.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = MoreIcons.ttf; path = ../assets/fonts/MoreIcons.ttf; sourceTree = "<group>"; };
+		EDBF55B4FAFCABCD5276E8D4 /* Pods-MoreApp.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MoreApp.debug.xcconfig"; path = "Target Support Files/Pods-MoreApp/Pods-MoreApp.debug.xcconfig"; sourceTree = "<group>"; };
+		F464421E153546B881765483 /* MoreIcons.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = MoreIcons.ttf; path = ../assets/fonts/MoreIcons.ttf; sourceTree = "<group>"; };
+		FF5A6A9577E96804578F286B /* Pods-MoreApp-MoreAppTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MoreApp-MoreAppTests.release.xcconfig"; path = "Target Support Files/Pods-MoreApp-MoreAppTests/Pods-MoreApp-MoreAppTests.release.xcconfig"; sourceTree = "<group>"; };
+		B78C553F4E7B43CD8CF0938B /* AvertaPE-Regular.otf */ = {isa = PBXFileReference; name = "AvertaPE-Regular.otf"; path = "../assets/fonts/AvertaPE-Regular.otf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		A38443677F7D4FFD9D087124 /* AvertaPE-RegularItalic.otf */ = {isa = PBXFileReference; name = "AvertaPE-RegularItalic.otf"; path = "../assets/fonts/AvertaPE-RegularItalic.otf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		78DDAD3B149344AA80EC6123 /* AvertaPE-Semibold.otf */ = {isa = PBXFileReference; name = "AvertaPE-Semibold.otf"; path = "../assets/fonts/AvertaPE-Semibold.otf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -112,6 +120,9 @@
 			isa = PBXGroup;
 			children = (
 				F464421E153546B881765483 /* MoreIcons.ttf */,
+				B78C553F4E7B43CD8CF0938B /* AvertaPE-Regular.otf */,
+				A38443677F7D4FFD9D087124 /* AvertaPE-RegularItalic.otf */,
+				78DDAD3B149344AA80EC6123 /* AvertaPE-Semibold.otf */,
 			);
 			name = Resources;
 			sourceTree = "<group>";
@@ -256,6 +267,9 @@
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				009AF5B637F54EEAAF293CDB /* MoreIcons.ttf in Resources */,
+				3997B0B7CADF4F72AB3FF1BA /* AvertaPE-Regular.otf in Resources */,
+				CAAB6CCE97484EA88E2A82F2 /* AvertaPE-RegularItalic.otf in Resources */,
+				80329687809946258472ABBD /* AvertaPE-Semibold.otf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
