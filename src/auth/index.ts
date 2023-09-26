@@ -1,8 +1,12 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import Config from 'react-native-config';
 import { prefetchConfiguration, authorize, refresh, revoke, AuthorizeResult } from 'react-native-app-auth';
 import { MMKV, useMMKVListener } from 'react-native-mmkv';
+import axios from 'axios';
+import Intercom from '@intercom/intercom-react-native';
+import { AuthUser } from '@types';
+import { getUserLocale } from '@utils/localizationUtils';
 
 const config = {
   issuer: Config.AUTH_ISSUER,
@@ -56,11 +60,53 @@ export async function refreshUserToken() {
 
 export function useAuth() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [authUser, setAuthUser] = useState<AuthUser>();
 
   useMMKVListener((key) => {
     const storedAuthState = authStorage.getString(key);
     setIsAuthenticated(!!storedAuthState);
   }, authStorage);
+
+  const updateUserParameters = useCallback(async () => {
+    const userLocale = getUserLocale();
+    try {
+      await Intercom.updateUser({
+        languageOverride: userLocale.languageCode,
+        customAttributes: {
+          language_override: userLocale.languageCode,
+          selected_country: userLocale.countryCode,
+        },
+      });
+    } catch (error) {
+      throw error;
+    }
+  }, []);
+
+  useEffect(() => {
+    (async () => {
+      if (authUser) {
+        try {
+          await Intercom.loginUserWithUserAttributes({
+            email: authUser.preferred_username,
+            userId: authUser.sub,
+            name: authUser.name,
+          });
+
+          await updateUserParameters();
+        } catch (error) {
+          console.log(error);
+        }
+      } else {
+        try {
+          await Intercom.loginUnidentifiedUser();
+
+          await updateUserParameters();
+        } catch (error) {
+          console.log(error);
+        }
+      }
+    })();
+  }, [authUser, updateUserParameters]);
 
   async function login() {
     try {
@@ -74,6 +120,14 @@ export function useAuth() {
         'auth',
         JSON.stringify({ accessToken, accessTokenExpirationDate, refreshToken: refreshToken ?? '', idToken }),
       );
+
+      const user = await axios.get<AuthUser>('https://preview-login.more.com/connect/userinfo', {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      });
+
+      setAuthUser(user.data);
 
       return true;
     } catch (error) {
@@ -107,5 +161,5 @@ export function useAuth() {
     }
   }
 
-  return { isAuthenticated, login, logout };
+  return { isAuthenticated, authUser, login, logout };
 }

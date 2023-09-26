@@ -6,12 +6,12 @@ import { IconProps } from 'react-native-vector-icons/Icon';
 export type IconButtonProps = PressableProps & IconProps;
 
 export default function IconButton(props: IconButtonProps) {
-  const { name, size, color, ...touchableProps } = props;
+  const { name, size, color, children, ...touchableProps } = props;
 
   return (
     <Pressable {...touchableProps}>
       <MoreIcons name={name} size={size} color={color} />
-      {props.children}
+      {children}
     </Pressable>
   );
 }

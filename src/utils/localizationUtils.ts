@@ -9,13 +9,23 @@ export const chooseLocale = (translations: string[]): string => {
 
   // Language match
   if (!locale) {
-    locale = translations.find((t) => deviceLocales.includes(t.slice(0, 2)));
+    const deviceLanguages = getLocales().map((l) => l.languageCode);
+
+    locale = translations.find((t) => deviceLanguages.includes(t.slice(0, 2)));
   }
 
   // Country match
   if (!locale) {
-    locale = translations.find((t) => deviceLocales.includes(t.slice(3, 5)));
+    const deviceCountries = getLocales().map((l) => l.countryCode);
+
+    locale = translations.find((t) => deviceCountries.includes(t.slice(3, 5)));
   }
 
   return locale ?? translations[0];
+};
+
+export const getUserLocale = () => {
+  const deviceLocales = getLocales();
+
+  return deviceLocales[0];
 };

@@ -1,5 +1,5 @@
 #import "AppDelegate.h"
-
+#import <Foundation/Foundation.h>
 #import <React/RCTBundleURLProvider.h>
 #import <IntercomModule.h>
 
@@ -17,7 +17,7 @@
   NSString *apiKey = [RNCConfig envFor:@"INTERCOM_IOS_API_KEY"];
   NSString *appId = [RNCConfig envFor:@"INTERCOM_APP_ID"];
 
-  [IntercomModule initialize:apiKey withAppId:apiKey];
+  [IntercomModule initialize:apiKey withAppId:appId];
 
   return [super application:application didFinishLaunchingWithOptions:launchOptions];
 }
