@@ -1,14 +1,37 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { IconButton } from '@components/buttons';
 import { Theme } from '@theme';
 
 export default function ProfileHeader() {
+  const [isGearActive, setIsGearActive] = useState<boolean>(false);
+  const [isBellActive, setIsBellActive] = useState<boolean>(false);
+
   return (
     <View style={styles.iconButtonsContainer}>
-      <IconButton name="profile-gear" size={32} color={Theme.colors.purple[500]} style={styles.gearButton} />
-      <IconButton name="profile-notification-bell" size={32} color={Theme.colors.purple[500]}>
-        <Text style={styles.iconButtonBadge}>+99</Text>
+      <IconButton
+        name="profile-gear"
+        size={32}
+        style={styles.gearButton}
+        color={isGearActive ? Theme.colors.purple[900] : Theme.colors.purple[500]}
+        onPressIn={() => setIsGearActive(true)}
+        onPressOut={() => setIsGearActive(false)}
+      />
+      <IconButton
+        name="profile-notification-bell"
+        size={32}
+        color={isBellActive ? Theme.colors.purple[900] : Theme.colors.purple[500]}
+        onPressIn={() => setIsBellActive(true)}
+        onPressOut={() => setIsBellActive(false)}
+      >
+        <Text
+          style={[
+            styles.iconButtonBadge,
+            { color: isBellActive ? Theme.colors.purple[900] : Theme.colors.purple[500] },
+          ]}
+        >
+          +99
+        </Text>
       </IconButton>
     </View>
   );
@@ -28,7 +51,6 @@ const styles = StyleSheet.create({
     fontSize: 10,
     left: 23,
     bottom: 35,
-    color: Theme.colors.purple[500],
     fontFamily: 'AvertaPE-Regular',
     fontWeight: '600',
   },
