@@ -9,4 +9,4 @@
 
 # Add any project specific keep options here:
 -keep class com.shopify.reactnative.skia.** { *; }
--keep class com.mypackage.BuildConfig { *; }
+-keep class com.more.BuildConfig { *; }

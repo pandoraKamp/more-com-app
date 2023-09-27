@@ -1,4 +1,4 @@
-package com.moreapp;
+package com.more.morecom;
 
 import android.app.Application;
 import com.facebook.react.PackageList;
