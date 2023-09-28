@@ -12,6 +12,8 @@ module.exports = {
           '@types': './src/types',
           '@utils': './src/utils',
           '@auth': './src/auth',
+          '@api': './src/api',
+          '@store': './src/store',
         },
       },
     ],

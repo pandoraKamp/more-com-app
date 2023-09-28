@@ -3,9 +3,11 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Intercom from '@intercom/intercom-react-native';
 import { Theme } from '@theme';
 import { useAuth } from '@auth';
+import { useAuthStore } from '@store';
 
 export default function SignOutButton() {
-  const { isAuthenticated, logout } = useAuth();
+  const { logout } = useAuth();
+  const { isAuthenticated } = useAuthStore();
 
   const onSignOut = useCallback(async () => {
     await Intercom.logout();

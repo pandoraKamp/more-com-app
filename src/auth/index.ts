@@ -1,12 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import Config from 'react-native-config';
-import { prefetchConfiguration, authorize, refresh, revoke, AuthorizeResult } from 'react-native-app-auth';
-import { MMKV, useMMKVListener } from 'react-native-mmkv';
-import axios from 'axios';
-import Intercom from '@intercom/intercom-react-native';
-import { AuthUser } from '@types';
-import { getUserLocale } from '@utils/localizationUtils';
+import { prefetchConfiguration, authorize, refresh, revoke } from 'react-native-app-auth';
+import { isAxiosError } from 'axios';
+import { useAuthStore } from '@store';
+import { fetchAuthUser } from '@api';
 
 const config = {
   issuer: Config.AUTH_ISSUER,
@@ -16,97 +13,35 @@ const config = {
   warmAndPrefetchChrome: true,
 };
 
-export type AuthState = Pick<AuthorizeResult, 'accessToken' | 'accessTokenExpirationDate' | 'refreshToken' | 'idToken'>;
-
 if (Platform.OS === 'android') {
   prefetchConfiguration(config);
 }
 
-const authStorage = new MMKV({
-  id: 'token-storage',
-  encryptionKey: 'to_be_replaced',
-});
-
-export function getAccessToken() {
-  const storedAuthState = authStorage.getString('auth');
-
-  return storedAuthState ? (JSON.parse(storedAuthState) as AuthState).accessToken : undefined;
-}
-
 export async function refreshUserToken() {
   try {
-    const storedAuthState = authStorage.getString('auth');
+    const storedAuthState = useAuthStore.getState().tokens;
 
     if (storedAuthState) {
-      const storedRefreshToken = (JSON.parse(storedAuthState) as AuthState).refreshToken;
-
       const { accessToken, accessTokenExpirationDate, refreshToken, idToken } = await refresh(config, {
-        refreshToken: storedRefreshToken,
+        refreshToken: storedAuthState.refreshToken,
       });
 
-      authStorage.set(
-        'auth',
-        JSON.stringify({ accessToken, accessTokenExpirationDate, refreshToken: refreshToken ?? '', idToken }),
-      );
+      useAuthStore
+        .getState()
+        .setTokens({ accessToken, accessTokenExpirationDate, refreshToken: refreshToken ?? '', idToken });
 
       return true;
     }
 
     return false;
   } catch (error) {
+    console.log(error);
     return false;
   }
 }
 
 export function useAuth() {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
-  const [authUser, setAuthUser] = useState<AuthUser>();
-
-  useMMKVListener((key) => {
-    const storedAuthState = authStorage.getString(key);
-    setIsAuthenticated(!!storedAuthState);
-  }, authStorage);
-
-  const updateUserParameters = useCallback(async () => {
-    const userLocale = getUserLocale();
-    try {
-      await Intercom.updateUser({
-        languageOverride: userLocale.languageCode,
-        customAttributes: {
-          language_override: userLocale.languageCode,
-          selected_country: userLocale.countryCode,
-        },
-      });
-    } catch (error) {
-      throw error;
-    }
-  }, []);
-
-  useEffect(() => {
-    (async () => {
-      if (authUser) {
-        try {
-          await Intercom.loginUserWithUserAttributes({
-            email: authUser.preferred_username,
-            userId: authUser.sub,
-            name: authUser.name,
-          });
-
-          await updateUserParameters();
-        } catch (error) {
-          console.log(error);
-        }
-      } else {
-        try {
-          await Intercom.loginUnidentifiedUser();
-
-          await updateUserParameters();
-        } catch (error) {
-          console.log(error);
-        }
-      }
-    })();
-  }, [authUser, updateUserParameters]);
+  const { tokens, setTokens, setUser, setIsAuthenticated } = useAuthStore();
 
   async function login() {
     try {
@@ -116,18 +51,14 @@ export function useAuth() {
         iosPrefersEphemeralSession: true,
       });
 
-      authStorage.set(
-        'auth',
-        JSON.stringify({ accessToken, accessTokenExpirationDate, refreshToken: refreshToken ?? '', idToken }),
-      );
+      setTokens({ accessToken, accessTokenExpirationDate, refreshToken, idToken });
 
-      const user = await axios.get<AuthUser>('https://preview-login.more.com/connect/userinfo', {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      });
+      const authUser = await fetchAuthUser();
 
-      setAuthUser(user.data);
+      if (authUser && !isAxiosError(authUser)) {
+        setUser(authUser);
+        setIsAuthenticated(true);
+      }
 
       return true;
     } catch (error) {
@@ -137,23 +68,21 @@ export function useAuth() {
 
   async function logout() {
     try {
-      const storedAuthState = authStorage.getString('auth');
-
-      if (storedAuthState) {
-        const authState = JSON.parse(storedAuthState) as AuthState;
-
+      if (tokens) {
         await revoke(config, {
-          tokenToRevoke: authState.accessToken,
+          tokenToRevoke: tokens.accessToken,
           includeBasicAuth: true,
         });
 
         await revoke(config, {
-          tokenToRevoke: authState.refreshToken,
+          tokenToRevoke: tokens.refreshToken,
           includeBasicAuth: true,
         });
       }
 
-      authStorage.clearAll();
+      setTokens(undefined);
+      setUser(undefined);
+      setIsAuthenticated(false);
 
       return true;
     } catch (error) {
@@ -161,5 +90,5 @@ export function useAuth() {
     }
   }
 
-  return { isAuthenticated, authUser, login, logout };
+  return { login, logout };
 }

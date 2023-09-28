@@ -53,6 +53,9 @@
     "lefthook": "^1.4.9",
     "metro-react-native-babel-preset": "0.76.8",
     "prettier": "^2.4.1",
+    "react-native-flipper": "^0.212.0",
+    "react-native-flipper-zustand": "^3.0.1",
+    "react-native-mmkv-flipper-plugin": "^1.0.0",
     "react-test-renderer": "18.2.0",
     "typescript": "4.8.4"
   },
