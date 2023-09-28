@@ -7,17 +7,17 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		00E356F31AD99517003FC87E /* MoreAppTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 00E356F21AD99517003FC87E /* MoreAppTests.m */; };
+		00E356F31AD99517003FC87E /* MoreTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 00E356F21AD99517003FC87E /* MoreTests.m */; };
 		13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		13B07FC11A68108700A75B9A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
+		18C3CDA6CE18424F8B69B24F /* MoreIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7D17725AA3614D679B853E41 /* MoreIcons.ttf */; };
 		3997B0B7CADF4F72AB3FF1BA /* AvertaPE-Regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = B78C553F4E7B43CD8CF0938B /* AvertaPE-Regular.otf */; };
-		59AE160821ABD3DB75C4F95E /* libPods-MoreApp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = F5A0046438EB5DF4A9DF2147 /* libPods-MoreApp.a */; };
+		59AE160821ABD3DB75C4F95E /* libPods-More.a in Frameworks */ = {isa = PBXBuildFile; fileRef = F5A0046438EB5DF4A9DF2147 /* libPods-More.a */; };
 		80329687809946258472ABBD /* AvertaPE-Semibold.otf in Resources */ = {isa = PBXBuildFile; fileRef = 78DDAD3B149344AA80EC6123 /* AvertaPE-Semibold.otf */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
-		CA81E5A26D68DE0F749D1FBC /* libPods-MoreApp-MoreAppTests.a in Frameworks */ = {isa = PBXBuildFile; fileRef = EE53B6961CA4B6A700C0D604 /* libPods-MoreApp-MoreAppTests.a */; };
+		CA81E5A26D68DE0F749D1FBC /* libPods-More-MoreTests.a in Frameworks */ = {isa = PBXBuildFile; fileRef = EE53B6961CA4B6A700C0D604 /* libPods-More-MoreTests.a */; };
 		CAAB6CCE97484EA88E2A82F2 /* AvertaPE-RegularItalic.otf in Resources */ = {isa = PBXBuildFile; fileRef = A38443677F7D4FFD9D087124 /* AvertaPE-RegularItalic.otf */; };
-		18C3CDA6CE18424F8B69B24F /* MoreIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7D17725AA3614D679B853E41 /* MoreIcons.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -26,32 +26,32 @@
 			containerPortal = 83CBB9F71A601CBA00E9B192 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 13B07F861A680F5B00A75B9A;
-			remoteInfo = MoreApp;
+			remoteInfo = More;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		00E356EE1AD99517003FC87E /* MoreAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MoreAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		00E356EE1AD99517003FC87E /* MoreTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		00E356F11AD99517003FC87E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		00E356F21AD99517003FC87E /* MoreAppTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MoreAppTests.m; sourceTree = "<group>"; };
-		13B07F961A680F5B00A75B9A /* MoreApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MoreApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		13B07FAF1A68108700A75B9A /* AppDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = AppDelegate.h; path = MoreApp/AppDelegate.h; sourceTree = "<group>"; };
-		13B07FB01A68108700A75B9A /* AppDelegate.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; name = AppDelegate.mm; path = MoreApp/AppDelegate.mm; sourceTree = "<group>"; };
-		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = MoreApp/Images.xcassets; sourceTree = "<group>"; };
-		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = MoreApp/Info.plist; sourceTree = "<group>"; };
-		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = MoreApp/main.m; sourceTree = "<group>"; };
-		3C17C1A363F0D986108E1D0C /* Pods-MoreApp-MoreAppTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MoreApp-MoreAppTests.debug.xcconfig"; path = "Target Support Files/Pods-MoreApp-MoreAppTests/Pods-MoreApp-MoreAppTests.debug.xcconfig"; sourceTree = "<group>"; };
-		6B951BD650D8B11B6096C954 /* Pods-MoreApp-MoreAppTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MoreApp-MoreAppTests.release.xcconfig"; path = "Target Support Files/Pods-MoreApp-MoreAppTests/Pods-MoreApp-MoreAppTests.release.xcconfig"; sourceTree = "<group>"; };
-		714622C1B0DAAC870EEBED9F /* Pods-MoreApp.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MoreApp.release.xcconfig"; path = "Target Support Files/Pods-MoreApp/Pods-MoreApp.release.xcconfig"; sourceTree = "<group>"; };
+		00E356F21AD99517003FC87E /* MoreTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MoreTests.m; sourceTree = "<group>"; };
+		13B07F961A680F5B00A75B9A /* More.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = More.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		13B07FAF1A68108700A75B9A /* AppDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = AppDelegate.h; path = More/AppDelegate.h; sourceTree = "<group>"; };
+		13B07FB01A68108700A75B9A /* AppDelegate.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; name = AppDelegate.mm; path = More/AppDelegate.mm; sourceTree = "<group>"; };
+		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = More/Images.xcassets; sourceTree = "<group>"; };
+		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = More/Info.plist; sourceTree = "<group>"; };
+		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = More/main.m; sourceTree = "<group>"; };
+		3C17C1A363F0D986108E1D0C /* Pods-More-MoreTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-More-MoreTests.debug.xcconfig"; path = "Target Support Files/Pods-More-MoreTests/Pods-More-MoreTests.debug.xcconfig"; sourceTree = "<group>"; };
+		6B951BD650D8B11B6096C954 /* Pods-More-MoreTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-More-MoreTests.release.xcconfig"; path = "Target Support Files/Pods-More-MoreTests/Pods-More-MoreTests.release.xcconfig"; sourceTree = "<group>"; };
+		714622C1B0DAAC870EEBED9F /* Pods-More.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-More.release.xcconfig"; path = "Target Support Files/Pods-More/Pods-More.release.xcconfig"; sourceTree = "<group>"; };
 		78DDAD3B149344AA80EC6123 /* AvertaPE-Semibold.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "AvertaPE-Semibold.otf"; path = "../assets/fonts/AvertaPE-Semibold.otf"; sourceTree = "<group>"; };
-		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = MoreApp/LaunchScreen.storyboard; sourceTree = "<group>"; };
-		9D37E60468737AE2283A5D60 /* Pods-MoreApp.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MoreApp.debug.xcconfig"; path = "Target Support Files/Pods-MoreApp/Pods-MoreApp.debug.xcconfig"; sourceTree = "<group>"; };
+		7D17725AA3614D679B853E41 /* MoreIcons.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = MoreIcons.ttf; path = ../assets/fonts/MoreIcons.ttf; sourceTree = "<group>"; };
+		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = More/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		9D37E60468737AE2283A5D60 /* Pods-More.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-More.debug.xcconfig"; path = "Target Support Files/Pods-More/Pods-More.debug.xcconfig"; sourceTree = "<group>"; };
 		A38443677F7D4FFD9D087124 /* AvertaPE-RegularItalic.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "AvertaPE-RegularItalic.otf"; path = "../assets/fonts/AvertaPE-RegularItalic.otf"; sourceTree = "<group>"; };
 		B78C553F4E7B43CD8CF0938B /* AvertaPE-Regular.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "AvertaPE-Regular.otf"; path = "../assets/fonts/AvertaPE-Regular.otf"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
-		EE53B6961CA4B6A700C0D604 /* libPods-MoreApp-MoreAppTests.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-MoreApp-MoreAppTests.a"; sourceTree = BUILT_PRODUCTS_DIR; };
-		F5A0046438EB5DF4A9DF2147 /* libPods-MoreApp.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-MoreApp.a"; sourceTree = BUILT_PRODUCTS_DIR; };
-		7D17725AA3614D679B853E41 /* MoreIcons.ttf */ = {isa = PBXFileReference; name = "MoreIcons.ttf"; path = "../assets/fonts/MoreIcons.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		EE53B6961CA4B6A700C0D604 /* libPods-More-MoreTests.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-More-MoreTests.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		F5A0046438EB5DF4A9DF2147 /* libPods-More.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-More.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -59,7 +59,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				CA81E5A26D68DE0F749D1FBC /* libPods-MoreApp-MoreAppTests.a in Frameworks */,
+				CA81E5A26D68DE0F749D1FBC /* libPods-More-MoreTests.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -67,20 +67,20 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				59AE160821ABD3DB75C4F95E /* libPods-MoreApp.a in Frameworks */,
+				59AE160821ABD3DB75C4F95E /* libPods-More.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		00E356EF1AD99517003FC87E /* MoreAppTests */ = {
+		00E356EF1AD99517003FC87E /* MoreTests */ = {
 			isa = PBXGroup;
 			children = (
-				00E356F21AD99517003FC87E /* MoreAppTests.m */,
+				00E356F21AD99517003FC87E /* MoreTests.m */,
 				00E356F01AD99517003FC87E /* Supporting Files */,
 			);
-			path = MoreAppTests;
+			path = MoreTests;
 			sourceTree = "<group>";
 		};
 		00E356F01AD99517003FC87E /* Supporting Files */ = {
@@ -91,7 +91,7 @@
 			name = "Supporting Files";
 			sourceTree = "<group>";
 		};
-		13B07FAE1A68108700A75B9A /* MoreApp */ = {
+		13B07FAE1A68108700A75B9A /* More */ = {
 			isa = PBXGroup;
 			children = (
 				13B07FAF1A68108700A75B9A /* AppDelegate.h */,
@@ -101,15 +101,15 @@
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB71A68108700A75B9A /* main.m */,
 			);
-			name = MoreApp;
+			name = More;
 			sourceTree = "<group>";
 		};
 		2D16E6871FA4F8E400B85C8A /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				F5A0046438EB5DF4A9DF2147 /* libPods-MoreApp.a */,
-				EE53B6961CA4B6A700C0D604 /* libPods-MoreApp-MoreAppTests.a */,
+				F5A0046438EB5DF4A9DF2147 /* libPods-More.a */,
+				EE53B6961CA4B6A700C0D604 /* libPods-More-MoreTests.a */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -135,9 +135,9 @@
 		83CBB9F61A601CBA00E9B192 = {
 			isa = PBXGroup;
 			children = (
-				13B07FAE1A68108700A75B9A /* MoreApp */,
+				13B07FAE1A68108700A75B9A /* More */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
-				00E356EF1AD99517003FC87E /* MoreAppTests */,
+				00E356EF1AD99517003FC87E /* MoreTests */,
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				BBD78D7AC51CEA395F1C20DB /* Pods */,
@@ -151,8 +151,8 @@
 		83CBBA001A601CBA00E9B192 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				13B07F961A680F5B00A75B9A /* MoreApp.app */,
-				00E356EE1AD99517003FC87E /* MoreAppTests.xctest */,
+				13B07F961A680F5B00A75B9A /* More.app */,
+				00E356EE1AD99517003FC87E /* MoreTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -160,10 +160,10 @@
 		BBD78D7AC51CEA395F1C20DB /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				9D37E60468737AE2283A5D60 /* Pods-MoreApp.debug.xcconfig */,
-				714622C1B0DAAC870EEBED9F /* Pods-MoreApp.release.xcconfig */,
-				3C17C1A363F0D986108E1D0C /* Pods-MoreApp-MoreAppTests.debug.xcconfig */,
-				6B951BD650D8B11B6096C954 /* Pods-MoreApp-MoreAppTests.release.xcconfig */,
+				9D37E60468737AE2283A5D60 /* Pods-More.debug.xcconfig */,
+				714622C1B0DAAC870EEBED9F /* Pods-More.release.xcconfig */,
+				3C17C1A363F0D986108E1D0C /* Pods-More-MoreTests.debug.xcconfig */,
+				6B951BD650D8B11B6096C954 /* Pods-More-MoreTests.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -171,9 +171,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		00E356ED1AD99517003FC87E /* MoreAppTests */ = {
+		00E356ED1AD99517003FC87E /* MoreTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 00E357021AD99517003FC87E /* Build configuration list for PBXNativeTarget "MoreAppTests" */;
+			buildConfigurationList = 00E357021AD99517003FC87E /* Build configuration list for PBXNativeTarget "MoreTests" */;
 			buildPhases = (
 				F6E1B0C6BC61E4C634992855 /* [CP] Check Pods Manifest.lock */,
 				00E356EA1AD99517003FC87E /* Sources */,
@@ -187,14 +187,14 @@
 			dependencies = (
 				00E356F51AD99517003FC87E /* PBXTargetDependency */,
 			);
-			name = MoreAppTests;
-			productName = MoreAppTests;
-			productReference = 00E356EE1AD99517003FC87E /* MoreAppTests.xctest */;
+			name = MoreTests;
+			productName = MoreTests;
+			productReference = 00E356EE1AD99517003FC87E /* MoreTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
-		13B07F861A680F5B00A75B9A /* MoreApp */ = {
+		13B07F861A680F5B00A75B9A /* More */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "MoreApp" */;
+			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "More" */;
 			buildPhases = (
 				D17FA154698FC57FAB202584 /* [CP] Check Pods Manifest.lock */,
 				FD10A7F022414F080027D42C /* Start Packager */,
@@ -209,9 +209,9 @@
 			);
 			dependencies = (
 			);
-			name = MoreApp;
-			productName = MoreApp;
-			productReference = 13B07F961A680F5B00A75B9A /* MoreApp.app */;
+			name = More;
+			productName = More;
+			productReference = 13B07F961A680F5B00A75B9A /* More.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -231,7 +231,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "MoreApp" */;
+			buildConfigurationList = 83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "More" */;
 			compatibilityVersion = "Xcode 12.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -244,8 +244,8 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				13B07F861A680F5B00A75B9A /* MoreApp */,
-				00E356ED1AD99517003FC87E /* MoreAppTests */,
+				13B07F861A680F5B00A75B9A /* More */,
+				00E356ED1AD99517003FC87E /* MoreTests */,
 			);
 		};
 /* End PBXProject section */
@@ -296,15 +296,15 @@
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-MoreApp-MoreAppTests/Pods-MoreApp-MoreAppTests-resources-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-More-MoreTests/Pods-More-MoreTests-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-MoreApp-MoreAppTests/Pods-MoreApp-MoreAppTests-resources-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-More-MoreTests/Pods-More-MoreTests-resources-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-MoreApp-MoreAppTests/Pods-MoreApp-MoreAppTests-resources.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-More-MoreTests/Pods-More-MoreTests-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		49B5DDDBC7BCA90435C2D244 /* [CP] Copy Pods Resources */ = {
@@ -313,15 +313,15 @@
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-MoreApp/Pods-MoreApp-resources-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-More/Pods-More-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-MoreApp/Pods-MoreApp-resources-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-More/Pods-More-resources-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-MoreApp/Pods-MoreApp-resources.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-More/Pods-More-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		D17FA154698FC57FAB202584 /* [CP] Check Pods Manifest.lock */ = {
@@ -339,7 +339,7 @@
 			outputFileListPaths = (
 			);
 			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-MoreApp-checkManifestLockResult.txt",
+				"$(DERIVED_FILE_DIR)/Pods-More-checkManifestLockResult.txt",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -352,15 +352,15 @@
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-MoreApp/Pods-MoreApp-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-More/Pods-More-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-MoreApp/Pods-MoreApp-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-More/Pods-More-frameworks-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-MoreApp/Pods-MoreApp-frameworks.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-More/Pods-More-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		F6E1B0C6BC61E4C634992855 /* [CP] Check Pods Manifest.lock */ = {
@@ -378,7 +378,7 @@
 			outputFileListPaths = (
 			);
 			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-MoreApp-MoreAppTests-checkManifestLockResult.txt",
+				"$(DERIVED_FILE_DIR)/Pods-More-MoreTests-checkManifestLockResult.txt",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -391,15 +391,15 @@
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-MoreApp-MoreAppTests/Pods-MoreApp-MoreAppTests-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-More-MoreTests/Pods-More-MoreTests-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-MoreApp-MoreAppTests/Pods-MoreApp-MoreAppTests-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-More-MoreTests/Pods-More-MoreTests-frameworks-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-MoreApp-MoreAppTests/Pods-MoreApp-MoreAppTests-frameworks.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-More-MoreTests/Pods-More-MoreTests-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		FD10A7F022414F080027D42C /* Start Packager */ = {
@@ -428,7 +428,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				00E356F31AD99517003FC87E /* MoreAppTests.m in Sources */,
+				00E356F31AD99517003FC87E /* MoreTests.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -446,7 +446,7 @@
 /* Begin PBXTargetDependency section */
 		00E356F51AD99517003FC87E /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 13B07F861A680F5B00A75B9A /* MoreApp */;
+			target = 13B07F861A680F5B00A75B9A /* More */;
 			targetProxy = 00E356F41AD99517003FC87E /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -454,14 +454,14 @@
 /* Begin XCBuildConfiguration section */
 		00E356F61AD99517003FC87E /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 3C17C1A363F0D986108E1D0C /* Pods-MoreApp-MoreAppTests.debug.xcconfig */;
+			baseConfigurationReference = 3C17C1A363F0D986108E1D0C /* Pods-More-MoreTests.debug.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"DEBUG=1",
 					"$(inherited)",
 				);
-				INFOPLIST_FILE = MoreAppTests/Info.plist;
+				INFOPLIST_FILE = MoreTests/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 13;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -473,19 +473,19 @@
 					"-lc++",
 					"$(inherited)",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_BUNDLE_IDENTIFIER = come.more.morecom;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MoreApp.app/MoreApp";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/More.app/More";
 			};
 			name = Debug;
 		};
 		00E356F71AD99517003FC87E /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6B951BD650D8B11B6096C954 /* Pods-MoreApp-MoreAppTests.release.xcconfig */;
+			baseConfigurationReference = 6B951BD650D8B11B6096C954 /* Pods-More-MoreTests.release.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				COPY_PHASE_STRIP = NO;
-				INFOPLIST_FILE = MoreAppTests/Info.plist;
+				INFOPLIST_FILE = MoreTests/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 13;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -497,22 +497,22 @@
 					"-lc++",
 					"$(inherited)",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_BUNDLE_IDENTIFIER = come.more.morecom;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MoreApp.app/MoreApp";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/More.app/More";
 			};
 			name = Release;
 		};
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 9D37E60468737AE2283A5D60 /* Pods-MoreApp.debug.xcconfig */;
+			baseConfigurationReference = 9D37E60468737AE2283A5D60 /* Pods-More.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 7SPC4B3X25;
 				ENABLE_BITCODE = NO;
-				INFOPLIST_FILE = MoreApp/Info.plist;
+				INFOPLIST_FILE = More/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -524,8 +524,8 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
-				PRODUCT_NAME = MoreApp;
+				PRODUCT_BUNDLE_IDENTIFIER = come.more.morecom;
+				PRODUCT_NAME = More;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -534,13 +534,13 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 714622C1B0DAAC870EEBED9F /* Pods-MoreApp.release.xcconfig */;
+			baseConfigurationReference = 714622C1B0DAAC870EEBED9F /* Pods-More.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 7SPC4B3X25;
-				INFOPLIST_FILE = MoreApp/Info.plist;
+				INFOPLIST_FILE = More/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -552,8 +552,8 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
-				PRODUCT_NAME = MoreApp;
+				PRODUCT_BUNDLE_IDENTIFIER = come.more.morecom;
+				PRODUCT_NAME = More;
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
@@ -707,7 +707,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		00E357021AD99517003FC87E /* Build configuration list for PBXNativeTarget "MoreAppTests" */ = {
+		00E357021AD99517003FC87E /* Build configuration list for PBXNativeTarget "MoreTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				00E356F61AD99517003FC87E /* Debug */,
@@ -716,7 +716,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "MoreApp" */ = {
+		13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "More" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				13B07F941A680F5B00A75B9A /* Debug */,
@@ -725,7 +725,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "MoreApp" */ = {
+		83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "More" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				83CBBA201A601CBA00E9B192 /* Debug */,

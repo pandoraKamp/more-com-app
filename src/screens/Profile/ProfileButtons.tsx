@@ -1,9 +1,18 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Intercom from '@intercom/intercom-react-native';
 import { Theme } from '@theme';
 import ProfileButton from './components/ProfileButton';
 
 export default function ProfileButtons() {
+  const onSupport = useCallback(async () => {
+    try {
+      await Intercom.displayMessenger();
+    } catch (error) {
+      console.log(error);
+    }
+  }, []);
+
   return (
     <View style={styles.container}>
       <ProfileButton
@@ -52,7 +61,7 @@ export default function ProfileButtons() {
       />
       <ProfileButton
         title="Support"
-        onPress={() => console.log(1)}
+        onPress={onSupport}
         underlayColor={Theme.colors.grey[200]}
         leftIconProps={{
           name: 'profile-support',

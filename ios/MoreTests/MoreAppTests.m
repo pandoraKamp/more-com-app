@@ -7,11 +7,11 @@
 #define TIMEOUT_SECONDS 600
 #define TEXT_TO_LOOK_FOR @"Welcome to React"
 
-@interface MoreAppTests : XCTestCase
+@interface MoreTests : XCTestCase
 
 @end
 
-@implementation MoreAppTests
+@implementation MoreTests
 
 - (BOOL)findSubviewInView:(UIView *)view matching:(BOOL (^)(UIView *view))test
 {

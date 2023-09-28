@@ -1,17 +1,17 @@
 import React from 'react';
-import { TouchableOpacity, TouchableOpacityProps } from 'react-native';
+import { Pressable, PressableProps } from 'react-native';
 import { MoreIcons } from '../icons';
 import { IconProps } from 'react-native-vector-icons/Icon';
 
-export type IconButtonProps = TouchableOpacityProps & IconProps;
+export type IconButtonProps = PressableProps & IconProps;
 
 export default function IconButton(props: IconButtonProps) {
-  const { name, size, color, ...touchableProps } = props;
+  const { name, size, color, children, ...touchableProps } = props;
 
   return (
-    <TouchableOpacity {...touchableProps}>
+    <Pressable {...touchableProps}>
       <MoreIcons name={name} size={size} color={color} />
-      {props.children}
-    </TouchableOpacity>
+      {children}
+    </Pressable>
   );
 }

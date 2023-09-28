@@ -8,6 +8,8 @@
       "@theme": ["./theme"],
       "@types": ["./types"],
       "@auth": ["./auth"],
+      "@api": ["./api"],
+      "@store": ["./store"],
       "@utils/*": ["./utils/*"]
     }
   }

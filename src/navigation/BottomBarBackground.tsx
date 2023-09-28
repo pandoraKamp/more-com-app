@@ -20,6 +20,7 @@ export default function BottomBarBackground() {
   const src = rect(0, 0, 390, 74);
   const dst = rect(0, 0, dimensions.width, 82);
   return (
+    // eslint-disable-next-line react-native/no-inline-styles
     <Canvas style={{ flex: 1 }}>
       <Group transform={fitbox('none', src, dst)}>
         <Path

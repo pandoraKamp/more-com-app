@@ -1,5 +1,5 @@
 #import "AppDelegate.h"
-
+#import <Foundation/Foundation.h>
 #import <React/RCTBundleURLProvider.h>
 #import <IntercomModule.h>
 
@@ -9,7 +9,7 @@
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
 {
-  self.moduleName = @"MoreApp";
+  self.moduleName = @"More";
   // You can add your custom initial props in the dictionary below.
   // They will be passed down to the ViewController used by React Native.
   self.initialProps = @{};
@@ -17,7 +17,7 @@
   NSString *apiKey = [RNCConfig envFor:@"INTERCOM_IOS_API_KEY"];
   NSString *appId = [RNCConfig envFor:@"INTERCOM_APP_ID"];
 
-  [IntercomModule initialize:apiKey withAppId:apiKey];
+  [IntercomModule initialize:apiKey withAppId:appId];
 
   return [super application:application didFinishLaunchingWithOptions:launchOptions];
 }

@@ -5,7 +5,7 @@ module.exports = {
         ios: null,
       },
     },
-    ...(process.env.NO_FLIPPER ? { 'react-native-flipper': { platforms: { ios: null } } } : {}),
+    ...(process.env.NO_FLIPPER ? { 'react-native-flipper': { platforms: { ios: null, android: null } } } : {}),
   },
   assets: ['./assets/fonts'],
 };
