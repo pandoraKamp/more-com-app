@@ -1,0 +1,16 @@
+{
+  "extends": "@tsconfig/react-native/tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": "./src",
+    "paths": {
+      "@components/*": ["./components/*"],
+      "@navigation/*": ["./navigation/*"],
+      "@theme": ["./theme"],
+      "@types": ["./types"],
+      "@auth": ["./auth"],
+      "@api": ["./api"],
+      "@store": ["./store"],
+      "@utils/*": ["./utils/*"]
+    }
+  }
+}
