@@ -7,7 +7,19 @@ import ProfileButtons from './ProfileButtons';
 import SignOutButton from './SignOutButton';
 import ProfileHeader from './ProfileHeader';
 
-export default function Profile() {
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
+const Stack = createNativeStackNavigator();
+
+export default function ProfileStack() {
+  return (
+    <Stack.Navigator>
+      <Stack.Screen name="Home" component={Profile} options={{ headerShown: false }} />
+    </Stack.Navigator>
+  );
+}
+
+function Profile() {
   return (
     <SafeAreaView style={styles.container}>
       <ProfileHeader />
