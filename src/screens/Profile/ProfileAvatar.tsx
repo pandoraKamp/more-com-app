@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Theme } from '@theme';
 
-export default function ProfileAvatar() {
+export default function ProfileAvatar({ initials }: { initials?: string }) {
   return (
     <View style={styles.avatarContainer}>
       <View style={styles.avatar}>

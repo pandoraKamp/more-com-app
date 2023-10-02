@@ -2,19 +2,25 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Theme } from '@theme';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
+// components
 import ProfileAvatar from './ProfileAvatar';
 import ProfileButtons from './ProfileButtons';
 import SignOutButton from './SignOutButton';
 import ProfileHeader from './ProfileHeader';
 
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
+// screens
+import MyProfile from './MyProfile';
+import Header from './components/Header';
 
 const Stack = createNativeStackNavigator();
 
 export default function ProfileStack() {
   return (
-    <Stack.Navigator>
-      <Stack.Screen name="Home" component={Profile} options={{ headerShown: false }} />
+    <Stack.Navigator initialRouteName="Home" screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="Home" component={Profile} />
+      <Stack.Screen name="MyProfile" component={MyProfile} />
     </Stack.Navigator>
   );
 }
@@ -22,7 +28,7 @@ export default function ProfileStack() {
 function Profile() {
   return (
     <SafeAreaView style={styles.container}>
-      <ProfileHeader />
+      <Header right={<ProfileHeader />} />
       <ProfileAvatar />
       <View style={styles.buttonsContainer}>
         <ProfileButtons />

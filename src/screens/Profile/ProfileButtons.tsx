@@ -1,10 +1,13 @@
 import React, { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import Intercom from '@intercom/intercom-react-native';
 import { Theme } from '@theme';
 import ProfileButton from './components/ProfileButton';
 
 export default function ProfileButtons() {
+  const navigation = useNavigation<{ navigate: (screen: string) => void }>();
+
   const onSupport = useCallback(async () => {
     try {
       await Intercom.displayMessenger();
@@ -17,7 +20,7 @@ export default function ProfileButtons() {
     <View style={styles.container}>
       <ProfileButton
         title="My Profile"
-        onPress={() => console.log(1)}
+        onPress={() => navigation.navigate('MyProfile')}
         underlayColor={Theme.colors.grey[200]}
         leftIconProps={{
           name: 'profile-profile',
