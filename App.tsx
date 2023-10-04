@@ -5,10 +5,10 @@ import Config from 'react-native-config';
 import { tx } from '@transifex/native';
 import NetInfo from '@react-native-community/netinfo';
 import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
-import MainNavigator from '@navigation/MainNavigator';
 import { Theme } from '@theme';
 import MemoryCache from '@utils/MemoryCache';
 import { chooseLocale } from '@utils/localizationUtils';
+import ProfileStack from '@screens/Profile';
 
 tx.init({
   token: Config.TX_TOKEN,
@@ -34,7 +34,7 @@ function App(): JSX.Element {
       <SafeAreaProvider>
         <View style={styles.container}>
           <StatusBar barStyle="dark-content" backgroundColor={Theme.colors.grey[200]} />
-          <MainNavigator />
+          <ProfileStack />
         </View>
       </SafeAreaProvider>
     </QueryClientProvider>

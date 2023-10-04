@@ -5,31 +5,35 @@ import { Theme } from '@theme';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 // components
-import ProfileAvatar from './ProfileAvatar';
 import ProfileButtons from './ProfileButtons';
 import SignOutButton from './SignOutButton';
-import ProfileHeader from './ProfileHeader';
+import HeaderButtons from './HeaderButtons';
+import Header from './components/Header';
+import Avatar from './components/Avatar';
 
 // screens
 import MyProfile from './MyProfile';
-import Header from './components/Header';
+import { NavigationContainer } from '@react-navigation/native';
+import MainNavigator from '@navigation/MainNavigator';
 
 const Stack = createNativeStackNavigator();
 
 export default function ProfileStack() {
   return (
-    <Stack.Navigator initialRouteName="Home" screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="Home" component={Profile} />
-      <Stack.Screen name="MyProfile" component={MyProfile} />
-    </Stack.Navigator>
+    <NavigationContainer>
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="HomeTabs" component={MainNavigator} />
+        <Stack.Screen name="MyProfile" component={MyProfile} />
+      </Stack.Navigator>
+    </NavigationContainer>
   );
 }
 
-function Profile() {
+export function Profile() {
   return (
     <SafeAreaView style={styles.container}>
-      <Header right={<ProfileHeader />} />
-      <ProfileAvatar />
+      <Header left={<View />} right={<HeaderButtons />} />
+      <Avatar initials="BK" name="Barbie Ken" />
       <View style={styles.buttonsContainer}>
         <ProfileButtons />
         <SignOutButton />

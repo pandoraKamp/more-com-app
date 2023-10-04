@@ -2,7 +2,6 @@
 import React from 'react';
 import { Button, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { NavigationContainer } from '@react-navigation/native';
 import { BottomTabBarButtonProps, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useT } from '@transifex/react';
 import { MoreIcons } from '@components/icons';
@@ -16,7 +15,7 @@ import SearchTabBarButton from './SearchTabBarButton';
 import InitializationWrapper from './InitializationWrapper';
 
 // Screens
-import Profile from '../screens/Profile';
+import { Profile } from '@screens/Profile';
 
 function HomeScreen() {
   const { login, logout } = useAuth();
@@ -68,73 +67,72 @@ export default function MainNavigator() {
 
   return (
     <InitializationWrapper>
-      <NavigationContainer>
-        <Tab.Navigator
-          initialRouteName="Home"
-          screenOptions={{
-            tabBarHideOnKeyboard: true,
-            tabBarStyle: [styles.tabBarContainer],
-            tabBarItemStyle: [styles.itemContainer, { marginBottom: -insets.bottom }],
-            tabBarActiveTintColor: Theme.colors.purple[500],
-            tabBarInactiveTintColor: Theme.colors.grey[900],
-            tabBarBackground: () => <BottomBarBackground />,
-            tabBarLabel: ({ color, children }) => (
-              <Text style={[styles.label, { color }]} allowFontScaling>
-                {children}
-              </Text>
-            ),
-            headerShown: false,
+      <Tab.Navigator
+        id="MainTabNavigator"
+        initialRouteName="Home"
+        screenOptions={{
+          tabBarHideOnKeyboard: true,
+          tabBarStyle: [styles.tabBarContainer],
+          tabBarItemStyle: [styles.itemContainer, { marginBottom: -insets.bottom }],
+          tabBarActiveTintColor: Theme.colors.purple[500],
+          tabBarInactiveTintColor: Theme.colors.grey[900],
+          tabBarBackground: () => <BottomBarBackground />,
+          tabBarLabel: ({ color, children }) => (
+            <Text style={[styles.label, { color }]} allowFontScaling>
+              {children}
+            </Text>
+          ),
+          headerShown: false,
+        }}
+      >
+        <Tab.Screen
+          name="Home"
+          component={HomeScreen}
+          options={{
+            title: t('Home'),
+            tabBarIcon: ({ color }) => <MoreIcons name="home" size={16} color={color} />,
           }}
-        >
-          <Tab.Screen
-            name="Home"
-            component={HomeScreen}
-            options={{
-              title: t('Home'),
-              tabBarIcon: ({ color }) => <MoreIcons name="home" size={16} color={color} />,
-            }}
-          />
-          <Tab.Screen
-            name="Favourites"
-            component={SettingsScreen}
-            options={{
-              title: t('Favourites'),
-              tabBarIcon: ({ color }) => <MoreIcons name="heart" size={16} color={color} />,
-            }}
-          />
-          <Tab.Screen
-            name="Search"
-            component={SearchScreen}
-            options={({ navigation }) => ({
-              tabBarButton: (props: BottomTabBarButtonProps) => (
-                <SearchTabBarButton
-                  {...props}
-                  active={navigation.isFocused()}
-                  activeColor={Theme.colors.purple[500]}
-                  inactiveColor={Theme.colors.grey[900]}
-                />
-              ),
-            })}
-          />
-          <Tab.Screen
-            name="Tickets"
-            component={FavoritesScreen}
-            options={{
-              title: t('Tickets'),
-              tabBarIcon: ({ color }) => <MoreIcons name="ticket" size={16} color={color} />,
-            }}
-          />
-          <Tab.Screen
-            name="Profile"
-            component={Profile}
-            options={{
-              title: t('Profile'),
-              tabBarIcon: ({ color }) => <MoreIcons name="profile" size={16} color={color} />,
-            }}
-          />
-        </Tab.Navigator>
-        <View style={[styles.bottomPadding, { height: insets.bottom }]} />
-      </NavigationContainer>
+        />
+        <Tab.Screen
+          name="Favourites"
+          component={SettingsScreen}
+          options={{
+            title: t('Favourites'),
+            tabBarIcon: ({ color }) => <MoreIcons name="heart" size={16} color={color} />,
+          }}
+        />
+        <Tab.Screen
+          name="Search"
+          component={SearchScreen}
+          options={({ navigation }) => ({
+            tabBarButton: (props: BottomTabBarButtonProps) => (
+              <SearchTabBarButton
+                {...props}
+                active={navigation.isFocused()}
+                activeColor={Theme.colors.purple[500]}
+                inactiveColor={Theme.colors.grey[900]}
+              />
+            ),
+          })}
+        />
+        <Tab.Screen
+          name="Tickets"
+          component={FavoritesScreen}
+          options={{
+            title: t('Tickets'),
+            tabBarIcon: ({ color }) => <MoreIcons name="ticket" size={16} color={color} />,
+          }}
+        />
+        <Tab.Screen
+          name="Profile"
+          component={Profile}
+          options={{
+            title: t('Profile'),
+            tabBarIcon: ({ color }) => <MoreIcons name="profile" size={16} color={color} />,
+          }}
+        />
+      </Tab.Navigator>
+      <View style={[styles.bottomPadding, { height: insets.bottom }]} />
     </InitializationWrapper>
   );
 }

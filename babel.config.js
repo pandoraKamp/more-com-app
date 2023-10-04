@@ -14,6 +14,7 @@ module.exports = {
           '@auth': './src/auth',
           '@api': './src/api',
           '@store': './src/store',
+          '@screens': './src/screens',
         },
       },
     ],
