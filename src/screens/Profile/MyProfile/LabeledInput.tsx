@@ -11,7 +11,12 @@ export default function LabeledInput(props: LabeledInputProps) {
       <View style={styles.labelContainer}>
         <Text style={styles.label}>{label}</Text>
       </View>
-      <TextInput style={styles.input} {...inputProps} />
+      <TextInput
+        {...inputProps}
+        style={styles.input}
+        cursorColor={Theme.colors.purple[500]}
+        selectionColor={Theme.colors.purple[300]}
+      />
     </View>
   );
 }

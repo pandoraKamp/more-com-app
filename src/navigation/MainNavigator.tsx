@@ -6,19 +6,17 @@ import { BottomTabBarButtonProps, createBottomTabNavigator } from '@react-naviga
 import { useT } from '@transifex/react';
 import { MoreIcons } from '@components/icons';
 import { Theme } from '@theme';
-import { useAuth, refreshUserToken } from '@auth';
 import { useAuthStore } from '@store';
 
 // Components
 import BottomBarBackground from './BottomBarBackground';
 import SearchTabBarButton from './SearchTabBarButton';
-import InitializationWrapper from './InitializationWrapper';
 
 // Screens
 import { Profile } from '@screens/Profile';
 
 function HomeScreen() {
-  const { login, logout } = useAuth();
+  const { login, logout, refresh } = useAuthStore();
   const { isAuthenticated } = useAuthStore();
 
   return (
@@ -27,7 +25,7 @@ function HomeScreen() {
       <Button title="Login" onPress={() => login()} />
       {isAuthenticated && (
         <>
-          <Button title="Refresh" onPress={() => refreshUserToken()} />
+          <Button title="Refresh" onPress={() => refresh()} />
           <Button title="Revoke" onPress={() => logout()} />
         </>
       )}
@@ -66,7 +64,7 @@ export default function MainNavigator() {
   const insets = useSafeAreaInsets();
 
   return (
-    <InitializationWrapper>
+    <>
       <Tab.Navigator
         id="MainTabNavigator"
         initialRouteName="Home"
@@ -133,7 +131,7 @@ export default function MainNavigator() {
         />
       </Tab.Navigator>
       <View style={[styles.bottomPadding, { height: insets.bottom }]} />
-    </InitializationWrapper>
+    </>
   );
 }
 

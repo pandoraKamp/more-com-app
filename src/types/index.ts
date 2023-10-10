@@ -5,3 +5,21 @@ export type AuthUser = {
   family_name: string;
   preferred_username: string;
 };
+
+export type User = {
+  id: string;
+  userName: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  phonenumber?: string;
+  birthDate?: number;
+  isTellerUser: boolean;
+  isVivaUser: boolean;
+  culture: string;
+  locale?: string;
+  profilePhoto?: string;
+  returnUrl?: string;
+  siteapp?: string;
+  country?: string;
+};
