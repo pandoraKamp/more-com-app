@@ -35,14 +35,14 @@ export default function ProfileStack() {
 
 export function Profile() {
   const { isAuthenticated, login } = useAuthStore();
-  const { isLoading, isError, data, error } = useQuery<User | undefined, Error>(['user'], fetchUser);
+  const { data } = useQuery<User | undefined, Error>(['user'], fetchUser);
 
   return (
     <SafeAreaView style={styles.container}>
       {isAuthenticated && data ? (
         <>
           <Header left={<View />} right={<HeaderButtons />} />
-          <Avatar initials="BK" name={`${data.firstName} ${data.lastName}`} />
+          <Avatar initials={`${data.firstName[0]}${data.lastName[0]}`} name={`${data.firstName} ${data.lastName}`} />
           <View style={styles.buttonsContainer}>
             <ProfileButtons />
             <SignOutButton />

@@ -13,7 +13,7 @@ export type User = {
   firstName: string;
   lastName: string;
   phonenumber?: string;
-  birthDate?: number;
+  birthDate?: string;
   isTellerUser: boolean;
   isVivaUser: boolean;
   culture: string;

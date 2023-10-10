@@ -22,7 +22,7 @@ export default function LabeledInput(props: LabeledInputProps) {
 }
 
 const styles = StyleSheet.create({
-  container: { flexDirection: 'row', width: '100%', paddingVertical: 13, alignItems: 'center' },
+  container: { flexDirection: 'row', width: '100%', alignItems: 'center' },
   labelContainer: { width: '20%' },
   label: {
     fontSize: 12,
@@ -33,6 +33,8 @@ const styles = StyleSheet.create({
     textAlign: 'left',
   },
   input: {
+    width: '100%',
+    paddingVertical: 13,
     marginLeft: 16,
     fontSize: 16,
     fontWeight: '400',

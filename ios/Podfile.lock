@@ -174,6 +174,7 @@ PODS:
   - intercom-react-native (5.3.1):
     - Intercom (~> 15.2.0)
     - React-Core
+  - IQKeyboardManagerSwift (6.5.11)
   - libevent (2.1.12)
   - MMKV (1.3.1):
     - MMKVCore (~> 1.3.1)
@@ -615,6 +616,12 @@ PODS:
     - React-jsi (= 0.72.4)
     - React-logger (= 0.72.4)
     - React-perflogger (= 0.72.4)
+  - ReactNativeAvoidSoftinput (4.0.1):
+    - React-Core
+  - ReactNativeKeyboardManager (6.5.11-2):
+    - IQKeyboardManagerSwift (= 6.5.11)
+    - React-Core
+    - React-RCTText
   - RNFBAnalytics (18.5.0):
     - Firebase/Analytics (= 10.15.0)
     - React-Core
@@ -710,6 +717,8 @@ DEPENDENCIES:
   - React-runtimescheduler (from `../node_modules/react-native/ReactCommon/react/renderer/runtimescheduler`)
   - React-utils (from `../node_modules/react-native/ReactCommon/react/utils`)
   - ReactCommon/turbomodule/core (from `../node_modules/react-native/ReactCommon`)
+  - ReactNativeAvoidSoftinput (from `../node_modules/react-native-avoid-softinput`)
+  - ReactNativeKeyboardManager (from `../node_modules/react-native-keyboard-manager`)
   - "RNFBAnalytics (from `../node_modules/@react-native-firebase/analytics`)"
   - "RNFBApp (from `../node_modules/@react-native-firebase/app`)"
   - RNGestureHandler (from `../node_modules/react-native-gesture-handler`)
@@ -739,6 +748,7 @@ SPEC REPOS:
     - GoogleAppMeasurement
     - GoogleUtilities
     - Intercom
+    - IQKeyboardManagerSwift
     - libevent
     - MMKV
     - MMKVCore
@@ -842,6 +852,10 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native/ReactCommon/react/utils"
   ReactCommon:
     :path: "../node_modules/react-native/ReactCommon"
+  ReactNativeAvoidSoftinput:
+    :path: "../node_modules/react-native-avoid-softinput"
+  ReactNativeKeyboardManager:
+    :path: "../node_modules/react-native-keyboard-manager"
   RNFBAnalytics:
     :path: "../node_modules/@react-native-firebase/analytics"
   RNFBApp:
@@ -884,6 +898,7 @@ SPEC CHECKSUMS:
   hermes-engine: 81191603c4eaa01f5e4ae5737a9efcf64756c7b2
   Intercom: a136b151529c4409ea79d24caf0f3b785f003fdb
   intercom-react-native: d74faad59c5f73834a6ea32bed1a45e459d5ade6
+  IQKeyboardManagerSwift: c7955c0bdbf7b2eb29bb7daaa44e3d90f55a9a85
   libevent: 4049cae6c81cdb3654a443be001fb9bdceff7913
   MMKV: 5a07930c70c70b86cd87761a42c8f3836fb681d7
   MMKVCore: e50135dbd33235b6ab390635991bab437ab873c0
@@ -929,6 +944,8 @@ SPEC CHECKSUMS:
   React-runtimescheduler: 4941cc1b3cf08b792fbf666342c9fc95f1969035
   React-utils: b79f2411931f9d3ea5781404dcbb2fa8a837e13a
   ReactCommon: 4b2bdcb50a3543e1c2b2849ad44533686610826d
+  ReactNativeAvoidSoftinput: a096aae8faf85c0f3225c2179bccdab00b8b6354
+  ReactNativeKeyboardManager: 60292dbac467c49841a7d69588208ec4a4f7b2a2
   RNFBAnalytics: b4eab5ddc2f1da1222a0114b16339bf042e2d211
   RNFBApp: 082df9f8ffba99f23f7aee3ecb64df703e7e1adb
   RNGestureHandler: c0d04458598fcb26052494ae23dda8f8f5162b13

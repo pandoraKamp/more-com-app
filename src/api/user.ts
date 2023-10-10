@@ -17,3 +17,19 @@ export const fetchUser = async () => {
 
   return response.data;
 };
+
+export const updateUser = async (user: Partial<User>) => {
+  const accessToken = useAuthStore.getState().tokens?.accessToken;
+
+  if (!accessToken) {
+    return undefined;
+  }
+
+  const response = await axios.patch<User>('https://preview-login.more.com/api/Users', user, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  return response.data;
+};

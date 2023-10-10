@@ -5,6 +5,7 @@ import Config from 'react-native-config';
 import { tx } from '@transifex/native';
 import NetInfo from '@react-native-community/netinfo';
 import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Theme } from '@theme';
 import MemoryCache from '@utils/MemoryCache';
 import { chooseLocale } from '@utils/localizationUtils';
@@ -33,12 +34,14 @@ function App(): JSX.Element {
   return (
     <QueryClientProvider client={queryClient}>
       <SafeAreaProvider>
-        <InitializationWrapper>
-          <View style={styles.container}>
-            <StatusBar barStyle="dark-content" backgroundColor={Theme.colors.grey[200]} />
-            <ProfileStack />
-          </View>
-        </InitializationWrapper>
+        <GestureHandlerRootView style={{ flex: 1 }}>
+          <InitializationWrapper>
+            <View style={styles.container}>
+              <StatusBar barStyle="dark-content" backgroundColor={Theme.colors.grey[200]} />
+              <ProfileStack />
+            </View>
+          </InitializationWrapper>
+        </GestureHandlerRootView>
       </SafeAreaProvider>
     </QueryClientProvider>
   );

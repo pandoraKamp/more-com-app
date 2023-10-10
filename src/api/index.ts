@@ -1,4 +1,4 @@
 import { login, logout, refreshUserToken } from './auth';
-import { fetchUser } from './user';
+import { fetchUser, updateUser } from './user';
 
-export { login, logout, refreshUserToken, fetchUser };
+export { login, logout, refreshUserToken, fetchUser, updateUser };
