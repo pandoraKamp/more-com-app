@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useForm, Controller } from 'react-hook-form';
 import { ScrollView } from 'react-native-gesture-handler';
@@ -10,13 +10,32 @@ import { fetchUser, updateUser } from '@api';
 import { PrimaryButton } from '@components/buttons';
 import Header from '../components/Header';
 import Avatar from '../components/Avatar';
-import LabeledInput from './LabeledInput';
+import Label from './Label';
 import Separator from './Separator';
 import KeyboardBehaviorWrapper from './KeyboardBehaviorWrapper';
+import PhoneSelectModal from './PhoneSelectModal';
 
 type FormData = Pick<User, 'firstName' | 'lastName' | 'email' | 'phonenumber' | 'birthDate' | 'country'>;
 
+const Input = (props: TextInputProps) => {
+  return (
+    <TextInput
+      {...props}
+      style={{
+        width: '100%',
+        paddingVertical: 13,
+        fontSize: 16,
+        fontWeight: '400',
+        fontFamily: 'AvertaPE-Regular',
+      }}
+      cursorColor={Theme.colors.purple[500]}
+      selectionColor={Theme.colors.purple[300]}
+    />
+  );
+};
+
 export default function MyProfile() {
+  const [isVisible, setIsVisible] = useState<boolean>(false);
   const updateUserProfile = useMutation((user: Partial<User>) => updateUser(user));
   const { data } = useQuery<User | undefined, Error>(['user'], fetchUser);
 
@@ -49,93 +68,110 @@ export default function MyProfile() {
         >
           <Avatar initials={`${data?.firstName[0]}${data?.lastName[0]}`} />
           <View style={styles.formContainer}>
-            <Controller
-              control={control}
-              render={({ field: { onChange, onBlur, value } }) => (
-                <LabeledInput label="First Name" placeholder="" onBlur={onBlur} onChangeText={onChange} value={value} />
-              )}
-              name="firstName"
-            />
+            <Label label="First Name">
+              <Controller
+                control={control}
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <Input placeholder="" onBlur={onBlur} onChangeText={onChange} value={value} />
+                )}
+                name="firstName"
+              />
+            </Label>
             <Separator />
-            <Controller
-              control={control}
-              render={({ field: { onChange, onBlur, value } }) => (
-                <LabeledInput label="Last Name" placeholder="" onBlur={onBlur} onChangeText={onChange} value={value} />
-              )}
-              name="lastName"
-            />
+            <Label label="Last Name">
+              <Controller
+                control={control}
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <Input placeholder="" onBlur={onBlur} onChangeText={onChange} value={value} />
+                )}
+                name="lastName"
+              />
+            </Label>
             <Separator />
-            <Controller
-              control={control}
-              rules={{
-                required: true,
-                pattern: { value: /[a-z0-9]+@[a-z]+.[a-z]{2,3}/, message: 'Not an valid email' },
-              }}
-              render={({ field: { onChange, onBlur, value } }) => (
-                <LabeledInput
-                  label="Email"
-                  placeholder=""
-                  autoCapitalize="none"
-                  inputMode="email"
-                  onBlur={onBlur}
-                  onChangeText={onChange}
-                  value={value}
-                />
-              )}
-              name="email"
-            />
+            <Label label="Email">
+              <Controller
+                control={control}
+                rules={{
+                  required: true,
+                  pattern: { value: /[a-z0-9]+@[a-z]+.[a-z]{2,3}/, message: 'Not an valid email' },
+                }}
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <Input
+                    placeholder=""
+                    autoCapitalize="none"
+                    inputMode="email"
+                    onBlur={onBlur}
+                    onChangeText={onChange}
+                    value={value}
+                  />
+                )}
+                name="email"
+              />
+            </Label>
             <Separator />
-            <Controller
-              control={control}
-              rules={{
-                pattern: {
-                  value: /^(\+\d{1,2}\s?)?1?-?\.?\s?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}$/,
-                  message: 'Not a valid phone number',
-                },
-              }}
-              render={({ field: { onChange, onBlur, value } }) => (
-                <LabeledInput
-                  label="Mobile"
-                  placeholder=""
-                  returnKeyType="done"
-                  inputMode="numeric"
-                  autoCapitalize="none"
-                  onBlur={onBlur}
-                  onChangeText={onChange}
-                  value={value}
-                />
+            <Label
+              label="Mobile"
+              leftElement={() => (
+                <Pressable onPress={() => setIsVisible(true)}>
+                  <Text>+30</Text>
+                </Pressable>
               )}
-              name="phonenumber"
-            />
+            >
+              <Controller
+                control={control}
+                rules={{
+                  pattern: {
+                    value: /^(\+\d{1,2}\s?)?1?-?\.?\s?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}$/,
+                    message: 'Not a valid phone number',
+                  },
+                }}
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <Input
+                    placeholder=""
+                    returnKeyType="done"
+                    inputMode="numeric"
+                    autoCapitalize="none"
+                    onBlur={onBlur}
+                    onChangeText={onChange}
+                    value={value}
+                  />
+                )}
+                name="phonenumber"
+              />
+            </Label>
             <Separator />
-            <Controller
-              control={control}
-              render={({ field: { onChange, onBlur, value } }) => (
-                <LabeledInput
-                  label="Birthday"
-                  placeholder=""
-                  returnKeyType="done"
-                  inputMode="numeric"
-                  autoCapitalize="none"
-                  onBlur={onBlur}
-                  onChangeText={onChange}
-                  value={value}
-                />
-              )}
-              name="birthDate"
-            />
+            <Label label="Birthday">
+              <Controller
+                control={control}
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <Input
+                    placeholder=""
+                    returnKeyType="done"
+                    inputMode="numeric"
+                    autoCapitalize="none"
+                    onBlur={onBlur}
+                    onChangeText={onChange}
+                    value={value}
+                  />
+                )}
+                name="birthDate"
+              />
+            </Label>
             <Separator />
-            <Controller
-              control={control}
-              render={({ field: { onChange, onBlur, value } }) => (
-                <LabeledInput label="Country" placeholder="" onBlur={onBlur} onChangeText={onChange} value={value} />
-              )}
-              name="country"
-            />
+            <Label label="Country">
+              <Controller
+                control={control}
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <Input placeholder="" onBlur={onBlur} onChangeText={onChange} value={value} />
+                )}
+                name="country"
+              />
+            </Label>
             <Separator />
           </View>
         </ScrollView>
         <PrimaryButton text="Save" style={styles.button} onPress={handleSubmit(onSubmit)} />
+        <PhoneSelectModal isVisible={isVisible} onClose={() => setIsVisible(false)} />
       </SafeAreaView>
     </KeyboardBehaviorWrapper>
   );
