@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { Pressable, SectionList, SectionListRenderItem, StyleSheet, Text, View } from 'react-native';
+import { SectionList, SectionListRenderItem, StyleSheet } from 'react-native';
 import Animated, {
   Easing,
   ReduceMotion,
@@ -9,11 +9,12 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { Theme } from '@theme';
 import SearchHeader from './SearchHeader';
 import SectionHeader from './SectionHeader';
 import Separator from '../../Separator';
+import SelectedItem from './SelectedItem';
 import { getSectionedCountries } from './dataUtil';
+import Item from './Item';
 
 const countries = getSectionedCountries();
 
@@ -110,10 +111,7 @@ export default function CountriesList({
     | SectionListRenderItem<unknown, unknown>
     | SharedValue<SectionListRenderItem<unknown, unknown> | undefined>
     | undefined = ({ item }: { item: { name: string; dialCode: string; countryCode: string } }) => (
-    <Pressable style={styles.itemContainer} onPress={() => onPressItem(item)}>
-      <Text style={styles.dialCode}>{item.dialCode}</Text>
-      <Text style={styles.country}>{item.name}</Text>
-    </Pressable>
+    <Item item={item} onPress={onPressItem} />
   );
 
   return (
@@ -122,15 +120,7 @@ export default function CountriesList({
         <SearchHeader onChangeText={(txt) => setSearchText(txt)} />
       </Animated.View>
       <Animated.View style={animatedListStyles} />
-      {selected && (
-        <View style={styles.selectedContainer}>
-          <SectionHeader section={{ title: 'Current' }} />
-          <View style={styles.itemContainer}>
-            <Text style={styles.dialCode}>{selected.dialCode}</Text>
-            <Text style={styles.country}>{selected.name}</Text>
-          </View>
-        </View>
-      )}
+      {selected && <SelectedItem selected={selected} />}
       <AnimatedSectionList
         sections={countriesData}
         renderItem={renderItem}
@@ -154,34 +144,5 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     position: 'absolute',
     width: '100%',
-  },
-  itemContainer: {
-    width: '100%',
-    flexDirection: 'row',
-  },
-  dialCode: {
-    width: '20%',
-    paddingRight: 16,
-    fontFamily: 'AvertaPE-Regular',
-    fontSize: 16,
-    lineHeight: 24,
-    color: Theme.colors.purple[500],
-  },
-  country: {
-    paddingRight: 16,
-    fontFamily: 'AvertaPE-Regular',
-    fontSize: 16,
-    lineHeight: 24,
-    color: Theme.colors.darkBlue[900],
-  },
-  selectedContainer: {
-    paddingBottom: 16,
-  },
-  selectedCountry: {
-    fontSize: 14,
-    lineHeight: 24,
-    fontFamily: 'AvertaPE-Regular',
-    color: Theme.colors.darkBlue[900],
-    paddingVertical: 16,
   },
 });
