@@ -14,6 +14,8 @@ import Label from './Label';
 import Separator from './Separator';
 import KeyboardBehaviorWrapper from './KeyboardBehaviorWrapper';
 import PhoneSelectModal from './PhoneSelectModal';
+import DatePicker from 'react-native-date-picker';
+import DatePickerModal from './DatePickerModal';
 
 type FormData = Pick<User, 'firstName' | 'lastName' | 'email' | 'phonenumber' | 'birthDate' | 'country'>;
 
@@ -36,8 +38,10 @@ const Input = (props: TextInputProps) => {
 
 export default function MyProfile() {
   const [isVisible, setIsVisible] = useState<boolean>(false);
+  const [isDatePickerVisible, setDatePickerVisible] = useState<boolean>(false);
   const updateUserProfile = useMutation((user: Partial<User>) => updateUser(user));
   const { data } = useQuery<User | undefined, Error>(['user'], fetchUser);
+  const [date, setDate] = useState(new Date());
 
   const {
     control,
@@ -140,23 +144,11 @@ export default function MyProfile() {
               />
             </Label>
             <Separator />
-            <Label label="Birthday">
-              <Controller
-                control={control}
-                render={({ field: { onChange, onBlur, value } }) => (
-                  <Input
-                    placeholder=""
-                    returnKeyType="done"
-                    inputMode="numeric"
-                    autoCapitalize="none"
-                    onBlur={onBlur}
-                    onChangeText={onChange}
-                    value={value}
-                  />
-                )}
-                name="birthDate"
-              />
-            </Label>
+            <Pressable onPress={() => setDatePickerVisible(true)}>
+              <Label label="Birthday">
+                <Text>{date.toDateString()}</Text>
+              </Label>
+            </Pressable>
             <Separator />
             <Label label="Country">
               <Controller
@@ -172,6 +164,12 @@ export default function MyProfile() {
         </ScrollView>
         <PrimaryButton text="Save" style={styles.button} onPress={handleSubmit(onSubmit)} />
         <PhoneSelectModal isVisible={isVisible} onClose={() => setIsVisible(false)} />
+        <DatePickerModal
+          isVisible={isDatePickerVisible}
+          selected={date}
+          onSelect={setDate}
+          onDismiss={() => setDatePickerVisible(false)}
+        />
       </SafeAreaView>
     </KeyboardBehaviorWrapper>
   );

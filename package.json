@@ -13,6 +13,7 @@
     "pod-install": "RCT_NEW_ARCH_ENABLED=1 bundle exec pod install"
   },
   "dependencies": {
+    "@gorhom/bottom-sheet": "^4.5.1",
     "@intercom/intercom-react-native": "^5.3.1",
     "@react-native-community/netinfo": "^9.4.1",
     "@react-native-firebase/analytics": "^18.5.0",
