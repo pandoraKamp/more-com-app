@@ -1,8 +1,11 @@
 import React, { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Intercom from '@intercom/intercom-react-native';
+
 import { Theme } from '@theme';
+
 import ProfileButton from './components/ProfileButton';
+import Spacer from '@components/Spacer';
 
 export default function ProfileButtons() {
   const onSupport = useCallback(async () => {
@@ -16,59 +19,58 @@ export default function ProfileButtons() {
   return (
     <View style={styles.container}>
       <ProfileButton
-        title="My Profile"
-        onPress={() => console.log(1)}
-        underlayColor={Theme.colors.grey[200]}
+        title="My account"
+        onPress={() => console.log('My account')}
         leftIconProps={{
           name: 'profile-profile',
           color: Theme.colors.darkBlue[900],
           size: 24,
         }}
-        style={styles.topButtonContainer}
+        style={styles.buttonContainer}
       />
+      <Spacer spacing={24} />
       <ProfileButton
         title="Account Settings"
-        onPress={() => console.log(1)}
-        underlayColor={Theme.colors.grey[200]}
+        onPress={() => console.log('Account Settings')}
         leftIconProps={{
           name: 'profile-account',
           color: Theme.colors.darkBlue[900],
           size: 24,
         }}
-        style={styles.middleButtonContainer}
+        style={styles.buttonContainer}
       />
+      <Spacer spacing={24} />
       <ProfileButton
-        title="Ticket Profiles"
-        onPress={() => console.log(1)}
-        underlayColor={Theme.colors.grey[200]}
+        title="Ticket holder profiles"
+        onPress={() => console.log('Ticket holder profiles')}
         leftIconProps={{
           name: 'profile-ticket',
           color: Theme.colors.darkBlue[900],
           size: 24,
         }}
-        style={styles.middleButtonContainer}
+        style={styles.buttonContainer}
       />
+      <Spacer spacing={24} />
       <ProfileButton
         title="Shipping addresses"
-        onPress={() => console.log(1)}
-        underlayColor={Theme.colors.grey[200]}
+        onPress={() => console.log('Shipping addresses')}
         leftIconProps={{
           name: 'profile-shipping',
           color: Theme.colors.darkBlue[900],
           size: 24,
         }}
-        style={styles.middleButtonContainer}
+        style={styles.buttonContainer}
       />
+      <Spacer spacing={24} />
       <ProfileButton
         title="Support"
         onPress={onSupport}
-        underlayColor={Theme.colors.grey[200]}
         leftIconProps={{
           name: 'profile-support',
           color: Theme.colors.darkBlue[900],
           size: 24,
         }}
-        style={styles.bottomButtonContainer}
+        style={styles.buttonContainer}
       />
     </View>
   );
@@ -78,27 +80,10 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: 'white',
     borderRadius: 16,
+    padding: 16,
   },
-  topButtonContainer: {
-    paddingTop: 16,
-    paddingBottom: 12,
-    paddingHorizontal: 16,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
+  buttonContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-  },
-  middleButtonContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-  },
-  bottomButtonContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingTop: 12,
-    paddingHorizontal: 16,
-    paddingBottom: 16,
   },
 });

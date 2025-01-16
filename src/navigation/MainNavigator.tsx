@@ -36,10 +36,10 @@ function HomeScreen() {
   );
 }
 
-function SettingsScreen() {
+function TicketsScreen() {
   return (
     <View style={styles.screen}>
-      <Text>Settings!</Text>
+      <Text>Tickets!</Text>
     </View>
   );
 }
@@ -76,7 +76,7 @@ export default function MainNavigator() {
             tabBarStyle: [styles.tabBarContainer],
             tabBarItemStyle: [styles.itemContainer, { marginBottom: -insets.bottom }],
             tabBarActiveTintColor: Theme.colors.purple[500],
-            tabBarInactiveTintColor: Theme.colors.grey[900],
+            tabBarInactiveTintColor: Theme.colors.darkBlue[900],
             tabBarBackground: () => <BottomBarBackground />,
             tabBarLabel: ({ color, children }) => (
               <Text style={[styles.label, { color }]} allowFontScaling>
@@ -96,7 +96,7 @@ export default function MainNavigator() {
           />
           <Tab.Screen
             name="Favourites"
-            component={SettingsScreen}
+            component={FavoritesScreen}
             options={{
               title: t('Favourites'),
               tabBarIcon: ({ color }) => <MoreIcons name="heart" size={16} color={color} />,
@@ -111,14 +111,14 @@ export default function MainNavigator() {
                   {...props}
                   active={navigation.isFocused()}
                   activeColor={Theme.colors.purple[500]}
-                  inactiveColor={Theme.colors.grey[900]}
+                  inactiveColor={Theme.colors.darkBlue[900]}
                 />
               ),
             })}
           />
           <Tab.Screen
             name="Tickets"
-            component={FavoritesScreen}
+            component={TicketsScreen}
             options={{
               title: t('Tickets'),
               tabBarIcon: ({ color }) => <MoreIcons name="ticket" size={16} color={color} />,

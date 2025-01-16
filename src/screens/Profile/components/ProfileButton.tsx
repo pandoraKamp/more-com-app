@@ -1,10 +1,12 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableHighlight, TouchableHighlightProps, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacityProps, TouchableOpacity, View } from 'react-native';
 import { IconProps } from 'react-native-vector-icons/Icon';
+
 import { MoreIcons } from '@components/icons';
 import { Theme } from '@theme';
+import Spacer from '@components/Spacer';
 
-export type ProfileButtonProps = TouchableHighlightProps & {
+export type ProfileButtonProps = TouchableOpacityProps & {
   title: string;
   leftIconProps?: IconProps;
   rightIconProps?: IconProps;
@@ -14,16 +16,19 @@ export default function ProfileButton(props: ProfileButtonProps) {
   const { title, leftIconProps, rightIconProps, ...touchableProps } = props;
 
   return (
-    <TouchableHighlight {...touchableProps}>
+    <TouchableOpacity {...touchableProps}>
       <View style={styles.buttonContainer}>
         <View style={styles.innerContainer}>
           {leftIconProps && (
-            <MoreIcons
-              name={leftIconProps.name}
-              color={leftIconProps.color}
-              size={leftIconProps.size}
-              style={styles.iconStyle}
-            />
+            <>
+              <MoreIcons
+                name={leftIconProps.name}
+                color={leftIconProps.color}
+                size={leftIconProps.size}
+                style={styles.iconStyle}
+              />
+              <Spacer spacing={4} horizontal/>
+            </>
           )}
           <Text style={styles.buttonText}>{title}</Text>
         </View>
@@ -33,7 +38,7 @@ export default function ProfileButton(props: ProfileButtonProps) {
           color={rightIconProps?.color ?? Theme.colors.darkBlue[900]}
         />
       </View>
-    </TouchableHighlight>
+    </TouchableOpacity>
   );
 }
 
@@ -53,8 +58,5 @@ const styles = StyleSheet.create({
   innerContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  iconStyle: {
-    marginRight: 4,
   },
 });

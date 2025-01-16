@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Theme } from '@theme';
+import Spacer from '@components/Spacer';
 
 export default function ProfileAvatar() {
   return (
@@ -8,6 +9,7 @@ export default function ProfileAvatar() {
       <View style={styles.avatar}>
         <Text style={styles.initials}>BK</Text>
       </View>
+      <Spacer spacing={16}/>
       <Text style={styles.name}>Barbie Ken</Text>
     </View>
   );
@@ -18,7 +20,8 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 16,
+    paddingTop: 20,
+    paddingBottom: 16
   },
   avatar: {
     flexDirection: 'column',
@@ -37,10 +40,8 @@ const styles = StyleSheet.create({
     color: Theme.colors.purple[500],
   },
   name: {
-    marginTop: 16,
     color: Theme.colors.purple[500],
-    fontFamily: Theme.fonts.fontFamily.normal,
-    fontWeight: '600',
-    fontSize: 20,
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontSize: Theme.fonts.fontSize.h6,
   },
 });

@@ -12,6 +12,7 @@ import {
   rrect,
   vec,
 } from '@shopify/react-native-skia';
+import { Theme } from '@theme';
 import { useWindowDimensions } from 'react-native';
 
 export default function BottomBarBackground() {
@@ -33,7 +34,7 @@ export default function BottomBarBackground() {
           <LinearGradient
             start={vec(dst.width, 0)}
             end={vec(dst.width, dimensions.height)}
-            colors={['transparent', 'rgba(232, 232, 236, 0.5)']}
+            colors={['transparent', Theme.colors.darkBlue[50]]}
           />
         </Path>
       </Group>
@@ -45,7 +46,7 @@ export default function BottomBarBackground() {
           fillType="evenOdd"
         >
           <Blur blur={4} />
-          <RadialGradient c={vec(dst.width / 2, 0)} r={0} colors={['transparent', 'rgba(232, 232, 236, 0.5)']} />
+          <RadialGradient c={vec(dst.width / 2, 0)} r={0} colors={['transparent', Theme.colors.darkBlue[50]]} />
         </Path>
       </Group>
       <Group transform={[{ translateY: 6 }]}>

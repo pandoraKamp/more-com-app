@@ -129,7 +129,8 @@ export const Theme = {
     },
     fontWeight: {
       regular: 'normal',
-      semibold: '800',
+      semibold: '600',
+      bold: '800',
     },
     fontSize: {
       h1: 64,
