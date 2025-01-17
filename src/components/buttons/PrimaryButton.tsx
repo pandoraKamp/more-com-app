@@ -1,0 +1,43 @@
+import React, { useMemo } from 'react';
+import { ColorSchemeName, StyleSheet, Text, TouchableOpacity, useColorScheme } from 'react-native';
+import { useT } from '@transifex/react';
+import { Theme } from '@theme';
+
+type Props = {
+  primaryLabel: string;
+  isDisabled?: boolean;
+  onPress: () => void;
+};
+
+const PrimaryButton = (props: Props) => {
+  const { primaryLabel, isDisabled = false, onPress } = props;
+  const t = useT();
+  const mode = useColorScheme();
+  const styles = useMemo(() => createStyles(mode, isDisabled), [mode, isDisabled]);
+
+  return (
+    <TouchableOpacity style={styles.container} disabled={isDisabled} onPress={onPress}>
+      <Text style={styles.label}>{t(primaryLabel)}</Text>
+    </TouchableOpacity>
+  );
+};
+
+const createStyles = (mode: ColorSchemeName, isDisabled: boolean) =>
+  StyleSheet.create({
+    container: {
+      backgroundColor: isDisabled ? Theme.colors.darkBlue[50] : Theme.colors.purple[500],
+      paddingVertical: 16,
+      paddingHorizontal: 24,
+      borderRadius: 24,
+      width: '100%',
+    },
+    label: {
+      color: isDisabled ? Theme.colors.darkBlue[200] : '#FFFFFF',
+      fontSize: 16,
+      fontFamily: Theme.fonts.fontFamily.semibold,
+      includeFontPadding: false,
+      alignSelf: 'center',
+    },
+  });
+
+export default PrimaryButton;

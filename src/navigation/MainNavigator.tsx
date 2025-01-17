@@ -17,6 +17,7 @@ import InitializationWrapper from './InitializationWrapper';
 
 // Screens
 import Profile from '../screens/Profile';
+import SearchScreen from '../screens/Search/SearchScreenHOC';
 
 function HomeScreen() {
   const { login, logout } = useAuth();
@@ -40,14 +41,6 @@ function TicketsScreen() {
   return (
     <View style={styles.screen}>
       <Text>Tickets!</Text>
-    </View>
-  );
-}
-
-function SearchScreen() {
-  return (
-    <View style={styles.screen}>
-      <Text>Search!</Text>
     </View>
   );
 }
@@ -154,7 +147,8 @@ const styles = StyleSheet.create({
     height: 82,
     borderTopWidth: 0,
     elevation: 0,
-    backgroundColor: Theme.colors.grey[200],
+    position: 'absolute',
+    backgroundColor: 'transparent',
   },
   itemContainer: {
     paddingTop: 20,
