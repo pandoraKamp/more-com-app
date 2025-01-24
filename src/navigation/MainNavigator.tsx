@@ -18,24 +18,7 @@ import InitializationWrapper from './InitializationWrapper';
 // Screens
 import Profile from '../screens/Profile';
 import SearchScreen from '../screens/Search/SearchScreenHOC';
-
-function HomeScreen() {
-  const { login, logout } = useAuth();
-  const { isAuthenticated } = useAuthStore();
-
-  return (
-    <View style={styles.screen}>
-      <Text>Home!</Text>
-      <Button title="Login" onPress={() => login()} />
-      {isAuthenticated && (
-        <>
-          <Button title="Refresh" onPress={() => refreshUserToken()} />
-          <Button title="Revoke" onPress={() => logout()} />
-        </>
-      )}
-    </View>
-  );
-}
+import HomeScreen from '../screens/Home/HomeScreen';
 
 function TicketsScreen() {
   return (
