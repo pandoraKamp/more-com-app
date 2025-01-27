@@ -1,10 +1,12 @@
 import React, { useRef, useState } from 'react';
-import { useEventStore } from '@store';
 import { Image, TouchableOpacity, Dimensions, StyleSheet, View } from 'react-native';
 import Carousel from 'react-native-snap-carousel';
-import * as Progress from 'react-native-progress'; // Install this: npm install react-native-progress
-import Spacer from '@components/Spacer';
+import * as Progress from 'react-native-progress';
+
+import { useEventStore } from '@store';
+
 import { Theme } from '@theme';
+import Spacer from '@components/Spacer';
 
 type Props = {
   campaignEvents: string[];
