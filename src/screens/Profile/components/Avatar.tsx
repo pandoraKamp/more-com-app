@@ -1,16 +1,26 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { Theme } from '@theme';
 import Spacer from '@components/Spacer';
 
-export default function ProfileAvatar() {
+type AvatarProps = {
+  profileImg?: string;
+  name?: string;
+  initials?: string;
+};
+
+export default function Avatar({ profileImg, name, initials }: AvatarProps) {
   return (
     <View style={styles.avatarContainer}>
       <View style={styles.avatar}>
-        <Text style={styles.initials}>BK</Text>
+        {profileImg ? (
+          <Image source={{ uri: profileImg }} alt="profile-picture" />
+        ) : (
+          <Text style={styles.initials}>{initials}</Text>
+        )}
       </View>
       <Spacer spacing={16}/>
-      <Text style={styles.name}>Barbie Ken</Text>
+      {name && <Text style={styles.name}>{name}</Text>}
     </View>
   );
 }
