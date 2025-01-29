@@ -47,7 +47,7 @@ export default function MainNavigator() {
 
   const tabBarVisibility = (route) => {
     const routeName = getFocusedRouteNameFromRoute(route) ?? 'Home';
-    if (routeName === 'Profile' || routeName === 'Home' || routeName === 'Search' || routeName === 'Orders') {
+    if (routeName === 'Profile' || routeName === 'Home' || routeName === 'Search' || routeName === 'Orders' || routeName === 'Login') {
       return {};
     }
     return { display: 'none' };
