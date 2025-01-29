@@ -61,117 +61,110 @@ export default function MyProfile() {
   const onSubmit = (formData: FormData) => updateUser(formData);
 
   return (
-    <KeyboardBehaviorWrapper>
-      <SafeAreaView style={styles.container}>
-        <Header title="My Profile" />
-        <ScrollView
-          bounces={false}
-          contentInsetAdjustmentBehavior="always"
-          overScrollMode="always"
-          showsVerticalScrollIndicator={true}
-        >
-          <Avatar initials={`${data?.firstName[0]}${data?.lastName[0]}`} />
-          <View style={styles.formContainer}>
-            <Label label="First Name">
-              <Controller
-                control={control}
-                render={({ field: { onChange, onBlur, value } }) => (
-                  <Input placeholder="" onBlur={onBlur} onChangeText={onChange} value={value} />
-                )}
-                name="firstName"
-              />
-            </Label>
-            <Separator />
-            <Label label="Last Name">
-              <Controller
-                control={control}
-                render={({ field: { onChange, onBlur, value } }) => (
-                  <Input placeholder="" onBlur={onBlur} onChangeText={onChange} value={value} />
-                )}
-                name="lastName"
-              />
-            </Label>
-            <Separator />
-            <Label label="Email">
-              <Controller
-                control={control}
-                rules={{
-                  required: true,
-                  pattern: { value: /[a-z0-9]+@[a-z]+.[a-z]{2,3}/, message: 'Not an valid email' },
-                }}
-                render={({ field: { onChange, onBlur, value } }) => (
-                  <Input
-                    placeholder=""
-                    autoCapitalize="none"
-                    inputMode="email"
-                    onBlur={onBlur}
-                    onChangeText={onChange}
-                    value={value}
-                  />
-                )}
-                name="email"
-              />
-            </Label>
-            <Separator />
-            <Label
-              label="Mobile"
-              leftElement={() => (
-                <Pressable onPress={() => setIsVisible(true)}>
-                  <Text>+30</Text>
-                </Pressable>
+    <SafeAreaView style={styles.container}>
+      <Header title="My Profile" />
+      <ScrollView contentContainerStyle={{ flex: 1 }}>
+        <Avatar initials={`${data?.firstName[0]}${data?.lastName[0]}`} />
+        <View style={styles.formContainer}>
+          <Label label="First Name">
+            <Controller
+              control={control}
+              render={({ field: { onChange, onBlur, value } }) => (
+                <Input placeholder="" onBlur={onBlur} onChangeText={onChange} value={value} />
               )}
-            >
-              <Controller
-                control={control}
-                rules={{
-                  pattern: {
-                    value: /^(\+\d{1,2}\s?)?1?-?\.?\s?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}$/,
-                    message: 'Not a valid phone number',
-                  },
-                }}
-                render={({ field: { onChange, onBlur, value } }) => (
-                  <Input
-                    placeholder=""
-                    returnKeyType="done"
-                    inputMode="numeric"
-                    autoCapitalize="none"
-                    onBlur={onBlur}
-                    onChangeText={onChange}
-                    value={value}
-                  />
-                )}
-                name="phonenumber"
-              />
+              name="firstName"
+            />
+          </Label>
+          <Separator />
+          <Label label="Last Name">
+            <Controller
+              control={control}
+              render={({ field: { onChange, onBlur, value } }) => (
+                <Input placeholder="" onBlur={onBlur} onChangeText={onChange} value={value} />
+              )}
+              name="lastName"
+            />
+          </Label>
+          <Separator />
+          <Label label="Email">
+            <Controller
+              control={control}
+              rules={{
+                required: true,
+                pattern: { value: /[a-z0-9]+@[a-z]+.[a-z]{2,3}/, message: 'Not an valid email' },
+              }}
+              render={({ field: { onChange, onBlur, value } }) => (
+                <Input
+                  placeholder=""
+                  autoCapitalize="none"
+                  inputMode="email"
+                  onBlur={onBlur}
+                  onChangeText={onChange}
+                  value={value}
+                />
+              )}
+              name="email"
+            />
+          </Label>
+          <Separator />
+          <Label
+            label="Mobile"
+            leftElement={() => (
+              <Pressable onPress={() => setIsVisible(true)}>
+                <Text>+30</Text>
+              </Pressable>
+            )}
+          >
+            <Controller
+              control={control}
+              rules={{
+                pattern: {
+                  value: /^(\+\d{1,2}\s?)?1?-?\.?\s?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}$/,
+                  message: 'Not a valid phone number',
+                },
+              }}
+              render={({ field: { onChange, onBlur, value } }) => (
+                <Input
+                  placeholder=""
+                  returnKeyType="done"
+                  inputMode="numeric"
+                  autoCapitalize="none"
+                  onBlur={onBlur}
+                  onChangeText={onChange}
+                  value={value}
+                />
+              )}
+              name="phonenumber"
+            />
+          </Label>
+          <Separator />
+          <Pressable onPress={() => setDatePickerVisible(true)}>
+            <Label label="Birthday">
+              <Text>{date.toDateString()}</Text>
             </Label>
-            <Separator />
-            <Pressable onPress={() => setDatePickerVisible(true)}>
-              <Label label="Birthday">
-                <Text>{date.toDateString()}</Text>
-              </Label>
-            </Pressable>
-            <Separator />
-            <Label label="Country">
-              <Controller
-                control={control}
-                render={({ field: { onChange, onBlur, value } }) => (
-                  <Input placeholder="" onBlur={onBlur} onChangeText={onChange} value={value} />
-                )}
-                name="country"
-              />
-            </Label>
-            <Separator />
-          </View>
-        </ScrollView>
-        <PrimaryButton text="Save" style={styles.button} onPress={handleSubmit(onSubmit)} />
-        <PhoneSelectModal isVisible={isVisible} onClose={() => setIsVisible(false)} />
-        <DatePickerModal
-          isVisible={isDatePickerVisible}
-          selected={date}
-          onSelect={setDate}
-          onDismiss={() => setDatePickerVisible(false)}
-        />
-      </SafeAreaView>
-    </KeyboardBehaviorWrapper>
+          </Pressable>
+          <Separator />
+          <Label label="Country">
+            <Controller
+              control={control}
+              render={({ field: { onChange, onBlur, value } }) => (
+                <Input placeholder="" onBlur={onBlur} onChangeText={onChange} value={value} />
+              )}
+              name="country"
+            />
+          </Label>
+          <Separator />
+        </View>
+      </ScrollView>
+      <PrimaryButton primaryLabel="Save" onPress={handleSubmit(onSubmit)} />
+      <PhoneSelectModal isVisible={isVisible} onClose={() => setIsVisible(false)} />
+      <DatePickerModal
+        isVisible={isDatePickerVisible}
+        selected={date}
+        onSelect={setDate}
+        onDismiss={() => setDatePickerVisible(false)}
+      />
+    </SafeAreaView>
   );
 }
 

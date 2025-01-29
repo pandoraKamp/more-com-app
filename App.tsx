@@ -6,11 +6,13 @@ import { tx } from '@transifex/native';
 import NetInfo from '@react-native-community/netinfo';
 import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+
 import { Theme } from '@theme';
 import MemoryCache from '@utils/MemoryCache';
 import { chooseLocale } from '@utils/localizationUtils';
-import ProfileStack from '@screens/Profile';
+
 import InitializationWrapper from './InitializationWrapper';
+import MainNavigator from '@navigation/MainNavigator';
 
 tx.init({
   token: Config.TX_TOKEN,
@@ -38,7 +40,7 @@ function App(): JSX.Element {
           <InitializationWrapper>
             <View style={styles.container}>
               <StatusBar barStyle="dark-content" backgroundColor={Theme.colors.grey[200]} />
-              <ProfileStack />
+                <MainNavigator />
             </View>
           </InitializationWrapper>
         </GestureHandlerRootView>
