@@ -27,12 +27,10 @@ const styles = StyleSheet.create({
   container: { flexDirection: 'row', width: '100%', alignItems: 'center' },
   labelContainer: { width: '25%' },
   label: {
-    fontSize: 12,
+    fontSize: Theme.fonts.fontSize.body2,
     lineHeight: 16,
     paddingRight: 16,
-    fontWeight: '600',
-    fontFamily: 'AvertaPE-Regular',
+    fontWeight: Theme.fonts.fontWeight.semibold,
     color: Theme.colors.darkBlue[900],
-    textAlign: 'left',
   },
 });

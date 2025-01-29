@@ -28,8 +28,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     width: '100%',
     alignItems: 'center',
-    justifyContent: 'space-between',
     paddingBottom: 36,
+    paddingTop: 16,
   },
   leftContainer: {
     flex: 1,
@@ -40,11 +40,8 @@ const styles = StyleSheet.create({
   title: {
     color: '#000',
     textAlign: 'center',
-    fontFamily: 'AvertaPE-Regular',
-    fontSize: 16,
-    fontStyle: 'normal',
-    fontWeight: '600',
-    lineHeight: 24,
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontSize: Theme.fonts.fontSize.body1,
   },
   rightContainer: {
     flex: 1,

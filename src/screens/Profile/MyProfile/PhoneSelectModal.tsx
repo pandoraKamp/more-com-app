@@ -3,8 +3,7 @@ import { View, Modal, StyleSheet } from 'react-native';
 import CountriesList from './components/CountriesList';
 import PhoneSelectHeader from './components/PhoneSelectHeader';
 
-export default function PhoneSelectModal({ isVisible, onClose }: { isVisible: boolean; onClose: () => void }) {
-  const [selectedPrefix, setSelectedPrefix] = useState<{ name: string; dialCode: string; countryCode: string }>();
+export default function PhoneSelectModal({ isVisible, onClose, selectedPrefix,  setSelectedPrefix}: { isVisible: boolean; onClose: () => void }) {
 
   return (
     <Modal
