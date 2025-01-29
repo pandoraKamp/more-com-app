@@ -9,7 +9,7 @@ export const fetchUser = async () => {
     return undefined;
   }
 
-  const response = await axios.get<User>('https://preview-login.more.com/api/Users', {
+  const response = await axios.get<User>('https://login.more.com/api/Users', {
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
@@ -25,7 +25,7 @@ export const updateUser = async (user: Partial<User>) => {
     return undefined;
   }
 
-  const response = await axios.patch<User>('https://preview-login.more.com/api/Users', user, {
+  const response = await axios.patch<User>('https://login.more.com/api/Users', user, {
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
