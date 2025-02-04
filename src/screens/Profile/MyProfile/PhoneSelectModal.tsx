@@ -1,10 +1,19 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, Modal, StyleSheet } from 'react-native';
 import CountriesList from './components/CountriesList';
 import PhoneSelectHeader from './components/PhoneSelectHeader';
 
-export default function PhoneSelectModal({ isVisible, onClose, selectedPrefix,  setSelectedPrefix}: { isVisible: boolean; onClose: () => void }) {
-
+export default function PhoneSelectModal({
+  isVisible,
+  hasAreaCodes,
+  onClose,
+  selectedPrefix,
+  setSelectedPrefix,
+}: {
+  isVisible: boolean;
+  hasAreaCodes: boolean;
+  onClose: () => void;
+}) {
   return (
     <Modal
       visible={isVisible}
@@ -17,7 +26,11 @@ export default function PhoneSelectModal({ isVisible, onClose, selectedPrefix,  
       <View style={styles.container}>
         <PhoneSelectHeader onClose={onClose} />
         <View>
-          <CountriesList onSelectCountry={(country) => setSelectedPrefix(country)} selected={selectedPrefix} />
+          <CountriesList
+            onSelectCountry={(country) => setSelectedPrefix(country)}
+            selected={selectedPrefix}
+            hasAreaCodes={hasAreaCodes}
+          />
         </View>
       </View>
     </Modal>

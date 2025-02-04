@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import SectionHeader from './SectionHeader';
 import { MoreIcons } from '@components/icons';
 import { Theme } from '@theme';
+import Item from './Item';
 
 export default function SelectedItem({
   selected,
@@ -12,13 +13,7 @@ export default function SelectedItem({
   return (
     <View style={styles.selectedContainer}>
       <SectionHeader section={{ title: 'Current' }} />
-      <View style={styles.itemContainer}>
-        <View style={styles.dataContainer}>
-          <Text style={styles.dialCode}>{selected.dialCode}</Text>
-          <Text style={styles.country}>{selected.name}</Text>
-        </View>
-        <MoreIcons name="check" size={24} color={Theme.colors.purple[500]} />
-      </View>
+      <Item item={selected} onPress={()=>{}} selected={true}/>
     </View>
   );
 }

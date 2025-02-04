@@ -15,6 +15,7 @@ import Separator from '../../Separator';
 import SelectedItem from './SelectedItem';
 import { getSectionedCountries } from './dataUtil';
 import Item from './Item';
+import Spacer from '@components/Spacer';
 
 const countries = getSectionedCountries();
 
@@ -25,9 +26,11 @@ const ItemSeparatorComponent = () => <Separator margin={16} />;
 export default function CountriesList({
   selected,
   onSelectCountry,
+  hasAreaCodes,
 }: {
   selected?: { name: string; dialCode: string; countryCode: string };
   onSelectCountry?: (country: { name: string; dialCode: string; countryCode: string }) => void;
+  hasAreaCodes: boolean;
 }) {
   const [searchText, setSearchText] = useState<string>();
   const visible = useSharedValue(true);
@@ -111,9 +114,13 @@ export default function CountriesList({
     | SectionListRenderItem<unknown, unknown>
     | SharedValue<SectionListRenderItem<unknown, unknown> | undefined>
     | undefined = ({ item }: { item: { name: string; dialCode: string; countryCode: string } }) => (
-    <Item item={item} onPress={onPressItem} />
+    <Item
+      item={item}
+      onPress={onPressItem}
+      selected={item?.countryCode === selected?.countryCode}
+      hasAreaCodes={hasAreaCodes}
+    />
   );
-
   return (
     <>
       <Animated.View style={[styles.headerContainer, animatedSearchStyles]}>
@@ -134,7 +141,9 @@ export default function CountriesList({
         scrollEventThrottle={15}
         bounces={false}
         stickySectionHeadersEnabled={false}
+        showsVerticalScrollIndicator={false}
       />
+      <Spacer spacing={32} />
     </>
   );
 }

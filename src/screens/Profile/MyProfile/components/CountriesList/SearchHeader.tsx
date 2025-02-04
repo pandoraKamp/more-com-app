@@ -35,8 +35,8 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     flex: 1,
-    borderRadius: 8,
-    borderColor: Theme.colors.darkBlue[900],
+    borderRadius: 24,
+    borderColor: Theme.colors.darkBlue[300],
     borderWidth: 1,
     paddingHorizontal: 8,
     height: 32,
@@ -53,6 +53,8 @@ const styles = StyleSheet.create({
     color: Theme.colors.darkBlue[900],
     paddingVertical: 4,
     flex: 1,
+    borderRadius: 24,
+    height: 32
   },
   clearIconContainer: {
     paddingVertical: 4,
