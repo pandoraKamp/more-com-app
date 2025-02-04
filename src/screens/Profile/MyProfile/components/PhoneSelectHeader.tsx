@@ -1,13 +1,16 @@
 import { IconButton } from '@components/buttons';
+import { Theme } from '@theme';
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 export default function PhoneSelectHeader({ onClose }: { onClose: () => void }) {
   return (
     <View style={styles.container}>
       <IconButton name="cross" size={36} color="black" onPress={onClose} />
       <Text style={styles.title}>Choose your country code</Text>
-      <View style={styles.right} />
+      <TouchableOpacity onPress={onClose}>
+        <Text style={styles.button}>Done</Text>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -22,14 +25,14 @@ const styles = StyleSheet.create({
     zIndex: 100,
   },
   title: {
-    fontFamily: 'AvertaPE-Regular',
-    fontSize: 16,
-    fontWeight: '600',
     lineHeight: 24,
     textAlign: 'center',
+    fontWeight: Theme.fonts.fontWeight.semibold,
+    fontSize: Theme.fonts.fontSize.body1,
   },
-  right: {
-    width: 24,
-    height: 24,
+  button: {
+    color: Theme.colors.purple[500],
+    fontSize: Theme.fonts.fontSize.body2,
+    fontWeight: Theme.fonts.fontWeight.semibold,
   },
 });
