@@ -3,6 +3,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import DatePicker from 'react-native-date-picker';
 
+import { parseDate } from '../helpers/formUtils';
+
 export default function DatePickerModal({
   isVisible,
   selected,
@@ -14,7 +16,7 @@ export default function DatePickerModal({
   onSelect: (date: Date) => void;
   onDismiss: () => void;
 }) {
-  const [date, setDate] = useState(selected ?? new Date());
+  const [date, setDate] = useState(parseDate(selected) ?? new Date());
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
 
   useEffect(() => {
