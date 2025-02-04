@@ -17,7 +17,6 @@ interface FormFieldProps extends TextInputProps {
 const FormField = (props: FormFieldProps) => {
 
   return (
-    <View style={{flex: 1}}>
       <Controller
         control={props.control}
         rules={props.rules}
@@ -35,13 +34,11 @@ const FormField = (props: FormFieldProps) => {
         )}
         name={props.name}
       />
-      </View>
   );
 };
 
 const styles = StyleSheet.create({
   input: {
-    width: 'auto',
     paddingVertical: 8,
     fontSize: 16,
     fontWeight: Theme.fonts.fontWeight.regular,
