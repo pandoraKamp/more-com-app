@@ -25,11 +25,28 @@ export const updateUser = async (user: Partial<User>) => {
     return undefined;
   }
 
-  const response = await axios.patch<User>('https://login.more.com/api/Users', user, {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
+  const payload = {
+    update_FirstName: true,
+    FirstName: user.firstName ?? '',
+    update_LastName: true,
+    LastName: user.lastName ?? '',
+    update_Phonenumber: true,
+    Phonenumber: user.phonenumber ?? '',
+    update_BirthDate: true,
+    BirthDate: user.birthDate ?? '',
+    update_Locale: true,
+    Locale: user.country ?? '',
+  };
 
-  return response.data;
+  try {
+    const response = await axios.put<User>('https://login.more.com/api/Users', payload, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+
+    return response.data;  
+  } catch (error) {
+    throw new Error('Failed to update user');
+  }
 };
