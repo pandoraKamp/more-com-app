@@ -17,15 +17,19 @@ export function Profile() {
   const { data } = useQuery<User | undefined, Error>(['user'], fetchUser);
 
   return (
-    <SafeAreaView style={{flex: 1}}>
+    <SafeAreaView style={{ flex: 1 }}>
       <View style={styles.container}>
         <ProfileHeader />
-        <Avatar initials={`${data?.firstName[0]}${data?.lastName[0]}`} name={`${data?.firstName} ${data?.lastName}`} />
+        <Avatar
+          initials={`${data?.firstName[0]}${data?.lastName[0]}`}
+          name={`${data?.firstName} ${data?.lastName}`}
+          profileImg={data?.profilePhoto}
+        />
         <Spacer spacing={16} />
         <ProfileButtons />
         <SignOutButton />
       </View>
-   </SafeAreaView>
+    </SafeAreaView>
   );
 }
 

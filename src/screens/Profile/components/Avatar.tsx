@@ -10,16 +10,17 @@ type AvatarProps = {
 };
 
 export default function Avatar({ profileImg, name, initials }: AvatarProps) {
+
   return (
     <View style={styles.avatarContainer}>
       <View style={styles.avatar}>
         {profileImg ? (
-          <Image source={{ uri: profileImg }} alt="profile-picture" />
+          <Image source={{ uri: `data:image/png;base64,${profileImg}` }} style={styles.profilePhoto} />
         ) : (
           <Text style={styles.initials}>{initials}</Text>
         )}
       </View>
-      <Spacer spacing={16}/>
+      <Spacer spacing={16} />
       {name && <Text style={styles.name}>{name}</Text>}
     </View>
   );
@@ -31,7 +32,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingTop: 20,
-    paddingBottom: 16
+    paddingBottom: 16,
+  },
+  profilePhoto: {
+    height: 120,
+    width: 120,
+    borderRadius: 60,
   },
   avatar: {
     flexDirection: 'column',
