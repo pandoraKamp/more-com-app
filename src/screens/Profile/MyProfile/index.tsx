@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Pressable, StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useForm, Controller, Form } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { ScrollView } from 'react-native-gesture-handler';
 import { Theme } from '@theme';
 import { User } from '@types';
@@ -12,55 +12,78 @@ import Header from '../components/Header';
 import Avatar from '../components/Avatar';
 import Label from './Label';
 import Separator from './Separator';
-import KeyboardBehaviorWrapper from './KeyboardBehaviorWrapper';
 import PhoneSelectModal from './PhoneSelectModal';
-import DatePicker from 'react-native-date-picker';
 import DatePickerModal from './DatePickerModal';
 import FormField from './FormField';
+import Spacer from '@components/Spacer';
+import DatePickerField from './DatePickerField';
+import { formatDate, parseDate, parsePhoneNumber } from '../helpers/formUtils';
+import { MoreIcons } from '@components/icons';
 
 type FormData = Pick<User, 'firstName' | 'lastName' | 'email' | 'phonenumber' | 'birthDate' | 'country'>;
 
-const Input = (props: TextInputProps) => {
-  return (
-    <TextInput
-      {...props}
-      style={{
-        width: '100%',
-        paddingVertical: 13,
-        fontSize: 16,
-        fontWeight: '400',
-        fontFamily: 'AvertaPE-Regular',
-      }}
-      cursorColor={Theme.colors.purple[500]}
-      selectionColor={Theme.colors.purple[300]}
-    />
-  );
-};
-
 export default function MyProfile() {
   const [isVisible, setIsVisible] = useState<boolean>(false);
+  const [hasAreaCodes, setHasAreaCodes] = useState<boolean>(false);
   const [isDatePickerVisible, setDatePickerVisible] = useState<boolean>(false);
   const updateUserProfile = useMutation((user: Partial<User>) => updateUser(user));
   const { data } = useQuery<User | undefined, Error>(['user'], fetchUser);
-  const [date, setDate] = useState(undefined);
-  const [selectedPrefix, setSelectedPrefix] = useState<{ name: string; dialCode: string; countryCode: string }>();
-  console.log({ selectedPrefix });
+  const formFields = ['firstName', 'lastName', 'email', 'phonenumber', 'birthDate', 'country'];
+  const [date, setDate] = useState(parseDate(data?.birthDate));
+  const { areaCode, number } = parsePhoneNumber(data?.phonenumber || '');
+  const [selectedPrefix, setSelectedPrefix] = useState<
+    { name: string; dialCode: string; countryCode: string } | undefined
+  >(areaCode ? { name: '', dialCode: areaCode, countryCode: '' } : undefined);
+
   const {
     control,
     handleSubmit,
-    formState: { errors },
+    setValue,
+    reset,
+    formState: { errors, dirtyFields },
   } = useForm<FormData>({
     defaultValues: {
       firstName: data?.firstName ?? '',
       lastName: data?.lastName ?? '',
       email: data?.email ?? '',
-      phonenumber: data?.phonenumber ?? '',
+      phonenumber: number ?? '',
       birthDate: data?.birthDate ?? '',
       country: data?.country ?? 'EN',
     },
   });
 
-  const onSubmit = (formData: FormData) => updateUser(formData);
+  useEffect(() => {
+    if (data) {
+      const { areaCode, number } = parsePhoneNumber(data.phonenumber || '');
+      setSelectedPrefix(areaCode ? { name: '', dialCode: areaCode, countryCode: '' } : undefined);
+
+      reset({
+        firstName: data.firstName ?? '',
+        lastName: data.lastName ?? '',
+        email: data.email ?? '',
+        phonenumber: number,
+        birthDate: data.birthDate ?? '',
+        country: data.country ?? 'EN',
+      });
+    }
+  }, [data, reset]);
+
+  const onSubmit = (formData: FormData) => {
+    const fullPhoneNumber =
+      selectedPrefix?.dialCode && formData.phonenumber
+        ? `${selectedPrefix?.dialCode} ${formData.phonenumber}`
+        : formData.phonenumber;
+
+    const updatedFormData = {
+      ...formData,
+      phonenumber: fullPhoneNumber,
+    };
+
+    updateUserProfile.mutate(updatedFormData);
+  };
+
+  const isDirty = formFields.map((field) => dirtyFields[field]).some(Boolean);
+  console.log({ hasAreaCodes });
 
   return (
     <SafeAreaView style={styles.container}>
@@ -90,33 +113,79 @@ export default function MyProfile() {
           </Label>
           <Separator />
           <Label label="Mobile">
-            <FormField
-              label="Mobile"
-              name="phonenumber"
-              placeholder="Mobile number"
-              rules={{
-                pattern: {
-                  value: /^(\+\d{1,2}\s?)?1?-?\.?\s?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}$/,
-                  message: 'Not a valid phone number',
-                },
-              }}
-              control={control}
-            />
+            {selectedPrefix || data?.phonenumber ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' }}>
+                <Pressable
+                  onPress={() => {
+                    setIsVisible(true);
+                    setHasAreaCodes(true);
+                  }}
+                >
+                  <Text style={styles.placeholder}>{`+${selectedPrefix?.dialCode}`}</Text>
+                </Pressable>
+                <Spacer spacing={4} horizontal />
+                <FormField
+                  label="Mobile"
+                  name="phonenumber"
+                  placeholder="Mobile number"
+                  rules={{
+                    pattern: {
+                      value: /^(\+\d{1,2}\s?)?1?-?\.?\s?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}$/,
+                      message: 'Not a valid phone number',
+                    },
+                  }}
+                  control={control}
+                />
+              </View>
+            ) : (
+              <Pressable
+                onPress={() => {
+                  setIsVisible(true);
+                  setHasAreaCodes(true);
+                }}
+              >
+                <Text style={[styles.placeholder, { color: Theme.colors.darkBlue[100] }]}>Mobile number</Text>
+              </Pressable>
+            )}
           </Label>
           <Separator />
+          <DatePickerField
+            control={control}
+            name="birthDate"
+            label="Date of Birth"
+            placeholder="DD/MM/YYYY"
+            selectedDate={date}
+            onShow={(onChange) => {
+              setDatePickerVisible(true);
+              setDate(onChange);
+            }}
+          />
+          <Separator />
+          <Label label="Country">
+            <Pressable onPress={() => setIsVisible(true)}>
+              <MoreIcons name={'chevron-right'} size={24} color={Theme.colors.darkBlue[900]} />
+            </Pressable>
+          </Label>
         </View>
       </ScrollView>
-      <PrimaryButton primaryLabel="Save" onPress={handleSubmit(onSubmit)} />
+      <PrimaryButton primaryLabel="Save" onPress={handleSubmit(onSubmit)} isDisabled={!isDirty && !!errors} />
       <PhoneSelectModal
         isVisible={isVisible}
-        onClose={() => setIsVisible(false)}
+        hasAreaCodes={hasAreaCodes}
+        onClose={() => {
+          setIsVisible(false);
+          setHasAreaCodes(false);
+        }}
         selectedPrefix={selectedPrefix}
         setSelectedPrefix={setSelectedPrefix}
       />
       <DatePickerModal
         isVisible={isDatePickerVisible}
         selected={date}
-        onSelect={setDate}
+        onSelect={(newDate) => {
+          setDate(newDate);
+          setValue('birthDate', formatDate(newDate));
+        }}
         onDismiss={() => setDatePickerVisible(false)}
       />
     </SafeAreaView>
@@ -136,5 +205,10 @@ const styles = StyleSheet.create({
   button: {
     position: 'absolute',
     bottom: 40,
+  },
+  placeholder: {
+    paddingVertical: 8,
+    fontSize: 16,
+    fontWeight: Theme.fonts.fontWeight.regular,
   },
 });
