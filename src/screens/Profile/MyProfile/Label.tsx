@@ -13,9 +13,7 @@ export default function Label(props: PropsWithChildren<Label>) {
 
   return (
     <View style={styles.container}>
-      <View style={styles.labelContainer}>
-        <Text style={styles.label}>{label}</Text>
-      </View>
+      <Text style={styles.label}>{label}</Text>
       {LeftElement && <LeftElement />}
       {props.children}
       {RightElement && <RightElement />}
@@ -24,8 +22,7 @@ export default function Label(props: PropsWithChildren<Label>) {
 }
 
 const styles = StyleSheet.create({
-  container: { flexDirection: 'row', width: '100%', alignItems: 'center' },
-  labelContainer: { width: '25%' },
+  container: { flexDirection: 'row', width: '100%', alignItems: 'center', justifyContent: 'space-between' },
   label: {
     fontSize: Theme.fonts.fontSize.body2,
     lineHeight: 16,
