@@ -22,7 +22,7 @@ export default function ProfileButtons() {
   return (
     <View style={styles.container}>
       <ProfileButton
-        title="My Profile"
+        title="My account"
         onPress={() => navigation.navigate('MyProfile')}
         leftIconProps={{
           name: 'profile-profile',

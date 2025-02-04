@@ -64,7 +64,7 @@ export default function MyProfile() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Header title="My Account" />
+      <Header title="My account" />
       <ScrollView contentContainerStyle={{ flex: 1 }}>
         <Avatar initials={`${data?.firstName[0]}${data?.lastName[0]}`} profileImg={data?.profilePhoto} />
         <View style={styles.formContainer}>
