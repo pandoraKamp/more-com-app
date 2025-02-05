@@ -1,5 +1,5 @@
 import { Theme } from '@theme';
-import { StyleSheet, TextInput, TextInputProps, View } from 'react-native';
+import { StyleSheet, TextInput, TextInputProps } from 'react-native';
 import { Controller } from 'react-hook-form';
 
 
@@ -39,10 +39,8 @@ const FormField = (props: FormFieldProps) => {
 
 const styles = StyleSheet.create({
   input: {
-    paddingVertical: 8,
     fontSize: 16,
     fontWeight: Theme.fonts.fontWeight.regular,
-    textAlign: 'right'
   },
 });
 

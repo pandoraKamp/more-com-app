@@ -27,6 +27,7 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     lineHeight: 16,
     paddingRight: 16,
+    paddingVertical: 12,
     fontWeight: Theme.fonts.fontWeight.semibold,
     color: Theme.colors.darkBlue[900],
   },

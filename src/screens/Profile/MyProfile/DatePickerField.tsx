@@ -14,7 +14,7 @@ const DatePickerField = ({ control, name, label, placeholder, onShow }) => {
         const parsedValue = parseDate(value);
         
         return (
-          <View style={styles.container}>
+          <View>
             <Label label={label}>
               <Pressable onPress={() => onShow(onChange)}>
                 <Text style={[styles.placeholder, value ? {} : { color: Theme.colors.darkBlue[100] }]}>
@@ -30,9 +30,6 @@ const DatePickerField = ({ control, name, label, placeholder, onShow }) => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    paddingVertical: 8,
-  },
   placeholder: {
     fontSize: 16,
     fontWeight: Theme.fonts.fontWeight.regular,
