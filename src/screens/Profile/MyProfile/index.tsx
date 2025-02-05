@@ -20,7 +20,7 @@ import CountryField from './CountryField';
 import MobileField from './MobileField';
 
 import { Theme } from '@theme';
-import { User } from '@types';
+import { Country, User } from '@types';
 
 const countries = require('./components/CountriesList/countries.json') as Country[];
 type FormData = Pick<User, 'firstName' | 'lastName' | 'email' | 'phonenumber' | 'birthDate' | 'country'>;
@@ -92,7 +92,6 @@ export default function MyProfile() {
         required: true,
         pattern: { value: /[a-z0-9]+@[a-z]+.[a-z]{2,3}/, message: 'Not an valid email' },
       },
-      disabled: true,
     },
   ];
 
@@ -105,7 +104,7 @@ export default function MyProfile() {
           {contactFields?.map((field) => (
             <>
               <Label label={field.label}>
-                <FormField name={field.name} control={control} disabled={field?.disabled} rules={field?.rules} />
+                <FormField name={field.name} control={control} rules={field?.rules} />
               </Label>
               <Separator />
             </>
