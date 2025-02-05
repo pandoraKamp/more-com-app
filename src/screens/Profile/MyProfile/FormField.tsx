@@ -5,6 +5,7 @@ import { Controller } from 'react-hook-form';
 
 interface FormFieldProps extends TextInputProps {
     name: string;
+    disabled?: boolean;
     rules?: {
         isRequired?: boolean;
         pattern?: RegExp;
@@ -23,6 +24,7 @@ const FormField = (props: FormFieldProps) => {
         render={({field: {onBlur, onChange, value}}) => (
           <TextInput
             {...props}
+            editable={!props.disabled}
             onChangeText={onChange}
             onBlur={onBlur}
             value={value}

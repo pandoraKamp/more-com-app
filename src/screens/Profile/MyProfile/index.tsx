@@ -80,33 +80,34 @@ export default function MyProfile() {
 
   const isDirty = formFields.map((field) => dirtyFields[field]).some(Boolean);
 
+  const contactFields = [
+    { label: 'First Name', name: 'firstName' },
+    { label: 'Last Name', name: 'lastName' },
+    {
+      label: 'Email',
+      name: 'email',
+      rules: {
+        required: true,
+        pattern: { value: /[a-z0-9]+@[a-z]+.[a-z]{2,3}/, message: 'Not an valid email' },
+      },
+      disabled: true,
+    },
+  ];
+
   return (
     <SafeAreaView style={styles.container}>
       <Header title="My account" />
       <ScrollView contentContainerStyle={{ flex: 1 }}>
         <Avatar initials={`${data?.firstName[0]}${data?.lastName[0]}`} profileImg={data?.profilePhoto} />
         <View style={styles.formContainer}>
-          <Label label="First Name">
-            <FormField name="firstName" control={control} />
-          </Label>
-          <Separator />
-          <Label label="Last Name">
-            <FormField name="lastName" control={control} />
-          </Label>
-          <Separator />
-          <Label label="Email">
-            <FormField
-              label="Email"
-              name="email"
-              placeholder="Email"
-              rules={{
-                required: true,
-                pattern: { value: /[a-z0-9]+@[a-z]+.[a-z]{2,3}/, message: 'Not an valid email' },
-              }}
-              control={control}
-            />
-          </Label>
-          <Separator />
+          {contactFields?.map((field) => (
+            <>
+              <Label label={field.label}>
+                <FormField name={field.name} control={control} disabled={field?.disabled} rules={field?.rules} />
+              </Label>
+              <Separator />
+            </>
+          ))}
           <MobileField
             control={control}
             isVisible={isVisible}
