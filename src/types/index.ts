@@ -34,5 +34,6 @@ export type Country = {
 export const StatusType = {
   IDLE: 'idle',
   LOADING: 'loading',
-  SUCCESS: 'success'
+  SUCCESS: 'success',
+  ERROR: 'error'
 }

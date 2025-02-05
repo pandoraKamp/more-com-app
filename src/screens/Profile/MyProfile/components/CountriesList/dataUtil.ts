@@ -1,8 +1,6 @@
-const countriesFile = require('./countries.json') as {
-  name: string;
-  dialCode: string;
-  countryCode: string;
-}[];
+import { Country } from "@types";
+
+const countriesFile = require('./countries.json') as Country[];
 
 export const getSectionedCountries = () => {
   const countriesMap = countriesFile.reduce((accumulator, current) => {
