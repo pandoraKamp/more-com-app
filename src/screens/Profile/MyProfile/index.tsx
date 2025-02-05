@@ -47,7 +47,7 @@ export default function MyProfile() {
     handleSubmit,
     setValue,
     reset,
-    formState: { errors, dirtyFields },
+    formState: { errors, isDirty},
   } = useForm<FormData>({
     defaultValues: {
       firstName: data?.firstName ?? '',
@@ -76,8 +76,6 @@ export default function MyProfile() {
   const onSubmit = (formData: FormData) => {
     mutate(formData);
   };
-
-  const isDirty = formFields.map((field) => dirtyFields[field]).some(Boolean);
 
   const contactFields = [
     { label: 'First Name', name: 'firstName' },
@@ -139,7 +137,7 @@ export default function MyProfile() {
       <PrimaryButton
         primaryLabel="Save"
         onPress={handleSubmit(onSubmit)}
-        isDisabled={(!isDirty && !!errors) || status === StatusType.LOADING}
+        isDisabled={(!isDirty && !!errors) || status !== StatusType.IDLE}
       />
       <DatePickerModal
         isVisible={isDatePickerVisible}
