@@ -1,7 +1,6 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import SectionHeader from './SectionHeader';
-import { MoreIcons } from '@components/icons';
 import { Theme } from '@theme';
 import Item from './Item';
 import { Country } from '@types';
