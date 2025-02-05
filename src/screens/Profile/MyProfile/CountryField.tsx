@@ -37,7 +37,7 @@ const CountryField = (props: CountryFieldProps) => {
               isVisible={isCountryVisible}
               hasAreaCodes={false}
               onClose={() => {
-                onChange(selectedCountry?.countryCode);
+                onChange(selectedCountry?.countryCode?.toLowerCase());
                 setIsCountryVisible(false);
               }}
               selected={selectedCountry}

@@ -22,6 +22,7 @@ import MobileField from './MobileField';
 import { Theme } from '@theme';
 import { User } from '@types';
 
+const countries = require('./components/CountriesList/countries.json') as Country[];
 type FormData = Pick<User, 'firstName' | 'lastName' | 'email' | 'phonenumber' | 'birthDate' | 'country'>;
 
 export default function MyProfile() {
@@ -34,12 +35,15 @@ export default function MyProfile() {
   const formFields = ['firstName', 'lastName', 'email', 'phonenumber', 'birthDate', 'country'];
   const [date, setDate] = useState(parseDate(data?.birthDate));
   const [prefix, number] = data?.phonenumber ? data.phonenumber.split(' ') : ['', ''];
-  const [selectedPrefix, setSelectedPrefix] = useState<
-    { name: string; dialCode: string; countryCode: string } | undefined
-  >(prefix ? { name: '', dialCode: prefix, countryCode: '' } : undefined);
-  const [selectedCountry, setSelectedCountry] = useState<
-    { name: string; dialCode: string; countryCode: string } | undefined
-  >({ name: 'Greece', dialCode: '30', countryCode: 'GR', image: 'https://flagcdn.com/w320/gr.png' });
+  const [selectedPrefix, setSelectedPrefix] = useState<Country>(() => {
+    return countries.find((c) => c.dialCode === prefix);
+  });
+
+  const [selectedCountry, setSelectedCountry] = useState<Country>(() => {
+    return (
+      countries.find((c) => c.countryCode === data?.country?.toUpperCase())
+    );
+  });
 
   const {
     control,
@@ -54,14 +58,12 @@ export default function MyProfile() {
       email: data?.email ?? '',
       phonenumber: data?.phonenumber,
       birthDate: data?.birthDate ?? '',
-      country: data?.country ?? 'EN',
+      country: data?.country ?? 'GR',
     },
   });
 
   useEffect(() => {
     if (data) {
-      const [prefix, number] = data?.phonenumber ? data.phonenumber.split(' ') : ['', ''];
-      setSelectedPrefix(prefix ? { name: '', dialCode: prefix, countryCode: '' } : undefined);
 
       reset({
         firstName: data.firstName ?? '',
@@ -69,7 +71,7 @@ export default function MyProfile() {
         email: data.email ?? '',
         phonenumber: data.phonenumber,
         birthDate: data.birthDate ?? '',
-        country: data.country ?? 'EN',
+        country: data.country ?? 'GR',
       });
     }
   }, [data, reset]);
