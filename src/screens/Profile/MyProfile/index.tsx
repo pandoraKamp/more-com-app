@@ -20,7 +20,7 @@ import CountryField from './CountryField';
 import MobileField from './MobileField';
 
 import { Theme } from '@theme';
-import { Country, User } from '@types';
+import { Country, StatusType, User } from '@types';
 
 const countries = require('./components/CountriesList/countries.json') as Country[];
 type FormData = Pick<User, 'firstName' | 'lastName' | 'email' | 'phonenumber' | 'birthDate' | 'country'>;
@@ -28,9 +28,8 @@ type FormData = Pick<User, 'firstName' | 'lastName' | 'email' | 'phonenumber' | 
 export default function MyProfile() {
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const [isCountryVisible, setIsCountryVisible] = useState<boolean>(false);
-  const [hasAreaCodes, setHasAreaCodes] = useState<boolean>(false);
   const [isDatePickerVisible, setDatePickerVisible] = useState<boolean>(false);
-  const updateUserProfile = useMutation((user: Partial<User>) => updateUser(user));
+  const { mutate, status } = useMutation((user: Partial<User>) => updateUser(user));
   const { data } = useQuery<User | undefined, Error>(['user'], fetchUser);
   const formFields = ['firstName', 'lastName', 'email', 'phonenumber', 'birthDate', 'country'];
   const [date, setDate] = useState(parseDate(data?.birthDate));
@@ -40,9 +39,7 @@ export default function MyProfile() {
   });
 
   const [selectedCountry, setSelectedCountry] = useState<Country>(() => {
-    return (
-      countries.find((c) => c.countryCode === data?.country?.toUpperCase())
-    );
+    return countries.find((c) => c.countryCode === data?.country?.toUpperCase());
   });
 
   const {
@@ -66,18 +63,18 @@ export default function MyProfile() {
     if (data) {
 
       reset({
-        firstName: data.firstName ?? '',
-        lastName: data.lastName ?? '',
-        email: data.email ?? '',
-        phonenumber: data.phonenumber,
-        birthDate: data.birthDate ?? '',
-        country: data.country ?? 'GR',
+          firstName: data.firstName ?? '',
+          lastName: data.lastName ?? '',
+          email: data.email ?? '',
+          phonenumber: data.phonenumber,
+          birthDate: data.birthDate ?? '',
+          country: data.country ?? 'GR',
       });
     }
   }, [data, reset]);
 
   const onSubmit = (formData: FormData) => {
-    updateUserProfile.mutate(formData);
+    mutate(formData);
   };
 
   const isDirty = formFields.map((field) => dirtyFields[field]).some(Boolean);
@@ -139,7 +136,11 @@ export default function MyProfile() {
           <Separator />
         </View>
       </ScrollView>
-      <PrimaryButton primaryLabel="Save" onPress={handleSubmit(onSubmit)} isDisabled={!isDirty && !!errors} />
+      <PrimaryButton
+        primaryLabel="Save"
+        onPress={handleSubmit(onSubmit)}
+        isDisabled={(!isDirty && !!errors) || status === StatusType.LOADING}
+      />
       <DatePickerModal
         isVisible={isDatePickerVisible}
         selected={date}

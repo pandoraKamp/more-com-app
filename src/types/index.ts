@@ -30,3 +30,9 @@ export type Country = {
   dialCode: string;
   image?: string;
 };
+
+export const StatusType = {
+  IDLE: 'idle',
+  LOADING: 'loading',
+  SUCCESS: 'success'
+}
