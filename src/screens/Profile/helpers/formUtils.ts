@@ -20,13 +20,3 @@ export const parseDate = (value) => {
   const parsedDate = new Date(value);
   return isNaN(parsedDate.getTime()) ? null : parsedDate;
 };
-
-export const parsePhoneNumber = (phone: string) => {
-  if (!phone || typeof phone !== 'string') return { areaCode: '', number: '' };
-
-  const parts = phone.trim().split(/\s+/);
-  const areaCode = parts[0] || ''; 
-  const number = parts.slice(1).join('') || '';
-
-  return { areaCode, number };
-};
