@@ -33,25 +33,37 @@ const MobileField: React.FC<MobileFieldProps> = ({
           <>
             <Label label="Mobile">
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' }}>
-                <Pressable
-                  onPress={() => {
-                    setIsVisible(true);
-                  }}
-                >
-                  <Text style={styles.placeholder}>{`+${selectedPrefix?.dialCode || prefix}`}</Text>
-                </Pressable>
-                <Spacer spacing={4} horizontal />
-                <TextInput
-                  value={number}
-                  onChangeText={(text) => {
-                    onChange(`${selectedPrefix?.dialCode || prefix} ${text}`);
-                  }}
-                  placeholder="Mobile number"
-                  style={styles.placeholder}
-                  placeholderTextColor={Theme.colors.darkBlue[100]}
-                  cursorColor={Theme.colors.purple[500]}
-                  selectionColor={Theme.colors.purple[300]}
-                />
+                {value ? (
+                  <>
+                    <Pressable
+                      onPress={() => {
+                        setIsVisible(true);
+                      }}
+                    >
+                      <Text style={styles.placeholder}>{`+${selectedPrefix?.dialCode || prefix}`}</Text>
+                    </Pressable>
+                    <Spacer spacing={4} horizontal />
+                    <TextInput
+                      value={number}
+                      onChangeText={(text) => {
+                        onChange(`${selectedPrefix?.dialCode || prefix} ${text}`);
+                      }}
+                      placeholder="Mobile number"
+                      style={styles.placeholder}
+                      placeholderTextColor={Theme.colors.darkBlue[100]}
+                      cursorColor={Theme.colors.purple[500]}
+                      selectionColor={Theme.colors.purple[300]}
+                    />
+                  </>
+                ) : (
+                  <Pressable
+                    onPress={() => {
+                      setIsVisible(true);
+                    }}
+                  >
+                    <Text style={[styles.placeholder, { color: Theme.colors.darkBlue[100] }]}>Mobile number</Text>
+                  </Pressable>
+                )}
               </View>
             </Label>
             <CountrySelectModal
