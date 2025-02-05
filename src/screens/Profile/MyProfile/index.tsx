@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StyleSheet, View } from 'react-native';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -22,6 +22,9 @@ import MobileField from './MobileField';
 import { Theme } from '@theme';
 import { Country, StatusType, User } from '@types';
 
+import { ActionSheetRef } from 'react-native-actions-sheet';
+import ImagePicker from './ImagePicker';
+
 const countries = require('./components/CountriesList/countries.json') as Country[];
 type FormData = Pick<User, 'firstName' | 'lastName' | 'email' | 'phonenumber' | 'birthDate' | 'country'>;
 
@@ -31,7 +34,6 @@ export default function MyProfile() {
   const [isDatePickerVisible, setDatePickerVisible] = useState<boolean>(false);
   const { mutate, status } = useMutation((user: Partial<User>) => updateUser(user));
   const { data } = useQuery<User | undefined, Error>(['user'], fetchUser);
-  const formFields = ['firstName', 'lastName', 'email', 'phonenumber', 'birthDate', 'country'];
   const [date, setDate] = useState(parseDate(data?.birthDate));
   const [prefix, number] = data?.phonenumber ? data.phonenumber.split(' ') : ['', ''];
   const [selectedPrefix, setSelectedPrefix] = useState<Country>(() => {
@@ -41,13 +43,14 @@ export default function MyProfile() {
   const [selectedCountry, setSelectedCountry] = useState<Country>(() => {
     return countries.find((c) => c.countryCode === data?.country?.toUpperCase());
   });
+  const actionSheetRef = useRef<ActionSheetRef>(null);
 
   const {
     control,
     handleSubmit,
     setValue,
     reset,
-    formState: { errors, isDirty},
+    formState: { errors, isDirty },
   } = useForm<FormData>({
     defaultValues: {
       firstName: data?.firstName ?? '',
@@ -61,14 +64,13 @@ export default function MyProfile() {
 
   useEffect(() => {
     if (data) {
-
       reset({
-          firstName: data.firstName ?? '',
-          lastName: data.lastName ?? '',
-          email: data.email ?? '',
-          phonenumber: data.phonenumber,
-          birthDate: data.birthDate ?? '',
-          country: data.country ?? 'GR',
+        firstName: data.firstName ?? '',
+        lastName: data.lastName ?? '',
+        email: data.email ?? '',
+        phonenumber: data.phonenumber,
+        birthDate: data.birthDate ?? '',
+        country: data.country ?? 'GR',
       });
     }
   }, [data, reset]);
@@ -94,7 +96,12 @@ export default function MyProfile() {
     <SafeAreaView style={styles.container}>
       <Header title="My account" />
       <ScrollView contentContainerStyle={{ flex: 1 }}>
-        <Avatar initials={`${data?.firstName[0]}${data?.lastName[0]}`} profileImg={data?.profilePhoto} />
+        <Avatar
+          initials={`${data?.firstName[0]}${data?.lastName[0]}`}
+          profileImg={data?.profilePhoto}
+          editable={true}
+          onPress={() => actionSheetRef.current?.show()}
+        />
         <View style={styles.formContainer}>
           {contactFields?.map((field) => (
             <>
@@ -148,6 +155,7 @@ export default function MyProfile() {
         }}
         onDismiss={() => setDatePickerVisible(false)}
       />
+      <ImagePicker ref={actionSheetRef} />
     </SafeAreaView>
   );
 }

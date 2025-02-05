@@ -1,0 +1,36 @@
+import { MoreIcons } from '@components/icons';
+import Spacer from '@components/Spacer';
+import { Theme } from '@theme';
+import { StyleSheet, Text, TouchableOpacity } from 'react-native';
+
+type ImagePickerOptionProps = {
+  iconName: string;
+  title: string;
+  onPress: () => void;
+};
+
+const ImagePickerOption = (props: ImagePickerOptionProps) => {
+  const { iconName, title, onPress } = props;
+  return (
+    <TouchableOpacity style={styles.container} onPress={onPress}>
+      <MoreIcons name={iconName} size={24} />
+      <Spacer spacing={8} horizontal />
+      <Text style={styles.title}>{title}</Text>
+    </TouchableOpacity>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 8,
+  },
+  title: {
+    fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.body1,
+    color: '#00000',
+  },
+});
+
+export default ImagePickerOption;
