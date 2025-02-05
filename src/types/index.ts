@@ -23,3 +23,10 @@ export type User = {
   siteapp?: string;
   country?: string;
 };
+
+export type Country = {
+  name: string;
+  countryCode: string;
+  dialCode: string;
+  image?: string;
+};

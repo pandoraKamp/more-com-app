@@ -1,6 +1,7 @@
 import { MoreIcons } from '@components/icons';
 import Spacer from '@components/Spacer';
 import { Theme } from '@theme';
+import { Country } from '@types';
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -10,8 +11,8 @@ export default function Item({
   selected,
   hasAreaCodes,
 }: {
-  item: { dialCode: string; countryCode: string; name: string; image: string };
-  onPress: (item: { dialCode: string; countryCode: string; name: string }) => void;
+  item: Country;
+  onPress: (item: Country) => void;
   selected: boolean;
   hasAreaCodes: boolean;
 }) {
