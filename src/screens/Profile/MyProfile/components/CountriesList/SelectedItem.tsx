@@ -4,16 +4,19 @@ import SectionHeader from './SectionHeader';
 import { MoreIcons } from '@components/icons';
 import { Theme } from '@theme';
 import Item from './Item';
+import { Country } from '@types';
 
 export default function SelectedItem({
+  item,
   selected,
 }: {
-  selected: { name: string; dialCode: string; countryCode: string };
+  item: Country,
+  selected: boolean;
 }) {
   return (
     <View style={styles.selectedContainer}>
       <SectionHeader section={{ title: 'Current' }} />
-      <Item item={selected} onPress={()=>{}} selected={true}/>
+      <Item item={item} onPress={()=>{}} selected={selected}/>
     </View>
   );
 }

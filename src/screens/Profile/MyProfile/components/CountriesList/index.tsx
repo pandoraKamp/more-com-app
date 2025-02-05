@@ -16,6 +16,7 @@ import SelectedItem from './SelectedItem';
 import { getSectionedCountries } from './dataUtil';
 import Item from './Item';
 import Spacer from '@components/Spacer';
+import { Country } from '@types';
 
 const countries = getSectionedCountries();
 
@@ -28,8 +29,8 @@ export default function CountriesList({
   onSelectCountry,
   hasAreaCodes,
 }: {
-  selected?: { name: string; dialCode: string; countryCode: string };
-  onSelectCountry?: (country: { name: string; dialCode: string; countryCode: string }) => void;
+  selected?: Country;
+  onSelectCountry?: (country: Country) => void;
   hasAreaCodes: boolean;
 }) {
   const [searchText, setSearchText] = useState<string>();
@@ -37,6 +38,7 @@ export default function CountriesList({
   const translateY = useSharedValue(0);
   const top = useSharedValue(50);
   const lastContentOffset = useSharedValue(0);
+  const initialCountry = useMemo(() => selected, []);
 
   const scrollHandler = useAnimatedScrollHandler({
     onScroll: (event) => {
@@ -80,11 +82,7 @@ export default function CountriesList({
   const countriesData = useMemo(() => {
     const filteredCountries: {
       title: string;
-      data: {
-        name: string;
-        dialCode: string;
-        countryCode: string;
-      }[];
+      data: Country[];
     }[] = [];
 
     if (searchText) {
@@ -103,7 +101,7 @@ export default function CountriesList({
   }, [searchText]);
 
   const onPressItem = useCallback(
-    (item: { name: string; dialCode: string; countryCode: string }) => {
+    (item: Country) => {
       onSelectCountry && onSelectCountry(item);
     },
     [onSelectCountry],
@@ -113,7 +111,7 @@ export default function CountriesList({
   const renderItem:
     | SectionListRenderItem<unknown, unknown>
     | SharedValue<SectionListRenderItem<unknown, unknown> | undefined>
-    | undefined = ({ item }: { item: { name: string; dialCode: string; countryCode: string } }) => (
+    | undefined = ({ item }: { item: Country }) => (
     <Item
       item={item}
       onPress={onPressItem}
@@ -127,7 +125,9 @@ export default function CountriesList({
         <SearchHeader onChangeText={(txt) => setSearchText(txt)} />
       </Animated.View>
       <Animated.View style={animatedListStyles} />
-      {selected && <SelectedItem selected={selected} />}
+      {initialCountry && (
+        <SelectedItem item={initialCountry} selected={initialCountry?.dialCode === selected?.dialCode} />
+      )}
       <AnimatedSectionList
         sections={countriesData}
         renderItem={renderItem}
@@ -142,6 +142,7 @@ export default function CountriesList({
         bounces={false}
         stickySectionHeadersEnabled={false}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps='always'
       />
       <Spacer spacing={32} />
     </>
