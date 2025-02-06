@@ -9,8 +9,11 @@ import { openCamera, openPhotoLibrary } from '../helpers/imagePickerUtils';
 import usePermissions from '../../../hooks/usePermissions';
 import { useNavigation } from '@react-navigation/native';
 
-const ImagePicker = forwardRef<ActionSheetRef, { onDismiss: () => void }>((props, ref) => {
-  const { onDismiss } = props;
+const ImagePicker = forwardRef<
+  ActionSheetRef,
+  { onDismiss: () => void; profilePhoto: string; setWantsToClearPhoto: (wantsToClearPhoto: boolean) => void }
+>((props, ref) => {
+  const { onDismiss, profilePhoto, setWantsToClearPhoto } = props;
   const { cameraPermission, photoLibraryPermission, requestCameraPermission, requestPhotoLibraryPermission } =
     usePermissions();
   const navigation = useNavigation();
@@ -59,6 +62,11 @@ const ImagePicker = forwardRef<ActionSheetRef, { onDismiss: () => void }>((props
     }
   };
 
+  const handleClearPhoto = () => {
+    onDismiss();
+    setWantsToClearPhoto(true);
+  };
+
   return (
     <ActionSheet ref={ref} gestureEnabled indicatorStyle={styles.indicator} onClose={onDismiss}>
       <View style={styles.container}>
@@ -68,6 +76,12 @@ const ImagePicker = forwardRef<ActionSheetRef, { onDismiss: () => void }>((props
         <ImagePickerOption iconName="camera" title="Take a photo" onPress={handleOpenCamera} />
         <Spacer spacing={8} />
         <ImagePickerOption iconName="images" title="Select from library" onPress={handleOpenPhotoLibrary} />
+        {profilePhoto ? (
+          <>
+            <Spacer spacing={8} />
+            <ImagePickerOption iconName="Vector-Stroke" title="Remove photo" onPress={handleClearPhoto} />
+          </>
+        ) : null}
       </View>
     </ActionSheet>
   );

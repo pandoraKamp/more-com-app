@@ -34,6 +34,7 @@ export default function MyProfile({ route }) {
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const [isCountryVisible, setIsCountryVisible] = useState<boolean>(false);
   const [isDatePickerVisible, setDatePickerVisible] = useState<boolean>(false);
+  const [wantsToClearPhoto, setWantsToClearPhoto] = useState<boolean>(false);
   const { mutate, status } = useMutation((user: Partial<User>) => updateUser(user));
   const { data } = useQuery<User | undefined, Error>(['user'], fetchUser);
   const [date, setDate] = useState(parseDate(data?.birthDate));
@@ -77,13 +78,21 @@ export default function MyProfile({ route }) {
     }
   }, [data, reset]);
 
+  const profileImage = wantsToClearPhoto
+    ? undefined
+    : base64
+    ? base64
+    : data?.profilePhoto
+    ? `data:image/png;base64,${data?.profilePhoto}`
+    : undefined;
+
   const onSubmit = (formData: FormData) => {
     const updatedData = {
       ...formData,
       update_profilePhoto: true,
-      profilePhoto: base64,
+      profilePhoto: profileImage,
     };
-    mutate(base64 ? updatedData : formData);
+    mutate(base64 || wantsToClearPhoto ? updatedData : formData);
   };
 
   const contactFields = [
@@ -105,7 +114,7 @@ export default function MyProfile({ route }) {
       <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
         <Avatar
           initials={`${data?.firstName[0]}${data?.lastName[0]}`}
-          profileImg={base64 ?? `data:image/png;base64,${data?.profilePhoto}`}
+          profileImg={profileImage}
           editable={true}
           onPress={() => actionSheetRef.current?.show()}
         />
@@ -154,7 +163,13 @@ export default function MyProfile({ route }) {
       <PrimaryButton
         primaryLabel="Save"
         onPress={handleSubmit(onSubmit)}
-        isDisabled={(!isDirty && !!errors && !base64) || status !== StatusType.IDLE}
+        isDisabled={
+          !(
+            (isDirty && !!errors && status === StatusType.IDLE) ||
+            (base64 && status === StatusType.IDLE) ||
+            (wantsToClearPhoto && status === StatusType.IDLE)
+          )
+        }
       />
       <Spacer spacing={40} />
       <DatePickerModal
@@ -166,7 +181,12 @@ export default function MyProfile({ route }) {
         }}
         onDismiss={() => setDatePickerVisible(false)}
       />
-      <ImagePicker ref={actionSheetRef} onDismiss={() => actionSheetRef.current?.hide()} />
+      <ImagePicker
+        ref={actionSheetRef}
+        onDismiss={() => actionSheetRef.current?.hide()}
+        profilePhoto={data?.profilePhoto}
+        setWantsToClearPhoto={setWantsToClearPhoto}
+      />
     </SafeAreaView>
   );
 }

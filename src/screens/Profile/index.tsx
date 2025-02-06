@@ -15,6 +15,7 @@ import ProfileHeader from './ProfileHeader';
 
 export function Profile() {
   const { data } = useQuery<User | undefined, Error>(['user'], fetchUser);
+  const profilePic = data?.profilePhoto ? `data:image/png;base64,${data?.profilePhoto}` : undefined;
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
@@ -23,7 +24,7 @@ export function Profile() {
         <Avatar
           initials={`${data?.firstName[0]}${data?.lastName[0]}`}
           name={`${data?.firstName} ${data?.lastName}`}
-          profileImg={`data:image/png;base64,${data?.profilePhoto}`}
+          profileImg={profilePic}
         />
         <Spacer spacing={16} />
         <ProfileButtons />
