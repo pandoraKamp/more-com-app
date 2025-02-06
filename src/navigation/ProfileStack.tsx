@@ -8,6 +8,7 @@ import { useAuthStore } from '@store';
 // screens
 import { Profile } from '@screens/Profile';
 import MyProfile from '@screens/Profile/MyProfile';
+import ImageVerification from '@screens/Profile/MyProfile/ImageVerification';
 
 const Stack = createNativeStackNavigator();
 
@@ -18,6 +19,7 @@ export default function ProfileStack() {
     <AuthenticatedNavigator isAuthenticated={isAuthenticated}>
       <Stack.Screen name="Profile" component={Profile} />
       <Stack.Screen name="MyProfile" component={MyProfile} />
+      <Stack.Screen name="ImageVerification" component={ImageVerification} />
     </AuthenticatedNavigator>
   );
 }
