@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { ScrollView } from 'react-native-gesture-handler';
+import { ActionSheetRef } from 'react-native-actions-sheet';
 
 import { fetchUser, updateUser } from '@api';
 import { formatDate, parseDate } from '../helpers/formUtils';
@@ -22,13 +23,14 @@ import MobileField from './MobileField';
 import { Theme } from '@theme';
 import { Country, StatusType, User } from '@types';
 
-import { ActionSheetRef } from 'react-native-actions-sheet';
 import ImagePicker from './ImagePicker';
+import Spacer from '@components/Spacer';
 
 const countries = require('./components/CountriesList/countries.json') as Country[];
 type FormData = Pick<User, 'firstName' | 'lastName' | 'email' | 'phonenumber' | 'birthDate' | 'country'>;
 
-export default function MyProfile() {
+export default function MyProfile({ route }) {
+  const base64 = route?.params?.base64Image;
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const [isCountryVisible, setIsCountryVisible] = useState<boolean>(false);
   const [isDatePickerVisible, setDatePickerVisible] = useState<boolean>(false);
@@ -76,7 +78,12 @@ export default function MyProfile() {
   }, [data, reset]);
 
   const onSubmit = (formData: FormData) => {
-    mutate(formData);
+    const updatedData = {
+      ...formData,
+      update_profilePhoto: true,
+      profilePhoto: base64,
+    };
+    mutate(base64 ? updatedData : formData);
   };
 
   const contactFields = [
@@ -95,14 +102,14 @@ export default function MyProfile() {
   return (
     <SafeAreaView style={styles.container}>
       <Header title="My account" />
-      <ScrollView contentContainerStyle={{ flex: 1 }}>
+      <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
         <Avatar
           initials={`${data?.firstName[0]}${data?.lastName[0]}`}
-          profileImg={data?.profilePhoto}
+          profileImg={base64 ?? `data:image/png;base64,${data?.profilePhoto}`}
           editable={true}
           onPress={() => actionSheetRef.current?.show()}
         />
-        <View style={styles.formContainer}>
+        <View>
           {contactFields?.map((field) => (
             <>
               <Label label={field.label}>
@@ -140,12 +147,16 @@ export default function MyProfile() {
           />
           <Separator />
         </View>
+        <View>
+          <Spacer spacing={40} />
+        </View>
       </ScrollView>
       <PrimaryButton
         primaryLabel="Save"
         onPress={handleSubmit(onSubmit)}
-        isDisabled={(!isDirty && !!errors) || status !== StatusType.IDLE}
+        isDisabled={(!isDirty && !!errors && !base64) || status !== StatusType.IDLE}
       />
+      <Spacer spacing={40} />
       <DatePickerModal
         isVisible={isDatePickerVisible}
         selected={date}
@@ -155,7 +166,7 @@ export default function MyProfile() {
         }}
         onDismiss={() => setDatePickerVisible(false)}
       />
-      <ImagePicker ref={actionSheetRef} />
+      <ImagePicker ref={actionSheetRef} onDismiss={() => actionSheetRef.current?.hide()} />
     </SafeAreaView>
   );
 }
@@ -165,10 +176,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Theme.colors.grey[300],
     paddingHorizontal: 16,
-  },
-  formContainer: {
-    marginTop: 40,
-    padding: 8,
   },
   button: {
     position: 'absolute',

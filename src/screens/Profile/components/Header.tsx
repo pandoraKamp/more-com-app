@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { MoreIcons } from '@components/icons';
 import { Theme } from '@theme';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
@@ -10,11 +10,11 @@ const LeftElement = ({ navigation }: { navigation: NavigationProp<ReactNavigatio
   </Pressable>
 );
 
-export default function Header({ title, left, right }: { title?: string; left?: JSX.Element; right?: JSX.Element }) {
+export default function Header({ title, canGoBack, right }: { title?: string; canGoBack?: boolean; right?: JSX.Element }) {
   const navigation = useNavigation();
   return (
     <View style={styles.container}>
-      <View style={styles.leftContainer}>{left ?? <LeftElement navigation={navigation} />}</View>
+      <View style={styles.leftContainer}>{canGoBack ?? <LeftElement navigation={navigation} />}</View>
       <View style={styles.titleContainer}>
         <Text style={styles.title}>{title ?? ''}</Text>
       </View>
@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     width: '100%',
     alignItems: 'center',
-    paddingBottom: 36,
+    paddingBottom: Platform.OS === 'ios' ? 36 : 16,
     paddingTop: 16,
   },
   leftContainer: {

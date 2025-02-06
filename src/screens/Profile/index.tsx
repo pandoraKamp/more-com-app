@@ -23,7 +23,7 @@ export function Profile() {
         <Avatar
           initials={`${data?.firstName[0]}${data?.lastName[0]}`}
           name={`${data?.firstName} ${data?.lastName}`}
-          profileImg={data?.profilePhoto}
+          profileImg={`data:image/png;base64,${data?.profilePhoto}`}
         />
         <Spacer spacing={16} />
         <ProfileButtons />

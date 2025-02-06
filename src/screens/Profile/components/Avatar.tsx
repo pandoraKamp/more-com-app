@@ -17,7 +17,7 @@ const Avatar = ({ profileImg, name, initials, editable, onPress }: AvatarProps) 
     <View style={styles.avatarContainer}>
       <View style={styles.avatar}>
         {profileImg ? (
-          <Image source={{ uri: `data:image/png;base64,${profileImg}` }} style={styles.profilePhoto} />
+          <Image source={{ uri: profileImg }} style={styles.profilePhoto} />
         ) : initials ? (
           <Text style={styles.initials}>{initials}</Text>
         ) : null}
