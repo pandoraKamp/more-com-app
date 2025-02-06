@@ -30,5 +30,6 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     fontWeight: Theme.fonts.fontWeight.semibold,
     color: Theme.colors.darkBlue[900],
+    includeFontPadding: false
   },
 });

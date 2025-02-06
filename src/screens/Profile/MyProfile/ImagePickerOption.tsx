@@ -13,7 +13,7 @@ const ImagePickerOption = (props: ImagePickerOptionProps) => {
   const { iconName, title, onPress } = props;
   return (
     <TouchableOpacity style={styles.container} onPress={onPress}>
-      <MoreIcons name={iconName} size={24} />
+      <MoreIcons name={iconName} size={24} color={'#000000'}/>
       <Spacer spacing={8} horizontal />
       <Text style={styles.title}>{title}</Text>
     </TouchableOpacity>
@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body1,
-    color: '#00000',
+    color: '#000000',
   },
 });
 

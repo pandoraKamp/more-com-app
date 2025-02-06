@@ -41,6 +41,7 @@ const styles = StyleSheet.create({
   input: {
     fontSize: 16,
     fontWeight: Theme.fonts.fontWeight.regular,
+    includeFontPadding: false
   },
 });
 
