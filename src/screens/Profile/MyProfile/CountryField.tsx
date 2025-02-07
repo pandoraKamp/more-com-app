@@ -20,7 +20,7 @@ const CountryField = (props: CountryFieldProps) => {
   return (
     <Controller
       control={control}
-      name={'country'}
+      name={'locale'}
       render={({ field: { onChange } }) => {
         return (
           <>
@@ -37,11 +37,13 @@ const CountryField = (props: CountryFieldProps) => {
               isVisible={isCountryVisible}
               hasAreaCodes={false}
               onClose={() => {
-                onChange(selectedCountry?.countryCode?.toLowerCase());
                 setIsCountryVisible(false);
               }}
               selected={selectedCountry}
-              setSelected={setSelectedCountry}
+              setSelected={(newCountry) => {
+                setSelectedCountry(newCountry); 
+                onChange(newCountry.countryCode); 
+              }}
             />
           </>
         );

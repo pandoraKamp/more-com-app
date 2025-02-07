@@ -27,7 +27,7 @@ import ImagePicker from './ImagePicker';
 import Spacer from '@components/Spacer';
 
 const countries = require('./components/CountriesList/countries.json') as Country[];
-type FormData = Pick<User, 'firstName' | 'lastName' | 'email' | 'phonenumber' | 'birthDate' | 'country'>;
+type FormData = Pick<User, 'firstName' | 'lastName' | 'email' | 'phonenumber' | 'birthDate' | 'locale'>;
 
 export default function MyProfile({ route }) {
   const base64 = route?.params?.base64Image;
@@ -44,7 +44,7 @@ export default function MyProfile({ route }) {
   });
 
   const [selectedCountry, setSelectedCountry] = useState<Country>(() => {
-    return countries.find((c) => c.countryCode === data?.country?.toUpperCase());
+    return countries.find((c) => c.countryCode === data?.locale?.toUpperCase());
   });
   const actionSheetRef = useRef<ActionSheetRef>(null);
 
@@ -61,7 +61,7 @@ export default function MyProfile({ route }) {
       email: data?.email ?? '',
       phonenumber: data?.phonenumber,
       birthDate: data?.birthDate ?? '',
-      country: data?.country ?? 'GR',
+      locale: data?.locale ?? 'GR',
     },
   });
 
@@ -73,7 +73,7 @@ export default function MyProfile({ route }) {
         email: data.email ?? '',
         phonenumber: data.phonenumber,
         birthDate: data.birthDate ?? '',
-        country: data.country ?? 'GR',
+        locale: data.locale ?? 'GR',
       });
     }
   }, [data, reset]);
