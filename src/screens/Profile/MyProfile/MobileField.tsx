@@ -49,6 +49,7 @@ const MobileField: React.FC<MobileFieldProps> = ({
                         onChange(`${selectedPrefix?.dialCode || prefix} ${text}`);
                       }}
                       placeholder="Mobile number"
+                      keyboardType='phone-pad'
                       style={styles.placeholder}
                       placeholderTextColor={Theme.colors.darkBlue[100]}
                       cursorColor={Theme.colors.purple[500]}
