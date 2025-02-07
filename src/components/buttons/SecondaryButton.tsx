@@ -5,18 +5,23 @@ import { Theme } from '@theme';
 
 type Props = {
   label: string;
+  outline?: boolean;
   isDisabled?: boolean;
   onPress: () => void;
 };
 
 const SecondaryButton = (props: Props) => {
-  const { label, isDisabled = false, onPress } = props;
+  const { outline = false, label, isDisabled = false, onPress } = props;
   const t = useT();
   const mode = useColorScheme();
   const styles = useMemo(() => createStyles(isDisabled), [isDisabled]);
 
   return (
-    <TouchableOpacity style={styles.container} disabled={isDisabled} onPress={onPress}>
+    <TouchableOpacity
+      style={[styles.container, outline ? { borderWidth: 1 } : {}]}
+      disabled={isDisabled}
+      onPress={onPress}
+    >
       <Text style={styles.label}>{t(label)}</Text>
     </TouchableOpacity>
   );
@@ -26,7 +31,8 @@ const createStyles = (isDisabled: boolean) =>
   StyleSheet.create({
     container: {
       padding: 16,
-      borderRadius: 8,
+      borderRadius: 24,
+      borderColor: Theme.colors.purple[500],
       width: '100%',
     },
     label: {
