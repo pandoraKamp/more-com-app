@@ -37,3 +37,9 @@ export const StatusType = {
   SUCCESS: 'success',
   ERROR: 'error'
 }
+
+
+export const ImagePickerMode = {
+  CAMERA: 'camera',
+  GALLERY: 'gallery'
+}

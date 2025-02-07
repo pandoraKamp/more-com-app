@@ -6,20 +6,22 @@ import { openCamera } from '../helpers/imagePickerUtils';
 import Header from '../components/Header';
 import ButtonPair from '@components/buttons/ButtonPair';
 
+import { ImagePickerMode } from '@types';
+
 const ImageVerification = ({ route, navigation }) => {
   const { base64Image, mode } = route.params;
 
-  const handleSuccess = (base64Image: string, mode: 'camera' | 'upload') => {
+  const handleSuccess = (base64Image: string, mode: typeof ImagePickerMode) => {
     navigation.navigate('ImageVerification', { base64Image, mode });
   };
 
   const screenConfig = {
-    ['camera']: {
+    [ImagePickerMode.CAMERA]: {
       title: 'Take a photo',
       primaryButtonLabel: 'Upload',
       secondaryButtonLabel: 'Retake photo',
     },
-    ['upload']: {
+    [ImagePickerMode.GALLERY]: {
       title: 'Upload photo',
       primaryButtonLabel: 'Upload',
       secondaryButtonLabel: '',
@@ -40,7 +42,7 @@ const ImageVerification = ({ route, navigation }) => {
           onSecondaryPress={async () => {
             const base64ImageNew = await openCamera();
             if (base64ImageNew) {
-              handleSuccess(base64ImageNew, 'camera');
+              handleSuccess(base64ImageNew, ImagePickerMode.CAMERA);
             }
           }}
         />
