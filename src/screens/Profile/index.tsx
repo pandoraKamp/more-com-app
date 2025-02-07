@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Theme } from '@theme';
 import { useQuery } from '@tanstack/react-query';
-import { User } from '@types';
+import { useFocusEffect } from '@react-navigation/native';
+
+//api calls
 import { fetchUser } from '@api';
 
 // components
@@ -13,9 +14,21 @@ import Spacer from '@components/Spacer';
 import Avatar from './components/Avatar';
 import ProfileHeader from './ProfileHeader';
 
+//constants
+import { Theme } from '@theme';
+
+//types
+import { User } from '@types';
+
 export function Profile() {
-  const { data } = useQuery<User | undefined, Error>(['user'], fetchUser);
+  const { data, refetch } = useQuery<User | undefined, Error>(['user'], fetchUser);
   const profilePic = data?.profilePhoto ? `data:image/png;base64,${data?.profilePhoto}` : undefined;
+  
+  useFocusEffect(
+    useCallback(() => {
+      refetch();
+    }, [refetch]),
+  );
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
