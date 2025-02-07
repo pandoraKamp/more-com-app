@@ -21,16 +21,24 @@ const usePermissions = () => {
   };
 
   const checkPhotoLibraryPermission = async () => {
-    const permission =
-      Platform.Version >= 33 ? PERMISSIONS.ANDROID.READ_MEDIA_IMAGES : PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE;
+    let permission;
+    if (Platform.OS === 'ios') {
+      permission = PERMISSIONS.IOS.PHOTO_LIBRARY; 
+    } else {
+      permission = Platform.Version >= 33 ? PERMISSIONS.ANDROID.READ_MEDIA_IMAGES : PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE;
+    }
     const status = await check(permission);
     setPhotoLibraryPermission(status);
     return status;
   };
 
   const requestPhotoLibraryPermission = async () => {
-    const permission =
-      Platform.Version >= 33 ? PERMISSIONS.ANDROID.READ_MEDIA_IMAGES : PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE;
+    let permission;
+    if (Platform.OS === 'ios') {
+      permission = PERMISSIONS.IOS.PHOTO_LIBRARY; 
+    } else {
+      permission = Platform.Version >= 33 ? PERMISSIONS.ANDROID.READ_MEDIA_IMAGES : PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE;
+    }
     const status = await request(permission);
     setPhotoLibraryPermission(status);
     return status;

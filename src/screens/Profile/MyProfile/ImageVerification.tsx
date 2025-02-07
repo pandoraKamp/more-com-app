@@ -1,9 +1,10 @@
 import { Image, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { openCamera } from '../helpers/imagePickerUtils';
+
 import Header from '../components/Header';
 import ButtonPair from '@components/buttons/ButtonPair';
-import { useMutation } from '@tanstack/react-query';
-import { updateUser } from '@api';
-import { openCamera } from '../helpers/imagePickerUtils';
 
 const ImageVerification = ({ route, navigation }) => {
   const { base64Image, mode } = route.params;
@@ -26,8 +27,8 @@ const ImageVerification = ({ route, navigation }) => {
   };
 
   return (
-    <View style={styles.container}>
-      <View style={{ flex: 1 }}>
+    <SafeAreaView style={styles.container}>
+      <View style={styles.subContainer}>
         <Header title={screenConfig[mode].title} />
         <Image source={{ uri: base64Image }} style={styles.photo} />
       </View>
@@ -44,7 +45,7 @@ const ImageVerification = ({ route, navigation }) => {
           }}
         />
       </View>
-    </View>
+    </SafeAreaView>
   );
 };
 
@@ -52,9 +53,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'space-between',
-    alignItems: 'center',
     paddingHorizontal: 16,
   },
+  subContainer: { flex: 1, alignItems: 'center' },
   buttonContainer: {
     paddingBottom: 40,
     width: '100%',

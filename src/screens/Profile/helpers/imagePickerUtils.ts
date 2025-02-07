@@ -14,25 +14,35 @@ const convertToBase64 = async (uri) => {
 };
 
 const openCamera = async () => {
+    await new Promise((res) => setTimeout(res, 500));
   return new Promise((resolve, reject) => {
-    launchCamera({ mediaType: 'photo', saveToPhotos: true }, async (response) => {
-      if (response.didCancel) {
-        console.log('User cancelled camera');
-        resolve(null);
-      } else if (response.errorMessage) {
-        Alert.alert('Error', response.errorMessage);
-        reject(response.errorMessage);
-      } else if (response.assets?.length > 0) {
-        const base64Image = await convertToBase64(response.assets[0].uri);
-        resolve(base64Image);
-      } else {
-        resolve(null);
-      }
-    });
+    launchCamera(
+      {
+        mediaType: 'photo',
+        saveToPhotos: true,
+        cameraType: 'back'
+      },
+      async (response) => {
+        if (response.didCancel) {
+          console.log('User cancelled camera');
+          resolve(null);
+        } else if (response.errorMessage) {
+          Alert.alert('Error', response.errorMessage);
+          reject(response.errorMessage);
+        } else if (response.assets?.length > 0) {
+          const base64Image = await convertToBase64(response.assets[0].uri);
+          resolve(base64Image);
+        } else {
+          resolve(null);
+        }
+      },
+    );
   });
 };
 
 const openPhotoLibrary = async () => {
+  await new Promise((res) => setTimeout(res, 1000));
+
   return new Promise((resolve, reject) => {
     launchImageLibrary({ mediaType: 'photo' }, async (response) => {
       if (response.didCancel) {
