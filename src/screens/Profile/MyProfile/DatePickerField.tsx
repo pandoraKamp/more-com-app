@@ -12,12 +12,17 @@ const DatePickerField = ({ control, name, label, placeholder, onShow }) => {
       name={name}
       render={({ field: { value, onChange } }) => {
         const parsedValue = parseDate(value);
-        
+
         return (
           <View>
             <Label label={label}>
               <Pressable onPress={() => onShow(onChange)}>
-                <Text style={[styles.placeholder, value ? {} : { color: Theme.colors.darkBlue[100] }]}>
+                <Text
+                  style={[
+                    styles.placeholder,
+                    value ? { color: Theme.colors.darkBlue[900] } : { color: Theme.colors.darkBlue[100] },
+                  ]}
+                >
                   {value ? formatDate(parsedValue) : placeholder}
                 </Text>
               </Pressable>

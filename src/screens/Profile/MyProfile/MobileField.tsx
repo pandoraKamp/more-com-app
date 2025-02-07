@@ -89,7 +89,8 @@ const styles = StyleSheet.create({
   placeholder: {
     fontSize: 16,
     fontWeight: Theme.fonts.fontWeight.regular,
-    maxWidth: 100
+    maxWidth: 100,
+    color: Theme.colors.darkBlue[900]
   },
 });
 
