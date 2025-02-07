@@ -120,12 +120,12 @@ export default function MyProfile({ route }) {
         />
         <View>
           {contactFields?.map((field) => (
-            <>
+            <React.Fragment key={field.name}>
               <Label label={field.label}>
                 <FormField name={field.name} control={control} rules={field?.rules} />
               </Label>
               <Separator />
-            </>
+            </React.Fragment>
           ))}
           <MobileField
             control={control}
