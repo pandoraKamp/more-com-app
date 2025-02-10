@@ -67,7 +67,14 @@ export default function DatePickerModal({
           </View>
         )}
       >
-        <DatePicker date={date} onDateChange={setDate} mode="date" style={{ alignSelf: 'center' }} />
+        <DatePicker
+          date={date}
+          onDateChange={setDate}
+          mode="date"
+          style={{ alignSelf: 'center' }}
+          maximumDate={new Date()}
+          minimumDate={new Date('1900-02-01')}
+        />
       </BottomSheetModal>
     </BottomSheetModalProvider>
   );
