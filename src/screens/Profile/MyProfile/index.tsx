@@ -51,6 +51,7 @@ export default function MyProfile({ route }) {
     handleSubmit,
     setValue,
     reset,
+    trigger,
     formState: { errors, isDirty },
   } = useForm<FormData>({
     defaultValues: {
@@ -64,9 +65,9 @@ export default function MyProfile({ route }) {
   });
   const isIdle = status === StatusType.IDLE;
 
-  const isDisabled = !(isIdle && (
-    isDirty && !!errors || base64 || wantsToClearPhoto
-  ));
+  const hasErrors = Object.keys(errors).length > 0; 
+
+  const isDisabled = !(isIdle && ((isDirty && !hasErrors) || base64 || wantsToClearPhoto));
   
   useEffect(() => {
     if (data) {
@@ -126,7 +127,12 @@ export default function MyProfile({ route }) {
           {contactFields?.map((field) => (
             <React.Fragment key={field.name}>
               <Label label={field.label}>
-                <FormField name={field.name} control={control} rules={field?.rules} editable={field?.editable}/>
+                <FormField
+                  name={field.name}
+                  control={control}
+                  rules={field?.rules}
+                  editable={field?.editable}
+                />
               </Label>
               <Separator />
             </React.Fragment>
@@ -137,6 +143,8 @@ export default function MyProfile({ route }) {
             setIsVisible={setIsVisible}
             selectedPrefix={selectedPrefix}
             setSelectedPrefix={setSelectedPrefix}
+            trigger={trigger}
+
           />
           <Separator />
           <DatePickerField
