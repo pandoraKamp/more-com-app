@@ -19,15 +19,13 @@ import FormField from './FormField';
 import DatePickerField from './DatePickerField';
 import CountryField from './CountryField';
 import MobileField from './MobileField';
-
-import { Theme } from '@theme';
-import { Country, StatusType, User } from '@types';
-
 import ImagePicker from './ImagePicker';
 import Spacer from '@components/Spacer';
 
+import { Theme } from '@theme';
+import { Country, StatusType, User, FormData } from '@types';
+
 const countries = require('./components/CountriesList/countries.json') as Country[];
-type FormData = Pick<User, 'firstName' | 'lastName' | 'email' | 'phonenumber' | 'birthDate' | 'locale'>;
 
 export default function MyProfile({ route }) {
   const base64 = route?.params?.base64Image;
@@ -64,7 +62,12 @@ export default function MyProfile({ route }) {
       locale: data?.locale ?? 'GR',
     },
   });
+  const isIdle = status === StatusType.IDLE;
 
+  const isDisabled = !(isIdle && (
+    isDirty && !!errors || base64 || wantsToClearPhoto
+  ));
+  
   useEffect(() => {
     if (data) {
       reset({
@@ -161,13 +164,7 @@ export default function MyProfile({ route }) {
       <PrimaryButton
         primaryLabel="Save"
         onPress={handleSubmit(onSubmit)}
-        isDisabled={
-          !(
-            (isDirty && !!errors && status === StatusType.IDLE) ||
-            (base64 && status === StatusType.IDLE) ||
-            (wantsToClearPhoto && status === StatusType.IDLE)
-          )
-        }
+        isDisabled={isDisabled}
         isLoading={status === StatusType.LOADING}
       />
       {Platform.OS === 'android' ? <Spacer spacing={40} /> : null}
