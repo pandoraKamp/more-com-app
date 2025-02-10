@@ -24,13 +24,12 @@ import { StatusType, User } from '@types';
 export function Profile() {
   const { data, status, refetch } = useQuery<User | undefined, Error>(['user'], fetchUser);
   const profilePic = data?.profilePhoto ? `data:image/png;base64,${data?.profilePhoto}` : undefined;
-  const isLoading = status === StatusType.LOADING || (StatusType.SUCCESS && !data);
+  const isLoading = status === StatusType.LOADING || (StatusType.SUCCESS && !data?.firstName && !data?.lastName);
   const {width} = useWindowDimensions();
   console.log({ isLoading, status }, !data);
 
   useFocusEffect(
     useCallback(() => {
-      console.log({status})
       refetch();
     }, [refetch]),
   );
