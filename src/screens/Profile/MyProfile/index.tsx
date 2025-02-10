@@ -170,6 +170,7 @@ export default function MyProfile({ route }) {
             (wantsToClearPhoto && status === StatusType.IDLE)
           )
         }
+        isLoading={status === StatusType.LOADING}
       />
       <Spacer spacing={40} />
       <DatePickerModal
