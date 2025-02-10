@@ -14,7 +14,7 @@ type MobileFieldProps = {
   setIsVisible: (visible: boolean) => void;
   selectedPrefix: Country | null;
   setSelectedPrefix: (prefix: Country) => void;
-  trigger: UseFormTrigger<FieldValues>
+  trigger: UseFormTrigger<FormData>
 };
 
 const MobileField: React.FC<MobileFieldProps> = ({
