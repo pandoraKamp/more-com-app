@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { ScrollView } from 'react-native-gesture-handler';
@@ -101,6 +101,7 @@ export default function MyProfile({ route }) {
     {
       label: 'Email',
       name: 'email',
+      editable: false,
       rules: {
         required: true,
         pattern: { value: /[a-z0-9]+@[a-z]+.[a-z]{2,3}/, message: 'Not an valid email' },
@@ -122,7 +123,7 @@ export default function MyProfile({ route }) {
           {contactFields?.map((field) => (
             <React.Fragment key={field.name}>
               <Label label={field.label}>
-                <FormField name={field.name} control={control} rules={field?.rules} />
+                <FormField name={field.name} control={control} rules={field?.rules} editable={field?.editable}/>
               </Label>
               <Separator />
             </React.Fragment>
@@ -156,9 +157,6 @@ export default function MyProfile({ route }) {
           />
           <Separator />
         </View>
-        <View>
-          <Spacer spacing={40} />
-        </View>
       </ScrollView>
       <PrimaryButton
         primaryLabel="Save"
@@ -172,7 +170,7 @@ export default function MyProfile({ route }) {
         }
         isLoading={status === StatusType.LOADING}
       />
-      <Spacer spacing={40} />
+      {Platform.OS === 'android' ? <Spacer spacing={40} /> : null}
       <DatePickerModal
         isVisible={isDatePickerVisible}
         selected={date}
