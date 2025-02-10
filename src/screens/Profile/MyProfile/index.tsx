@@ -65,10 +65,10 @@ export default function MyProfile({ route }) {
   });
   const isIdle = status === StatusType.IDLE;
 
-  const hasErrors = Object.keys(errors).length > 0; 
+  const hasErrors = Object.keys(errors).length > 0;
 
   const isDisabled = !(isIdle && ((isDirty && !hasErrors) || base64 || wantsToClearPhoto));
-  
+
   useEffect(() => {
     if (data) {
       reset({
@@ -100,8 +100,20 @@ export default function MyProfile({ route }) {
   };
 
   const contactFields = [
-    { label: 'First Name', name: 'firstName' },
-    { label: 'Last Name', name: 'lastName' },
+    {
+      label: 'First Name',
+      name: 'firstName',
+      rules: {
+        required: true,
+      },
+    },
+    {
+      label: 'Last Name',
+      name: 'lastName',
+      rules: {
+        required: true,
+      },
+    },
     {
       label: 'Email',
       name: 'email',
@@ -132,6 +144,7 @@ export default function MyProfile({ route }) {
                   control={control}
                   rules={field?.rules}
                   editable={field?.editable}
+                  trigger={trigger}
                 />
               </Label>
               <Separator />
@@ -144,7 +157,6 @@ export default function MyProfile({ route }) {
             selectedPrefix={selectedPrefix}
             setSelectedPrefix={setSelectedPrefix}
             trigger={trigger}
-
           />
           <Separator />
           <DatePickerField
