@@ -1,10 +1,11 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Control, Controller, FieldValues, UseFormTrigger } from 'react-hook-form';
+
 import Label from './Label';
-import { Theme } from '@theme';
 import Spacer from '@components/Spacer';
-import FormField from './FormField';
 import CountrySelectModal from './CountrySelectModal';
-import { Control, Controller, useForm } from 'react-hook-form';
+
+import { Theme } from '@theme';
 import { Country } from '@types';
 
 type MobileFieldProps = {
@@ -13,6 +14,7 @@ type MobileFieldProps = {
   setIsVisible: (visible: boolean) => void;
   selectedPrefix: Country | null;
   setSelectedPrefix: (prefix: Country) => void;
+  trigger: UseFormTrigger<FieldValues>
 };
 
 const MobileField: React.FC<MobileFieldProps> = ({
@@ -21,11 +23,20 @@ const MobileField: React.FC<MobileFieldProps> = ({
   setIsVisible,
   selectedPrefix,
   setSelectedPrefix,
+  trigger,
 }) => {
   return (
     <Controller
       control={control}
       name="phonenumber"
+      rules={{
+        validate: (value) => {
+          if (value.length === 3 || (value.length >= 8 && value.length <= 18)) {
+            return true;
+          }
+          return false;
+        },
+      }}
       render={({ field: { value, onChange } }) => {
         const [prefix, number] = value ? value.split(' ') : ['', ''];
 
@@ -49,11 +60,12 @@ const MobileField: React.FC<MobileFieldProps> = ({
                         onChange(`${selectedPrefix?.dialCode || prefix} ${text}`);
                       }}
                       placeholder="Mobile number"
-                      keyboardType='phone-pad'
+                      keyboardType="phone-pad"
                       style={styles.placeholder}
                       placeholderTextColor={Theme.colors.darkBlue[100]}
                       cursorColor={Theme.colors.purple[500]}
                       selectionColor={Theme.colors.purple[300]}
+                      onBlur={() => trigger('phonenumber')}
                     />
                   </>
                 ) : (
@@ -90,8 +102,8 @@ const styles = StyleSheet.create({
   placeholder: {
     fontSize: 16,
     fontWeight: Theme.fonts.fontWeight.regular,
-    maxWidth: 100,
-    color: Theme.colors.darkBlue[900]
+    maxWidth: 120,
+    color: Theme.colors.darkBlue[900],
   },
 });
 
