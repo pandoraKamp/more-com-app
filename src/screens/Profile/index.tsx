@@ -1,8 +1,9 @@
 import React, { useCallback } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 import { useFocusEffect } from '@react-navigation/native';
+import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
 //api calls
 import { fetchUser } from '@api';
@@ -18,14 +19,18 @@ import ProfileHeader from './ProfileHeader';
 import { Theme } from '@theme';
 
 //types
-import { User } from '@types';
+import { StatusType, User } from '@types';
 
 export function Profile() {
-  const { data, refetch } = useQuery<User | undefined, Error>(['user'], fetchUser);
+  const { data, status, refetch } = useQuery<User | undefined, Error>(['user'], fetchUser);
   const profilePic = data?.profilePhoto ? `data:image/png;base64,${data?.profilePhoto}` : undefined;
-  
+  const isLoading = status === StatusType.LOADING || (StatusType.SUCCESS && !data);
+  const {width} = useWindowDimensions();
+  console.log({ isLoading, status }, !data);
+
   useFocusEffect(
     useCallback(() => {
+      console.log({status})
       refetch();
     }, [refetch]),
   );
@@ -34,11 +39,24 @@ export function Profile() {
     <SafeAreaView style={{ flex: 1 }}>
       <View style={styles.container}>
         <ProfileHeader />
-        <Avatar
-          initials={`${data?.firstName[0]}${data?.lastName[0]}`}
-          name={`${data?.firstName} ${data?.lastName}`}
-          profileImg={profilePic}
-        />
+        {isLoading ? (
+          <SkeletonContent
+            containerStyle={{ height: 180, alignItems: 'center' }}
+            isLoading={true}
+            useNativeDriver={true}
+            layout={[
+              { key: 'avatar', width: 120, height: 120, borderRadius: 60 },
+              { key: 'title', width: width - 32, height: 24, marginTop: 16 },
+            ]}
+          />
+        ) : (
+          <Avatar
+            initials={`${data?.firstName[0]}${data?.lastName[0]}`}
+            name={`${data?.firstName} ${data?.lastName}`}
+            profileImg={profilePic}
+          />
+        )}
+
         <Spacer spacing={16} />
         <ProfileButtons />
         <SignOutButton />
