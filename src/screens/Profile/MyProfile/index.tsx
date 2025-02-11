@@ -106,6 +106,7 @@ export default function MyProfile({ route }) {
       rules: {
         required: true,
       },
+      editable: status !== StatusType.LOADING
     },
     {
       label: 'Last Name',
@@ -113,6 +114,7 @@ export default function MyProfile({ route }) {
       rules: {
         required: true,
       },
+      editable: status !== StatusType.LOADING
     },
     {
       label: 'Email',
@@ -120,7 +122,7 @@ export default function MyProfile({ route }) {
       editable: false,
       rules: {
         required: true,
-        pattern: { value: /[a-z0-9]+@[a-z]+.[a-z]{2,3}/, message: 'Not an valid email' },
+        pattern: /[a-z0-9]+@[a-z]+.[a-z]{2,3}/,
       },
     },
   ];
