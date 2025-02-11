@@ -5,6 +5,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { ScrollView } from 'react-native-gesture-handler';
 import { ActionSheetRef } from 'react-native-actions-sheet';
+import Toast from 'react-native-toast-message';
 
 import { fetchUser, updateUser } from '@api';
 import { formatDate, parseDate } from '../helpers/formUtils';
@@ -68,6 +69,21 @@ export default function MyProfile({ route }) {
   const hasErrors = Object.keys(errors).length > 0;
 
   const isDisabled = !(isIdle && ((isDirty && !hasErrors) || base64 || wantsToClearPhoto));
+
+  const showToast = () => {
+    Toast.show({
+      type: 'success',
+      text1: 'Your changes were successfully saved!🥳',
+      position: 'top',
+      topOffset: 100,
+    });
+  };
+
+  useEffect(() => {
+    if (finalStatuses.includes(status)) {
+      showToast();
+    }
+  }, [status]);
 
   useEffect(() => {
     if (data) {
@@ -205,6 +221,7 @@ export default function MyProfile({ route }) {
         profilePhoto={data?.profilePhoto}
         setWantsToClearPhoto={setWantsToClearPhoto}
       />
+      <Toast />
     </SafeAreaView>
   );
 }
