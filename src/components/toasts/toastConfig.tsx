@@ -34,6 +34,7 @@ export const toastConfig = {
     >
       <MoreIcons name="warning-sign" size={24} color={Theme.colors.red[200]} />
       <Spacer horizontal spacing={8} />
+      <Text style={styles.title}>{text1}</Text>
     </View>
   ),
 };

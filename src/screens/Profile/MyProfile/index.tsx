@@ -26,6 +26,7 @@ import { toastConfig } from '@components/toasts/toastConfig';
 
 import { Theme } from '@theme';
 import { Country, StatusType, User, FormData } from '@types';
+import { ProfileToastTypes } from '../../../constants/toast';
 
 const countries = require('./components/CountriesList/countries.json') as Country[];
 
@@ -73,12 +74,7 @@ export default function MyProfile({ route }) {
   const isDisabled = !(isIdle && ((isDirty && !hasErrors) || base64 || wantsToClearPhoto));
 
   const showToast = () => {
-    Toast.show({
-      type: 'success',
-      text1: 'Your changes were successfully saved!🥳',
-      position: 'top',
-      topOffset: 100,
-    });
+    Toast.show(ProfileToastTypes['error']);
   };
 
   useEffect(() => {
@@ -223,7 +219,7 @@ export default function MyProfile({ route }) {
         profilePhoto={data?.profilePhoto}
         setWantsToClearPhoto={setWantsToClearPhoto}
       />
-      <Toast config={toastConfig}/>
+      <Toast config={toastConfig} />
     </SafeAreaView>
   );
 }
