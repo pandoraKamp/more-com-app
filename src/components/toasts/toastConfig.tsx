@@ -15,9 +15,7 @@ export const toastConfig = {
         },
       ]}
     >
-      <View style={{ width: 15, height: 15, borderRadius: 7, backgroundColor: Theme.colors.green[500] }}>
-        <MoreIcons name="check" size={14} color={Theme.colors.green[200]} />
-      </View>
+      <MoreIcons name="c-check-4" size={24} color={Theme.colors.green[500]} />
       <Spacer horizontal spacing={8} />
       <Text style={styles.title}>{text1}</Text>
     </View>
@@ -32,7 +30,7 @@ export const toastConfig = {
         },
       ]}
     >
-      <MoreIcons name="warning-sign" size={24} color={Theme.colors.red[200]} />
+      <MoreIcons name="warning-sign" size={24} color={Theme.colors.red[500]} />
       <Spacer horizontal spacing={8} />
       <Text style={styles.title}>{text1}</Text>
     </View>
