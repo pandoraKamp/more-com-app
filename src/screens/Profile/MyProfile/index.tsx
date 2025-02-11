@@ -74,7 +74,7 @@ export default function MyProfile({ route }) {
   const isDisabled = !(isIdle && ((isDirty && !hasErrors) || base64 || wantsToClearPhoto));
 
   const showToast = () => {
-    Toast.show(ProfileToastTypes['error']);
+    Toast.show(ProfileToastTypes[status]);
   };
 
   useEffect(() => {
