@@ -1,7 +1,7 @@
-import React, { forwardRef, useState } from 'react';
+import React, { forwardRef, useCallback, useState } from 'react';
 import { View, Text, Alert, StyleSheet } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
-import { RESULTS } from 'react-native-permissions';
+import { openSettings, RESULTS } from 'react-native-permissions';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 
@@ -16,7 +16,7 @@ import { Theme } from '@theme';
 import { ImagePickerMode } from '@types';
 
 type RootStackParamList = {
-  ImageVerification: { base64Image: string; mode: typeof ImagePickerMode }; 
+  ImageVerification: { base64Image: string; mode: typeof ImagePickerMode };
 };
 
 const ImagePicker = forwardRef<
@@ -32,58 +32,71 @@ const ImagePicker = forwardRef<
     usePermissions();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [showClearPhotoVerification, setShowClearVerification] = useState(false);
-  
-  const handleSuccess = (base64Image: string, mode: typeof ImagePickerMode) => {
-    navigation.navigate('ImageVerification', { base64Image, mode });
-  };
 
-  const handleOpenCamera = async () => {
+  const showAlert = useCallback((message: string) => {
+    Alert.alert('Permission Denied', message, [
+      { text: 'Open Settings', onPress: () => openSettings() },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
+  }, []);
+
+  const handleSuccess = useCallback(
+    (base64Image: string, mode: typeof ImagePickerMode) => {
+      navigation.navigate('ImageVerification', { base64Image, mode });
+    },
+    [navigation],
+  );
+
+  const handlePermissionCheck = async (
+    permission: string,
+    requestPermission: () => Promise<string>,
+    openFunction: () => Promise<string | null>,
+    message: string,
+    mode: typeof ImagePickerMode,
+  ) => {
     onDismiss();
-    if (cameraPermission === RESULTS.GRANTED) {
-      const base64Image = await openCamera();
-      if (base64Image) {
-        handleSuccess(base64Image, ImagePickerMode.CAMERA);
-      }
-    } else if (cameraPermission !== RESULTS.UNAVAILABLE)  {
-      const newStatus = await requestCameraPermission();
+    if (permission === RESULTS.GRANTED) {
+      const base64Image = await openFunction();
+      if (base64Image) handleSuccess(base64Image, mode);
+    } else if (permission !== RESULTS.UNAVAILABLE) {
+      const newStatus = await requestPermission();
       if (newStatus === RESULTS.GRANTED) {
-        const base64Image = await openCamera();
-        if (base64Image) {
-          handleSuccess(base64Image,  ImagePickerMode.CAMERA);
-        }
+        const base64Image = await openFunction();
+        if (base64Image) handleSuccess(base64Image, mode);
       } else {
-        Alert.alert('Permission Denied', 'Camera access is required to take a photo.');
+        showAlert(message);
       }
     }
   };
 
-  const handleOpenPhotoLibrary = async () => {
-    onDismiss();
-    if (photoLibraryPermission === RESULTS.GRANTED) {
-      const base64Image = await openPhotoLibrary();
-      if (base64Image) {
-        handleSuccess(base64Image,  ImagePickerMode.GALLERY);
-      }
-    } else {
-      const newStatus = await requestPhotoLibraryPermission();
-      if (newStatus === RESULTS.GRANTED) {
-        const base64Image = await openPhotoLibrary();
-        if (base64Image) {
-          handleSuccess(base64Image,  ImagePickerMode.GALLERY);
-        }
-      } else {
-        Alert.alert('Permission Denied', 'Photo library access is required to select an image.');
-      }
-    }
+  const handleOpenCamera = () => {
+    handlePermissionCheck(
+      cameraPermission,
+      requestCameraPermission,
+      openCamera,
+      'Camera access is required to take a picture.',
+      ImagePickerMode.CAMERA,
+    );
+    setWantsToClearPhoto(true);
   };
 
-  const handleClearPhoto = () => {
-    setShowClearVerification(true);
+  const handleOpenPhotoLibrary = () => {
+    handlePermissionCheck(
+      photoLibraryPermission,
+      requestPhotoLibraryPermission,
+      openPhotoLibrary,
+      'Photo library access is required to select an image.',
+      ImagePickerMode.GALLERY,
+    );
+    setWantsToClearPhoto(false);
   };
+
+  const handleClearPhoto = () => setShowClearVerification(true);
 
   const clearPhotoVerification = () => {
     onDismiss();
     setWantsToClearPhoto(true);
+    setShowClearVerification(false);
   };
 
   return (
@@ -96,8 +109,8 @@ const ImagePicker = forwardRef<
           <Text style={styles.subtitle}>Are you sure you want to remove your photo?</Text>
           <Spacer spacing={24} />
           <ButtonPair
-            secondaryLabel={'Cancel'}
-            primaryLabel={'Yes'}
+            secondaryLabel="Cancel"
+            primaryLabel="Yes"
             onSecondaryPress={() => setShowClearVerification(false)}
             onPrimaryPress={clearPhotoVerification}
             horizontal
