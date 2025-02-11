@@ -209,7 +209,7 @@ export default function MyProfile({ route }) {
         selected={date}
         onSelect={(newDate) => {
           setDate(newDate);
-          setValue('birthDate', formatDate(newDate));
+          setValue('birthDate', formatDate(newDate), { shouldDirty: true });
         }}
         onDismiss={() => setDatePickerVisible(false)}
       />

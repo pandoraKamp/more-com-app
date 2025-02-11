@@ -26,7 +26,7 @@ const DatePickerField: React.FC<DatePickerFieldProps> = (props) => {
         return (
           <View>
             <Label label={label}>
-              <Pressable onPress={() => onShow(onChange)}>
+              <Pressable onPress={() => onShow(() => onChange(value))}>
                 <Text
                   style={[
                     styles.placeholder,
