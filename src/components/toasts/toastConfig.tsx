@@ -46,6 +46,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     flexDirection: 'row',
     alignItems: 'center',
+    width: '90%',
   },
   title: {
     fontweight: Theme.fonts.fontWeight.regular,
