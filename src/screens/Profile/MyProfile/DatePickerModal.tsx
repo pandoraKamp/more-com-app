@@ -1,5 +1,5 @@
 import { BottomSheetModal, BottomSheetModalProvider } from '@gorhom/bottom-sheet';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import DatePicker from 'react-native-date-picker';
 
@@ -74,6 +74,7 @@ export default function DatePickerModal({
           style={{ alignSelf: 'center' }}
           maximumDate={new Date()}
           minimumDate={new Date('1900-02-01')}
+          textColor='#000000'
         />
       </BottomSheetModal>
     </BottomSheetModalProvider>
