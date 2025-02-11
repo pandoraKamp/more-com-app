@@ -46,7 +46,8 @@ export default function MyProfile({ route }) {
     return countries.find((c) => c.countryCode === data?.locale?.toUpperCase());
   });
   const actionSheetRef = useRef<ActionSheetRef>(null);
-
+  const finalStatuses = [StatusType.ERROR, StatusType.SUCCESS];
+  
   const {
     control,
     handleSubmit,
@@ -122,7 +123,7 @@ export default function MyProfile({ route }) {
       rules: {
         required: true,
       },
-      editable: status !== StatusType.LOADING
+      editable: status !== StatusType.LOADING,
     },
     {
       label: 'Last Name',
@@ -130,7 +131,7 @@ export default function MyProfile({ route }) {
       rules: {
         required: true,
       },
-      editable: status !== StatusType.LOADING
+      editable: status !== StatusType.LOADING,
     },
     {
       label: 'Email',
