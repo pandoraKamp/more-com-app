@@ -114,7 +114,7 @@ export default function MainNavigator() {
           name="ProfileStack"
           component={ProfileStack}
           options={{
-            title: t('Profile'),
+            title: t('Account'),
             tabBarIcon: ({ color }) => <MoreIcons name="profile" size={16} color={color} />,
           }}
         />
