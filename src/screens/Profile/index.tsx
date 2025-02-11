@@ -26,7 +26,6 @@ export function Profile() {
   const profilePic = data?.profilePhoto ? `data:image/png;base64,${data?.profilePhoto}` : undefined;
   const isLoading = status === StatusType.LOADING || (StatusType.SUCCESS && !data?.firstName && !data?.lastName);
   const {width} = useWindowDimensions();
-  console.log({ isLoading, status }, !data);
 
   useFocusEffect(
     useCallback(() => {
