@@ -22,6 +22,7 @@ import CountryField from './CountryField';
 import MobileField from './MobileField';
 import ImagePicker from './ImagePicker';
 import Spacer from '@components/Spacer';
+import { toastConfig } from '@components/toasts/toastConfig';
 
 import { Theme } from '@theme';
 import { Country, StatusType, User, FormData } from '@types';
@@ -47,7 +48,7 @@ export default function MyProfile({ route }) {
   });
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const finalStatuses = [StatusType.ERROR, StatusType.SUCCESS];
-  
+
   const {
     control,
     handleSubmit,
@@ -222,7 +223,7 @@ export default function MyProfile({ route }) {
         profilePhoto={data?.profilePhoto}
         setWantsToClearPhoto={setWantsToClearPhoto}
       />
-      <Toast />
+      <Toast config={toastConfig}/>
     </SafeAreaView>
   );
 }
