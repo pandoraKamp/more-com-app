@@ -47,21 +47,21 @@ export default function MyProfile({ route }) {
     mutate,
     status: updateUserStatus,
     isLoading,
-  } = useMutation<Partial<User>, Error, Partial<User>>(
-    (user) => updateUser(user),
-    {
-      onSuccess: () => {
+    isError: isApiError,
+    isSuccess,
+  } = useMutation<Partial<User>, Error, Partial<User>>((user) => updateUser(user), {
+    onSuccess: () => {
         refetch();
-      },
-    }
-  );
-  
+    },
+  });
 
   const base64 = route?.params?.base64Image;
+  const [localProfileImage, setLocalProfileImage] = useState<string | undefined>(undefined);
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const [isCountryVisible, setIsCountryVisible] = useState<boolean>(false);
   const [isDatePickerVisible, setDatePickerVisible] = useState<boolean>(false);
   const [wantsToClearPhoto, setWantsToClearPhoto] = useState<boolean>(false);
+  const [wantsToChangePhoto, setWantsToChangePhoto] = useState<boolean>(false);
   const [date, setDate] = useState(parseDate(user?.birthDate));
   const [prefix, number] = user?.phonenumber ? user.phonenumber.split(' ') : ['', ''];
   const [selectedPrefix, setSelectedPrefix] = useState<Country>(() => {
@@ -72,7 +72,6 @@ export default function MyProfile({ route }) {
     return countries.find((c) => c.countryCode === user?.locale?.toUpperCase());
   });
   const actionSheetRef = useRef<ActionSheetRef>(null);
-  const finalStatuses = [StatusType.ERROR, StatusType.SUCCESS];
 
   const {
     control,
@@ -92,33 +91,37 @@ export default function MyProfile({ route }) {
     },
   });
 
-  const isDisabled = !((isDirty && !isError) || base64 || wantsToClearPhoto) || isLoading;
-
+  const isDisabled = isLoading || (!isDirty && !wantsToChangePhoto && !wantsToClearPhoto) || isError;
   const showToast = () => {
     Toast.show(ProfileToastTypes[updateUserStatus]);
   };
 
   useEffect(() => {
-    if (finalStatuses.includes(updateUserStatus)) {
+    setWantsToChangePhoto(!!base64);
+    setLocalProfileImage(base64)
+  }, [base64]);
+
+  useEffect(() => {
+    if (isSuccess || isApiError) {
       showToast();
     }
   }, [updateUserStatus]);
 
-  const profileImage = wantsToClearPhoto
-    ? undefined
-    : base64
-    ? base64
-    : user?.profilePhoto
-    ? `data:image/png;base64,${user?.profilePhoto}`
-    : undefined;
+  const profileImage =
+    localProfileImage ??
+    (wantsToClearPhoto ? undefined : user?.profilePhoto ? `data:image/png;base64,${user?.profilePhoto}` : undefined);
 
   const onSubmit = (formData: FormData) => {
-    const updateduser = {
+    const updatedUser = {
       ...formData,
       update_profilePhoto: true,
       profilePhoto: profileImage,
     };
-    mutate(base64 || wantsToClearPhoto ? updateduser : formData);
+    setLocalProfileImage(base64 || undefined); // Keep the new image locally
+
+    mutate(updatedUser);
+    setWantsToChangePhoto(false);
+    setWantsToClearPhoto(false);
     reset(formData);
   };
 
@@ -129,7 +132,7 @@ export default function MyProfile({ route }) {
       rules: {
         required: true,
       },
-      editable: updateUserStatus !== StatusType.LOADING,
+      editable: !isLoading,
     },
     {
       label: 'Last Name',
@@ -137,7 +140,7 @@ export default function MyProfile({ route }) {
       rules: {
         required: true,
       },
-      editable: updateUserStatus !== StatusType.LOADING,
+      editable: !isLoading,
     },
     {
       label: 'Email',
