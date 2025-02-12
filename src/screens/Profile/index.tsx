@@ -11,18 +11,29 @@ import Spacer from '@components/Spacer';
 import Avatar from './components/Avatar';
 import ProfileHeader from './ProfileHeader';
 
+import { useQuery } from '@tanstack/react-query';
+import { fetchUser } from '@api';
+import { mapUserData } from '../../mappings/getUser';
+
 //constants
 import { Theme } from '@theme';
-
-//types
-import { StatusType, User } from '@types';
-import { useUserStore } from '../../store/useUserStore';
+import { useUserStore } from '@store';
 
 export function Profile() {
-  const {user, fetchUserStatus} = useUserStore();
-  const profilePic = user?.profilePhoto ? `data:image/png;base64,${user?.profilePhoto}` : undefined;
-  const isLoading = fetchUserStatus === StatusType.LOADING || (StatusType.SUCCESS && !user?.firstName);
+  const { setUser } = useUserStore();
   const { width } = useWindowDimensions();
+  const {
+    data: user,
+    isLoading,
+  } = useQuery({
+    queryKey: ['user'],
+    queryFn: fetchUser,
+    retry: 2,
+    onSuccess: (data) => {
+      setUser(mapUserData(data));
+    },
+  });
+  const profilePic = user?.profilePhoto ? `data:image/png;base64,${user?.profilePhoto}` : undefined;
 
   return (
     <SafeAreaView style={{ flex: 1 }}>

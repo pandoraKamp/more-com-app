@@ -8,14 +8,16 @@ export const fetchUser = async () => {
   if (!accessToken) {
     return undefined;
   }
-
-  const response = await axios.get<User>('https://login.more.com/api/Users', {
+  try {
+      const response = await axios.get<User>('https://login.more.com/api/Users', {
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
   });
-
   return response.data;
+  } catch (error) {
+    console.log('failed to fetch user', error)
+  }
 };
 
 export const updateUser = async (user?: Partial<User>, imageUri?: string) => {

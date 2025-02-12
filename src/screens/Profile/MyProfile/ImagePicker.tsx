@@ -77,7 +77,7 @@ const ImagePicker = forwardRef<
       'Camera access is required to take a picture.',
       ImagePickerMode.CAMERA,
     );
-    setWantsToClearPhoto(true);
+    setWantsToClearPhoto(false);
   };
 
   const handleOpenPhotoLibrary = () => {

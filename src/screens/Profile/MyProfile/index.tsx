@@ -23,17 +23,40 @@ import ImagePicker from './ImagePicker';
 import Spacer from '@components/Spacer';
 import { toastConfig } from '@components/toasts/toastConfig';
 
-import { Theme } from '@theme';
-import { Country, StatusType, FormData } from '@types';
-import { ProfileToastTypes } from '../../../constants/toast';
-import { useUserData } from '../../../hooks/useUserData';
 import { useUserStore } from '@store';
+import { useMutation, useQuery } from '@tanstack/react-query';
+
+import { Theme } from '@theme';
+import { Country, StatusType, FormData, User } from '@types';
+import { ProfileToastTypes } from '../../../constants/toast';
+import { mapUserData } from '../../../mappings/getUser';
 
 const countries = require('./components/CountriesList/countries.json') as Country[];
 
 export default function MyProfile({ route }) {
-  const { mutateUser, updateUserStatus } = useUserData();
-  const { user } = useUserStore();
+  const { setUser } = useUserStore();
+  const { data: user, refetch } = useQuery({
+    queryKey: ['user'],
+    queryFn: fetchUser,
+    retry: 2,
+    onSuccess: (data) => {
+      setUser(mapUserData(data));
+    },
+  });
+  const {
+    mutate,
+    status: updateUserStatus,
+    isLoading,
+  } = useMutation<Partial<User>, Error, Partial<User>>(
+    (user) => updateUser(user),
+    {
+      onSuccess: () => {
+        refetch();
+      },
+    }
+  );
+  
+
   const base64 = route?.params?.base64Image;
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const [isCountryVisible, setIsCountryVisible] = useState<boolean>(false);
@@ -57,7 +80,7 @@ export default function MyProfile({ route }) {
     setValue,
     reset,
     trigger,
-    formState: { errors, isDirty },
+    formState: { isError, isDirty },
   } = useForm<FormData>({
     defaultValues: {
       firstName: user?.firstName ?? '',
@@ -68,11 +91,8 @@ export default function MyProfile({ route }) {
       locale: user?.locale ?? 'GR',
     },
   });
-  const isLoading = updateUserStatus === StatusType.LOADING;
 
-  const hasErrors = Object.keys(errors).length > 0;
-
-  const isDisabled = isLoading || !((isDirty && !hasErrors) || base64 || wantsToClearPhoto);
+  const isDisabled = !((isDirty && !isError) || base64 || wantsToClearPhoto) || isLoading;
 
   const showToast = () => {
     Toast.show(ProfileToastTypes[updateUserStatus]);
@@ -83,19 +103,6 @@ export default function MyProfile({ route }) {
       showToast();
     }
   }, [updateUserStatus]);
-
-  useEffect(() => {
-    if (user) {
-      reset({
-        firstName: user.firstName ?? '',
-        lastName: user.lastName ?? '',
-        email: user.email ?? '',
-        phonenumber: user.phonenumber,
-        birthDate: user.birthDate ?? '',
-        locale: user.locale ?? 'GR',
-      });
-    }
-  }, [user, reset]);
 
   const profileImage = wantsToClearPhoto
     ? undefined
@@ -111,7 +118,8 @@ export default function MyProfile({ route }) {
       update_profilePhoto: true,
       profilePhoto: profileImage,
     };
-    mutateUser(base64 || wantsToClearPhoto ? updateduser : formData);
+    mutate(base64 || wantsToClearPhoto ? updateduser : formData);
+    reset(formData);
   };
 
   const contactFields = [

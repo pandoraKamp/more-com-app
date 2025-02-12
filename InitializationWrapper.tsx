@@ -1,14 +1,26 @@
+import { PropsWithChildren, useCallback, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import Intercom from '@intercom/intercom-react-native';
-import { useAuthStore } from '@store';
+import { useAuthStore, useUserStore } from '@store';
 
 import { getUserLocale } from '@utils/localizationUtils';
-import { useUserData } from './src/hooks/useUserData';
+import { fetchUser } from '@api';
 
-import { PropsWithChildren, useCallback, useEffect } from 'react';
+import { mapUserData } from './src/mappings/getUser';
 
 export default function InitializationWrapper({ children }: PropsWithChildren) {
-  const {user} = useUserData();
+  const { setUser } = useUserStore();
   const { refresh } = useAuthStore();
+
+  const { data: user } = useQuery({
+    queryKey: ['user'],
+    queryFn: fetchUser,
+    retry: 2,
+    staleTime: 1000 * 60 * 5,
+    onSuccess: (data) => {
+      setUser(mapUserData(data));
+    },
+  });
 
   // If we have the user's tokens we can log them in
   useEffect(() => {
