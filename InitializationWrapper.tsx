@@ -1,13 +1,13 @@
-import { fetchUser } from '@api';
 import Intercom from '@intercom/intercom-react-native';
 import { useAuthStore } from '@store';
-import { useQuery } from '@tanstack/react-query';
-import { User } from '@types';
+
 import { getUserLocale } from '@utils/localizationUtils';
+import { useUserData } from './src/hooks/useUserData';
+
 import { PropsWithChildren, useCallback, useEffect } from 'react';
 
 export default function InitializationWrapper({ children }: PropsWithChildren) {
-  const { data } = useQuery<User | undefined, Error>(['user'], fetchUser);
+  const {user} = useUserData();
   const { refresh } = useAuthStore();
 
   // If we have the user's tokens we can log them in
@@ -35,12 +35,12 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
   // If we have an active user on launch set Intercom user
   useEffect(() => {
     (async () => {
-      if (data) {
+      if (user) {
         try {
           await Intercom.loginUserWithUserAttributes({
-            email: data.email,
-            userId: data.id,
-            name: data.firstName,
+            email: user.email,
+            userId: user.id,
+            name: user.firstName,
           });
 
           await updateUserParameters();
@@ -57,7 +57,7 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
         }
       }
     })();
-  }, [data, updateUserParameters]);
+  }, [user, updateUserParameters]);
 
   return children;
 }

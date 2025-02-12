@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Platform, StyleSheet, View } from 'react-native';
-import { useMutation, useQuery } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { ScrollView } from 'react-native-gesture-handler';
 import { ActionSheetRef } from 'react-native-actions-sheet';
@@ -25,27 +24,29 @@ import Spacer from '@components/Spacer';
 import { toastConfig } from '@components/toasts/toastConfig';
 
 import { Theme } from '@theme';
-import { Country, StatusType, User, FormData } from '@types';
+import { Country, StatusType, FormData } from '@types';
 import { ProfileToastTypes } from '../../../constants/toast';
+import { useUserData } from '../../../hooks/useUserData';
+import { useUserStore } from '@store';
 
 const countries = require('./components/CountriesList/countries.json') as Country[];
 
 export default function MyProfile({ route }) {
+  const { mutateUser, updateUserStatus } = useUserData();
+  const { user } = useUserStore();
   const base64 = route?.params?.base64Image;
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const [isCountryVisible, setIsCountryVisible] = useState<boolean>(false);
   const [isDatePickerVisible, setDatePickerVisible] = useState<boolean>(false);
   const [wantsToClearPhoto, setWantsToClearPhoto] = useState<boolean>(false);
-  const { mutate, status } = useMutation((user: Partial<User>) => updateUser(user));
-  const { data } = useQuery<User | undefined, Error>(['user'], fetchUser);
-  const [date, setDate] = useState(parseDate(data?.birthDate));
-  const [prefix, number] = data?.phonenumber ? data.phonenumber.split(' ') : ['', ''];
+  const [date, setDate] = useState(parseDate(user?.birthDate));
+  const [prefix, number] = user?.phonenumber ? user.phonenumber.split(' ') : ['', ''];
   const [selectedPrefix, setSelectedPrefix] = useState<Country>(() => {
     return countries.find((c) => c.dialCode === prefix);
   });
 
   const [selectedCountry, setSelectedCountry] = useState<Country>(() => {
-    return countries.find((c) => c.countryCode === data?.locale?.toUpperCase());
+    return countries.find((c) => c.countryCode === user?.locale?.toUpperCase());
   });
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const finalStatuses = [StatusType.ERROR, StatusType.SUCCESS];
@@ -59,58 +60,58 @@ export default function MyProfile({ route }) {
     formState: { errors, isDirty },
   } = useForm<FormData>({
     defaultValues: {
-      firstName: data?.firstName ?? '',
-      lastName: data?.lastName ?? '',
-      email: data?.email ?? '',
-      phonenumber: data?.phonenumber,
-      birthDate: data?.birthDate ?? '',
-      locale: data?.locale ?? 'GR',
+      firstName: user?.firstName ?? '',
+      lastName: user?.lastName ?? '',
+      email: user?.email ?? '',
+      phonenumber: user?.phonenumber,
+      birthDate: user?.birthDate ?? '',
+      locale: user?.locale ?? 'GR',
     },
   });
-  const isIdle = status === StatusType.IDLE;
+  const isLoading = updateUserStatus === StatusType.LOADING;
 
   const hasErrors = Object.keys(errors).length > 0;
 
-  const isDisabled = !(isIdle && ((isDirty && !hasErrors) || base64 || wantsToClearPhoto));
+  const isDisabled = isLoading || !((isDirty && !hasErrors) || base64 || wantsToClearPhoto);
 
   const showToast = () => {
-    Toast.show(ProfileToastTypes[status]);
+    Toast.show(ProfileToastTypes[updateUserStatus]);
   };
 
   useEffect(() => {
-    if (finalStatuses.includes(status)) {
+    if (finalStatuses.includes(updateUserStatus)) {
       showToast();
     }
-  }, [status]);
+  }, [updateUserStatus]);
 
   useEffect(() => {
-    if (data) {
+    if (user) {
       reset({
-        firstName: data.firstName ?? '',
-        lastName: data.lastName ?? '',
-        email: data.email ?? '',
-        phonenumber: data.phonenumber,
-        birthDate: data.birthDate ?? '',
-        locale: data.locale ?? 'GR',
+        firstName: user.firstName ?? '',
+        lastName: user.lastName ?? '',
+        email: user.email ?? '',
+        phonenumber: user.phonenumber,
+        birthDate: user.birthDate ?? '',
+        locale: user.locale ?? 'GR',
       });
     }
-  }, [data, reset]);
+  }, [user, reset]);
 
   const profileImage = wantsToClearPhoto
     ? undefined
     : base64
     ? base64
-    : data?.profilePhoto
-    ? `data:image/png;base64,${data?.profilePhoto}`
+    : user?.profilePhoto
+    ? `data:image/png;base64,${user?.profilePhoto}`
     : undefined;
 
   const onSubmit = (formData: FormData) => {
-    const updatedData = {
+    const updateduser = {
       ...formData,
       update_profilePhoto: true,
       profilePhoto: profileImage,
     };
-    mutate(base64 || wantsToClearPhoto ? updatedData : formData);
+    mutateUser(base64 || wantsToClearPhoto ? updateduser : formData);
   };
 
   const contactFields = [
@@ -120,7 +121,7 @@ export default function MyProfile({ route }) {
       rules: {
         required: true,
       },
-      editable: status !== StatusType.LOADING,
+      editable: updateUserStatus !== StatusType.LOADING,
     },
     {
       label: 'Last Name',
@@ -128,7 +129,7 @@ export default function MyProfile({ route }) {
       rules: {
         required: true,
       },
-      editable: status !== StatusType.LOADING,
+      editable: updateUserStatus !== StatusType.LOADING,
     },
     {
       label: 'Email',
@@ -146,7 +147,7 @@ export default function MyProfile({ route }) {
       <Header title="My account" />
       <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
         <Avatar
-          initials={`${data?.firstName[0]}${data?.lastName[0]}`}
+          initials={`${user?.firstName?.[0]}${user?.lastName?.[0]}`}
           profileImg={profileImage}
           editable={true}
           onPress={() => actionSheetRef.current?.show()}
@@ -201,7 +202,7 @@ export default function MyProfile({ route }) {
         primaryLabel="Save"
         onPress={handleSubmit(onSubmit)}
         isDisabled={isDisabled}
-        isLoading={status === StatusType.LOADING}
+        isLoading={updateUserStatus === StatusType.LOADING}
       />
       {Platform.OS === 'android' ? <Spacer spacing={40} /> : null}
       <DatePickerModal
@@ -216,7 +217,7 @@ export default function MyProfile({ route }) {
       <ImagePicker
         ref={actionSheetRef}
         onDismiss={() => actionSheetRef.current?.hide()}
-        profilePhoto={data?.profilePhoto}
+        profilePhoto={user?.profilePhoto}
         setWantsToClearPhoto={setWantsToClearPhoto}
       />
       <Toast config={toastConfig} />
