@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
     width: '90%',
   },
   title: {
-    fontweight: Theme.fonts.fontWeight.regular,
+    fontWeight: Theme.fonts.fontWeight.regular,
     fontSize: Theme.fonts.fontSize.body2,
   },
 });
