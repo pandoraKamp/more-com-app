@@ -34,7 +34,7 @@ export default function ProfileButtons() {
       <Spacer spacing={24} />
       <ProfileButton
         title="Account Settings"
-        onPress={() => console.log('Account Settings')}
+        onPress={() => navigation.navigate('AccountSettings')}
         leftIconProps={{
           name: 'profile-account',
           color: Theme.colors.darkBlue[900],
