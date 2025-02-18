@@ -10,11 +10,19 @@ const LeftElement = ({ navigation }: { navigation: NavigationProp<ReactNavigatio
   </Pressable>
 );
 
-export default function Header({ title, canGoBack, right }: { title?: string; canGoBack?: boolean; right?: JSX.Element }) {
+export default function Header({
+  title,
+  canGoBack,
+  right,
+}: {
+  title?: string;
+  canGoBack?: boolean;
+  right?: JSX.Element;
+}) {
   const navigation = useNavigation();
   return (
     <View style={styles.container}>
-      <View style={styles.leftContainer}>{canGoBack ?? <LeftElement navigation={navigation} />}</View>
+      <View style={styles.leftContainer}>{canGoBack ? <LeftElement navigation={navigation} /> : null}</View>
       <View style={styles.titleContainer}>
         <Text style={styles.title}>{title ?? ''}</Text>
       </View>
