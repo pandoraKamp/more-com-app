@@ -14,16 +14,20 @@ const ChangePassword = ({ navigation }) => {
     trigger,
     handleSubmit,
     formState: { isValid, errors },
-  } = useForm({ mode: 'onBlur', defaultValues: { newPassword: '' } });
+  } = useForm({ mode: 'onBlur' });
 
   const handleOnBlur = (name: string, onBlur: () => void) => {
     onBlur();
     trigger(name);
   };
 
+  const onSubmit = () => {
+    navigation.navigate('OTP');
+  };
+
   return (
     <SafeAreaView style={styles.container}>
-      <Header title="Change password" />
+      <Header title="Change password" canGoBack={true} />
       <Spacer spacing={16} />
       <View style={styles.subContainer}>
         <Controller
@@ -54,7 +58,7 @@ const ChangePassword = ({ navigation }) => {
           )}
         />
         <View>
-          <PrimaryButton primaryLabel={'Done'} onPress={() => {}} isDisabled={!isValid} />
+          <PrimaryButton primaryLabel={'Done'} onPress={handleSubmit(onSubmit)} isDisabled={!isValid} />
           <Spacer spacing={40} />
         </View>
       </View>
