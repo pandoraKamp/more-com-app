@@ -15,9 +15,11 @@ const SettingsLandingScreen = ({ navigation }) => {
       <Spacer spacing={8} />
       <View style={styles.subContainer}>
         {!isExternalAccount ? (
-          <ProfileButton title={'Change password'} onPress={() => navigation.navigate('ChangePassword')} />
+          <>
+            <ProfileButton title={'Change password'} onPress={() => navigation.navigate('ChangePassword')} />
+            <Spacer spacing={24} />
+          </>
         ) : null}
-        <Spacer spacing={24} />
         <ProfileButton title={'Delete account'} />
       </View>
     </SafeAreaView>
