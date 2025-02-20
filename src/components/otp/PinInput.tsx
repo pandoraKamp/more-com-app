@@ -60,7 +60,6 @@ const PinInput = (props: PinInputProps) => {
 const styles = StyleSheet.create({
   otpInput: {
     width: 39,
-    height: 30,
     borderBottomWidth: 1,
     borderColor: Theme.colors.darkBlue[500],
     textAlign: 'center',

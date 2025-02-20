@@ -84,14 +84,14 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
           secureTextEntry={isSecure}
         />
         {secureTextEntry && value ? (
-          <IconButton name={isSecure ? 'eyeOff' : 'eyeOn'} size={24} onPress={handlePressEye} />
+          <IconButton name={isSecure ? 'eyeOff' : 'eyeOn'} size={22} onPress={handlePressEye} />
         ) : null}
       </View>
       {errorText ? (
-        <>
+        <View>
           <Spacer spacing={8} />
           <Text style={styles.helper}>{errorText}</Text>
-        </>
+        </View>
       ) : null}
     </View>
   );
@@ -128,7 +128,8 @@ const createStyles = (isFocused: boolean, errorText: string) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      padding: 12,
+      paddingHorizontal: 12,
+      paddingVertical: Platform.OS === 'ios' ? 12 : 0,
     },
     input: {
       flex: 1,
