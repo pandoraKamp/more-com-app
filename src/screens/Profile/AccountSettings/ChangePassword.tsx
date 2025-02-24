@@ -1,12 +1,20 @@
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useFormContext } from 'react-hook-form';
+import { useMutation } from '@tanstack/react-query';
+import Toast from 'react-native-toast-message';
+
+import { otpIssue } from '@api';
 
 import Header from '../components/Header';
 import Spacer from '@components/Spacer';
 import CustomField from '@components/fields/CustomField';
-import { Theme } from '@theme';
 import { PrimaryButton } from '@components/buttons';
+import { toastConfig } from '@components/toasts/toastConfig';
+
+import { Theme } from '@theme';
+import { ProfileToastTypes } from '../../../constants/toast';
+import { StatusType } from '@types';
 
 const ChangePassword = ({ navigation }) => {
   const {
@@ -14,7 +22,15 @@ const ChangePassword = ({ navigation }) => {
     trigger,
     handleSubmit,
     formState: { isValid, errors },
-  } = useForm({ mode: 'onBlur' });
+  } = useFormContext({ mode: 'onBlur' });
+  const { mutate } = useMutation(otpIssue, {
+    onSuccess: () => {
+      navigation.navigate('OTP');
+    },
+    onError: () => {
+      Toast.show(ProfileToastTypes[StatusType.ERROR]);
+    },
+  });
 
   const handleOnBlur = (name: string, onBlur: () => void) => {
     onBlur();
@@ -22,7 +38,7 @@ const ChangePassword = ({ navigation }) => {
   };
 
   const onSubmit = () => {
-    navigation.navigate('OTP');
+    mutate();
   };
 
   return (
@@ -32,16 +48,18 @@ const ChangePassword = ({ navigation }) => {
       <View style={styles.subContainer}>
         <Controller
           control={control}
-          rules={{
-            minLength: 8,
-            maxLength: 16,
-            required: true,
-            pattern: {
-              value: /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*]).+$/,
-              message:
-                'Ο κωδικός πρέπει να είναι από 8 έως 16 χαρακτήρες χωρίς κενά, να συμπεριλαμβάνει τουλάχιστον έναν λεκτικό χαρακτήρα, έναν αριθμό και έναν ειδίκο χαρακτήρα (π.χ. !@#$%^&*)',
-            },
-          }}
+          rules={
+            {
+              minLength: 8,
+              maxLength: 16,
+              required: true,
+              pattern: {
+                value: /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*]).+$/,
+                message:
+                  'Ο κωδικός πρέπει να είναι από 8 έως 16 χαρακτήρες χωρίς κενά, να συμπεριλαμβάνει τουλάχιστον έναν λεκτικό χαρακτήρα, έναν αριθμό και έναν ειδίκο χαρακτήρα (π.χ. !@#$%^&*)',
+              },
+            }
+          }
           name={'newPassword'}
           render={({ field: { name, onBlur, onChange, value } }) => (
             <CustomField
@@ -62,6 +80,7 @@ const ChangePassword = ({ navigation }) => {
           <Spacer spacing={40} />
         </View>
       </View>
+      <Toast config={toastConfig} />
     </SafeAreaView>
   );
 };
