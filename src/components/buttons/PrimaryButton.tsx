@@ -42,7 +42,6 @@ const createStyles = (mode: ColorSchemeName, isDisabled: boolean) =>
       width: '100%',
       flexDirection: 'row',
       justifyContent: 'center',
-      height: 48
     },
     label: {
       color: isDisabled ? Theme.colors.darkBlue[200] : '#FFFFFF',
