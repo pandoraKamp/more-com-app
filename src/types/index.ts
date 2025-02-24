@@ -22,6 +22,7 @@ export type User = {
   returnUrl?: string;
   siteapp?: string;
   country?: string;
+  update_profilePhoto?: boolean;
 };
 
 export type Country = {
