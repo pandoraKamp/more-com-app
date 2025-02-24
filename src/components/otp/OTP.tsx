@@ -6,8 +6,13 @@ import Spacer from '@components/Spacer';
 import { Theme } from '@theme';
 import PinInput from './PinInput';
 
-const OTP = () => {
-  const [otp, setOtp] = useState('');
+type OTPProps = {
+  otp: string;
+  setOtp: (otp: string) => void;
+}
+
+const OTP = (props: OTPProps) => {
+  const { otp, setOtp } = props;
   const [disabled, setDisabled] = useState(false);
 
   return (
