@@ -2,9 +2,10 @@
 import React from 'react';
 import { AuthenticatedNavigator } from '@navigation/MainNavigator';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { FormProvider, useForm } from 'react-hook-form';
 
 //store
-import { useAuthStore, useUserStore } from '@store';
+import { useAuthStore } from '@store';
 // screens
 import { Profile } from '@screens/Profile';
 import MyProfile from '@screens/Profile/MyProfile';
@@ -12,7 +13,7 @@ import ImageVerification from '@screens/Profile/MyProfile/ImageVerification';
 import SettingsLandingScreen from '@screens/Profile/AccountSettings/SettingsLandingScreen';
 import ChangePassword from '@screens/Profile/AccountSettings/ChangePassword';
 import OTPScreen from '@screens/Profile/AccountSettings/OTPScreen';
-import { FormProvider, useForm } from 'react-hook-form';
+import PasswordSuccess from '@screens/Profile/AccountSettings/PasswordSuccess';
 
 const Stack = createNativeStackNavigator();
 
@@ -34,6 +35,7 @@ export default function ProfileStack() {
         <Stack.Screen name="AccountSettings" component={SettingsLandingScreen} />
         <Stack.Screen name="ChangePassword" component={ChangePassword} />
         <Stack.Screen name="OTP" component={OTPScreen} />
+        <Stack.Screen name="PasswordSuccess" component={PasswordSuccess} />
       </AuthenticatedNavigator>
     </FormProvider>
   );
