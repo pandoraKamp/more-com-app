@@ -25,6 +25,7 @@ export default function ProfileStack() {
     defaultValues: {
       newPassword: '',
     },
+    shouldUnregister: true, 
   });
 
   return (
