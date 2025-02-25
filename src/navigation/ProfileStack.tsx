@@ -24,6 +24,7 @@ export default function ProfileStack() {
   const methods = useForm({
     defaultValues: {
       newPassword: '',
+      otp: '',
     },
     shouldUnregister: true, 
   });

@@ -1,12 +1,18 @@
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useMemo } from 'react';
+import { useFormContext } from 'react-hook-form';
 import { Image, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useMutation } from '@tanstack/react-query';
+
+import { renewPassword } from '@api';
 
 import Header from '../components/Header';
+import { PrimaryButton } from '@components/buttons';
+import SecondaryButton from '@components/buttons/SecondaryButton';
+import Spacer from '@components/Spacer';
 
 import { StatusType } from '@types';
-import Spacer from '@components/Spacer';
 import { Theme } from '@theme';
-import { PrimaryButton } from '@components/buttons';
 
 type PasswordCompletionProps = {
   status: typeof StatusType;
@@ -18,40 +24,73 @@ const errorImage = require('../../../../assets/images/error.png');
 const PasswordCompletion = (props: PasswordCompletionProps) => {
   const { navigation, route } = props;
   const { status } = route?.params;
+  const { getValues } = useFormContext();
+  const newPassword = useMemo(() => getValues('newPassword'), [getValues]);
+  const otp = useMemo(() => getValues('otp'), [getValues]);
+  const { mutate: updatePassword, isLoading } = useMutation(
+    ({ newPassword, otp }) => renewPassword({ newPassword, otp }),
+    {
+      retry: 2,
+      onSuccess: () => {
+        navigation.navigate('PasswordCompletion', { status: StatusType.SUCCESS });
+      },
+      onError: (error) => {
+        navigation.navigate('PasswordCompletion', { status: StatusType.ERROR });
+      },
+    },
+  );
 
   const UI = {
     [StatusType.SUCCESS]: {
       svg: successImage,
       title: 'Congratulations!',
       subtitle: 'You have successfully changed your password.',
+      hasButton: false,
+      buttonLabel: '',
     },
     [StatusType.ERROR]: {
       svg: errorImage,
       title: 'Oops!',
       subtitle: 'Something went wrong. Try again to change your password.',
+      hasButton: true,
+      buttonLabel: 'Change password',
     },
   };
 
+  const handleSecondaryButtonPress = () => {
+    updatePassword({ newPassword, otp });
+  };
+
+  const handlePrimaryButtonPress = () => {
+    navigation.navigate('Profile');
+  };
+
   return (
-    <SafeAreaView style={{ paddingHorizontal: 25, alignItems: 'center', flex: 1 }} contentContainerStyle={{ flexGrow: 1 }}>
+    <SafeAreaView style={styles.container} contentContainerStyle={{ flexGrow: 1 }}>
       <Header title="" canGoBack={true} />
       <Spacer spacing={100} />
-      <Image source={UI[status].svg} style={{ width: 236, height: 200 }} resizeMode="contain" />
+      <Image source={UI[status].svg} style={styles.image} resizeMode="contain" />
       <Spacer spacing={30} />
       <Text style={styles.title}>{UI[status].title}</Text>
       <Spacer spacing={20} />
       <Text style={styles.subtitle}>{UI[status].subtitle}</Text>
-      <View style={{ position: 'absolute', bottom: 40, width: '100%' }}>
-        <PrimaryButton
-          primaryLabel="Back to home"
-          onPress={() => navigation.navigate('Profile')}
-          />
-      </View>
+      {UI[status].hasButton ? (
+        <SecondaryButton label={UI[status].buttonLabel} onPress={handleSecondaryButtonPress} isDisabled={isLoading} />
+      ) : (
+        <View style={styles.buttonContainer}>
+          <PrimaryButton primaryLabel="Back to home" onPress={handlePrimaryButtonPress} />
+        </View>
+      )}
     </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
+  container: { paddingHorizontal: 25, alignItems: 'center', flex: 1 },
+  image: {
+    width: 236,
+    height: 200,
+  },
   title: {
     fontSize: Theme.fonts.fontSize.h5,
     fontWeight: Theme.fonts.fontWeight.semibold,
@@ -61,7 +100,12 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body1,
     color: Theme.colors.grey[700],
     textAlign: 'center',
-    width: 238
+    width: 238,
+  },
+  buttonContainer: {
+    position: 'absolute',
+    bottom: 40,
+    width: '100%',
   },
 });
 

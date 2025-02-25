@@ -16,7 +16,7 @@ import { ProfileToastTypes } from '../../../constants/toast';
 const OTPScreen = ({ navigation }) => {
   const [otp, setOtp] = useState('');
   const [isError, setIsError] = useState(false);
-  const { getValues } = useFormContext();
+  const { getValues, setValue } = useFormContext();
   const newPassword = useMemo(() => getValues('newPassword'), [getValues]);
   const { mutate: updatePassword } = useMutation(({ newPassword, otp }) => renewPassword({ newPassword, otp }), {
     retry: 2,
@@ -44,6 +44,7 @@ const OTPScreen = ({ navigation }) => {
 
   useEffect(() => {
     if (otp.length === 6) {
+      setValue('otp', otp);
       updatePassword({ newPassword, otp });
     }
   }, [otp]);
