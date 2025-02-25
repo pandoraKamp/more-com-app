@@ -56,6 +56,7 @@ const PinInput = (props: PinInputProps) => {
             value={otp[index]}
             onChangeText={(text) => handleChange(text, index)}
             onKeyPress={(e) => handleKeyPress(e, index)}
+            caretHidden={true}
           />
         ))}
     </>
