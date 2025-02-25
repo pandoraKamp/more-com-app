@@ -5,6 +5,7 @@ import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
 import PinInput from './PinInput';
+import CountDown from './CountDown';
 
 type OTPProps = {
   otp: string;
@@ -16,7 +17,8 @@ type OTPProps = {
 
 const OTP = (props: OTPProps) => {
   const { otp, setOtp, isError, setIsError, onPress } = props;
-  const [disabled, setDisabled] = useState(false);
+  const [disabled, setDisabled] = useState(true);
+  const [timeLeft, setTimeLeft] = useState<number>(60);
 
   return (
     <View style={styles.container}>
@@ -24,7 +26,11 @@ const OTP = (props: OTPProps) => {
       <Spacer spacing={20} />
       <PinInput otp={otp} setOtp={setOtp} isError={isError} setIsError={setIsError} />
       <Spacer spacing={80} />
+      <View style={styles.row}>
       <Text style={styles.caption}>{'A new OTP can be sent in:'}</Text>
+        <Spacer spacing={4} horizontal />
+        <CountDown setDisabled={setDisabled} timeLeft={timeLeft} setTimeLeft={setTimeLeft} />
+      </View>
       <Spacer spacing={8} />
       <View style={styles.row}>
         <Text style={styles.subtitle}>{'Code not received?'}</Text>
