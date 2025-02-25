@@ -11,7 +11,7 @@ const SettingsLandingScreen = ({ navigation }) => {
   const { isExternalAccount } = useAuthStore();
   return (
     <SafeAreaView style={styles.container}>
-      <Header title="Account Settings" />
+      <Header title="Account Settings" canGoBack={true}/>
       <Spacer spacing={8} />
       <View style={styles.subContainer}>
         {!isExternalAccount ? (
