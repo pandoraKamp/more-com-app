@@ -8,27 +8,28 @@ import PinInput from './PinInput';
 
 type OTPProps = {
   otp: string;
+  isError: boolean;
+  setIsError?: (isError: boolean) => void;
   setOtp: (otp: string) => void;
-}
+  onPress?: () => void;
+};
 
 const OTP = (props: OTPProps) => {
-  const { otp, setOtp } = props;
+  const { otp, setOtp, isError, setIsError, onPress } = props;
   const [disabled, setDisabled] = useState(false);
 
   return (
     <View style={styles.container}>
       <Text style={styles.title}>{'To continue, please enter the code you have received on your mobile phone'}</Text>
       <Spacer spacing={20} />
-      <View style={styles.otpContainer}>
-        <PinInput otp={otp} setOtp={setOtp} />
-      </View>
+      <PinInput otp={otp} setOtp={setOtp} isError={isError} setIsError={setIsError} />
       <Spacer spacing={80} />
       <Text style={styles.caption}>{'A new OTP can be sent in:'}</Text>
       <Spacer spacing={8} />
       <View style={styles.row}>
         <Text style={styles.subtitle}>{'Code not received?'}</Text>
         <Spacer spacing={8} horizontal />
-        <TouchableOpacity onPress={() => {}}>
+        <TouchableOpacity onPress={onPress}>
           <Text style={[styles.subtitle, { color: disabled ? Theme.colors.darkBlue[200] : Theme.colors.purple[500] }]}>
             {'Resend'}
           </Text>
@@ -47,11 +48,6 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body1,
     color: Theme.colors.darkBlue[900],
     lineHeight: 24,
-  },
-  otpContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    width: '100%',
   },
   caption: {
     fontFamily: Theme.fonts.fontFamily.normal,

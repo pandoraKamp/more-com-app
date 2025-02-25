@@ -12,14 +12,20 @@ import { StatusType } from '@types';
 
 const OTPScreen = ({ navigation }) => {
   const [otp, setOtp] = useState('');
+  const [isError, setIsError] = useState(false);
   const { getValues } = useFormContext();
   const { mutate } = useMutation(({ newPassword, otp }) => renewPassword({ newPassword, otp }), {
     retry: 2,
     onSuccess: () => {
       navigation.navigate('PasswordCompletion', { status: StatusType.SUCCESS });
     },
-    onError: () => {
+    onError: (error) => {
+      if (error?.response?.data === 'Invalid') {
+        setIsError(true);
+        setOtp('');
+      } else {
       navigation.navigate('PasswordCompletion', { status: StatusType.ERROR });
+      }
     },
   });
 
@@ -33,7 +39,7 @@ const OTPScreen = ({ navigation }) => {
   return (
     <SafeAreaView style={{ paddingHorizontal: 25 }}>
       <Header title="Verification required" canGoBack={true} />
-      <OTP otp={otp} setOtp={setOtp} />
+      <OTP otp={otp} setOtp={setOtp} isError={isError} setIsError={setIsError} />
     </SafeAreaView>
   );
 };
