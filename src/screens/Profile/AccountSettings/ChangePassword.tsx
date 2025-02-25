@@ -23,7 +23,7 @@ const ChangePassword = ({ navigation }) => {
     handleSubmit,
     formState: { isValid, errors },
   } = useFormContext({ mode: 'onBlur' });
-  const { mutate } = useMutation(otpIssue, {
+  const { mutate, isLoading } = useMutation(otpIssue, {
     onSuccess: () => {
       navigation.navigate('OTP');
     },
@@ -48,18 +48,16 @@ const ChangePassword = ({ navigation }) => {
       <View style={styles.subContainer}>
         <Controller
           control={control}
-          rules={
-            {
-              minLength: 8,
-              maxLength: 16,
-              required: true,
-              pattern: {
-                value: /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*]).+$/,
-                message:
-                  'Ο κωδικός πρέπει να είναι από 8 έως 16 χαρακτήρες χωρίς κενά, να συμπεριλαμβάνει τουλάχιστον έναν λεκτικό χαρακτήρα, έναν αριθμό και έναν ειδίκο χαρακτήρα (π.χ. !@#$%^&*)',
-              },
-            }
-          }
+          rules={{
+            minLength: 8,
+            maxLength: 16,
+            required: true,
+            pattern: {
+              value: /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*]).+$/,
+              message:
+                'Ο κωδικός πρέπει να είναι από 8 έως 16 χαρακτήρες χωρίς κενά, να συμπεριλαμβάνει τουλάχιστον έναν λεκτικό χαρακτήρα, έναν αριθμό και έναν ειδίκο χαρακτήρα (π.χ. !@#$%^&*)',
+            },
+          }}
           name={'newPassword'}
           render={({ field: { name, onBlur, onChange, value } }) => (
             <CustomField
@@ -76,7 +74,12 @@ const ChangePassword = ({ navigation }) => {
           )}
         />
         <View>
-          <PrimaryButton primaryLabel={'Done'} onPress={handleSubmit(onSubmit)} isDisabled={!isValid} />
+          <PrimaryButton
+            primaryLabel={'Done'}
+            onPress={handleSubmit(onSubmit)}
+            isDisabled={!isValid || isLoading}
+            isLoading={isLoading}
+          />
           <Spacer spacing={40} />
         </View>
       </View>
