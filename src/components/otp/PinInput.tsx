@@ -25,18 +25,23 @@ const PinInput = (props: PinInputProps) => {
   };
 
   const handleKeyPress = (e: NativeSyntheticEvent<TextInputKeyPressEventData>, index: number) => {
+    let newOtp = otp.split('');
     if (e.nativeEvent.key === 'Backspace') {
-      let newOtp = otp.split('');
       inputRefs[index - 1]?.current?.focus();
       if (newOtp[index]) {
         newOtp[index] = '';
       } else if (index > 0) {
         newOtp[index - 1] = '';
       }
-      setOtp(newOtp.join(''));
+    } else {
+      if (index < 5) {
+        inputRefs[index + 1].current?.focus();
+        newOtp[index + 1] = e.nativeEvent.key;
+      }
     }
+    setOtp(newOtp.join(''));
   };
-  
+
   return (
     <>
       {Array(6)
