@@ -6,6 +6,7 @@ import { FormProvider, useForm } from 'react-hook-form';
 
 //store
 import { useAuthStore } from '@store';
+
 // screens
 import { Profile } from '@screens/Profile';
 import MyProfile from '@screens/Profile/MyProfile';
@@ -13,7 +14,7 @@ import ImageVerification from '@screens/Profile/MyProfile/ImageVerification';
 import SettingsLandingScreen from '@screens/Profile/AccountSettings/SettingsLandingScreen';
 import ChangePassword from '@screens/Profile/AccountSettings/ChangePassword';
 import OTPScreen from '@screens/Profile/AccountSettings/OTPScreen';
-import PasswordSuccess from '@screens/Profile/AccountSettings/PasswordSuccess';
+import PasswordCompletion from '@screens/Profile/AccountSettings/PasswordCompletion';
 
 const Stack = createNativeStackNavigator();
 
@@ -35,7 +36,7 @@ export default function ProfileStack() {
         <Stack.Screen name="AccountSettings" component={SettingsLandingScreen} />
         <Stack.Screen name="ChangePassword" component={ChangePassword} />
         <Stack.Screen name="OTP" component={OTPScreen} />
-        <Stack.Screen name="PasswordSuccess" component={PasswordSuccess} />
+        <Stack.Screen name="PasswordCompletion" component={PasswordCompletion} />
       </AuthenticatedNavigator>
     </FormProvider>
   );

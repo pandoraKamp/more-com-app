@@ -8,17 +8,17 @@ import Spacer from '@components/Spacer';
 import { Theme } from '@theme';
 import { PrimaryButton } from '@components/buttons';
 
-type PasswordSuccessProps = {
+type PasswordCompletionProps = {
   status: typeof StatusType;
 };
 
 const successImage = require('../../../../assets/images/success.png');
 const errorImage = require('../../../../assets/images/error.png');
 
-const PasswordSuccess = (props: PasswordSuccessProps) => {
+const PasswordCompletion = (props: PasswordCompletionProps) => {
   const { navigation, route } = props;
   const { status } = route?.params;
-  console.log('status', status);
+
   const UI = {
     [StatusType.SUCCESS]: {
       svg: successImage,
@@ -65,4 +65,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default PasswordSuccess;
+export default PasswordCompletion;

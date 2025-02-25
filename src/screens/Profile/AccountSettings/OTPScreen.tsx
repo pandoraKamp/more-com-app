@@ -16,10 +16,10 @@ const OTPScreen = ({ navigation }) => {
   const { mutate } = useMutation(({ newPassword, otp }) => renewPassword({ newPassword, otp }), {
     retry: 2,
     onSuccess: () => {
-      navigation.navigate('PasswordSuccess', { status: StatusType.SUCCESS });
+      navigation.navigate('PasswordCompletion', { status: StatusType.SUCCESS });
     },
-    onError: (error) => {
-      navigation.navigate('PasswordSuccess', { status: StatusType.ERROR });
+    onError: () => {
+      navigation.navigate('PasswordCompletion', { status: StatusType.ERROR });
     },
   });
 
