@@ -41,7 +41,6 @@ export function Profile() {
   };
 
   const onPressSignOut = () => {
-    console.log('show!')
     actionSheetRef.current?.show();
   };
 
