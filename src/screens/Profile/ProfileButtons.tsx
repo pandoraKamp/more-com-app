@@ -1,7 +1,8 @@
-import React, { useCallback } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import Intercom from '@intercom/intercom-react-native';
+import React from 'react';
+import { Platform, StyleSheet, View } from 'react-native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import Intercom, { Visibility } from '@intercom/intercom-react-native';
+import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 
 import { Theme } from '@theme';
 
@@ -10,14 +11,18 @@ import Spacer from '@components/Spacer';
 
 export default function ProfileButtons() {
   const navigation = useNavigation<{ navigate: (screen: string) => void }>();
+  const tabBarHeight = useBottomTabBarHeight();
 
-  const onSupport = useCallback(async () => {
-    try {
-      await Intercom.displayMessenger();
-    } catch (error) {
-      console.log(error);
-    }
-  }, []);
+  //Keep the Intercom launcher visible when the screen is focused
+  useFocusEffect(() => {
+    Intercom.setLauncherVisibility(Visibility.VISIBLE);
+    Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
+    return () => Intercom.setLauncherVisibility(Visibility.GONE);
+  });
+
+  const onSupport = () => {
+    navigation.navigate('HelpCenter');
+  };
 
   return (
     <View style={styles.container}>
