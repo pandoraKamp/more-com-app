@@ -1,0 +1,58 @@
+import { useAuthStore } from '@store';
+import { User } from '@types';
+import axios from 'axios';
+
+export const fetchUser = async () => {
+  const accessToken = useAuthStore.getState().tokens?.accessToken;
+
+  if (!accessToken) {
+    return undefined;
+  }
+  try {
+      const response = await axios.get<User>('https://login.more.com/api/Users', {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+  return response.data;
+  } catch (error) {
+    console.log('failed to fetch user', error)
+  }
+};
+
+export const updateUser = async (user?: Partial<User>, imageUri?: string) => {
+  const accessToken = useAuthStore.getState().tokens?.accessToken;
+
+  if (!accessToken) {
+    return undefined;
+  }
+
+  const payload = 
+     {
+        update_FirstName: user?.firstName !== undefined,
+        FirstName: user?.firstName ?? '',
+        update_LastName: user?.lastName !== undefined,
+        LastName: user?.lastName ?? '',
+        update_Phonenumber: user?.phonenumber !== undefined,
+        Phonenumber: user?.phonenumber ?? '',
+        update_BirthDate: user?.birthDate !== undefined,
+        BirthDate: user?.birthDate ?? '',
+        update_Locale: user?.locale !== undefined,
+        locale: user?.locale ?? '',
+        profilePhoto: user?.profilePhoto ?? undefined,
+        update_profilePhoto: user?.update_profilePhoto
+      };
+
+  try {
+    const response = await axios.put<User>('https://login.more.com/api/Users', payload, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    return response.data;
+  } catch (error) {
+    throw new Error('Failed to update user');
+  }
+};

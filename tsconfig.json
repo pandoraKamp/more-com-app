@@ -5,6 +5,7 @@
     "paths": {
       "@components/*": ["./components/*"],
       "@navigation/*": ["./navigation/*"],
+      "@screens/*": ["./screens/*"],
       "@theme": ["./theme"],
       "@types": ["./types"],
       "@auth": ["./auth"],

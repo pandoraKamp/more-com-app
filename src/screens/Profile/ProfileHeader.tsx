@@ -6,20 +6,11 @@ import { Theme } from '@theme';
 import Spacer from '../../components/Spacer';
 
 export default function ProfileHeader() {
-
   return (
     <View style={styles.iconButtonsContainer}>
-      <IconButton
-        name="profile-gear"
-        size={32}
-        color={Theme.colors.purple[500]}
-      />
+      <IconButton name="profile-gear" size={32} color={Theme.colors.purple[500]} />
       <Spacer spacing={16} horizontal />
-      <IconButton
-        name="profile-notification-bell"
-        size={32}
-        color={Theme.colors.purple[500] }
-      />
+      <IconButton name="profile-notification-bell" size={32} color={Theme.colors.purple[500]} />
     </View>
   );
 }
@@ -28,6 +19,6 @@ const styles = StyleSheet.create({
   iconButtonsContainer: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
-    paddingVertical: 24
-  }
+    paddingVertical: 24,
+  },
 });

@@ -71,6 +71,7 @@ export const Theme = {
       700: '#a8abaf',
       800: '#828587',
       900: '#646567',
+      1000: '#CFD1D1'
     },
     green: {
       50: '#eaf9ef',

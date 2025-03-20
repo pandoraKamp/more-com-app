@@ -1,23 +1,33 @@
-import { fetchAuthUser } from '@api';
-import Intercom from '@intercom/intercom-react-native';
-import { useAuthStore } from '@store';
-import { getUserLocale } from '@utils/localizationUtils';
-import { isAxiosError } from 'axios';
 import { PropsWithChildren, useCallback, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import Intercom from '@intercom/intercom-react-native';
+import { useAuthStore, useUserStore } from '@store';
+
+import { getUserLocale } from '@utils/localizationUtils';
+import { fetchUser } from '@api';
+
+import { mapUserData } from './src/mappings/getUser';
 
 export default function InitializationWrapper({ children }: PropsWithChildren) {
-  const { setUser, setIsAuthenticated, user } = useAuthStore();
+  const { setUser } = useUserStore();
+  const { refresh } = useAuthStore();
+
+  const { data: user } = useQuery({
+    queryKey: ['user'],
+    queryFn: fetchUser,
+    retry: 2,
+    staleTime: 1000 * 60 * 5,
+    onSuccess: (data) => {
+      setUser(mapUserData(data));
+    },
+  });
 
   // If we have the user's tokens we can log them in
   useEffect(() => {
     (async () => {
-      const authUser = await fetchAuthUser();
-      if (!isAxiosError(authUser) && authUser) {
-        setUser(authUser);
-        setIsAuthenticated(true);
-      }
+      await refresh();
     })();
-  }, [setIsAuthenticated, setUser]);
+  }, [refresh]);
 
   const updateUserParameters = useCallback(async () => {
     const userLocale = getUserLocale();
@@ -40,9 +50,9 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
       if (user) {
         try {
           await Intercom.loginUserWithUserAttributes({
-            email: user.preferred_username,
-            userId: user.sub,
-            name: user.name,
+            email: user.email,
+            userId: user.id,
+            name: user.firstName,
           });
 
           await updateUserParameters();
@@ -59,7 +69,7 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
         }
       }
     })();
-  }, [updateUserParameters, user]);
+  }, [user, updateUserParameters]);
 
   return children;
 }

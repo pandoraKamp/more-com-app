@@ -1,21 +1,66 @@
-import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useCallback } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Theme } from '@theme';
-import ProfileAvatar from './ProfileAvatar';
+import { useFocusEffect } from '@react-navigation/native';
+import SkeletonContent from 'react-native-skeleton-content-nonexpo';
+
+// components
 import ProfileButtons from './ProfileButtons';
 import SignOutButton from './SignOutButton';
-import ProfileHeader from './ProfileHeader';
 import Spacer from '@components/Spacer';
+import Avatar from './components/Avatar';
+import ProfileHeader from './ProfileHeader';
 
-export default function Profile() {
+import { useQuery } from '@tanstack/react-query';
+import { fetchUser } from '@api';
+import { mapUserData } from '../../mappings/getUser';
+
+//constants
+import { Theme } from '@theme';
+import { useUserStore } from '@store';
+
+export function Profile() {
+  const { setUser } = useUserStore();
+  const { width } = useWindowDimensions();
+  const {
+    data: user,
+    isLoading,
+  } = useQuery({
+    queryKey: ['user'],
+    queryFn: fetchUser,
+    retry: 2,
+    onSuccess: (data) => {
+      setUser(mapUserData(data));
+    },
+  });
+  const profilePic = user?.profilePhoto ? `data:image/png;base64,${user?.profilePhoto}` : undefined;
+
   return (
-    <SafeAreaView style={styles.container}>
-      <ProfileHeader />
-      <ProfileAvatar />
-      <Spacer spacing={16}/>
-      <ProfileButtons />
-      <SignOutButton />
+    <SafeAreaView style={{ flex: 1 }}>
+      <View style={styles.container}>
+        <ProfileHeader />
+        {isLoading ? (
+          <SkeletonContent
+            containerStyle={{ height: 180, alignItems: 'center' }}
+            isLoading={true}
+            useNativeDriver={true}
+            layout={[
+              { key: 'avatar', width: 120, height: 120, borderRadius: 60 },
+              { key: 'title', width: width - 32, height: 24, marginTop: 16 },
+            ]}
+          />
+        ) : (
+          <Avatar
+            initials={`${user?.firstName[0]}${user?.lastName[0]}`}
+            name={`${user?.firstName} ${user?.lastName}`}
+            profileImg={profilePic}
+          />
+        )}
+
+        <Spacer spacing={16} />
+        <ProfileButtons />
+        <SignOutButton />
+      </View>
     </SafeAreaView>
   );
 }
