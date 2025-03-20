@@ -16,6 +16,10 @@ import ChangePassword from '@screens/Profile/AccountSettings/ChangePassword';
 import OTPScreen from '@screens/Profile/AccountSettings/OTPScreen';
 import PasswordCompletion from '@screens/Profile/AccountSettings/PasswordCompletion';
 import HelpCenter from '@screens/Profile/Support/HelpCenter';
+import GeneralSettings from '@screens/Profile/GeneralSettings';
+import SelectLanguage from '@screens/Profile/SelectLanguage';
+import Terms from '@screens/Profile/Terms';
+import PrivacyNotice from '@screens/Profile/PrivacyNotice';
 
 const Stack = createNativeStackNavigator();
 
@@ -41,6 +45,10 @@ export default function ProfileStack() {
         <Stack.Screen name="OTP" component={OTPScreen} />
         <Stack.Screen name="PasswordCompletion" component={PasswordCompletion} />
         <Stack.Screen name="HelpCenter" component={HelpCenter} />
+        <Stack.Screen name="GeneralSettings" component={GeneralSettings} />
+        <Stack.Screen name="SelectLanguage" component={SelectLanguage} />
+        <Stack.Screen name="Terms" component={Terms} />
+        <Stack.Screen name="PrivacyNotice" component={PrivacyNotice} />
       </AuthenticatedNavigator>
     </FormProvider>
   );
