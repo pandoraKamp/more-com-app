@@ -1,8 +1,8 @@
-import React, { useCallback } from 'react';
+import React, { useRef } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
+import { ActionSheetRef } from 'react-native-actions-sheet';
 
 // components
 import ProfileButtons from './ProfileButtons';
@@ -34,6 +34,15 @@ export function Profile() {
     },
   });
   const profilePic = user?.profilePhoto ? `data:image/png;base64,${user?.profilePhoto}` : undefined;
+  const actionSheetRef = useRef<ActionSheetRef>(null);
+
+  const onDismiss = () => {
+    actionSheetRef.current?.hide();
+  };
+
+  const onPressSignOut = () => {
+    actionSheetRef.current?.show();
+  };
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
@@ -59,7 +68,7 @@ export function Profile() {
 
         <Spacer spacing={16} />
         <ProfileButtons />
-        <SignOutButton />
+        <SignOutButton ref={actionSheetRef} onDismiss={onDismiss} onPress={onPressSignOut}/>
       </View>
     </SafeAreaView>
   );

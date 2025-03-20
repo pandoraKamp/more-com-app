@@ -1,7 +1,6 @@
-import React, { useCallback } from 'react';
+import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import Intercom from '@intercom/intercom-react-native';
 
 import { Theme } from '@theme';
 
@@ -11,13 +10,9 @@ import Spacer from '@components/Spacer';
 export default function ProfileButtons() {
   const navigation = useNavigation<{ navigate: (screen: string) => void }>();
 
-  const onSupport = useCallback(async () => {
-    try {
-      await Intercom.displayMessenger();
-    } catch (error) {
-      console.log(error);
-    }
-  }, []);
+  const onSupport = () => {
+    navigation.navigate('HelpCenter');
+  };
 
   return (
     <View style={styles.container}>
