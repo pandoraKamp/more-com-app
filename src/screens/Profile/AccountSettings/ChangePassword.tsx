@@ -1,0 +1,100 @@
+import { StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Controller, useFormContext } from 'react-hook-form';
+import { useMutation } from '@tanstack/react-query';
+import Toast from 'react-native-toast-message';
+
+import { otpIssue } from '@api';
+
+import Header from '../components/Header';
+import Spacer from '@components/Spacer';
+import CustomField from '@components/fields/CustomField';
+import { PrimaryButton } from '@components/buttons';
+import { toastConfig } from '@components/toasts/toastConfig';
+
+import { Theme } from '@theme';
+import { ProfileToastTypes } from '../../../constants/toast';
+import { StatusType } from '@types';
+
+const ChangePassword = ({ navigation }) => {
+  const {
+    control,
+    trigger,
+    handleSubmit,
+    formState: { isValid, errors },
+  } = useFormContext({ mode: 'onBlur' });
+  const { mutate, isLoading } = useMutation(otpIssue, {
+    onSuccess: () => {
+      navigation.navigate('OTP');
+    },
+    onError: () => {
+      Toast.show(ProfileToastTypes[StatusType.ERROR]);
+    },
+  });
+
+  const handleOnBlur = (name: string, onBlur: () => void) => {
+    onBlur();
+    trigger(name);
+  };
+
+  const onSubmit = () => {
+    mutate();
+  };
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <Header title="Change password" canGoBack={true} />
+      <Spacer spacing={16} />
+      <View style={styles.subContainer}>
+        <Controller
+          control={control}
+          rules={{
+            minLength: 8,
+            maxLength: 16,
+            required: true,
+            pattern: {
+              value: /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*]).+$/,
+              message:
+                'Ο κωδικός πρέπει να είναι από 8 έως 16 χαρακτήρες χωρίς κενά, να συμπεριλαμβάνει τουλάχιστον έναν λεκτικό χαρακτήρα, έναν αριθμό και έναν ειδίκο χαρακτήρα (π.χ. !@#$%^&*)',
+            },
+          }}
+          name={'newPassword'}
+          render={({ field: { name, onBlur, onChange, value } }) => (
+            <CustomField
+              value={value}
+              onBlur={() => handleOnBlur(name, onBlur)}
+              onChangeText={(text) => onChange(text)}
+              label={'New password'}
+              placeholder={'New password'}
+              status="default"
+              keyboardType="default"
+              secureTextEntry={true}
+              helperText={errors[name]?.message}
+            />
+          )}
+        />
+        <View>
+          <PrimaryButton
+            primaryLabel={'Done'}
+            onPress={handleSubmit(onSubmit)}
+            isDisabled={!isValid || isLoading}
+            isLoading={isLoading}
+          />
+          <Spacer spacing={40} />
+        </View>
+      </View>
+      <Toast config={toastConfig} />
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    paddingHorizontal: 16,
+    backgroundColor: Theme.colors.grey[300],
+  },
+  subContainer: { justifyContent: 'space-between', flex: 1 },
+});
+
+export default ChangePassword;

@@ -26,7 +26,6 @@ const cropImage = async (uri: string): Promise<string> => {
         size: { width: squareSize, height: squareSize },
       })
         .then((croppedUri) => {
-          console.log('Cropped Image URI:', croppedUri);
           resolve(croppedUri);
         })
         .catch((error) => {

@@ -6,6 +6,9 @@ import { MMKV } from 'react-native-mmkv';
 import { initializeMMKVFlipper } from 'react-native-mmkv-flipper-plugin';
 import { login, logout, refreshUserToken } from '@api';
 
+import { getClaims } from '../helpers/decodeToken';
+import { Claims } from '../types/authentication';
+
 const authStorage = new MMKV({
   id: 'token-storage',
   encryptionKey: 'to_be_replaced',
@@ -30,6 +33,7 @@ const mmkvStorage: StateStorage = {
 
 export type AuthStoreState = {
   isAuthenticated: boolean;
+  isExternalAccount: boolean;
   tokens?: AuthorizeResult;
   login: () => Promise<void>;
   logout: () => Promise<void>;
@@ -41,11 +45,14 @@ export const useAuthStore = create<AuthStoreState>()(
     persist(
       (set, get) => ({
         isAuthenticated: false,
+        isExternalAccount: false,
         tokens: undefined,
         login: async () => {
           const result = await login();
 
           if (result) {
+            const claims: Claims | null = getClaims(result?.accessToken);
+            set({ isExternalAccount: claims?.idp !== 'local' });
             set({ isAuthenticated: true, tokens: result });
           }
         },
@@ -57,7 +64,7 @@ export const useAuthStore = create<AuthStoreState>()(
             const result = await logout({ accessToken: tokens.accessToken, refreshToken: tokens.refreshToken });
 
             if (result) {
-              set({ isAuthenticated: false, tokens: undefined });
+              set({ isAuthenticated: false, isExternalAccount: false, tokens: undefined });
             }
           }
         },
@@ -68,8 +75,11 @@ export const useAuthStore = create<AuthStoreState>()(
             const result = await refreshUserToken({ refreshToken: tokens.refreshToken });
 
             if (result) {
+              const claims: Claims | null = getClaims(result?.accessToken);
+
               set({
                 isAuthenticated: true,
+                isExternalAccount: claims?.idp !== 'local',
                 tokens: {
                   scopes: tokens.scopes,
                   authorizationCode: tokens.authorizationCode,

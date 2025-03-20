@@ -1,0 +1,61 @@
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useEffect, useMemo, useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import { useFormContext } from 'react-hook-form';
+import Toast from 'react-native-toast-message';
+
+import { otpIssue, renewPassword } from '@api';
+
+import Header from '../components/Header';
+import OTP from '@components/otp/OTP';
+import { toastConfig } from '@components/toasts/toastConfig';
+
+import { StatusType } from '@types';
+import { ProfileToastTypes } from '../../../constants/toast';
+
+const OTPScreen = ({ navigation }) => {
+  const [otp, setOtp] = useState('');
+  const [isError, setIsError] = useState(false);
+  const { getValues, setValue } = useFormContext();
+  const newPassword = useMemo(() => getValues('newPassword'), [getValues]);
+  const { mutate: updatePassword } = useMutation(({ newPassword, otp }) => renewPassword({ newPassword, otp }), {
+    retry: 2,
+    onSuccess: () => {
+      navigation.navigate('PasswordCompletion', { status: StatusType.SUCCESS });
+    },
+    onError: (error) => {
+      if (error?.response?.data === 'Invalid') {
+        setIsError(true);
+        setOtp('');
+      } else {
+        navigation.navigate('PasswordCompletion', { status: StatusType.ERROR });
+      }
+    },
+  });
+  const { mutate: sendNewOtp } = useMutation(otpIssue, {
+    onError: () => {
+      Toast.show(ProfileToastTypes[StatusType.ERROR]);
+    },
+  });
+
+  const handleResend = () => {
+    sendNewOtp();
+  };
+
+  useEffect(() => {
+    if (otp.length === 6) {
+      setValue('otp', otp);
+      updatePassword({ newPassword, otp });
+    }
+  }, [otp]);
+
+  return (
+    <SafeAreaView style={{ paddingHorizontal: 25 }}>
+      <Header title="Verification required" canGoBack={true} />
+      <OTP otp={otp} setOtp={setOtp} onPress={handleResend} isError={isError} setIsError={setIsError} />
+      <Toast config={toastConfig} />
+    </SafeAreaView>
+  );
+};
+
+export default OTPScreen;
