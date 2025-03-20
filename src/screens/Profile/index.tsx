@@ -1,8 +1,11 @@
 import React, { useRef } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import { ActionSheetRef } from 'react-native-actions-sheet';
+import Intercom, { Visibility } from '@intercom/intercom-react-native';
+import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
+import { useFocusEffect } from '@react-navigation/native';
 
 // components
 import ProfileButtons from './ProfileButtons';
@@ -35,13 +38,22 @@ export function Profile() {
   });
   const profilePic = user?.profilePhoto ? `data:image/png;base64,${user?.profilePhoto}` : undefined;
   const actionSheetRef = useRef<ActionSheetRef>(null);
+  
+  const tabBarHeight = useBottomTabBarHeight();
+  useFocusEffect(() => {
+    Intercom.setLauncherVisibility(Visibility.VISIBLE);
+    Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
+    return () => Intercom.setLauncherVisibility(Visibility.GONE);
+  });
 
   const onDismiss = () => {
     actionSheetRef.current?.hide();
+    Intercom.setLauncherVisibility(Visibility.VISIBLE)
   };
 
   const onPressSignOut = () => {
     actionSheetRef.current?.show();
+    Intercom.setLauncherVisibility(Visibility.GONE)
   };
 
   return (

@@ -1,11 +1,10 @@
 /* eslint-disable react/no-unstable-nested-components */
-import React, { useEffect } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomTabBarButtonProps, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { getFocusedRouteNameFromRoute, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import Intercom, { Visibility } from '@intercom/intercom-react-native';
 
 import { useT } from '@transifex/react';
 import { MoreIcons } from '@components/icons';
@@ -21,6 +20,7 @@ import LoginPromptScreen from '@screens/LoginPromptScreen';
 import ProfileStack from './ProfileStack';
 import OrdersStack from './OrdersStack';
 import FavouritesStack from './FavouritesStack';
+import HomeScreen from '@screens/Home/HomeScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -32,22 +32,10 @@ export const AuthenticatedNavigator = ({ isAuthenticated, children }) => {
   );
 };
 
-function HomeScreen() {
-  return (
-    <View style={styles.screen}>
-      <Text>Home!</Text>
-    </View>
-  );
-}
-
 const Tab = createBottomTabNavigator();
 
 export default function MainNavigator() {
 
-  useEffect(() => {
-    Intercom.setLauncherVisibility(Visibility.VISIBLE);
-    Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : 82 + 120);
-  }, []);
 
   const t = useT();
   const insets = useSafeAreaInsets();
