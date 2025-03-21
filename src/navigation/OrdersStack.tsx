@@ -34,7 +34,7 @@ export default function OrdersStack() {
 
   return (
     <AuthenticatedNavigator isAuthenticated={isAuthenticated}>
-      <Stack.Screen name="Orders" component={OrdersScreen} />
+      <Stack.Screen name="OrderHistory" component={OrdersScreen} />
     </AuthenticatedNavigator>
   );
 }
