@@ -1,5 +1,4 @@
 import { StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Controller, useFormContext } from 'react-hook-form';
 import { useMutation } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
@@ -15,7 +14,7 @@ import Container from '@components/Container';
 
 import { Theme } from '@theme';
 import { ProfileToastTypes } from '../../../constants/toast';
-import { StatusType } from '@types';
+import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
 const ChangePassword = ({ navigation }) => {
   const {
@@ -29,7 +28,7 @@ const ChangePassword = ({ navigation }) => {
       navigation.navigate('OTP');
     },
     onError: () => {
-      Toast.show(ProfileToastTypes[StatusType.ERROR]);
+      Toast.show(ProfileToastTypes[TOAST_TYPES.ERROR]);
     },
   });
 

@@ -9,6 +9,8 @@ import { MoreIcons } from '@components/icons';
 import { toastConfig } from '@components/toasts/toastConfig';
 
 import { Theme } from '@theme';
+import { ProfileToastTypes } from '../../constants/toast';
+import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
 const SelectLanguage = () => {
   const txLocale = tx.getCurrentLocale();
@@ -24,6 +26,7 @@ const SelectLanguage = () => {
   const handleOnLanguagePress = (item: ILanguage) => {
     tx.setCurrentLocale(item.code);
     setSelectedLocale(item.code);
+    Toast.show(ProfileToastTypes[TOAST_TYPES.INFO]);
   };
 
   const LanguageItem = useMemo(
