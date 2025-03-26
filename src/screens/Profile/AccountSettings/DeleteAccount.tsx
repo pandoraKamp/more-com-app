@@ -27,6 +27,7 @@ const DeleteAccount = forwardRef<
       <Text style={styles.subtitle}>In order to delete your account please contant the support.</Text>
       <Spacer spacing={24} />
       <PrimaryButton primaryLabel="Got it!" onPress={onDismiss} />
+      <Spacer spacing={32} />
     </ActionSheet>
   );
 });
