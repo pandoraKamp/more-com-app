@@ -7,8 +7,6 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 //store
 import { useAuthStore } from '@store';
 // screens
-import { Profile } from '@screens/Profile';
-import MyProfile from '@screens/Profile/MyProfile';
 import { Theme } from '@theme';
 
 const Stack = createNativeStackNavigator();
