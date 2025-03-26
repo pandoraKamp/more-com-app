@@ -12,7 +12,7 @@ const LeftElement = ({ navigation }: { navigation: NavigationProp<ReactNavigatio
 
 export default function Header({
   title,
-  canGoBack,
+  canGoBack = true,
   right,
 }: {
   title?: string;
