@@ -3,6 +3,7 @@ import Spacer from '@components/Spacer';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Theme } from '@theme';
+import { IconButton } from '@components/buttons';
 
 export const toastConfig = {
   success: ({ text1, props }) => (
@@ -10,14 +11,13 @@ export const toastConfig = {
       style={[
         styles.container,
         {
-          backgroundColor: Theme.colors.green[50],
-          borderColor: Theme.colors.green[500],
+          backgroundColor: Theme.colors.green[500],
         },
       ]}
     >
-      <MoreIcons name="c-check-4" size={24} color={Theme.colors.green[500]} />
-      <Spacer horizontal spacing={8} />
       <Text style={styles.title}>{text1}</Text>
+      <Spacer horizontal spacing={8} />
+      <IconButton name="cross" size={24} color={Theme.colors.white} />
     </View>
   ),
   error: ({ text1, props }) => (
@@ -25,13 +25,25 @@ export const toastConfig = {
       style={[
         styles.container,
         {
-          backgroundColor: Theme.colors.red[50],
-          borderColor: Theme.colors.red[500],
+          backgroundColor: Theme.colors.red[500],
         },
       ]}
     >
-      <MoreIcons name="warning-sign" size={24} color={Theme.colors.red[500]} />
+      <Text style={styles.title}>{text1}</Text>
       <Spacer horizontal spacing={8} />
+      <IconButton name="cross" size={24} color={Theme.colors.white} />
+    </View>
+  ),
+  info: ({ text1, props }) => (
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: Theme.colors.darkBlue[600],
+          padding: 16
+        },
+      ]}
+    >
       <Text style={styles.title}>{text1}</Text>
     </View>
   ),
@@ -39,9 +51,9 @@ export const toastConfig = {
 
 const styles = StyleSheet.create({
   container: {
-    borderWidth: 1,
     paddingVertical: 16,
-    paddingHorizontal: 8,
+    paddingRight: 8,
+    paddingLeft: 16,
     borderRadius: 8,
     flexDirection: 'row',
     alignItems: 'center',
@@ -50,5 +62,6 @@ const styles = StyleSheet.create({
   title: {
     fontWeight: Theme.fonts.fontWeight.regular,
     fontSize: Theme.fonts.fontSize.body2,
+    color: '#FFFFFF'
   },
 });
