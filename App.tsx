@@ -52,7 +52,7 @@ function App(): JSX.Element {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Theme.colors.grey[200],
+    backgroundColor: Theme.colors.grey[300],
   },
 });
 
