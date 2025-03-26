@@ -11,6 +11,8 @@ import ProfileButton from '../components/ProfileButton';
 import DeleteAccount from './DeleteAccount';
 import Container from '@components/Container';
 
+import { Theme } from '@theme';
+
 const SettingsLandingScreen = ({ navigation }) => {
   const { isExternalAccount } = useAuthStore();
   const actionSheetRef = useRef<ActionSheetRef>(null);
@@ -44,7 +46,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 16,
   },
-  subContainer: { backgroundColor: '#FFFFFF', padding: 16, borderRadius: 8 },
+  subContainer: { backgroundColor: Theme.colors.white, padding: 16, borderRadius: 8 },
 });
 
 export default SettingsLandingScreen;

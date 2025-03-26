@@ -62,6 +62,6 @@ const styles = StyleSheet.create({
   title: {
     fontWeight: Theme.fonts.fontWeight.regular,
     fontSize: Theme.fonts.fontSize.body2,
-    color: '#FFFFFF'
+    color: Theme.colors.white,
   },
 });

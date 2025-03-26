@@ -72,7 +72,6 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     color: Theme.colors.darkBlue[900],
   },
-  subContainer: { backgroundColor: '#FFFFFF', padding: 16, borderRadius: 8 },
 });
 
 export default SelectLanguage;

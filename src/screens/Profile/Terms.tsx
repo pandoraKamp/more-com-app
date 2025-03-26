@@ -474,11 +474,6 @@ F. Subscription Packages for Services/Products
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingHorizontal: 16,
-    backgroundColor: Theme.colors.grey[300],
-  },
   sectionTitle: {
     fontFamily: 'AvertaPE-Regular',
     lineHeight: 24,
@@ -486,7 +481,6 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     color: Theme.colors.darkBlue[900],
   },
-  subContainer: { backgroundColor: '#FFFFFF', padding: 16, borderRadius: 8 },
 });
 
 export default Terms;
