@@ -1,6 +1,7 @@
+import React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { FlatList, SafeAreaView, StyleSheet, Text, TouchableOpacity } from 'react-native';
-import { ILanguage, tx } from '@transifex/native';
+import { ILanguage, t, tx } from '@transifex/native';
 import Toast from 'react-native-toast-message';
 
 import Header from '../Header';
@@ -46,7 +47,7 @@ const SelectLanguage = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Header title={'Language'} canGoBack={true} />
+      <Header title={t('Language')} canGoBack={true} />
       <FlatList data={languages} ItemSeparatorComponent={Divider} renderItem={LanguageItem} />
       <Toast config={toastConfig} />
     </SafeAreaView>

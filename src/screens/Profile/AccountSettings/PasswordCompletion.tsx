@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { Image, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useMutation } from '@tanstack/react-query';
+import { t } from '@transifex/native';
 
 import { renewPassword } from '@api';
 
@@ -10,10 +10,10 @@ import Header from '../Header';
 import { PrimaryButton } from '@components/buttons';
 import SecondaryButton from '@components/buttons/SecondaryButton';
 import Spacer from '@components/Spacer';
+import Container from '@components/Container';
 
 import { StatusType } from '@types';
 import { Theme } from '@theme';
-import Container from '@components/Container';
 import { PROFILE_ROUTES } from '../../../constants/routes';
 
 type PasswordCompletionProps = {
@@ -45,17 +45,17 @@ const PasswordCompletion = (props: PasswordCompletionProps) => {
   const UI = {
     [StatusType.SUCCESS]: {
       svg: successImage,
-      title: 'Congratulations!',
-      subtitle: 'You have successfully changed your password.',
+      title: t('Congratulations!'),
+      subtitle: t('You have successfully changed your password.'),
       hasButton: false,
       buttonLabel: '',
     },
     [StatusType.ERROR]: {
       svg: errorImage,
-      title: 'Oops!',
-      subtitle: 'Something went wrong. Try again to change your password.',
+      title: t('Oops!'),
+      subtitle: t('Something went wrong. Try again to change your password.'),
       hasButton: true,
-      buttonLabel: 'Change password',
+      buttonLabel: t('Change password'),
     },
   };
 
@@ -80,7 +80,7 @@ const PasswordCompletion = (props: PasswordCompletionProps) => {
           <SecondaryButton label={UI[status].buttonLabel} onPress={handleSecondaryButtonPress} isDisabled={isLoading} />
         ) : (
           <View style={styles.buttonContainer}>
-            <PrimaryButton primaryLabel="Back to home" onPress={handlePrimaryButtonPress} />
+            <PrimaryButton primaryLabel={t('Back to home')} onPress={handlePrimaryButtonPress} />
           </View>
         )}
       </View>

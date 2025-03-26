@@ -2,6 +2,7 @@ import React, { forwardRef, useCallback } from 'react';
 import { TouchableOpacity, StyleSheet, Text, View } from 'react-native';
 import Intercom from '@intercom/intercom-react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
+import { t } from '@transifex/native';
 
 import { useAuthStore } from '@store';
 import Spacer from '@components/Spacer';
@@ -29,7 +30,7 @@ const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref
     <View>
       <TouchableOpacity onPress={onPress}>
         <View style={styles.textContainer}>
-          <Text style={styles.text}>Sign out</Text>
+          <Text style={styles.text}>{t('Sign out')}</Text>
         </View>
       </TouchableOpacity>
       <ActionSheet
@@ -40,13 +41,13 @@ const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref
         containerStyle={styles.container}
       >
         <Spacer spacing={16} />
-        <Text style={styles.title}>Sign out</Text>
+        <Text style={styles.title}>{t('Sign out')}</Text>
         <Spacer spacing={24} />
-        <Text style={styles.subtitle}>Are you sure you want to sign out?</Text>
+        <Text style={styles.subtitle}>{t('Are you sure you want to sign out?')}</Text>
         <Spacer spacing={24} />
         <ButtonPair
-          secondaryLabel="Cancel"
-          primaryLabel="Yes"
+          secondaryLabel={t('Cancel')}
+          primaryLabel={t('Yes')}
           onSecondaryPress={onDismiss}
           onPrimaryPress={onSignOut}
           horizontal

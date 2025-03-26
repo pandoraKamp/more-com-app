@@ -1,19 +1,21 @@
+import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Header from '../Header';
+import { t } from '@transifex/native';
 
-import { Theme } from '@theme';
+import Header from '../Header';
 import Container from '@components/Container';
 import CustomSwitch from '@components/switch/CustomSwitch';
-import { useState } from 'react';
+
+import { Theme } from '@theme';
 
 const NotificationSettings = () => {
-    const [isOn, setIsOn] = useState(false);
-    const onToggle = () => {
-        setIsOn(!isOn);
-    };
+  const [isOn, setIsOn] = useState(false);
+  const onToggle = () => {
+    setIsOn(!isOn);
+  };
   return (
     <Container>
-      <Header title={'Notification Settings'} canGoBack={true} />
+      <Header title={t('Notification Settings')} canGoBack={true} />
       <View style={styles.subContainer}>
         <Text style={styles.sectionTitle}>Allow Notifications</Text>
         <CustomSwitch isOn={isOn} onToggle={onToggle} />

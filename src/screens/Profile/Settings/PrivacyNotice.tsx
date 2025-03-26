@@ -1,3 +1,4 @@
+import React from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { t } from '@transifex/native';
 
@@ -10,7 +11,7 @@ import { Theme } from '@theme';
 const PrivacyNotice = () => {
   return (
     <Container>
-      <Header title={'Privacy settings'} canGoBack={true} />
+      <Header title={t('Privacy settings')} canGoBack={true} />
       <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1 }}>
         <Text style={styles.sectionTitle}>
           {t(`WeRealize Online Services S.A., hereinafter “more.com”, considers as its top priority the safety and protection of your personal data, irrespectively from the capacity with which you communicate or cooperate with us, for example as potential or current customers, employees, suppliers, professionals, individuals, consumers or cooperating third parties.

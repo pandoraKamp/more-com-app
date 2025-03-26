@@ -1,9 +1,12 @@
+import React, { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Theme } from '@theme';
+
+import useEventStore from '../../store/useEventsStore';
+
 import SearchEmptyState from './EmptyState';
 import SearchScreen from './SearchScreen';
-import { useEffect } from 'react';
-import useEventStore from '../../store/useEventsStore';
+
+import { Theme } from '@theme';
 
 const SearchScreenHOC = () => {
   const { categories, fetchData, loading, error } = useEventStore((state) => ({

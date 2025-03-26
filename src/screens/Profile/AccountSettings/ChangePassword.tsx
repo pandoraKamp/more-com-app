@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { Controller, useFormContext } from 'react-hook-form';
 import { useMutation } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
+import { t } from '@transifex/native';
 
 import { otpIssue } from '@api';
 
@@ -44,7 +45,7 @@ const ChangePassword = ({ navigation }) => {
 
   return (
     <Container>
-      <Header title="Change password" canGoBack={true} />
+      <Header title={t('Change password')} canGoBack={true} />
       <Spacer spacing={16} />
       <View style={styles.subContainer}>
         <Controller
@@ -55,8 +56,9 @@ const ChangePassword = ({ navigation }) => {
             required: true,
             pattern: {
               value: /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*]).+$/,
-              message:
+              message: t(
                 'Ο κωδικός πρέπει να είναι από 8 έως 16 χαρακτήρες χωρίς κενά, να συμπεριλαμβάνει τουλάχιστον έναν λεκτικό χαρακτήρα, έναν αριθμό και έναν ειδίκο χαρακτήρα (π.χ. !@#$%^&*)',
+              ),
             },
           }}
           name={'newPassword'}
@@ -65,8 +67,8 @@ const ChangePassword = ({ navigation }) => {
               value={value}
               onBlur={() => handleOnBlur(name, onBlur)}
               onChangeText={(text) => onChange(text)}
-              label={'New password'}
-              placeholder={'New password'}
+              label={t('New password')}
+              placeholder={t('New password')}
               status="default"
               keyboardType="default"
               secureTextEntry={true}
@@ -76,7 +78,7 @@ const ChangePassword = ({ navigation }) => {
         />
         <View>
           <PrimaryButton
-            primaryLabel={'Done'}
+            primaryLabel={t('Done')}
             onPress={handleSubmit(onSubmit)}
             isDisabled={!isValid || isLoading}
             isLoading={isLoading}

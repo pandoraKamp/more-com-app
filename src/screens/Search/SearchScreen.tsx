@@ -1,14 +1,15 @@
+import React from 'react';
 import { StyleSheet, Text, TextInput, SafeAreaView, View, FlatList, TouchableOpacity } from 'react-native';
+import { t } from '@transifex/native';
 
-import { useAuthStore } from '../../store/useAuthStore';
 import useEventStore from '../../store/useEventsStore';
 
 import Spacer from '@components/Spacer';
-import { Theme } from '@theme';
 import IconButton from '@components/buttons/IconButton';
 
+import { Theme } from '@theme';
+
 const SearchScreen = () => {
-  const { user } = useAuthStore();
   const { categories } = useEventStore((state) => ({
     categories: state.categories,
     fetchData: state.fetchData,
@@ -41,19 +42,19 @@ const SearchScreen = () => {
           <Spacer spacing={4} horizontal />
           <TextInput
             style={styles.input}
-            placeholder="Search anything "
+            placeholder={t('Search anything ')}
             placeholderTextColor={Theme.colors.darkBlue[300]}
           />
         </View>
         <Spacer spacing={24} />
-        <Text style={styles.title}>Browse all</Text>
+        <Text style={styles.title}>{t('Browse all')}</Text>
         <Spacer spacing={8} />
         <FlatList
           data={categories.ids}
           renderItem={renderCategory}
           keyExtractor={(item) => item.toString()}
-          numColumns={2} 
-          columnWrapperStyle={styles.rowWrapper} 
+          numColumns={2}
+          columnWrapperStyle={styles.rowWrapper}
         />
       </View>
     </SafeAreaView>

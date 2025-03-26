@@ -3,6 +3,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import Intercom, { Visibility } from '@intercom/intercom-react-native';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
+import { t } from '@transifex/native';
 
 import { Theme } from '@theme';
 
@@ -29,7 +30,7 @@ export default function ProfileButtons() {
   return (
     <View style={styles.container}>
       <ProfileButton
-        title="My account"
+        title={t('My account')}
         onPress={() => navigation.navigate(PROFILE_ROUTES.MY_PROFILE)}
         leftIconProps={{
           name: 'profile-profile',
@@ -40,7 +41,7 @@ export default function ProfileButtons() {
       />
       <Spacer spacing={24} />
       <ProfileButton
-        title="Account Settings"
+        title={t('Account Settings')}
         onPress={() => navigation.navigate(PROFILE_ROUTES.ACCOUNT_SETTINGS)}
         leftIconProps={{
           name: 'profile-account',
@@ -51,7 +52,7 @@ export default function ProfileButtons() {
       />
       <Spacer spacing={24} />
       <ProfileButton
-        title="Ticket holder profiles"
+        title={t('Ticket holder profiles')}
         onPress={() => console.log('Ticket holder profiles')}
         leftIconProps={{
           name: 'profile-ticket',
@@ -62,7 +63,7 @@ export default function ProfileButtons() {
       />
       <Spacer spacing={24} />
       <ProfileButton
-        title="Shipping addresses"
+        title={t('Shipping addresses')}
         onPress={() => console.log('Shipping addresses')}
         leftIconProps={{
           name: 'profile-shipping',
@@ -73,7 +74,7 @@ export default function ProfileButtons() {
       />
       <Spacer spacing={24} />
       <ProfileButton
-        title="Support"
+        title={t('Support')}
         onPress={onSupport}
         leftIconProps={{
           name: 'profile-support',

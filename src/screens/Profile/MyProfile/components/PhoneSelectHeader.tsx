@@ -1,15 +1,18 @@
-import { IconButton } from '@components/buttons';
-import { Theme } from '@theme';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { t } from '@transifex/native';
+
+import { IconButton } from '@components/buttons';
+
+import { Theme } from '@theme';
 
 export default function PhoneSelectHeader({ onClose }: { onClose: () => void }) {
   return (
     <View style={styles.container}>
       <IconButton name="cross" size={36} color="black" onPress={onClose} />
-      <Text style={styles.title}>Choose your country code</Text>
+      <Text style={styles.title}>{t('Choose your country code')}</Text>
       <TouchableOpacity onPress={onClose}>
-        <Text style={styles.button}>Done</Text>
+        <Text style={styles.button}>{t('Done')}</Text>
       </TouchableOpacity>
     </View>
   );

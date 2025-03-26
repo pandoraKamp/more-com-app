@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Control, Controller, FieldValues, UseFormTrigger } from 'react-hook-form';
+import { Control, Controller, UseFormTrigger } from 'react-hook-form';
+import { t } from '@transifex/native';
 
 import Label from './Label';
 import Spacer from '@components/Spacer';
@@ -14,7 +15,7 @@ type MobileFieldProps = {
   setIsVisible: (visible: boolean) => void;
   selectedPrefix: Country | null;
   setSelectedPrefix: (prefix: Country) => void;
-  trigger: UseFormTrigger<FormData>
+  trigger: UseFormTrigger<FormData>;
 };
 
 const MobileField: React.FC<MobileFieldProps> = ({
@@ -42,8 +43,8 @@ const MobileField: React.FC<MobileFieldProps> = ({
 
         return (
           <>
-            <Label label="Mobile">
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' }}>
+            <Label label={t('Mobile')}>
+              <View style={styles.container}>
                 {value ? (
                   <>
                     <Pressable
@@ -59,7 +60,7 @@ const MobileField: React.FC<MobileFieldProps> = ({
                       onChangeText={(text) => {
                         onChange(`${selectedPrefix?.dialCode || prefix} ${text}`);
                       }}
-                      placeholder="Mobile number"
+                      placeholder={t('Mobile number')}
                       keyboardType="phone-pad"
                       style={styles.placeholder}
                       placeholderTextColor={Theme.colors.darkBlue[100]}
@@ -99,6 +100,7 @@ const MobileField: React.FC<MobileFieldProps> = ({
 };
 
 const styles = StyleSheet.create({
+  container: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' },
   placeholder: {
     fontSize: 16,
     fontWeight: Theme.fonts.fontWeight.regular,

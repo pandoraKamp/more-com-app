@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { ScrollView } from 'react-native-gesture-handler';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import Toast from 'react-native-toast-message';
+import { t } from '@transifex/native';
 
 import { fetchUser, updateUser } from '@api';
 import { formatDate, parseDate } from '../helpers/formUtils';
@@ -50,7 +51,7 @@ export default function MyProfile({ route }) {
     isSuccess,
   } = useMutation<Partial<User>, Error, Partial<User>>((user) => updateUser(user), {
     onSuccess: () => {
-        refetch();
+      refetch();
     },
   });
 
@@ -97,7 +98,7 @@ export default function MyProfile({ route }) {
 
   useEffect(() => {
     setWantsToChangePhoto(!!base64);
-    setLocalProfileImage(base64)
+    setLocalProfileImage(base64);
   }, [base64]);
 
   useEffect(() => {
@@ -126,7 +127,7 @@ export default function MyProfile({ route }) {
 
   const contactFields = [
     {
-      label: 'First Name',
+      label: t('First Name'),
       name: 'firstName',
       rules: {
         required: true,
@@ -134,7 +135,7 @@ export default function MyProfile({ route }) {
       editable: !isLoading,
     },
     {
-      label: 'Last Name',
+      label: t('Last Name'),
       name: 'lastName',
       rules: {
         required: true,
@@ -142,7 +143,7 @@ export default function MyProfile({ route }) {
       editable: !isLoading,
     },
     {
-      label: 'Email',
+      label: t('Email'),
       name: 'email',
       editable: false,
       rules: {
@@ -154,7 +155,7 @@ export default function MyProfile({ route }) {
 
   return (
     <Container>
-      <Header title="My account" />
+      <Header title={t('My account')} />
       <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
         <Avatar
           initials={`${user?.firstName?.[0]}${user?.lastName?.[0]}`}
@@ -189,8 +190,8 @@ export default function MyProfile({ route }) {
           <DatePickerField
             control={control}
             name="birthDate"
-            label="Date of Birth"
-            placeholder="DD/MM/YYYY"
+            label={t('Date of Birth')}
+            placeholder={t('DD/MM/YYYY')}
             selectedDate={date}
             onShow={(onChange) => {
               setDatePickerVisible(true);
@@ -209,7 +210,7 @@ export default function MyProfile({ route }) {
         </View>
       </ScrollView>
       <PrimaryButton
-        primaryLabel="Save"
+        primaryLabel={t('Save')}
         onPress={handleSubmit(onSubmit)}
         isDisabled={isDisabled}
         isLoading={updateUserStatus === StatusType.LOADING}
@@ -234,4 +235,3 @@ export default function MyProfile({ route }) {
     </Container>
   );
 }
-

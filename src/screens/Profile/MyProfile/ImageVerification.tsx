@@ -1,5 +1,6 @@
 import { Image, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { t } from '@transifex/native';
 
 import { openCamera } from '../helpers/imagePickerUtils';
 
@@ -18,13 +19,13 @@ const ImageVerification = ({ route, navigation }) => {
 
   const screenConfig = {
     [ImagePickerMode.CAMERA]: {
-      title: 'Take a photo',
-      primaryButtonLabel: 'Upload',
-      secondaryButtonLabel: 'Retake photo',
+      title: t('Take a photo'),
+      primaryButtonLabel: t('Upload'),
+      secondaryButtonLabel: t('Retake photo'),
     },
     [ImagePickerMode.GALLERY]: {
-      title: 'Upload photo',
-      primaryButtonLabel: 'Upload',
+      title: t('Upload photo'),
+      primaryButtonLabel: t('Upload'),
       secondaryButtonLabel: '',
     },
   };

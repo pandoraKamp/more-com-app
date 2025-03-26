@@ -1,9 +1,12 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
+import { Control, Controller } from 'react-hook-form';
+import { t } from '@transifex/native';
+
 import Label from './Label';
 import { MoreIcons } from '@components/icons';
 import CountrySelectModal from './CountrySelectModal';
+
 import { Theme } from '@theme';
-import { Control, Controller } from 'react-hook-form';
 import { Country } from '@types';
 
 type CountryFieldProps = {
@@ -24,7 +27,7 @@ const CountryField = (props: CountryFieldProps) => {
       render={({ field: { onChange } }) => {
         return (
           <>
-            <Label label="Country">
+            <Label label={t("Country")}>
               <Pressable
                 onPress={() => setIsCountryVisible(true)}
                 style={{ flexDirection: 'row', alignItems: 'center' }}

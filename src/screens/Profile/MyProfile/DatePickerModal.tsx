@@ -1,7 +1,8 @@
 import { BottomSheetModal, BottomSheetModalProvider } from '@gorhom/bottom-sheet';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import DatePicker from 'react-native-date-picker';
+import { t } from '@transifex/native';
 
 import { parseDate } from '../helpers/formUtils';
 
@@ -59,10 +60,10 @@ export default function DatePickerModal({
             }}
           >
             <Pressable onPress={onCancel}>
-              <Text>Cancel</Text>
+              <Text>{t('Cancel')}</Text>
             </Pressable>
             <Pressable onPress={onDone}>
-              <Text>Done</Text>
+              <Text>{t('Done')}</Text>
             </Pressable>
           </View>
         )}

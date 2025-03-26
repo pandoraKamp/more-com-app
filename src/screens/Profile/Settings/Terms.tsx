@@ -1,3 +1,4 @@
+import React from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { t } from '@transifex/native';
 
@@ -10,7 +11,7 @@ import { Theme } from '@theme';
 const Terms = () => {
   return (
     <Container>
-      <Header title={'Terms of use'} canGoBack={true} />
+      <Header title={t('Terms of use')} canGoBack={true} />
       <ScrollView showsVerticalScrollIndicator={false} style={{flex: 1}} >
         <Text style={styles.sectionTitle}>
           {t(`More.com Online Services Single Member SA

@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { t } from '@transifex/native';
 
 import Spacer from '@components/Spacer';
-
-import { Theme } from '@theme';
 import PinInput from './PinInput';
 import CountDown from './CountDown';
+
+import { Theme } from '@theme';
 
 type OTPProps = {
   otp: string;
@@ -28,22 +29,22 @@ const OTP = (props: OTPProps) => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>{'To continue, please enter the code you have received on your mobile phone'}</Text>
+      <Text style={styles.title}>{t('To continue, please enter the code you have received on your mobile phone')}</Text>
       <Spacer spacing={20} />
       <PinInput otp={otp} setOtp={setOtp} isError={isError} setIsError={setIsError} />
       <Spacer spacing={80} />
       <View style={styles.row}>
-        <Text style={styles.caption}>{'A new OTP can be sent in:'}</Text>
+        <Text style={styles.caption}>{t('A new OTP can be sent in:')}</Text>
         <Spacer spacing={4} horizontal />
         <CountDown setDisabled={setDisabled} timeLeft={timeLeft} setTimeLeft={setTimeLeft} />
       </View>
       <Spacer spacing={8} />
       <View style={styles.row}>
-        <Text style={styles.subtitle}>{'Code not received?'}</Text>
+        <Text style={styles.subtitle}>{t('Code not received?')}</Text>
         <Spacer spacing={8} horizontal />
         <TouchableOpacity onPress={handleOnPress} disabled={disabled}>
           <Text style={[styles.subtitle, { color: disabled ? Theme.colors.darkBlue[200] : Theme.colors.purple[500] }]}>
-            {'Resend'}
+            {t('Resend')}
           </Text>
         </TouchableOpacity>
       </View>

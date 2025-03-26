@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ActionSheetRef } from 'react-native-actions-sheet';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { t } from '@transifex/native';
 
 import { useAuthStore } from '@store';
 
@@ -26,16 +26,19 @@ const SettingsLandingScreen = ({ navigation }) => {
 
   return (
     <Container>
-      <Header title="Account Settings" canGoBack={true} />
+      <Header title={t('Account Settings')} canGoBack={true} />
       <Spacer spacing={8} />
       <View style={styles.subContainer}>
         {!isExternalAccount ? (
           <>
-            <ProfileButton title={'Change password'} onPress={() => navigation.navigate(PROFILE_ROUTES.CHANGE_PASSWORD)} />
+            <ProfileButton
+              title={t('Change password')}
+              onPress={() => navigation.navigate(PROFILE_ROUTES.CHANGE_PASSWORD)}
+            />
             <Spacer spacing={24} />
           </>
         ) : null}
-        <ProfileButton title={'Delete account'} onPress={onDeleteAccount} />
+        <ProfileButton title={t('Delete account')} onPress={onDeleteAccount} />
       </View>
       <DeleteAccount ref={actionSheetRef} onDismiss={onDismiss} />
     </Container>

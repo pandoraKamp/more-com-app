@@ -1,10 +1,14 @@
-import { SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { t } from '@transifex/native';
+import { useNavigation } from '@react-navigation/native';
+
 import Header from '../Header';
 import ProfileButton from '../ProfileButton';
 import Spacer from '@components/Spacer';
-import { useNavigation } from '@react-navigation/native';
-import { Theme } from '@theme';
 import Container from '@components/Container';
+
+import { Theme } from '@theme';
 import { PROFILE_ROUTES } from '../../../constants/routes';
 
 const GeneralSettings = () => {
@@ -12,21 +16,27 @@ const GeneralSettings = () => {
 
   return (
     <Container>
-      <Header title={'App information'} canGoBack={true} />
-      <Text style={styles.sectionTitle}>App Settings</Text>
+      <Header title={t('App information')} canGoBack={true} />
+      <Text style={styles.sectionTitle}>{t('App Settings')}</Text>
       <Spacer spacing={8} />
       <View style={styles.subContainer}>
-        <ProfileButton title={'Language'} onPress={() => navigation.navigate(PROFILE_ROUTES.SELECT_LANGUAGE)} />
+        <ProfileButton title={t('Language')} onPress={() => navigation.navigate(PROFILE_ROUTES.SELECT_LANGUAGE)} />
         <Spacer spacing={24} />
-        <ProfileButton title={'Notification Settings'} onPress={() => navigation.navigate(PROFILE_ROUTES.NOTIFICATION_SETTINGS)} />
+        <ProfileButton
+          title={t('Notification Settings')}
+          onPress={() => navigation.navigate(PROFILE_ROUTES.NOTIFICATION_SETTINGS)}
+        />
       </View>
       <Spacer spacing={24} />
-      <Text style={styles.sectionTitle}>Legal</Text>
+      <Text style={styles.sectionTitle}>{t('Legal')}</Text>
       <Spacer spacing={8} />
       <View style={styles.subContainer}>
-        <ProfileButton title={'Terms of use'} onPress={() => navigation.navigate(PROFILE_ROUTES.TERMS)} />
+        <ProfileButton title={t('Terms of use')} onPress={() => navigation.navigate(PROFILE_ROUTES.TERMS)} />
         <Spacer spacing={24} />
-        <ProfileButton title={'Privacy Settings'} onPress={() => navigation.navigate(PROFILE_ROUTES.PRIVACY_NOTICE)} />
+        <ProfileButton
+          title={t('Privacy Settings')}
+          onPress={() => navigation.navigate(PROFILE_ROUTES.PRIVACY_NOTICE)}
+        />
       </View>
     </Container>
   );

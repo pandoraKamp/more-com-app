@@ -4,6 +4,7 @@ import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { openSettings, RESULTS } from 'react-native-permissions';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
+import { t } from '@transifex/native';
 
 import usePermissions from '../../../hooks/usePermissions';
 import { openCamera, openPhotoLibrary } from '../helpers/imagePickerUtils';
@@ -35,9 +36,9 @@ const ImagePicker = forwardRef<
   const [showClearPhotoVerification, setShowClearVerification] = useState(false);
 
   const showAlert = useCallback((message: string) => {
-    Alert.alert('Permission Denied', message, [
-      { text: 'Open Settings', onPress: () => openSettings() },
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('Permission Denied'), message, [
+      { text: t('Open Settings'), onPress: () => openSettings() },
+      { text: t('Cancel'), style: 'cancel' },
     ]);
   }, []);
 
@@ -75,7 +76,7 @@ const ImagePicker = forwardRef<
       cameraPermission,
       requestCameraPermission,
       openCamera,
-      'Camera access is required to take a picture.',
+      t('Camera access is required to take a picture.'),
       ImagePickerMode.CAMERA,
     );
     setWantsToClearPhoto(false);
@@ -86,7 +87,7 @@ const ImagePicker = forwardRef<
       photoLibraryPermission,
       requestPhotoLibraryPermission,
       openPhotoLibrary,
-      'Photo library access is required to select an image.',
+      t('Photo library access is required to select an image.'),
       ImagePickerMode.GALLERY,
     );
     setWantsToClearPhoto(false);
@@ -105,13 +106,13 @@ const ImagePicker = forwardRef<
       {showClearPhotoVerification ? (
         <View style={styles.container}>
           <Spacer spacing={16} />
-          <Text style={styles.title}>Remove photo</Text>
+          <Text style={styles.title}>{t('Remove photo')}</Text>
           <Spacer spacing={24} />
-          <Text style={styles.subtitle}>Are you sure you want to remove your photo?</Text>
+          <Text style={styles.subtitle}>{t('Are you sure you want to remove your photo?')}</Text>
           <Spacer spacing={24} />
           <ButtonPair
-            secondaryLabel="Cancel"
-            primaryLabel="Yes"
+            secondaryLabel={t('Cancel')}
+            primaryLabel={t('Yes')}
             onSecondaryPress={() => setShowClearVerification(false)}
             onPrimaryPress={clearPhotoVerification}
             horizontal
@@ -122,13 +123,13 @@ const ImagePicker = forwardRef<
           <Spacer spacing={16} />
           <Text style={styles.title}>Edit profile photo</Text>
           <Spacer spacing={24} />
-          <ImagePickerOption iconName="camera" title="Take a photo" onPress={handleOpenCamera} />
+          <ImagePickerOption iconName="camera" title={t('Take a photo')} onPress={handleOpenCamera} />
           <Spacer spacing={8} />
-          <ImagePickerOption iconName="images" title="Select from library" onPress={handleOpenPhotoLibrary} />
+          <ImagePickerOption iconName="images" title={t('Select from library')} onPress={handleOpenPhotoLibrary} />
           {profilePhoto ? (
             <>
               <Spacer spacing={8} />
-              <ImagePickerOption iconName="xmark-circle" title="Remove photo" onPress={handleClearPhoto} />
+              <ImagePickerOption iconName="xmark-circle" title={t('Remove photo')} onPress={handleClearPhoto} />
             </>
           ) : null}
         </View>
@@ -151,12 +152,12 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body1,
-    color: '#000000',
+    color: Theme.colors.black,
   },
   subtitle: {
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body1,
-    color: '#000000',
+    color: Theme.colors.black,
   },
 });
 

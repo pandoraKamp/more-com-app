@@ -1,8 +1,8 @@
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useFormContext } from 'react-hook-form';
 import Toast from 'react-native-toast-message';
+import { t } from '@transifex/native';
 
 import { otpIssue, renewPassword } from '@api';
 
@@ -53,7 +53,7 @@ const OTPScreen = ({ navigation }) => {
 
   return (
     <Container>
-      <Header title="Verification required" canGoBack={true} />
+      <Header title={t('Verification required')} canGoBack={true} />
       <OTP otp={otp} setOtp={setOtp} onPress={handleResend} isError={isError} setIsError={setIsError} />
       <Toast config={toastConfig} />
     </Container>
