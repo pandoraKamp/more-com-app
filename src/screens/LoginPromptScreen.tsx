@@ -1,12 +1,13 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { t } from '@transifex/native';
+import { useT } from '@transifex/react';
 
 import { useAuthStore } from '@store';
 
 import { PrimaryButton } from '@components/buttons';
 
 const LoginPromptScreen = () => {
+  const t = useT();
   const { login } = useAuthStore();
 
   return (

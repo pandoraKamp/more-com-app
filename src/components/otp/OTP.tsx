@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { t } from '@transifex/native';
+import { useT } from '@transifex/react';
 
 import Spacer from '@components/Spacer';
 import PinInput from './PinInput';
@@ -17,6 +17,7 @@ type OTPProps = {
 };
 
 const OTP = (props: OTPProps) => {
+  const t = useT();
   const { otp, setOtp, isError, setIsError, onPress } = props;
   const [disabled, setDisabled] = useState(true);
   const [timeLeft, setTimeLeft] = useState<number>(60);
@@ -29,7 +30,7 @@ const OTP = (props: OTPProps) => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>{t('To continue, please enter the code you have received on your mobile phone')}</Text>
+      <Text style={styles.title}>{t('To continue, please enter the code you have received on your email')}</Text>
       <Spacer spacing={20} />
       <PinInput otp={otp} setOtp={setOtp} isError={isError} setIsError={setIsError} />
       <Spacer spacing={80} />

@@ -1,7 +1,8 @@
 import React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { FlatList, SafeAreaView, StyleSheet, Text, TouchableOpacity } from 'react-native';
-import { ILanguage, t, tx } from '@transifex/native';
+import { ILanguage, tx } from '@transifex/native';
+import { useT } from '@transifex/react';
 import Toast from 'react-native-toast-message';
 
 import Header from '../Header';
@@ -14,6 +15,7 @@ import { ProfileToastTypes } from '../../../constants/toast';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
 const SelectLanguage = () => {
+  const t = useT();
   const txLocale = tx.getCurrentLocale();
   const [languages, setLanguages] = useState<ILanguage[]>([]);
   const [selectedLocale, setSelectedLocale] = useState(txLocale);

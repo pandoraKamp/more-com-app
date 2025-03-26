@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { useMutation } from '@tanstack/react-query';
-import { t } from '@transifex/native';
+import { useT } from '@transifex/react';
 
 import { renewPassword } from '@api';
 
@@ -24,6 +24,7 @@ const successImage = require('../../../../assets/images/success.png');
 const errorImage = require('../../../../assets/images/error.png');
 
 const PasswordCompletion = (props: PasswordCompletionProps) => {
+  const t = useT();
   const { navigation, route } = props;
   const { status } = route?.params;
   const { getValues } = useFormContext();

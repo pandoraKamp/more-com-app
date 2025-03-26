@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { t } from '@transifex/native';
+import { useT } from '@transifex/react';
 
 import SectionHeader from './SectionHeader';
 import Item from './Item';
@@ -15,6 +15,8 @@ export default function SelectedItem({
   item: Country,
   selected: boolean;
 }) {
+  const t = useT();
+
   return (
     <View style={styles.selectedContainer}>
       <SectionHeader section={{ title: t('Current') }} />

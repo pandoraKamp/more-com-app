@@ -1,6 +1,6 @@
 import { Image, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { t } from '@transifex/native';
+import { useT } from '@transifex/react';
 
 import { openCamera } from '../helpers/imagePickerUtils';
 
@@ -12,6 +12,7 @@ import { PROFILE_ROUTES } from '../../../constants/routes';
 
 const ImageVerification = ({ route, navigation }) => {
   const { base64Image, mode } = route.params;
+  const t = useT();
 
   const handleSuccess = (base64Image: string, mode: typeof ImagePickerMode) => {
     navigation.navigate(PROFILE_ROUTES.IMAGE_VERIFICATION, { base64Image, mode });

@@ -1,6 +1,6 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
-import { t } from '@transifex/native';
+import { useT } from '@transifex/react';
 
 import Container from '@components/Container';
 import Header from '../Header';
@@ -9,6 +9,8 @@ import Spacer from '@components/Spacer';
 import { Theme } from '@theme';
 
 const PrivacyNotice = () => {
+  const t = useT();
+
   return (
     <Container>
       <Header title={t('Privacy settings')} canGoBack={true} />

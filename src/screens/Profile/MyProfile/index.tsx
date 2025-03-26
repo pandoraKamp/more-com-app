@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { ScrollView } from 'react-native-gesture-handler';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import Toast from 'react-native-toast-message';
-import { t } from '@transifex/native';
+import { useT } from '@transifex/react';
 
 import { fetchUser, updateUser } from '@api';
 import { formatDate, parseDate } from '../helpers/formUtils';
@@ -54,6 +54,7 @@ export default function MyProfile({ route }) {
       refetch();
     },
   });
+  const t = useT();
 
   const base64 = route?.params?.base64Image;
   const [localProfileImage, setLocalProfileImage] = useState<string | undefined>(undefined);

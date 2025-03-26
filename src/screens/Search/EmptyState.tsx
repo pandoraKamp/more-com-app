@@ -1,6 +1,6 @@
 import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
-import { t } from '@transifex/native';
+import { useT } from '@transifex/react';
 
 import { useUserStore } from '@store';
 
@@ -10,6 +10,7 @@ import PrimaryButton from '@components/buttons/PrimaryButton';
 import { Theme } from '@theme';
 
 const SearchEmptyState = () => {
+  const t = useT();
   const { user } = useUserStore();
   const country = user?.country;
 

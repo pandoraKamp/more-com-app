@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useFormContext } from 'react-hook-form';
 import Toast from 'react-native-toast-message';
-import { t } from '@transifex/native';
+import { useT } from '@transifex/react';
 
 import { otpIssue, renewPassword } from '@api';
 
@@ -16,6 +16,7 @@ import { ProfileToastTypes } from '../../../constants/toast';
 import { PROFILE_ROUTES } from '../../../constants/routes';
 
 const OTPScreen = ({ navigation }) => {
+  const t = useT();
   const [otp, setOtp] = useState('');
   const [isError, setIsError] = useState(false);
   const { getValues, setValue } = useFormContext();

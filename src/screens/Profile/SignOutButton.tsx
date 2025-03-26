@@ -2,7 +2,7 @@ import React, { forwardRef, useCallback } from 'react';
 import { TouchableOpacity, StyleSheet, Text, View } from 'react-native';
 import Intercom from '@intercom/intercom-react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
-import { t } from '@transifex/native';
+import { useT } from '@transifex/react';
 
 import { useAuthStore } from '@store';
 import Spacer from '@components/Spacer';
@@ -16,6 +16,7 @@ type SignOutButtonProps = {
 };
 
 const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref) => {
+  const t = useT();
   const { isAuthenticated, logout } = useAuthStore();
   const { onDismiss, onPress } = props;
 

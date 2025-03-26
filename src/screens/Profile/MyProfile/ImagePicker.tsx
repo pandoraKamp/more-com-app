@@ -4,7 +4,7 @@ import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { openSettings, RESULTS } from 'react-native-permissions';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
-import { t } from '@transifex/native';
+import { useT } from '@transifex/react';
 
 import usePermissions from '../../../hooks/usePermissions';
 import { openCamera, openPhotoLibrary } from '../helpers/imagePickerUtils';
@@ -30,6 +30,7 @@ const ImagePicker = forwardRef<
   }
 >((props, ref) => {
   const { onDismiss, profilePhoto, setWantsToClearPhoto } = props;
+  const t = useT();
   const { cameraPermission, photoLibraryPermission, requestCameraPermission, requestPhotoLibraryPermission } =
     usePermissions();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -121,7 +122,7 @@ const ImagePicker = forwardRef<
       ) : (
         <View style={styles.container}>
           <Spacer spacing={16} />
-          <Text style={styles.title}>Edit profile photo</Text>
+          <Text style={styles.title}>{t('Edit profile photo')}</Text>
           <Spacer spacing={24} />
           <ImagePickerOption iconName="camera" title={t('Take a photo')} onPress={handleOpenCamera} />
           <Spacer spacing={8} />

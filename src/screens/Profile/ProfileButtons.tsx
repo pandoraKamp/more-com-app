@@ -3,7 +3,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import Intercom, { Visibility } from '@intercom/intercom-react-native';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
-import { t } from '@transifex/native';
+import { useT } from '@transifex/react';
 
 import { Theme } from '@theme';
 
@@ -13,6 +13,7 @@ import Spacer from '@components/Spacer';
 import { PROFILE_ROUTES } from '../../constants/routes';
 
 export default function ProfileButtons() {
+  const t = useT();
   const navigation = useNavigation<{ navigate: (screen: string) => void }>();
   const tabBarHeight = useBottomTabBarHeight();
 

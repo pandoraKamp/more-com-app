@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { Controller, useFormContext } from 'react-hook-form';
 import { useMutation } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
-import { t } from '@transifex/native';
+import { useT } from '@transifex/react';
 
 import { otpIssue } from '@api';
 
@@ -25,6 +25,7 @@ const ChangePassword = ({ navigation }) => {
     handleSubmit,
     formState: { isValid, errors },
   } = useFormContext({ mode: 'onBlur' });
+  const t = useT();
   const { mutate, isLoading } = useMutation(otpIssue, {
     onSuccess: () => {
       navigation.navigate(PROFILE_ROUTES.OTP);
@@ -57,7 +58,7 @@ const ChangePassword = ({ navigation }) => {
             pattern: {
               value: /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*]).+$/,
               message: t(
-                'Ο κωδικός πρέπει να είναι από 8 έως 16 χαρακτήρες χωρίς κενά, να συμπεριλαμβάνει τουλάχιστον έναν λεκτικό χαρακτήρα, έναν αριθμό και έναν ειδίκο χαρακτήρα (π.χ. !@#$%^&*)',
+                'Password must include 8-16 characteers without spaces,at least one character,one number and one special character(ex. !@#$%^&*)',
               ),
             },
           }}

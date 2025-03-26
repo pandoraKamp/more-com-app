@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Control, Controller, UseFormTrigger } from 'react-hook-form';
-import { t } from '@transifex/native';
+import { useT } from '@transifex/react';
 
 import Label from './Label';
 import Spacer from '@components/Spacer';
@@ -26,6 +26,8 @@ const MobileField: React.FC<MobileFieldProps> = ({
   setSelectedPrefix,
   trigger,
 }) => {
+  const t = useT();
+
   return (
     <Controller
       control={control}

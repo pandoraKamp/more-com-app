@@ -1,6 +1,6 @@
 import { useMemo, useRef } from 'react';
 import { NativeSyntheticEvent, StyleSheet, Text, TextInput, TextInputKeyPressEventData, View } from 'react-native';
-import { t } from '@transifex/native';
+import { useT } from '@transifex/react';
 
 import Spacer from '@components/Spacer';
 
@@ -14,6 +14,7 @@ type PinInputProps = {
 };
 
 const PinInput = (props: PinInputProps) => {
+  const t = useT();
   const { otp, isError, setIsError, setOtp } = props;
   const styles = useMemo(() => createStyles(isError), [isError]);
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, TextInput, SafeAreaView, View, FlatList, TouchableOpacity } from 'react-native';
-import { t } from '@transifex/native';
+import { useT } from '@transifex/react';
 
 import useEventStore from '../../store/useEventsStore';
 
@@ -10,6 +10,7 @@ import IconButton from '@components/buttons/IconButton';
 import { Theme } from '@theme';
 
 const SearchScreen = () => {
+  const t = useT();
   const { categories } = useEventStore((state) => ({
     categories: state.categories,
     fetchData: state.fetchData,

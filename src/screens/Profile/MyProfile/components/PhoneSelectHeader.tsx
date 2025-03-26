@@ -1,12 +1,14 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { t } from '@transifex/native';
+import { useT } from '@transifex/react';
 
 import { IconButton } from '@components/buttons';
 
 import { Theme } from '@theme';
 
 export default function PhoneSelectHeader({ onClose }: { onClose: () => void }) {
+  const t = useT();
+
   return (
     <View style={styles.container}>
       <IconButton name="cross" size={36} color="black" onPress={onClose} />

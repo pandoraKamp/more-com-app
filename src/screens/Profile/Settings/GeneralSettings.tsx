@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { t } from '@transifex/native';
 import { useNavigation } from '@react-navigation/native';
+import { useT } from '@transifex/react';
 
 import Header from '../Header';
 import ProfileButton from '../ProfileButton';
@@ -13,6 +13,7 @@ import { PROFILE_ROUTES } from '../../../constants/routes';
 
 const GeneralSettings = () => {
   const navigation = useNavigation();
+  const t = useT();
 
   return (
     <Container>

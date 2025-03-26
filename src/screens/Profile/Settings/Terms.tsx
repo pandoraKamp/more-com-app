@@ -1,6 +1,6 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
-import { t } from '@transifex/native';
+import { useT } from '@transifex/react';
 
 import Header from '../Header';
 import Spacer from '@components/Spacer';
@@ -9,6 +9,8 @@ import Container from '@components/Container';
 import { Theme } from '@theme';
 
 const Terms = () => {
+  const t = useT();
+
   return (
     <Container>
       <Header title={t('Terms of use')} canGoBack={true} />

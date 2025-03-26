@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { StyleSheet, TextInput, TextInputProps, View } from 'react-native';
-import { t } from '@transifex/native';
+import { useT } from '@transifex/react';
 
 import { IconButton } from '@components/buttons';
 import { MoreIcons } from '@components/icons';
@@ -8,6 +8,7 @@ import { MoreIcons } from '@components/icons';
 import { Theme } from '@theme';
 
 export default function SearchHeader(props: TextInputProps) {
+  const t = useT();
   const inputRef = useRef<TextInput>(null);
 
   const clearInput = () => {

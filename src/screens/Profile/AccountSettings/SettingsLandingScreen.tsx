@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ActionSheetRef } from 'react-native-actions-sheet';
-import { t } from '@transifex/native';
+import { useT } from '@transifex/react';
 
 import { useAuthStore } from '@store';
 
@@ -15,6 +15,7 @@ import { Theme } from '@theme';
 import { PROFILE_ROUTES } from '../../../constants/routes';
 
 const SettingsLandingScreen = ({ navigation }) => {
+  const t = useT();
   const { isExternalAccount } = useAuthStore();
   const actionSheetRef = useRef<ActionSheetRef>(null);
 
