@@ -1,5 +1,5 @@
 import React, { ReactElement } from 'react';
-import { SafeAreaView, StyleSheet } from 'react-native';
+import { View, StyleSheet, SafeAreaView } from 'react-native';
 
 import { Theme } from '@theme';
 
@@ -9,7 +9,11 @@ type ContainerProps = {
 
 const Container = (props: ContainerProps) => {
   const { children } = props;
-  return <SafeAreaView style={styles.container}>{children}</SafeAreaView>;
+  return (
+    <SafeAreaView style={{ flex: 1 }}>
+      <View style={styles.container}>{children}</View>
+    </SafeAreaView>
+  );
 };
 
 const styles = StyleSheet.create({
