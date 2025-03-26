@@ -3,13 +3,13 @@ import { FlatList, SafeAreaView, StyleSheet, Text, TouchableOpacity } from 'reac
 import { ILanguage, tx } from '@transifex/native';
 import Toast from 'react-native-toast-message';
 
-import Header from './components/Header';
+import Header from '../Header';
 import Divider from '@components/Divider';
 import { MoreIcons } from '@components/icons';
 import { toastConfig } from '@components/toasts/toastConfig';
 
 import { Theme } from '@theme';
-import { ProfileToastTypes } from '../../constants/toast';
+import { ProfileToastTypes } from '../../../constants/toast';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
 const SelectLanguage = () => {

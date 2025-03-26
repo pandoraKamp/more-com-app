@@ -7,7 +7,7 @@ import { ActionSheetRef } from 'react-native-actions-sheet';
 import ProfileButtons from './ProfileButtons';
 import SignOutButton from './SignOutButton';
 import Spacer from '@components/Spacer';
-import Avatar from './components/Avatar';
+import Avatar from './Avatar';
 import ProfileHeader from './ProfileHeader';
 import Container from '@components/Container';
 

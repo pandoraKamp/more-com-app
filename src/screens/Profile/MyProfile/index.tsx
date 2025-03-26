@@ -9,8 +9,8 @@ import { fetchUser, updateUser } from '@api';
 import { formatDate, parseDate } from '../helpers/formUtils';
 
 import { PrimaryButton } from '@components/buttons';
-import Header from '../components/Header';
-import Avatar from '../components/Avatar';
+import Header from '../Header';
+import Avatar from '../Avatar';
 import Label from './Label';
 import Separator from './Separator';
 import DatePickerModal from './DatePickerModal';

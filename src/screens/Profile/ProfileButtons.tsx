@@ -6,7 +6,7 @@ import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 
 import { Theme } from '@theme';
 
-import ProfileButton from './components/ProfileButton';
+import ProfileButton from './ProfileButton';
 import Spacer from '@components/Spacer';
 
 export default function ProfileButtons() {

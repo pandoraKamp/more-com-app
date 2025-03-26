@@ -5,9 +5,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAuthStore } from '@store';
 
-import Header from '../components/Header';
+import Header from '../Header';
 import Spacer from '@components/Spacer';
-import ProfileButton from '../components/ProfileButton';
+import ProfileButton from '../ProfileButton';
 import DeleteAccount from './DeleteAccount';
 import Container from '@components/Container';
 

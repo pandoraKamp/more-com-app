@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import Header from './components/Header';
+import Header from '../Header';
 
 import { Theme } from '@theme';
 import Container from '@components/Container';

@@ -6,7 +6,7 @@ import { useMutation } from '@tanstack/react-query';
 
 import { renewPassword } from '@api';
 
-import Header from '../components/Header';
+import Header from '../Header';
 import { PrimaryButton } from '@components/buttons';
 import SecondaryButton from '@components/buttons/SecondaryButton';
 import Spacer from '@components/Spacer';

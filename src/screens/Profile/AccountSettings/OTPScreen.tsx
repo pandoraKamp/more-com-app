@@ -6,7 +6,7 @@ import Toast from 'react-native-toast-message';
 
 import { otpIssue, renewPassword } from '@api';
 
-import Header from '../components/Header';
+import Header from '../Header';
 import OTP from '@components/otp/OTP';
 import { toastConfig } from '@components/toasts/toastConfig';
 import Container from '@components/Container';

@@ -16,11 +16,11 @@ import ChangePassword from '@screens/Profile/AccountSettings/ChangePassword';
 import OTPScreen from '@screens/Profile/AccountSettings/OTPScreen';
 import PasswordCompletion from '@screens/Profile/AccountSettings/PasswordCompletion';
 import HelpCenter from '@screens/Profile/Support/HelpCenter';
-import GeneralSettings from '@screens/Profile/GeneralSettings';
-import SelectLanguage from '@screens/Profile/SelectLanguage';
-import Terms from '@screens/Profile/Terms';
-import PrivacyNotice from '@screens/Profile/PrivacyNotice';
-import NotificationSettings from '@screens/Profile/NotificationSettings';
+import GeneralSettings from '@screens/Profile/Settings/GeneralSettings';
+import SelectLanguage from '@screens/Profile/Settings/SelectLanguage';
+import Terms from '@screens/Profile/Settings/Terms';
+import PrivacyNotice from '@screens/Profile/Settings/PrivacyNotice';
+import NotificationSettings from '@screens/Profile/Settings/NotificationSettings';
 
 const Stack = createNativeStackNavigator();
 

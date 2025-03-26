@@ -3,7 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { openCamera } from '../helpers/imagePickerUtils';
 
-import Header from '../components/Header';
+import Header from '../Header';
 import ButtonPair from '@components/buttons/ButtonPair';
 
 import { ImagePickerMode } from '@types';

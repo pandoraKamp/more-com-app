@@ -1,6 +1,6 @@
 import { SafeAreaView, StyleSheet, Text, View } from 'react-native';
-import Header from './components/Header';
-import ProfileButton from './components/ProfileButton';
+import Header from '../Header';
+import ProfileButton from '../ProfileButton';
 import Spacer from '@components/Spacer';
 import { useNavigation } from '@react-navigation/native';
 import { Theme } from '@theme';

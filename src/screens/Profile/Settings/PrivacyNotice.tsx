@@ -2,7 +2,7 @@ import { ScrollView, StyleSheet, Text } from 'react-native';
 import { t } from '@transifex/native';
 
 import Container from '@components/Container';
-import Header from './components/Header';
+import Header from '../Header';
 import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';

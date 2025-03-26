@@ -5,7 +5,7 @@ import Toast from 'react-native-toast-message';
 
 import { otpIssue } from '@api';
 
-import Header from '../components/Header';
+import Header from '../Header';
 import Spacer from '@components/Spacer';
 import CustomField from '@components/fields/CustomField';
 import { PrimaryButton } from '@components/buttons';
