@@ -11,6 +11,7 @@ import Spacer from '@components/Spacer';
 import CustomField from '@components/fields/CustomField';
 import { PrimaryButton } from '@components/buttons';
 import { toastConfig } from '@components/toasts/toastConfig';
+import Container from '@components/Container';
 
 import { Theme } from '@theme';
 import { ProfileToastTypes } from '../../../constants/toast';
@@ -42,7 +43,7 @@ const ChangePassword = ({ navigation }) => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <Container>
       <Header title="Change password" canGoBack={true} />
       <Spacer spacing={16} />
       <View style={styles.subContainer}>
@@ -84,7 +85,7 @@ const ChangePassword = ({ navigation }) => {
         </View>
       </View>
       <Toast config={toastConfig} />
-    </SafeAreaView>
+    </Container>
   );
 };
 

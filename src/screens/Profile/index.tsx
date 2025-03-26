@@ -1,6 +1,5 @@
 import React, { useRef } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useWindowDimensions } from 'react-native';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 
@@ -10,13 +9,13 @@ import SignOutButton from './SignOutButton';
 import Spacer from '@components/Spacer';
 import Avatar from './components/Avatar';
 import ProfileHeader from './ProfileHeader';
+import Container from '@components/Container';
 
 import { useQuery } from '@tanstack/react-query';
 import { fetchUser } from '@api';
 import { mapUserData } from '../../mappings/getUser';
 
 //constants
-import { Theme } from '@theme';
 import { useUserStore } from '@store';
 
 export function Profile() {
@@ -45,8 +44,7 @@ export function Profile() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
-      <View style={styles.container}>
+    <Container>
         <ProfileHeader />
         {isLoading ? (
           <SkeletonContent
@@ -69,15 +67,6 @@ export function Profile() {
         <Spacer spacing={16} />
         <ProfileButtons />
         <SignOutButton ref={actionSheetRef} onDismiss={onDismiss} onPress={onPressSignOut}/>
-      </View>
-    </SafeAreaView>
+    </Container>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Theme.colors.grey[300],
-    paddingHorizontal: 16,
-  },
-});

@@ -13,6 +13,7 @@ import Spacer from '@components/Spacer';
 
 import { StatusType } from '@types';
 import { Theme } from '@theme';
+import Container from '@components/Container';
 
 type PasswordCompletionProps = {
   status: typeof StatusType;
@@ -66,27 +67,28 @@ const PasswordCompletion = (props: PasswordCompletionProps) => {
   };
 
   return (
-    <SafeAreaView style={styles.container} contentContainerStyle={{ flexGrow: 1 }}>
-      <Header title="" canGoBack={true} />
-      <Spacer spacing={100} />
-      <Image source={UI[status].svg} style={styles.image} resizeMode="contain" />
-      <Spacer spacing={30} />
-      <Text style={styles.title}>{UI[status].title}</Text>
-      <Spacer spacing={20} />
-      <Text style={styles.subtitle}>{UI[status].subtitle}</Text>
-      {UI[status].hasButton ? (
-        <SecondaryButton label={UI[status].buttonLabel} onPress={handleSecondaryButtonPress} isDisabled={isLoading} />
-      ) : (
-        <View style={styles.buttonContainer}>
-          <PrimaryButton primaryLabel="Back to home" onPress={handlePrimaryButtonPress} />
-        </View>
-      )}
-    </SafeAreaView>
+    <Container>
+      <View style={styles.container}>
+        <Header title="" canGoBack={true} />
+        <Spacer spacing={100} />
+        <Image source={UI[status].svg} style={styles.image} resizeMode="contain" />
+        <Text style={styles.title}>{UI[status].title}</Text>
+        <Spacer spacing={20} />
+        <Text style={styles.subtitle}>{UI[status].subtitle}</Text>
+        {UI[status].hasButton ? (
+          <SecondaryButton label={UI[status].buttonLabel} onPress={handleSecondaryButtonPress} isDisabled={isLoading} />
+        ) : (
+          <View style={styles.buttonContainer}>
+            <PrimaryButton primaryLabel="Back to home" onPress={handlePrimaryButtonPress} />
+          </View>
+        )}
+      </View>
+    </Container>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { paddingHorizontal: 25, alignItems: 'center', flex: 1 },
+  container: { alignItems: 'center', flex: 1 },
   image: {
     width: 236,
     height: 200,
@@ -95,6 +97,7 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.h5,
     fontWeight: Theme.fonts.fontWeight.semibold,
     textAlign: 'center',
+    color: Theme.colors.darkBlue[900],
   },
   subtitle: {
     fontSize: Theme.fonts.fontSize.body1,

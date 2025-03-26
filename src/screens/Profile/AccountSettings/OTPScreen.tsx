@@ -9,6 +9,7 @@ import { otpIssue, renewPassword } from '@api';
 import Header from '../components/Header';
 import OTP from '@components/otp/OTP';
 import { toastConfig } from '@components/toasts/toastConfig';
+import Container from '@components/Container';
 
 import { StatusType } from '@types';
 import { ProfileToastTypes } from '../../../constants/toast';
@@ -50,11 +51,11 @@ const OTPScreen = ({ navigation }) => {
   }, [otp]);
 
   return (
-    <SafeAreaView style={{ paddingHorizontal: 25 }}>
+    <Container>
       <Header title="Verification required" canGoBack={true} />
       <OTP otp={otp} setOtp={setOtp} onPress={handleResend} isError={isError} setIsError={setIsError} />
       <Toast config={toastConfig} />
-    </SafeAreaView>
+    </Container>
   );
 };
 

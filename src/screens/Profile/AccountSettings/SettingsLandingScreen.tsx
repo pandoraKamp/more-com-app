@@ -9,6 +9,7 @@ import Header from '../components/Header';
 import Spacer from '@components/Spacer';
 import ProfileButton from '../components/ProfileButton';
 import DeleteAccount from './DeleteAccount';
+import Container from '@components/Container';
 
 const SettingsLandingScreen = ({ navigation }) => {
   const { isExternalAccount } = useAuthStore();
@@ -21,7 +22,7 @@ const SettingsLandingScreen = ({ navigation }) => {
   const onDeleteAccount = () => actionSheetRef.current?.show();
 
   return (
-    <SafeAreaView style={styles.container}>
+    <Container>
       <Header title="Account Settings" canGoBack={true} />
       <Spacer spacing={8} />
       <View style={styles.subContainer}>
@@ -34,7 +35,7 @@ const SettingsLandingScreen = ({ navigation }) => {
         <ProfileButton title={'Delete account'} onPress={onDeleteAccount} />
       </View>
       <DeleteAccount ref={actionSheetRef} onDismiss={onDismiss} />
-    </SafeAreaView>
+    </Container>
   );
 };
 

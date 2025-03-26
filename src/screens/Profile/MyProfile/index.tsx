@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useForm } from 'react-hook-form';
 import { ScrollView } from 'react-native-gesture-handler';
 import { ActionSheetRef } from 'react-native-actions-sheet';
@@ -22,11 +21,11 @@ import MobileField from './MobileField';
 import ImagePicker from './ImagePicker';
 import Spacer from '@components/Spacer';
 import { toastConfig } from '@components/toasts/toastConfig';
+import Container from '@components/Container';
 
 import { useUserStore } from '@store';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
-import { Theme } from '@theme';
 import { Country, StatusType, FormData, User } from '@types';
 import { ProfileToastTypes } from '../../../constants/toast';
 import { mapUserData } from '../../../mappings/getUser';
@@ -154,7 +153,7 @@ export default function MyProfile({ route }) {
   ];
 
   return (
-    <SafeAreaView style={styles.container}>
+    <Container>
       <Header title="My account" />
       <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
         <Avatar
@@ -232,22 +231,7 @@ export default function MyProfile({ route }) {
         setWantsToClearPhoto={setWantsToClearPhoto}
       />
       <Toast config={toastConfig} />
-    </SafeAreaView>
+    </Container>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Theme.colors.grey[300],
-    paddingHorizontal: 16,
-  },
-  button: {
-    position: 'absolute',
-    bottom: 40,
-  },
-  placeholder: {
-    fontSize: 16,
-    fontWeight: Theme.fonts.fontWeight.regular,
-  },
-});
