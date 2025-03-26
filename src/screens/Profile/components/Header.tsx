@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
     flex: 2,
   },
   title: {
-    color: '#000',
+    color: Theme.colors.darkBlue[900],
     textAlign: 'center',
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body1,
