@@ -7,12 +7,13 @@ import Header from '../Header';
 import ButtonPair from '@components/buttons/ButtonPair';
 
 import { ImagePickerMode } from '@types';
+import { PROFILE_ROUTES } from '../../../constants/routes';
 
 const ImageVerification = ({ route, navigation }) => {
   const { base64Image, mode } = route.params;
 
   const handleSuccess = (base64Image: string, mode: typeof ImagePickerMode) => {
-    navigation.navigate('ImageVerification', { base64Image, mode });
+    navigation.navigate(PROFILE_ROUTES.IMAGE_VERIFICATION, { base64Image, mode });
   };
 
   const screenConfig = {
@@ -38,7 +39,7 @@ const ImageVerification = ({ route, navigation }) => {
         <ButtonPair
           primaryLabel={screenConfig[mode].primaryButtonLabel}
           secondaryLabel={screenConfig[mode].secondaryButtonLabel}
-          onPrimaryPress={() => navigation.navigate('MyProfile', { base64Image })}
+          onPrimaryPress={() => navigation.navigate(PROFILE_ROUTES.MY_PROFILE, { base64Image })}
           onSecondaryPress={async () => {
             const base64ImageNew = await openCamera();
             if (base64ImageNew) {

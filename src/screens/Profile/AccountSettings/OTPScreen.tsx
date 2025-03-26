@@ -13,6 +13,7 @@ import Container from '@components/Container';
 
 import { StatusType } from '@types';
 import { ProfileToastTypes } from '../../../constants/toast';
+import { PROFILE_ROUTES } from '../../../constants/routes';
 
 const OTPScreen = ({ navigation }) => {
   const [otp, setOtp] = useState('');
@@ -22,14 +23,14 @@ const OTPScreen = ({ navigation }) => {
   const { mutate: updatePassword } = useMutation(({ newPassword, otp }) => renewPassword({ newPassword, otp }), {
     retry: 2,
     onSuccess: () => {
-      navigation.navigate('PasswordCompletion', { status: StatusType.SUCCESS });
+      navigation.navigate(PROFILE_ROUTES.PASSWORD_COMPLETION, { status: StatusType.SUCCESS });
     },
     onError: (error) => {
       if (error?.response?.data === 'Invalid') {
         setIsError(true);
         setOtp('');
       } else {
-        navigation.navigate('PasswordCompletion', { status: StatusType.ERROR });
+        navigation.navigate(PROFILE_ROUTES.PASSWORD_COMPLETION, { status: StatusType.ERROR });
       }
     },
   });

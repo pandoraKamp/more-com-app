@@ -5,6 +5,7 @@ import Spacer from '@components/Spacer';
 import { useNavigation } from '@react-navigation/native';
 import { Theme } from '@theme';
 import Container from '@components/Container';
+import { PROFILE_ROUTES } from '../../../constants/routes';
 
 const GeneralSettings = () => {
   const navigation = useNavigation();
@@ -15,17 +16,17 @@ const GeneralSettings = () => {
       <Text style={styles.sectionTitle}>App Settings</Text>
       <Spacer spacing={8} />
       <View style={styles.subContainer}>
-        <ProfileButton title={'Language'} onPress={() => navigation.navigate('SelectLanguage')} />
+        <ProfileButton title={'Language'} onPress={() => navigation.navigate(PROFILE_ROUTES.SELECT_LANGUAGE)} />
         <Spacer spacing={24} />
-        <ProfileButton title={'Notification Settings'} onPress={() => navigation.navigate('NotificationSettings')} />
+        <ProfileButton title={'Notification Settings'} onPress={() => navigation.navigate(PROFILE_ROUTES.NOTIFICATION_SETTINGS)} />
       </View>
       <Spacer spacing={24} />
       <Text style={styles.sectionTitle}>Legal</Text>
       <Spacer spacing={8} />
       <View style={styles.subContainer}>
-        <ProfileButton title={'Terms of use'} onPress={() => navigation.navigate('Terms')} />
+        <ProfileButton title={'Terms of use'} onPress={() => navigation.navigate(PROFILE_ROUTES.TERMS)} />
         <Spacer spacing={24} />
-        <ProfileButton title={'Privacy Settings'} onPress={() => navigation.navigate('PrivacyNotice')} />
+        <ProfileButton title={'Privacy Settings'} onPress={() => navigation.navigate(PROFILE_ROUTES.PRIVACY_NOTICE)} />
       </View>
     </Container>
   );

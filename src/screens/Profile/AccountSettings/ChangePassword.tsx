@@ -15,6 +15,7 @@ import Container from '@components/Container';
 import { Theme } from '@theme';
 import { ProfileToastTypes } from '../../../constants/toast';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
+import { PROFILE_ROUTES } from '../../../constants/routes';
 
 const ChangePassword = ({ navigation }) => {
   const {
@@ -25,7 +26,7 @@ const ChangePassword = ({ navigation }) => {
   } = useFormContext({ mode: 'onBlur' });
   const { mutate, isLoading } = useMutation(otpIssue, {
     onSuccess: () => {
-      navigation.navigate('OTP');
+      navigation.navigate(PROFILE_ROUTES.OTP);
     },
     onError: () => {
       Toast.show(ProfileToastTypes[TOAST_TYPES.ERROR]);

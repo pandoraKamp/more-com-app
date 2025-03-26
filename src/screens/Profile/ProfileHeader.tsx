@@ -5,11 +5,12 @@ import { Theme } from '@theme';
 
 import Spacer from '../../components/Spacer';
 import { useNavigation } from '@react-navigation/native';
+import { PROFILE_ROUTES } from '../../constants/routes';
 
 export default function ProfileHeader() {
   const navigation = useNavigation();
 
-  const navigateToGeneralSettings = () => navigation.navigate('GeneralSettings');
+  const navigateToGeneralSettings = () => navigation.navigate(PROFILE_ROUTES.GENERAL_SETTINGS);
   
   return (
     <View style={styles.iconButtonsContainer}>

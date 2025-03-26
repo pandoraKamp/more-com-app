@@ -22,6 +22,8 @@ import Terms from '@screens/Profile/Settings/Terms';
 import PrivacyNotice from '@screens/Profile/Settings/PrivacyNotice';
 import NotificationSettings from '@screens/Profile/Settings/NotificationSettings';
 
+import { PROFILE_ROUTES } from '../constants/routes';
+
 const Stack = createNativeStackNavigator();
 
 export default function ProfileStack() {
@@ -38,19 +40,19 @@ export default function ProfileStack() {
   return (
     <FormProvider {...methods}>
       <AuthenticatedNavigator isAuthenticated={isAuthenticated}>
-        <Stack.Screen name="Profile" component={Profile} />
-        <Stack.Screen name="MyProfile" component={MyProfile} />
-        <Stack.Screen name="ImageVerification" component={ImageVerification} />
-        <Stack.Screen name="AccountSettings" component={SettingsLandingScreen} />
-        <Stack.Screen name="ChangePassword" component={ChangePassword} />
-        <Stack.Screen name="OTP" component={OTPScreen} />
-        <Stack.Screen name="PasswordCompletion" component={PasswordCompletion} />
-        <Stack.Screen name="HelpCenter" component={HelpCenter} />
-        <Stack.Screen name="GeneralSettings" component={GeneralSettings} />
-        <Stack.Screen name="SelectLanguage" component={SelectLanguage} />
-        <Stack.Screen name="NotificationSettings" component={NotificationSettings} />
-        <Stack.Screen name="Terms" component={Terms} />
-        <Stack.Screen name="PrivacyNotice" component={PrivacyNotice} />
+        <Stack.Screen name={PROFILE_ROUTES.PROFILE} component={Profile} />
+        <Stack.Screen name={PROFILE_ROUTES.MY_PROFILE} component={MyProfile} />
+        <Stack.Screen name={PROFILE_ROUTES.IMAGE_VERIFICATION} component={ImageVerification} />
+        <Stack.Screen name={PROFILE_ROUTES.ACCOUNT_SETTINGS} component={SettingsLandingScreen} />
+        <Stack.Screen name={PROFILE_ROUTES.CHANGE_PASSWORD} component={ChangePassword} />
+        <Stack.Screen name={PROFILE_ROUTES.OTP} component={OTPScreen} />
+        <Stack.Screen name={PROFILE_ROUTES.PASSWORD_COMPLETION} component={PasswordCompletion} />
+        <Stack.Screen name={PROFILE_ROUTES.HELP_CENTER} component={HelpCenter} />
+        <Stack.Screen name={PROFILE_ROUTES.GENERAL_SETTINGS} component={GeneralSettings} />
+        <Stack.Screen name={PROFILE_ROUTES.SELECT_LANGUAGE} component={SelectLanguage} />
+        <Stack.Screen name={PROFILE_ROUTES.NOTIFICATION_SETTINGS} component={NotificationSettings} />
+        <Stack.Screen name={PROFILE_ROUTES.TERMS} component={Terms} />
+        <Stack.Screen name={PROFILE_ROUTES.PRIVACY_NOTICE} component={PrivacyNotice} />
       </AuthenticatedNavigator>
     </FormProvider>
   );

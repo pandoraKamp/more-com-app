@@ -9,6 +9,8 @@ import { Theme } from '@theme';
 import ProfileButton from './ProfileButton';
 import Spacer from '@components/Spacer';
 
+import { PROFILE_ROUTES } from '../../constants/routes';
+
 export default function ProfileButtons() {
   const navigation = useNavigation<{ navigate: (screen: string) => void }>();
   const tabBarHeight = useBottomTabBarHeight();
@@ -21,14 +23,14 @@ export default function ProfileButtons() {
   });
 
   const onSupport = () => {
-    navigation.navigate('HelpCenter');
+    navigation.navigate(PROFILE_ROUTES.HELP_CENTER);
   };
 
   return (
     <View style={styles.container}>
       <ProfileButton
         title="My account"
-        onPress={() => navigation.navigate('MyProfile')}
+        onPress={() => navigation.navigate(PROFILE_ROUTES.MY_PROFILE)}
         leftIconProps={{
           name: 'profile-profile',
           color: Theme.colors.darkBlue[900],
@@ -39,7 +41,7 @@ export default function ProfileButtons() {
       <Spacer spacing={24} />
       <ProfileButton
         title="Account Settings"
-        onPress={() => navigation.navigate('AccountSettings')}
+        onPress={() => navigation.navigate(PROFILE_ROUTES.ACCOUNT_SETTINGS)}
         leftIconProps={{
           name: 'profile-account',
           color: Theme.colors.darkBlue[900],

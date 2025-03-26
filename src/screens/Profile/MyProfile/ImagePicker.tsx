@@ -14,6 +14,7 @@ import ButtonPair from '@components/buttons/ButtonPair';
 
 import { Theme } from '@theme';
 import { ImagePickerMode } from '@types';
+import { PROFILE_ROUTES } from '../../../constants/routes';
 
 type RootStackParamList = {
   ImageVerification: { base64Image: string; mode: typeof ImagePickerMode };
@@ -42,7 +43,7 @@ const ImagePicker = forwardRef<
 
   const handleSuccess = useCallback(
     (base64Image: string, mode: typeof ImagePickerMode) => {
-      navigation.navigate('ImageVerification', { base64Image, mode });
+      navigation.navigate(PROFILE_ROUTES.IMAGE_VERIFICATION, { base64Image, mode });
     },
     [navigation],
   );

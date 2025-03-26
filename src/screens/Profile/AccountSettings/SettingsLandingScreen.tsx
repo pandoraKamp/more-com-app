@@ -12,6 +12,7 @@ import DeleteAccount from './DeleteAccount';
 import Container from '@components/Container';
 
 import { Theme } from '@theme';
+import { PROFILE_ROUTES } from '../../../constants/routes';
 
 const SettingsLandingScreen = ({ navigation }) => {
   const { isExternalAccount } = useAuthStore();
@@ -30,7 +31,7 @@ const SettingsLandingScreen = ({ navigation }) => {
       <View style={styles.subContainer}>
         {!isExternalAccount ? (
           <>
-            <ProfileButton title={'Change password'} onPress={() => navigation.navigate('ChangePassword')} />
+            <ProfileButton title={'Change password'} onPress={() => navigation.navigate(PROFILE_ROUTES.CHANGE_PASSWORD)} />
             <Spacer spacing={24} />
           </>
         ) : null}

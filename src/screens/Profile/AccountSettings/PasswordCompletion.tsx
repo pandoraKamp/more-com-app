@@ -14,6 +14,7 @@ import Spacer from '@components/Spacer';
 import { StatusType } from '@types';
 import { Theme } from '@theme';
 import Container from '@components/Container';
+import { PROFILE_ROUTES } from '../../../constants/routes';
 
 type PasswordCompletionProps = {
   status: typeof StatusType;
@@ -33,10 +34,10 @@ const PasswordCompletion = (props: PasswordCompletionProps) => {
     {
       retry: 2,
       onSuccess: () => {
-        navigation.navigate('PasswordCompletion', { status: StatusType.SUCCESS });
+        navigation.navigate(PROFILE_ROUTES.PASSWORD_COMPLETION, { status: StatusType.SUCCESS });
       },
       onError: (error) => {
-        navigation.navigate('PasswordCompletion', { status: StatusType.ERROR });
+        navigation.navigate(PROFILE_ROUTES.PASSWORD_COMPLETION, { status: StatusType.ERROR });
       },
     },
   );
@@ -63,7 +64,7 @@ const PasswordCompletion = (props: PasswordCompletionProps) => {
   };
 
   const handlePrimaryButtonPress = () => {
-    navigation.navigate('Profile');
+    navigation.navigate(PROFILE_ROUTES.PROFILE);
   };
 
   return (
