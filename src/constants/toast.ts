@@ -1,5 +1,4 @@
 import { TOAST_POSITIONS, TOAST_TYPES } from '@components/toasts/toastTypes';
-import { StatusType } from '@types';
 
 export const ProfileToastTypes = {
   [TOAST_TYPES.SUCCESS]: {

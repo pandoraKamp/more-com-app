@@ -10,7 +10,7 @@ import Header from '../Header';
 import Spacer from '@components/Spacer';
 import CustomField from '@components/fields/CustomField';
 import { PrimaryButton } from '@components/buttons';
-import { toastConfig } from '@components/toasts/toastConfig';
+import { getToastConfig } from '@components/toasts/toastConfig';
 import Container from '@components/Container';
 
 import { Theme } from '@theme';
@@ -26,6 +26,7 @@ const ChangePassword = ({ navigation }) => {
     formState: { isValid, errors },
   } = useFormContext({ mode: 'onBlur' });
   const t = useT();
+  const toastConfig = getToastConfig(t);
   const { mutate, isLoading } = useMutation(otpIssue, {
     onSuccess: () => {
       navigation.navigate(PROFILE_ROUTES.OTP);

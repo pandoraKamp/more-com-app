@@ -8,7 +8,7 @@ import { otpIssue, renewPassword } from '@api';
 
 import Header from '../Header';
 import OTP from '@components/otp/OTP';
-import { toastConfig } from '@components/toasts/toastConfig';
+import { getToastConfig } from '@components/toasts/toastConfig';
 import Container from '@components/Container';
 
 import { StatusType } from '@types';
@@ -17,6 +17,7 @@ import { PROFILE_ROUTES } from '../../../constants/routes';
 
 const OTPScreen = ({ navigation }) => {
   const t = useT();
+  const toastConfig = getToastConfig(t);
   const [otp, setOtp] = useState('');
   const [isError, setIsError] = useState(false);
   const { getValues, setValue } = useFormContext();

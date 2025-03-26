@@ -5,7 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Theme } from '@theme';
 import { IconButton } from '@components/buttons';
 
-export const toastConfig = {
+export const getToastConfig = (t) => ({
   success: ({ text1, props }) => (
     <View
       style={[
@@ -15,7 +15,7 @@ export const toastConfig = {
         },
       ]}
     >
-      <Text style={styles.title}>{text1}</Text>
+      <Text style={styles.title}>{t(text1)}</Text>
       <Spacer horizontal spacing={8} />
       <IconButton name="cross" size={24} color={Theme.colors.white} />
     </View>
@@ -29,7 +29,7 @@ export const toastConfig = {
         },
       ]}
     >
-      <Text style={styles.title}>{text1}</Text>
+      <Text style={styles.title}>{t(text1)}</Text>
       <Spacer horizontal spacing={8} />
       <IconButton name="cross" size={24} color={Theme.colors.white} />
     </View>
@@ -44,10 +44,10 @@ export const toastConfig = {
         },
       ]}
     >
-      <Text style={styles.title}>{text1}</Text>
+      <Text style={styles.title}>{t(text1)}</Text>
     </View>
   ),
-};
+});
 
 const styles = StyleSheet.create({
   container: {

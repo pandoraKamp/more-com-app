@@ -8,17 +8,19 @@ import Toast from 'react-native-toast-message';
 import Header from '../Header';
 import Divider from '@components/Divider';
 import { MoreIcons } from '@components/icons';
-import { toastConfig } from '@components/toasts/toastConfig';
+import { getToastConfig } from '@components/toasts/toastConfig';
 
 import { Theme } from '@theme';
 import { ProfileToastTypes } from '../../../constants/toast';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
+import Container from '@components/Container';
 
 const SelectLanguage = () => {
   const t = useT();
   const txLocale = tx.getCurrentLocale();
   const [languages, setLanguages] = useState<ILanguage[]>([]);
   const [selectedLocale, setSelectedLocale] = useState(txLocale);
+  const toastConfig = getToastConfig(t);
 
   useEffect(() => {
     tx.getLanguages().then((lang) => {
@@ -48,20 +50,15 @@ const SelectLanguage = () => {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
+    <Container>
       <Header title={t('Language')} canGoBack={true} />
       <FlatList data={languages} ItemSeparatorComponent={Divider} renderItem={LanguageItem} />
       <Toast config={toastConfig} />
-    </SafeAreaView>
+    </Container>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingHorizontal: 16,
-    backgroundColor: Theme.colors.grey[300],
-  },
   sectionContainer: {
     paddingVertical: 16,
     flexDirection: 'row',

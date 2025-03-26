@@ -21,7 +21,7 @@ import CountryField from './CountryField';
 import MobileField from './MobileField';
 import ImagePicker from './ImagePicker';
 import Spacer from '@components/Spacer';
-import { toastConfig } from '@components/toasts/toastConfig';
+import { getToastConfig } from '@components/toasts/toastConfig';
 import Container from '@components/Container';
 
 import { useUserStore } from '@store';
@@ -55,6 +55,7 @@ export default function MyProfile({ route }) {
     },
   });
   const t = useT();
+  const toastConfig = getToastConfig(t);
 
   const base64 = route?.params?.base64Image;
   const [localProfileImage, setLocalProfileImage] = useState<string | undefined>(undefined);
