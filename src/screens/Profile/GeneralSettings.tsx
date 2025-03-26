@@ -17,7 +17,7 @@ const GeneralSettings = () => {
       <View style={styles.subContainer}>
         <ProfileButton title={'Language'} onPress={() => navigation.navigate('SelectLanguage')} />
         <Spacer spacing={24} />
-        <ProfileButton title={'Notification Settings'} onPress={() => {}} />
+        <ProfileButton title={'Notification Settings'} onPress={() => navigation.navigate('NotificationSettings')} />
       </View>
       <Spacer spacing={24} />
       <Text style={styles.sectionTitle}>Legal</Text>
@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     color: Theme.colors.darkBlue[900],
   },
-  subContainer: { backgroundColor: '#FFFFFF', padding: 16, borderRadius: 8 },
+  subContainer: { backgroundColor: Theme.colors.white, padding: 16, borderRadius: 8 },
 });
 
 export default GeneralSettings;

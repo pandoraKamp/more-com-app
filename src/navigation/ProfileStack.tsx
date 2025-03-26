@@ -20,6 +20,7 @@ import GeneralSettings from '@screens/Profile/GeneralSettings';
 import SelectLanguage from '@screens/Profile/SelectLanguage';
 import Terms from '@screens/Profile/Terms';
 import PrivacyNotice from '@screens/Profile/PrivacyNotice';
+import NotificationSettings from '@screens/Profile/NotificationSettings';
 
 const Stack = createNativeStackNavigator();
 
@@ -47,6 +48,7 @@ export default function ProfileStack() {
         <Stack.Screen name="HelpCenter" component={HelpCenter} />
         <Stack.Screen name="GeneralSettings" component={GeneralSettings} />
         <Stack.Screen name="SelectLanguage" component={SelectLanguage} />
+        <Stack.Screen name="NotificationSettings" component={NotificationSettings} />
         <Stack.Screen name="Terms" component={Terms} />
         <Stack.Screen name="PrivacyNotice" component={PrivacyNotice} />
       </AuthenticatedNavigator>
