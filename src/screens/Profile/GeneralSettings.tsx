@@ -4,12 +4,13 @@ import ProfileButton from './components/ProfileButton';
 import Spacer from '@components/Spacer';
 import { useNavigation } from '@react-navigation/native';
 import { Theme } from '@theme';
+import Container from '@components/Container';
 
 const GeneralSettings = () => {
   const navigation = useNavigation();
 
   return (
-    <SafeAreaView style={styles.container}>
+    <Container>
       <Header title={'App information'} canGoBack={true} />
       <Text style={styles.sectionTitle}>App Settings</Text>
       <Spacer spacing={8} />
@@ -26,15 +27,11 @@ const GeneralSettings = () => {
         <Spacer spacing={24} />
         <ProfileButton title={'Privacy Settings'} onPress={() => navigation.navigate('PrivacyNotice')} />
       </View>
-    </SafeAreaView>
+    </Container>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingHorizontal: 16,
-  },
   sectionTitle: {
     fontFamily: 'AvertaPE-Regular',
     lineHeight: 24,
