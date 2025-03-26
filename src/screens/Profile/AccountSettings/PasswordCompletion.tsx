@@ -69,7 +69,7 @@ const PasswordCompletion = (props: PasswordCompletionProps) => {
   return (
     <Container>
       <View style={styles.container}>
-        <Header title="" canGoBack={true} />
+        <Header title="" canGoBack={false} />
         <Spacer spacing={100} />
         <Image source={UI[status].svg} style={styles.image} resizeMode="contain" />
         <Text style={styles.title}>{UI[status].title}</Text>
