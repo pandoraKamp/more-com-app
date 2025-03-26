@@ -1,17 +1,17 @@
-import { SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Header from './components/Header';
-import ProfileButton from './components/ProfileButton';
-import Spacer from '@components/Spacer';
-import { useNavigation } from '@react-navigation/native';
-import { Theme } from '@theme';
+import { ScrollView, StyleSheet, Text } from 'react-native';
 import { t } from '@transifex/native';
 
-const PrivacyNotice = () => {
+import Container from '@components/Container';
+import Header from './components/Header';
+import Spacer from '@components/Spacer';
 
+import { Theme } from '@theme';
+
+const PrivacyNotice = () => {
   return (
-    <SafeAreaView style={styles.container}>
+    <Container>
       <Header title={'Privacy settings'} canGoBack={true} />
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1 }}>
         <Text style={styles.sectionTitle}>
           {t(`WeRealize Online Services S.A., hereinafter “more.com”, considers as its top priority the safety and protection of your personal data, irrespectively from the capacity with which you communicate or cooperate with us, for example as potential or current customers, employees, suppliers, professionals, individuals, consumers or cooperating third parties.
 
@@ -111,9 +111,9 @@ This Policy was published by more.com on 25/5/2018 and is subject to periodic im
 
 Any amendments to this Policy will apply on the collected information from the date on which the amended version will be published and on the existing information we keep. By using of the website after the publication of the amendments, you automatically accept such amendments.`)}
         </Text>
-        <Spacer spacing={32}/>
+        <Spacer spacing={32} />
       </ScrollView>
-    </SafeAreaView>
+    </Container>
   );
 };
 
@@ -121,6 +121,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 16,
+    backgroundColor: Theme.colors.grey[300],
   },
   sectionTitle: {
     fontFamily: 'AvertaPE-Regular',

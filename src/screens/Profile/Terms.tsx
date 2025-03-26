@@ -3,14 +3,15 @@ import { t } from '@transifex/native';
 
 import Header from './components/Header';
 import Spacer from '@components/Spacer';
+import Container from '@components/Container';
 
 import { Theme } from '@theme';
 
 const Terms = () => {
   return (
-    <SafeAreaView style={styles.container}>
+    <Container>
       <Header title={'Terms of use'} canGoBack={true} />
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView showsVerticalScrollIndicator={false} style={{flex: 1}} >
         <Text style={styles.sectionTitle}>
           {t(`More.com Online Services Single Member SA
 Registered Office: 18-20 Amarousiou Chalandriou Avenue, 15125 Marousi, Attica
@@ -468,7 +469,7 @@ F. Subscription Packages for Services/Products
         </Text>
         <Spacer spacing={32} />
       </ScrollView>
-    </SafeAreaView>
+    </Container>
   );
 };
 
@@ -476,6 +477,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 16,
+    backgroundColor: Theme.colors.grey[300],
   },
   sectionTitle: {
     fontFamily: 'AvertaPE-Regular',
