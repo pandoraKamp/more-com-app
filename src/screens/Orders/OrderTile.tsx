@@ -17,7 +17,7 @@ const OrderTile = (props: OrderTileProps) => {
       style={isSelected ? [styles.selectedContainer, styles.tileContainer] : styles.tileContainer}
       onPress={onPress}
     >
-      <Text style={isSelected ? [styles.selectedTitle, styles.title] : styles.title}>{title}</Text>
+      <Text style={isSelected ? [styles.title, styles.selectedTitle] : styles.title}>{title}</Text>
     </TouchableOpacity>
   );
 };
