@@ -1,20 +1,22 @@
 import { StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Controller, useFormContext } from 'react-hook-form';
 import { useMutation } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
+import { useT } from '@transifex/react';
 
 import { otpIssue } from '@api';
 
-import Header from '../components/Header';
+import Header from '../Header';
 import Spacer from '@components/Spacer';
 import CustomField from '@components/fields/CustomField';
 import { PrimaryButton } from '@components/buttons';
-import { toastConfig } from '@components/toasts/toastConfig';
+import { getToastConfig } from '@components/toasts/toastConfig';
+import Container from '@components/Container';
 
 import { Theme } from '@theme';
 import { ProfileToastTypes } from '../../../constants/toast';
-import { StatusType } from '@types';
+import { TOAST_TYPES } from '@components/toasts/toastTypes';
+import { PROFILE_ROUTES } from '../../../constants/routes';
 
 const ChangePassword = ({ navigation }) => {
   const {
@@ -23,12 +25,14 @@ const ChangePassword = ({ navigation }) => {
     handleSubmit,
     formState: { isValid, errors },
   } = useFormContext({ mode: 'onBlur' });
+  const t = useT();
+  const toastConfig = getToastConfig(t);
   const { mutate, isLoading } = useMutation(otpIssue, {
     onSuccess: () => {
-      navigation.navigate('OTP');
+      navigation.navigate(PROFILE_ROUTES.OTP);
     },
     onError: () => {
-      Toast.show(ProfileToastTypes[StatusType.ERROR]);
+      Toast.show(ProfileToastTypes[TOAST_TYPES.ERROR]);
     },
   });
 
@@ -42,8 +46,8 @@ const ChangePassword = ({ navigation }) => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <Header title="Change password" canGoBack={true} />
+    <Container>
+      <Header title={t('Change password')} canGoBack={true} />
       <Spacer spacing={16} />
       <View style={styles.subContainer}>
         <Controller
@@ -54,8 +58,9 @@ const ChangePassword = ({ navigation }) => {
             required: true,
             pattern: {
               value: /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*]).+$/,
-              message:
-                'Ο κωδικός πρέπει να είναι από 8 έως 16 χαρακτήρες χωρίς κενά, να συμπεριλαμβάνει τουλάχιστον έναν λεκτικό χαρακτήρα, έναν αριθμό και έναν ειδίκο χαρακτήρα (π.χ. !@#$%^&*)',
+              message: t(
+                'Password must include 8-16 characteers without spaces,at least one character,one number and one special character(ex. !@#$%^&*)',
+              ),
             },
           }}
           name={'newPassword'}
@@ -64,8 +69,8 @@ const ChangePassword = ({ navigation }) => {
               value={value}
               onBlur={() => handleOnBlur(name, onBlur)}
               onChangeText={(text) => onChange(text)}
-              label={'New password'}
-              placeholder={'New password'}
+              label={t('New password')}
+              placeholder={t('New password')}
               status="default"
               keyboardType="default"
               secureTextEntry={true}
@@ -75,7 +80,7 @@ const ChangePassword = ({ navigation }) => {
         />
         <View>
           <PrimaryButton
-            primaryLabel={'Done'}
+            primaryLabel={t('Done')}
             onPress={handleSubmit(onSubmit)}
             isDisabled={!isValid || isLoading}
             isLoading={isLoading}
@@ -84,7 +89,7 @@ const ChangePassword = ({ navigation }) => {
         </View>
       </View>
       <Toast config={toastConfig} />
-    </SafeAreaView>
+    </Container>
   );
 };
 

@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react';
 import { NativeSyntheticEvent, StyleSheet, Text, TextInput, TextInputKeyPressEventData, View } from 'react-native';
+import { useT } from '@transifex/react';
 
 import Spacer from '@components/Spacer';
 
@@ -13,6 +14,7 @@ type PinInputProps = {
 };
 
 const PinInput = (props: PinInputProps) => {
+  const t = useT();
   const { otp, isError, setIsError, setOtp } = props;
   const styles = useMemo(() => createStyles(isError), [isError]);
 
@@ -72,7 +74,7 @@ const PinInput = (props: PinInputProps) => {
       {isError ? (
         <>
           <Spacer spacing={16} />
-          <Text style={styles.errorText}>{'Please enter a valid code.'}</Text>
+          <Text style={styles.errorText}>{t('Please enter a valid code.')}</Text>
         </>
       ) : null}
     </>

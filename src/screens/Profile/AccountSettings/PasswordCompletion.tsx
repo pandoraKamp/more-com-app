@@ -1,18 +1,20 @@
 import { useMemo } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { Image, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useMutation } from '@tanstack/react-query';
+import { useT } from '@transifex/react';
 
 import { renewPassword } from '@api';
 
-import Header from '../components/Header';
+import Header from '../Header';
 import { PrimaryButton } from '@components/buttons';
 import SecondaryButton from '@components/buttons/SecondaryButton';
 import Spacer from '@components/Spacer';
+import Container from '@components/Container';
 
 import { StatusType } from '@types';
 import { Theme } from '@theme';
+import { PROFILE_ROUTES } from '../../../constants/routes';
 
 type PasswordCompletionProps = {
   status: typeof StatusType;
@@ -22,6 +24,7 @@ const successImage = require('../../../../assets/images/success.png');
 const errorImage = require('../../../../assets/images/error.png');
 
 const PasswordCompletion = (props: PasswordCompletionProps) => {
+  const t = useT();
   const { navigation, route } = props;
   const { status } = route?.params;
   const { getValues } = useFormContext();
@@ -32,10 +35,10 @@ const PasswordCompletion = (props: PasswordCompletionProps) => {
     {
       retry: 2,
       onSuccess: () => {
-        navigation.navigate('PasswordCompletion', { status: StatusType.SUCCESS });
+        navigation.navigate(PROFILE_ROUTES.PASSWORD_COMPLETION, { status: StatusType.SUCCESS });
       },
       onError: (error) => {
-        navigation.navigate('PasswordCompletion', { status: StatusType.ERROR });
+        navigation.navigate(PROFILE_ROUTES.PASSWORD_COMPLETION, { status: StatusType.ERROR });
       },
     },
   );
@@ -43,17 +46,17 @@ const PasswordCompletion = (props: PasswordCompletionProps) => {
   const UI = {
     [StatusType.SUCCESS]: {
       svg: successImage,
-      title: 'Congratulations!',
-      subtitle: 'You have successfully changed your password.',
+      title: t('Congratulations!'),
+      subtitle: t('You have successfully changed your password.'),
       hasButton: false,
       buttonLabel: '',
     },
     [StatusType.ERROR]: {
       svg: errorImage,
-      title: 'Oops!',
-      subtitle: 'Something went wrong. Try again to change your password.',
+      title: t('Oops!'),
+      subtitle: t('Something went wrong. Try again to change your password.'),
       hasButton: true,
-      buttonLabel: 'Change password',
+      buttonLabel: t('Change password'),
     },
   };
 
@@ -62,31 +65,32 @@ const PasswordCompletion = (props: PasswordCompletionProps) => {
   };
 
   const handlePrimaryButtonPress = () => {
-    navigation.navigate('Profile');
+    navigation.navigate(PROFILE_ROUTES.PROFILE);
   };
 
   return (
-    <SafeAreaView style={styles.container} contentContainerStyle={{ flexGrow: 1 }}>
-      <Header title="" canGoBack={true} />
-      <Spacer spacing={100} />
-      <Image source={UI[status].svg} style={styles.image} resizeMode="contain" />
-      <Spacer spacing={30} />
-      <Text style={styles.title}>{UI[status].title}</Text>
-      <Spacer spacing={20} />
-      <Text style={styles.subtitle}>{UI[status].subtitle}</Text>
-      {UI[status].hasButton ? (
-        <SecondaryButton label={UI[status].buttonLabel} onPress={handleSecondaryButtonPress} isDisabled={isLoading} />
-      ) : (
-        <View style={styles.buttonContainer}>
-          <PrimaryButton primaryLabel="Back to home" onPress={handlePrimaryButtonPress} />
-        </View>
-      )}
-    </SafeAreaView>
+    <Container>
+      <View style={styles.container}>
+        <Header title="" canGoBack={false} />
+        <Spacer spacing={100} />
+        <Image source={UI[status].svg} style={styles.image} resizeMode="contain" />
+        <Text style={styles.title}>{UI[status].title}</Text>
+        <Spacer spacing={20} />
+        <Text style={styles.subtitle}>{UI[status].subtitle}</Text>
+        {UI[status].hasButton ? (
+          <SecondaryButton label={UI[status].buttonLabel} onPress={handleSecondaryButtonPress} isDisabled={isLoading} />
+        ) : (
+          <View style={styles.buttonContainer}>
+            <PrimaryButton primaryLabel={t('Back to home')} onPress={handlePrimaryButtonPress} />
+          </View>
+        )}
+      </View>
+    </Container>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { paddingHorizontal: 25, alignItems: 'center', flex: 1 },
+  container: { alignItems: 'center', flex: 1 },
   image: {
     width: 236,
     height: 200,
@@ -95,6 +99,7 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.h5,
     fontWeight: Theme.fonts.fontWeight.semibold,
     textAlign: 'center',
+    color: Theme.colors.darkBlue[900],
   },
   subtitle: {
     fontSize: Theme.fonts.fontSize.body1,

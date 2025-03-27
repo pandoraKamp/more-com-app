@@ -1,29 +1,32 @@
 import { Image, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useT } from '@transifex/react';
 
 import { openCamera } from '../helpers/imagePickerUtils';
 
-import Header from '../components/Header';
+import Header from '../Header';
 import ButtonPair from '@components/buttons/ButtonPair';
 
 import { ImagePickerMode } from '@types';
+import { PROFILE_ROUTES } from '../../../constants/routes';
 
 const ImageVerification = ({ route, navigation }) => {
   const { base64Image, mode } = route.params;
+  const t = useT();
 
   const handleSuccess = (base64Image: string, mode: typeof ImagePickerMode) => {
-    navigation.navigate('ImageVerification', { base64Image, mode });
+    navigation.navigate(PROFILE_ROUTES.IMAGE_VERIFICATION, { base64Image, mode });
   };
 
   const screenConfig = {
     [ImagePickerMode.CAMERA]: {
-      title: 'Take a photo',
-      primaryButtonLabel: 'Upload',
-      secondaryButtonLabel: 'Retake photo',
+      title: t('Take a photo'),
+      primaryButtonLabel: t('Upload'),
+      secondaryButtonLabel: t('Retake photo'),
     },
     [ImagePickerMode.GALLERY]: {
-      title: 'Upload photo',
-      primaryButtonLabel: 'Upload',
+      title: t('Upload photo'),
+      primaryButtonLabel: t('Upload'),
       secondaryButtonLabel: '',
     },
   };
@@ -38,7 +41,7 @@ const ImageVerification = ({ route, navigation }) => {
         <ButtonPair
           primaryLabel={screenConfig[mode].primaryButtonLabel}
           secondaryLabel={screenConfig[mode].secondaryButtonLabel}
-          onPrimaryPress={() => navigation.navigate('MyProfile', { base64Image })}
+          onPrimaryPress={() => navigation.navigate(PROFILE_ROUTES.MY_PROFILE, { base64Image })}
           onSecondaryPress={async () => {
             const base64ImageNew = await openCamera();
             if (base64ImageNew) {

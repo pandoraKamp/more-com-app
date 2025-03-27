@@ -1,18 +1,20 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { useT } from '@transifex/react';
 
 import { useAuthStore } from '@store';
 
 import { PrimaryButton } from '@components/buttons';
 
 const LoginPromptScreen = () => {
+  const t = useT();
   const { login } = useAuthStore();
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Welcome to More.com App</Text>
-      <Text style={styles.subtitle}>Please log in to continue</Text>
-      <PrimaryButton primaryLabel="Login" onPress={() => login()} />
+      <Text style={styles.title}>{t('Welcome to More.com App')}</Text>
+      <Text style={styles.subtitle}>{t('Please log in to continue')}</Text>
+      <PrimaryButton primaryLabel={t('Login')} onPress={() => login()} />
     </View>
   );
 };

@@ -23,9 +23,7 @@ export default function Header({
   return (
     <View style={styles.container}>
       <View style={styles.leftContainer}>{canGoBack ? <LeftElement navigation={navigation} /> : null}</View>
-      <View style={styles.titleContainer}>
-        <Text style={styles.title}>{title ?? ''}</Text>
-      </View>
+      <Text style={styles.title}>{title ?? ''}</Text>
       <View style={styles.rightContainer}>{right}</View>
     </View>
   );
@@ -42,11 +40,8 @@ const styles = StyleSheet.create({
   leftContainer: {
     flex: 1,
   },
-  titleContainer: {
-    flex: 2,
-  },
   title: {
-    color: '#000',
+    color: Theme.colors.darkBlue[900],
     textAlign: 'center',
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body1,

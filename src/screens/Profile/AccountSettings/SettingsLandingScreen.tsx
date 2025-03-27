@@ -1,16 +1,21 @@
 import { useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ActionSheetRef } from 'react-native-actions-sheet';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useT } from '@transifex/react';
 
 import { useAuthStore } from '@store';
 
-import Header from '../components/Header';
+import Header from '../Header';
 import Spacer from '@components/Spacer';
-import ProfileButton from '../components/ProfileButton';
+import ProfileButton from '../ProfileButton';
 import DeleteAccount from './DeleteAccount';
+import Container from '@components/Container';
+
+import { Theme } from '@theme';
+import { PROFILE_ROUTES } from '../../../constants/routes';
 
 const SettingsLandingScreen = ({ navigation }) => {
+  const t = useT();
   const { isExternalAccount } = useAuthStore();
   const actionSheetRef = useRef<ActionSheetRef>(null);
 
@@ -21,20 +26,23 @@ const SettingsLandingScreen = ({ navigation }) => {
   const onDeleteAccount = () => actionSheetRef.current?.show();
 
   return (
-    <SafeAreaView style={styles.container}>
-      <Header title="Account Settings" canGoBack={true} />
+    <Container>
+      <Header title={t('Account Settings')} canGoBack={true} />
       <Spacer spacing={8} />
       <View style={styles.subContainer}>
         {!isExternalAccount ? (
           <>
-            <ProfileButton title={'Change password'} onPress={() => navigation.navigate('ChangePassword')} />
+            <ProfileButton
+              title={t('Change password')}
+              onPress={() => navigation.navigate(PROFILE_ROUTES.CHANGE_PASSWORD)}
+            />
             <Spacer spacing={24} />
           </>
         ) : null}
-        <ProfileButton title={'Delete account'} onPress={onDeleteAccount} />
+        <ProfileButton title={t('Delete account')} onPress={onDeleteAccount} />
       </View>
       <DeleteAccount ref={actionSheetRef} onDismiss={onDismiss} />
-    </SafeAreaView>
+    </Container>
   );
 };
 
@@ -43,7 +51,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 16,
   },
-  subContainer: { backgroundColor: '#FFFFFF', padding: 16, borderRadius: 8 },
+  subContainer: { backgroundColor: Theme.colors.white, padding: 16, borderRadius: 8 },
 });
 
 export default SettingsLandingScreen;
