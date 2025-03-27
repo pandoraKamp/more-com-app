@@ -5,21 +5,24 @@ import { ILanguage, tx } from '@transifex/native';
 import { useT } from '@transifex/react';
 import Toast from 'react-native-toast-message';
 
+import { useUserStore } from '@store';
+
 import Header from '../Header';
 import Divider from '@components/Divider';
 import { MoreIcons } from '@components/icons';
 import { getToastConfig } from '@components/toasts/toastConfig';
+import Container from '@components/Container';
 
 import { Theme } from '@theme';
 import { ProfileToastTypes } from '../../../constants/toast';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
-import Container from '@components/Container';
 
 const SelectLanguage = () => {
   const t = useT();
   const txLocale = tx.getCurrentLocale();
   const [languages, setLanguages] = useState<ILanguage[]>([]);
-  const [selectedLocale, setSelectedLocale] = useState(txLocale);
+  const { selectedLanguage, setSelectedLanguage } = useUserStore();
+
   const toastConfig = getToastConfig(t);
 
   useEffect(() => {
@@ -30,7 +33,7 @@ const SelectLanguage = () => {
 
   const handleOnLanguagePress = (item: ILanguage) => {
     tx.setCurrentLocale(item.code);
-    setSelectedLocale(item.code);
+    setSelectedLanguage(item);
     Toast.show(ProfileToastTypes[TOAST_TYPES.INFO]);
   };
 
@@ -40,13 +43,13 @@ const SelectLanguage = () => {
         return (
           <TouchableOpacity style={styles.sectionContainer} onPress={() => handleOnLanguagePress(item)}>
             <Text style={styles.sectionTitle}>{item.name}</Text>
-            {selectedLocale === item.code ? (
+            {selectedLanguage.code === item.code ? (
               <MoreIcons name="check" size={24} color={Theme.colors.purple[500]} />
             ) : null}
           </TouchableOpacity>
         );
       },
-    [selectedLocale, languages],
+    [selectedLanguage, languages],
   );
 
   return (

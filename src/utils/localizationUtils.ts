@@ -1,27 +1,12 @@
-import { getLocales } from 'react-native-localize';
+import { ILanguage, tx } from '@transifex/native';
+import { findBestLanguageTag, getLocales } from 'react-native-localize';
 
-// Needs to be language first, country second
-export const chooseLocale = (translations: string[]): string => {
-  const deviceLocales = getLocales().map((l) => l.languageTag.replace('-', '_'));
-
-  // Absolute match
-  let locale = translations.find((t) => deviceLocales.includes(t));
-
-  // Language match
-  if (!locale) {
-    const deviceLanguages = getLocales().map((l) => l.languageCode);
-
-    locale = translations.find((t) => deviceLanguages.includes(t.slice(0, 2)));
-  }
-
-  // Country match
-  if (!locale) {
-    const deviceCountries = getLocales().map((l) => l.countryCode);
-
-    locale = translations.find((t) => deviceCountries.includes(t.slice(3, 5)));
-  }
-
-  return locale ?? translations[0];
+export const configureLocale = async (setSelectedLanguage: (langCode: ILanguage) => void) => {
+  const locales = await tx.getLocales();
+  const locale = findBestLanguageTag(locales);
+  const finalLocale = locale ? locale.languageTag.substring(0, 2) : 'en_US';
+  tx.setCurrentLocale(finalLocale);
+  setSelectedLanguage({ code: finalLocale, name: '', localized_name: '', rtl: false });
 };
 
 export const getUserLocale = () => {
