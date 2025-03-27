@@ -7,6 +7,8 @@ import { useFocusEffect } from '@react-navigation/native';
 import Header from './Header';
 import Container from '@components/Container';
 import OrdersSwitch from './OrdersSwitch';
+import Spacer from '@components/Spacer';
+import OrdersEmptyState from './OrdersEmptyState';
 
 const OrderHistory = () => {
   const tabBarHeight = useBottomTabBarHeight();
@@ -22,6 +24,8 @@ const OrderHistory = () => {
     <Container>
       <Header title="Tickets" canGoBack={false} />
       <OrdersSwitch selectedMode={selectedMode} setSelectedMode={setSelectedMode} />
+      <Spacer spacing={16} />
+      <OrdersEmptyState selected={selectedMode.toLowerCase()}/>
     </Container>
   );
 };
