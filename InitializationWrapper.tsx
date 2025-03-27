@@ -9,7 +9,7 @@ import { fetchUser } from '@api';
 import { mapUserData } from './src/mappings/getUser';
 
 export default function InitializationWrapper({ children }: PropsWithChildren) {
-  const { setUser } = useUserStore();
+  const { setUser, selectedLanguage } = useUserStore();
   const { refresh } = useAuthStore();
 
   const { data: user } = useQuery({
@@ -30,13 +30,13 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
   }, [refresh]);
 
   const updateUserParameters = useCallback(async () => {
-    const userLocale = getUserLocale();
+    const userLocale = getUserLocale(selectedLanguage);
     try {
       await Intercom.updateUser({
-        languageOverride: userLocale.languageCode,
+        languageOverride: userLocale,
         customAttributes: {
-          language_override: userLocale.languageCode,
-          selected_country: userLocale.countryCode,
+          language_override: userLocale,
+          selected_country: userLocale,
         },
       });
     } catch (error) {

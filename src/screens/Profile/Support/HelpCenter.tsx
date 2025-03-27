@@ -3,14 +3,15 @@ import { SafeAreaView, StyleSheet } from 'react-native';
 import { WebView } from 'react-native-webview';
 
 import { getUserLocale } from '@utils/localizationUtils';
+import { useUserStore } from '@store';
 
 const HelpCenterScreen = () => {
-  const userLocale = getUserLocale();
+  const { selectedLanguage } = useUserStore();
+  const userLocale = getUserLocale(selectedLanguage);
 
-  console.log({userLocale})
   return (
     <SafeAreaView style={styles.container}>
-      <WebView source={{ uri: `https://help.more.com/${userLocale?.languageCode}/` }} />
+      <WebView source={{ uri: `https://help.more.com/${userLocale}/` }} />
     </SafeAreaView>
   );
 };

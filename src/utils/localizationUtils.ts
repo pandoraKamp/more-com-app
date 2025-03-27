@@ -9,7 +9,10 @@ export const configureLocale = async (setSelectedLanguage: (langCode: ILanguage)
   setSelectedLanguage({ code: finalLocale, name: '', localized_name: '', rtl: false });
 };
 
-export const getUserLocale = () => {
+export const getUserLocale = (selectedLanguage: ILanguage) => {
+  if (selectedLanguage.code !== '') {
+    return selectedLanguage.code;
+  }
   const deviceLocales = getLocales();
 
   return deviceLocales[0];

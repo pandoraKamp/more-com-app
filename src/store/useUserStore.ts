@@ -37,7 +37,7 @@ type UserStore = {
 export const useUserStore = create<UserStore>()(
   persist(
     (set) => ({
-  user: undefined,
+      user: undefined,
       selectedLanguage: {
         code: '',
         localized_name: '',
@@ -45,11 +45,11 @@ export const useUserStore = create<UserStore>()(
         rtl: false,
       },
       setSelectedLanguage: (lang) => set({ selectedLanguage: lang }),
-  fetchUserStatus: StatusType.IDLE,
-  updateUserStatus: StatusType.IDLE,
-  setUser: (user) => set({ user }),
-  setFetchUserStatus: (status) => set({ fetchUserStatus: status }),
-  setUpdateUserStatus: (status) => set({ updateUserStatus: status }),
+      fetchUserStatus: StatusType.IDLE,
+      updateUserStatus: StatusType.IDLE,
+      setUser: (user) => set({ user }),
+      setFetchUserStatus: (status) => set({ fetchUserStatus: status }),
+      setUpdateUserStatus: (status) => set({ updateUserStatus: status }),
     }),
     {
       name: 'user-store',
