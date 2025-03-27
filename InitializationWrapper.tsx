@@ -42,7 +42,7 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
     } catch (error) {
       throw error;
     }
-  }, []);
+  }, [selectedLanguage]);
 
   // If we have an active user on launch set Intercom user
   useEffect(() => {
@@ -58,6 +58,7 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
           await updateUserParameters();
         } catch (error) {
           console.log(error);
+          await updateUserParameters();
         }
       } else {
         try {
