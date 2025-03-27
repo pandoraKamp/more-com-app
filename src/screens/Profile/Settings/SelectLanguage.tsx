@@ -42,14 +42,14 @@ const SelectLanguage = () => {
       ({ item }: { item: ILanguage }) => {
         return (
           <TouchableOpacity style={styles.sectionContainer} onPress={() => handleOnLanguagePress(item)}>
-            <Text style={styles.sectionTitle}>{item.name}</Text>
+            <Text style={styles.sectionTitle}>{t(item.name)}</Text>
             {selectedLanguage.code === item.code ? (
               <MoreIcons name="check" size={24} color={Theme.colors.purple[500]} />
             ) : null}
           </TouchableOpacity>
         );
       },
-    [selectedLanguage, languages],
+    [selectedLanguage, languages, t],
   );
 
   return (
