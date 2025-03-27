@@ -1,5 +1,8 @@
 import React, { useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
+import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
+import { useFocusEffect } from '@react-navigation/native';
+import Intercom, { Visibility } from '@intercom/intercom-react-native';
 
 import useEventStore from '../../store/useEventsStore';
 
@@ -15,6 +18,13 @@ const SearchScreenHOC = () => {
     loading: state.loading,
     error: state.error,
   }));
+
+  const tabBarHeight = useBottomTabBarHeight();
+  useFocusEffect(() => {
+    Intercom.setLauncherVisibility(Visibility.VISIBLE);
+    Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
+    return () => Intercom.setLauncherVisibility(Visibility.GONE);
+  });
 
   useEffect(() => {
     fetchData();

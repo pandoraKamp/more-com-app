@@ -1,9 +1,7 @@
 import React from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import Intercom, { Visibility } from '@intercom/intercom-react-native';
-import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useT } from '@transifex/react';
+import { StyleSheet, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 
 import { Theme } from '@theme';
 
@@ -15,14 +13,6 @@ import { PROFILE_ROUTES } from '../../constants/routes';
 export default function ProfileButtons() {
   const t = useT();
   const navigation = useNavigation<{ navigate: (screen: string) => void }>();
-  const tabBarHeight = useBottomTabBarHeight();
-
-  //Keep the Intercom launcher visible when the screen is focused
-  useFocusEffect(() => {
-    Intercom.setLauncherVisibility(Visibility.VISIBLE);
-    Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
-    return () => Intercom.setLauncherVisibility(Visibility.GONE);
-  });
 
   const onSupport = () => {
     navigation.navigate(PROFILE_ROUTES.HELP_CENTER);

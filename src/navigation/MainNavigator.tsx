@@ -1,6 +1,6 @@
 /* eslint-disable react/no-unstable-nested-components */
 import React from 'react';
-import { Button, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomTabBarButtonProps, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { getFocusedRouteNameFromRoute, NavigationContainer } from '@react-navigation/native';
@@ -20,6 +20,7 @@ import LoginPromptScreen from '@screens/LoginPromptScreen';
 import ProfileStack from './ProfileStack';
 import OrdersStack from './OrdersStack';
 import FavouritesStack from './FavouritesStack';
+import HomeScreen from '@screens/Home/HomeScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -31,23 +32,24 @@ export const AuthenticatedNavigator = ({ isAuthenticated, children }) => {
   );
 };
 
-function HomeScreen() {
-  return (
-    <View style={styles.screen}>
-      <Text>Home!</Text>
-    </View>
-  );
-}
-
 const Tab = createBottomTabNavigator();
 
 export default function MainNavigator() {
+
+
   const t = useT();
   const insets = useSafeAreaInsets();
 
   const tabBarVisibility = (route) => {
     const routeName = getFocusedRouteNameFromRoute(route) ?? 'Home';
-    if (routeName === 'Profile' || routeName === 'Home' || routeName === 'Search' || routeName === 'Orders' || routeName === 'Login') {
+    if (
+      routeName === 'Profile' ||
+      routeName === 'Home' ||
+      routeName === 'Search' ||
+      routeName === 'Orders' ||
+      routeName === 'Favourites' ||
+      routeName === 'Login'
+    ) {
       return {};
     }
     return { display: 'none' };
