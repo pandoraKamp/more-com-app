@@ -4,6 +4,7 @@ import { useT } from '@transifex/react';
 import OrderTile from './OrderTile';
 
 import { Theme } from '@theme';
+import { ORDER_TYPES } from '../../constants/orders';
 
 interface OrdersSwitchProps {
   selectedMode: string;
@@ -16,8 +17,8 @@ const OrdersSwitch = (props: OrdersSwitchProps) => {
 
   return (
     <View style={styles.container}>
-      <OrderTile title={t('Active')} onPress={() => setSelectedMode('ACTIVE')} isSelected={selectedMode === 'ACTIVE'}/>
-      <OrderTile title={t('Past')} onPress={() => setSelectedMode('PAST')} isSelected={selectedMode === 'PAST'}/>
+      <OrderTile title={t('Active')} onPress={() => setSelectedMode(ORDER_TYPES.ACTIVE)} isSelected={selectedMode === ORDER_TYPES.ACTIVE}/>
+      <OrderTile title={t('Past')} onPress={() => setSelectedMode(ORDER_TYPES.PAST)} isSelected={selectedMode === ORDER_TYPES.PAST}/>
     </View>
   );
 };

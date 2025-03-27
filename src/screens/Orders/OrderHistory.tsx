@@ -10,9 +10,11 @@ import OrdersSwitch from './OrdersSwitch';
 import Spacer from '@components/Spacer';
 import OrdersEmptyState from './OrdersEmptyState';
 
+import { ORDER_TYPES } from '../../constants/orders';
+
 const OrderHistory = () => {
   const tabBarHeight = useBottomTabBarHeight();
-  const [selectedMode, setSelectedMode] = useState('ACTIVE');
+  const [selectedMode, setSelectedMode] = useState(ORDER_TYPES.ACTIVE);
 
   useFocusEffect(() => {
     Intercom.setLauncherVisibility(Visibility.VISIBLE);
