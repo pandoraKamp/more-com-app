@@ -105,7 +105,7 @@ export default function MainNavigator() {
           })}
         />
         <Tab.Screen
-          name="Orders"
+          name="OrdersStack"
           component={OrdersStack}
           options={{
             title: t('Orders'),
