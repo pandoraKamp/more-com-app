@@ -17,8 +17,16 @@ const OrdersSwitch = (props: OrdersSwitchProps) => {
 
   return (
     <View style={styles.container}>
-      <OrderTile title={t('Active')} onPress={() => setSelectedMode(ORDER_TYPES.ACTIVE)} isSelected={selectedMode === ORDER_TYPES.ACTIVE}/>
-      <OrderTile title={t('Past')} onPress={() => setSelectedMode(ORDER_TYPES.PAST)} isSelected={selectedMode === ORDER_TYPES.PAST}/>
+      <OrderTile
+        title={t('Active')}
+        onPress={() => setSelectedMode(ORDER_TYPES.ACTIVE)}
+        isSelected={selectedMode === ORDER_TYPES.ACTIVE}
+      />
+      <OrderTile
+        title={t('Past')}
+        onPress={() => setSelectedMode(ORDER_TYPES.PAST)}
+        isSelected={selectedMode === ORDER_TYPES.PAST}
+      />
     </View>
   );
 };
