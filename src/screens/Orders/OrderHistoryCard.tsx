@@ -1,8 +1,9 @@
 import React, { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useT } from '@transifex/react';
 import FastImage from 'react-native-fast-image';
 import dayjs from 'dayjs';
+import { useNavigation } from '@react-navigation/native';
 
 import OrderStatus from './OrderStatus';
 import Spacer from '@components/Spacer';
@@ -21,8 +22,8 @@ type OrderHistoryCardProps = {
 
 const OrderHistoryCard = (props: OrderHistoryCardProps) => {
   const { orderId } = props;
-  const t = useT();
   const formatDate = (date, format) => dayjs(date).format(format);
+  const navigation = useNavigation();
 
   const orders = {
     byId: {
@@ -37,6 +38,7 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
         date: '2024-07-23T16:00:00',
         venue: 'OAKA - P5, Μαρούσι',
         isSeasonTicket: false,
+        orderHistoryPath: 'https://www.more.com/el/order-details/d404a3a2-4e1a-47fa-b158-f1f5604497cd/',
       },
       '1382345757': {
         id: '1382345757',
@@ -58,7 +60,7 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
         outboundCompanyCode: 'AGD',
         inboundCompanyName: '',
         inboundCompanyCode: '',
-        orderHistoryPath: '/order-history/?g=ca222686-5c18-4214-8ef2-6ba059ad34a2',
+        orderHistoryPath: 'https://travel.more.com/order-history/?g=ca222686-5c18-4214-8ef2-6ba059ad34a2',
         isCancelled: true,
         dateCreated: '2024-07-15T14:56:03',
       },
@@ -82,7 +84,7 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
         outboundCompanyCode: 'ATC',
         inboundCompanyName: 'Blue Star Ferries',
         inboundCompanyCode: 'ATC',
-        orderHistoryPath: '/order-history/?g=3d699808-f138-4d7a-b78e-32874ec728c2',
+        orderHistoryPath: 'https://travel.more.com/order-history/?g=3d699808-f138-4d7a-b78e-32874ec728c2',
         isCancelled: true,
         dateCreated: '2024-12-10T11:05:19',
       },
@@ -147,7 +149,10 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
   const orderType = orderDetails[order.type];
 
   return (
-    <View style={styles.container}>
+    <TouchableOpacity
+      style={styles.container}
+      onPress={() => navigation.navigate('OrderDetails', { redirectUrl: order.orderHistoryPath })}
+    >
       <OrderStatus status={order.status} />
       <OrderHeader id={orderId} {...orderType} />
       <Spacer spacing={16} />
@@ -160,7 +165,7 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
           <OrderDetails {...orderType.secondary} />
         </>
       ) : null}
-    </View>
+    </TouchableOpacity>
   );
 };
 

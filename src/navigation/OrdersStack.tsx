@@ -9,6 +9,7 @@ import { useAuthStore } from '@store';
 
 // screens
 import OrderHistory from '@screens/Orders/OrderHistory';
+import OrderDetailsScreen from '@screens/Orders/OrderDetailsScreen';
 
 //theme
 import { Theme } from '@theme';
@@ -22,6 +23,7 @@ export default function OrdersStack() {
   return (
     <AuthenticatedNavigator isAuthenticated={isAuthenticated}>
       <Stack.Screen name="Orders" component={OrderHistory} />
+      <Stack.Screen name="OrderDetails" component={OrderDetailsScreen} />
     </AuthenticatedNavigator>
   );
 }
