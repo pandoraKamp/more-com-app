@@ -22,6 +22,9 @@ import OrdersStack from './OrdersStack';
 import FavouritesStack from './FavouritesStack';
 import HomeScreen from '@screens/Home/HomeScreen';
 
+// Constants
+import { PROFILE_ROUTES } from '../constants/routes';
+
 const Stack = createNativeStackNavigator();
 
 export const AuthenticatedNavigator = ({ isAuthenticated, children }) => {
@@ -35,8 +38,6 @@ export const AuthenticatedNavigator = ({ isAuthenticated, children }) => {
 const Tab = createBottomTabNavigator();
 
 export default function MainNavigator() {
-
-
   const t = useT();
   const insets = useSafeAreaInsets();
 
@@ -119,6 +120,11 @@ export default function MainNavigator() {
             title: t('Account'),
             tabBarIcon: ({ color }) => <MoreIcons name="profile" size={16} color={color} />,
           }}
+          listeners={({ navigation }) => ({
+            tabPress: () => {
+              navigation.navigate(PROFILE_ROUTES.PROFILE);
+            },
+          })}
         />
       </Tab.Navigator>
     </NavigationContainer>

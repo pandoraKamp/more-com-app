@@ -1,28 +1,37 @@
 import React from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { MoreIcons } from '@components/icons';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { Theme } from '@theme';
-import { NavigationProp, useNavigation } from '@react-navigation/native';
-
-const LeftElement = ({ navigation }: { navigation: NavigationProp<ReactNavigation.RootParamList> }) => (
-  <Pressable onPress={() => navigation.canGoBack() && navigation.goBack()}>
-    <MoreIcons name="chevron-left" size={32} color={Theme.colors.darkBlue[900]} />
-  </Pressable>
-);
+import { StackActions, useNavigation } from '@react-navigation/native';
+import { IconButton } from '@components/buttons';
 
 export default function Header({
   title,
   canGoBack = true,
   right,
+  goBackDestination,
 }: {
   title?: string;
   canGoBack?: boolean;
   right?: JSX.Element;
+  goBackDestination?: string;
 }) {
   const navigation = useNavigation();
   return (
     <View style={styles.container}>
-      <View style={styles.leftContainer}>{canGoBack ? <LeftElement navigation={navigation} /> : null}</View>
+      <View style={styles.leftContainer}>
+        {canGoBack ? (
+          <IconButton
+            name={'chevron-left'}
+            size={32}
+            color={Theme.colors.darkBlue[900]}
+            onPress={() =>
+              goBackDestination
+                ? navigation.navigate(goBackDestination)
+                : navigation.goBack()
+            }
+          />
+        ) : null}
+      </View>
       <Text style={styles.title}>{title ?? ''}</Text>
       <View style={styles.rightContainer}>{right}</View>
     </View>

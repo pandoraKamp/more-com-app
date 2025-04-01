@@ -15,6 +15,7 @@ import CompanyLogo from './CompanyLogo';
 
 import { Theme } from '@theme';
 import { ORDER_STATUS, ORDER_TYPE } from '../../constants/orders';
+import { useOrdersStore } from '@store';
 
 type OrderHistoryCardProps = {
   orderId: string;
@@ -24,6 +25,7 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
   const { orderId } = props;
   const formatDate = (date, format) => dayjs(date).format(format);
   const navigation = useNavigation();
+  const { setSelecteOrderUrl } = useOrdersStore();
 
   const orders = {
     byId: {
@@ -148,11 +150,13 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
 
   const orderType = orderDetails[order.type];
 
+  const onPressHandler = () => {
+    setSelecteOrderUrl(order.orderHistoryPath);
+    navigation.navigate('OrderDetails');
+  };
+
   return (
-    <TouchableOpacity
-      style={styles.container}
-      onPress={() => navigation.navigate('OrderDetails', { redirectUrl: order.orderHistoryPath })}
-    >
+    <TouchableOpacity style={styles.container} onPress={onPressHandler}>
       <OrderStatus status={order.status} />
       <OrderHeader id={orderId} {...orderType} />
       <Spacer spacing={16} />
