@@ -1,24 +1,28 @@
 import React from 'react';
+import { useT } from '@transifex/react';
 import { StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
 import { Theme } from '@theme';
 
-import ProfileButton from './components/ProfileButton';
+import ProfileButton from './ProfileButton';
 import Spacer from '@components/Spacer';
 
+import { PROFILE_ROUTES } from '../../constants/routes';
+
 export default function ProfileButtons() {
+  const t = useT();
   const navigation = useNavigation<{ navigate: (screen: string) => void }>();
 
   const onSupport = () => {
-    navigation.navigate('HelpCenter');
+    navigation.navigate(PROFILE_ROUTES.HELP_CENTER);
   };
 
   return (
     <View style={styles.container}>
       <ProfileButton
-        title="My account"
-        onPress={() => navigation.navigate('MyProfile')}
+        title={t('My account')}
+        onPress={() => navigation.navigate(PROFILE_ROUTES.MY_PROFILE)}
         leftIconProps={{
           name: 'profile-profile',
           color: Theme.colors.darkBlue[900],
@@ -28,8 +32,8 @@ export default function ProfileButtons() {
       />
       <Spacer spacing={24} />
       <ProfileButton
-        title="Account Settings"
-        onPress={() => navigation.navigate('AccountSettings')}
+        title={t('Account Settings')}
+        onPress={() => navigation.navigate(PROFILE_ROUTES.ACCOUNT_SETTINGS)}
         leftIconProps={{
           name: 'profile-account',
           color: Theme.colors.darkBlue[900],
@@ -39,7 +43,7 @@ export default function ProfileButtons() {
       />
       <Spacer spacing={24} />
       <ProfileButton
-        title="Ticket holder profiles"
+        title={t('Ticket holder profiles')}
         onPress={() => console.log('Ticket holder profiles')}
         leftIconProps={{
           name: 'profile-ticket',
@@ -50,7 +54,7 @@ export default function ProfileButtons() {
       />
       <Spacer spacing={24} />
       <ProfileButton
-        title="Shipping addresses"
+        title={t('Shipping addresses')}
         onPress={() => console.log('Shipping addresses')}
         leftIconProps={{
           name: 'profile-shipping',
@@ -61,7 +65,7 @@ export default function ProfileButtons() {
       />
       <Spacer spacing={24} />
       <ProfileButton
-        title="Support"
+        title={t('Support')}
         onPress={onSupport}
         leftIconProps={{
           name: 'profile-support',

@@ -1,7 +1,8 @@
-import { BottomSheetModal, BottomSheetModalProvider } from '@gorhom/bottom-sheet';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { BottomSheetModal, BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import DatePicker from 'react-native-date-picker';
+import { useT } from '@transifex/react';
 
 import { parseDate } from '../helpers/formUtils';
 
@@ -18,6 +19,7 @@ export default function DatePickerModal({
 }) {
   const [date, setDate] = useState(parseDate(selected) ?? new Date());
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
+  const t = useT();
 
   useEffect(() => {
     if (isVisible) {
@@ -59,10 +61,10 @@ export default function DatePickerModal({
             }}
           >
             <Pressable onPress={onCancel}>
-              <Text>Cancel</Text>
+              <Text>{t('Cancel')}</Text>
             </Pressable>
             <Pressable onPress={onDone}>
-              <Text>Done</Text>
+              <Text>{t('Done')}</Text>
             </Pressable>
           </View>
         )}
@@ -74,7 +76,7 @@ export default function DatePickerModal({
           style={{ alignSelf: 'center' }}
           maximumDate={new Date()}
           minimumDate={new Date('1900-02-01')}
-          textColor='#000000'
+          textColor="#000000"
         />
       </BottomSheetModal>
     </BottomSheetModalProvider>

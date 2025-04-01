@@ -1,17 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useForm } from 'react-hook-form';
 import { ScrollView } from 'react-native-gesture-handler';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import Toast from 'react-native-toast-message';
+import { useT } from '@transifex/react';
 
 import { fetchUser, updateUser } from '@api';
 import { formatDate, parseDate } from '../helpers/formUtils';
 
 import { PrimaryButton } from '@components/buttons';
-import Header from '../components/Header';
-import Avatar from '../components/Avatar';
+import Header from '../Header';
+import Avatar from '../Avatar';
 import Label from './Label';
 import Separator from './Separator';
 import DatePickerModal from './DatePickerModal';
@@ -21,12 +21,12 @@ import CountryField from './CountryField';
 import MobileField from './MobileField';
 import ImagePicker from './ImagePicker';
 import Spacer from '@components/Spacer';
-import { toastConfig } from '@components/toasts/toastConfig';
+import { getToastConfig } from '@components/toasts/toastConfig';
+import Container from '@components/Container';
 
 import { useUserStore } from '@store';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
-import { Theme } from '@theme';
 import { Country, StatusType, FormData, User } from '@types';
 import { ProfileToastTypes } from '../../../constants/toast';
 import { mapUserData } from '../../../mappings/getUser';
@@ -51,9 +51,11 @@ export default function MyProfile({ route }) {
     isSuccess,
   } = useMutation<Partial<User>, Error, Partial<User>>((user) => updateUser(user), {
     onSuccess: () => {
-        refetch();
+      refetch();
     },
   });
+  const t = useT();
+  const toastConfig = getToastConfig(t);
 
   const base64 = route?.params?.base64Image;
   const [localProfileImage, setLocalProfileImage] = useState<string | undefined>(undefined);
@@ -98,7 +100,7 @@ export default function MyProfile({ route }) {
 
   useEffect(() => {
     setWantsToChangePhoto(!!base64);
-    setLocalProfileImage(base64)
+    setLocalProfileImage(base64);
   }, [base64]);
 
   useEffect(() => {
@@ -127,7 +129,7 @@ export default function MyProfile({ route }) {
 
   const contactFields = [
     {
-      label: 'First Name',
+      label: t('First Name'),
       name: 'firstName',
       rules: {
         required: true,
@@ -135,7 +137,7 @@ export default function MyProfile({ route }) {
       editable: !isLoading,
     },
     {
-      label: 'Last Name',
+      label: t('Last Name'),
       name: 'lastName',
       rules: {
         required: true,
@@ -143,7 +145,7 @@ export default function MyProfile({ route }) {
       editable: !isLoading,
     },
     {
-      label: 'Email',
+      label: t('Email'),
       name: 'email',
       editable: false,
       rules: {
@@ -154,8 +156,8 @@ export default function MyProfile({ route }) {
   ];
 
   return (
-    <SafeAreaView style={styles.container}>
-      <Header title="My account" />
+    <Container>
+      <Header title={t('My account')} />
       <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
         <Avatar
           initials={`${user?.firstName?.[0]}${user?.lastName?.[0]}`}
@@ -190,8 +192,8 @@ export default function MyProfile({ route }) {
           <DatePickerField
             control={control}
             name="birthDate"
-            label="Date of Birth"
-            placeholder="DD/MM/YYYY"
+            label={t('Date of Birth')}
+            placeholder={t('DD/MM/YYYY')}
             selectedDate={date}
             onShow={(onChange) => {
               setDatePickerVisible(true);
@@ -210,7 +212,7 @@ export default function MyProfile({ route }) {
         </View>
       </ScrollView>
       <PrimaryButton
-        primaryLabel="Save"
+        primaryLabel={t('Save')}
         onPress={handleSubmit(onSubmit)}
         isDisabled={isDisabled}
         isLoading={updateUserStatus === StatusType.LOADING}
@@ -232,22 +234,6 @@ export default function MyProfile({ route }) {
         setWantsToClearPhoto={setWantsToClearPhoto}
       />
       <Toast config={toastConfig} />
-    </SafeAreaView>
+    </Container>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Theme.colors.grey[300],
-    paddingHorizontal: 16,
-  },
-  button: {
-    position: 'absolute',
-    bottom: 40,
-  },
-  placeholder: {
-    fontSize: 16,
-    fontWeight: Theme.fonts.fontWeight.regular,
-  },
-});

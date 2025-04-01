@@ -1,10 +1,14 @@
 import React, { useRef } from 'react';
 import { StyleSheet, TextInput, TextInputProps, View } from 'react-native';
+import { useT } from '@transifex/react';
+
 import { IconButton } from '@components/buttons';
 import { MoreIcons } from '@components/icons';
+
 import { Theme } from '@theme';
 
 export default function SearchHeader(props: TextInputProps) {
+  const t = useT();
   const inputRef = useRef<TextInput>(null);
 
   const clearInput = () => {
@@ -18,7 +22,7 @@ export default function SearchHeader(props: TextInputProps) {
         <MoreIcons name="search" size={24} color={Theme.colors.darkBlue[900]} style={styles.searchIcon} />
         <TextInput
           ref={inputRef}
-          placeholder="Search"
+          placeholder={t('Search')}
           placeholderTextColor={Theme.colors.darkBlue[300]}
           style={styles.input}
           {...props}
@@ -54,7 +58,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     flex: 1,
     borderRadius: 24,
-    height: 32
+    height: 32,
   },
   clearIconContainer: {
     paddingVertical: 4,

@@ -1,8 +1,11 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useT } from '@transifex/react';
+
 import SectionHeader from './SectionHeader';
-import { Theme } from '@theme';
 import Item from './Item';
+
+import { Theme } from '@theme';
 import { Country } from '@types';
 
 export default function SelectedItem({
@@ -12,9 +15,11 @@ export default function SelectedItem({
   item: Country,
   selected: boolean;
 }) {
+  const t = useT();
+
   return (
     <View style={styles.selectedContainer}>
-      <SectionHeader section={{ title: 'Current' }} />
+      <SectionHeader section={{ title: t('Current') }} />
       <Item item={item} onPress={()=>{}} selected={selected}/>
     </View>
   );

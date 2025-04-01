@@ -1,0 +1,15 @@
+export const PROFILE_ROUTES = {
+  PROFILE: 'Profile',
+  MY_PROFILE: 'MyProfile',
+  IMAGE_VERIFICATION: 'ImageVerification',
+  ACCOUNT_SETTINGS: 'AccountSettings',
+  CHANGE_PASSWORD: 'ChangePassword',
+  OTP: 'OTP',
+  PASSWORD_COMPLETION: 'PasswordCompletion',
+  HELP_CENTER: 'HelpCenter',
+  GENERAL_SETTINGS: 'GeneralSettings',
+  SELECT_LANGUAGE: 'SelectLanguage',
+  NOTIFICATION_SETTINGS: 'NotificationSettings',
+  TERMS: 'Terms',
+  PRIVACY_NOTICE: 'PrivacyNotice',
+};
