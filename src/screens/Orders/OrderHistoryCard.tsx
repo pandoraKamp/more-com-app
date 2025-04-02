@@ -1,8 +1,6 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { useT } from '@transifex/react';
 import FastImage from 'react-native-fast-image';
-import dayjs from 'dayjs';
 import { useNavigation } from '@react-navigation/native';
 
 import OrderStatus from './OrderStatus';
@@ -14,85 +12,19 @@ import TitleRow from './TitleRow';
 import CompanyLogo from './CompanyLogo';
 
 import { Theme } from '@theme';
-import { ORDER_STATUS, ORDER_TYPE } from '../../constants/orders';
+import { ORDER_TYPE, ORDER_TYPES } from '../../constants/orders';
 import { useOrdersStore } from '@store';
 
 type OrderHistoryCardProps = {
   orderId: string;
+  orders: any;
+  selectedMode: string;
 };
 
 const OrderHistoryCard = (props: OrderHistoryCardProps) => {
-  const { orderId } = props;
-  const formatDate = (date, format) => dayjs(date).format(format);
+  const { orderId, orders } = props;
   const navigation = useNavigation();
   const { setSelecteOrderUrl } = useOrdersStore();
-
-  const orders = {
-    byId: {
-      '8735033840': {
-        id: '8735033840',
-        type: ORDER_TYPE.ENTERTAINMENT,
-        status: ORDER_STATUS.PENDING,
-        tickets: 1,
-        products: 0,
-        imageUrl: 'https://www.more.com/getattachment/AB31EAEB-4A64-494D-83E3-4DD1A31E08BB',
-        title: 'EJEKT FESTIVAL 2024 | MANESKIN',
-        date: '2024-07-23T16:00:00',
-        venue: 'OAKA - P5, Μαρούσι',
-        isSeasonTicket: false,
-        orderHistoryPath: 'https://www.more.com/el/order-details/d404a3a2-4e1a-47fa-b158-f1f5604497cd/',
-      },
-      '1382345757': {
-        id: '1382345757',
-        type: ORDER_TYPE.FERRY,
-        status: ORDER_STATUS.CANCELLED,
-        outboundDeparturePort: 'PIR',
-        inboundDeparturePort: '',
-        outboundArrivalPort: 'AEG',
-        inboundArrivalPort: '',
-        outboundDepartureName: 'Piraeus',
-        inboundDepartureName: '',
-        outboundArrivalName: 'Aegina',
-        inboundArrivalName: '',
-        outboundDepartureDate: '2024-09-12T08:00:00',
-        inboundDepartureDate: '0001-01-01T00:00:00',
-        passengers: 1,
-        vehicles: 2,
-        outboundCompanyName: 'Aegean Flying Dolphins',
-        outboundCompanyCode: 'AGD',
-        inboundCompanyName: '',
-        inboundCompanyCode: '',
-        orderHistoryPath: 'https://travel.more.com/order-history/?g=ca222686-5c18-4214-8ef2-6ba059ad34a2',
-        isCancelled: true,
-        dateCreated: '2024-07-15T14:56:03',
-      },
-      '7523707750': {
-        id: '7523707750',
-        type: ORDER_TYPE.FERRY,
-        status: ORDER_STATUS.COMPLETED,
-        outboundDeparturePort: 'PIR',
-        inboundDeparturePort: 'AEG',
-        outboundArrivalPort: 'AEG',
-        inboundArrivalPort: 'PIR',
-        outboundDepartureName: 'Piraeus',
-        inboundDepartureName: 'Aegina',
-        outboundArrivalName: 'Aegina',
-        inboundArrivalName: 'Piraeus',
-        outboundDepartureDate: '2025-02-27T06:30:00',
-        inboundDepartureDate: '2025-03-02T09:50:00',
-        passengers: 2,
-        vehicles: 0,
-        outboundCompanyName: 'Blue Star Ferries',
-        outboundCompanyCode: 'ATC',
-        inboundCompanyName: 'Blue Star Ferries',
-        inboundCompanyCode: 'ATC',
-        orderHistoryPath: 'https://travel.more.com/order-history/?g=3d699808-f138-4d7a-b78e-32874ec728c2',
-        isCancelled: true,
-        dateCreated: '2024-12-10T11:05:19',
-      },
-    },
-    allIds: ['8735033840', '1382345757', '7523707750'],
-  };
 
   const order = useMemo(() => orders.byId[orderId] || null, [orderId]);
   if (!order) return null;
@@ -112,7 +44,7 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
       horizontalSpacer: 16,
       verticalSpacer: 4,
       dateIcon: 'calendar',
-      date: dayjs(order.outboundDepartureDate).format('D MMM YYYY, HH:mm'),
+      date: order.outboundDepartureDate,
       companyName: order.outboundCompanyName,
       companyIcon: 'boat-front',
       secondary: order.inboundDeparturePort && {
@@ -123,7 +55,7 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
           ) : (
             <CompanyLogo companyCode={order.inboundCompanyCode} />
           ),
-        date: formatDate(order.inboundDepartureDate, 'D MMM YYYY, HH:mm'),
+        date: order.inboundDepartureDate,
         companyName: order.inboundCompanyName,
         horizontalSpacer: 16,
         verticalSpacer: 4,
@@ -142,7 +74,7 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
       horizontalSpacer: 8,
       verticalSpacer: 8,
       dateIcon: 'calendar',
-      date: dayjs(order.date).format('D MMM YYYY'),
+      date: order.date,
       companyIcon: 'location-marker',
       companyName: order.venue,
     },

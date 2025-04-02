@@ -7,6 +7,7 @@ export const ORDER_STATUS = {
   COMPLETED: 'completed',
   CANCELLED: 'cancelled',
   PENDING: 'pending',
+  IN_PROGRESS: 'progress',
 };
 
 export const ORDER_TYPE = {

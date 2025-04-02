@@ -31,7 +31,7 @@ export const fetchCategories = () => {
   return new Promise((resolve) => {
     setTimeout(() => {
       resolve(mockData.categories);
-    }, 1000); 
+    }, 1000);
   });
 };
 
@@ -39,7 +39,7 @@ export const fetchEventsByCategory = (categoryId: number) => {
   return new Promise((resolve) => {
     setTimeout(() => {
       resolve(mockData.events.filter((event) => event.categoryId === categoryId));
-    }, 1000); 
+    }, 1000);
   });
 };
 
@@ -99,3 +99,71 @@ export const fetchNormalizedData = () => {
   });
 };
 
+export const response = {
+  Pagination: {
+    SeasonTicketsCount: 0,
+    TotalOrderCount: 3,
+    CurrentPage: 1,
+  },
+  Entertainment: [
+    {
+      OrderId: '8735033840',
+      Title: 'EJEKT FESTIVAL 2024 | MANESKIN',
+      OrderDetailsPath: '/order-details/d404a3a2-4e1a-47fa-b158-f1f5604497cd/',
+      EventDate: '23/07/2024 16:00',
+      OrderStatus: 'PE',
+      Venue: 'OAKA - P5, Μαρούσι',
+      NumberOfTickets: 1,
+      NumberOfProducts: 0,
+      FeaturedImage: 'https://www.more.com/getattachment/AB31EAEB-4A64-494D-83E3-4DD1A31E08BB',
+      IsSeasonTicket: false,
+      DateCreated: 'N/A',
+    },
+  ],
+  Ferry: [
+    {
+      OrderId: '1382345757',
+      OutbountDeparturePort: 'PIR',
+      InboundDeparturePort: '',
+      OutboundArrivalPort: 'AEG',
+      InboundArrivalPort: '',
+      OutboundDepartureName: 'Piraeus',
+      InboundDepartureName: '',
+      OutboundArrivalName: 'Aegina',
+      InboundArrivalName: '',
+      OutboundDepartureDate: '12/09/2024 08:00',
+      InboundDepartureDate: '',
+      NumberOfPassengers: 1,
+      NumberOfVehicles: 2,
+      OutboundCompanyName: 'Aegean Flying Dolphins',
+      OutboundCompanyCode: 'AGD',
+      InboundCompanyName: '',
+      InboundCompanyCode: '',
+      OrderHistoryPath: '/order-history/?g=ca222686-5c18-4214-8ef2-6ba059ad34a2',
+      IsCancelled: false,
+      DateCreated: 'N/A',
+    },
+    {
+      OrderId: '7523707750',
+      OutbountDeparturePort: 'PIR',
+      InboundDeparturePort: 'AEG',
+      OutboundArrivalPort: 'AEG',
+      InboundArrivalPort: 'PIR',
+      OutboundDepartureName: 'Piraeus',
+      InboundDepartureName: 'Aegina',
+      OutboundArrivalName: 'Aegina',
+      InboundArrivalName: 'Piraeus',
+      OutboundDepartureDate: '27/02/2025 06:30',
+      InboundDepartureDate: '02/03/2025 09:50',
+      NumberOfPassengers: 2,
+      NumberOfVehicles: 0,
+      OutboundCompanyName: 'Blue Star Ferries',
+      OutboundCompanyCode: 'ATC',
+      InboundCompanyName: 'Blue Star Ferries',
+      InboundCompanyCode: 'ATC',
+      OrderHistoryPath: '/order-history/?g=3d699808-f138-4d7a-b78e-32874ec728c2',
+      IsCancelled: true,
+      DateCreated: '10/12/2024 11:05',
+    },
+  ],
+};
