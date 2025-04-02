@@ -8,25 +8,18 @@ import { ORDER_TYPES } from '../../constants/orders';
 
 interface OrdersSwitchProps {
   selectedMode: string;
-  setSelectedMode: (mode: string) => void;
+  onPastPress: () => void;
+  onActivePress: () => void;
 }
 
 const OrdersSwitch = (props: OrdersSwitchProps) => {
-  const { selectedMode, setSelectedMode } = props;
+  const { selectedMode, onPastPress, onActivePress } = props;
   const t = useT();
 
   return (
     <View style={styles.container}>
-      <OrderTile
-        title={t('Active')}
-        onPress={() => setSelectedMode(ORDER_TYPES.ACTIVE)}
-        isSelected={selectedMode === ORDER_TYPES.ACTIVE}
-      />
-      <OrderTile
-        title={t('Past')}
-        onPress={() => setSelectedMode(ORDER_TYPES.PAST)}
-        isSelected={selectedMode === ORDER_TYPES.PAST}
-      />
+      <OrderTile title={t('Active')} onPress={onActivePress} isSelected={selectedMode === ORDER_TYPES.ACTIVE} />
+      <OrderTile title={t('Past')} onPress={onPastPress} isSelected={selectedMode === ORDER_TYPES.PAST} />
     </View>
   );
 };

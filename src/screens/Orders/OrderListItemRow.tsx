@@ -19,7 +19,7 @@ const OrderListItemRow = (props: Props) => {
       <MoreIcons name={icon} size={20} color={Theme.colors.darkBlue[900]} />
       <Spacer horizontal spacing={4} />
       <View style={styles.textContainer}>
-        <Text style={styles.title}>{title}</Text>
+        <Text style={styles.title} numberOfLines={1}>{title}</Text>
       </View>
     </View>
   );
@@ -32,6 +32,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   textContainer: {
+    flex: 1,
     justifyContent: 'center',
   },
   title: {

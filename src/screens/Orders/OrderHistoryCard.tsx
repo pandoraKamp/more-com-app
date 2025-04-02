@@ -11,14 +11,15 @@ import OrderHeader from './OrderHeader';
 import TitleRow from './TitleRow';
 import CompanyLogo from './CompanyLogo';
 
-import { Theme } from '@theme';
-import { ORDER_TYPE, ORDER_TYPES } from '../../constants/orders';
 import { useOrdersStore } from '@store';
+
+import { Theme } from '@theme';
+import { ORDER_TYPE } from '../../constants/orders';
+import { EntertainmentOrder, Entity, FerryOrder } from '../../types/orders';
 
 type OrderHistoryCardProps = {
   orderId: string;
-  orders: any;
-  selectedMode: string;
+  orders: Entity<FerryOrder | EntertainmentOrder>;
 };
 
 const OrderHistoryCard = (props: OrderHistoryCardProps) => {

@@ -17,7 +17,7 @@ const formatDate = (date: string, format: string) => dayjs(date).format(format);
 export const mapOrderHistory = (orders: ResponseOrders) => {
   let entertainmentOrders = { byId: {}, allIds: [] };
   let ferryOrders = { byId: {}, allIds: [] };
-  if (orders.Entertainment.length > 0) entertainmentOrders = mapEntertainmentOrders(orders.Entertainment);
+  if (orders.Entertainment.length > 0) entertainmentOrders = mapEntertainmentOrders(orders.Entertainment, false);
   if (orders.Ferry.length > 0) ferryOrders = mapFerryOrders(orders.Ferry);
   return {
     byId: { ...entertainmentOrders.byId, ...ferryOrders.byId },
@@ -32,7 +32,10 @@ const getOrderStatus = (status: 'CO' | 'CN' | 'IN' | 'PE') => {
   if (status === 'IN') return ORDER_STATUS.IN_PROGRESS;
 };
 
-export const mapEntertainmentOrders = (orders: EntertainmentOrderDTO[]): Entity<EntertainmentOrder> => {
+export const mapEntertainmentOrders = (
+  orders: EntertainmentOrderDTO[],
+  includeSeason: boolean,
+): Entity<EntertainmentOrder> => {
   if (orders.length === 0)
     return {
       byId: {},
@@ -45,23 +48,25 @@ export const mapEntertainmentOrders = (orders: EntertainmentOrderDTO[]): Entity<
   };
 
   orders.map((order: EntertainmentOrderDTO) => {
+    if (!includeSeason && order.isSeasonTicket) return;
     finalOrders.byId = {
       ...finalOrders.byId,
-      [order.OrderId]: {
-        id: order.OrderId,
+
+      [order.orderId]: {
+        id: order.orderId,
         type: ORDER_TYPE.ENTERTAINMENT,
-        status: getOrderStatus(order.OrderStatus),
-        tickets: order.NumberOfTickets,
-        products: order.NumberOfProducts,
-        imageUrl: order.FeaturedImage,
-        title: order.Title,
-        date: formatDate(order.EventDate, 'D MMM YYYY, HH:mm'),
-        venue: order.Venue,
-        isSeasonTicket: order.IsSeasonTicket,
-        orderHistoryPath: `https://www.more.com${order.OrderDetailsPath}`,
+        status: getOrderStatus(order.orderStatus),
+        tickets: order.numberOfTickets,
+        products: order.numberOfProducts,
+        imageUrl: order.featuredImage,
+        title: order.title,
+        date: formatDate(order.eventDate, 'D MMM YYYY, HH:mm'),
+        venue: order.venue,
+        isSeasonTicket: order.isSeasonTicket,
+        orderHistoryPath: `https://www.more.com${order.orderDetailsPath}`,
       },
     };
-    finalOrders.allIds = [...finalOrders.allIds, order.OrderId];
+    finalOrders.allIds = [...finalOrders.allIds, order.orderId];
   });
   return finalOrders;
 };
@@ -81,30 +86,30 @@ export const mapFerryOrders = (orders: FerryOrderDTO[]): Entity<FerryOrder> => {
   orders.map((order: FerryOrderDTO) => {
     finalOrders.byId = {
       ...finalOrders.byId,
-      [order.OrderId]: {
-        id: order.OrderId,
+      [order.orderId]: {
+        id: order.orderId,
         type: ORDER_TYPE.FERRY,
-        status: order.IsCancelled ? ORDER_STATUS.CANCELLED : ORDER_STATUS.COMPLETED,
-        outboundDeparturePort: order.OutbountDeparturePort,
-        inboundDeparturePort: order.InboundDeparturePort,
-        outboundArrivalPort: order.OutboundArrivalPort,
-        inboundArrivalPort: order.InboundArrivalPort,
-        outboundDepartureName: order.OutboundDepartureName,
-        inboundDepartureName: order.InboundDepartureName,
-        outboundArrivalName: order.OutboundArrivalName,
-        inboundArrivalName: order.InboundArrivalName,
-        outboundDepartureDate: formatDate(order.OutboundDepartureDate, 'D MMM YYYY, HH:mm'),
-        inboundDepartureDate: formatDate(order.InboundDepartureDate, 'D MMM YYYY, HH:mm'),
-        passengers: order.NumberOfPassengers,
-        vehicles: order.NumberOfVehicles,
-        outboundCompanyName: order.OutboundCompanyName,
-        outboundCompanyCode: order.OutboundCompanyCode,
-        inboundCompanyName: order.InboundCompanyName,
-        inboundCompanyCode: order.InboundCompanyCode,
-        orderHistoryPath: `https://travel.more.com${order.OrderHistoryPath}`,
+        status: order.isCancelled ? ORDER_STATUS.CANCELLED : ORDER_STATUS.COMPLETED,
+        outboundDeparturePort: order.outbountDeparturePort,
+        inboundDeparturePort: order.inboundDeparturePort,
+        outboundArrivalPort: order.outboundArrivalPort,
+        inboundArrivalPort: order.inboundArrivalPort,
+        outboundDepartureName: order.outboundDepartureName,
+        inboundDepartureName: order.inboundDepartureName,
+        outboundArrivalName: order.outboundArrivalName,
+        inboundArrivalName: order.inboundArrivalName,
+        outboundDepartureDate: formatDate(order.outboundDepartureDate, 'D MMM YYYY, HH:mm'),
+        inboundDepartureDate: formatDate(order.inboundDepartureDate, 'D MMM YYYY, HH:mm'),
+        passengers: order.numberOfPassengers,
+        vehicles: order.numberOfVehicles,
+        outboundCompanyName: order.outboundCompanyName,
+        outboundCompanyCode: order.outboundCompanyCode,
+        inboundCompanyName: order.inboundCompanyName,
+        inboundCompanyCode: order.inboundCompanyCode,
+        orderHistoryPath: `https://travel.more.com${order.orderHistoryPath}`,
       },
     };
-    finalOrders.allIds = [...finalOrders.allIds, order.OrderId];
+    finalOrders.allIds = [...finalOrders.allIds, order.orderId];
   });
   return finalOrders;
 };

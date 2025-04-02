@@ -2,7 +2,8 @@ import { EntertainmentOrder, Entity, FerryOrder } from 'types/orders';
 import { create } from 'zustand';
 
 type OrdersStore = {
-  seasonTickets: number;
+  seasonTickets: Entity<EntertainmentOrder>;
+  setSeasonTickets: (tick: EntertainmentOrder | FerryOrder) => void;
   activeTickets: Entity<EntertainmentOrder | FerryOrder>;
   setActiveTickets: (tick: EntertainmentOrder | FerryOrder) => void;
   selectedOrderUrl: string;
@@ -12,7 +13,8 @@ type OrdersStore = {
 };
 
 export const useOrdersStore = create<OrdersStore>()((set) => ({
-  seasonTickets: 0,
+  seasonTickets: { byId: {}, allIds: [] },
+  setSeasonTickets: (tick) => set({ seasonTickets: tick }),
   activeTickets: { byId: {}, allIds: [] },
   setActiveTickets: (tick) => set({ activeTickets: tick }),
   pastTickets: { byId: {}, allIds: [] },
