@@ -122,7 +122,7 @@ export default function MainNavigator() {
           }}
           listeners={({ navigation }) => ({
             tabPress: () => {
-              navigation.navigate(PROFILE_ROUTES.PROFILE);
+              navigation.navigate('ProfileStack', { screen: PROFILE_ROUTES.PROFILE });
             },
           })}
         />
