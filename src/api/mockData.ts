@@ -51,7 +51,7 @@ export const fetchNormalizedData = () => {
           entities: { ...acc.entities, [category.id]: category },
           ids: [...acc.ids, category.id],
         }),
-        { entities: {}, ids: [] }
+        { entities: {}, ids: [] },
       );
 
       const events = mockData.events.reduce(
@@ -59,7 +59,7 @@ export const fetchNormalizedData = () => {
           entities: { ...acc.entities, [event.id]: event },
           ids: [...acc.ids, event.id],
         }),
-        { entities: {}, ids: [] }
+        { entities: {}, ids: [] },
       );
 
       const categoryEventMapping = mockData.categories.reduce((acc, category) => {
@@ -102,7 +102,7 @@ export const fetchNormalizedData = () => {
 export const response = {
   Pagination: {
     SeasonTicketsCount: 1,
-    TotalOrderCount: 3,
+    TotalOrderCount: 18,
     CurrentPage: 1,
   },
   Entertainment: [
@@ -203,4 +203,56 @@ export const pastResponse = {
     },
   ],
   Ferry: [],
+};
+
+export const generatePaginatedResponse = (currentPage) => {
+  const ITEMS_PER_PAGE = 8;
+  const startId = currentPage * 1000; // Unique ID range per page
+
+  const newEntertainmentOrders = Array.from({ length: 6 }, (_, index) => ({
+    orderId: `${startId + index}`,
+    title: `Entertainment Order ${startId + index}`,
+    orderDetailsPath: `/order-details/${startId + index}/`,
+    eventDate: `2024-07-${10 + index}T19:30:00`,
+    orderStatus: 'CO',
+    venue: `Entertainment Venue ${startId + index}`,
+    numberOfTickets: Math.floor(Math.random() * 3) + 1,
+    numberOfProducts: 0,
+    featuredImage: `https://www.example.com/entertainment_image${index}.jpg`,
+    isSeasonTicket: false,
+    dateCreated: `2024-06-${5 + index}T00:10:22`,
+  }));
+
+  const newFerryOrders = Array.from({ length: 2 }, (_, index) => ({
+    orderId: `${startId + 500 + index}`,
+    outbountDeparturePort: 'PIR',
+    inboundDeparturePort: '',
+    outboundArrivalPort: 'AEG',
+    inboundArrivalPort: '',
+    outboundDepartureName: 'Piraeus',
+    inboundDepartureName: '',
+    outboundArrivalName: 'Aegina',
+    inboundArrivalName: '',
+    outboundDepartureDate: `2024-09-${index + 1} 08:00`,
+    inboundDepartureDate: '',
+    numberOfPassengers: Math.floor(Math.random() * 3) + 1,
+    numberOfVehicles: Math.floor(Math.random() * 2),
+    outboundCompanyName: 'Aegean Flying Dolphins',
+    outboundCompanyCode: 'AGD',
+    inboundCompanyName: '',
+    inboundCompanyCode: '',
+    orderHistoryPath: `/order-history/?g=${startId + 500 + index}`,
+    isCancelled: false,
+    dateCreated: `2024-06-${index + 1}T10:05:00`,
+  }));
+
+  return {
+    Pagination: {
+      SeasonTicketsCount: 1,
+      TotalOrderCount: 18,
+      CurrentPage: currentPage + 1,
+    },
+    Entertainment: newEntertainmentOrders,
+    Ferry: newFerryOrders,
+  };
 };

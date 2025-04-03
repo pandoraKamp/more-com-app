@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Platform, FlatList, SectionList, Text, StyleSheet } from 'react-native';
+import { Platform, SectionList, Text, StyleSheet } from 'react-native';
 import Intercom, { Visibility } from '@intercom/intercom-react-native';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
-import { useFocusEffect, useIsFocused } from '@react-navigation/native';
+import { useFocusEffect } from '@react-navigation/native';
+import { useT } from '@transifex/react';
 
 import { useOrdersStore } from '@store';
 import { mapEntertainmentOrders, mapOrderHistory } from '../../mappings/getOrderHistory';
@@ -17,10 +18,11 @@ import OrderHistorySkeleton from './OrderHistorySkeleton';
 
 import { ORDER_TYPES } from '../../constants/orders';
 import { StatusType } from '@types';
-import { pastResponse, response } from '../../api/mockData';
+import { generatePaginatedResponse, pastResponse, response } from '../../api/mockData';
 import { Theme } from '@theme';
 
 const OrderHistory = () => {
+  const t = useT();
   const tabBarHeight = useBottomTabBarHeight();
   const [selectedMode, setSelectedMode] = useState(ORDER_TYPES.ACTIVE);
   const [status, setStatus] = useState(StatusType.LOADING);
@@ -28,6 +30,25 @@ const OrderHistory = () => {
     useOrdersStore();
   const [orders, setOrders] = useState({ byId: {}, allIds: [] });
   const hasSeason = response.Pagination.SeasonTicketsCount > 0;
+  const [currentPage, setCurrentPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+
+  const fetchMoreOrders = () => {
+    if (!hasMore) return;
+      const newPage = currentPage + 1;
+      const newOrders = mapOrderHistory(
+        selectedMode === ORDER_TYPES.ACTIVE ? generatePaginatedResponse(newPage) : pastResponse
+      );
+      setOrders((prevOrders) => {
+        const updatedById = { ...prevOrders.byId, ...newOrders.byId };
+        const updatedAllIds = Array.from(new Set([...prevOrders.allIds, ...newOrders.allIds]));
+        return { byId: updatedById, allIds: updatedAllIds };
+      });
+      setActiveTickets(orders);
+      setCurrentPage(newPage);
+      setHasMore(newOrders.allIds.length > orders.allIds.length);
+      setStatus(StatusType.SUCCESS);
+  };  
 
   useEffect(() => {
     setTimeout(() => {
@@ -39,10 +60,10 @@ const OrderHistory = () => {
   }, [response, selectedMode]);
 
   useEffect(() => {
-    if (status === StatusType.SUCCESS) {
+    if (status === StatusType.SUCCESS && orders.allIds.length === 0) {
       setOrders(selectedMode === ORDER_TYPES.ACTIVE ? activeTickets : pastTickets);
     }
-  }, [status, activeTickets, pastTickets]);
+  }, [status, activeTickets, pastTickets]);  
 
   useFocusEffect(() => {
     Intercom.setLauncherVisibility(Visibility.VISIBLE);
@@ -110,7 +131,7 @@ const OrderHistory = () => {
     </>
   );
 
-  const onSwitchPress = (orderType: keyof typeof ORDER_TYPES) => {
+  const onSwitchPress = (orderType: string) => {
     setOrders(orderType === ORDER_TYPES.ACTIVE ? activeTickets : pastTickets);
     setSelectedMode(orderType);
   };
@@ -131,16 +152,19 @@ const OrderHistory = () => {
           showsVerticalScrollIndicator={false}
           sections={[
             ...(selectedMode === ORDER_TYPES.ACTIVE && hasSeason
-              ? [{ id: 1, title: 'Season tickets', data: seasonTickets.allIds }]
+              ? [{ id: 1, title: t('Season tickets'), length: response.Pagination.SeasonTicketsCount, data: seasonTickets.allIds}]
               : []),
-            { id: 2, title: 'Tickets', data: orders.allIds },
+            { id: 2, title: t('Tickets'), length: response.Pagination.TotalOrderCount, data: orders.allIds },
           ]}
           renderItem={({ item, section }) => (section.id === 1 ? renderSeasonItem({ item }) : renderItem({ item }))}
           renderSectionFooter={Separator}
-          renderSectionHeader={({ section: { title, data } }) => renderSectionHeader({ title, length: data.length })}
+          renderSectionHeader={({ section: { title, length } }) => renderSectionHeader({ title, length })}
           ListEmptyComponent={EmptyState}
           ItemSeparatorComponent={Separator}
           ListFooterComponent={Footer}
+          ListFooterComponent={hasMore ? Loader : Footer}
+          onEndReached={fetchMoreOrders}
+          onEndReachedThreshold={0.5}
         />
       ) : null}
     </Container>
