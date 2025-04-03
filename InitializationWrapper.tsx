@@ -49,6 +49,7 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
     (async () => {
       if (user) {
         try {
+          await Intercom.logout();
           await Intercom.loginUserWithUserAttributes({
             email: user.email,
             userId: user.id,
@@ -57,13 +58,12 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
 
           await updateUserParameters();
         } catch (error) {
-          console.log(error);
           await updateUserParameters();
         }
       } else {
         try {
+          await Intercom.logout();
           await Intercom.loginUnidentifiedUser();
-
           await updateUserParameters();
         } catch (error) {
           console.log(error);
