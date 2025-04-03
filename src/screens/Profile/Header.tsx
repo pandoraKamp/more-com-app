@@ -22,7 +22,7 @@ export default function Header({
         {canGoBack ? (
           <IconButton
             name={'chevron-left'}
-            size={32}
+            size={24}
             color={Theme.colors.darkBlue[900]}
             onPress={() =>
               goBackDestination
@@ -43,8 +43,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     width: '100%',
     alignItems: 'center',
-    paddingBottom: Platform.OS === 'ios' ? 36 : 16,
-    paddingTop: 16,
+    paddingVertical: 28,
   },
   leftContainer: {
     flex: 1,
