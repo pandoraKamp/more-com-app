@@ -13,6 +13,7 @@ const OrderHistorySkeleton = () => {
         containerStyle={{ flex: 1 }}
         isLoading={true}
         useAnimatedDriver={true}
+        boneColor={Theme.colors.grey[600]}
         layout={[
           { key: 'status', width: 72, height: 23, borderRadius: 4 },
           { key: 'spacer1', width: 0, height: 8 },
@@ -27,6 +28,7 @@ const OrderHistorySkeleton = () => {
           containerStyle={{ flex: 1 }}
           isLoading={true}
           useAnimatedDriver={true}
+          boneColor={Theme.colors.grey[600]}
           layout={[{ key: 'photo', width: 96, height: 96, borderRadius: 8 }]}
         />
         <Spacer spacing={8} horizontal />
@@ -35,6 +37,7 @@ const OrderHistorySkeleton = () => {
             containerStyle={{ flex: 2 }}
             isLoading={true}
             useAnimatedDriver={true}
+            boneColor={Theme.colors.grey[600]}
             layout={[
               { key: 'title1', width: 200, height: 20, borderRadius: 4 },
               { key: 'spacer2', width: 0, height: 2 },

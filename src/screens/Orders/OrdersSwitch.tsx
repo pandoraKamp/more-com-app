@@ -1,23 +1,34 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useT } from '@transifex/react';
 
 import OrderTile from './OrderTile';
 
 import { Theme } from '@theme';
 import { ORDER_TYPES } from '../../constants/orders';
+import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
 interface OrdersSwitchProps {
   selectedMode: string;
+  isLoading: boolean;
   onPastPress: () => void;
   onActivePress: () => void;
 }
 
 const OrdersSwitch = (props: OrdersSwitchProps) => {
-  const { selectedMode, onPastPress, onActivePress } = props;
+  const { selectedMode, isLoading, onPastPress, onActivePress } = props;
   const t = useT();
+  const { width } = useWindowDimensions();
 
-  return (
-    <View style={styles.container}>
+  return isLoading ? (
+      <SkeletonContent
+        containerStyle={styles.container}
+        isLoading={true}
+        useAnimatedDriver={true}
+        layout={[{ key: 'title', width: width - 32, height: 24, borderRadius: 4 }]}
+        boneColor={Theme.colors.grey[600]}
+      />
+  ) : (
+    <View style={[styles.container, {backgroundColor: Theme.colors.white}]}>
       <OrderTile title={t('Active')} onPress={onActivePress} isSelected={selectedMode === ORDER_TYPES.ACTIVE} />
       <OrderTile title={t('Past')} onPress={onPastPress} isSelected={selectedMode === ORDER_TYPES.PAST} />
     </View>
@@ -30,9 +41,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     borderRadius: 8,
-    backgroundColor: Theme.colors.white,
     padding: 2,
-    height: 32
+    height: 32,
   },
 });
 

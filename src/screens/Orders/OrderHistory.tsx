@@ -35,20 +35,20 @@ const OrderHistory = () => {
 
   const fetchMoreOrders = () => {
     if (!hasMore) return;
-      const newPage = currentPage + 1;
-      const newOrders = mapOrderHistory(
+    const newPage = currentPage + 1;
+    const newOrders = mapOrderHistory(
         selectedMode === ORDER_TYPES.ACTIVE ? generatePaginatedResponse(newPage) : pastResponse
-      );
-      setOrders((prevOrders) => {
-        const updatedById = { ...prevOrders.byId, ...newOrders.byId };
-        const updatedAllIds = Array.from(new Set([...prevOrders.allIds, ...newOrders.allIds]));
-        return { byId: updatedById, allIds: updatedAllIds };
-      });
-      setActiveTickets(orders);
-      setCurrentPage(newPage);
-      setHasMore(newOrders.allIds.length > orders.allIds.length);
-      setStatus(StatusType.SUCCESS);
-  };  
+    );
+    setOrders((prevOrders) => {
+      const updatedById = { ...prevOrders.byId, ...newOrders.byId };
+      const updatedAllIds = Array.from(new Set([...prevOrders.allIds, ...newOrders.allIds]));
+      return { byId: updatedById, allIds: updatedAllIds };
+    });
+    setActiveTickets(orders);
+    setCurrentPage(newPage);
+    setHasMore(newOrders.allIds.length > orders.allIds.length);
+    setStatus(StatusType.SUCCESS);
+  };
 
   useEffect(() => {
     setTimeout(() => {
@@ -63,7 +63,7 @@ const OrderHistory = () => {
     if (status === StatusType.SUCCESS && orders.allIds.length === 0) {
       setOrders(selectedMode === ORDER_TYPES.ACTIVE ? activeTickets : pastTickets);
     }
-  }, [status, activeTickets, pastTickets]);  
+  }, [status, activeTickets, pastTickets]);
 
   useFocusEffect(() => {
     Intercom.setLauncherVisibility(Visibility.VISIBLE);
@@ -138,11 +138,12 @@ const OrderHistory = () => {
 
   return (
     <Container>
-      <Header title="Orders" canGoBack={false} />
+      <Header title="Orders" canGoBack={false} isLoading={status === StatusType.LOADING} />
       <OrdersSwitch
         selectedMode={selectedMode}
         onPastPress={() => onSwitchPress(ORDER_TYPES.PAST)}
         onActivePress={() => onSwitchPress(ORDER_TYPES.ACTIVE)}
+        isLoading={status === StatusType.LOADING} 
       />
       <Spacer spacing={16} />
       {status === StatusType.LOADING ? <Loader /> : null}
@@ -150,9 +151,17 @@ const OrderHistory = () => {
         <SectionList
           style={{ flexGrow: 1 }}
           showsVerticalScrollIndicator={false}
+          stickySectionHeadersEnabled={false}
           sections={[
             ...(selectedMode === ORDER_TYPES.ACTIVE && hasSeason
-              ? [{ id: 1, title: t('Season tickets'), length: response.Pagination.SeasonTicketsCount, data: seasonTickets.allIds}]
+              ? [
+                  {
+                    id: 1,
+                    title: t('Season tickets'),
+                    length: response.Pagination.SeasonTicketsCount,
+                    data: seasonTickets.allIds,
+                  },
+                ]
               : []),
             { id: 2, title: t('Tickets'), length: response.Pagination.TotalOrderCount, data: orders.allIds },
           ]}
