@@ -26,7 +26,7 @@ export default function SearchTabBarButton(
 
 const styles = StyleSheet.create({
   centralBtn: {
-    backgroundColor: '#fff',
+    backgroundColor: Theme.colors.white,
     width: 51,
     height: 51,
     borderRadius: 51 / 2,
