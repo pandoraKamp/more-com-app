@@ -18,7 +18,7 @@ export default function SearchTabBarButton(
         distance={4}
         containerStyle={styles.centralBtnContainer}
       >
-        <MoreIcons name="main-search" size={16} color={active ? activeColor : inactiveColor} />
+        <MoreIcons name="main-search" size={18} color={active ? activeColor : inactiveColor} />
       </Shadow>
     </TouchableOpacity>
   );

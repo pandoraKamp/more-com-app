@@ -80,7 +80,7 @@ export default function MainNavigator() {
           component={HomeScreen}
           options={{
             title: t('Home'),
-            tabBarIcon: ({ color }) => <MoreIcons name="home" size={16} color={color} />,
+            tabBarIcon: ({ color }) => <MoreIcons name="home" size={15} color={color} />,
           }}
         />
         <Tab.Screen
@@ -88,7 +88,7 @@ export default function MainNavigator() {
           component={FavouritesStack}
           options={{
             title: t('Favourites'),
-            tabBarIcon: ({ color }) => <MoreIcons name="heart" size={16} color={color} />,
+            tabBarIcon: ({ color }) => <MoreIcons name="heart" size={15} color={color} />,
           }}
         />
         <Tab.Screen
@@ -110,7 +110,7 @@ export default function MainNavigator() {
           component={OrdersStack}
           options={{
             title: t('Orders'),
-            tabBarIcon: ({ color }) => <MoreIcons name="ticket" size={16} color={color} />,
+            tabBarIcon: ({ color }) => <MoreIcons name="ticket" size={15} color={color} />,
           }}
         />
         <Tab.Screen
@@ -118,7 +118,7 @@ export default function MainNavigator() {
           component={ProfileStack}
           options={{
             title: t('Account'),
-            tabBarIcon: ({ color }) => <MoreIcons name="profile" size={16} color={color} />,
+            tabBarIcon: ({ color }) => <MoreIcons name="profile" size={15} color={color} />,
           }}
           listeners={({ navigation }) => ({
             tabPress: () => {
@@ -154,9 +154,9 @@ const styles = StyleSheet.create({
     height: 40,
   },
   label: {
-    fontFamily: 'AvertaPE-Regular',
-    fontSize: 10,
-    fontWeight: '600',
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontSize: Theme.fonts.fontSize.caption,
+    includeFontPadding: false
   },
   bottomPadding: {
     backgroundColor: 'white',
