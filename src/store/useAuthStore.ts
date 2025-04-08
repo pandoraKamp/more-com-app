@@ -1,10 +1,13 @@
-import { AuthUser } from '@types';
 import { AuthorizeResult } from 'react-native-app-auth';
 import { create } from 'zustand';
 import { StateStorage, persist, createJSONStorage } from 'zustand/middleware';
 import zustandFlipper from 'react-native-flipper-zustand';
 import { MMKV } from 'react-native-mmkv';
 import { initializeMMKVFlipper } from 'react-native-mmkv-flipper-plugin';
+import { login, logout, refreshUserToken } from '@api';
+
+import { getClaims } from '../helpers/decodeToken';
+import { Claims } from '../types/authentication';
 
 const authStorage = new MMKV({
   id: 'token-storage',
@@ -28,32 +31,68 @@ const mmkvStorage: StateStorage = {
   },
 };
 
-export type AuthTokens = Pick<
-  AuthorizeResult,
-  'accessToken' | 'accessTokenExpirationDate' | 'refreshToken' | 'idToken'
->;
-
 export type AuthStoreState = {
   isAuthenticated: boolean;
-  tokens: AuthTokens | undefined;
-  user: AuthUser | undefined;
-  setTokens: (tokens: AuthTokens | undefined) => void;
-  setUser: (user: AuthUser | undefined) => void;
-  setIsAuthenticated: (isAuthenticated: boolean) => void;
-  clearState: () => void;
+  isExternalAccount: boolean;
+  tokens?: AuthorizeResult;
+  login: () => Promise<void>;
+  logout: () => Promise<void>;
+  refresh: () => Promise<void>;
 };
 
 export const useAuthStore = create<AuthStoreState>()(
   zustandFlipper(
     persist(
-      (set) => ({
+      (set, get) => ({
         isAuthenticated: false,
+        isExternalAccount: false,
         tokens: undefined,
-        user: undefined,
-        setTokens: (tokens: AuthTokens | undefined) => set({ tokens }),
-        setUser: (user: AuthUser | undefined) => set({ user }),
-        setIsAuthenticated: (isAuthenticated: boolean) => set({ isAuthenticated }),
-        clearState: () => set({ tokens: undefined, user: undefined }, true),
+        login: async () => {
+          const result = await login();
+
+          if (result) {
+            const claims: Claims | null = getClaims(result?.accessToken);
+            set({ isExternalAccount: claims?.idp !== 'local' });
+            set({ isAuthenticated: true, tokens: result });
+          }
+        },
+        logout: async () => {
+          const isAuthenticated = get().isAuthenticated;
+          const tokens = get().tokens;
+
+          if (isAuthenticated && tokens) {
+            const result = await logout({ accessToken: tokens.accessToken, refreshToken: tokens.refreshToken });
+
+            if (result) {
+              set({ isAuthenticated: false, isExternalAccount: false, tokens: undefined });
+            }
+          }
+        },
+        refresh: async () => {
+          const tokens = get().tokens;
+
+          if (tokens) {
+            const result = await refreshUserToken({ refreshToken: tokens.refreshToken });
+
+            if (result) {
+              const claims: Claims | null = getClaims(result?.accessToken);
+
+              set({
+                isAuthenticated: true,
+                isExternalAccount: claims?.idp !== 'local',
+                tokens: {
+                  scopes: tokens.scopes,
+                  authorizationCode: tokens.authorizationCode,
+                  accessToken: result.accessToken,
+                  refreshToken: result.refreshToken ?? tokens.refreshToken,
+                  accessTokenExpirationDate: result.accessTokenExpirationDate,
+                  idToken: result.idToken,
+                  tokenType: result.tokenType,
+                },
+              });
+            }
+          }
+        },
       }),
       {
         name: 'auth-storage',

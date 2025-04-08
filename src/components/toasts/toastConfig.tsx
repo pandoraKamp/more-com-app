@@ -1,0 +1,67 @@
+import { MoreIcons } from '@components/icons';
+import Spacer from '@components/Spacer';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { Theme } from '@theme';
+import { IconButton } from '@components/buttons';
+
+export const getToastConfig = (t) => ({
+  success: ({ text1, props }) => (
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: Theme.colors.green[500],
+        },
+      ]}
+    >
+      <Text style={styles.title}>{t(text1)}</Text>
+      <Spacer horizontal spacing={8} />
+      <IconButton name="cross" size={24} color={Theme.colors.white} />
+    </View>
+  ),
+  error: ({ text1, props }) => (
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: Theme.colors.red[500],
+        },
+      ]}
+    >
+      <Text style={styles.title}>{t(text1)}</Text>
+      <Spacer horizontal spacing={8} />
+      <IconButton name="cross" size={24} color={Theme.colors.white} />
+    </View>
+  ),
+  info: ({ text1, props }) => (
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: Theme.colors.darkBlue[600],
+          padding: 16
+        },
+      ]}
+    >
+      <Text style={styles.title}>{t(text1)}</Text>
+    </View>
+  ),
+});
+
+const styles = StyleSheet.create({
+  container: {
+    paddingVertical: 16,
+    paddingRight: 8,
+    paddingLeft: 16,
+    borderRadius: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '90%',
+  },
+  title: {
+    fontWeight: Theme.fonts.fontWeight.regular,
+    fontSize: Theme.fonts.fontSize.body2,
+    color: Theme.colors.white,
+  },
+});

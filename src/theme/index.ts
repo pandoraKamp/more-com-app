@@ -121,6 +121,8 @@ export const Theme = {
       800: '#8b6124',
       900: '#6a4a1b',
     },
+    white: '#ffffff',
+    black: '#000000',
   },
   fonts: {
     fontFamily: {

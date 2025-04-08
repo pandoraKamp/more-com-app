@@ -1,9 +1,18 @@
+import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
-import { Theme } from '@theme';
+import { useT } from '@transifex/react';
+
+import { useUserStore } from '@store';
+
 import Spacer from '@components/Spacer';
 import PrimaryButton from '@components/buttons/PrimaryButton';
 
+import { Theme } from '@theme';
+
 const SearchEmptyState = () => {
+  const t = useT();
+  const { user } = useUserStore();
+  const country = user?.country;
 
   return (
     <View style={styles.container}>
@@ -14,11 +23,11 @@ const SearchEmptyState = () => {
       />
       <View style={styles.content}>
         <View style={styles.textContainer}>
-          <Text style={styles.title}>There are no events in Germany at the moment.</Text>
-          <Text style={styles.subtitle}>Select one of the available countries to find events. </Text>
+          <Text style={styles.title}>{t('There are no events in {country} at the moment.', { country: country })}</Text>
+          <Text style={styles.subtitle}>{t('Select one of the available countries to find events.')}</Text>
         </View>
         <Spacer spacing={21} />
-        <PrimaryButton primaryLabel={'Choose country'} onPress={() => {}} />
+        <PrimaryButton primaryLabel={t('Choose country')} onPress={() => {}} />
       </View>
     </View>
   );

@@ -1,13 +1,24 @@
-import React, { useCallback } from 'react';
+import React, { forwardRef, useCallback } from 'react';
 import { TouchableOpacity, StyleSheet, Text, View } from 'react-native';
 import Intercom from '@intercom/intercom-react-native';
-import { Theme } from '@theme';
-import { useAuth } from '@auth';
-import { useAuthStore } from '@store';
+import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
+import { useT } from '@transifex/react';
 
-export default function SignOutButton() {
-  const { logout } = useAuth();
-  const { isAuthenticated } = useAuthStore();
+import { useAuthStore } from '@store';
+import Spacer from '@components/Spacer';
+import ButtonPair from '@components/buttons/ButtonPair';
+
+import { Theme } from '@theme';
+
+type SignOutButtonProps = {
+  onDismiss: () => void;
+  onPress: () => void;
+};
+
+const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref) => {
+  const t = useT();
+  const { isAuthenticated, logout } = useAuthStore();
+  const { onDismiss, onPress } = props;
 
   const onSignOut = useCallback(async () => {
     await Intercom.logout();
@@ -17,16 +28,39 @@ export default function SignOutButton() {
   }, [isAuthenticated, logout]);
 
   return (
-    <TouchableOpacity onPress={onSignOut}>
-      <View style={styles.container}>
-        <Text style={styles.text}>Sign out</Text>
-      </View>
-    </TouchableOpacity>
+    <View>
+      <TouchableOpacity onPress={onPress}>
+        <View style={styles.textContainer}>
+          <Text style={styles.text}>{t('Sign out')}</Text>
+        </View>
+      </TouchableOpacity>
+      <ActionSheet
+        ref={ref}
+        gestureEnabled
+        indicatorStyle={styles.indicator}
+        onClose={onDismiss}
+        containerStyle={styles.container}
+      >
+        <Spacer spacing={16} />
+        <Text style={styles.title}>{t('Sign out')}</Text>
+        <Spacer spacing={24} />
+        <Text style={styles.subtitle}>{t('Are you sure you want to sign out?')}</Text>
+        <Spacer spacing={24} />
+        <ButtonPair
+          secondaryLabel={t('Cancel')}
+          primaryLabel={t('Yes')}
+          onSecondaryPress={onDismiss}
+          onPrimaryPress={onSignOut}
+          horizontal
+        />
+        <Spacer spacing={32} />
+      </ActionSheet>
+    </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
-  container: {
+  textContainer: {
     padding: 16,
   },
   text: {
@@ -35,4 +69,23 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body1,
     color: Theme.colors.purple[500],
   },
+  container: { paddingHorizontal: 16 },
+  indicator: {
+    marginTop: 16,
+    width: 48,
+    height: 4,
+    backgroundColor: Theme.colors.darkBlue[200],
+  },
+  title: {
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontSize: Theme.fonts.fontSize.body1,
+    color: '#000000',
+  },
+  subtitle: {
+    fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.body1,
+    color: '#000000',
+  },
 });
+
+export default SignOutButton;

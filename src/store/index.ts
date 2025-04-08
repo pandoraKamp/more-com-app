@@ -1,5 +1,5 @@
 import { useAuthStore } from './useAuthStore';
-import type { AuthStoreState } from './useAuthStore';
 import useEventStore from './useEventsStore';
+import { useUserStore } from './useUserStore';
 
-export { useAuthStore, useEventStore };
+export { useAuthStore, useEventStore, useUserStore };
