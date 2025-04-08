@@ -24,7 +24,7 @@ const OrderDetails = (props: OrderDetailsProps) => {
       <Spacer spacing={horizontalSpacer} horizontal />
       <View style={{ flex: 1 }}>
         {title}
-        <Spacer spacing={verticalSpacer} />
+        <View style={{flexGrow: 1}}/>
         <OrderListItemRow title={date} icon={dateIcon} />
         <OrderListItemRow title={companyName} icon={companyIcon} />
       </View>

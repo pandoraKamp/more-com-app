@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1 / 2,
     paddingHorizontal: 32,
-    paddingVertical: 8,
+    paddingVertical: 5.5,
     borderRadius: 8,
   },
   selectedContainer: {

@@ -43,7 +43,6 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
       title: <TitleRow from={order.outboundDepartureName} to={order.outboundArrivalName} />,
       imageComponent: <CompanyLogo companyCode={order.outboundCompanyCode} />,
       horizontalSpacer: 16,
-      verticalSpacer: 4,
       dateIcon: 'calendar',
       date: order.outboundDepartureDate,
       companyName: order.outboundCompanyName,
@@ -70,10 +69,9 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
       hasExtraIcon: hasProducts,
       extraIcon: 'product',
       extraInfo: order.products,
-      title: <Text style={styles.title}>{order.title}</Text>,
+      title: <Text style={styles.title} numberOfLines={2}>{order.title}</Text>,
       imageComponent: <FastImage source={{ uri: order.imageUrl }} style={styles.image} />,
       horizontalSpacer: 8,
-      verticalSpacer: 8,
       dateIcon: 'calendar',
       date: order.date,
       companyIcon: 'location-marker',
@@ -92,9 +90,9 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
     <TouchableOpacity style={styles.container} onPress={onPressHandler}>
       <OrderStatus status={order.status} />
       <OrderHeader id={orderId} {...orderType} />
-      <Spacer spacing={16} />
+      <Spacer spacing={4} />
       <Divider />
-      <Spacer spacing={16} />
+      <Spacer spacing={12} />
       <OrderDetails {...orderType} />
       {order.type === ORDER_TYPE.FERRY && orderType.secondary ? (
         <>
@@ -110,23 +108,23 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: Theme.colors.white,
     borderRadius: 8,
-    padding: 16,
+    padding: 8,
   },
   title: {
     fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.body1,
+    fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
+    lineHeight: 18,
   },
   image: {
-    height: 96,
-    width: 96,
-    borderRadius: 8,
+    height: 84,
+    width: 84,
+    borderRadius: 4,
   },
   smallImage: {
     height: 76,
     width: 76,
-    borderRadius: 8,
-    overflow: 'hidden',
+    borderRadius: 4,
   },
 });
 

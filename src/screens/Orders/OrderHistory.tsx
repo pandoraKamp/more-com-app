@@ -138,7 +138,7 @@ const OrderHistory = () => {
 
   return (
     <Container>
-      <Header title="Tickets" canGoBack={false} />
+      <Header title="Orders" canGoBack={false} />
       <OrdersSwitch
         selectedMode={selectedMode}
         onPastPress={() => onSwitchPress(ORDER_TYPES.PAST)}
@@ -174,6 +174,7 @@ const OrderHistory = () => {
 const styles = StyleSheet.create({
   sectionHeader: {
     fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
   },
 });

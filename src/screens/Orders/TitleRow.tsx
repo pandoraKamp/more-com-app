@@ -5,7 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 const TitleRow = ({ from, to }) => (
   <View style={styles.singleRow}>
     <Text style={styles.title}>{from}</Text>
-    <MoreIcons name="chevron-right" size={24} color={Theme.colors.darkBlue[900]} />
+    <MoreIcons name="chevron-right" size={20} color={Theme.colors.darkBlue[900]} />
     <Text style={styles.title}>{to}</Text>
   </View>
 );
@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.body1,
+    fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
   },
 });

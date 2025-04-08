@@ -36,8 +36,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     width: '100%',
     alignItems: 'center',
-    paddingBottom: Platform.OS === 'ios' ? 36 : 16,
-    paddingTop: 16,
+    paddingVertical: 24
   },
   leftContainer: {
     flex: 1,
@@ -46,10 +45,10 @@ const styles = StyleSheet.create({
     flex: 2,
   },
   title: {
-    color: '#000',
+    color: Theme.colors.grey[1100],
     textAlign: 'center',
     fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.body1,
+    fontSize: Theme.fonts.fontSize.body2,
   },
   rightContainer: {
     flex: 1,

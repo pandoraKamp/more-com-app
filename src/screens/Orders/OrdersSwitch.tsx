@@ -32,6 +32,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: Theme.colors.white,
     padding: 2,
+    height: 32
   },
 });
 
