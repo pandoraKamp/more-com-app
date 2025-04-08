@@ -60,7 +60,7 @@ const mockData = {
       endDate: '02/03/2025',
       location: 'Θέατρο Βεάκη',
       country: 'Greece',
-      imageUrl: 'https://www.more.com/getattachment/01EF16F8-B78B-412C-8EE0-A40CE7F88C2F/evg_donzouan_1833_1184.pnγ',
+      imageUrl: 'https://www.more.com/getattachment/01EF16F8-B78B-412C-8EE0-A40CE7F88C2F/evg_donzouan_1833_1184.png',
       isCampaign: true,
       isPopular: true,
     },

@@ -5,19 +5,12 @@ import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 
 type Props = {
   title: string;
-  iconName?: string;
 };
 
 const FilterChip = (props: Props) => {
-  const { title, iconName } = props;
+  const { title } = props;
   return (
     <TouchableOpacity style={styles.container}>
-      {iconName ? (
-        <>
-          <MoreIcons name={iconName} size={24} color={'#212121'} />
-          <Spacer spacing={4} horizontal />
-        </>
-      ) : null}
       <Text style={styles.title}>{title}</Text>
     </TouchableOpacity>
   );
@@ -25,18 +18,17 @@ const FilterChip = (props: Props) => {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: Theme.colors.white,
     padding: 8,
     borderRadius: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
+    height: 32,
+    justifyContent: 'center'
   },
-    title: {
-      fontFamily: Theme.fonts.fontFamily.normal,
-      fontSize: Theme.fonts.fontSize.body2,
-      color: Theme.colors.darkBlue[900],
-    },
+  title: {
+    fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.body2,
+    color: Theme.colors.darkBlue[900],
+  },
 });
 
 export default FilterChip;

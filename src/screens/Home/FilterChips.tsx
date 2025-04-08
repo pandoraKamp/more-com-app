@@ -5,46 +5,42 @@ import { FlatList, View } from 'react-native';
 
 const FilterChips = () => {
   const filters = useMemo(() => {
-    const today = new Date();
-    const startOfWeek = new Date(today);
-    const day = today.getDay(); 
-    const diffToMonday = day === 0 ? -6 : 1 - day;
-    startOfWeek.setDate(today.getDate() + diffToMonday);
-    startOfWeek.setHours(0, 0, 0, 0);
-
-    const endOfWeek = new Date(startOfWeek);
-    endOfWeek.setDate(startOfWeek.getDate() + 6);
-    endOfWeek.setHours(23, 59, 59, 999);
-
     return [
       {
-        icon: 'today',
-        title: 'Today',
-        value: { start: today.getTime(), end: today.getTime() },
+        title: '# DJ Sets',
+        type: ['category'],
+        url: null,
       },
       {
-        icon: 'calendar',
-        title: 'This week',
-        value: { start: startOfWeek.getTime(), end: endOfWeek.getTime() },
+        title: '# Φεστιβάλ Αθηνών',
+        type: ['event'],
+        url: '/tickets/happenings/festibal-athinon-epidaurou-2025/',
       },
       {
-        title: 'Athens',
-        value: { location: 'Athens' },
+        title: '# Κωμοδίες Αθήνα',
+        type: ['category', 'city'],
       },
       {
-        title: 'Kids',
-        value: { catecory: 'Kids' },
+        title: '# Παιδικά',
+        type: ['category'],
+        url: null,
       },
     ];
   }, []);
 
   return (
-    <FlatList
-      data={filters}
-      horizontal={true}
-      renderItem={({ item }) => <FilterChip iconName={item?.icon} title={item?.title} />}
-      ItemSeparatorComponent={() => <Spacer spacing={8} horizontal />}
-    />
+    <View>
+      <FlatList
+        contentContainerStyle={{ paddingLeft: 16 }}
+        style={{ maxHeight: 32 }}
+        data={filters}
+        horizontal={true}
+        renderItem={({ item }) => <FilterChip title={item?.title} />}
+        ItemSeparatorComponent={() => <Spacer spacing={8} horizontal />}
+        showsHorizontalScrollIndicator={false}
+      />
+      <Spacer spacing={24}/>
+    </View>
   );
 };
 export default FilterChips;

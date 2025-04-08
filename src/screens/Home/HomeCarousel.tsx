@@ -1,11 +1,9 @@
-import React, { useRef, useState } from 'react';
-import { Image, TouchableOpacity, Dimensions, StyleSheet, View } from 'react-native';
-import Carousel from 'react-native-snap-carousel';
-import * as Progress from 'react-native-progress';
+import React from 'react';
+import { TouchableOpacity, Dimensions, StyleSheet } from 'react-native';
+import FastImage from 'react-native-fast-image';
+import Carousel from 'react-native-reanimated-carousel';
 
 import { useEventStore } from '@store';
-
-import { Theme } from '@theme';
 import Spacer from '@components/Spacer';
 
 type Props = {
@@ -14,79 +12,40 @@ type Props = {
 
 const HomeCarousel = (props: Props) => {
   const { campaignEvents } = props;
-  const [activeIndex, setActiveIndex] = useState(0); 
-  const progressValues = useRef(new Array(campaignEvents.length).fill(0));
   const { events } = useEventStore((state) => ({
     events: state.events,
   }));
 
   const { width: screenWidth } = Dimensions.get('window');
 
-  const renderItem = ({ item, index }) => {
+  const renderItem = ({ item }: { item: string }) => {
     const event = events.entities[item];
 
     return (
-      <>
-        <TouchableOpacity>
-          <Image source={{ uri: event.imageUrl }} style={styles.image} />
-        </TouchableOpacity>
-      </>
-    );
-  };
-
-  const handleSnapToItem = (index: number) => {
-    setActiveIndex(index);
-    progressValues.current = progressValues.current.map(
-      (_, i) => (i === index ? 0.2 : 0), 
+      <TouchableOpacity style={{ paddingHorizontal: 16 }}>
+        <FastImage source={{ uri: event.imageUrl }} style={styles.image} />
+      </TouchableOpacity>
     );
   };
 
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Carousel
-        data={campaignEvents}
-        renderItem={renderItem}
-        sliderWidth={screenWidth}
-        itemWidth={screenWidth - 32}
-        onSnapToItem={handleSnapToItem} 
-        loop={true}
-        autoplay={true}
-      />
-      <Spacer spacing={16} />
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
-        <Progress.Bar
-        //   progress={progressValues.current[index]} 
-          width={78} 
-          color="#007AFF" 
-          unfilledColor={Theme.colors.darkBlue[50]}
-          borderWidth={0}
-        />
-        <Spacer spacing={8} horizontal/>
-        <Progress.Bar
-        //   progress={progressValues.current[index]} 
-          width={78} 
-          color="#007AFF" 
-          unfilledColor={Theme.colors.darkBlue[50]} 
-          borderWidth={0}
-        />
-        <Spacer spacing={8} horizontal/>
-        <Progress.Bar
-        //   progress={progressValues.current[index]} 
-          width={78} 
-          color="#007AFF" 
-          unfilledColor={Theme.colors.darkBlue[50]} 
-          borderWidth={0}
-        />
-      </View>
-    </View>
+    <Carousel
+      data={campaignEvents}
+      renderItem={renderItem}
+      width={screenWidth}
+      loop={true}
+      autoPlay={true}
+      autoPlayInterval={4000}
+      containerStyle={{ maxHeight: 204 }}
+    />
   );
 };
 
 const styles = StyleSheet.create({
   image: {
-    width: '100%',
-    height: 262,
+    height: 204,
     borderRadius: 8,
+    overflow: 'hidden',
   },
 });
 
