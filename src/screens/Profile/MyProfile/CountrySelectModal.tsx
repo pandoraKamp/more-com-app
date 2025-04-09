@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Modal, StyleSheet } from 'react-native';
 import CountriesList from './components/CountriesList';
 import PhoneSelectHeader from './components/PhoneSelectHeader';
+import { useT } from '@transifex/react';
 
 const CountrySelectModal = ({
   isVisible,
@@ -14,6 +15,8 @@ const CountrySelectModal = ({
   hasAreaCodes: boolean;
   onClose: () => void;
 }) => {
+  const t = useT();
+  
   return (
     <Modal
       visible={isVisible}
@@ -24,7 +27,7 @@ const CountrySelectModal = ({
       onRequestClose={onClose}
     >
       <View style={styles.container}>
-        <PhoneSelectHeader onClose={onClose} />
+        <PhoneSelectHeader onClose={onClose} title={t('Choose your country code')}/>
         <View>
           <CountriesList
             onSelectCountry={(country) => setSelected(country)}

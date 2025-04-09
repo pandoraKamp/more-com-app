@@ -6,13 +6,13 @@ import { IconButton } from '@components/buttons';
 
 import { Theme } from '@theme';
 
-export default function PhoneSelectHeader({ onClose }: { onClose: () => void }) {
+export default function PhoneSelectHeader({ onClose, title }: { title: string; onClose: () => void }) {
   const t = useT();
 
   return (
     <View style={styles.container}>
-      <IconButton name="cross" size={36} color="black" onPress={onClose} />
-      <Text style={styles.title}>{t('Choose your country code')}</Text>
+      <IconButton name="cross" size={24} color="black" onPress={onClose} />
+      <Text style={styles.title}>{title}</Text>
       <TouchableOpacity onPress={onClose}>
         <Text style={styles.button}>{t('Done')}</Text>
       </TouchableOpacity>
@@ -25,19 +25,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 28,
+    paddingBottom: 26,
     backgroundColor: 'white',
     zIndex: 100,
   },
   title: {
     lineHeight: 24,
     textAlign: 'center',
-    fontWeight: Theme.fonts.fontWeight.semibold,
-    fontSize: Theme.fonts.fontSize.body1,
+    fontFamily: Theme.fonts.fontWeight.semibold,
+    fontSize: Theme.fonts.fontSize.body2,
+    color: Theme.colors.darkBlue[900],
   },
   button: {
+    lineHeight: 24,
     color: Theme.colors.purple[500],
     fontSize: Theme.fonts.fontSize.body2,
-    fontWeight: Theme.fonts.fontWeight.semibold,
+    fontFamily: Theme.fonts.fontWeight.semibold,
   },
 });

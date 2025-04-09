@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Text, SafeAreaView, StyleSheet, View, TouchableOpacity, SectionList } from 'react-native';
 import { useT } from '@transifex/react';
+import { ActionSheetRef } from 'react-native-actions-sheet';
 
 import useEventStore from '../../store/useEventsStore';
 
@@ -11,6 +12,7 @@ import HomeSection from './HomeSection';
 import { MoreIcons } from '@components/icons';
 import HomeArtsSection from './HomeArtsSection';
 import HomeBanner from './HomeBanner';
+import CountrySelectModal from './CountrySelectModal';
 
 import { Theme } from '@theme';
 
@@ -33,6 +35,7 @@ const HomeScreen = () => {
   const cinemaEvents = events.ids.filter((eventId) => events.entities[eventId].categoryId === 111);
   const favouriteEvents = [201, 214, 204, 205, 211, 222, 216];
   const artSections = ['theatre', 'music', 'cinema'];
+  const actionSheetRef = useRef<ActionSheetRef>(null);
 
   useEffect(() => {
     fetchData();
@@ -47,7 +50,7 @@ const HomeScreen = () => {
             <Text style={styles.title}>{t('Welcome to more.com')}</Text>
             <View style={styles.row}>
               <Text style={styles.subtitle}>{t('Events in ')}</Text>
-              <TouchableOpacity>
+              <TouchableOpacity onPress={() => actionSheetRef.current?.show()}>
                 <Text style={[styles.subtitle, { textDecorationLine: 'underline' }]}>{t('Greece')}</Text>
               </TouchableOpacity>
             </View>
@@ -140,6 +143,7 @@ const HomeScreen = () => {
           ListFooterComponent={SectionListFooter}
         />
       </View>
+      <CountrySelectModal ref={actionSheetRef} onDismiss={() => actionSheetRef.current?.hide()} />
     </SafeAreaView>
   );
 };

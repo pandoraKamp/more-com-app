@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
     right: -4,
     paddingRight: 16,
     fontFamily: 'AvertaPE-Regular',
-    fontSize: 16,
+    fontSize: Theme.fonts.fontSize.body2,
     lineHeight: 24,
     color: Theme.colors.darkBlue[900],
     maxWidth: '80%',
