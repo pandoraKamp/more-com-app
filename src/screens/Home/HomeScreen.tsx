@@ -9,6 +9,8 @@ import Spacer from '@components/Spacer';
 import FilterChips from './FilterChips';
 import HomeCarousel from './HomeCarousel';
 import HomeSection from './HomeSection';
+import { MoreIcons } from '@components/icons';
+import HomeArtsSection from './HomeArtsSection';
 
 const HomeScreen = () => {
   const t = useT();
@@ -24,7 +26,11 @@ const HomeScreen = () => {
   const popularEvents = events.ids.filter((eventId) => events.entities[eventId].isPopular);
   const featuredEvents = events.ids.filter((eventId) => events.entities[eventId].isFeatured);
   const recentlyAddedEvents = events.ids.filter((eventId) => events.entities[eventId].isRecentlyAdded);
+  const theatreEvents = events.ids.filter((eventId) => events.entities[eventId].categoryId === 101);
+  const musicEvents = events.ids.filter((eventId) => events.entities[eventId].categoryId === 102);
+  const cinemaEvents = events.ids.filter((eventId) => events.entities[eventId].categoryId === 111);
   const favouriteEvents = [201, 202, 204];
+  const artSections = ['theatre', 'music', 'cinema'];
 
   useEffect(() => {
     fetchData();
@@ -51,14 +57,32 @@ const HomeScreen = () => {
     },
     [],
   );
-  
+
   const renderSectionHeader = useMemo(
     () =>
       ({ title, id }: { title: string; id: string }) => {
         return id === 'carousel' ? null : (
           <>
             <Spacer spacing={24} />
-            <Text style={styles.sectionTitle}>{t(title)}</Text>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingRight: 10 }}>
+              <Text style={styles.sectionTitle}>{t(title)}</Text>
+              {artSections.includes(id) ? (
+                <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <Text
+                    style={{
+                      color: Theme.colors.purple[500],
+                      fontFamily: Theme.fonts.fontFamily.semibold,
+                      fontSize: Theme.fonts.fontSize.body2,
+                      lineHeight: 16,
+                    }}
+                  >
+                    {t('See all')}
+                  </Text>
+                  <Spacer spacing={8} horizontal />
+                  <MoreIcons name="chevron-right" size={20} color={Theme.colors.purple[500]} />
+                </TouchableOpacity>
+              ) : null}
+            </View>
             <Spacer spacing={16} />
           </>
         );
@@ -75,9 +99,20 @@ const HomeScreen = () => {
 
   const renderItem = useMemo(
     () =>
-      ({ events }: { events: any }) => {
-        return <HomeSection sectionEvents={events} favorites={favouriteEvents} />;
+      ({ id, events }: { id: string; events: any }) => {
+        return artSections.includes(id) ? (
+          <HomeArtsSection sectionEvents={events} favorites={favouriteEvents} />
+        ) : (
+          <HomeSection sectionEvents={events} favorites={favouriteEvents} />
+        );
       },
+    [],
+  );
+
+  const SectionListFooter = useMemo(
+    () => () => {
+      return <Spacer spacing={82} />;
+    },
     [],
   );
 
@@ -90,15 +125,18 @@ const HomeScreen = () => {
           sections={[
             { id: 'carousel', title: '', data: [''] },
             { id: 'popular', title: t('Popular'), data: [''], events: popularEvents },
-            { id: 'featured', title: t('Featured'), data: featuredEvents },
-            { id: 'recently_added', title: t('Recently Added'), data: recentlyAddedEvents },
-            { id: 'theatre', title: t('Theatre'), data: [''] },
-            { id: 'music', title: t('Music'), data: [''] },
-            { id: 'cinema', title: t('Cinema'), data: [''] },
+            { id: 'featured', title: t('Featured'), data: [''], events: featuredEvents },
+            { id: 'recently_added', title: t('Recently Added'), data: [''], events: recentlyAddedEvents },
+            { id: 'theatre', title: t('Theatre'), data: [''], events: theatreEvents },
+            { id: 'music', title: t('Music'), data: [''], events: musicEvents },
+            { id: 'cinema', title: t('Cinema'), data: [''], events: cinemaEvents },
           ]}
-          renderItem={({ section: { events, id } }) => (id === 'carousel' ? renderCarousel() : renderItem({ events }))}
+          renderItem={({ section: { events, id } }) =>
+            id === 'carousel' ? renderCarousel() : renderItem({ id, events })
+          }
           renderSectionHeader={({ section: { id, title } }) => renderSectionHeader({ title, id })}
           ListHeaderComponent={SectionListHeader}
+          ListFooterComponent={SectionListFooter}
         />
       </View>
     </SafeAreaView>
@@ -110,7 +148,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   title: {
-    fontFamily: Theme.fonts.fontFamily.normal,
+    fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.h6,
     color: Theme.colors.black,
   },

@@ -1,0 +1,81 @@
+import { useCallback, useMemo } from 'react';
+import { FlatList, View } from 'react-native';
+
+import { useEventStore } from '@store';
+
+import Spacer from '@components/Spacer';
+import HomeArtsCard from './HomeArtsCard';
+
+type HomeSectionProps = {
+  sectionEvents: number[];
+  favorites: number[];
+};
+
+const HomeArtsSection = (props: HomeSectionProps) => {
+  const { sectionEvents, favorites } = props;
+  const { events } = useEventStore((state) => ({
+    events: state.events,
+  }));
+
+  const columns = useMemo(() => {
+    const chunkSize = 3;
+    const numChunks = Math.ceil(sectionEvents.length / chunkSize);
+
+    return Array.from({ length: numChunks }, (_, i) => sectionEvents.slice(i * chunkSize, i * chunkSize + chunkSize));
+  }, [sectionEvents]);
+
+  const renderColumn = useCallback(
+    ({ item }: { item: number[] }) => {
+      return (
+        <View>
+          {item.map((eventId, index) => {
+            const event = events.entities[eventId];
+            const isFirst = index === 0;
+            const isLast = index === item.length - 1;
+            return (
+              <View key={eventId} style={{ marginTop: isFirst ? 0 : 4, marginBottom: isLast ? 0 : 4 }}>
+                <HomeArtsCard
+                  imageUrl={event.imageUrl}
+                  title={event.name}
+                  date={event.startDate}
+                  venue={event.location}
+                  isFavorite={favorites.includes(eventId)}
+                />
+              </View>
+            );
+          })}
+        </View>
+      );
+    },
+    [events.entities, favorites],
+  );
+
+  const Separator = useMemo(
+    () => () => {
+      return <Spacer spacing={8} horizontal />;
+    },
+    [],
+  );
+
+  const HeaderFooter = useMemo(
+    () => () => {
+      return <Spacer spacing={16} horizontal />;
+    },
+    [],
+  );
+
+  return (
+    <FlatList
+      data={columns}
+      renderItem={renderColumn}
+      keyExtractor={(_, index) => index.toString()}
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      ItemSeparatorComponent={Separator}
+      ListFooterComponent={HeaderFooter}
+      ListHeaderComponent={HeaderFooter}
+    />
+  );
+};
+
+export default HomeArtsSection;

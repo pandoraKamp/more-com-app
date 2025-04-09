@@ -1,5 +1,6 @@
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
+import dayjs from 'dayjs';
 
 import { Theme } from '@theme';
 import Spacer from '@components/Spacer';
@@ -31,7 +32,7 @@ const HomeCard = (props: HomeCardProps) => {
         {title}
       </Text>
       <View style={{ flexGrow: 1 }} />
-      <Text style={[styles.caption, { color: Theme.colors.purple[500] }]}>{date}</Text>
+      <Text style={[styles.caption, { color: Theme.colors.purple[500] }]}>{dayjs(date).format('D MMM')}</Text>
       <Spacer spacing={2} />
       <Text style={[styles.caption, { color: Theme.colors.grey[900] }]}>{venue}</Text>
     </TouchableOpacity>
