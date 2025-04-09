@@ -27,10 +27,10 @@ const HomeCard = (props: HomeCardProps) => {
           {title}
         </Text>
         <View style={{ flexGrow: 1 }} />
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Text style={[styles.caption, { color: Theme.colors.purple[500] }]}>{dayjs(date).format('D MMM')}</Text>
+        <View style={styles.row}>
+          <Text style={[styles.caption, styles.date]}>{dayjs(date).format('D MMM')}</Text>
           <Spacer spacing={4} horizontal />
-          <Text style={[styles.caption, { flex: 1, color: Theme.colors.grey[900] }]} numberOfLines={1}>
+          <Text style={[styles.caption, styles.venue]} numberOfLines={1}>
             {venue}
           </Text>
         </View>
@@ -55,6 +55,7 @@ const styles = StyleSheet.create({
     backgroundColor: Theme.colors.white,
     flexDirection: 'row',
   },
+  row: { flexDirection: 'row', alignItems: 'center' },
   favoriteButton: {
     position: 'absolute',
     top: 8,
@@ -72,6 +73,8 @@ const styles = StyleSheet.create({
     color: Theme.colors.darkBlue[900],
     includeFontPadding: false,
   },
+  date: { color: Theme.colors.purple[500] },
+  venue: { flex: 1, color: Theme.colors.grey[900] },
   caption: {
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.caption,

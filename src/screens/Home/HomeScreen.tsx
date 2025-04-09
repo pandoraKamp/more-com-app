@@ -1,5 +1,4 @@
-import { useEffect, useMemo } from 'react';
-import { Theme } from '@theme';
+import React, { useEffect, useMemo } from 'react';
 import { Text, SafeAreaView, StyleSheet, View, TouchableOpacity, SectionList } from 'react-native';
 import { useT } from '@transifex/react';
 
@@ -11,6 +10,9 @@ import HomeCarousel from './HomeCarousel';
 import HomeSection from './HomeSection';
 import { MoreIcons } from '@components/icons';
 import HomeArtsSection from './HomeArtsSection';
+import HomeBanner from './HomeBanner';
+
+import { Theme } from '@theme';
 
 const HomeScreen = () => {
   const t = useT();
@@ -29,7 +31,7 @@ const HomeScreen = () => {
   const theatreEvents = events.ids.filter((eventId) => events.entities[eventId].categoryId === 101);
   const musicEvents = events.ids.filter((eventId) => events.entities[eventId].categoryId === 102);
   const cinemaEvents = events.ids.filter((eventId) => events.entities[eventId].categoryId === 111);
-  const favouriteEvents = [201, 202, 204];
+  const favouriteEvents = [201, 214, 204, 205, 211, 222, 216];
   const artSections = ['theatre', 'music', 'cinema'];
 
   useEffect(() => {
@@ -61,23 +63,14 @@ const HomeScreen = () => {
   const renderSectionHeader = useMemo(
     () =>
       ({ title, id }: { title: string; id: string }) => {
-        return id === 'carousel' ? null : (
+        return id === 'carousel' || id === 'banner' ? null : (
           <>
             <Spacer spacing={24} />
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingRight: 10 }}>
+            <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>{t(title)}</Text>
               {artSections.includes(id) ? (
-                <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center' }}>
-                  <Text
-                    style={{
-                      color: Theme.colors.purple[500],
-                      fontFamily: Theme.fonts.fontFamily.semibold,
-                      fontSize: Theme.fonts.fontSize.body2,
-                      lineHeight: 16,
-                    }}
-                  >
-                    {t('See all')}
-                  </Text>
+                <TouchableOpacity style={styles.row}>
+                  <Text style={styles.seeAllButton}>{t('See all')}</Text>
                   <Spacer spacing={8} horizontal />
                   <MoreIcons name="chevron-right" size={20} color={Theme.colors.purple[500]} />
                 </TouchableOpacity>
@@ -97,6 +90,13 @@ const HomeScreen = () => {
     [carouselEvents],
   );
 
+  const renderBanner = useMemo(
+    () => () => {
+      return <HomeBanner />;
+    },
+    [],
+  );
+
   const renderItem = useMemo(
     () =>
       ({ id, events }: { id: string; events: any }) => {
@@ -111,7 +111,7 @@ const HomeScreen = () => {
 
   const SectionListFooter = useMemo(
     () => () => {
-      return <Spacer spacing={82} />;
+      return <Spacer spacing={112} />;
     },
     [],
   );
@@ -127,12 +127,13 @@ const HomeScreen = () => {
             { id: 'popular', title: t('Popular'), data: [''], events: popularEvents },
             { id: 'featured', title: t('Featured'), data: [''], events: featuredEvents },
             { id: 'recently_added', title: t('Recently Added'), data: [''], events: recentlyAddedEvents },
+            { id: 'banner', title: '', data: [''] },
             { id: 'theatre', title: t('Theatre'), data: [''], events: theatreEvents },
             { id: 'music', title: t('Music'), data: [''], events: musicEvents },
             { id: 'cinema', title: t('Cinema'), data: [''], events: cinemaEvents },
           ]}
           renderItem={({ section: { events, id } }) =>
-            id === 'carousel' ? renderCarousel() : renderItem({ id, events })
+            id === 'carousel' ? renderCarousel() : id === 'banner' ? renderBanner() : renderItem({ id, events })
           }
           renderSectionHeader={({ section: { id, title } }) => renderSectionHeader({ title, id })}
           ListHeaderComponent={SectionListHeader}
@@ -168,6 +169,13 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body1,
     color: Theme.colors.darkBlue[900],
     lineHeight: 24,
+  },
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', paddingRight: 10 },
+  seeAllButton: {
+    color: Theme.colors.purple[500],
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontSize: Theme.fonts.fontSize.body2,
+    lineHeight: 16,
   },
 });
 
