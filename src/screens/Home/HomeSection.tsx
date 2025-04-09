@@ -5,20 +5,29 @@ import { useEventStore } from '@store';
 import Spacer from '@components/Spacer';
 
 type HomeSectionProps = {
-  sectionEvents: any;
+  sectionEvents: number[];
+  favorites: number[];
 };
 
 const HomeSection = (props: HomeSectionProps) => {
-  const { sectionEvents } = props;
+  const { sectionEvents, favorites } = props;
   const { events } = useEventStore((state) => ({
     events: state.events,
   }));
 
   const renderItem = useMemo(
     () =>
-      ({ item }: { item: string }) => {
+      ({ item }: { item: number }) => {
         const event = events.entities[item];
-        return <HomeCard imageUrl={event.imageUrl} title={event.name} date={event.startDate} venue={event.location} />;
+        return (
+          <HomeCard
+            imageUrl={event.imageUrl}
+            title={event.name}
+            date={event.startDate}
+            venue={event.location}
+            isFavorite={favorites.includes(item)}
+          />
+        );
       },
     [sectionEvents],
   );

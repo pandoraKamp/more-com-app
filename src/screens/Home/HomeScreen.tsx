@@ -24,28 +24,35 @@ const HomeScreen = () => {
   const popularEvents = events.ids.filter((eventId) => events.entities[eventId].isPopular);
   const featuredEvents = events.ids.filter((eventId) => events.entities[eventId].isFeatured);
   const recentlyAddedEvents = events.ids.filter((eventId) => events.entities[eventId].isRecentlyAdded);
+  const favouriteEvents = [201, 202, 204];
 
   useEffect(() => {
     fetchData();
   }, [fetchData]);
 
-  const renderCarousel = useMemo(
+  const SectionListHeader = useMemo(
     () => () => {
-      return <HomeCarousel campaignEvents={carouselEvents} />;
+      return (
+        <>
+          <Spacer spacing={23} />
+          <View style={styles.header}>
+            <Text style={styles.title}>{t('Welcome to more.com')}</Text>
+            <View style={styles.row}>
+              <Text style={styles.subtitle}>{t('Events in ')}</Text>
+              <TouchableOpacity>
+                <Text style={[styles.subtitle, { textDecorationLine: 'underline' }]}>{t('Greece')}</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+          <Spacer spacing={24} />
+          <FilterChips />
+        </>
+      );
     },
-    [carouselEvents],
-  );
-
-  const renderItem = useMemo(
-    () =>
-      ({ events }: { events: any }) => {
-        console.log({ events });
-        return <HomeSection sectionEvents={events} />;
-      },
     [],
   );
-
-  const renderHeader = useMemo(
+  
+  const renderSectionHeader = useMemo(
     () =>
       ({ title, id }: { title: string; id: string }) => {
         return id === 'carousel' ? null : (
@@ -59,35 +66,39 @@ const HomeScreen = () => {
     [],
   );
 
+  const renderCarousel = useMemo(
+    () => () => {
+      return <HomeCarousel campaignEvents={carouselEvents} />;
+    },
+    [carouselEvents],
+  );
+
+  const renderItem = useMemo(
+    () =>
+      ({ events }: { events: any }) => {
+        return <HomeSection sectionEvents={events} favorites={favouriteEvents} />;
+      },
+    [],
+  );
+
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <View style={{ flex: 1, backgroundColor: Theme.colors.grey[300] }}>
-        <Spacer spacing={23} />
-        <View style={styles.header}>
-          <Text style={styles.title}>{t('Welcome to more.com')}</Text>
-          <View style={styles.row}>
-            <Text style={styles.subtitle}>{t('Events in ')}</Text>
-            <TouchableOpacity>
-              <Text style={[styles.subtitle, { textDecorationLine: 'underline' }]}>{t('Greece')}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-        <Spacer spacing={24} />
-        <FilterChips />
         <SectionList
           stickySectionHeadersEnabled={false}
           showsVerticalScrollIndicator={false}
           sections={[
-            { id: 'carousel', title: '', data: [{}] },
+            { id: 'carousel', title: '', data: [''] },
             { id: 'popular', title: t('Popular'), data: [''], events: popularEvents },
             { id: 'featured', title: t('Featured'), data: featuredEvents },
             { id: 'recently_added', title: t('Recently Added'), data: recentlyAddedEvents },
-            { id: 'theatre', title: t('Theatre'), data: [] },
-            { id: 'music', title: t('Music'), data: [] },
-            { id: 'cinema', title: t('Cinema'), data: [] },
+            { id: 'theatre', title: t('Theatre'), data: [''] },
+            { id: 'music', title: t('Music'), data: [''] },
+            { id: 'cinema', title: t('Cinema'), data: [''] },
           ]}
           renderItem={({ section: { events, id } }) => (id === 'carousel' ? renderCarousel() : renderItem({ events }))}
-          renderSectionHeader={({ section: { id, title } }) => renderHeader({ title, id })}
+          renderSectionHeader={({ section: { id, title } }) => renderSectionHeader({ title, id })}
+          ListHeaderComponent={SectionListHeader}
         />
       </View>
     </SafeAreaView>

@@ -32,14 +32,13 @@ const FilterChips = () => {
     <View>
       <FlatList
         contentContainerStyle={{ paddingLeft: 16 }}
-        style={{ maxHeight: 32 }}
+        style={{ paddingBottom: 24 }}
         data={filters}
         horizontal={true}
         renderItem={({ item }) => <FilterChip title={item?.title} />}
         ItemSeparatorComponent={() => <Spacer spacing={8} horizontal />}
         showsHorizontalScrollIndicator={false}
       />
-      <Spacer spacing={24}/>
     </View>
   );
 };
