@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import dayjs from 'dayjs';
 
@@ -18,7 +18,7 @@ const HomeCard = (props: HomeCardProps) => {
   const { imageUrl, title, date, venue, isFavorite } = props;
 
   return (
-    <TouchableOpacity style={styles.container}>
+    <Pressable style={styles.container}>
       <FastImage source={{ uri: imageUrl }} style={styles.image} />
       <TouchableOpacity style={styles.favoriteButton}>
         <MoreIcons
@@ -35,7 +35,7 @@ const HomeCard = (props: HomeCardProps) => {
       <Text style={[styles.caption, { color: Theme.colors.purple[500] }]}>{dayjs(date).format('D MMM')}</Text>
       <Spacer spacing={2} />
       <Text style={[styles.caption, { color: Theme.colors.grey[900] }]}>{venue}</Text>
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 

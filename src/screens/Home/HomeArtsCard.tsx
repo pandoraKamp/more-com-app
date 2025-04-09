@@ -1,4 +1,4 @@
-import { Dimensions, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Dimensions, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import dayjs from 'dayjs';
 
@@ -19,7 +19,7 @@ const HomeCard = (props: HomeCardProps) => {
   const { width: screenWidth } = Dimensions.get('window');
 
   return (
-    <TouchableOpacity style={[styles.container, { width: 0.8 * screenWidth }]}>
+    <Pressable style={[styles.container, { width: 0.8 * screenWidth }]}>
       <FastImage source={{ uri: imageUrl }} style={styles.image} />
       <Spacer spacing={8} horizontal />
       <View style={{ flex: 1 }}>
@@ -42,7 +42,7 @@ const HomeCard = (props: HomeCardProps) => {
           color={isFavorite ? Theme.colors.purple[500] : Theme.colors.darkBlue[900]}
         />
       </TouchableOpacity>
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 

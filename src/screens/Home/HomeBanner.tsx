@@ -47,7 +47,7 @@ const HomeBanner = () => {
             },
           ]}
         >
-          {t('Discover events!')}
+          {t('Discover events')}
         </Text>
       </TouchableOpacity>
     </View>

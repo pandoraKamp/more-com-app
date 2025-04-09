@@ -1,10 +1,9 @@
 import React from 'react';
-import { TouchableOpacity, Dimensions, StyleSheet } from 'react-native';
+import { Pressable, Dimensions, StyleSheet } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import Carousel from 'react-native-reanimated-carousel';
 
 import { useEventStore } from '@store';
-import Spacer from '@components/Spacer';
 
 type Props = {
   campaignEvents: string[];
@@ -22,9 +21,9 @@ const HomeCarousel = (props: Props) => {
     const event = events.entities[item];
 
     return (
-      <TouchableOpacity style={{ paddingHorizontal: 16 }}>
+      <Pressable style={{ paddingHorizontal: 16 }}>
         <FastImage source={{ uri: event.imageUrl }} style={styles.image} />
-      </TouchableOpacity>
+      </Pressable>
     );
   };
 
