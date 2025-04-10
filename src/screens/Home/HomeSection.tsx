@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { FlatList } from 'react-native';
+import { FlatList, View } from 'react-native';
 import HomeCard from './HomeCard';
 import { useEventStore } from '@store';
 import Spacer from '@components/Spacer';
@@ -7,10 +7,11 @@ import Spacer from '@components/Spacer';
 type HomeSectionProps = {
   sectionEvents: number[];
   favorites: number[];
+  isLoading: boolean;
 };
 
 const HomeSection = (props: HomeSectionProps) => {
-  const { sectionEvents, favorites } = props;
+  const { sectionEvents, favorites, isLoading } = props;
   const { events } = useEventStore((state) => ({
     events: state.events,
   }));
@@ -26,6 +27,7 @@ const HomeSection = (props: HomeSectionProps) => {
             date={event.startDate}
             venue={event.location}
             isFavorite={favorites.includes(item)}
+            isLoading={false}
           />
         );
       },
@@ -46,7 +48,16 @@ const HomeSection = (props: HomeSectionProps) => {
     [],
   );
 
-  return (
+  return isLoading ? (
+    <View style={{ flexDirection: 'row' }}>
+      <HeaderFooter />
+      <HomeCard isLoading={true} />
+      <Separator />
+      <HomeCard isLoading={true} />
+      <Separator />
+      <HomeCard isLoading={true} />
+    </View>
+  ) : (
     <FlatList
       data={sectionEvents}
       renderItem={renderItem}

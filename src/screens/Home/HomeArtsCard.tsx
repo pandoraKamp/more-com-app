@@ -5,6 +5,7 @@ import dayjs from 'dayjs';
 import { Theme } from '@theme';
 import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
+import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
 type HomeCardProps = {
   imageUrl: string;
@@ -12,13 +13,48 @@ type HomeCardProps = {
   date: string;
   venue: string;
   isFavorite: boolean;
+  isLoading: boolean;
 };
 
 const HomeCard = (props: HomeCardProps) => {
-  const { imageUrl, title, date, venue, isFavorite } = props;
+  const { imageUrl, title, date, venue, isFavorite, isLoading } = props;
   const { width: screenWidth } = Dimensions.get('window');
+  const IMAGE_SIZE = 64;
+  const PADDING_HORIZONTAL = 8;
 
-  return (
+  return isLoading ? (
+    <View style={[styles.container, { width: 0.8 * screenWidth }]}>
+      <SkeletonContent
+        containerStyle={{ width: 64 }}
+        isLoading={true}
+        boneColor={Theme.colors.grey[600]}
+        useNativeDriver={false}
+        layout={[{ key: 'image', width: 64, height: 64, borderRadius: 8 }]}
+      />
+      <Spacer spacing={8} horizontal />
+      <SkeletonContent
+        containerStyle={{ flex: 1 }}
+        isLoading={true}
+        boneColor={Theme.colors.grey[600]}
+        useNativeDriver={false}
+        layout={[
+          {
+            key: 'title',
+            width: 0.8 * screenWidth - IMAGE_SIZE - 2 * PADDING_HORIZONTAL - 8,
+            height: 18,
+            borderRadius: 4,
+          },
+          { key: 'spacer', width: 0, height: 34, borderRadius: 4 },
+          {
+            key: 'title',
+            width: 0.8 * screenWidth - IMAGE_SIZE - 2 * PADDING_HORIZONTAL - 8,
+            height: 12,
+            borderRadius: 4,
+          },
+        ]}
+      />
+    </View>
+  ) : (
     <Pressable style={[styles.container, { width: 0.8 * screenWidth }]}>
       <FastImage source={{ uri: imageUrl }} style={styles.image} />
       <Spacer spacing={8} horizontal />

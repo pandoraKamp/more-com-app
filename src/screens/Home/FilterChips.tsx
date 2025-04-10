@@ -1,9 +1,15 @@
 import FilterChip from '@components/chips/FilterChip';
 import Spacer from '@components/Spacer';
 import { useMemo } from 'react';
-import { FlatList, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 
-const FilterChips = () => {
+type FilterChipsProps = {
+  isLoading: boolean;
+};
+
+const FilterChips = (props: FilterChipsProps) => {
+  const { isLoading } = props;
+
   const filters = useMemo(() => {
     return [
       {
@@ -26,20 +32,51 @@ const FilterChips = () => {
         url: null,
       },
     ];
-  }, []);
+  }, [isLoading]);
+
+  const renderItem = useMemo(
+    () =>
+      ({ item }: { item: any }) => {
+        return <FilterChip title={item?.title} isLoading={false} />;
+      },
+    [filters],
+  );
+
+  const Separator = useMemo(
+    () => () => {
+      return <Spacer spacing={8} horizontal />;
+    },
+    [filters],
+  );
 
   return (
     <View>
-      <FlatList
-        contentContainerStyle={{ paddingLeft: 16 }}
-        style={{ paddingBottom: 24 }}
-        data={filters}
-        horizontal={true}
-        renderItem={({ item }) => <FilterChip title={item?.title} />}
-        ItemSeparatorComponent={() => <Spacer spacing={8} horizontal />}
-        showsHorizontalScrollIndicator={false}
-      />
+      {isLoading ? (
+        <View style={styles.skeletonContainer}>
+          <Separator/>
+          <FilterChip isLoading={isLoading} />
+          <FilterChip isLoading={isLoading} />
+          <FilterChip isLoading={isLoading} />
+          <FilterChip isLoading={isLoading} />
+          <FilterChip isLoading={isLoading} />
+        </View>
+      ) : (
+        <FlatList
+          contentContainerStyle={{ paddingLeft: 16 }}
+          style={{ paddingBottom: 24 }}
+          data={filters}
+          horizontal={true}
+          renderItem={renderItem}
+          ItemSeparatorComponent={Separator}
+          showsHorizontalScrollIndicator={false}
+        />
+      )}
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  skeletonContainer: { flexDirection: 'row' },
+});
+
 export default FilterChips;

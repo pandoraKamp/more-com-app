@@ -5,19 +5,37 @@ import dayjs from 'dayjs';
 import { Theme } from '@theme';
 import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
+import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
 type HomeCardProps = {
-  imageUrl: string;
-  title: string;
-  date: string;
-  venue: string;
-  isFavorite: boolean;
+  imageUrl?: string;
+  title?: string;
+  date?: string;
+  venue?: string;
+  isFavorite?: boolean;
+  isLoading?: boolean;
 };
 
 const HomeCard = (props: HomeCardProps) => {
-  const { imageUrl, title, date, venue, isFavorite } = props;
+  const { imageUrl, title, date, venue, isFavorite, isLoading } = props;
 
-  return (
+  return isLoading ? (
+    <SkeletonContent
+      containerStyle={styles.container}
+      isLoading={true}
+      boneColor={Theme.colors.grey[600]}
+      useNativeDriver={false}
+      layout={[
+        { key: 'image', width: 223, height: 127, borderRadius: 8 },
+        { key: 'spacer', width: 0, height: 8, borderRadius: 8 },
+        { key: 'title', width: 223, height: 18, borderRadius: 8 },
+        { key: 'spacer', width: 0, height: 26, borderRadius: 8 },
+        { key: 'caption1', width: 223, height: 12, borderRadius: 8 },
+        { key: 'spacer', width: 0, height: 4, borderRadius: 8 },
+        { key: 'caption2', width: 223, height: 12, borderRadius: 8 },
+      ]}
+    />
+  ) : (
     <Pressable style={styles.container}>
       <FastImage source={{ uri: imageUrl }} style={styles.image} />
       <TouchableOpacity style={styles.favoriteButton}>

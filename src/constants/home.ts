@@ -54,3 +54,5 @@ export const countries = [
     image: 'https://flagcdn.com/w320/lu.png',
   },
 ];
+
+export const artSections = ['theatre', 'music', 'cinema'];

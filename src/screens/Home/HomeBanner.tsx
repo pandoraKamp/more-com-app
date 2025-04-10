@@ -4,13 +4,18 @@ import { useT } from '@transifex/react';
 import Spacer from '@components/Spacer';
 import { Theme } from '@theme';
 
-const HomeBanner = () => {
+type HomeBannerProps = {
+  isLoading: boolean;
+};
+
+const HomeBanner = (props: HomeBannerProps) => {
   const t = useT();
+  const { isLoading } = props;
   const { width: screenWidth } = Dimensions.get('window');
   const bannerImage = require('../../../assets/images/banner.png');
   const HORIZONTAL_SPACING = 16;
 
-  return (
+  return isLoading ? null : (
     <View style={{ flex: 1, paddingHorizontal: HORIZONTAL_SPACING }}>
       <Spacer spacing={24} />
       <Image source={bannerImage} style={{ width: screenWidth - 2 * HORIZONTAL_SPACING, borderRadius: 8 }} />

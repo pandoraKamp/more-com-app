@@ -9,10 +9,11 @@ import HomeArtsCard from './HomeArtsCard';
 type HomeSectionProps = {
   sectionEvents: number[];
   favorites: number[];
+  isLoading: boolean;
 };
 
 const HomeArtsSection = (props: HomeSectionProps) => {
-  const { sectionEvents, favorites } = props;
+  const { sectionEvents, favorites, isLoading } = props;
   const { events } = useEventStore((state) => ({
     events: state.events,
   }));
@@ -23,6 +24,12 @@ const HomeArtsSection = (props: HomeSectionProps) => {
 
     return Array.from({ length: numChunks }, (_, i) => sectionEvents.slice(i * chunkSize, i * chunkSize + chunkSize));
   }, [sectionEvents]);
+
+  const skeletonColumns = useMemo(() => {  
+    const placeholders = Array.from({ length: 6 }, (_, i) => `skeleton-${i}`);
+    const chunkSize = 3;
+    return Array.from({ length: 2 }, (_, i) => placeholders.slice(i * chunkSize, i * chunkSize + chunkSize));
+  }, [isLoading]);
 
   const renderColumn = useCallback(
     ({ item }: { item: number[] }) => {
@@ -35,11 +42,12 @@ const HomeArtsSection = (props: HomeSectionProps) => {
             return (
               <View key={eventId} style={{ marginTop: isFirst ? 0 : 4, marginBottom: isLast ? 0 : 4 }}>
                 <HomeArtsCard
-                  imageUrl={event.imageUrl}
-                  title={event.name}
-                  date={event.startDate}
-                  venue={event.location}
+                  imageUrl={event?.imageUrl}
+                  title={event?.name}
+                  date={event?.startDate}
+                  venue={event?.location}
                   isFavorite={favorites.includes(eventId)}
+                  isLoading={isLoading}
                 />
               </View>
             );
@@ -47,7 +55,7 @@ const HomeArtsSection = (props: HomeSectionProps) => {
         </View>
       );
     },
-    [events.entities, favorites],
+    [events.entities, favorites, isLoading],
   );
 
   const Separator = useMemo(
@@ -66,7 +74,7 @@ const HomeArtsSection = (props: HomeSectionProps) => {
 
   return (
     <FlatList
-      data={columns}
+      data={isLoading ? skeletonColumns : columns}
       renderItem={renderColumn}
       keyExtractor={(_, index) => index.toString()}
       horizontal
