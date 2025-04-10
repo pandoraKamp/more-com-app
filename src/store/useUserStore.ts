@@ -23,10 +23,14 @@ const mmkvStorage: StateStorage = {
   },
 };
 
+export type AvailableCountries = 'GR' | 'CY' | 'BE' | 'BG' | 'HR' | 'LU' | 'NL' | 'PT' | 'RO';
+
 type UserStore = {
   user?: User;
   selectedLanguage: ILanguage;
   setSelectedLanguage: (langCode: ILanguage) => void;
+  selectedCountry: AvailableCountries;
+  setSelectedCountry: (country: AvailableCountries) => void;
   fetchUserStatus: typeof StatusType;
   updateUserStatus: typeof StatusType;
   setUser: (user: User | undefined) => void;
@@ -44,6 +48,8 @@ export const useUserStore = create<UserStore>()(
         name: '',
         rtl: false,
       },
+      selectedCountry: 'GR',
+      setSelectedCountry: (country) => set({ selectedCountry: country }),
       setSelectedLanguage: (lang) => set({ selectedLanguage: lang }),
       fetchUserStatus: StatusType.IDLE,
       updateUserStatus: StatusType.IDLE,
@@ -54,7 +60,7 @@ export const useUserStore = create<UserStore>()(
     {
       name: 'user-store',
       storage: createJSONStorage(() => mmkvStorage),
-      partialize: (state) => ({ selectedLanguage: state.selectedLanguage }),
+      partialize: (state) => ({ selectedLanguage: state.selectedLanguage, selectedCountry: state.selectedCountry }),
     },
   ),
 );

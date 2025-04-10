@@ -3,7 +3,7 @@ import { Text, SafeAreaView, StyleSheet, View, TouchableOpacity, SectionList } f
 import { useT } from '@transifex/react';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 
-import useEventStore from '../../store/useEventsStore';
+import { useUserStore, useEventStore } from '@store';
 
 import Spacer from '@components/Spacer';
 import FilterChips from './FilterChips';
@@ -15,9 +15,11 @@ import HomeBanner from './HomeBanner';
 import CountrySelectModal from './CountrySelectModal';
 
 import { Theme } from '@theme';
+import { countries } from '../../constants/home';
 
 const HomeScreen = () => {
   const t = useT();
+  const { selectedCountry } = useUserStore();
   const { categories, events, fetchData, loading, error } = useEventStore((state) => ({
     categories: state.categories,
     events: state.events,
@@ -41,6 +43,10 @@ const HomeScreen = () => {
     fetchData();
   }, [fetchData]);
 
+  const selected = useMemo(() => {
+    return countries.find((country) => country.countryCode === selectedCountry);
+  }, [selectedCountry, countries]);
+
   const SectionListHeader = useMemo(
     () => () => {
       return (
@@ -51,7 +57,7 @@ const HomeScreen = () => {
             <View style={styles.row}>
               <Text style={styles.subtitle}>{t('Events in ')}</Text>
               <TouchableOpacity onPress={() => actionSheetRef.current?.show()}>
-                <Text style={[styles.subtitle, { textDecorationLine: 'underline' }]}>{t('Greece')}</Text>
+                <Text style={[styles.subtitle, { textDecorationLine: 'underline' }]}>{t(selected?.name)}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -60,7 +66,7 @@ const HomeScreen = () => {
         </>
       );
     },
-    [],
+    [selected],
   );
 
   const renderSectionHeader = useMemo(

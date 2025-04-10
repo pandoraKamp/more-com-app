@@ -6,6 +6,7 @@ import { tx } from '@transifex/native';
 import NetInfo from '@react-native-community/netinfo';
 import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import * as RNLocalize from 'react-native-localize';
 
 import MemoryCache from '@utils/MemoryCache';
 import { configureLocale } from '@utils/localizationUtils';
@@ -15,6 +16,7 @@ import InitializationWrapper from './InitializationWrapper';
 import MainNavigator from '@navigation/MainNavigator';
 
 import { Theme } from '@theme';
+import { countries } from './src/constants/home';
 
 tx.init({
   token: Config.TX_TOKEN,
@@ -31,7 +33,7 @@ onlineManager.setEventListener((setOnline) => {
 });
 
 function App(): JSX.Element {
-  const { selectedLanguage, setSelectedLanguage } = useUserStore();
+  const { selectedLanguage, setSelectedLanguage, setSelectedCountry } = useUserStore();
 
   useEffect(() => {
     //check if user has changed the language
@@ -42,6 +44,15 @@ function App(): JSX.Element {
       configureLocale(setSelectedLanguage);
     }
   }, [selectedLanguage]);
+
+  useEffect(() => {
+    //get user's country
+    const userCountry = RNLocalize.getCountry();
+    //if user's country is supported by more.com (Belgium, Greece, Bulgaria, Croatia, Cyprus, Netherlands, Romania, Potugal, Luxemburg)
+    //set the selectedCountry to the user's country
+    //else set the country to Greece using the user's device language
+    countries.some((country) => country.countryCode === userCountry) ? setSelectedCountry(userCountry) : null;
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

@@ -12,6 +12,6 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     fontFamily: 'AvertaPE-Regular',
     color: Theme.colors.darkBlue[900],
-    paddingVertical: 16,
+    paddingBottom: 4,
   },
 });
