@@ -21,8 +21,14 @@ import { artSections, countries } from '../../constants/home';
 const HomeScreen = () => {
   const t = useT();
   const { selectedCountry } = useUserStore();
-  const { categories, events, fetchData, loading, error } = useEventStore((state) => ({
-    categories: state.categories,
+  const {
+    favorites: favouriteEvents,
+    events,
+    fetchData,
+    loading,
+    error,
+  } = useEventStore((state) => ({
+    favorites: state.favorites,
     events: state.events,
     fetchData: state.fetchData,
     loading: state.loading,
@@ -36,13 +42,12 @@ const HomeScreen = () => {
   const theatreEvents = events.ids.filter((eventId) => events.entities[eventId].categoryId === 101);
   const musicEvents = events.ids.filter((eventId) => events.entities[eventId].categoryId === 102);
   const cinemaEvents = events.ids.filter((eventId) => events.entities[eventId].categoryId === 111);
-  const favouriteEvents = [201, 214, 204, 205, 211, 222, 216];
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+    fetchData({ country: selectedCountry });
+  }, [fetchData, selectedCountry]);
 
   useEffect(() => {
     if (events.ids.length > 0) {

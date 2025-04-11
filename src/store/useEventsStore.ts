@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { fetchNormalizedData } from '../api/mockData'; // Simulated API
+import { fetchFavorites, fetchNormalizedData } from '../api/mockData'; // Simulated API
 
 const useEventStore = create((set, get) => ({
   categories: {
@@ -10,14 +10,17 @@ const useEventStore = create((set, get) => ({
     entities: {},
     ids: [],
   },
+  favorites: [],
   categoryEventMapping: {},
   loading: false,
   error: null,
 
-  fetchData: async () => {
+  fetchData: async ({ country }: { country: 'string' }) => {
     set({ loading: true, error: null });
     try {
-      const { categories, events, categoryEventMapping } = await fetchNormalizedData();
+      const { categories, events, categoryEventMapping } = await fetchNormalizedData({country});
+      const favorites = await fetchFavorites();
+      console.log({favorites})
       set({
         categories: {
           entities: categories.entities,
@@ -29,6 +32,7 @@ const useEventStore = create((set, get) => ({
         },
         categoryEventMapping,
         loading: false,
+        favorites: favorites
       });
     } catch (error) {
       set({ error: 'Failed to fetch data', loading: false });
