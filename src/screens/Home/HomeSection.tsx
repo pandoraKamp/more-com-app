@@ -31,7 +31,7 @@ const HomeSection = (props: HomeSectionProps) => {
           />
         );
       },
-    [sectionEvents],
+    [sectionEvents, isLoading],
   );
 
   const Separator = useMemo(

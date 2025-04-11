@@ -39,14 +39,14 @@ const HomeCard = (props: HomeCardProps) => {
         useNativeDriver={false}
         layout={[
           {
-            key: 'title',
+            key: 'title1',
             width: 0.8 * screenWidth - IMAGE_SIZE - 2 * PADDING_HORIZONTAL - 8,
             height: 18,
             borderRadius: 4,
           },
           { key: 'spacer', width: 0, height: 34, borderRadius: 4 },
           {
-            key: 'title',
+            key: 'title2',
             width: 0.8 * screenWidth - IMAGE_SIZE - 2 * PADDING_HORIZONTAL - 8,
             height: 12,
             borderRadius: 4,

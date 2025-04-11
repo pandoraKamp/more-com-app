@@ -46,16 +46,9 @@ const HomeScreen = () => {
 
   useEffect(() => {
     if (events.ids.length > 0) {
-      setIsLoading(false)
+      setIsLoading(false);
     }
   }, [events]);
-
-  useEffect(() => {
-    if (carouselEvents?.length) {
-      const urls = carouselEvents.map(id => ({ uri: events.entities[id]?.imageUrl }));
-      FastImage.preload(urls);
-    }
-  }, [carouselEvents]);
 
   const selected = useMemo(() => {
     return countries.find((country) => country.countryCode === selectedCountry);
@@ -64,11 +57,7 @@ const HomeScreen = () => {
   const SectionListHeader = useMemo(
     () => () => {
       return (
-        <HomeHeader 
-          selectedCountryName={selected?.name}
-          onCountryPress={() => actionSheetRef.current?.show()}
-          isLoading={isLoading}
-        />
+        <HomeHeader selectedCountryName={selected?.name} onCountryPress={openCountryModal} isLoading={isLoading} />
       );
     },
     [selected, isLoading],
@@ -93,7 +82,7 @@ const HomeScreen = () => {
 
   const renderBanner = useMemo(
     () => () => {
-      return <HomeBanner isLoading={isLoading}/>;
+      return <HomeBanner isLoading={isLoading} />;
     },
     [isLoading],
   );
@@ -107,7 +96,7 @@ const HomeScreen = () => {
           <HomeSection sectionEvents={events} favorites={favouriteEvents} isLoading={isLoading} />
         );
       },
-    [isLoading],
+    [isLoading, recentlyAddedEvents, featuredEvents, popularEvents, favouriteEvents],
   );
 
   const SectionListFooter = useMemo(
