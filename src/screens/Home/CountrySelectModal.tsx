@@ -15,12 +15,13 @@ import Spacer from '@components/Spacer';
 import Divider from '@components/Divider';
 
 type CountrySelectModalProps = {
+  isOpen: boolean;
   onDismiss: () => void;
 };
 
 const CountrySelectModal = forwardRef<ActionSheetRef, CountrySelectModalProps>((props, ref) => {
   const t = useT();
-  const { onDismiss } = props;
+  const { isOpen, onDismiss } = props;
   const { height: screenHeight } = Dimensions.get('window');
   const { top, bottom } = useSafeAreaInsets();
   const extraHeight = Platform.OS === 'ios' ? 50 + top + bottom : 32;
@@ -28,11 +29,11 @@ const CountrySelectModal = forwardRef<ActionSheetRef, CountrySelectModalProps>((
 
   const selected = useMemo(() => {
     return countries.find((country) => country.countryCode === selectedCountry);
-  }, [countries]);
+  }, [countries, isOpen]);
 
   const countryList = useMemo(() => {
     return countries.filter((country) => country.countryCode !== selectedCountry);
-  }, [countries]);
+  }, [countries, isOpen]);
 
   const renderItem = useMemo(
     () =>
@@ -71,7 +72,7 @@ const CountrySelectModal = forwardRef<ActionSheetRef, CountrySelectModalProps>((
         </>
       );
     },
-    [selectedCountry],
+    [selectedCountry, isOpen],
   );
 
   return (

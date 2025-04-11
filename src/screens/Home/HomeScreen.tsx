@@ -38,6 +38,7 @@ const HomeScreen = () => {
   const cinemaEvents = events.ids.filter((eventId) => events.entities[eventId].categoryId === 111);
   const favouriteEvents = [201, 214, 204, 205, 211, 222, 216];
   const actionSheetRef = useRef<ActionSheetRef>(null);
+  const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -116,6 +117,16 @@ const HomeScreen = () => {
     [],
   );
 
+  const closeCountryModal = () => {
+    actionSheetRef.current?.hide();
+    setTimeout(() => setIsOpen(false), 1000);
+  };
+
+  const openCountryModal = () => {
+    actionSheetRef.current?.show();
+    setIsOpen(true);
+  };
+
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <View style={{ flex: 1, backgroundColor: Theme.colors.grey[300] }}>
@@ -140,7 +151,7 @@ const HomeScreen = () => {
           ListFooterComponent={SectionListFooter}
         />
       </View>
-      <CountrySelectModal ref={actionSheetRef} onDismiss={() => actionSheetRef.current?.hide()} />
+      <CountrySelectModal ref={actionSheetRef} onDismiss={closeCountryModal} isOpen={isOpen} />
     </SafeAreaView>
   );
 };
