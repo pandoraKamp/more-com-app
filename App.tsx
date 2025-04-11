@@ -33,7 +33,7 @@ onlineManager.setEventListener((setOnline) => {
 });
 
 function App(): JSX.Element {
-  const { selectedLanguage, setSelectedLanguage, setSelectedCountry } = useUserStore();
+  const { selectedLanguage, setSelectedLanguage, selectedCountry, setSelectedCountry } = useUserStore();
 
   useEffect(() => {
     //check if user has changed the language
@@ -46,13 +46,15 @@ function App(): JSX.Element {
   }, [selectedLanguage]);
 
   useEffect(() => {
-    //get user's country
-    const userCountry = RNLocalize.getCountry();
-    //if user's country is supported by more.com (Belgium, Greece, Bulgaria, Croatia, Cyprus, Netherlands, Romania, Potugal, Luxemburg)
-    //set the selectedCountry to the user's country
-    //else set the country to Greece using the user's device language
-    countries.some((country) => country.countryCode === userCountry) ? setSelectedCountry(userCountry) : null;
-  }, []);
+    if (!selectedCountry){
+      //get user's country
+      const userCountry = RNLocalize.getCountry();
+      //if user's country is supported by more.com (Belgium, Greece, Bulgaria, Croatia, Cyprus, Netherlands, Romania, Potugal, Luxemburg)
+      //set the selectedCountry to the user's country
+      //else set the country to Greece
+      countries.some((country) => country.countryCode === userCountry) ? setSelectedCountry(userCountry) : 'GR';
+    }
+  }, [selectedCountry]);
 
   return (
     <QueryClientProvider client={queryClient}>
