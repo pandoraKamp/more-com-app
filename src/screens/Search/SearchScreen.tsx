@@ -1,6 +1,7 @@
-import React from 'react';
-import { StyleSheet, Text, TextInput, SafeAreaView, View, FlatList, TouchableOpacity, Dimensions } from 'react-native';
+import React, { useMemo } from 'react';
+import { StyleSheet, Text, TextInput, View, FlatList, TouchableOpacity, Dimensions, Platform } from 'react-native';
 import { useT } from '@transifex/react';
+import { useNavigation } from '@react-navigation/native';
 
 import useEventStore from '../../store/useEventsStore';
 
@@ -8,23 +9,17 @@ import Spacer from '@components/Spacer';
 import IconButton from '@components/buttons/IconButton';
 
 import { Theme } from '@theme';
-import Container from '@components/Container';
-import { MoreIcons } from '@components/icons';
 
 const SearchScreen = () => {
   const t = useT();
-  const { categories } = useEventStore((state) => ({
-    categories: state.categories,
-    fetchData: state.fetchData,
-    loading: state.loading,
-    error: state.error,
-  }));
+  const navigation = useNavigation();
+  const { categories, venues } = useEventStore();
   const { width: screenWidth } = Dimensions.get('window');
 
   const CategoryTile = (props) => {
     const { categoryId } = props;
     return (
-      <TouchableOpacity style={[{ maxWidth: screenWidth / 2 - 18 - 8 }, styles.tile]}>
+      <TouchableOpacity style={[styles.tile]}>
         <View style={styles.row}>
           <Text style={styles.tileTitle}>{categories.byId[categoryId]?.name}</Text>
           <IconButton name="chevron-right" size={24} color={Theme.colors.darkBlue[900]} />
@@ -37,38 +32,91 @@ const SearchScreen = () => {
 
   const renderCategory = ({ item }) => <CategoryTile categoryId={item} />;
 
-  return (
-    <Container>
-      <Spacer spacing={24} />
-      <View style={{ flexDirection: 'row', alignItems: 'center'}}>
-        <MoreIcons size={24} name={'chevron-left'} color={Theme.colors.darkBlue[900]}/>
-        <Spacer spacing={12} horizontal/>
-        <View style={styles.inputContainer}>
-          <IconButton name="search" size={24} color={Theme.colors.darkBlue[900]} />
-          <Spacer spacing={4} horizontal />
-          <TextInput
-            style={styles.input}
-            placeholder={t('Search anything ')}
-            placeholderTextColor={Theme.colors.darkBlue[300]}
+  const Header = useMemo(
+    () => () => {
+      return (
+        <>
+          <Spacer spacing={24} />
+          <View style={styles.header}>
+            <IconButton
+              size={24}
+              name={'chevron-left'}
+              color={Theme.colors.darkBlue[900]}
+              onPress={() => navigation.goBack()}
+            />
+            <Spacer spacing={12} horizontal />
+            <View style={styles.inputContainer}>
+              <IconButton name="search" size={24} color={Theme.colors.darkBlue[900]} />
+              <Spacer spacing={4} horizontal />
+              <TextInput
+                style={styles.input}
+                placeholder={t('Search anything ')}
+                placeholderTextColor={Theme.colors.darkBlue[300]}
+              />
+            </View>
+          </View>
+          <Spacer spacing={24} />
+          <Text style={styles.title}>{t('Browse categories')}</Text>
+          <Spacer spacing={8} />
+        </>
+      );
+    },
+    [navigation],
+  );
+
+  const renderVenue = useMemo(
+    () =>
+      ({ item }: { item: string }) => {
+        return (
+          <TouchableOpacity style={{backgroundColor: Theme.colors.white, padding: 8, borderRadius: 8, marginRight: 8, marginBottom: 8 }}>
+            <Text style={{ fontFamily: Theme.fonts.fontFamily.normal, color: Theme.colors.darkBlue[900] }} numberOfLines={1}>
+              {venues.byId[item].name}
+            </Text>
+          </TouchableOpacity>
+        );
+      },
+    [],
+  );
+
+  const Footer = useMemo(
+    () => () => {
+      return (
+        <>
+          <Spacer spacing={24} />
+          <Text style={styles.title}>{t('Browse venues')}</Text>
+          <Spacer spacing={8} />
+          <FlatList
+            contentContainerStyle={{ paddingHorizontal: 8, maxWidth: screenWidth - 32 }}
+            data={venues.ids}
+            renderItem={renderVenue}
+            keyExtractor={(item) => item.toString()}
+            numColumns={2}
           />
-        </View>
-      </View>
-      <Spacer spacing={24} />
-      <Text style={styles.title}>{t('Browse all')}</Text>
-      <Spacer spacing={8} />
+          <Spacer spacing={112} />
+        </>
+      );
+    },
+    [navigation],
+  );
+
+  return (
+    <View>
       <FlatList
+        contentContainerStyle={{ paddingHorizontal: 8 }}
         data={categories.ids}
         renderItem={renderCategory}
         keyExtractor={(item) => item.toString()}
         numColumns={2}
+        ListHeaderComponent={Header}
+        ListFooterComponent={Footer}
       />
-    </Container>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8 },
   inputContainer: {
-    flex: 1,
     backgroundColor: Theme.colors.white,
     flexDirection: 'row',
     alignItems: 'center',
@@ -76,7 +124,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 24,
     paddingHorizontal: 8,
-    height: 40,
+    paddingVertical: Platform.OS === 'ios' ? 4 : 0,
+    height: Platform.OS === 'ios' ? 32 : 40,
+    width: '90%',
   },
   input: {
     flex: 1,
@@ -87,14 +137,17 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
+    lineHeight: 24,
+    paddingHorizontal: 8,
   },
   tile: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: Theme.colors.white,
     borderRadius: 8,
     padding: 8,
     marginBottom: 8,
-    marginHorizontal: 8,
+    marginRight: 8,
+    marginLeft: 8,
   },
   row: {
     flexDirection: 'row',

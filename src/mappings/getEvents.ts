@@ -53,7 +53,6 @@ export const mapEventData = (events: any[]): Entity<EventEntity> => {
 };
 
 export const mapVenueData = (venues: any[]): Entity<VenueEntity> => {
-
   if (venues.length === 0)
     return {
       byId: {},
@@ -81,7 +80,6 @@ export const mapVenueData = (venues: any[]): Entity<VenueEntity> => {
 };
 
 export const mapCategoriesData = (categories: any[]): Entity<VenueEntity> => {
-
   if (categories.length === 0)
     return {
       byId: {},
@@ -89,8 +87,14 @@ export const mapCategoriesData = (categories: any[]): Entity<VenueEntity> => {
     };
 
   let finalCategories = {
-    byId: {},
-    ids: [],
+    byId: {
+      100: {
+        id: 100,
+        name: 'All events',
+        subCategories: [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111],
+      },
+    },
+    ids: [100],
   };
 
   categories.map((category: any) => {

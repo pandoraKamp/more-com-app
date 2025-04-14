@@ -205,18 +205,6 @@ const mockData = {
       latitude: 37.975,
       longitude: 23.735,
     },
-    {
-      id: 94,
-      name: 'Δημοτικό κινηματοθέατρο Σινεακ',
-      latitude: 37.9421,
-      longitude: 23.6523,
-    },
-    {
-      id: 95,
-      name: 'Θερινός Κινηματογράφος Απόλλων',
-      latitude: 37.975,
-      longitude: 23.735,
-    },
   ],
   events: {
     ['GR']: [
@@ -452,7 +440,7 @@ const mockData = {
         name: 'Υπάρχω',
         startDate: '2025-04-10T00:10:22',
         endDate: '2025-04-16T00:10:22',
-        venueIds: [94],
+        venueIds: [92],
         country: 'GR',
         imageUrl: '/getattachment/92849EB5-0AF9-4935-8FBA-D06DCF278D28/evg_uparkho_1742_38.png',
         isCarousel: false,
@@ -482,7 +470,7 @@ const mockData = {
         name: 'Spirited Away (2001) - Hayao Miyazaki',
         startDate: '2025-05-20T00:10:22',
         endDate: null,
-        venueIds: [95],
+        venueIds: [93],
         country: 'GR',
         imageUrl: '/getattachment/86D9C224-537C-4EE7-A506-90867286AC90/evg_spiritedaway2001-hayaomiy_1713_1220.png',
         isCarousel: false,
