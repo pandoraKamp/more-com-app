@@ -1,11 +1,11 @@
 import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import dayjs from 'dayjs';
 
 import { Theme } from '@theme';
 import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
+import { useEventStore } from '@store';
 
 type HomeCardProps = {
   imageUrl?: string;
@@ -18,6 +18,7 @@ type HomeCardProps = {
 
 const HomeCard = (props: HomeCardProps) => {
   const { imageUrl, title, date, venue, isFavorite, isLoading } = props;
+  const { venues } = useEventStore();
 
   return isLoading ? (
     <SkeletonContent
@@ -50,9 +51,9 @@ const HomeCard = (props: HomeCardProps) => {
         {title}
       </Text>
       <View style={{ flexGrow: 1 }} />
-      <Text style={[styles.caption, { color: Theme.colors.purple[500] }]}>{dayjs(date).format('D MMM')}</Text>
+      <Text style={[styles.caption, { color: Theme.colors.purple[500] }]}>{date}</Text>
       <Spacer spacing={2} />
-      <Text style={[styles.caption, { color: Theme.colors.grey[900] }]}>{venue}</Text>
+      <Text style={[styles.caption, { color: Theme.colors.grey[900] }]}>{venues.byId?.[venue]?.name}</Text>
     </Pressable>
   );
 };

@@ -36,7 +36,7 @@ const HomeArtsSection = (props: HomeSectionProps) => {
       return (
         <View>
           {item.map((eventId, index) => {
-            const event = events.entities[eventId];
+            const event = events.byId[eventId];
             const isFirst = index === 0;
             const isLast = index === item.length - 1;
             return (
@@ -44,8 +44,8 @@ const HomeArtsSection = (props: HomeSectionProps) => {
                 <HomeArtsCard
                   imageUrl={event?.imageUrl}
                   title={event?.name}
-                  date={event?.startDate}
-                  venue={event?.location}
+                  date={event?.date}
+                  venue={event?.venue}
                   isFavorite={favorites.includes(eventId)}
                   isLoading={isLoading}
                 />
@@ -55,7 +55,7 @@ const HomeArtsSection = (props: HomeSectionProps) => {
         </View>
       );
     },
-    [events.entities, favorites, isLoading],
+    [events.byId, favorites, isLoading],
   );
 
   const Separator = useMemo(

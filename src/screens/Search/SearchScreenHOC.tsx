@@ -26,11 +26,13 @@ const SearchScreenHOC = () => {
     return () => Intercom.setLauncherVisibility(Visibility.GONE);
   });
 
+  const hasCategories = categories?.ids.length > 1;
+
   useEffect(() => {
     fetchData();
   }, [fetchData]);
 
-  if (loading) {
+  if (!hasCategories && loading) {
     return (
       <View style={styles.centered}>
         <Text>Loading...</Text>
@@ -46,7 +48,6 @@ const SearchScreenHOC = () => {
     );
   }
 
-  const hasCategories = categories?.ids.length > 1;
 
   return <View style={styles.container}>{hasCategories ? <SearchScreen /> : <SearchEmptyState />}</View>;
 };

@@ -26,10 +26,10 @@ const HomeCarousel = (props: Props) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loadedImages, setLoadedImages] = useState<Set<string>>(new Set());
   const skeletonItems = ['skeleton-1', 'skeleton-2', 'skeleton-3'];
-
+  
   const renderItem = useCallback(
     ({ item }: { item: string }) => {
-      const event = events.entities[item];
+      const event = events.byId[item];
       const uri = event?.imageUrl;
 
       const isImageLoaded = loadedImages.has(item);

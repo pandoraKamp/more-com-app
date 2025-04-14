@@ -1,11 +1,13 @@
 import { Dimensions, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import dayjs from 'dayjs';
+import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
-import { Theme } from '@theme';
+import { useEventStore } from '@store';
+
 import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
-import SkeletonContent from 'react-native-skeleton-content-nonexpo';
+
+import { Theme } from '@theme';
 
 type HomeCardProps = {
   imageUrl: string;
@@ -16,8 +18,9 @@ type HomeCardProps = {
   isLoading: boolean;
 };
 
-const HomeCard = (props: HomeCardProps) => {
+const HomeArtCard = (props: HomeCardProps) => {
   const { imageUrl, title, date, venue, isFavorite, isLoading } = props;
+  const {venues} = useEventStore();
   const { width: screenWidth } = Dimensions.get('window');
   const IMAGE_SIZE = 64;
   const PADDING_HORIZONTAL = 8;
@@ -64,10 +67,10 @@ const HomeCard = (props: HomeCardProps) => {
         </Text>
         <View style={{ flexGrow: 1 }} />
         <View style={styles.row}>
-          <Text style={[styles.caption, styles.date]}>{dayjs(date).format('D MMM')}</Text>
+          <Text style={[styles.caption, styles.date]}>{date}</Text>
           <Spacer spacing={4} horizontal />
           <Text style={[styles.caption, styles.venue]} numberOfLines={1}>
-            {venue}
+            {venues.byId?.[venue]?.name}
           </Text>
         </View>
       </View>
@@ -117,4 +120,4 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
 });
-export default HomeCard;
+export default HomeArtCard;

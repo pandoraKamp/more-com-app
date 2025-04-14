@@ -34,26 +34,19 @@ const HomeScreen = () => {
     loading: state.loading,
     error: state.error,
   }));
-  const [isLoading, setIsLoading] = useState(true);
-  const carouselEvents = events.ids.filter((eventId) => events.entities[eventId].isCampaign);
-  const popularEvents = events.ids.filter((eventId) => events.entities[eventId].isPopular);
-  const featuredEvents = events.ids.filter((eventId) => events.entities[eventId].isFeatured);
-  const recentlyAddedEvents = events.ids.filter((eventId) => events.entities[eventId].isRecentlyAdded);
-  const theatreEvents = events.ids.filter((eventId) => events.entities[eventId].categoryId === 101);
-  const musicEvents = events.ids.filter((eventId) => events.entities[eventId].categoryId === 102);
-  const cinemaEvents = events.ids.filter((eventId) => events.entities[eventId].categoryId === 111);
+  const carouselEvents = events.ids.filter((eventId) => events.byId[eventId].isCarousel);
+  const popularEvents = events.ids.filter((eventId) => events.byId[eventId].isPopular);
+  const featuredEvents = events.ids.filter((eventId) => events.byId[eventId].isFeatured);
+  const recentlyAddedEvents = events.ids.filter((eventId) => events.byId[eventId].isRecentlyAdded);
+  const theatreEvents = events.ids.filter((eventId) => events.byId[eventId].categoryId === 101);
+  const musicEvents = events.ids.filter((eventId) => events.byId[eventId].categoryId === 102);
+  const cinemaEvents = events.ids.filter((eventId) => events.byId[eventId].categoryId === 111);
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
     fetchData({ country: selectedCountry });
   }, [fetchData, selectedCountry]);
-
-  useEffect(() => {
-    if (events.ids.length > 0) {
-      setIsLoading(false);
-    }
-  }, [events]);
 
   const selected = useMemo(() => {
     return countries.find((country) => country.countryCode === selectedCountry);
@@ -62,46 +55,46 @@ const HomeScreen = () => {
   const SectionListHeader = useMemo(
     () => () => {
       return (
-        <HomeHeader selectedCountryName={selected?.name} onCountryPress={openCountryModal} isLoading={isLoading} />
+        <HomeHeader selectedCountryName={selected?.name} onCountryPress={openCountryModal} isLoading={loading} />
       );
     },
-    [selected, isLoading],
+    [selected, loading],
   );
 
   const renderSectionHeader = useMemo(
     () =>
       ({ title, id }: { title: string; id: string }) => {
         return id === 'carousel' || id === 'banner' ? null : (
-          <HomeSectionHeader id={id} title={title} isLoading={isLoading} />
+          <HomeSectionHeader id={id} title={title} isLoading={loading} />
         );
       },
-    [isLoading],
+    [loading],
   );
 
   const renderCarousel = useMemo(
     () => () => {
-      return <HomeCarousel campaignEvents={carouselEvents} isLoading={isLoading} />;
+      return <HomeCarousel campaignEvents={carouselEvents} isLoading={loading} />;
     },
-    [carouselEvents, isLoading],
+    [carouselEvents, loading],
   );
 
   const renderBanner = useMemo(
     () => () => {
-      return <HomeBanner isLoading={isLoading} />;
+      return <HomeBanner isLoading={loading} />;
     },
-    [isLoading],
+    [loading],
   );
 
   const renderItem = useMemo(
     () =>
       ({ id, events }: { id: string; events: any }) => {
         return artSections.includes(id) ? (
-          <HomeArtsSection sectionEvents={events} favorites={favouriteEvents} isLoading={isLoading} />
+          <HomeArtsSection sectionEvents={events} favorites={favouriteEvents} isLoading={loading} />
         ) : (
-          <HomeSection sectionEvents={events} favorites={favouriteEvents} isLoading={isLoading} />
+          <HomeSection sectionEvents={events} favorites={favouriteEvents} isLoading={loading} />
         );
       },
-    [isLoading, recentlyAddedEvents, featuredEvents, popularEvents, favouriteEvents],
+    [loading, recentlyAddedEvents, featuredEvents, popularEvents, favouriteEvents],
   );
 
   const SectionListFooter = useMemo(

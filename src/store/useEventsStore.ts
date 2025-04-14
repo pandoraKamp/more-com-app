@@ -1,57 +1,47 @@
 import { create } from 'zustand';
-import { fetchFavorites, fetchNormalizedData } from '../api/mockData'; // Simulated API
+import { fetchCategories, fetchEvents, fetchFavorites, fetchVenues } from '../api/mockData'; // Simulated API
+import { mapCategoriesData, mapEventData, mapVenueData } from '../mappings/getEvents';
 
 const useEventStore = create((set, get) => ({
   categories: {
-    entities: {},
+    byId: {},
     ids: [],
   },
   events: {
-    entities: {},
+    byId: {},
+    ids: [],
+  },
+  venues: {
+    byId: {},
     ids: [],
   },
   favorites: [],
   categoryEventMapping: {},
-  loading: false,
+  loading: true,
   error: null,
 
   fetchData: async ({ country }: { country: 'string' }) => {
     set({ loading: true, error: null });
     try {
-      const { categories, events, categoryEventMapping } = await fetchNormalizedData({country});
+      const { categories } = await fetchCategories();
+      const normalizedCategories = await mapCategoriesData(categories);
+      const events = await fetchEvents(country);
+      const normalizedEvents = mapEventData(events);
       const favorites = await fetchFavorites();
-      console.log({favorites})
+      const venues = await fetchVenues();
+      const normalizedVenues = mapVenueData(venues);
+
       set({
-        categories: {
-          entities: categories.entities,
-          ids: categories.ids,
-        },
-        events: {
-          entities: events.entities,
-          ids: events.ids,
-        },
-        categoryEventMapping,
+        categories: normalizedCategories,
+        events: normalizedEvents,
+        venues: normalizedVenues,
         loading: false,
-        favorites: favorites
+        favorites: favorites,
       });
     } catch (error) {
+      console.log({ error });
       set({ error: 'Failed to fetch data', loading: false });
     }
-  },
-
-  getEventsByCategory: (categoryId: number) => {
-    const categoryEventIds = get().categoryEventMapping[categoryId] || [];
-    return categoryEventIds.map((eventId: number) => get().events.entities[eventId]);
-  },
-
-  getCategories: () => {
-    const categories = get().categories;
-    return categories.ids.map((id) => categories.entities[id]);
-  },
-
-  getAllEvents: () => {
-    const events = get().events;
-    return events.ids.map((id) => events.entities[id]);
   },
 }));
 

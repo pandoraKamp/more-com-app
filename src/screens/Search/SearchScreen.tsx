@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, TextInput, SafeAreaView, View, FlatList, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, TextInput, SafeAreaView, View, FlatList, TouchableOpacity, Dimensions } from 'react-native';
 import { useT } from '@transifex/react';
 
 import useEventStore from '../../store/useEventsStore';
@@ -8,6 +8,8 @@ import Spacer from '@components/Spacer';
 import IconButton from '@components/buttons/IconButton';
 
 import { Theme } from '@theme';
+import Container from '@components/Container';
+import { MoreIcons } from '@components/icons';
 
 const SearchScreen = () => {
   const t = useT();
@@ -17,17 +19,18 @@ const SearchScreen = () => {
     loading: state.loading,
     error: state.error,
   }));
+  const { width: screenWidth } = Dimensions.get('window');
 
   const CategoryTile = (props) => {
     const { categoryId } = props;
     return (
-      <TouchableOpacity style={styles.tile}>
+      <TouchableOpacity style={[{ maxWidth: screenWidth / 2 - 18 - 8 }, styles.tile]}>
         <View style={styles.row}>
-          <Text style={styles.tileTitle}>{categories.entities[categoryId]?.name}</Text>
+          <Text style={styles.tileTitle}>{categories.byId[categoryId]?.name}</Text>
           <IconButton name="chevron-right" size={24} color={Theme.colors.darkBlue[900]} />
         </View>
         <Spacer spacing={6} />
-        <Text style={styles.tileSubtitle}>{categories.entities[categoryId]?.hashtag}</Text>
+        <Text style={styles.tileSubtitle}>{categories.byId[categoryId]?.hashtag}</Text>
       </TouchableOpacity>
     );
   };
@@ -35,9 +38,11 @@ const SearchScreen = () => {
   const renderCategory = ({ item }) => <CategoryTile categoryId={item} />;
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
-      <View style={styles.container}>
-        <Spacer spacing={24} />
+    <Container>
+      <Spacer spacing={24} />
+      <View style={{ flexDirection: 'row', alignItems: 'center'}}>
+        <MoreIcons size={24} name={'chevron-left'} color={Theme.colors.darkBlue[900]}/>
+        <Spacer spacing={12} horizontal/>
         <View style={styles.inputContainer}>
           <IconButton name="search" size={24} color={Theme.colors.darkBlue[900]} />
           <Spacer spacing={4} horizontal />
@@ -47,28 +52,24 @@ const SearchScreen = () => {
             placeholderTextColor={Theme.colors.darkBlue[300]}
           />
         </View>
-        <Spacer spacing={24} />
-        <Text style={styles.title}>{t('Browse all')}</Text>
-        <Spacer spacing={8} />
-        <FlatList
-          data={categories.ids}
-          renderItem={renderCategory}
-          keyExtractor={(item) => item.toString()}
-          numColumns={2}
-          columnWrapperStyle={styles.rowWrapper}
-        />
       </View>
-    </SafeAreaView>
+      <Spacer spacing={24} />
+      <Text style={styles.title}>{t('Browse all')}</Text>
+      <Spacer spacing={8} />
+      <FlatList
+        data={categories.ids}
+        renderItem={renderCategory}
+        keyExtractor={(item) => item.toString()}
+        numColumns={2}
+      />
+    </Container>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingHorizontal: 16,
-  },
   inputContainer: {
-    backgroundColor: '#fff',
+    flex: 1,
+    backgroundColor: Theme.colors.white,
     flexDirection: 'row',
     alignItems: 'center',
     borderColor: Theme.colors.darkBlue[300],
@@ -79,6 +80,8 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
+    fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.body2,
   },
   title: {
     fontFamily: Theme.fonts.fontFamily.semibold,
@@ -106,9 +109,6 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.caption,
     color: Theme.colors.purple[500],
-  },
-  rowWrapper: {
-    justifyContent: 'space-between',
   },
 });
 

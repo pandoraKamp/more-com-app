@@ -19,13 +19,13 @@ const HomeSection = (props: HomeSectionProps) => {
   const renderItem = useMemo(
     () =>
       ({ item }: { item: number }) => {
-        const event = events.entities[item];
+        const event = events.byId[item];
         return (
           <HomeCard
             imageUrl={event.imageUrl}
             title={event.name}
-            date={event.startDate}
-            venue={event.location}
+            date={event.date}
+            venue={event.venue}
             isFavorite={favorites.includes(item)}
             isLoading={false}
           />
