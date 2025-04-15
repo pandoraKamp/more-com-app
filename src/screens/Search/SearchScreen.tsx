@@ -89,7 +89,7 @@ const SearchScreen = () => {
           <ScrollView
             showsHorizontalScrollIndicator={false}
             horizontal
-            contentContainerStyle={{ maxWidth: screenWidth - 16, flexWrap: 'wrap', paddingHorizontal: 8 }}
+            contentContainerStyle={[{ maxWidth: screenWidth - 16 }, styles.venueContainer]}
           >
             {venues.ids.map((venueId: string) => renderVenue(venueId))}
           </ScrollView>
@@ -146,14 +146,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 24,
     paddingHorizontal: 8,
-    paddingVertical: Platform.OS === 'ios' ? 4 : 0,
-    height: Platform.OS === 'ios' ? 32 : 40,
+    paddingVertical: 4,
+    height: 32,
     width: '90%',
   },
   input: {
     flex: 1,
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
+    paddingVertical: 0,
   },
   title: {
     fontFamily: Theme.fonts.fontFamily.semibold,
@@ -185,6 +186,7 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.caption,
     color: Theme.colors.purple[500],
   },
+  venueContainer: { flexWrap: 'wrap', paddingHorizontal: 8 },
 });
 
 export default SearchScreen;
