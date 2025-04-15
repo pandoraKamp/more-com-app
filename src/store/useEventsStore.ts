@@ -1,48 +1,116 @@
 import { create } from 'zustand';
-import { fetchCategories, fetchEvents, fetchFavorites, fetchVenues } from '../api/mockData'; // Simulated API
+import { createJSONStorage, persist, StateStorage } from 'zustand/middleware';
+import { MMKV } from 'react-native-mmkv';
+
+import { fetchCategories, fetchEvents, fetchFavorites, fetchVenues } from '../api/mockData';
 import { mapCategoriesData, mapEventData, mapVenueData } from '../mappings/getEvents';
 
-const useEventStore = create((set, get) => ({
+const userStorage = new MMKV({
+  id: 'token-storage',
+  encryptionKey: 'to_be_replaced',
+});
+
+const mmkvStorage: StateStorage = {
+  setItem: (name, value) => {
+    return userStorage.set(name, value);
+  },
+  getItem: (name) => {
+    const value = userStorage.getString(name);
+    return value ?? null;
+  },
+  removeItem: (name) => {
+    return userStorage.delete(name);
+  },
+};
+
+type EventStoreState = {
   categories: {
-    byId: {},
-    ids: [],
-  },
+    byId: Record<string, { name: string; hashtag: string }>;
+    ids: string[];
+  };
   events: {
-    byId: {},
-    ids: [],
-  },
+    byId: Record<string, any>;
+    ids: string[];
+  };
   venues: {
-    byId: {},
-    ids: [],
-  },
-  favorites: [],
-  categoryEventMapping: {},
-  loading: true,
-  error: null,
+    byId: Record<string, any>;
+    ids: string[];
+  };
+  recentlySearchedEvents: number[];
+  setRecentlySearchedEvents: (eventIds: number[]) => void;
 
-  fetchData: async ({ country }: { country: 'string' }) => {
-    set({ loading: true, error: null });
-    try {
-      const { categories } = await fetchCategories();
-      const normalizedCategories = await mapCategoriesData(categories);
-      const events = await fetchEvents(country);
-      const normalizedEvents = mapEventData(events);
-      const favorites = await fetchFavorites();
-      const venues = await fetchVenues();
-      const normalizedVenues = mapVenueData(venues);
+  recentlySearchedVenues: number[];
+  setRecentlySearchedVenues: (venueIds: number[]) => void;
+  favorites: string[];
+  categoryEventMapping: Record<string, string[]>;
+  loading: boolean;
+  error: string | null;
+  fetchData: (params: { country: string }) => Promise<void>;
+};
 
-      set({
-        categories: normalizedCategories,
-        events: normalizedEvents,
-        venues: normalizedVenues,
-        loading: false,
-        favorites: favorites,
-      });
-    } catch (error) {
-      console.log({ error });
-      set({ error: 'Failed to fetch data', loading: false });
-    }
-  },
-}));
+const useEventStore = create(
+  persist(
+    (set, get) => ({
+      categories: {
+        byId: {},
+        ids: [],
+      },
+      events: {
+        byId: {},
+        ids: [],
+      },
+      venues: {
+        byId: {},
+        ids: [],
+      },
+      recentlySearchedEvents: [],
+      setRecentlySearchedEvents: (eventIds: number[] | ((prev: number[]) => number[])) =>
+        set((state) => ({
+          recentlySearchedEvents: typeof eventIds === 'function' ? eventIds(state.recentlySearchedEvents) : eventIds,
+        })),
+      setRecentlySearchedVenues: (venueIds: number[] | ((prev: number[]) => number[])) =>
+        set((state) => ({
+          recentlySearchedVenues: typeof venueIds === 'function' ? venueIds(state.recentlySearchedVenues) : venueIds,
+        })),
+      recentlySearchedVenues: [],
+      favorites: [],
+      categoryEventMapping: {},
+      loading: true,
+      error: null,
+
+      fetchData: async ({ country }: { country: string }) => {
+        set({ loading: true, error: null });
+        try {
+          const { categories } = await fetchCategories();
+          const normalizedCategories = await mapCategoriesData(categories);
+          const events = await fetchEvents(country);
+          const normalizedEvents = mapEventData(events);
+          const favorites = await fetchFavorites();
+          const venues = await fetchVenues();
+          const normalizedVenues = mapVenueData(venues);
+
+          set({
+            categories: normalizedCategories,
+            events: normalizedEvents,
+            venues: normalizedVenues,
+            loading: false,
+            favorites: favorites,
+          });
+        } catch (error) {
+          console.log({ error });
+          set({ error: 'Failed to fetch data', loading: false });
+        }
+      },
+    }),
+    {
+      name: 'event-store',
+      storage: createJSONStorage(() => mmkvStorage),
+      partialize: (state: EventStoreState) => ({
+        recentlySearchedEvents: state.recentlySearchedEvents,
+        recentlySearchedVenues: state.recentlySearchedVenues,
+      }),
+    },
+  ),
+);
 
 export default useEventStore;

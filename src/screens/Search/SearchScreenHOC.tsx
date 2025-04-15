@@ -7,7 +7,7 @@ import Intercom, { Visibility } from '@intercom/intercom-react-native';
 import useEventStore from '../../store/useEventsStore';
 
 import SearchEmptyState from './EmptyState';
-import SearchScreen from './SearchScreen';
+import SearchLandingScreen from './SearchLandingScreen';
 
 import { Theme } from '@theme';
 
@@ -48,8 +48,7 @@ const SearchScreenHOC = () => {
     );
   }
 
-
-  return <View style={styles.container}>{hasCategories ? <SearchScreen /> : <SearchEmptyState />}</View>;
+  return <View style={styles.container}>{hasCategories ? <SearchLandingScreen /> : <SearchEmptyState />}</View>;
 };
 
 const styles = StyleSheet.create({

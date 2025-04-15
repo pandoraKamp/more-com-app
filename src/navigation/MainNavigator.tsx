@@ -15,12 +15,12 @@ import BottomBarBackground from './BottomBarBackground';
 import SearchTabBarButton from './SearchTabBarButton';
 
 // Screens
-import SearchScreen from '../screens/Search/SearchScreenHOC';
 import HomeScreen from '../screens/Home/HomeScreen';
 import LoginPromptScreen from '@screens/LoginPromptScreen';
 import FavouritesStack from './FavouritesStack';
 import OrdersStack from './OrdersStack';
 import ProfileStack from './ProfileStack';
+import SearchStack from './SearchStack';
 
 const Stack = createNativeStackNavigator();
 
@@ -91,8 +91,8 @@ export default function MainNavigator() {
           }}
         />
         <Tab.Screen
-          name="Search"
-          component={SearchScreen}
+          name="SearchStack"
+          component={SearchStack}
           options={({ navigation }) => ({
             tabBarButton: (props: BottomTabBarButtonProps) => (
               <SearchTabBarButton

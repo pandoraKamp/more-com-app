@@ -1,107 +1,125 @@
-import React, { useMemo } from 'react';
-import {
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-  FlatList,
-  TouchableOpacity,
-  Dimensions,
-  Platform,
-  SafeAreaView,
-  ScrollView,
-} from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { StyleSheet, TextInput, View, Platform, SafeAreaView, SectionList, Text, Pressable } from 'react-native';
 import { useT } from '@transifex/react';
-import { useNavigation } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import useEventStore from '../../store/useEventsStore';
 
 import Spacer from '@components/Spacer';
 import IconButton from '@components/buttons/IconButton';
+import RecentlySearched from './RecentlySearched';
+import HomeArtCard from '@screens/Home/HomeArtsCard';
 
 import { Theme } from '@theme';
 
 const SearchScreen = () => {
   const t = useT();
   const navigation = useNavigation();
-  const { categories, venues } = useEventStore();
-  const { width: screenWidth } = Dimensions.get('window');
+  const { events, venues, favorites, setRecentlySearchedVenues, setRecentlySearchedEvents } = useEventStore();
+  const isFocused = useIsFocused();
+  const inputRef = useRef<TextInput>(null);
+  const [searchPhrase, setSearchPhrase] = useState<string>(null);
+  const [filteredEvents, setFilteredEvents] = useState(events.ids);
+  const [filteredVenues, setFilteredVenues] = useState(venues.ids);
 
-  const CategoryTile = (props) => {
-    const { categoryId } = props;
-    return (
-      <TouchableOpacity style={[styles.tile]}>
-        <View style={styles.row}>
-          <Text style={styles.tileTitle}>{categories.byId[categoryId]?.name}</Text>
-          <IconButton name="chevron-right" size={24} color={Theme.colors.darkBlue[900]} />
-        </View>
-        <Spacer spacing={6} />
-        <Text style={styles.tileSubtitle}>{categories.byId[categoryId]?.hashtag}</Text>
-      </TouchableOpacity>
-    );
-  };
+  useEffect(() => {
+    inputRef?.current?.focus();
+  }, [isFocused]);
 
-  const renderCategory = ({ item }) => <CategoryTile categoryId={item} />;
+  useEffect(() => {
+    if (!searchPhrase || searchPhrase.trim() === '') {
+      setFilteredEvents(events.ids);
+      setFilteredVenues(venues.ids);
+      return;
+    }
+    const lowercased = searchPhrase.toLowerCase();
+    setFilteredEvents(events.ids.filter((id) => events.byId[id]?.name?.toLowerCase().includes(lowercased)));
+    setFilteredVenues(venues.ids.filter((id) => venues.byId[id]?.name?.toLowerCase().includes(lowercased)));
+  }, [searchPhrase, events, venues]);
 
-  const Header = useMemo(
-    () => () => {
-      return (
-        <>
-          <Text style={styles.title}>{t('Browse categories')}</Text>
-          <Spacer spacing={8} />
-        </>
-      );
-    },
-    [navigation],
+  const renderSectionHeader = useMemo(
+    () =>
+      ({ section }: { section: { title: string; id: string; data: string[] } }) => {
+        if (!section.data || section.data.length === 0) return null;
+
+        return section.id === 'events' ? (
+          <Text style={styles.sectionHeader}>{section.title}</Text>
+        ) : (
+          <>
+            {filteredEvents.length > 0 ? <Spacer spacing={24} /> : null}
+            <Text style={styles.sectionHeader}>{section.title}</Text>
+          </>
+        );
+      },
+    [filteredEvents],
   );
 
-  const renderVenue = useMemo(
-    () => (item: string) => {
-      return (
-        <TouchableOpacity
-          style={{
-            backgroundColor: Theme.colors.white,
-            padding: 8,
-            borderRadius: 8,
-            marginRight: 8,
-            marginBottom: 8,
-          }}
-        >
-          <Text
-            style={{ fontFamily: Theme.fonts.fontFamily.normal, color: Theme.colors.darkBlue[900] }}
-            numberOfLines={1}
+  const renderEventItem = useMemo(
+    () =>
+      ({ id }: { id: string }) => {
+        const event = events.byId[id];
+        console.log({ id });
+        return (
+          <HomeArtCard
+            imageUrl={event.imageUrl}
+            title={event.name}
+            date={event.date}
+            venue={event.venue}
+            isFavorite={favorites.includes(id)}
+            isLoading={false}
+            style={{ width: '100%' }}
+          />
+        );
+      },
+    [filteredEvents, events],
+  );
+
+  const renderVenueItem = useMemo(
+    () =>
+      ({ id }: { id: string }) => {
+        const venue = venues.byId[id];
+        return (
+          <Pressable
+            style={{
+              backgroundColor: Theme.colors.white,
+              borderRadius: 8,
+              padding: 8,
+              justifyContent: 'space-between',
+            }}
           >
-            {venues.byId[item].name}
-          </Text>
-        </TouchableOpacity>
-      );
+            <Text style={styles.title}>{venue?.name}</Text>
+            <Text style={[styles.caption, styles.venue]} numberOfLines={1}>
+              {venue?.city}, {venue?.area}
+            </Text>
+          </Pressable>
+        );
+      },
+    [venues, filteredVenues],
+  );
+
+  const Separator = useMemo(
+    () => () => {
+      return <Spacer spacing={8} />;
     },
     [],
   );
 
   const Footer = useMemo(
     () => () => {
-      return (
-        <>
-          <Spacer spacing={24} />
-          <Text style={styles.title}>{t('Browse venues')}</Text>
-          <Spacer spacing={8} />
-          <ScrollView
-            showsHorizontalScrollIndicator={false}
-            horizontal
-            contentContainerStyle={[{ maxWidth: screenWidth - 16 }, styles.venueContainer]}
-          >
-            {venues.ids.map((venueId: string) => renderVenue(venueId))}
-          </ScrollView>
-          <Spacer spacing={300} />
-        </>
-      );
+      return <Spacer spacing={100} />;
     },
-    [navigation],
+    [],
+  );
+
+  const EmptyState = useMemo(
+    () => () => {
+      return <Text style={styles.sectionHeader}>{t(`No matches for '${searchPhrase}'`)}</Text>;
+    },
+    [searchPhrase],
   );
 
   return (
-    <SafeAreaView>
+    <SafeAreaView style={styles.container}>
       <Spacer spacing={24} />
       <View style={styles.header}>
         <IconButton
@@ -113,30 +131,48 @@ const SearchScreen = () => {
         <Spacer spacing={12} horizontal />
         <View style={styles.inputContainer}>
           <IconButton name="search" size={24} color={Theme.colors.darkBlue[900]} />
-          <Spacer spacing={4} horizontal />
+          {Platform.OS === 'ios' ? <Spacer spacing={4} horizontal /> : null}
           <TextInput
+            ref={inputRef}
             style={styles.input}
             placeholder={t('Search anything ')}
             placeholderTextColor={Theme.colors.darkBlue[300]}
+            onChangeText={(term: string) => {
+              setSearchPhrase(term);
+            }}
           />
         </View>
       </View>
       <Spacer spacing={24} />
-      <FlatList
-        contentContainerStyle={{ paddingHorizontal: 8 }}
-        data={categories.ids}
-        renderItem={renderCategory}
-        keyExtractor={(item) => item.toString()}
-        numColumns={2}
-        ListHeaderComponent={Header}
-        ListFooterComponent={Footer}
-        showsVerticalScrollIndicator={false}
-      />
+      <View style={{ paddingHorizontal: 16 }}>
+        {!searchPhrase ? (
+          <RecentlySearched />
+        ) : filteredEvents.length === 0 && filteredVenues.length === 0 ? (
+          <EmptyState />
+        ) : (
+          <SectionList
+            sections={[
+              { id: 'events', title: t('Events'), data: filteredEvents },
+              { id: 'venues', title: t('Venues'), data: filteredVenues },
+            ]}
+            keyboardShouldPersistTaps={'handled'}
+            stickySectionHeadersEnabled={false}
+            showsVerticalScrollIndicator={false}
+            renderSectionHeader={({ section }) => renderSectionHeader({ section })}
+            renderItem={({ item, section }) =>
+              section.id === 'events' ? renderEventItem({ id: item }) : renderVenueItem({ id: item })
+            }
+            ItemSeparatorComponent={Separator}
+            ListFooterComponent={Footer}
+          />
+        )}
+      </View>
     </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: Theme.colors.grey[300] },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16 },
   inputContainer: {
     backgroundColor: Theme.colors.white,
@@ -156,37 +192,29 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     paddingVertical: 0,
   },
+  sectionHeader: {
+    fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.body2,
+    lineHeight: 24,
+    color: Theme.colors.darkBlue[900],
+  },
   title: {
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
-    lineHeight: 24,
-    paddingHorizontal: 8,
   },
-  tile: {
-    flex: 1,
-    backgroundColor: Theme.colors.white,
-    borderRadius: 8,
-    padding: 8,
-    marginBottom: 8,
-    marginRight: 8,
-    marginLeft: 8,
-  },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  tileTitle: {
-    fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.body1,
+  subtitle: {
+    fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.body2,
+    lineHeight: 18,
     color: Theme.colors.darkBlue[900],
   },
-  tileSubtitle: {
+  venue: { flex: 1, color: Theme.colors.grey[900] },
+  caption: {
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.caption,
-    color: Theme.colors.purple[500],
+    includeFontPadding: false,
   },
-  venueContainer: { flexWrap: 'wrap', paddingHorizontal: 8 },
 });
 
 export default SearchScreen;

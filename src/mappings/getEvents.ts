@@ -72,6 +72,8 @@ export const mapVenueData = (venues: any[]): Entity<VenueEntity> => {
         name: venue.name,
         langitude: venue.langitude,
         longitude: venue.longitude,
+        city: venue.city,
+        area: venue.area,
       },
     };
     finalVenues.ids = [...finalVenues.ids, venue.id];

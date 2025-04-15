@@ -1,4 +1,4 @@
-import { Dimensions, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Dimensions, Pressable, StyleSheet, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
@@ -16,10 +16,11 @@ type HomeCardProps = {
   venue: string;
   isFavorite: boolean;
   isLoading: boolean;
+  style?: ViewStyle;
 };
 
 const HomeArtCard = (props: HomeCardProps) => {
-  const { imageUrl, title, date, venue, isFavorite, isLoading } = props;
+  const { imageUrl, title, date, venue, isFavorite, isLoading, style } = props;
   const {venues} = useEventStore();
   const { width: screenWidth } = Dimensions.get('window');
   const IMAGE_SIZE = 64;
@@ -58,7 +59,7 @@ const HomeArtCard = (props: HomeCardProps) => {
       />
     </View>
   ) : (
-    <Pressable style={[styles.container, { width: 0.8 * screenWidth }]}>
+    <Pressable style={[styles.container, { width: 0.8 * screenWidth }, style]}>
       <FastImage source={{ uri: imageUrl }} style={styles.image} />
       <Spacer spacing={8} horizontal />
       <View style={{ flex: 1 }}>
