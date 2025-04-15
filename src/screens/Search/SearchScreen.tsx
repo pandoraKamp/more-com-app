@@ -1,5 +1,16 @@
 import React, { useMemo } from 'react';
-import { StyleSheet, Text, TextInput, View, FlatList, TouchableOpacity, Dimensions, Platform } from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  FlatList,
+  TouchableOpacity,
+  Dimensions,
+  Platform,
+  SafeAreaView,
+  ScrollView,
+} from 'react-native';
 import { useT } from '@transifex/react';
 import { useNavigation } from '@react-navigation/native';
 
@@ -36,26 +47,6 @@ const SearchScreen = () => {
     () => () => {
       return (
         <>
-          <Spacer spacing={24} />
-          <View style={styles.header}>
-            <IconButton
-              size={24}
-              name={'chevron-left'}
-              color={Theme.colors.darkBlue[900]}
-              onPress={() => navigation.goBack()}
-            />
-            <Spacer spacing={12} horizontal />
-            <View style={styles.inputContainer}>
-              <IconButton name="search" size={24} color={Theme.colors.darkBlue[900]} />
-              <Spacer spacing={4} horizontal />
-              <TextInput
-                style={styles.input}
-                placeholder={t('Search anything ')}
-                placeholderTextColor={Theme.colors.darkBlue[300]}
-              />
-            </View>
-          </View>
-          <Spacer spacing={24} />
           <Text style={styles.title}>{t('Browse categories')}</Text>
           <Spacer spacing={8} />
         </>
@@ -65,16 +56,26 @@ const SearchScreen = () => {
   );
 
   const renderVenue = useMemo(
-    () =>
-      ({ item }: { item: string }) => {
-        return (
-          <TouchableOpacity style={{backgroundColor: Theme.colors.white, padding: 8, borderRadius: 8, marginRight: 8, marginBottom: 8 }}>
-            <Text style={{ fontFamily: Theme.fonts.fontFamily.normal, color: Theme.colors.darkBlue[900] }} numberOfLines={1}>
-              {venues.byId[item].name}
-            </Text>
-          </TouchableOpacity>
-        );
-      },
+    () => (item: string) => {
+      return (
+        <TouchableOpacity
+          style={{
+            backgroundColor: Theme.colors.white,
+            padding: 8,
+            borderRadius: 8,
+            marginRight: 8,
+            marginBottom: 8,
+          }}
+        >
+          <Text
+            style={{ fontFamily: Theme.fonts.fontFamily.normal, color: Theme.colors.darkBlue[900] }}
+            numberOfLines={1}
+          >
+            {venues.byId[item].name}
+          </Text>
+        </TouchableOpacity>
+      );
+    },
     [],
   );
 
@@ -85,14 +86,14 @@ const SearchScreen = () => {
           <Spacer spacing={24} />
           <Text style={styles.title}>{t('Browse venues')}</Text>
           <Spacer spacing={8} />
-          <FlatList
-            contentContainerStyle={{ paddingHorizontal: 8, maxWidth: screenWidth - 32 }}
-            data={venues.ids}
-            renderItem={renderVenue}
-            keyExtractor={(item) => item.toString()}
-            numColumns={2}
-          />
-          <Spacer spacing={112} />
+          <ScrollView
+            showsHorizontalScrollIndicator={false}
+            horizontal
+            contentContainerStyle={{ maxWidth: screenWidth - 16, flexWrap: 'wrap', paddingHorizontal: 8 }}
+          >
+            {venues.ids.map((venueId: string) => renderVenue(venueId))}
+          </ScrollView>
+          <Spacer spacing={300} />
         </>
       );
     },
@@ -100,7 +101,27 @@ const SearchScreen = () => {
   );
 
   return (
-    <View>
+    <SafeAreaView>
+      <Spacer spacing={24} />
+      <View style={styles.header}>
+        <IconButton
+          size={24}
+          name={'chevron-left'}
+          color={Theme.colors.darkBlue[900]}
+          onPress={() => navigation.goBack()}
+        />
+        <Spacer spacing={12} horizontal />
+        <View style={styles.inputContainer}>
+          <IconButton name="search" size={24} color={Theme.colors.darkBlue[900]} />
+          <Spacer spacing={4} horizontal />
+          <TextInput
+            style={styles.input}
+            placeholder={t('Search anything ')}
+            placeholderTextColor={Theme.colors.darkBlue[300]}
+          />
+        </View>
+      </View>
+      <Spacer spacing={24} />
       <FlatList
         contentContainerStyle={{ paddingHorizontal: 8 }}
         data={categories.ids}
@@ -109,13 +130,14 @@ const SearchScreen = () => {
         numColumns={2}
         ListHeaderComponent={Header}
         ListFooterComponent={Footer}
+        showsVerticalScrollIndicator={false}
       />
-    </View>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8 },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16 },
   inputContainer: {
     backgroundColor: Theme.colors.white,
     flexDirection: 'row',
