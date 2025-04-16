@@ -110,7 +110,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
 
   const Footer = useMemo(
     () => () => {
-      return <Spacer spacing={80} />;
+      return <Spacer spacing={120} />;
     },
     [],
   );
