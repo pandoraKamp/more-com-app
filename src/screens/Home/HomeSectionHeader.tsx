@@ -1,30 +1,29 @@
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useT } from '@transifex/react';
+import SkeletonContent from 'react-native-skeleton-content-nonexpo';
+import { useNavigation } from '@react-navigation/native';
 
 import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
 import { artSections } from '../../constants/home';
-import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
-type HomeSectionHeaderProps = { id: string; title: string; isLoading: boolean };
+type HomeSectionHeaderProps = { id: string; title: string; isLoading: boolean; categoryId?: number };
 
 const HomeSectionHeader = (props: HomeSectionHeaderProps) => {
-  const { id, title, isLoading } = props;
-
+  const { id, title, isLoading, categoryId } = props;
+  const navigation = useNavigation();
   const t = useT();
   return isLoading ? (
-    <View style={{ paddingHorizontal: 16,}}>
+    <View style={{ paddingHorizontal: 16 }}>
       <Spacer spacing={24} />
       <SkeletonContent
         containerStyle={{ alignContent: 'flex-start' }}
         boneColor={Theme.colors.grey[600]}
         isLoading={true}
         useNativeDriver={false}
-        layout={[
-          { key: 'header', width: 261, height: 20, borderRadius: 4 },
-        ]}
+        layout={[{ key: 'header', width: 261, height: 20, borderRadius: 4 }]}
       />
       <Spacer spacing={16} />
     </View>
@@ -34,7 +33,10 @@ const HomeSectionHeader = (props: HomeSectionHeaderProps) => {
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>{t(title)}</Text>
         {artSections.includes(id) ? (
-          <TouchableOpacity style={styles.row}>
+          <TouchableOpacity
+            style={styles.row}
+            onPress={() => navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { categoryId, fromHome: true } })}
+          >
             <Text style={styles.seeAllButton}>{t('See all')}</Text>
             <Spacer spacing={8} horizontal />
             <MoreIcons name="chevron-right" size={20} color={Theme.colors.purple[500]} />

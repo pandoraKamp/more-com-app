@@ -7,13 +7,23 @@ import { useT } from '@transifex/react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 type SearchHeaderProps = {
+  fromHome?: boolean;
   onPress: () => void;
 };
 
 const SearchHeader = (props: SearchHeaderProps) => {
-  const { onPress } = props;
+  const { fromHome, onPress } = props;
   const navigation = useNavigation();
   const t = useT();
+
+  const handleBack = () => {
+    if (fromHome) {
+      navigation.navigate('Home');
+    } else {
+      navigation.goBack();
+    }
+  };
+
   return (
     <>
       <Spacer spacing={24} />
@@ -22,7 +32,7 @@ const SearchHeader = (props: SearchHeaderProps) => {
           size={24}
           name={'chevron-left'}
           color={Theme.colors.darkBlue[900]}
-          onPress={() => navigation.goBack()}
+          onPress={handleBack}
         />
         <Spacer spacing={12} horizontal />
         <Pressable style={styles.inputContainer} onPress={onPress}>

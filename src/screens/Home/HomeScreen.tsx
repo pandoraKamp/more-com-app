@@ -63,9 +63,9 @@ const HomeScreen = () => {
 
   const renderSectionHeader = useMemo(
     () =>
-      ({ title, id }: { title: string; id: string }) => {
+      ({ title, id, categoryId }: { title: string; id: string, categoryId?: number }) => {
         return id === 'carousel' || id === 'banner' ? null : (
-          <HomeSectionHeader id={id} title={title} isLoading={loading} />
+          <HomeSectionHeader id={id} title={title} isLoading={loading} categoryId={categoryId}/>
         );
       },
     [loading],
@@ -126,14 +126,14 @@ const HomeScreen = () => {
             { id: 'featured', title: t('Featured'), data: [''], events: featuredEvents },
             { id: 'recently_added', title: t('Recently Added'), data: [''], events: recentlyAddedEvents },
             { id: 'banner', title: '', data: [''] },
-            { id: 'theatre', title: t('Theatre'), data: [''], events: theatreEvents },
-            { id: 'music', title: t('Music'), data: [''], events: musicEvents },
-            { id: 'cinema', title: t('Cinema'), data: [''], events: cinemaEvents },
+            { id: 'theatre', title: t('Theatre'), data: [''], events: theatreEvents, categoryId: 101 },
+            { id: 'music', title: t('Music'), data: [''], events: musicEvents, categoryId: 102 },
+            { id: 'cinema', title: t('Cinema'), data: [''], events: cinemaEvents, categoryId: 111 },
           ]}
           renderItem={({ section: { events, id } }) =>
             id === 'carousel' ? renderCarousel() : id === 'banner' ? renderBanner() : renderItem({ id, events })
           }
-          renderSectionHeader={({ section: { id, title } }) => renderSectionHeader({ title, id })}
+          renderSectionHeader={({ section: { id, title, categoryId } }) => renderSectionHeader({ title, id, categoryId })}
           ListHeaderComponent={SectionListHeader}
           ListFooterComponent={SectionListFooter}
         />

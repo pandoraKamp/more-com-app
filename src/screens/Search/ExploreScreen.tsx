@@ -27,6 +27,7 @@ type ExploreScreenProps = {
   route: {
     params: {
       categoryId: number;
+      fromHome?: boolean;
     };
   };
 };
@@ -36,6 +37,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   const { navigation, route } = props;
   const { categories, subCategories, events, favorites } = useEventStore();
   const categoryId = route.params?.categoryId;
+  const fromHome = route.params?.fromHome;
   const isAllEvents = categoryId === 100;
   const [filteredEvents, setFilteredEvents] = useState(events.ids);
   const [selectedSubCategoryIds, setSelectedSubCategoryIds] = useState<number[]>([]);
@@ -130,7 +132,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <SearchHeader onPress={() => navigation.navigate('SearchScreen')} />
+      <SearchHeader onPress={() => navigation.navigate('SearchScreen')} fromHome={fromHome}/>
       <View style={{ flex: 1 }}>
         <FlatList
           data={filteredEvents}
