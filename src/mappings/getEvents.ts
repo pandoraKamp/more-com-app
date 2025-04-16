@@ -40,6 +40,7 @@ export const mapEventData = (events: any[]): Entity<EventEntity> => {
         name: event.name,
         date: getEventDate(event.startDate, event.endDate),
         venue: event.venueIds.length > 1 ? 87 : event.venueIds[0],
+        venueIds: event.venueIds,
         country: event.country,
         imageUrl: `https://www.more.com${event.imageUrl}`,
         isCarousel: event.isCarousel,
@@ -71,7 +72,7 @@ export const mapVenueData = (venues: any[]): Entity<VenueEntity> => {
       [venue.id]: {
         id: venue.id,
         name: venue.name,
-        langitude: venue.langitude,
+        latitude: venue.latitude,
         longitude: venue.longitude,
         city: venue.city,
         area: venue.area,
@@ -110,7 +111,7 @@ export const mapCategoriesData = (categories: any[], events: any[]): Entity<Venu
       id: category.id,
       name: category.name,
       subCategories: Array.from(usedSubCategoryIds),
-      langitude: category.langitude,
+      latitude: category.latitude,
       longitude: category.longitude,
     };
     finalCategories.ids.push(category.id);

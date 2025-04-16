@@ -1,13 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  FlatList,
-  Platform,
-  SafeAreaView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { FlatList, Platform, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
@@ -120,7 +112,10 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   const MapButton = useMemo(
     () => () => {
       return (
-        <TouchableOpacity style={[styles.mapButton, { bottom: Platform.OS === 'android' ? 100 : 100 - bottom }]}>
+        <TouchableOpacity
+          style={[styles.mapButton, { bottom: Platform.OS === 'android' ? 100 : 100 - bottom }]}
+          onPress={() => navigation.navigate('MapScreen')}
+        >
           <MoreIcons name="location-marker" color={Theme.colors.white} size={24} />
           <Spacer spacing={2} horizontal />
           <Text style={[styles.subCategoryText, styles.mapButtonText]}>{t('View map')}</Text>
@@ -132,7 +127,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <SearchHeader onPress={() => navigation.navigate('SearchScreen')} fromHome={fromHome}/>
+      <SearchHeader onPress={() => navigation.navigate('SearchScreen')} fromHome={fromHome} />
       <View style={{ flex: 1 }}>
         <FlatList
           data={filteredEvents}
