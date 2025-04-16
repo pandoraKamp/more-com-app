@@ -49,7 +49,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     if (selectedSubCategoryIds.length > 0) {
       filtered = filtered.filter((id) => {
         const eventSubIds = events.byId[id]?.subCategoryIds || [];
-        return selectedSubCategoryIds.every((sid) => eventSubIds.includes(sid));
+        return selectedSubCategoryIds.some((sid) => eventSubIds.includes(sid));
       });
     }
     setFilteredEvents(filtered);
