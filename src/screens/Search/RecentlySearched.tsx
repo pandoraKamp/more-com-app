@@ -1,8 +1,18 @@
 import { useMemo, useRef } from 'react';
-import { Dimensions, FlatList, Image, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  Dimensions,
+  FlatList,
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { useT } from '@transifex/react';
 import FastImage from 'react-native-fast-image';
 import { Swipeable } from 'react-native-gesture-handler';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { useEventStore } from '@store';
 
@@ -47,27 +57,29 @@ const RecentlySearched = () => {
       ({ item }: { item: number }) => {
         const event = events.byId[item];
         return (
-          <Swipeable ref={swipeRef} renderRightActions={() => renderRightAction(item)}>
-            <Pressable style={styles.swipeableCard} onPress={() => {}}>
-              <FastImage source={{ uri: event?.imageUrl }} style={styles.image} />
-              <Spacer spacing={8} horizontal />
-              <View>
-                <View style={{ flex: 1, width: screenWidth - 32 - 40 - 8, paddingRight: 8 }}>
-                  <Text style={styles.title} numberOfLines={2}>
-                    {event?.name}
-                  </Text>
-                  <View style={{ flexGrow: 1 }} />
-                  <View style={styles.row}>
-                    <Text style={[styles.caption, styles.date]}>{event?.date}</Text>
-                    <Spacer spacing={4} horizontal />
-                    <Text style={[styles.caption, styles.venue]} numberOfLines={1}>
-                      {venues.byId?.[event?.venue]?.name}
+          <Animated.View entering={FadeIn.duration(300)} exiting={FadeOut.duration(300)}>
+            <Swipeable ref={swipeRef} renderRightActions={() => renderRightAction(item)}>
+              <Pressable style={styles.swipeableCard} onPress={() => {}}>
+                <FastImage source={{ uri: event?.imageUrl }} style={styles.image} />
+                <Spacer spacing={8} horizontal />
+                <View>
+                  <View style={{ flex: 1, width: screenWidth - 32 - 40 - 8, paddingRight: 8 }}>
+                    <Text style={styles.title} numberOfLines={2}>
+                      {event?.name}
                     </Text>
+                    <View style={{ flexGrow: 1 }} />
+                    <View style={styles.row}>
+                      <Text style={[styles.caption, styles.date]}>{event?.date}</Text>
+                      <Spacer spacing={4} horizontal />
+                      <Text style={[styles.caption, styles.venue]} numberOfLines={1}>
+                        {venues.byId?.[event?.venue]?.name}
+                      </Text>
+                    </View>
                   </View>
                 </View>
-              </View>
-            </Pressable>
-          </Swipeable>
+              </Pressable>
+            </Swipeable>
+          </Animated.View>
         );
       },
     [events],
@@ -78,23 +90,25 @@ const RecentlySearched = () => {
       ({ item }: { item: number }) => {
         const venue = venues.byId[item];
         return (
-          <Swipeable ref={swipeRef} renderRightActions={() => renderRightAction(item)}>
-            <Pressable style={styles.swipeableCard} onPress={() => {}}>
-              <Image style={styles.image} source={placeholderImage} />
-              <Spacer spacing={8} horizontal />
-              <View>
-                <View style={{ flex: 1, width: screenWidth - 32 - 40 - 8, paddingRight: 8 }}>
-                  <Text style={styles.title} numberOfLines={2}>
-                    {venue?.name}
-                  </Text>
-                  <View style={{ flexGrow: 1 }} />
-                  <Text style={[styles.caption, styles.venue]} numberOfLines={1}>
-                    {venue?.city}, {venue?.area}
-                  </Text>
+          <Animated.View entering={FadeIn.duration(300)} exiting={FadeOut.duration(300)}>
+            <Swipeable ref={swipeRef} renderRightActions={() => renderRightAction(item)}>
+              <Pressable style={styles.swipeableCard} onPress={() => {}}>
+                <Image style={styles.image} source={placeholderImage} />
+                <Spacer spacing={8} horizontal />
+                <View>
+                  <View style={{ flex: 1, width: screenWidth - 32 - 40 - 8, paddingRight: 8 }}>
+                    <Text style={styles.title} numberOfLines={2}>
+                      {venue?.name}
+                    </Text>
+                    <View style={{ flexGrow: 1 }} />
+                    <Text style={[styles.caption, styles.venue]} numberOfLines={1}>
+                      {venue?.city}, {venue?.area}
+                    </Text>
+                  </View>
                 </View>
-              </View>
-            </Pressable>
-          </Swipeable>
+              </Pressable>
+            </Swipeable>
+          </Animated.View>
         );
       },
     [venues],
