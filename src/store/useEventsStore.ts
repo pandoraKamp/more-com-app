@@ -3,7 +3,7 @@ import { createJSONStorage, persist, StateStorage } from 'zustand/middleware';
 import { MMKV } from 'react-native-mmkv';
 
 import { fetchCategories, fetchEvents, fetchFavorites, fetchVenues } from '../api/mockData';
-import { mapCategoriesData, mapEventData, mapVenueData } from '../mappings/getEvents';
+import { mapCategoriesData, mapEventData, mapSubcategoriesData, mapVenueData } from '../mappings/getEvents';
 
 const userStorage = new MMKV({
   id: 'token-storage',
@@ -89,11 +89,11 @@ const useEventStore = create(
       fetchData: async ({ country }: { country: string }) => {
         set({ loading: true, error: null });
         try {
-          const { categories, subCategories } = await fetchCategories();
-          const normalizedCategories = await mapCategoriesData(categories);
-          const normalizedSubCategories = await mapCategoriesData(subCategories);
           const events = await fetchEvents(country);
           const normalizedEvents = mapEventData(events);
+          const { categories, subCategories } = await fetchCategories();
+          const normalizedCategories = await mapCategoriesData(categories, events);
+          const normalizedSubCategories = await mapSubcategoriesData(subCategories, events);
           const favorites = await fetchFavorites();
           const venues = await fetchVenues();
           const normalizedVenues = mapVenueData(venues);
