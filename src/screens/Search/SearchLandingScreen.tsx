@@ -32,7 +32,10 @@ const SearchLandingScreen = () => {
   const CategoryTile = (props) => {
     const { categoryId } = props;
     return (
-      <TouchableOpacity style={[styles.tile]} onPress={() => navigation.navigate('ExploreScreen', { categoryId })}>
+      <TouchableOpacity
+        style={[styles.tile, { maxWidth: screenWidth / 2 - 16 - 8 }]}
+        onPress={() => navigation.navigate('ExploreScreen', { categoryId })}
+      >
         <View style={styles.row}>
           <Text style={styles.tileTitle}>{categories.byId[categoryId]?.name}</Text>
           <IconButton name="chevron-right" size={24} color={Theme.colors.darkBlue[900]} />

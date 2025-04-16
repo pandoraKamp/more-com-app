@@ -82,61 +82,71 @@ export const mapVenueData = (venues: any[]): Entity<VenueEntity> => {
   return finalVenues;
 };
 
-export const mapCategoriesData = (categories: any[]): Entity<VenueEntity> => {
-  if (categories.length === 0)
+export const mapCategoriesData = (categories: any[], events: any[]): Entity<VenueEntity> => {
+  if (categories.length === 0) {
     return {
       byId: {},
       ids: [],
     };
+  }
 
-  let finalCategories = {
-    byId: {
-      100: {
-        id: 100,
-        name: 'All events',
-        subCategories: [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111],
-      },
-    },
-    ids: [100],
+  const finalCategories = {
+    byId: {},
+    ids: [] as number[],
   };
 
-  categories.map((category: any) => {
-    finalCategories.byId = {
-      ...finalCategories.byId,
-      [category.id]: {
-        id: category.id,
-        name: category.name,
-        subCategories: category.subCategories,
-        langitude: category.langitude,
-        longitude: category.longitude,
-      },
+  categories.forEach((category) => {
+    const categoryEvents = events.filter((event) => event.categoryId === category.id);
+    if (categoryEvents.length === 0) return;
+    const usedSubCategoryIds = new Set<number>();
+    categoryEvents.forEach((event) => {
+      event.subCategoryIds?.forEach((id: number) => {
+        if (category.subCategories?.includes(id)) {
+          usedSubCategoryIds.add(id);
+        }
+      });
+    });
+    finalCategories.byId[category.id] = {
+      id: category.id,
+      name: category.name,
+      subCategories: Array.from(usedSubCategoryIds),
+      langitude: category.langitude,
+      longitude: category.longitude,
     };
-    finalCategories.ids = [...finalCategories.ids, category.id];
+    finalCategories.ids.push(category.id);
   });
+
+  finalCategories.byId[100] = {
+    id: 100,
+    name: 'All events',
+    subCategories: finalCategories.ids,
+  };
+
+  finalCategories.ids = [100, ...finalCategories.ids];
+
   return finalCategories;
 };
 
-export const mapSubcategoriesData = (subCategories: any[]): Entity<VenueEntity> => {
+export const mapSubcategoriesData = (subCategories: any[], events: any[]): Entity<VenueEntity> => {
   if (subCategories.length === 0)
     return {
       byId: {},
       ids: [],
     };
 
-  let finalSubcategories = {
+  const finalSubcategories = {
     byId: {},
     ids: [],
   };
 
-  subCategories.map((subCategory: any) => {
-    finalSubcategories.byId = {
-      ...finalSubcategories.byId,
-      [subCategory.id]: {
+  subCategories.forEach((subCategory: any) => {
+    if (events.some((event) => event.subCategoryIds?.includes(subCategory.id))) {
+      finalSubcategories.byId[subCategory.id] = {
         id: subCategory.id,
         name: subCategory.name,
-      },
-    };
-    finalSubcategories.ids = [...finalSubcategories.ids, subCategory.id];
+      };
+      finalSubcategories.ids.push(subCategory.id);
+    }
   });
   return finalSubcategories;
 };
