@@ -17,7 +17,13 @@ const SearchStack = () => {
           animation: 'fade',
         }}
       />
-      <Stack.Screen name="ExploreScreen" component={ExploreScreen} />
+      <Stack.Screen
+        name="ExploreScreen"
+        component={ExploreScreen}
+        options={{
+          animation: 'fade',
+        }}
+      />
     </Stack.Navigator>
   );
 };

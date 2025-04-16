@@ -25,8 +25,12 @@ const mmkvStorage: StateStorage = {
 
 type EventStoreState = {
   categories: {
-    byId: Record<string, { name: string; hashtag: string }>;
-    ids: string[];
+    byId: Record<string, { name: string; subCategories: string[]}>;
+    ids: number[];
+  };
+  subCategories: {
+    byId: Record<string, { name: string; id: number }>;
+    ids: number[];
   };
   events: {
     byId: Record<string, any>;

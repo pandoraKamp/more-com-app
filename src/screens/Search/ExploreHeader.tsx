@@ -1,0 +1,120 @@
+import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useT } from '@transifex/react';
+import { useNavigation } from '@react-navigation/native';
+
+import { useEventStore } from '@store';
+
+import { IconButton } from '@components/buttons';
+import Spacer from '@components/Spacer';
+
+import { Theme } from '@theme';
+
+type ExploreHeaderProps = {
+  categoryId: number;
+  selectedSubCategoryIds: number[];
+  isAllEvents: boolean;
+  onAddSubCategory: (id: number) => void;
+  onRemoveSubCategory: (id: number) => void;
+};
+const ExploreHeader = (props: ExploreHeaderProps) => {
+  const t = useT();
+  const { categoryId, selectedSubCategoryIds, isAllEvents, onAddSubCategory, onRemoveSubCategory } = props;
+  const { categories, subCategories } = useEventStore();
+  const navigation = useNavigation();
+  return (
+    <>
+      <View style={styles.titleContainer}>
+        <Text style={styles.title}>{t(categories.byId[categoryId]?.name)}</Text>
+        <TouchableOpacity>
+          <Text style={styles.filterButton}>{t('Filters')}</Text>
+        </TouchableOpacity>
+      </View>
+      <Spacer spacing={16} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tilesContainer}>
+        {categories.byId[categoryId]?.subCategories?.map((subCategoryId: number) => {
+          const isSelected = selectedSubCategoryIds.includes(subCategoryId);
+          return !isSelected ? (
+            <Pressable
+              style={isAllEvents ? styles.categoryTile : styles.subCategoryTile}
+              onPress={
+                isAllEvents
+                  ? () =>
+                      navigation.navigate({
+                        name: 'ExploreScreen',
+                        key: `ExploreScreen-${subCategoryId}`,
+                        params: { categoryId: subCategoryId },
+                      })
+                  : () => onAddSubCategory(subCategoryId)
+              }
+            >
+              <Text style={styles.subCategoryText}>
+                {t(isAllEvents ? categories.byId[subCategoryId]?.name : subCategories.byId[subCategoryId]?.name)}
+              </Text>
+            </Pressable>
+          ) : (
+            <View style={[styles.subCategoryTile, styles.selectedTile]}>
+              <Text style={styles.subCategoryText}>{t(subCategories.byId[subCategoryId]?.name)}</Text>
+              <Spacer spacing={4} horizontal />
+              <IconButton
+                name="cross"
+                size={16}
+                color={Theme.colors.darkBlue[900]}
+                onPress={() => onRemoveSubCategory(subCategoryId)}
+              />
+            </View>
+          );
+        })}
+      </ScrollView>
+      <Spacer spacing={24} />
+    </>
+  );
+};
+
+const styles = StyleSheet.create({
+  title: {
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontSize: Theme.fonts.fontSize.body1,
+    color: Theme.colors.darkBlue[900],
+  },
+  titleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+  },
+  filterButton: {
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontSize: Theme.fonts.fontSize.body2,
+    color: Theme.colors.purple[500],
+  },
+  tilesContainer: { alignSelf: 'flex-start', paddingLeft: 16 },
+  categoryTile: {
+    backgroundColor: Theme.colors.white,
+    padding: 8,
+    borderRadius: 8,
+    marginRight: 8,
+  },
+  subCategoryTile: {
+    borderColor: Theme.colors.darkBlue[900],
+    borderWidth: 1,
+    borderRadius: 24,
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+    marginTop: 8,
+    marginRight: 8,
+  },
+  subCategoryText: {
+    fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.body2,
+    color: Theme.colors.darkBlue[900],
+    lineHeight: 16,
+  },
+  selectedTile: {
+    borderColor: Theme.colors.purple[500],
+    backgroundColor: Theme.colors.purple[50],
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+});
+
+export default ExploreHeader;

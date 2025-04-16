@@ -1,77 +1,80 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { FlatList, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  FlatList,
+  Platform,
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { useT } from '@transifex/react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { useEventStore } from '@store';
 
 import SearchHeader from './SearchHeader';
 import Spacer from '@components/Spacer';
+import { MoreIcons } from '@components/icons';
+import ExploreHeader from './ExploreHeader';
+import HomeArtCard from '@screens/Home/HomeArtsCard';
 
 import { Theme } from '@theme';
-import HomeArtCard from '@screens/Home/HomeArtsCard';
-import { IconButton } from '@components/buttons';
-import { MoreIcons } from '@components/icons';
 
-const ExploreScreen = (props) => {
+type ExploreScreenProps = {
+  navigation: any;
+  route: {
+    params: {
+      categoryId: number;
+    };
+  };
+};
+
+const ExploreScreen = (props: ExploreScreenProps) => {
   const t = useT();
   const { navigation, route } = props;
   const { categories, subCategories, events, favorites } = useEventStore();
   const categoryId = route.params?.categoryId;
   const isAllEvents = categoryId === 100;
   const [filteredEvents, setFilteredEvents] = useState(events.ids);
-  const [selectedSubCategoryId, setSelectedSubCategoryId] = useState<number | null>(null);
+  const [selectedSubCategoryIds, setSelectedSubCategoryIds] = useState<number[]>([]);
+  const { bottom } = useSafeAreaInsets();
 
   useEffect(() => {
-    !isAllEvents && setFilteredEvents(events.ids.filter((id) => events.byId[id]?.categoryId === categoryId));
-    selectedSubCategoryId &&
-      setFilteredEvents(filteredEvents.filter((id) => events.byId[id]?.subCategoryIds.includes(selectedSubCategoryId)));
-  }, [isAllEvents, events, categoryId, selectedSubCategoryId]);
+    let filtered = events.ids;
+    if (!isAllEvents) {
+      filtered = filtered.filter((id) => events.byId[id]?.categoryId === categoryId);
+    }
+    if (selectedSubCategoryIds.length > 0) {
+      filtered = filtered.filter((id) => {
+        const eventSubIds = events.byId[id]?.subCategoryIds || [];
+        return selectedSubCategoryIds.every((sid) => eventSubIds.includes(sid));
+      });
+    }
+    setFilteredEvents(filtered);
+  }, [isAllEvents, events, categoryId, selectedSubCategoryIds]);
+
+  const addSubCategory = (id: number) => {
+    setSelectedSubCategoryIds((prev) => [...prev, id]);
+  };
+
+  const removeSubCategory = (id: number) => {
+    setSelectedSubCategoryIds((prev) => prev.filter((sid) => sid !== id));
+  };
 
   const Header = useMemo(
     () => () =>
       (
-        <>
-          <View style={styles.titleContainer}>
-            <Text style={styles.title}>{t(categories.byId[categoryId]?.name)}</Text>
-            <TouchableOpacity>
-              <Text style={styles.filterButton}>{t('Filters')}</Text>
-            </TouchableOpacity>
-          </View>
-          <Spacer spacing={16} />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tilesContainer}>
-            {categories.byId[categoryId]?.subCategories?.map((subCategoryId: number) => {
-              const isSelected = selectedSubCategoryId === subCategoryId;
-              return !isSelected ? (
-                <Pressable
-                  style={isAllEvents ? styles.categoryTile : styles.subCategoryTile}
-                  onPress={
-                    isAllEvents
-                      ? () => navigation.navigate('ExploreScreen', { categoryId: subCategoryId })
-                      : () => setSelectedSubCategoryId(subCategoryId)
-                  }
-                >
-                  <Text style={styles.subCategoryText}>
-                    {t(isAllEvents ? categories.byId[subCategoryId]?.name : subCategories.byId[subCategoryId]?.name)}
-                  </Text>
-                </Pressable>
-              ) : (
-                <View style={[styles.subCategoryTile, styles.selectedTile]}>
-                  <Text style={styles.subCategoryText}>{t(subCategories.byId[subCategoryId]?.name)}</Text>
-                  <Spacer spacing={4} horizontal />
-                  <IconButton
-                    name="cross"
-                    size={16}
-                    color={Theme.colors.darkBlue[900]}
-                    onPress={() => setSelectedSubCategoryId(null)}
-                  />
-                </View>
-              );
-            })}
-          </ScrollView>
-          <Spacer spacing={24} />
-        </>
+        <ExploreHeader
+          categoryId={categoryId}
+          selectedSubCategoryIds={selectedSubCategoryIds}
+          isAllEvents={isAllEvents}
+          onAddSubCategory={addSubCategory}
+          onRemoveSubCategory={removeSubCategory}
+        />
       ),
-    [isAllEvents, categories, subCategories, categoryId, selectedSubCategoryId],
+    [isAllEvents, categories, subCategories, categoryId, selectedSubCategoryIds],
   );
 
   const renderEventItem = useMemo(
@@ -80,17 +83,19 @@ const ExploreScreen = (props) => {
         const event = events.byId[item];
 
         return (
-          <View style={{ paddingHorizontal: 16 }}>
-            <HomeArtCard
-              imageUrl={event.imageUrl}
-              title={event.name}
-              date={event.date}
-              venue={event.venue}
-              isFavorite={favorites.includes(item)}
-              isLoading={false}
-              style={{ width: '100%' }}
-            />
-          </View>
+          <Animated.View entering={FadeIn.duration(300)} exiting={FadeOut.duration(300)}>
+            <View style={{ paddingHorizontal: 16 }}>
+              <HomeArtCard
+                imageUrl={event.imageUrl}
+                title={event.name}
+                date={event.date}
+                venue={event.venue}
+                isFavorite={favorites.includes(item)}
+                isLoading={false}
+                style={{ width: '100%' }}
+              />
+            </View>
+          </Animated.View>
         );
       },
     [filteredEvents, events],
@@ -99,6 +104,26 @@ const ExploreScreen = (props) => {
   const Separator = useMemo(
     () => () => {
       return <Spacer spacing={8} />;
+    },
+    [],
+  );
+
+  const Footer = useMemo(
+    () => () => {
+      return <Spacer spacing={80} />;
+    },
+    [],
+  );
+
+  const MapButton = useMemo(
+    () => () => {
+      return (
+        <TouchableOpacity style={[styles.mapButton, { bottom: Platform.OS === 'android' ? 100 : 100 - bottom }]}>
+          <MoreIcons name="location-marker" color={Theme.colors.white} size={24} />
+          <Spacer spacing={2} horizontal />
+          <Text style={[styles.subCategoryText, styles.mapButtonText]}>{t('View map')}</Text>
+        </TouchableOpacity>
+      );
     },
     [],
   );
@@ -113,28 +138,9 @@ const ExploreScreen = (props) => {
           renderItem={renderEventItem}
           showsVerticalScrollIndicator={false}
           ItemSeparatorComponent={Separator}
+          ListFooterComponent={Footer}
         />
-        <TouchableOpacity
-          style={{
-            position: 'absolute',
-            right: 16,
-            bottom: 100,
-            backgroundColor: Theme.colors.purple[500],
-            borderRadius: 24,
-            paddingVertical: 8,
-            paddingHorizontal: 12,
-            flexDirection: 'row',
-            alignItems: 'center',
-          }}
-        >
-          <MoreIcons name="location-marker" color={Theme.colors.white} size={24} />
-          <Spacer spacing={2} horizontal />
-          <Text
-            style={[styles.subCategoryText, { color: Theme.colors.white, fontFamily: Theme.fonts.fontFamily.semibold }]}
-          >
-            {t('View map')}
-          </Text>
-        </TouchableOpacity>
+        <MapButton />
       </View>
     </SafeAreaView>
   );
@@ -142,49 +148,22 @@ const ExploreScreen = (props) => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Theme.colors.grey[300] },
-  title: {
-    fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.body1,
-    color: Theme.colors.darkBlue[900],
-  },
-  titleContainer: {
+  mapButton: {
+    position: 'absolute',
+    right: 16,
+    backgroundColor: Theme.colors.purple[500],
+    borderRadius: 24,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
   },
-  filterButton: {
-    fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.body2,
-    color: Theme.colors.purple[500],
-  },
-  tilesContainer: { alignSelf: 'flex-start', paddingLeft: 16 },
-  categoryTile: {
-    backgroundColor: Theme.colors.white,
-    padding: 8,
-    borderRadius: 8,
-    marginRight: 8,
-  },
-  subCategoryTile: {
-    borderColor: Theme.colors.darkBlue[900],
-    borderWidth: 1,
-    borderRadius: 24,
-    paddingVertical: 4,
-    paddingHorizontal: 8,
-    marginTop: 8,
-    marginRight: 8,
-  },
+  mapButtonText: { color: Theme.colors.white, fontFamily: Theme.fonts.fontFamily.semibold },
   subCategoryText: {
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
     lineHeight: 16,
-  },
-  selectedTile: {
-    borderColor: Theme.colors.purple[500],
-    backgroundColor: Theme.colors.purple[50],
-    flexDirection: 'row',
-    alignItems: 'center',
   },
 });
 
