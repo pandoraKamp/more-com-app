@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 
 import { Entity, EventEntity, VenueEntity } from '../types/events';
+import { sub } from '@shopify/react-native-skia';
 
 const getEventDate = (start: string, end?: string | null): string => {
   if (!end || end === start) {
@@ -105,6 +106,7 @@ export const mapCategoriesData = (categories: any[]): Entity<VenueEntity> => {
       [category.id]: {
         id: category.id,
         name: category.name,
+        subCategories: category.subCategories,
         langitude: category.langitude,
         longitude: category.longitude,
       },
@@ -112,4 +114,29 @@ export const mapCategoriesData = (categories: any[]): Entity<VenueEntity> => {
     finalCategories.ids = [...finalCategories.ids, category.id];
   });
   return finalCategories;
+};
+
+export const mapSubcategoriesData = (subCategories: any[]): Entity<VenueEntity> => {
+  if (subCategories.length === 0)
+    return {
+      byId: {},
+      ids: [],
+    };
+
+  let finalSubcategories = {
+    byId: {},
+    ids: [],
+  };
+
+  subCategories.map((subCategory: any) => {
+    finalSubcategories.byId = {
+      ...finalSubcategories.byId,
+      [subCategory.id]: {
+        id: subCategory.id,
+        name: subCategory.name,
+      },
+    };
+    finalSubcategories.ids = [...finalSubcategories.ids, subCategory.id];
+  });
+  return finalSubcategories;
 };

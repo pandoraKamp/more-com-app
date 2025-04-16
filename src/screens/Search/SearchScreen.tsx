@@ -58,7 +58,7 @@ const SearchScreen = () => {
     () =>
       ({ id }: { id: string }) => {
         const event = events.byId[id];
-        console.log({ id });
+
         return (
           <HomeArtCard
             imageUrl={event.imageUrl}

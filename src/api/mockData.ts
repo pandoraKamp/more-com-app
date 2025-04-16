@@ -9,7 +9,7 @@ const mockData = {
       {
         id: 102,
         name: 'Music',
-        subCategories: [304, 305],
+        subCategories: [304, 305, 316, 317, 318],
       },
       {
         id: 103,
@@ -54,70 +54,29 @@ const mockData = {
       {
         id: 111,
         name: 'Cinema',
-        subCategories: [301, 302, 314, 315],
+        subCategories: [301, 302, 314, 315, 319],
       },
     ],
     subCategories: [
-      {
-        id: 301,
-        name: 'Mystery',
-      },
-      {
-        id: 302,
-        name: 'Historical',
-      },
-      {
-        id: 303,
-        name: 'Drama',
-      },
-      {
-        id: 304,
-        name: 'Rock',
-      },
-      {
-        id: 305,
-        name: 'Metal',
-      },
-      {
-        id: 306,
-        name: 'Latin',
-      },
-      {
-        id: 307,
-        name: 'Ballet',
-      },
-      {
-        id: 308,
-        name: 'Street Dance',
-      },
-      {
-        id: 309,
-        name: 'Galleries',
-      },
-      {
-        id: 310,
-        name: 'History',
-      },
-      {
-        id: 311,
-        name: 'Expo',
-      },
-      {
-        id: 312,
-        name: 'Extreme Sports',
-      },
-      {
-        id: 313,
-        name: 'Running',
-      },
-      {
-        id: 314,
-        name: 'Action',
-      },
-      {
-        id: 315,
-        name: 'Thriller',
-      },
+      { id: 301, name: 'Mystery' },
+      { id: 302, name: 'Historical' },
+      { id: 303, name: 'Drama' },
+      { id: 304, name: 'Rock' },
+      { id: 305, name: 'Metal' },
+      { id: 306, name: 'Latin' },
+      { id: 307, name: 'Ballet' },
+      { id: 308, name: 'Street Dance' },
+      { id: 309, name: 'Galleries' },
+      { id: 310, name: 'History' },
+      { id: 311, name: 'Expo' },
+      { id: 312, name: 'Extreme Sports' },
+      { id: 313, name: 'Running' },
+      { id: 314, name: 'Action' },
+      { id: 315, name: 'Thriller' },
+      { id: 316, name: 'Electronic' },
+      { id: 317, name: 'Hip-Hop' },
+      { id: 318, name: 'Festival' },
+      { id: 319, name: 'Classic Cinema' },
     ],
   },
   venues: [
@@ -253,7 +212,7 @@ const mockData = {
       {
         id: 201,
         categoryId: 102,
-        subCategoryIds: [],
+        subCategoryIds: [316, 318],
         name: 'Velocity Arena with I Hate Models x 999999999 x Yasmin Gardezi',
         startDate: '2024-01-27T00:10:22',
         endDate: null,
@@ -268,7 +227,7 @@ const mockData = {
       {
         id: 202,
         categoryId: 102,
-        subCategoryIds: [],
+        subCategoryIds: [317],
         name: 'Bloody Hawk live στην Αθήνα',
         startDate: '2025-06-21T00:10:22',
         endDate: null,
@@ -283,7 +242,7 @@ const mockData = {
       {
         id: 203,
         categoryId: 102,
-        subCategoryIds: [],
+        subCategoryIds: [305, 318],
         name: 'Release Athens 2025 / Avenged Sevenfold',
         startDate: '2025-06-07T00:10:22',
         endDate: '2025-06-10T00:10:22',
@@ -298,7 +257,7 @@ const mockData = {
       {
         id: 204,
         categoryId: 101,
-        subCategoryIds: [],
+        subCategoryIds: [303],
         name: 'ΔΟΝ ΖΟΥΑΝ',
         startDate: '2025-01-24T00:10:22',
         endDate: '2025-03-02T00:10:22',
@@ -313,7 +272,7 @@ const mockData = {
       {
         id: 205,
         categoryId: 101,
-        subCategoryIds: [],
+        subCategoryIds: [301],
         name: 'ΜΑΡΤΥΡΑΣ ΚΑΤΗΓΟΡΙΑΣ 2ος Χρόνος',
         startDate: '2024-12-29T00:10:22',
         endDate: '2025-01-02T00:10:22',
@@ -328,7 +287,7 @@ const mockData = {
       {
         id: 206,
         categoryId: 101,
-        subCategoryIds: [],
+        subCategoryIds: [303],
         name: 'ΚΑΡΔΙΑ ΤΟΥ ΣΚΥΛΟΥ 2ος Χρόνος',
         startDate: '2025-01-24T00:10:22',
         endDate: '2025-01-28T00:10:22',
@@ -343,7 +302,7 @@ const mockData = {
       {
         id: 207,
         categoryId: 101,
-        subCategoryIds: [],
+        subCategoryIds: [303],
         name: 'Η ΦΑΛΑΙΝΑ',
         startDate: '2025-03-15T00:10:22',
         endDate: '2025-03-30T00:10:22',
@@ -358,7 +317,7 @@ const mockData = {
       {
         id: 208,
         categoryId: 101,
-        subCategoryIds: [],
+        subCategoryIds: [318],
         name: 'ΦΕΣΤΙΒΑΛ ΑΘΗΝΩΝ ΕΠΙΔΑΥΡΟΥ 2025',
         startDate: '2025-05-28T00:10:22',
         endDate: '2025-08-30T00:10:22',
@@ -373,7 +332,7 @@ const mockData = {
       {
         id: 212,
         categoryId: 102,
-        subCategoryIds: [],
+        subCategoryIds: [316],
         name: 'BICEP present CHROMA',
         startDate: '2025-07-11T00:10:22',
         endDate: null,
@@ -388,7 +347,7 @@ const mockData = {
       {
         id: 213,
         categoryId: 102,
-        subCategoryIds: [],
+        subCategoryIds: [318],
         name: 'Helmos Mountain Festival 2025',
         startDate: '2025-06-06T00:10:22',
         endDate: '2025-06-08T00:10:22',
@@ -403,7 +362,7 @@ const mockData = {
       {
         id: 215,
         categoryId: 102,
-        subCategoryIds: [],
+        subCategoryIds: [304, 318],
         name: 'EJEKT FESTIVAL 2025 | GREEN DAY',
         startDate: '2025-07-06T00:10:22',
         endDate: '2025-07-06T00:10:22',
@@ -418,7 +377,7 @@ const mockData = {
       {
         id: 216,
         categoryId: 111,
-        subCategoryIds: [],
+        subCategoryIds: [319],
         name: '2001: A Space Odyssey | 2001: Η Οδύσσεια του Διαστήματος, Stanley Kubrick (1968)',
         startDate: '2025-04-09T00:10:22',
         endDate: '2025-04-10T00:10:22',
@@ -433,8 +392,8 @@ const mockData = {
       {
         id: 217,
         categoryId: 111,
-        subCategoryIds: [],
-        name: "The Godfather | Ο Νονός, Francis Ford Coppola (1972) / Best of '24-'25 @ Cinobo Πατησίων",
+        subCategoryIds: [319],
+        name: 'The Godfather | Ο Νονός, Francis Ford Coppola (1972)',
         startDate: '2025-04-11T00:10:22',
         endDate: null,
         venueIds: [92],
@@ -448,7 +407,7 @@ const mockData = {
       {
         id: 218,
         categoryId: 111,
-        subCategoryIds: [],
+        subCategoryIds: [315],
         name: 'Σάουντρακ για ένα Πραξικόπημα (2024)',
         startDate: '2025-04-09T00:10:22',
         endDate: '2025-04-16T00:10:22',
@@ -463,7 +422,7 @@ const mockData = {
       {
         id: 219,
         categoryId: 111,
-        subCategoryIds: [],
+        subCategoryIds: [302],
         name: 'Niki',
         startDate: '2025-04-09T00:10:22',
         endDate: '2025-04-16T00:10:22',
@@ -478,7 +437,7 @@ const mockData = {
       {
         id: 220,
         categoryId: 111,
-        subCategoryIds: [],
+        subCategoryIds: [303],
         name: 'Υπάρχω',
         startDate: '2025-04-10T00:10:22',
         endDate: '2025-04-16T00:10:22',
@@ -493,7 +452,7 @@ const mockData = {
       {
         id: 221,
         categoryId: 111,
-        subCategoryIds: [],
+        subCategoryIds: [314],
         name: 'Mickey 17',
         startDate: '2025-04-12T00:10:22',
         endDate: '2025-04-13T00:10:22',
@@ -508,7 +467,7 @@ const mockData = {
       {
         id: 222,
         categoryId: 111,
-        subCategoryIds: [],
+        subCategoryIds: [319],
         name: 'Spirited Away (2001) - Hayao Miyazaki',
         startDate: '2025-05-20T00:10:22',
         endDate: null,

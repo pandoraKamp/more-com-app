@@ -55,6 +55,10 @@ const useEventStore = create(
         byId: {},
         ids: [],
       },
+      subCategories: {
+        byId: {},
+        ids: [],
+      },
       events: {
         byId: {},
         ids: [],
@@ -81,8 +85,9 @@ const useEventStore = create(
       fetchData: async ({ country }: { country: string }) => {
         set({ loading: true, error: null });
         try {
-          const { categories } = await fetchCategories();
+          const { categories, subCategories } = await fetchCategories();
           const normalizedCategories = await mapCategoriesData(categories);
+          const normalizedSubCategories = await mapCategoriesData(subCategories);
           const events = await fetchEvents(country);
           const normalizedEvents = mapEventData(events);
           const favorites = await fetchFavorites();
@@ -91,6 +96,7 @@ const useEventStore = create(
 
           set({
             categories: normalizedCategories,
+            subCategories: normalizedSubCategories,
             events: normalizedEvents,
             venues: normalizedVenues,
             loading: false,
