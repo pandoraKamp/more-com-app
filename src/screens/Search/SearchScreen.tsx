@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, TextInput, View, Platform, SafeAreaView, SectionList, Text, Pressable } from 'react-native';
+import { StyleSheet, TextInput, View, SafeAreaView, SectionList, Text, Pressable } from 'react-native';
 import { useT } from '@transifex/react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import useEventStore from '../../store/useEventsStore';
 
 import Spacer from '@components/Spacer';
-import IconButton from '@components/buttons/IconButton';
+import SearchBox from './SearchBox';
 import RecentlySearched from './RecentlySearched';
 import HomeArtCard from '@screens/Home/HomeArtsCard';
 
@@ -120,30 +120,7 @@ const SearchScreen = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Spacer spacing={24} />
-      <View style={styles.header}>
-        <IconButton
-          size={24}
-          name={'chevron-left'}
-          color={Theme.colors.darkBlue[900]}
-          onPress={() => navigation.goBack()}
-        />
-        <Spacer spacing={12} horizontal />
-        <View style={styles.inputContainer}>
-          <IconButton name="search" size={24} color={Theme.colors.darkBlue[900]} />
-          {Platform.OS === 'ios' ? <Spacer spacing={4} horizontal /> : null}
-          <TextInput
-            ref={inputRef}
-            style={styles.input}
-            placeholder={t('Search anything ')}
-            placeholderTextColor={Theme.colors.darkBlue[300]}
-            onChangeText={(term: string) => {
-              setSearchPhrase(term);
-            }}
-          />
-        </View>
-      </View>
-      <Spacer spacing={24} />
+      <SearchBox searchPhrase={searchPhrase} setSearchPhrase={setSearchPhrase} ref={inputRef} />
       <View style={{ paddingHorizontal: 16 }}>
         {!searchPhrase ? (
           <RecentlySearched />
@@ -173,25 +150,6 @@ const SearchScreen = () => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Theme.colors.grey[300] },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16 },
-  inputContainer: {
-    backgroundColor: Theme.colors.white,
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderColor: Theme.colors.darkBlue[300],
-    borderWidth: 1,
-    borderRadius: 24,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    height: 32,
-    width: '90%',
-  },
-  input: {
-    flex: 1,
-    fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body2,
-    paddingVertical: 0,
-  },
   sectionHeader: {
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,

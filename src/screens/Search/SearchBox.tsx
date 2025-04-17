@@ -1,0 +1,70 @@
+import { IconButton } from '@components/buttons';
+import Spacer from '@components/Spacer';
+import { useNavigation } from '@react-navigation/native';
+import { Theme } from '@theme';
+import { useT } from '@transifex/react';
+import { ElementRef, forwardRef } from 'react';
+import { Platform, StyleSheet, TextInput, View } from 'react-native';
+
+type SearchBoxProps = {
+  searchPhrase: string;
+  setSearchPhrase: (term: string) => void;
+};
+const SearchBox = forwardRef<ElementRef, SearchBoxProps>((props, ref) => {
+  const navigation = useNavigation();
+  const t = useT();
+  const { searchPhrase, setSearchPhrase } = props;
+  
+  return (
+    <>
+      <Spacer spacing={24} />
+      <View style={styles.header}>
+        <IconButton
+          size={24}
+          name={'chevron-left'}
+          color={Theme.colors.darkBlue[900]}
+          onPress={() => navigation.goBack()}
+        />
+        <Spacer spacing={12} horizontal />
+        <View style={styles.inputContainer}>
+          <IconButton name="search" size={24} color={Theme.colors.darkBlue[900]} />
+          {Platform.OS === 'ios' ? <Spacer spacing={4} horizontal /> : null}
+          <TextInput
+            ref={ref}
+            style={styles.input}
+            placeholder={t('Search anything ')}
+            placeholderTextColor={Theme.colors.darkBlue[300]}
+            onChangeText={(term: string) => {
+              setSearchPhrase(term);
+            }}
+          />
+        </View>
+      </View>
+      <Spacer spacing={24} />
+    </>
+  );
+});
+
+const styles = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16 },
+  inputContainer: {
+    backgroundColor: Theme.colors.white,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderColor: Theme.colors.darkBlue[300],
+    borderWidth: 1,
+    borderRadius: 24,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    height: 32,
+    width: '90%',
+  },
+  input: {
+    flex: 1,
+    fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.body2,
+    paddingVertical: 0,
+  },
+});
+
+export default SearchBox;
