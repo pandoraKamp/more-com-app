@@ -15,11 +15,12 @@ type CustomMapProps = {
   selectedEventId: number;
   setSelectedEventId: (id: number) => void;
   flatListRef: React.RefObject<FlatList>;
+  isProgrammaticScrollRef: React.RefObject<boolean>;
 };
 
 const CustomMap = forwardRef<ElementRef, CustomMapProps>((props, ref) => {
   const { venues, events } = useEventStore();
-  const { selectedEventId, setSelectedEventId, flatListRef } = props;
+  const { selectedEventId, setSelectedEventId, flatListRef, isProgrammaticScrollRef } = props;
   const [userLocation, setUserLocation] = useState(null);
 
   useEffect(() => {
@@ -85,7 +86,11 @@ const CustomMap = forwardRef<ElementRef, CustomMapProps>((props, ref) => {
               onPress={() => {
                 setSelectedEventId(eventId);
                 const index = events.ids.findIndex((id) => id === eventId);
+                isProgrammaticScrollRef.current = true;
                 flatListRef.current?.scrollToIndex({ index, animated: true });
+                setTimeout(() => {
+                  isProgrammaticScrollRef.current = false;
+                }, 700); 
               }}
             >
               <Pressable style={[styles.customMarker, selectedEventId === eventId ? styles.selectedMarker : null]} />

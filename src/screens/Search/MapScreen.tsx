@@ -7,10 +7,11 @@ import MapsCarousel from './MapsCarousel';
 import SearchBox from './SearchBox';
 
 const MapScreen = () => {
-  const [searchPhrase, setSearchPhrase] = useState<string>(null);
-  const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
   const mapRef = useRef(null);
   const flatListRef = useRef(null);
+  const isProgrammaticScrollRef = useRef(false);
+  const [searchPhrase, setSearchPhrase] = useState<string>(null);
+  const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -21,8 +22,14 @@ const MapScreen = () => {
           selectedEventId={selectedEventId}
           setSelectedEventId={setSelectedEventId}
           flatListRef={flatListRef}
+          isProgrammaticScrollRef={isProgrammaticScrollRef}
         />
-        <MapsCarousel ref={flatListRef} mapRef={mapRef} setSelectedEventId={setSelectedEventId} />
+        <MapsCarousel
+          ref={flatListRef}
+          mapRef={mapRef}
+          setSelectedEventId={setSelectedEventId}
+          isProgrammaticScrollRef={isProgrammaticScrollRef}
+        />
       </View>
     </SafeAreaView>
   );

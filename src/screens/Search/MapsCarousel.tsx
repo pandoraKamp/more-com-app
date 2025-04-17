@@ -8,15 +8,18 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 type MapsCarouselProps = {
   ref: React.RefObject<FlatList>;
   mapRef: React.RefObject<any>;
+  isProgrammaticScrollRef: React.RefObject<boolean>;
   setSelectedEventId: (id: string) => void;
 };
 
 const MapsCarousel = forwardRef<ElementRef, MapsCarouselProps>((props, ref) => {
-  const { mapRef, setSelectedEventId } = props;
+  const { mapRef, isProgrammaticScrollRef, setSelectedEventId } = props;
   const CARD_WIDTH = 0.8 * Dimensions.get('window').width;
   const { venues, events, favorites } = useEventStore();
 
   const onViewRef = useRef(({ viewableItems }) => {
+    if (isProgrammaticScrollRef.current) return;
+
     const firstItem = viewableItems[0]?.item;
     if (!firstItem) return;
 
