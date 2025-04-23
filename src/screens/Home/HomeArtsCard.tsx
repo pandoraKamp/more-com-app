@@ -8,6 +8,7 @@ import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
+import { memo } from 'react';
 
 type HomeCardProps = {
   imageUrl: string;
@@ -19,9 +20,9 @@ type HomeCardProps = {
   style?: ViewStyle;
 };
 
-const HomeArtCard = (props: HomeCardProps) => {
+const HomeArtCard = memo((props: HomeCardProps) => {
   const { imageUrl, title, date, venue, isFavorite, isLoading, style } = props;
-  const {venues} = useEventStore();
+  const { venues } = useEventStore();
   const { width: screenWidth } = Dimensions.get('window');
   const IMAGE_SIZE = 64;
   const PADDING_HORIZONTAL = 8;
@@ -84,7 +85,7 @@ const HomeArtCard = (props: HomeCardProps) => {
       </TouchableOpacity>
     </Pressable>
   );
-};
+});
 
 const styles = StyleSheet.create({
   container: {

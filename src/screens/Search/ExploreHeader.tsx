@@ -8,6 +8,7 @@ import { IconButton } from '@components/buttons';
 import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
+import React from 'react';
 
 type ExploreHeaderProps = {
   categoryId: number;
@@ -22,8 +23,8 @@ const ExploreHeader = (props: ExploreHeaderProps) => {
   const { categories, subCategories } = useEventStore();
   const navigation = useNavigation();
   return (
-    <>
-      <View style={styles.titleContainer}>
+    <React.Fragment key={categoryId.toString()}>
+      <View style={styles.titleContainer} >
         <Text style={styles.title}>{t(categories.byId[categoryId]?.name)}</Text>
         <TouchableOpacity>
           <Text style={styles.filterButton}>{t('Filters')}</Text>
@@ -35,6 +36,7 @@ const ExploreHeader = (props: ExploreHeaderProps) => {
           const isSelected = selectedSubCategoryIds.includes(subCategoryId);
           return !isSelected ? (
             <Pressable
+              key={subCategoryId.toString()}
               style={isAllEvents ? styles.categoryTile : styles.subCategoryTile}
               onPress={
                 isAllEvents
@@ -52,7 +54,7 @@ const ExploreHeader = (props: ExploreHeaderProps) => {
               </Text>
             </Pressable>
           ) : (
-            <View style={[styles.subCategoryTile, styles.selectedTile]}>
+            <View style={[styles.subCategoryTile, styles.selectedTile]} key={subCategoryId.toString()}>
               <Text style={styles.subCategoryText}>{t(subCategories.byId[subCategoryId]?.name)}</Text>
               <Spacer spacing={4} horizontal />
               <IconButton
@@ -66,7 +68,7 @@ const ExploreHeader = (props: ExploreHeaderProps) => {
         })}
       </ScrollView>
       <Spacer spacing={24} />
-    </>
+    </React.Fragment>
   );
 };
 

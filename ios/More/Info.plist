@@ -12,6 +12,10 @@
 	<string>We need access to your photo library</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>We need access to add photos to your library</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+    <string>Wee need access to your location</string>
+	<key>NSLocationAlwaysDescription</key>
+    <string>Wee need access to your location</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>

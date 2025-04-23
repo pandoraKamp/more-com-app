@@ -63,7 +63,7 @@ const SearchLandingScreen = () => {
   const renderVenue = useMemo(
     () => (item: string) => {
       return (
-        <TouchableOpacity style={styles.vanueTile}>
+        <TouchableOpacity style={styles.vanueTile} key={item}>
           <Text
             style={{ fontFamily: Theme.fonts.fontFamily.normal, color: Theme.colors.darkBlue[900] }}
             numberOfLines={1}

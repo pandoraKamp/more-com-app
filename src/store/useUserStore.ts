@@ -36,6 +36,8 @@ type UserStore = {
   setUser: (user: User | undefined) => void;
   setFetchUserStatus: (status: typeof StatusType) => void;
   setUpdateUserStatus: (status: typeof StatusType) => void;
+  isHuaweiDevice: boolean;
+  setIsHuaweiDevice: (isHuawei: boolean) => void;
 };
 
 export const useUserStore = create<UserStore>()(
@@ -56,6 +58,8 @@ export const useUserStore = create<UserStore>()(
       setUser: (user) => set({ user }),
       setFetchUserStatus: (status) => set({ fetchUserStatus: status }),
       setUpdateUserStatus: (status) => set({ updateUserStatus: status }),
+      isHuaweiDevice: false,
+      setIsHuaweiDevice: (isHuawei) => set({ isHuaweiDevice: isHuawei }),
     }),
     {
       name: 'user-store',

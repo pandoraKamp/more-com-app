@@ -1,11 +1,13 @@
 import Spacer from '@components/Spacer';
-import HomeArtCard from '@screens/Home/HomeArtsCard';
 import { useEventStore } from '@store';
-import { forwardRef, useMemo, useRef } from 'react';
-import { Dimensions, FlatList, StyleSheet, View } from 'react-native';
+import { forwardRef, useCallback, useMemo } from 'react';
+import { Dimensions, FlatList, Platform, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
+import HomeArtCard from '../Home/HomeArtsCard';
+
 type MapsCarouselProps = {
+  isHuaweiDevice: boolean;
   ref: React.RefObject<FlatList>;
   mapRef: React.RefObject<any>;
   isProgrammaticScrollRef: React.RefObject<boolean>;
@@ -13,34 +15,46 @@ type MapsCarouselProps = {
 };
 
 const MapsCarousel = forwardRef<ElementRef, MapsCarouselProps>((props, ref) => {
-  const { mapRef, isProgrammaticScrollRef, setSelectedEventId } = props;
+  const { mapRef, isHuaweiDevice, isProgrammaticScrollRef, selectedEventId, setSelectedEventId } = props;
   const CARD_WIDTH = 0.8 * Dimensions.get('window').width;
   const { venues, events, favorites } = useEventStore();
 
-  const onViewRef = useRef(({ viewableItems }) => {
-    if (isProgrammaticScrollRef.current) return;
+  const onViewableItemsChanged = useCallback(
+    ({ viewableItems }) => {
+      if (isProgrammaticScrollRef.current) return;
 
-    const firstItem = viewableItems[0]?.item;
-    if (!firstItem) return;
+      if (viewableItems?.length === 0) {
+        return;
+      }
+      const { item } = viewableItems[0];
+      const event = events.byId[item];
+      const venueId = event.venueIds?.[0];
+      const venue = venues.byId[venueId];
+      console.log({item, selectedEventId})
+      setSelectedEventId(item);
 
-    const event = events.byId[firstItem];
-    const venueId = event.venueIds?.[0];
-    const venue = venues.byId[venueId];
+      if (isHuaweiDevice) {
+        const location = {
+          latitude: venue.latitude,
+          longitude: venue.longitude
+        };
+        mapRef.current.setCoordinates(location, 16);
+        return;
+      }
 
-    if (venue && mapRef.current) {
-      mapRef.current.animateToRegion(
+      mapRef.current?.animateToRegion(
         {
           latitude: venue.latitude,
           longitude: venue.longitude,
           latitudeDelta: 0.005,
           longitudeDelta: 0.005,
         },
-        500,
+        500
       );
-      setSelectedEventId(firstItem);
-    }
-  });
-
+    },
+    [mapRef]
+  );
+  
   const renderEventItem = useMemo(
     () =>
       ({ item }: { item: string }) => {
@@ -75,13 +89,14 @@ const MapsCarousel = forwardRef<ElementRef, MapsCarouselProps>((props, ref) => {
     },
     [],
   );
+
   return (
     <View style={styles.floatingList} pointerEvents="box-none">
       <FlatList
         ref={ref}
         keyExtractor={(item) => item}
         viewabilityConfig={{ viewAreaCoveragePercentThreshold: 50 }}
-        onViewableItemsChanged={onViewRef.current}
+        onViewableItemsChanged={onViewableItemsChanged}
         data={events.ids}
         renderItem={renderEventItem}
         ItemSeparatorComponent={Separator}
@@ -103,7 +118,7 @@ const MapsCarousel = forwardRef<ElementRef, MapsCarouselProps>((props, ref) => {
 const styles = StyleSheet.create({
   floatingList: {
     position: 'absolute',
-    bottom: 80,
+    bottom: Platform.OS === 'android' ? 120 : 80,
     left: 0,
     right: 0,
     zIndex: 10,

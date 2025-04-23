@@ -130,6 +130,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
       <SearchHeader onPress={() => navigation.navigate('SearchScreen')} fromHome={fromHome} />
       <View style={{ flex: 1 }}>
         <FlatList
+        keyExtractor={(item) => item}
           data={filteredEvents}
           ListHeaderComponent={Header}
           renderItem={renderEventItem}

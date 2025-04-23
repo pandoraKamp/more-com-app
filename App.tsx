@@ -7,6 +7,7 @@ import NetInfo from '@react-native-community/netinfo';
 import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import * as RNLocalize from 'react-native-localize';
+import DeviceInfo from 'react-native-device-info';
 
 import MemoryCache from '@utils/MemoryCache';
 import { configureLocale } from '@utils/localizationUtils';
@@ -33,7 +34,8 @@ onlineManager.setEventListener((setOnline) => {
 });
 
 function App(): JSX.Element {
-  const { selectedLanguage, setSelectedLanguage, selectedCountry, setSelectedCountry } = useUserStore();
+  const { selectedLanguage, setSelectedLanguage, selectedCountry, setSelectedCountry, setIsHuaweiDevice, isHuaweiDevice } =
+    useUserStore();
 
   useEffect(() => {
     //check if user has changed the language
@@ -46,7 +48,7 @@ function App(): JSX.Element {
   }, [selectedLanguage]);
 
   useEffect(() => {
-    if (!selectedCountry){
+    if (!selectedCountry) {
       //get user's country
       const userCountry = RNLocalize.getCountry();
       //if user's country is supported by more.com (Belgium, Greece, Bulgaria, Croatia, Cyprus, Netherlands, Romania, Potugal, Luxemburg)
@@ -55,6 +57,13 @@ function App(): JSX.Element {
       countries.some((country) => country.countryCode === userCountry) ? setSelectedCountry(userCountry) : 'GR';
     }
   }, [selectedCountry]);
+
+  useEffect(() => {
+    DeviceInfo.getManufacturer().then((m) => {
+      const huawei = m.toLowerCase() === 'huawei';
+      setIsHuaweiDevice(huawei);
+    });
+  }, [DeviceInfo]);
 
   return (
     <QueryClientProvider client={queryClient}>

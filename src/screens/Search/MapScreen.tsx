@@ -1,10 +1,13 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { SafeAreaView, StyleSheet, View } from 'react-native';
 
-import { Theme } from '@theme';
+import {useUserStore} from '@store';
+
 import CustomMap from '@screens/Search/CustomMap';
 import MapsCarousel from './MapsCarousel';
 import SearchBox from './SearchBox';
+
+import { Theme } from '@theme';
 
 const MapScreen = () => {
   const mapRef = useRef(null);
@@ -12,6 +15,7 @@ const MapScreen = () => {
   const isProgrammaticScrollRef = useRef(false);
   const [searchPhrase, setSearchPhrase] = useState<string>(null);
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
+  const {isHuaweiDevice} = useUserStore();
 
   return (
     <SafeAreaView style={styles.container}>
@@ -23,12 +27,15 @@ const MapScreen = () => {
           setSelectedEventId={setSelectedEventId}
           flatListRef={flatListRef}
           isProgrammaticScrollRef={isProgrammaticScrollRef}
+          isHuaweiDevice={isHuaweiDevice}
         />
         <MapsCarousel
           ref={flatListRef}
           mapRef={mapRef}
+          selectedEventId={selectedEventId}
           setSelectedEventId={setSelectedEventId}
           isProgrammaticScrollRef={isProgrammaticScrollRef}
+          isHuaweiDevice={isHuaweiDevice}
         />
       </View>
     </SafeAreaView>

@@ -33,12 +33,12 @@ type EventStoreState = {
     ids: number[];
   };
   events: {
-    byId: Record<string, any>;
-    ids: string[];
+    byId: Record<number, any>;
+    ids: number[];
   };
   venues: {
-    byId: Record<string, any>;
-    ids: string[];
+    byId: Record<number, any>;
+    ids: number[];
   };
   recentlySearchedEvents: number[];
   setRecentlySearchedEvents: (eventIds: number[]) => void;
