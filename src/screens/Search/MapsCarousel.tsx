@@ -1,6 +1,6 @@
 import Spacer from '@components/Spacer';
 import { useEventStore } from '@store';
-import { forwardRef, useCallback, useMemo } from 'react';
+import { forwardRef, LegacyRef, useCallback, useMemo } from 'react';
 import { Dimensions, FlatList, Platform, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
@@ -14,13 +14,20 @@ type MapsCarouselProps = {
   setSelectedEventId: (id: string) => void;
 };
 
-const MapsCarousel = forwardRef<ElementRef, MapsCarouselProps>((props, ref) => {
-  const { mapRef, isHuaweiDevice, isProgrammaticScrollRef, selectedEventId, setSelectedEventId } = props;
+type ViewableItems = {
+  item: number;
+  index: number;
+  key: string;
+  isViewable: boolean;
+};
+
+const MapsCarousel = forwardRef<LegacyRef<FlatList<string>> | undefined, MapsCarouselProps>((props, ref) => {
+  const { mapRef, isHuaweiDevice, isProgrammaticScrollRef, setSelectedEventId } = props;
   const CARD_WIDTH = 0.8 * Dimensions.get('window').width;
   const { venues, events, favorites } = useEventStore();
 
   const onViewableItemsChanged = useCallback(
-    ({ viewableItems }) => {
+    ({ viewableItems }: { viewableItems: ViewableItems[] }) => {
       if (isProgrammaticScrollRef.current) return;
 
       if (viewableItems?.length === 0) {
@@ -30,15 +37,15 @@ const MapsCarousel = forwardRef<ElementRef, MapsCarouselProps>((props, ref) => {
       const event = events.byId[item];
       const venueId = event.venueIds?.[0];
       const venue = venues.byId[venueId];
-      console.log({item, selectedEventId})
+
       setSelectedEventId(item);
 
       if (isHuaweiDevice) {
         const location = {
           latitude: venue.latitude,
-          longitude: venue.longitude
+          longitude: venue.longitude,
         };
-        mapRef.current.setCoordinates(location, 16);
+        mapRef.current.setCoordinates(location, 14);
         return;
       }
 
@@ -49,12 +56,12 @@ const MapsCarousel = forwardRef<ElementRef, MapsCarouselProps>((props, ref) => {
           latitudeDelta: 0.005,
           longitudeDelta: 0.005,
         },
-        500
+        500,
       );
     },
-    [mapRef]
+    [mapRef],
   );
-  
+
   const renderEventItem = useMemo(
     () =>
       ({ item }: { item: string }) => {

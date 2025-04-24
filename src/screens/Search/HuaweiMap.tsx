@@ -15,6 +15,7 @@ type HuaweiMapProps = {
   isProgrammaticScrollRef: React.RefObject<boolean>;
   onMarkerPress: (eventId: number) => void;
 };
+
 const HuaweiMap = forwardRef<HMSMap | null, HuaweiMapProps>((props, ref) => {
   const { venues, events } = useEventStore();
   const { selectedEventId, onMarkerPress, userLocation } = props;
@@ -22,7 +23,7 @@ const HuaweiMap = forwardRef<HMSMap | null, HuaweiMapProps>((props, ref) => {
 
   const onCameraIdle = async (e) => {
     const zoom = e?.nativeEvent?.zoom;
-    setMapClustering(zoom < 15.85);
+    setMapClustering(zoom < 13);
   };
 
   return (
@@ -31,7 +32,7 @@ const HuaweiMap = forwardRef<HMSMap | null, HuaweiMapProps>((props, ref) => {
       useAnimation
       mapType={MapTypes.NORMAL}
       style={StyleSheet.absoluteFillObject}
-      camera={{ target: { ...(userLocation || GREECE_COORDS) }, zoom: 10.85 }}
+      camera={{ target: { ...(userLocation || GREECE_COORDS) }, zoom: 11 }}
       markerClustering={mapClustering}
       zoomControlsEnabled={true}
       onCameraIdle={onCameraIdle}
@@ -62,23 +63,5 @@ const HuaweiMap = forwardRef<HMSMap | null, HuaweiMapProps>((props, ref) => {
     </HMSMap>
   );
 });
-
-const styles = {
-  cluster: {
-    backgroundColor: Theme.colors.purple[500],
-    borderRadius: 11,
-    height: 22,
-    width: 22,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: Theme.colors.white,
-  },
-  clusterText: {
-    color: Theme.colors.white,
-    fontSize: Theme.fonts.fontSize.caption,
-    fontFamily: Theme.fonts.fontFamily.semibold,
-  },
-};
 
 export default HuaweiMap;

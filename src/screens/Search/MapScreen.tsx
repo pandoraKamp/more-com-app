@@ -14,7 +14,7 @@ const MapScreen = () => {
   const flatListRef = useRef(null);
   const isProgrammaticScrollRef = useRef(false);
   const [searchPhrase, setSearchPhrase] = useState<string>(null);
-  const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
+  const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
   const {isHuaweiDevice} = useUserStore();
 
   return (
@@ -32,7 +32,6 @@ const MapScreen = () => {
         <MapsCarousel
           ref={flatListRef}
           mapRef={mapRef}
-          selectedEventId={selectedEventId}
           setSelectedEventId={setSelectedEventId}
           isProgrammaticScrollRef={isProgrammaticScrollRef}
           isHuaweiDevice={isHuaweiDevice}

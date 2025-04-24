@@ -43,6 +43,7 @@ const HomeScreen = () => {
   const cinemaEvents = events.ids.filter((eventId) => events.byId[eventId].categoryId === 111);
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const [isOpen, setIsOpen] = useState(false);
+  const isLoading = useMemo(() => loading && events.ids.length === 0, [events, loading]);
 
   useEffect(() => {
     fetchData({ country: selectedCountry });
@@ -55,46 +56,46 @@ const HomeScreen = () => {
   const SectionListHeader = useMemo(
     () => () => {
       return (
-        <HomeHeader selectedCountryName={selected?.name} onCountryPress={openCountryModal} isLoading={loading} />
+        <HomeHeader selectedCountryName={selected?.name} onCountryPress={openCountryModal} isLoading={isLoading} />
       );
     },
-    [selected, loading],
+    [selected, isLoading],
   );
 
   const renderSectionHeader = useMemo(
     () =>
-      ({ title, id, categoryId }: { title: string; id: string, categoryId?: number }) => {
+      ({ title, id, categoryId }: { title: string; id: string; categoryId?: number }) => {
         return id === 'carousel' || id === 'banner' ? null : (
-          <HomeSectionHeader id={id} title={title} isLoading={loading} categoryId={categoryId}/>
+          <HomeSectionHeader id={id} title={title} isLoading={isLoading} categoryId={categoryId} />
         );
       },
-    [loading],
+    [isLoading],
   );
 
   const renderCarousel = useMemo(
     () => () => {
-      return <HomeCarousel campaignEvents={carouselEvents} isLoading={loading} />;
+      return <HomeCarousel campaignEvents={carouselEvents} isLoading={isLoading} />;
     },
-    [carouselEvents, loading],
+    [carouselEvents, isLoading],
   );
 
   const renderBanner = useMemo(
     () => () => {
-      return <HomeBanner isLoading={loading} />;
+      return <HomeBanner isLoading={isLoading} />;
     },
-    [loading],
+    [isLoading],
   );
 
   const renderItem = useMemo(
     () =>
       ({ id, events }: { id: string; events: any }) => {
         return artSections.includes(id) ? (
-          <HomeArtsSection sectionEvents={events} favorites={favouriteEvents} isLoading={loading} />
+          <HomeArtsSection sectionEvents={events} favorites={favouriteEvents} isLoading={isLoading} />
         ) : (
-          <HomeSection sectionEvents={events} favorites={favouriteEvents} isLoading={loading} />
+          <HomeSection sectionEvents={events} favorites={favouriteEvents} isLoading={isLoading} />
         );
       },
-    [loading, recentlyAddedEvents, featuredEvents, popularEvents, favouriteEvents],
+    [isLoading, recentlyAddedEvents, featuredEvents, popularEvents, favouriteEvents],
   );
 
   const SectionListFooter = useMemo(
@@ -133,7 +134,9 @@ const HomeScreen = () => {
           renderItem={({ section: { events, id } }) =>
             id === 'carousel' ? renderCarousel() : id === 'banner' ? renderBanner() : renderItem({ id, events })
           }
-          renderSectionHeader={({ section: { id, title, categoryId } }) => renderSectionHeader({ title, id, categoryId })}
+          renderSectionHeader={({ section: { id, title, categoryId } }) =>
+            renderSectionHeader({ title, id, categoryId })
+          }
           ListHeaderComponent={SectionListHeader}
           ListFooterComponent={SectionListFooter}
         />
