@@ -1,9 +1,8 @@
-import { forwardRef, useEffect, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import MapView from 'react-native-map-clustering';
 import { Marker } from 'react-native-maps';
 import Geolocation from 'react-native-geolocation-service';
-import DeviceInfo from 'react-native-device-info';
 
 import { useEventStore } from '@store';
 import { requestLocationPermission } from '../../helpers/locationPermissions';
@@ -81,15 +80,18 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     );
   };
 
-  const onMarkerPress = (eventId: number) => {
-    setSelectedEventId(eventId);
-    const index = events.ids.findIndex((id) => id === eventId);
-    isProgrammaticScrollRef.current = true;
-    flatListRef.current?.scrollToIndex({ index, animated: true });
-    setTimeout(() => {
-      isProgrammaticScrollRef.current = false;
-    }, 700);
-  };
+  const onMarkerPress = useCallback(
+    (eventId: number) => {
+      setSelectedEventId(eventId);
+      const index = events.ids.findIndex((id) => id === eventId);
+      isProgrammaticScrollRef.current = true;
+      flatListRef.current?.scrollToIndex({ index, animated: true });
+      setTimeout(() => {
+        isProgrammaticScrollRef.current = false;
+      }, 700);
+    },
+    [isProgrammaticScrollRef],
+  );
 
   if (isHuaweiDevice) {
     return (
