@@ -11,7 +11,6 @@ export const requestLocationPermission = async (onPermissionsGranted: () => void
   }
   const result = await request(permission);
   if (result === RESULTS.GRANTED) {
-    console.log('Location permission granted');
     onPermissionsGranted();
   } else {
     console.log('Location permission not granted:', result);
