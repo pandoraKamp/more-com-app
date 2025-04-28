@@ -1,41 +1,47 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { SafeAreaView, StyleSheet, View } from 'react-native';
 
 import {useUserStore} from '@store';
 
 import CustomMap from '@screens/Search/CustomMap';
 import MapsCarousel from './MapsCarousel';
-import SearchBox from './SearchBox';
+import SearchHeader from './SearchHeader';
 
 import { Theme } from '@theme';
 
-const MapScreen = () => {
+const MapScreen = ({navigation}) => {
   const mapRef = useRef(null);
-  const flatListRef = useRef(null);
+  const carouselRef = useRef(null);
   const isProgrammaticScrollRef = useRef(false);
-  const [searchPhrase, setSearchPhrase] = useState<string>(null);
   const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
+  const [visibleEvents, setVisibleEvents] = useState([]);
+  const [showEvents, setShowEvents] = useState(false);
   const {isHuaweiDevice} = useUserStore();
 
   return (
     <SafeAreaView style={styles.container}>
-      <SearchBox searchPhrase={searchPhrase} setSearchPhrase={setSearchPhrase} />
+      <SearchHeader onPress={() => navigation.navigate('SearchScreen')} />
       <View style={{ flex: 1 }}>
         <CustomMap
           ref={mapRef}
+          showEvents={showEvents}
+          setShowEvents={setShowEvents}
+          visibleEvents={visibleEvents}
+          setVisibleEvents={setVisibleEvents}
           selectedEventId={selectedEventId}
           setSelectedEventId={setSelectedEventId}
-          flatListRef={flatListRef}
+          carouselRef={carouselRef}
           isProgrammaticScrollRef={isProgrammaticScrollRef}
           isHuaweiDevice={isHuaweiDevice}
         />
-        <MapsCarousel
-          ref={flatListRef}
+       {showEvents ? <MapsCarousel
+          ref={carouselRef}
+          visibleEvents={visibleEvents}
           mapRef={mapRef}
           setSelectedEventId={setSelectedEventId}
           isProgrammaticScrollRef={isProgrammaticScrollRef}
           isHuaweiDevice={isHuaweiDevice}
-        />
+        /> : null}
       </View>
     </SafeAreaView>
   );

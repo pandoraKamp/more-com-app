@@ -1,29 +1,31 @@
 import React, { forwardRef, useState } from 'react';
-import { FlatList, StyleSheet } from 'react-native';
+import { FlatList, NativeSyntheticEvent, StyleSheet } from 'react-native';
 import HMSMap, { HMSMarker, MapTypes } from '@hmscore/react-native-hms-map';
 
 import { useEventStore } from '@store';
 
 import { GREECE_COORDS } from '../../constants/search';
-import { Theme } from '@theme';
 
 type HuaweiMapProps = {
   userLocation: { latitude: number; longitude: number } | null;
   selectedEventId: number;
-  setSelectedEventId: (id: number) => void;
-  flatListRef: React.RefObject<FlatList>;
-  isProgrammaticScrollRef: React.RefObject<boolean>;
-  onMarkerPress: (eventId: number) => void;
+  handleRegionChange: (latitude: number, longitude: number, latitudeDelta: number, longitudeDelta: number) => void;
+  onMarkerPress: (eventId: number, venueId: number) => void;
 };
 
 const HuaweiMap = forwardRef<HMSMap | null, HuaweiMapProps>((props, ref) => {
   const { venues, events } = useEventStore();
-  const { selectedEventId, onMarkerPress, userLocation } = props;
+  const { selectedEventId, onMarkerPress, handleRegionChange, userLocation } = props;
   const [mapClustering, setMapClustering] = useState(true);
 
-  const onCameraIdle = async (e) => {
+  const onCameraIdle = async (e: NativeSyntheticEvent) => {
     const zoom = e?.nativeEvent?.zoom;
+    console.log({zoom})
     setMapClustering(zoom < 13);
+    const { target } = e?.nativeEvent;
+    const latitudeDelta = 0.05;
+    const longitudeDelta = 0.05;
+    handleRegionChange(target.latitude, target.longitude, latitudeDelta, longitudeDelta);
   };
 
   return (
@@ -31,15 +33,14 @@ const HuaweiMap = forwardRef<HMSMap | null, HuaweiMapProps>((props, ref) => {
       ref={ref}
       useAnimation
       mapType={MapTypes.NORMAL}
-      style={StyleSheet.absoluteFillObject}
       camera={{ target: { ...(userLocation || GREECE_COORDS) }, zoom: 11 }}
-      markerClustering={mapClustering}
+      markerClustering={true}
       zoomControlsEnabled={true}
       onCameraIdle={onCameraIdle}
       markerClusterTextColor={mapClustering ? -1 : undefined}
       markerClusterColor={mapClustering ? -9551617 : undefined}
     >
-      {events.ids.map((eventId: number) => {
+      {events.ids.map((eventId: number, index) => {
         const event = events.byId[eventId];
         return event.venueIds?.map((venueId: number) => {
           const venue = venues.byId[venueId];
@@ -53,8 +54,9 @@ const HuaweiMap = forwardRef<HMSMap | null, HuaweiMapProps>((props, ref) => {
                 latitude: venue.latitude,
                 longitude: venue.longitude,
               }}
-              onClick={() => onMarkerPress(eventId)}
+              onClick={() => onMarkerPress(eventId, venueId)}
               clickable
+              defaultActionOnClick={false}
             />
           );
         });
