@@ -1,5 +1,5 @@
 import React, { forwardRef, useState } from 'react';
-import { FlatList, NativeSyntheticEvent, StyleSheet } from 'react-native';
+import { NativeSyntheticEvent } from 'react-native';
 import HMSMap, { HMSMarker, MapTypes } from '@hmscore/react-native-hms-map';
 
 import { useEventStore } from '@store';

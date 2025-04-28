@@ -1,12 +1,10 @@
-import { forwardRef, useCallback, useEffect, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import MapView from 'react-native-map-clustering';
 import { Marker } from 'react-native-maps';
-import Geolocation from 'react-native-geolocation-service';
 import { TCarouselProps } from 'react-native-reanimated-carousel';
 
 import { useEventStore } from '@store';
-import { requestLocationPermission } from '../../helpers/locationPermissions';
 
 import CustomUserMarker from '@screens/Search/CustomUserMarker';
 import HuaweiMap from './HuaweiMap';
@@ -15,12 +13,12 @@ import { Theme } from '@theme';
 import { GREECE_COORDS } from '../../constants/search';
 
 type CustomMapProps = {
+  userLocation: { latitude: number; longitude: number } | null;
   visibleEvents: number[];
   isHuaweiDevice: boolean;
   carouselRef: React.RefObject<<T>(props: React.PropsWithChildren<TCarouselProps<T>>) => JSX.Element>;
   isProgrammaticScrollRef: React.RefObject<boolean>;
   selectedEventId: number;
-  showEvents: boolean;
   setShowEvents: (show: boolean) => void;
   setSelectedEventId: (id: number) => void;
   setVisibleEvents: (events: number[]) => void;
@@ -29,7 +27,7 @@ type CustomMapProps = {
 const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   const { venues, events } = useEventStore();
   const {
-    showEvents,
+    userLocation,
     setShowEvents,
     visibleEvents,
     setVisibleEvents,
@@ -38,13 +36,8 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     setSelectedEventId,
     carouselRef,
   } = props;
-  const [userLocation, setUserLocation] = useState(null);
   const [selectedVenueId, setSelectedVenueId] = useState(undefined);
-
-  useEffect(() => {
-    requestLocationPermission(getUserLocation);
-  }, []);
-
+  
   useEffect(() => {
     const index = visibleEvents.findIndex((id) => id === selectedEventId);
     if (index !== -1) {
@@ -76,37 +69,39 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     const { latitude, longitude, latitudeDelta, longitudeDelta } = region;
     handleRegionChangeGeneric(latitude, longitude, latitudeDelta, longitudeDelta);
   };
-  const animateToUserLocation = (latitude: number, longitude: number) => {
-    ref.current?.animateToRegion(
-      {
-        latitude,
-        longitude,
-        latitudeDelta: 0.15,
-        longitudeDelta: 0.15,
-      },
-      100,
-    );
-  };
 
-  const getUserLocation = async () => {
-    try {
-      Geolocation.getCurrentPosition(
-        (position) => {
-          setUserLocation({
-            latitude: position.coords.latitude,
-            longitude: position.coords.longitude,
-          });
-          !isHuaweiDevice ? animateToUserLocation(position?.coords.latitude, position.coords.longitude) : null;
-        },
-        (error) => {
-          console.log(error.code, error.message);
-        },
-        { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 },
-      );
-    } catch (error) {
-      console.log('Error getting location from Huawei HMS:', error);
-    }
-  };
+  const renderUserMarker = useMemo(() => {
+    if (!userLocation) return null;
+    return userLocation ? (
+      <Marker coordinate={userLocation} zIndex={1000} cluster={false}>
+        <CustomUserMarker />
+      </Marker>
+    ) : null;
+  }, [userLocation]);
+
+  const renderMarkers = useMemo(() => {
+    return events.ids.map((eventId, index) => {
+      const event = events.byId[eventId];
+      return event.venueIds?.map((venueId: number) => {
+        const venue = venues.byId[venueId];
+        if (!venue) return null;
+        return (
+          <Marker
+            key={`${eventId}_${venueId}`}
+            tracksViewChanges={false}
+            tracksInfoWindowChanges={false}
+            coordinate={{
+              latitude: venue.latitude,
+              longitude: venue.longitude,
+            }}
+            onPress={() => onMarkerPress(eventId, venueId)}
+          >
+            <Pressable style={[styles.customMarker, selectedEventId === eventId ? styles.selectedMarker : null]} />
+          </Marker>
+        );
+      });
+    });
+  }, [events, selectedEventId, venues]);
 
   const renderCluster = (cluster) => {
     const { id, geometry, onPress, properties } = cluster;
@@ -116,7 +111,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       longitude: geometry.coordinates[0],
     };
     const selectedVenue = events.byId[selectedEventId]?.venueIds?.[0];
-    const isClusterSelected = geometry.coordinates[1].toFixed(4) === venues.byId[selectedVenue]?.latitude?.toString();
+    const isClusterSelected = geometry.coordinates[1].toFixed(4) === venues.byId[selectedVenue]?.latitude?.toFixed(4);
 
     return (
       <Marker key={`cluster-${id}`} coordinate={coordinate} onPress={onPress}>
@@ -137,6 +132,8 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     setSelectedVenueId(venueId);
     setShowEvents(true);
   }, []);
+
+  const handleClusterPress = (cluster, markers) => console.log(JSON.stringify(markers));
 
   if (isHuaweiDevice) {
     return (
@@ -160,33 +157,10 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       showsPointsOfInterest={false}
       onRegionChangeComplete={handleRegionChange}
       spiralEnabled={false}
+      onClusterPress={handleClusterPress}
     >
-      {events.ids.map((eventId, index) => {
-        const event = events.byId[eventId];
-        return event.venueIds?.map((venueId: number) => {
-          const venue = venues.byId[venueId];
-          if (!venue) return null;
-          return (
-            <Marker
-              key={`${eventId}_${venueId}`}
-              tracksViewChanges={false}
-              tracksInfoWindowChanges={false}
-              coordinate={{
-                latitude: venue.latitude,
-                longitude: venue.longitude,
-              }}
-              onPress={() => onMarkerPress(eventId, venueId)}
-            >
-              <Pressable style={[styles.customMarker, selectedEventId === eventId ? styles.selectedMarker : null]} />
-            </Marker>
-          );
-        });
-      })}
-      {userLocation && (
-        <Marker coordinate={userLocation}>
-          <CustomUserMarker />
-        </Marker>
-      )}
+      {renderMarkers}
+      {renderUserMarker}
     </MapView>
   );
 });

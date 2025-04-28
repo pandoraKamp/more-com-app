@@ -1,7 +1,9 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { SafeAreaView, StyleSheet, View } from 'react-native';
+import Geolocation from 'react-native-geolocation-service';
 
-import {useUserStore} from '@store';
+import { useUserStore } from '@store';
+import { requestLocationPermission } from '../../helpers/locationPermissions';
 
 import CustomMap from '@screens/Search/CustomMap';
 import MapsCarousel from './MapsCarousel';
@@ -9,22 +11,56 @@ import SearchHeader from './SearchHeader';
 
 import { Theme } from '@theme';
 
-const MapScreen = ({navigation}) => {
+const MapScreen = ({ navigation }) => {
   const mapRef = useRef(null);
   const carouselRef = useRef(null);
   const isProgrammaticScrollRef = useRef(false);
   const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
   const [visibleEvents, setVisibleEvents] = useState([]);
   const [showEvents, setShowEvents] = useState(false);
-  const {isHuaweiDevice} = useUserStore();
+  const { isHuaweiDevice } = useUserStore();
+  const [userLocation, setUserLocation] = useState(null);
 
+  useEffect(() => {
+    requestLocationPermission(getUserLocation);
+  }, []);
+
+  const animateToUserLocation = (latitude: number, longitude: number) => {
+    mapRef.current?.animateToRegion({
+      latitude,
+      longitude,
+      latitudeDelta: 0.15,
+      longitudeDelta: 0.15,
+    });
+  };
+
+  const getUserLocation = async () => {
+    try {
+      Geolocation.getCurrentPosition(
+        (position) => {
+          setUserLocation({
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+          });
+          !isHuaweiDevice ? animateToUserLocation(position?.coords.latitude, position.coords.longitude) : null;
+        },
+        (error) => {
+          console.log(error.code, error.message);
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 },
+      );
+    } catch (error) {
+      console.log('Error getting location from Huawei HMS:', error);
+    }
+  };
+console.log({visibleEvents})
   return (
     <SafeAreaView style={styles.container}>
       <SearchHeader onPress={() => navigation.navigate('SearchScreen')} />
       <View style={{ flex: 1 }}>
         <CustomMap
           ref={mapRef}
-          showEvents={showEvents}
+          userLocation={userLocation}
           setShowEvents={setShowEvents}
           visibleEvents={visibleEvents}
           setVisibleEvents={setVisibleEvents}
@@ -34,14 +70,16 @@ const MapScreen = ({navigation}) => {
           isProgrammaticScrollRef={isProgrammaticScrollRef}
           isHuaweiDevice={isHuaweiDevice}
         />
-       {showEvents ? <MapsCarousel
-          ref={carouselRef}
-          visibleEvents={visibleEvents}
-          mapRef={mapRef}
-          setSelectedEventId={setSelectedEventId}
-          isProgrammaticScrollRef={isProgrammaticScrollRef}
-          isHuaweiDevice={isHuaweiDevice}
-        /> : null}
+        {showEvents ? (
+          <MapsCarousel
+            ref={carouselRef}
+            visibleEvents={visibleEvents}
+            mapRef={mapRef}
+            setSelectedEventId={setSelectedEventId}
+            isProgrammaticScrollRef={isProgrammaticScrollRef}
+            isHuaweiDevice={isHuaweiDevice}
+          />
+        ) : null}
       </View>
     </SafeAreaView>
   );

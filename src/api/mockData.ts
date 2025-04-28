@@ -200,8 +200,8 @@ const mockData = {
     {
       id: 93,
       name: 'Θερινός Κινηματογράφος Απόλλων',
-      latitude: 37.975,
-      longitude: 23.735,
+      latitude: 37.9750,
+      longitude: 23.7350,
       address: 'Στουρνάρη 32',
       city: 'Αθήνα',
       area: 'Αττική',
