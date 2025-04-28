@@ -33,6 +33,7 @@ const SearchHeader = (props: SearchHeaderProps) => {
           name={'chevron-left'}
           color={Theme.colors.darkBlue[900]}
           onPress={handleBack}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         />
         <Spacer spacing={12} horizontal />
         <Pressable style={styles.inputContainer} onPress={onPress}>
