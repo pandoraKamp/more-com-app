@@ -15,7 +15,8 @@ import { Theme } from '@theme';
 const SearchScreen = () => {
   const t = useT();
   const navigation = useNavigation();
-  const { events, venues, favorites, setRecentlySearchedVenues, setRecentlySearchedEvents } = useEventStore();
+  const { events, venues, favorites, setRecentlySearchedVenues, recentlySearchedEvents, setRecentlySearchedEvents } =
+    useEventStore();
   const isFocused = useIsFocused();
   const inputRef = useRef<TextInput>(null);
   const [searchPhrase, setSearchPhrase] = useState<string>(null);
@@ -68,10 +69,13 @@ const SearchScreen = () => {
             isFavorite={favorites.includes(id)}
             isLoading={false}
             style={{ width: '100%' }}
+            onPress={() =>
+              setRecentlySearchedEvents((prev) => (recentlySearchedEvents.includes(id) ? prev : [...prev, id]))
+            }
           />
         );
       },
-    [filteredEvents, events],
+    [filteredEvents, events, recentlySearchedEvents],
   );
 
   const renderVenueItem = useMemo(

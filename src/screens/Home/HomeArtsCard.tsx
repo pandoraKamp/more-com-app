@@ -18,10 +18,11 @@ type HomeCardProps = {
   isFavorite: boolean;
   isLoading: boolean;
   style?: ViewStyle;
+  onPress?: () => void;
 };
 
 const HomeArtCard = memo((props: HomeCardProps) => {
-  const { imageUrl, title, date, venue, isFavorite, isLoading, style } = props;
+  const { imageUrl, title, date, venue, isFavorite, isLoading, style, onPress } = props;
   const { venues } = useEventStore();
   const { width: screenWidth } = Dimensions.get('window');
   const IMAGE_SIZE = 64;
@@ -60,7 +61,7 @@ const HomeArtCard = memo((props: HomeCardProps) => {
       />
     </View>
   ) : (
-    <Pressable style={[styles.container, { width: 0.8 * screenWidth }, style]}>
+    <Pressable style={[styles.container, { width: 0.8 * screenWidth }, style]} onPress={onPress}>
       <FastImage source={{ uri: imageUrl }} style={styles.image} />
       <Spacer spacing={8} horizontal />
       <View style={{ flex: 1 }}>
