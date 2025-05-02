@@ -1,3 +1,4 @@
+import React from 'react';
 import { forwardRef, useCallback, useEffect, useMemo, useRef } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import MapView from 'react-native-map-clustering';
@@ -24,6 +25,18 @@ type CustomMapProps = {
   setVisibleEvents: (events: number[]) => void;
 };
 
+const EventMarker = React.memo(({ selected }: { selected: boolean }) => {
+  return <View style={selected ? styles.selectedMarker : styles.customMarker} />;
+});
+
+const ClusterMarker = React.memo(({ pointCount, selected }: { pointCount: number; selected: boolean }) => {
+  return (
+    <View style={[styles.cluster, { backgroundColor: selected ? Theme.colors.purple[900] : Theme.colors.purple[500] }]}>
+      <Text style={styles.clusterText}>{pointCount}</Text>
+    </View>
+  );
+});
+
 const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   const { venues, events } = useEventStore();
   const {
@@ -37,6 +50,18 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     carouselRef,
   } = props;
   const superClusterRef = useRef(null);
+
+  const points = useMemo(() => {
+    return events.ids.flatMap((eventId) => {
+      const event = events.byId[eventId];
+      if (!event?.venueIds) return [];
+      return event.venueIds.map((venueId: number) => {
+        const venue = venues.byId[venueId];
+        if (!venue) return;
+        return { eventId, venueId, coordinates: { longitude: venue.longitude, latitude: venue.latitude } };
+      });
+    });
+  }, []);
 
   useEffect(() => {
     const index = visibleEvents.findIndex((id) => id === selectedEventId);
@@ -85,35 +110,26 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   }, [userLocation]);
 
   const renderMarkers = useMemo(() => {
-    return events.ids.map((eventId, index) => {
-      const event = events.byId[eventId];
-      return event.venueIds?.map((venueId: number) => {
-        const venue = venues.byId[venueId];
-        if (!venue) return null;
-        return (
-          <Marker
-            key={`${eventId}_${venueId}`}
-            coordinate={{
-              latitude: venue.latitude,
-              longitude: venue.longitude,
-            }}
-            zIndex={index}
-            tracksViewChanges={selectedEventId === eventId}
-            eventId={eventId}
-            venueId={venueId}
-            tracksInfoWindowChanges={selectedEventId === eventId}
-            onPress={() => onMarkerPress(eventId, venueId)}
-          >
-            {selectedEventId === eventId ? (
-              <View style={styles.selectedMarker} />
-            ) : (
-              <View style={styles.customMarker} />
-            )}
-          </Marker>
-        );
-      });
+    return points.map((point, index) => {
+      const { eventId, venueId, coordinates } = point;
+      const isSelected = selectedEventId === eventId;
+
+      return (
+        <Marker
+          key={`marker-${eventId}-${isSelected ? 'selected' : 'default'}`}
+          coordinate={coordinates}
+          zIndex={index}
+          tracksViewChanges={false}
+          eventId={eventId}
+          venueId={venueId}
+          tracksInfoWindowChanges={false}
+          onPress={() => onMarkerPress(eventId, venueId)}
+        >
+          <EventMarker selected={isSelected} />
+        </Marker>
+      );
     });
-  }, [events, venues, selectedEventId]);
+  }, [points, selectedEventId]);
 
   const renderCluster = (cluster) => {
     const { id, geometry, onPress, properties } = cluster;
@@ -135,20 +151,13 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     };
     return (
       <Marker
-        key={`cluster-${id}`}
+        key={`cluster-${id}-${isClusterSelected ? 'selected' : 'default'}`}
         coordinate={coordinate}
         onPress={onClusterPress}
         cluster={true}
-        tracksViewChanges={isClusterSelected}
+        tracksViewChanges={false}
       >
-        <View
-          style={[
-            { backgroundColor: isClusterSelected ? Theme.colors.purple[900] : Theme.colors.purple[500] },
-            styles.cluster,
-          ]}
-        >
-          <Text style={styles.clusterText}>{pointCount}</Text>
-        </View>
+        <ClusterMarker pointCount={pointCount} selected={isClusterSelected} />
       </Marker>
     );
   };
