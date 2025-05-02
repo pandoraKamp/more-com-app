@@ -13,6 +13,8 @@ const CustomUserMarker = () => {
 
 const styles = StyleSheet.create({
   container: {
+    height: 40,
+    width: 40,
     alignItems: 'center',
     justifyContent: 'center',
   },

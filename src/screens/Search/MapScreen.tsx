@@ -53,7 +53,7 @@ const MapScreen = ({ navigation }) => {
       console.log('Error getting location from Huawei HMS:', error);
     }
   };
-console.log({visibleEvents})
+
   return (
     <SafeAreaView style={styles.container}>
       <SearchHeader onPress={() => navigation.navigate('SearchScreen')} />

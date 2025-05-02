@@ -1,5 +1,5 @@
-import { forwardRef, useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { forwardRef, useCallback, useEffect, useMemo, useRef } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import MapView from 'react-native-map-clustering';
 import { Marker } from 'react-native-maps';
 import { TCarouselProps } from 'react-native-reanimated-carousel';
@@ -36,8 +36,8 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     setSelectedEventId,
     carouselRef,
   } = props;
-  const [selectedVenueId, setSelectedVenueId] = useState(undefined);
-  
+  const superClusterRef = useRef(null);
+
   useEffect(() => {
     const index = visibleEvents.findIndex((id) => id === selectedEventId);
     if (index !== -1) {
@@ -51,7 +51,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     const lngMin = longitude - longitudeDelta / 2;
     const lngMax = longitude + longitudeDelta / 2;
 
-    const nearbyEvents = events.ids.filter((eventId) => {
+    const visibleEventIds = events.ids.filter((eventId) => {
       const event = events.byId[eventId];
       const venueId = event.venueIds?.[0];
       const venue = venues.byId[venueId];
@@ -62,7 +62,12 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       );
     });
 
-    setVisibleEvents(nearbyEvents);
+    setVisibleEvents((prevVisibleEvents) => {
+      const visibleSet = new Set(visibleEventIds);
+      const stillVisible = prevVisibleEvents.filter((id) => visibleSet.has(id));
+      const newVisible = [...visibleSet].filter((id) => !stillVisible.includes(id));
+      return [...stillVisible, ...newVisible];
+    });
   };
 
   const handleRegionChange = (region) => {
@@ -88,20 +93,27 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
         return (
           <Marker
             key={`${eventId}_${venueId}`}
-            tracksViewChanges={false}
-            tracksInfoWindowChanges={false}
             coordinate={{
               latitude: venue.latitude,
               longitude: venue.longitude,
             }}
+            zIndex={index}
+            tracksViewChanges={selectedEventId === eventId}
+            eventId={eventId}
+            venueId={venueId}
+            tracksInfoWindowChanges={selectedEventId === eventId}
             onPress={() => onMarkerPress(eventId, venueId)}
           >
-            <Pressable style={[styles.customMarker, selectedEventId === eventId ? styles.selectedMarker : null]} />
+            {selectedEventId === eventId ? (
+              <View style={styles.selectedMarker} />
+            ) : (
+              <View style={styles.customMarker} />
+            )}
           </Marker>
         );
       });
     });
-  }, [events, selectedEventId, venues]);
+  }, [events, venues, selectedEventId]);
 
   const renderCluster = (cluster) => {
     const { id, geometry, onPress, properties } = cluster;
@@ -110,11 +122,25 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       latitude: geometry.coordinates[1],
       longitude: geometry.coordinates[0],
     };
-    const selectedVenue = events.byId[selectedEventId]?.venueIds?.[0];
-    const isClusterSelected = geometry.coordinates[1].toFixed(4) === venues.byId[selectedVenue]?.latitude?.toFixed(4);
-
+    const leaves = superClusterRef?.current.getLeaves(id, Infinity);
+    const isClusterSelected = leaves.some((leaf: Leaf) => leaf.properties.eventId === selectedEventId);
+    const allSameVenue = leaves.every((leaf) => leaf.properties.venueId === leaves[0].properties.venueId);
+    const onClusterPress = () => {
+      if (allSameVenue) {
+        const { eventId, venueId } = leaves[0].properties;
+        onMarkerPress(eventId, venueId);
+      } else {
+        onPress(cluster);
+      }
+    };
     return (
-      <Marker key={`cluster-${id}`} coordinate={coordinate} onPress={onPress}>
+      <Marker
+        key={`cluster-${id}`}
+        coordinate={coordinate}
+        onPress={onClusterPress}
+        cluster={true}
+        tracksViewChanges={isClusterSelected}
+      >
         <View
           style={[
             { backgroundColor: isClusterSelected ? Theme.colors.purple[900] : Theme.colors.purple[500] },
@@ -129,11 +155,8 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
 
   const onMarkerPress = useCallback((eventId: number, venueId: number) => {
     setSelectedEventId(eventId);
-    setSelectedVenueId(venueId);
     setShowEvents(true);
   }, []);
-
-  const handleClusterPress = (cluster, markers) => console.log(JSON.stringify(markers));
 
   if (isHuaweiDevice) {
     return (
@@ -156,8 +179,12 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       renderCluster={renderCluster}
       showsPointsOfInterest={false}
       onRegionChangeComplete={handleRegionChange}
+      rotateEnabled={false}
       spiralEnabled={false}
-      onClusterPress={handleClusterPress}
+      clusteringEnabled={true}
+      superClusterRef={superClusterRef}
+      showsBuildings={false}
+      moveOnMarkerPress={false}
     >
       {renderMarkers}
       {renderUserMarker}
@@ -180,12 +207,17 @@ const styles = {
     fontSize: Theme.fonts.fontSize.caption,
     fontFamily: Theme.fonts.fontFamily.semibold,
   },
-  customMarker: { backgroundColor: Theme.colors.purple[500], height: 15, width: 15, borderRadius: 7.5 },
+  customMarker: {
+    height: 15,
+    width: 15,
+    backgroundColor: Theme.colors.purple[500],
+    borderRadius: 7.5,
+  },
   selectedMarker: {
-    backgroundColor: Theme.colors.purple[900],
-    borderRadius: 12,
     height: 24,
     width: 24,
+    backgroundColor: Theme.colors.purple[900],
+    borderRadius: 12,
   },
 };
 
