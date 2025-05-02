@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Text, SafeAreaView, View, SectionList } from 'react-native';
+import { SafeAreaView, View, SectionList, StyleSheet } from 'react-native';
 import { useT } from '@transifex/react';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import FastImage from 'react-native-fast-image';
@@ -116,8 +116,8 @@ const HomeScreen = () => {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
-      <View style={{ flex: 1, backgroundColor: Theme.colors.grey[300] }}>
+    <SafeAreaView style={styles.container}>
+      <View style={{ flex: 1 }}>
         <SectionList
           stickySectionHeadersEnabled={false}
           showsVerticalScrollIndicator={false}
@@ -145,5 +145,9 @@ const HomeScreen = () => {
     </SafeAreaView>
   );
 };
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: Theme.colors.grey[300] },
+});
 
 export default HomeScreen;
