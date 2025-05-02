@@ -46,7 +46,7 @@ const HomeScreen = () => {
   const isLoading = useMemo(() => loading && events.ids.length === 0, [events, loading]);
 
   useEffect(() => {
-    fetchData({ country: selectedCountry });
+    fetchData({ country: selectedCountry || 'GR' });
   }, [fetchData, selectedCountry]);
 
   const selected = useMemo(() => {
