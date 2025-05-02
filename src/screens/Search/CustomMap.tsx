@@ -1,17 +1,19 @@
-import React from 'react';
-import { forwardRef, useCallback, useEffect, useMemo, useRef } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useEffect } from 'react';
+import { forwardRef, useCallback, useMemo, useRef } from 'react';
+import { StyleSheet } from 'react-native';
 import MapView from 'react-native-map-clustering';
 import { Marker } from 'react-native-maps';
-import { TCarouselProps } from 'react-native-reanimated-carousel';
+import { TCarouselProps } from 'react-native-re-carousel';
 
 import { useEventStore } from '@store';
 
 import CustomUserMarker from '@screens/Search/CustomUserMarker';
 import HuaweiMap from './HuaweiMap';
+import EventMarker from './EventMarker';
+import ClusterMarker from './ClusterMarker';
 
-import { Theme } from '@theme';
 import { GREECE_COORDS } from '../../constants/search';
+import { Theme } from '@theme';
 
 type CustomMapProps = {
   userLocation: { latitude: number; longitude: number } | null;
@@ -25,30 +27,9 @@ type CustomMapProps = {
   setVisibleEvents: (events: number[]) => void;
 };
 
-const EventMarker = React.memo(({ selected }: { selected: boolean }) => {
-  return <View style={selected ? styles.selectedMarker : styles.customMarker} />;
-});
-
-const ClusterMarker = React.memo(({ pointCount, selected }: { pointCount: number; selected: boolean }) => {
-  return (
-    <View style={[styles.cluster, { backgroundColor: selected ? Theme.colors.purple[900] : Theme.colors.purple[500] }]}>
-      <Text style={styles.clusterText}>{pointCount}</Text>
-    </View>
-  );
-});
-
 const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   const { venues, events } = useEventStore();
-  const {
-    userLocation,
-    setShowEvents,
-    visibleEvents,
-    setVisibleEvents,
-    isHuaweiDevice,
-    selectedEventId,
-    setSelectedEventId,
-    carouselRef,
-  } = props;
+  const { userLocation, setShowEvents, setVisibleEvents, isHuaweiDevice, selectedEventId, setSelectedEventId } = props;
   const superClusterRef = useRef(null);
 
   const points = useMemo(() => {
@@ -62,13 +43,6 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       });
     });
   }, []);
-
-  useEffect(() => {
-    const index = visibleEvents.findIndex((id) => id === selectedEventId);
-    if (index !== -1) {
-      carouselRef?.current?.scrollTo({ index, animated: true });
-    }
-  }, [selectedEventId, visibleEvents, carouselRef]);
 
   const handleRegionChangeGeneric = (latitude, longitude, latitudeDelta, longitudeDelta) => {
     const latMin = latitude - latitudeDelta / 2;
@@ -108,12 +82,12 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       </Marker>
     ) : null;
   }, [userLocation]);
-
+  
   const renderMarkers = useMemo(() => {
     return points.map((point, index) => {
       const { eventId, venueId, coordinates } = point;
       const isSelected = selectedEventId === eventId;
-
+  
       return (
         <Marker
           key={`marker-${eventId}-${isSelected ? 'selected' : 'default'}`}
@@ -123,13 +97,14 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
           eventId={eventId}
           venueId={venueId}
           tracksInfoWindowChanges={false}
-          onPress={() => onMarkerPress(eventId, venueId)}
+          onPress={() => onMarkerPress(eventId)}
         >
           <EventMarker selected={isSelected} />
         </Marker>
       );
     });
   }, [points, selectedEventId]);
+  
 
   const renderCluster = (cluster) => {
     const { id, geometry, onPress, properties } = cluster;
@@ -143,8 +118,8 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     const allSameVenue = leaves.every((leaf) => leaf.properties.venueId === leaves[0].properties.venueId);
     const onClusterPress = () => {
       if (allSameVenue) {
-        const { eventId, venueId } = leaves[0].properties;
-        onMarkerPress(eventId, venueId);
+        const { eventId } = leaves[0].properties;
+        onMarkerPress(eventId);
       } else {
         onPress(cluster);
       }
@@ -162,7 +137,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     );
   };
 
-  const onMarkerPress = useCallback((eventId: number, venueId: number) => {
+  const onMarkerPress = useCallback((eventId: number) => {
     setSelectedEventId(eventId);
     setShowEvents(true);
   }, []);
@@ -201,21 +176,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   );
 });
 
-const styles = {
-  cluster: {
-    borderRadius: 11,
-    height: 22,
-    width: 22,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: Theme.colors.white,
-  },
-  clusterText: {
-    color: Theme.colors.white,
-    fontSize: Theme.fonts.fontSize.caption,
-    fontFamily: Theme.fonts.fontFamily.semibold,
-  },
+const styles = StyleSheet.create({
   customMarker: {
     height: 15,
     width: 15,
@@ -228,6 +189,6 @@ const styles = {
     backgroundColor: Theme.colors.purple[900],
     borderRadius: 12,
   },
-};
+});
 
 export default CustomMap;

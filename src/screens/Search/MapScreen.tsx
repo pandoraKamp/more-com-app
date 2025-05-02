@@ -13,7 +13,6 @@ import { Theme } from '@theme';
 
 const MapScreen = ({ navigation }) => {
   const mapRef = useRef(null);
-  const carouselRef = useRef(null);
   const isProgrammaticScrollRef = useRef(false);
   const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
   const [visibleEvents, setVisibleEvents] = useState([]);
@@ -42,7 +41,7 @@ const MapScreen = ({ navigation }) => {
             latitude: position.coords.latitude,
             longitude: position.coords.longitude,
           });
-          !isHuaweiDevice ? animateToUserLocation(position?.coords.latitude, position.coords.longitude) : null;
+          // !isHuaweiDevice ? animateToUserLocation(position?.coords.latitude, position.coords.longitude) : null;
         },
         (error) => {
           console.log(error.code, error.message);
@@ -66,13 +65,12 @@ const MapScreen = ({ navigation }) => {
           setVisibleEvents={setVisibleEvents}
           selectedEventId={selectedEventId}
           setSelectedEventId={setSelectedEventId}
-          carouselRef={carouselRef}
           isProgrammaticScrollRef={isProgrammaticScrollRef}
           isHuaweiDevice={isHuaweiDevice}
         />
         {showEvents ? (
           <MapsCarousel
-            ref={carouselRef}
+            selectedEventId={selectedEventId}
             visibleEvents={visibleEvents}
             mapRef={mapRef}
             setSelectedEventId={setSelectedEventId}
