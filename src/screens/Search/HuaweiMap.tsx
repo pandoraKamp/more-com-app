@@ -13,6 +13,14 @@ type HuaweiMapProps = {
   onMarkerPress: (eventId: number, venueId: number) => void;
 };
 
+const zoomLevelToDelta = (zoom: number) => {
+  const delta = 360 / Math.pow(2, zoom);
+  return {
+    latitudeDelta: Math.max(0.01, delta),
+    longitudeDelta: Math.max(0.01, delta),
+  };
+};
+
 const HuaweiMap = forwardRef<HMSMap | null, HuaweiMapProps>((props, ref) => {
   const { venues, events } = useEventStore();
   const { selectedEventId, onMarkerPress, handleRegionChange, userLocation } = props;
@@ -20,11 +28,9 @@ const HuaweiMap = forwardRef<HMSMap | null, HuaweiMapProps>((props, ref) => {
 
   const onCameraIdle = async (e: NativeSyntheticEvent) => {
     const zoom = e?.nativeEvent?.zoom;
-    console.log({zoom})
-    setMapClustering(zoom < 13);
+    setMapClustering(zoom < 10);
     const { target } = e?.nativeEvent;
-    const latitudeDelta = 0.05;
-    const longitudeDelta = 0.05;
+    const { latitudeDelta, longitudeDelta } = zoomLevelToDelta(zoom);
     handleRegionChange(target.latitude, target.longitude, latitudeDelta, longitudeDelta);
   };
 
