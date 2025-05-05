@@ -41,7 +41,7 @@ const MapScreen = ({ navigation }) => {
             latitude: position.coords.latitude,
             longitude: position.coords.longitude,
           });
-          // !isHuaweiDevice ? animateToUserLocation(position?.coords.latitude, position.coords.longitude) : null;
+          !isHuaweiDevice ? animateToUserLocation(position?.coords.latitude, position.coords.longitude) : null;
         },
         (error) => {
           console.log(error.code, error.message);
