@@ -60,7 +60,7 @@ export default CountryField;
 
 const styles = StyleSheet.create({
   placeholder: {
-    fontSize: 16,
+    fontSize: Theme.fonts.fontSize.body2,
     fontWeight: Theme.fonts.fontWeight.regular,
     color: Theme.colors.darkBlue[900]
   },

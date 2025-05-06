@@ -43,7 +43,7 @@ const FormField = (props: FormFieldProps) => {
 
 const styles = StyleSheet.create({
   input: {
-    fontSize: 16,
+    fontSize: Theme.fonts.fontSize.body2,
     fontWeight: Theme.fonts.fontWeight.regular,
     includeFontPadding: false,
     minWidth: 150,

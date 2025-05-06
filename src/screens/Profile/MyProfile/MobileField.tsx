@@ -104,7 +104,7 @@ const MobileField: React.FC<MobileFieldProps> = ({
 const styles = StyleSheet.create({
   container: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' },
   placeholder: {
-    fontSize: 16,
+    fontSize: Theme.fonts.fontSize.body2,
     fontWeight: Theme.fonts.fontWeight.regular,
     maxWidth: 120,
     color: Theme.colors.darkBlue[900],

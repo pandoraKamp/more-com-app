@@ -45,7 +45,7 @@ const createStyles = (mode: ColorSchemeName, isDisabled: boolean) =>
     },
     label: {
       color: isDisabled ? Theme.colors.darkBlue[200] : Theme.colors.white,
-      fontSize: 16,
+      fontSize: Theme.fonts.fontSize.body2,
       fontFamily: Theme.fonts.fontFamily.semibold,
       includeFontPadding: false,
       alignSelf: 'center',

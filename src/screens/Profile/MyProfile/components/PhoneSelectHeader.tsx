@@ -11,7 +11,7 @@ export default function PhoneSelectHeader({ onClose }: { onClose: () => void }) 
 
   return (
     <View style={styles.container}>
-      <IconButton name="cross" size={36} color="black" onPress={onClose} />
+      <IconButton name="cross" size={24} color="black" onPress={onClose} />
       <Text style={styles.title}>{t('Choose your country code')}</Text>
       <TouchableOpacity onPress={onClose}>
         <Text style={styles.button}>{t('Done')}</Text>
@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     textAlign: 'center',
     fontWeight: Theme.fonts.fontWeight.semibold,
-    fontSize: Theme.fonts.fontSize.body1,
+    fontSize: Theme.fonts.fontSize.body2,
   },
   button: {
     color: Theme.colors.purple[500],

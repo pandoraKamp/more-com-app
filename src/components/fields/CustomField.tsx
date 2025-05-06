@@ -128,14 +128,14 @@ const createStyles = (isFocused: boolean, errorText: string) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingHorizontal: 12,
-      paddingVertical: Platform.OS === 'ios' ? 12 : 0,
+      padding: 12,
+      textAlignVertical: 'center'
     },
     input: {
       flex: 1,
       color: Theme.colors.darkBlue[900],
       fontFamily: Theme.fonts.fontFamily.normal,
-      fontSize: Theme.fonts.fontSize.body1,
+      fontSize: Theme.fonts.fontSize.body2,
     },
     helper: {
       color: Theme.colors.red[500],
