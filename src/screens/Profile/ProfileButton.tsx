@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
   buttonText: {
     fontFamily: 'AvertaPE-Regular',
     lineHeight: 24,
-    fontSize: 16,
+    fontSize: Theme.fonts.fontSize.body2,
     fontWeight: '400',
     color: Theme.colors.darkBlue[900],
   },
