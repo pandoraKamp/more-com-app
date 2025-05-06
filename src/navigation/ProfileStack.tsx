@@ -21,6 +21,7 @@ import SelectLanguage from '@screens/Profile/Settings/SelectLanguage';
 import Terms from '@screens/Profile/Settings/Terms';
 import PrivacyNotice from '@screens/Profile/Settings/PrivacyNotice';
 import NotificationSettings from '@screens/Profile/Settings/NotificationSettings';
+import LoginErrorScreen from '@screens/Profile/LoginErrorScreen';
 
 import { PROFILE_ROUTES } from '../constants/routes';
 
@@ -41,6 +42,7 @@ export default function ProfileStack() {
     <FormProvider {...methods}>
       <AuthenticatedNavigator isAuthenticated={isAuthenticated}>
         <Stack.Screen name={PROFILE_ROUTES.PROFILE} component={Profile} />
+        <Stack.Screen name={PROFILE_ROUTES.LOGIN_ERROR} component={LoginErrorScreen} />
         <Stack.Screen name={PROFILE_ROUTES.MY_PROFILE} component={MyProfile} />
         <Stack.Screen name={PROFILE_ROUTES.IMAGE_VERIFICATION} component={ImageVerification} />
         <Stack.Screen name={PROFILE_ROUTES.ACCOUNT_SETTINGS} component={SettingsLandingScreen} />
