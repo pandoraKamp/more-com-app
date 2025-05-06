@@ -1,7 +1,8 @@
 import React from 'react';
 import { useT } from '@transifex/react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import SkeletonContent from 'react-native-skeleton-content-nonexpo'; 
 
 import { Theme } from '@theme';
 
@@ -10,15 +11,38 @@ import Spacer from '@components/Spacer';
 
 import { PROFILE_ROUTES } from '../../constants/routes';
 
-export default function ProfileButtons() {
-  const t = useT();
-  const navigation = useNavigation<{ navigate: (screen: string) => void }>();
+type ProfileButtonsProps = {
+  isLoading: boolean;
+};
 
+export default function ProfileButtons(props: ProfileButtonsProps) {
+  const t = useT();
+  const { isLoading } = props;
+  const navigation = useNavigation<{ navigate: (screen: string) => void }>();
+  const { width } = useWindowDimensions();
   const onSupport = () => {
     navigation.navigate(PROFILE_ROUTES.HELP_CENTER);
   };
 
-  return (
+  return isLoading ? (
+    <SkeletonContent
+      containerStyle={styles.container}
+      isLoading={true}
+      useNativeDriver={true}
+      boneColor={Theme.colors.grey[600]}
+      layout={[
+        { key: 'my_account', width: width - 64, height: 24 },
+        { key: 'spacer', width: 0, height: 20 },
+        { key: 'account_settings', width: width - 64, height: 24 },
+        { key: 'spacer_2', width: 0, height: 24 },
+        { key: 'ticket_holders', width: width - 64, height: 24 },
+        { key: 'spacer_3', width: 0, height: 24 },
+        { key: 'shipping_addresses', width: width - 64, height: 24 },
+        { key: 'spacer_4', width: 0, height: 24 },
+        { key: 'support', width: width - 64, height: 24 },
+      ]}
+    />
+  ) : (
     <View style={styles.container}>
       <ProfileButton
         title={t('My account')}
