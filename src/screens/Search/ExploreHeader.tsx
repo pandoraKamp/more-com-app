@@ -9,6 +9,7 @@ import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
 import React from 'react';
+import { MoreIcons } from '@components/icons';
 
 type ExploreHeaderProps = {
   categoryId: number;
@@ -16,18 +17,23 @@ type ExploreHeaderProps = {
   isAllEvents: boolean;
   onAddSubCategory: (id: number) => void;
   onRemoveSubCategory: (id: number) => void;
+  onPressFilters: () => void;
 };
 const ExploreHeader = (props: ExploreHeaderProps) => {
   const t = useT();
-  const { categoryId, selectedSubCategoryIds, isAllEvents, onAddSubCategory, onRemoveSubCategory } = props;
+  const { categoryId, selectedSubCategoryIds, isAllEvents, onAddSubCategory, onRemoveSubCategory, onPressFilters } =
+    props;
   const { categories, subCategories } = useEventStore();
   const navigation = useNavigation();
+
   return (
     <React.Fragment key={categoryId.toString()}>
-      <View style={styles.titleContainer} >
+      <View style={styles.titleContainer}>
         <Text style={styles.title}>{t(categories.byId[categoryId]?.name)}</Text>
-        <TouchableOpacity>
+        <TouchableOpacity style={styles.row} onPress={onPressFilters}>
           <Text style={styles.filterButton}>{t('Filters')}</Text>
+          <Spacer spacing={4} horizontal />
+          <MoreIcons name="filters-horizontal" color={Theme.colors.purple[500]} size={24} />
         </TouchableOpacity>
       </View>
       <Spacer spacing={16} />
@@ -84,6 +90,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
   },
+  row: { flexDirection: 'row', alignItems: 'center' },
   filterButton: {
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body2,

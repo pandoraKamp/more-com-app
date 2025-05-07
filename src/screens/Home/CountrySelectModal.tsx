@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useT } from '@transifex/react';
 
 import SelectedItem from '@screens/Profile/MyProfile/components/CountriesList/SelectedItem';
-import PhoneSelectHeader from '@screens/Profile/MyProfile/components/PhoneSelectHeader';
+import BottomSheetHeader from '@screens/Profile/MyProfile/components/BottomSheetHeader';
 
 import { countries } from '../../constants/home';
 import Item from '@screens/Profile/MyProfile/components/CountriesList/Item';
@@ -84,7 +84,7 @@ const CountrySelectModal = forwardRef<ActionSheetRef, CountrySelectModalProps>((
       containerStyle={styles.container}
     >
       <View style={[styles.container, { height: screenHeight - extraHeight }]}>
-        <PhoneSelectHeader title={t('Choose country')} onClose={onDismiss} />
+        <BottomSheetHeader title={t('Choose country')} onClose={onDismiss} />
         <FlatList
           data={countryList}
           ListHeaderComponent={Header}

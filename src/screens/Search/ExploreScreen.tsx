@@ -1,8 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Platform, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import { ActionSheetRef } from 'react-native-actions-sheet';
 
 import { useEventStore } from '@store';
 
@@ -11,6 +12,7 @@ import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
 import ExploreHeader from './ExploreHeader';
 import HomeArtCard from '@screens/Home/HomeArtsCard';
+import FiltersSheet from './FiltersSheet';
 
 import { Theme } from '@theme';
 
@@ -34,6 +36,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   const [filteredEvents, setFilteredEvents] = useState(events.ids);
   const [selectedSubCategoryIds, setSelectedSubCategoryIds] = useState<number[]>([]);
   const { bottom } = useSafeAreaInsets();
+  const actionSheetRef = useRef<ActionSheetRef>(null);
 
   useEffect(() => {
     let filtered = events.ids;
@@ -57,6 +60,14 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     setSelectedSubCategoryIds((prev) => prev.filter((sid) => sid !== id));
   };
 
+  const onPressFilters = () => {
+    actionSheetRef.current?.show();
+  };
+
+  const onDismissFilters = () => {
+    actionSheetRef.current?.hide();
+  };
+
   const Header = useMemo(
     () => () =>
       (
@@ -66,6 +77,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
           isAllEvents={isAllEvents}
           onAddSubCategory={addSubCategory}
           onRemoveSubCategory={removeSubCategory}
+          onPressFilters={onPressFilters}
         />
       ),
     [isAllEvents, categories, subCategories, categoryId, selectedSubCategoryIds],
@@ -130,7 +142,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
       <SearchHeader onPress={() => navigation.navigate('SearchScreen')} fromHome={fromHome} />
       <View style={{ flex: 1 }}>
         <FlatList
-        keyExtractor={(item) => item}
+          keyExtractor={(item) => item}
           data={filteredEvents}
           ListHeaderComponent={Header}
           renderItem={renderEventItem}
@@ -140,6 +152,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
         />
         <MapButton />
       </View>
+      <FiltersSheet ref={actionSheetRef} onDismiss={onDismissFilters}/>
     </SafeAreaView>
   );
 };

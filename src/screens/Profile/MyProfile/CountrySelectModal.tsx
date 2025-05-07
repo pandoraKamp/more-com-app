@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Modal, StyleSheet } from 'react-native';
 import CountriesList from './components/CountriesList';
-import PhoneSelectHeader from './components/PhoneSelectHeader';
+import BottomSheetHeader from './components/BottomSheetHeader';
 import { useT } from '@transifex/react';
 
 const CountrySelectModal = ({
@@ -27,7 +27,7 @@ const CountrySelectModal = ({
       onRequestClose={onClose}
     >
       <View style={styles.container}>
-        <PhoneSelectHeader onClose={onClose} title={t('Choose your country code')}/>
+        <BottomSheetHeader onClose={onClose} title={t('Choose your country code')}/>
         <View>
           <CountriesList
             onSelectCountry={(country) => setSelected(country)}
