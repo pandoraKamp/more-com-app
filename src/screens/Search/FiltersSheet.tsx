@@ -1,13 +1,16 @@
-import { forwardRef } from 'react';
+import { forwardRef, useState } from 'react';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
-import { Dimensions, Platform, StyleSheet, Text, View } from 'react-native';
+import { Dimensions, Platform, StyleSheet, View } from 'react-native';
+import dayjs from 'dayjs';
 
 import Spacer from '@components/Spacer';
 import BottomSheetHeader from '@screens/Profile/MyProfile/components/BottomSheetHeader';
 import FiltersExpandable from './FiltersExpandable';
 import { PrimaryButton } from '@components/buttons';
+
+import FilterCalendar from './FilterCalendar';
 
 const FiltersSheet = forwardRef<ActionSheetRef>((props, ref) => {
   const t = useT();
@@ -15,8 +18,14 @@ const FiltersSheet = forwardRef<ActionSheetRef>((props, ref) => {
   const { height: screenHeight } = Dimensions.get('window');
   const { top, bottom } = useSafeAreaInsets();
   const extraHeight = Platform.OS === 'ios' ? 100 + top + bottom : 32;
+  const [range, setRange] = useState<{ startDate?: string; endDate?: string }>({});
+  const delectedDates = range.startDate
+    ? !range.endDate
+      ? `${dayjs(range.startDate).format('D MMM YYYY')}`
+      : `${dayjs(range.startDate).format('D MMM YYYY')}-${dayjs(range.endDate).format('D MMM YYYY')}`
+    : null;
 
-  return (
+    return (
     <ActionSheet
       ref={ref}
       gestureEnabled
@@ -26,7 +35,9 @@ const FiltersSheet = forwardRef<ActionSheetRef>((props, ref) => {
     >
       <View style={[{ height: screenHeight - extraHeight, paddingHorizontal: 16 }]}>
         <BottomSheetHeader title={t('Filters')} />
-        <FiltersExpandable label={t('When')} selectedValue={null} defaultValue={'Anytime'}></FiltersExpandable>
+        <FiltersExpandable label={t('When')} selectedValue={delectedDates} defaultValue={'Anytime'}>
+          <FilterCalendar range={range} setRange={setRange} />
+        </FiltersExpandable>
         <Spacer spacing={8} />
         <FiltersExpandable label={t('Where')} selectedValue={null} defaultValue={'Anywhere'}></FiltersExpandable>
         <Spacer spacing={8} />

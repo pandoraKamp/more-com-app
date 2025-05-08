@@ -1,20 +1,21 @@
-import { Theme } from '@theme';
-import { useT } from '@transifex/react';
 import React, { ReactNode, useState } from 'react';
 import { LayoutAnimation, StyleSheet, Text, Pressable, View } from 'react-native';
+import { useT } from '@transifex/react';
+
+import { Theme } from '@theme';
 
 type FiltersExpandableProps = {
   label: string;
-  selectedValue: string;
+  selectedValue: string | Date | null;
   defaultValue: string;
-  children: ReactNode;
+  children?: ReactNode;
 };
 
 const FiltersExpandable = (props: FiltersExpandableProps) => {
   const t = useT();
   const { label, selectedValue, children, defaultValue } = props;
   const [expanded, setExpanded] = useState(false);
-  
+
   const toggleExpand = () => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setExpanded(!expanded);
@@ -26,11 +27,11 @@ const FiltersExpandable = (props: FiltersExpandableProps) => {
         <View style={styles.row}>
           <Text style={styles.title}>{label}</Text>
           <Text style={[styles.title, { fontWeight: Theme.fonts.fontWeight.regular }]}>
-            {selectedValue ?? defaultValue}
+            {!expanded ? selectedValue ?? defaultValue : null}
           </Text>
         </View>
       </Pressable>
-      {expanded && <View style={{ paddingTop: 16 }}>{children}</View>}
+      {expanded && <View>{children}</View>}
     </View>
   );
 };
