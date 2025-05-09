@@ -1,6 +1,7 @@
 import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { useNavigation } from '@react-navigation/native';
+import { useFormContext } from 'react-hook-form';
 
 import { useEventStore } from '@store';
 
@@ -25,6 +26,9 @@ const ExploreHeader = (props: ExploreHeaderProps) => {
     props;
   const { categories, subCategories } = useEventStore();
   const navigation = useNavigation();
+  const {
+    formState: { isDirty },
+  } = useFormContext();
 
   return (
     <React.Fragment key={categoryId.toString()}>
@@ -34,6 +38,7 @@ const ExploreHeader = (props: ExploreHeaderProps) => {
           <Text style={styles.filterButton}>{t('Filters')}</Text>
           <Spacer spacing={4} horizontal />
           <MoreIcons name="filters-horizontal" color={Theme.colors.purple[500]} size={24} />
+          {isDirty ? <View style={styles.dotMarker} /> : null}
         </TouchableOpacity>
       </View>
       <Spacer spacing={16} />
@@ -123,6 +128,15 @@ const styles = StyleSheet.create({
     backgroundColor: Theme.colors.purple[50],
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  dotMarker: {
+    height: 4,
+    width: 4,
+    borderRadius: 2,
+    backgroundColor: Theme.colors.purple[500],
+    position: 'absolute',
+    top: 0,
+    right: 0,
   },
 });
 

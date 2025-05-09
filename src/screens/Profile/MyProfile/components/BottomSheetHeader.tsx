@@ -6,15 +6,23 @@ import { IconButton } from '@components/buttons';
 
 import { Theme } from '@theme';
 
-export default function BottomSheetHeader({ onClose, title }: { title: string; onClose?: () => void }) {
+export default function BottomSheetHeader({
+  onClose,
+  onDone,
+  title,
+}: {
+  title: string;
+  onDone?: () => void;
+  onClose: () => void;
+}) {
   const t = useT();
 
   return (
     <View style={styles.container}>
       <IconButton name="cross" size={24} color="black" onPress={onClose} />
       <Text style={styles.title}>{title}</Text>
-      {onClose ? (
-        <TouchableOpacity onPress={onClose}>
+      {onDone ? (
+        <TouchableOpacity onPress={onDone}>
           <Text style={styles.button}>{t('Done')}</Text>
         </TouchableOpacity>
       ) : (

@@ -9,10 +9,11 @@ import MapScreen from '@screens/Search/MapScreen';
 const Stack = createNativeStackNavigator();
 
 const SearchStack = () => {
+  
   const methods = useForm({
     defaultValues: {
-      range: { startDate: undefined, endDate: undefined },
-      selectedChipId: undefined,
+        range: { startDate: null, endDate: null },
+        selectedChipId: null,
     },
   });
 

@@ -3,7 +3,7 @@ import isoWeek from 'dayjs/plugin/isoWeek';
 import React, { useCallback, useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import { Controller, useFormContext } from 'react-hook-form';
+import { useController, useFormContext } from 'react-hook-form';
 
 import { Theme } from '@theme';
 
@@ -13,18 +13,21 @@ dayjs.extend(isoWeek);
 
 const CalendarChips = (props: CalendarChipsProps) => {
   const { control, setValue } = useFormContext();
+  const {
+    field: { value, onChange },
+  } = useController({ name: 'selectedChipId', control });
 
   const date_chips = useMemo(
     () => [
       {
         id: 1,
         label: 'Today',
-        range: { startDate: dayjs().format('YYYY-MM-DD'), endDate: undefined },
+        range: { startDate: dayjs().format('YYYY-MM-DD'), endDate: null },
       },
       {
         id: 2,
         label: 'Tomorrow',
-        range: { startDate: dayjs().add(1, 'day').format('YYYY-MM-DD'), endDate: undefined },
+        range: { startDate: dayjs().add(1, 'day').format('YYYY-MM-DD'), endDate: null },
       },
       {
         id: 3,
@@ -54,41 +57,33 @@ const CalendarChips = (props: CalendarChipsProps) => {
     [],
   );
 
-  return (
-    <Controller
-      control={control}
-      name={'selectedChipId'}
-      render={({ field: { value, onChange } }) => {
-        
-        const onPressChip = useCallback((item: any, isSelected: boolean) => {
-          onChange(isSelected ? undefined : item.id);
-          setValue('range', isSelected ? { startDate: undefined, endDate: undefined } : item.range, {
-            shouldDirty: true,
-          });
-        }, []);
+  const onPressChip = useCallback((item: any, isSelected: boolean) => {
+    onChange(isSelected ? null : item.id);
+    setValue('range', isSelected ? { startDate: null, endDate: null } : item.range, {
+      shouldDirty: true,
+    });
+  }, []);
 
-        const renderChip = useMemo(
-          () => (item: any) => {
-            const isSelected = value === item.id;
-            return (
-              <TouchableOpacity
-                style={[styles.filterChip, isSelected ? styles.selectedChip : {}]}
-                key={item.label}
-                onPress={() => {
-                  onPressChip(item, isSelected);
-                }}
-              >
-                <Text style={styles.label}>{item.label}</Text>
-              </TouchableOpacity>
-            );
-          },
-          [value],
-        );
+  const renderChip = useMemo(
+    () => (item: any) => {
+      const isSelected = value === item.id;
 
-        return <View style={styles.chipsContainer}>{date_chips.map((chip: any) => renderChip(chip))}</View>;
-      }}
-    />
+      return (
+        <TouchableOpacity
+          style={[styles.filterChip, isSelected ? styles.selectedChip : null]}
+          key={item.label}
+          onPress={() => {
+            onPressChip(item, isSelected);
+          }}
+        >
+          <Text style={styles.label}>{item.label}</Text>
+        </TouchableOpacity>
+      );
+    },
+    [value],
   );
+
+  return <View style={styles.chipsContainer}>{date_chips.map((chip: any) => renderChip(chip))}</View>;
 };
 
 const styles = StyleSheet.create({

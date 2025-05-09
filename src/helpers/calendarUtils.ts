@@ -77,13 +77,31 @@ export const onDayPress = (day: { dateString: string }, value, onChange) => {
   const selected = day.dateString;
 
   if (!value?.startDate || (value?.startDate && value?.endDate)) {
-    onChange({ startDate: selected, endDate: undefined });
+    onChange({ startDate: selected, endDate: null });
   } else if (dayjs(selected).isBefore(dayjs(value.startDate))) {
     onChange({ startDate: selected, endDate: value.startDate });
   } else if (dayjs(selected).isSame(dayjs(value.startDate), 'day')) {
-    onChange({ startDate: undefined, endDate: undefined });
+    onChange({ startDate: null, endDate: null });
   } else {
     onChange({ ...value, endDate: selected });
+  }
+};
+
+export const getSelectedDates = (range) => {
+  if (!range) return null;
+  if (!range.startDate) return null;
+
+  const start = dayjs(range.startDate);
+  if (!range.endDate) return `${start.format('D MMM YYYY')}`;
+
+  const end = dayjs(range.endDate);
+  const sameMonth = start.month() === end.month() && start.year() === end.year();
+
+  if (sameMonth) {
+    return `${start.format('D')} - ${end.format('D MMM YYYY')}`;
+  } else {
+    if (start.format('D') === '1') return `${start.format('MMM')} - ${end.format('D MMM YYYY')}`;
+    return `${start.format('D MMM')} - ${end.format('D MMM YYYY')}`;
   }
 };
 

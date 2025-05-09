@@ -1,10 +1,12 @@
-import { forwardRef, useCallback, useMemo, useState } from 'react';
+import { forwardRef, useCallback, useMemo, useRef } from 'react';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { Dimensions, Platform, StyleSheet, View } from 'react-native';
-import dayjs, { Dayjs } from 'dayjs';
+import { Dayjs } from 'dayjs';
 import { useFormContext } from 'react-hook-form';
+
+import { getSelectedDates } from '../../helpers/calendarUtils';
 
 import Spacer from '@components/Spacer';
 import BottomSheetHeader from '@screens/Profile/MyProfile/components/BottomSheetHeader';
@@ -31,9 +33,18 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
   const {
     watch,
     handleSubmit,
-    formState: { isDirty },
+    reset,
+    getValues,
+    formState: { isDirty, dirtyFields },
   } = useFormContext();
   const range = watch('range');
+  const initialValuesRef = useRef(getValues());
+
+  const handleCancel = () => {
+    //In case the user dismisses the sheet undo all the changes made
+    isDirty && reset(initialValuesRef.current, { keepDefaultValues: true });
+    onDismiss();
+  };
 
   const filterEvents = (range: Range) => {
     const newEvents = filteredEvents.filter((eventId: number) => {
@@ -50,24 +61,6 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
     setFilteredEvents(newEvents);
   };
 
-  const getSelectedDates = (range: Range) => {
-    if (!range) return null;
-    if (!range.startDate) return null;
-
-    const start = dayjs(range.startDate);
-    if (!range.endDate) return `${start.format('D MMM YYYY')}`;
-
-    const end = dayjs(range.endDate);
-    const sameMonth = start.month() === end.month() && start.year() === end.year();
-
-    if (sameMonth) {
-      return `${start.format('D')} - ${end.format('D MMM YYYY')}`;
-    } else {
-      if (start.format('D') === '1') return `${start.format('MMM')} - ${end.format('D MMM YYYY')}`;
-      return `${start.format('D MMM')} - ${end.format('D MMM YYYY')}`;
-    }
-  };
-
   const selectedDates = useMemo(() => getSelectedDates(range), [range]);
 
   const onSubmit = useCallback(() => {
@@ -80,11 +73,11 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
       ref={ref}
       gestureEnabled
       indicatorStyle={styles.indicator}
-      onClose={onDismiss}
+      closable={false}
       containerStyle={styles.container}
     >
       <View style={[{ height: screenHeight - extraHeight, paddingHorizontal: 16 }]}>
-        <BottomSheetHeader title={t('Filters')} />
+        <BottomSheetHeader title={t('Filters')} onClose={handleCancel} />
         <FiltersExpandable label={t('When')} selectedValue={selectedDates} defaultValue={'Anytime'}>
           <FilterCalendar />
         </FiltersExpandable>

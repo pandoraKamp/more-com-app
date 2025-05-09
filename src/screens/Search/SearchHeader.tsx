@@ -1,10 +1,12 @@
+import { useT } from '@transifex/react';
+import { useNavigation } from '@react-navigation/native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
 import { IconButton } from '@components/buttons';
 import { MoreIcons } from '@components/icons';
 import Spacer from '@components/Spacer';
-import { useNavigation } from '@react-navigation/native';
+
 import { Theme } from '@theme';
-import { useT } from '@transifex/react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 type SearchHeaderProps = {
   fromHome?: boolean;
