@@ -4,6 +4,7 @@ import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { ActionSheetRef } from 'react-native-actions-sheet';
+import { useFormContext } from 'react-hook-form';
 
 import { useEventStore } from '@store';
 
@@ -37,6 +38,9 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   const [selectedSubCategoryIds, setSelectedSubCategoryIds] = useState<number[]>([]);
   const { bottom } = useSafeAreaInsets();
   const actionSheetRef = useRef<ActionSheetRef>(null);
+  const {
+    formState: { isDirty },
+  } = useFormContext();
 
   useEffect(() => {
     let filtered = events.ids;
@@ -137,6 +141,17 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     [],
   );
 
+  const EmptyState = useMemo(
+    () => () =>
+      (
+        <View style={{paddingHorizontal: 16}}>
+          <Text style={[styles.title, { lineHeight: 24 }]}>{t('There are no results.')}</Text>
+          <Text style={styles.subtitle}>{t('Please try again with different filters or keywords.')}</Text>
+        </View>
+      ),
+    [],
+  );
+
   return (
     <SafeAreaView style={styles.container}>
       <SearchHeader onPress={() => navigation.navigate('SearchScreen')} fromHome={fromHome} />
@@ -149,6 +164,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
           showsVerticalScrollIndicator={false}
           ItemSeparatorComponent={Separator}
           ListFooterComponent={Footer}
+          ListEmptyComponent={EmptyState}
         />
         <MapButton />
       </View>
@@ -180,6 +196,17 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
     lineHeight: 16,
+  },
+  title: {
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontSize: Theme.fonts.fontSize.body2,
+    color: Theme.colors.darkBlue[900],
+  },
+  subtitle: {
+    fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.body2,
+    lineHeight: 18,
+    color: Theme.colors.darkBlue[900],
   },
 });
 
