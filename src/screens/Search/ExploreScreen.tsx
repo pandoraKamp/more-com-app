@@ -152,7 +152,12 @@ const ExploreScreen = (props: ExploreScreenProps) => {
         />
         <MapButton />
       </View>
-      <FiltersSheet ref={actionSheetRef} onDismiss={onDismissFilters}/>
+      <FiltersSheet
+        ref={actionSheetRef}
+        onDismiss={onDismissFilters}
+        filteredEvents={filteredEvents}
+        setFilteredEvents={setFilteredEvents}
+      />
     </SafeAreaView>
   );
 };

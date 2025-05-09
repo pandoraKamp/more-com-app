@@ -1,20 +1,24 @@
-import dayjs from 'dayjs';
+import dayjs, { Dayjs } from 'dayjs';
 
 import { Entity, EventEntity, VenueEntity } from '../types/events';
-import { sub } from '@shopify/react-native-skia';
 
-const getEventDate = (start: string, end?: string | null): string => {
-  if (!end || end === start) {
-    return dayjs(start).format('D MMM');
-  }
-  const startDate = dayjs(start);
-  const endDate = dayjs(end);
-  const sameMonth = startDate.month() === endDate.month() && startDate.year() === endDate.year();
+const getSortedEvents = (dates: string[]): Dayjs[] => {
+  if (!dates || dates.length === 0) return [dayjs()];
 
-  if (sameMonth) {
-    return `${startDate.format('D')} - ${endDate.format('D MMM')}`;
+  return dates.map((d) => dayjs(d)).sort((a, b) => a.valueOf() - b.valueOf());
+};
+const getEventDate = (dates: Dayjs[]): string => {
+  const first = dates[0];
+  const last = dates[dates.length - 1];
+
+  if (dates.length === 1 || first.isSame(last, 'day')) {
+    return first.format('D MMM');
   }
-  return `${startDate.format('D MMM')} - ${endDate.format('D MMM')}`;
+
+  const sameMonth = first.month() === last.month() && first.year() === last.year();
+  return sameMonth
+    ? `${first.format('D')} - ${last.format('D MMM')}`
+    : `${first.format('D MMM')} - ${last.format('D MMM')}`;
 };
 
 export const mapEventData = (events: any[]): Entity<EventEntity> => {
@@ -28,8 +32,10 @@ export const mapEventData = (events: any[]): Entity<EventEntity> => {
     byId: {},
     ids: [],
   };
-
+  
   events.map((event: any) => {
+    const sortedDates = getSortedEvents(event.dates);
+    
     finalEvents.byId = {
       ...finalEvents.byId,
 
@@ -38,7 +44,8 @@ export const mapEventData = (events: any[]): Entity<EventEntity> => {
         categoryId: event.categoryId,
         subCategoryIds: event.subCategoryIds,
         name: event.name,
-        date: getEventDate(event.startDate, event.endDate),
+        dates: sortedDates,
+        date: getEventDate(sortedDates),
         venue: event.venueIds.length > 1 ? 87 : event.venueIds[0],
         venueIds: event.venueIds,
         country: event.country,

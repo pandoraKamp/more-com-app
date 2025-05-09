@@ -10,8 +10,7 @@ export type EventEntity = {
   categoryId: number;
   subCategoryIds: number[];
   name: string;
-  startDate: string; // ISO date string
-  endDate: string | null;
+  dates: string[]; // ISO date strings
   venueIds: number[];
   country: AvailableCountries;
   imageUrl: string;
