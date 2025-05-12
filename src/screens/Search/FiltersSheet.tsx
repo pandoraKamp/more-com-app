@@ -14,7 +14,6 @@ import FiltersExpandable from './FiltersExpandable';
 import { PrimaryButton } from '@components/buttons';
 
 import FilterCalendar from './FilterCalendar';
-import { useEventStore } from '@store';
 
 type FiltersSheetProps = {};
 
@@ -25,8 +24,7 @@ type Range = {
 
 const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) => {
   const t = useT();
-  const { onDismiss, filteredEvents, setFilteredEvents } = props;
-  const { events } = useEventStore();
+  const { onDismiss } = props;
   const { height: screenHeight } = Dimensions.get('window');
   const { top, bottom } = useSafeAreaInsets();
   const extraHeight = Platform.OS === 'ios' ? 100 + top + bottom : 32;
@@ -35,7 +33,7 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
     handleSubmit,
     reset,
     getValues,
-    formState: { isDirty, dirtyFields },
+    formState: { isDirty },
   } = useFormContext();
   const range = watch('range');
   const initialValuesRef = useRef(getValues());
@@ -46,25 +44,9 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
     onDismiss();
   };
 
-  const filterEvents = (range: Range) => {
-    const newEvents = filteredEvents.filter((eventId: number) => {
-      const eventDates = events.byId[eventId]?.dates;
-      if (!eventDates || eventDates.length === 0) return false;
-
-      return eventDates.some(
-        (date: Dayjs) =>
-          date.isSame(range.startDate, 'day') ||
-          date.isSame(range.endDate, 'day') ||
-          (date.isAfter(range.startDate, 'day') && date.isBefore(range.endDate, 'day')),
-      );
-    });
-    setFilteredEvents(newEvents);
-  };
-
   const selectedDates = useMemo(() => getSelectedDates(range), [range]);
 
   const onSubmit = useCallback(() => {
-    filterEvents(range);
     onDismiss();
   }, [range]);
 

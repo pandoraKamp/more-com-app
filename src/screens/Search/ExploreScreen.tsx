@@ -5,8 +5,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useFormContext } from 'react-hook-form';
+import { useNavigationState } from '@react-navigation/native';
 
 import { useEventStore } from '@store';
+import { useFilteredEvents } from '../../hooks/useFilterEvents';
 
 import SearchHeader from './SearchHeader';
 import Spacer from '@components/Spacer';
@@ -27,34 +29,33 @@ type ExploreScreenProps = {
   };
 };
 
+let hasExploreScreenMounted = false;
+
 const ExploreScreen = (props: ExploreScreenProps) => {
   const t = useT();
   const { navigation, route } = props;
-  const { categories, subCategories, events, favorites } = useEventStore();
   const categoryId = route.params?.categoryId;
+  const { categories, subCategories, events, favorites } = useEventStore();
   const fromHome = route.params?.fromHome;
-  const isAllEvents = categoryId === 100;
-  const [filteredEvents, setFilteredEvents] = useState(events.ids);
   const [selectedSubCategoryIds, setSelectedSubCategoryIds] = useState<number[]>([]);
   const { bottom } = useSafeAreaInsets();
   const actionSheetRef = useRef<ActionSheetRef>(null);
-  const {
-    formState: { isDirty },
-  } = useFormContext();
+  const isAllEvents = useMemo(() => categoryId === 100, [categoryId]);
+  const { reset } = useFormContext();
+  const { watch } = useFormContext();
+  const range = watch('range');
 
   useEffect(() => {
-    let filtered = events.ids;
-    if (!isAllEvents) {
-      filtered = filtered.filter((id) => events.byId[id]?.categoryId === categoryId);
-    }
-    if (selectedSubCategoryIds.length > 0) {
-      filtered = filtered.filter((id) => {
-        const eventSubIds = events.byId[id]?.subCategoryIds || [];
-        return selectedSubCategoryIds.some((sid) => eventSubIds.includes(sid));
-      });
-    }
-    setFilteredEvents(filtered);
-  }, [isAllEvents, events, categoryId, selectedSubCategoryIds]);
+    return () => reset();
+  }, [reset]);
+
+  const filteredEvents = useFilteredEvents({
+    events,
+    categoryId,
+    isAllEvents,
+    selectedSubCategoryIds,
+    range,
+  });
 
   const addSubCategory = (id: number) => {
     setSelectedSubCategoryIds((prev) => [...prev, id]);
@@ -89,7 +90,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
 
   const renderEventItem = useMemo(
     () =>
-      ({ item }: { item: string }) => {
+      ({ item }: { item: number }) => {
         const event = events.byId[item];
 
         return (
@@ -144,7 +145,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   const EmptyState = useMemo(
     () => () =>
       (
-        <View style={{paddingHorizontal: 16}}>
+        <View style={{ paddingHorizontal: 16 }}>
           <Text style={[styles.title, { lineHeight: 24 }]}>{t('There are no results.')}</Text>
           <Text style={styles.subtitle}>{t('Please try again with different filters or keywords.')}</Text>
         </View>
@@ -168,12 +169,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
         />
         <MapButton />
       </View>
-      <FiltersSheet
-        ref={actionSheetRef}
-        onDismiss={onDismissFilters}
-        filteredEvents={filteredEvents}
-        setFilteredEvents={setFilteredEvents}
-      />
+      <FiltersSheet ref={actionSheetRef} onDismiss={onDismissFilters} />
     </SafeAreaView>
   );
 };
