@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useMemo, useRef } from 'react';
+import { forwardRef, useCallback, useMemo, useRef, useState } from 'react';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
@@ -14,6 +14,8 @@ import FiltersExpandable from './FiltersExpandable';
 import { PrimaryButton } from '@components/buttons';
 
 import FilterCalendar from './FilterCalendar';
+import LocationFilter from './LocationFilter';
+import LocationSearchScreen from './LocationSearchScreen';
 
 type FiltersSheetProps = {};
 
@@ -27,7 +29,7 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
   const { onDismiss } = props;
   const { height: screenHeight } = Dimensions.get('window');
   const { top, bottom } = useSafeAreaInsets();
-  const extraHeight = Platform.OS === 'ios' ? 100 + top + bottom : 32;
+  const extraHeight = Platform.OS === 'ios' ? top + bottom : 32;
   const {
     watch,
     handleSubmit,
@@ -37,6 +39,7 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
   } = useFormContext();
   const range = watch('range');
   const initialValuesRef = useRef(getValues());
+  const [isSeaching, setIsSearching] = useState(false);
 
   const handleCancel = () => {
     //In case the user dismisses the sheet undo all the changes made
@@ -57,22 +60,35 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
       indicatorStyle={styles.indicator}
       closable={false}
       containerStyle={styles.container}
+      keyboardHandlerEnabled={false}
     >
-      <View style={[{ height: screenHeight - extraHeight, paddingHorizontal: 16 }]}>
-        <BottomSheetHeader title={t('Filters')} onClose={handleCancel} />
-        <FiltersExpandable label={t('When')} selectedValue={selectedDates} defaultValue={'Anytime'}>
-          <FilterCalendar />
-        </FiltersExpandable>
-        <Spacer spacing={8} />
-        <FiltersExpandable label={t('Where')} selectedValue={null} defaultValue={'Anywhere'}></FiltersExpandable>
-        <Spacer spacing={8} />
-        <FiltersExpandable label={t('Facilities')} selectedValue={null} defaultValue={'Any'}></FiltersExpandable>
-        <Spacer spacing={8} />
-        <FiltersExpandable label={t('Sorting')} selectedValue={null} defaultValue={'Default'}></FiltersExpandable>
-      </View>
-      <View style={styles.buttonContainer}>
-        <PrimaryButton primaryLabel={'Search'} onPress={handleSubmit(onSubmit)} isDisabled={!isDirty} />
-      </View>
+      {!isSeaching ? (
+        <>
+          <View
+            style={[{ height: screenHeight - extraHeight, paddingHorizontal: 16, justifyContent: 'space-between' }]}
+          >
+            <View>
+              <BottomSheetHeader title={t('Filters')} onClose={handleCancel} />
+              <FiltersExpandable label={t('When')} selectedValue={selectedDates} defaultValue={'Anytime'}>
+                <FilterCalendar />
+              </FiltersExpandable>
+              <Spacer spacing={8} />
+              <FiltersExpandable label={t('Where')} selectedValue={null} defaultValue={'Anywhere'}>
+                <LocationFilter onPress={() => setIsSearching(true)} />
+              </FiltersExpandable>
+              <Spacer spacing={8} />
+              <FiltersExpandable label={t('Facilities')} selectedValue={null} defaultValue={'Any'}></FiltersExpandable>
+              <Spacer spacing={8} />
+              <FiltersExpandable label={t('Sorting')} selectedValue={null} defaultValue={'Default'}></FiltersExpandable>
+            </View>
+            <View style={styles.buttonContainer}>
+              <PrimaryButton primaryLabel={'Search'} onPress={handleSubmit(onSubmit)} isDisabled={!isDirty} />
+            </View>
+          </View>
+        </>
+      ) : (
+        <LocationSearchScreen onClose={() => setIsSearching(false)} />
+      )}
     </ActionSheet>
   );
 });

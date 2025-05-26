@@ -9,6 +9,7 @@ import Spacer from '@components/Spacer';
 import SearchBox from './SearchBox';
 import RecentlySearched from './RecentlySearched';
 import HomeArtCard from '@screens/Home/HomeArtsCard';
+import Container from '@components/Container';
 
 import { Theme } from '@theme';
 
@@ -123,9 +124,10 @@ const SearchScreen = () => {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
+    <Container>
       <SearchBox searchPhrase={searchPhrase} setSearchPhrase={setSearchPhrase} ref={inputRef} />
-      <View style={{ paddingHorizontal: 16 }}>
+      <Spacer spacing={24} />
+      <View>
         {!searchPhrase ? (
           <RecentlySearched />
         ) : filteredEvents.length === 0 && filteredVenues.length === 0 ? (
@@ -148,7 +150,7 @@ const SearchScreen = () => {
           />
         )}
       </View>
-    </SafeAreaView>
+    </Container>
   );
 };
 

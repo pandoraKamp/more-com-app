@@ -8,31 +8,37 @@ import { Platform, StyleSheet, TextInput, View } from 'react-native';
 
 type SearchBoxProps = {
   searchPhrase: string;
+  placeholder?: string;
+  hasBackButton?: boolean;
   setSearchPhrase: (term: string) => void;
 };
 const SearchBox = forwardRef<ElementRef, SearchBoxProps>((props, ref) => {
   const navigation = useNavigation();
   const t = useT();
-  const { searchPhrase, setSearchPhrase } = props;
-  
+  const { searchPhrase, placeholder, hasBackButton = true, setSearchPhrase } = props;
+
   return (
     <>
       <Spacer spacing={24} />
       <View style={styles.header}>
-        <IconButton
-          size={24}
-          name={'chevron-left'}
-          color={Theme.colors.darkBlue[900]}
-          onPress={() => navigation.goBack()}
-        />
-        <Spacer spacing={12} horizontal />
+        {hasBackButton ? (
+          <>
+            <IconButton
+              size={24}
+              name={'chevron-left'}
+              color={Theme.colors.darkBlue[900]}
+              onPress={() => navigation.goBack()}
+            />
+            <Spacer spacing={12} horizontal />
+          </>
+        ) : null}
         <View style={styles.inputContainer}>
           <IconButton name="search" size={24} color={Theme.colors.darkBlue[900]} />
           {Platform.OS === 'ios' ? <Spacer spacing={4} horizontal /> : null}
           <TextInput
             ref={ref}
             style={styles.input}
-            placeholder={t('Search anything ')}
+            placeholder={t(placeholder ?? 'Search anything ')}
             placeholderTextColor={Theme.colors.darkBlue[300]}
             onChangeText={(term: string) => {
               setSearchPhrase(term);
@@ -40,13 +46,12 @@ const SearchBox = forwardRef<ElementRef, SearchBoxProps>((props, ref) => {
           />
         </View>
       </View>
-      <Spacer spacing={24} />
     </>
   );
 });
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16 },
+  header: { flexDirection: 'row', alignItems: 'center' },
   inputContainer: {
     backgroundColor: Theme.colors.white,
     flexDirection: 'row',
@@ -57,7 +62,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     height: 32,
-    width: '90%',
+    flex: 1
+    // width: '90%',
   },
   input: {
     flex: 1,
