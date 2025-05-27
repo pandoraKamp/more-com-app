@@ -7,28 +7,27 @@ import {
   FlatList,
   TouchableOpacity,
   Dimensions,
-  Pressable,
   SafeAreaView,
   ScrollView,
 } from 'react-native';
 import { useT } from '@transifex/react';
 import { useNavigation } from '@react-navigation/native';
+import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
 import useEventStore from '../../store/useEventsStore';
 
 import Spacer from '@components/Spacer';
 import IconButton from '@components/buttons/IconButton';
+import SearchHeader from './SearchHeader';
 
 import { Theme } from '@theme';
-import { MoreIcons } from '@components/icons';
-import SearchHeader from './SearchHeader';
 
 const SearchLandingScreen = () => {
   const t = useT();
   const navigation = useNavigation();
-  const { categories, venues } = useEventStore();
+  const { categories, venues, loading } = useEventStore();
   const { width: screenWidth } = Dimensions.get('window');
-
+  console.log({venues})
   const CategoryTile = (props) => {
     const { categoryId } = props;
     return (
@@ -73,7 +72,7 @@ const SearchLandingScreen = () => {
         </TouchableOpacity>
       );
     },
-    [],
+    [venues],
   );
 
   const Footer = useMemo(
@@ -94,28 +93,68 @@ const SearchLandingScreen = () => {
         </>
       );
     },
-    [navigation],
+    [navigation, venues],
+  );
+
+  const TileSkeleton = () => (
+    <View style={[styles.tile, { maxWidth: screenWidth / 2 - 16 - 8, height: 66 }]}>
+      <SkeletonContent
+        containerStyle={{ flex: 1 }}
+        boneColor={Theme.colors.grey[600]}
+        isLoading={true}
+        useNativeDriver={false}
+        layout={[{ key: 'title', width: 73, height: 18, borderRadius: 4 }]}
+      />
+    </View>
   );
 
   return (
     <SafeAreaView style={styles.container}>
-      <SearchHeader onPress={() => navigation.navigate('SearchScreen')} />
-      <FlatList
-        contentContainerStyle={{ paddingHorizontal: 8 }}
-        data={categories.ids}
-        renderItem={renderCategory}
-        keyExtractor={(item) => item.toString()}
-        numColumns={2}
-        ListHeaderComponent={Header}
-        ListFooterComponent={Footer}
-        showsVerticalScrollIndicator={false}
-      />
+      {loading ? (
+        <FlatList
+          data={Array.from({ length: 12 }).map((_, i) => i.toString())}
+          keyExtractor={(item) => item}
+          numColumns={2}
+          renderItem={() => <TileSkeleton />}
+          contentContainerStyle={{ paddingHorizontal: 8 }}
+          columnWrapperStyle={{ justifyContent: 'space-between' }}
+          ListHeaderComponent={() => (
+            <SkeletonContent
+              containerStyle={{ paddingHorizontal: 16 }}
+              boneColor={Theme.colors.grey[600]}
+              isLoading={true}
+              useNativeDriver={false}
+              layout={[
+                { key: 'spacer_1', width: 0, height: 32, borderRadius: 4 },
+                { key: 'title', width: screenWidth - 32, height: 32, borderRadius: 4 },
+                { key: 'spacer_2', width: 0, height: 24, borderRadius: 4 },
+                { key: 'subtitle', width: 134, height: 20, borderRadius: 4 },
+                { key: 'spacer_3', width: 0, height: 24, borderRadius: 4 },
+              ]}
+            />
+          )}
+        />
+      ) : (
+        <>
+          <SearchHeader onPress={() => navigation.navigate('SearchScreen')} />
+          <FlatList
+            contentContainerStyle={{ paddingHorizontal: 8 }}
+            data={categories.ids}
+            renderItem={renderCategory}
+            keyExtractor={(item) => item.toString()}
+            numColumns={2}
+            ListHeaderComponent={Header}
+            ListFooterComponent={Footer}
+            showsVerticalScrollIndicator={false}
+          />
+        </>
+      )}
     </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { backgroundColor: Theme.colors.grey[300] },
+  container: { backgroundColor: Theme.colors.grey[300], flex: 1, paddingHorizontal: 16 },
   title: {
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body2,
