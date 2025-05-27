@@ -1,16 +1,18 @@
-import { PropsWithChildren, useCallback, useEffect } from 'react';
+import { PropsWithChildren, useCallback, useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import Intercom from '@intercom/intercom-react-native';
 import { useAuthStore, useUserStore } from '@store';
 
 import { getUserLocale } from '@utils/localizationUtils';
 import { fetchUser } from '@api';
-
 import { mapUserData } from './src/mappings/getUser';
+
+import SplashScreen from '@screens/SplashScreen';
 
 export default function InitializationWrapper({ children }: PropsWithChildren) {
   const { setUser, selectedLanguage } = useUserStore();
   const { refresh } = useAuthStore();
+  const [isSplashDone, setIsSplashDone] = useState(false);
 
   const { data: user } = useQuery({
     queryKey: ['user'],
@@ -72,5 +74,5 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
     })();
   }, [user, updateUserParameters]);
 
-  return children;
+  return isSplashDone ? <>{children}</> : <SplashScreen onAnimationFinish={() => setIsSplashDone(true)} />;
 }
