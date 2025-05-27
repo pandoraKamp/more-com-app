@@ -27,7 +27,7 @@ const SearchLandingScreen = () => {
   const navigation = useNavigation();
   const { categories, venues, loading } = useEventStore();
   const { width: screenWidth } = Dimensions.get('window');
-  console.log({venues})
+
   const CategoryTile = (props) => {
     const { categoryId } = props;
     return (
