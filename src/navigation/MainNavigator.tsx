@@ -113,7 +113,9 @@ export default function MainNavigator() {
           listeners={({ navigation }) => ({
             tabPress: (e) => {
               e.preventDefault();
-              navigation.navigate('Search');
+              navigation.navigate('SearchStack', {
+                screen: 'Search',
+              });
             },
           })}
           options={({ navigation }) => ({
