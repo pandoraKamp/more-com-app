@@ -110,6 +110,12 @@ export default function MainNavigator() {
         <Tab.Screen
           name="SearchStack"
           component={SearchStack}
+          listeners={({ navigation }) => ({
+            tabPress: (e) => {
+              e.preventDefault();
+              navigation.navigate('Search');
+            },
+          })}
           options={({ navigation }) => ({
             tabBarButton: (props: BottomTabBarButtonProps) => (
               <SearchTabBarButton
