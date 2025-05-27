@@ -34,7 +34,7 @@ export default function FavouritesStack() {
   const { isAuthenticated } = useAuthStore();
 
   return (
-    <AuthenticatedNavigator isAuthenticated={isAuthenticated}>
+    <AuthenticatedNavigator isAuthenticated={isAuthenticated} tabName="Favourites">
       <Stack.Screen name="Favourites" component={FavouritesScreen} />
     </AuthenticatedNavigator>
   );

@@ -21,13 +21,30 @@ import FavouritesStack from './FavouritesStack';
 import OrdersStack from './OrdersStack';
 import ProfileStack from './ProfileStack';
 import SearchStack from './SearchStack';
+import { PROFILE_ROUTES } from '../constants/routes';
+import GeneralSettings from '@screens/Profile/Settings/GeneralSettings';
+import SelectLanguage from '@screens/Profile/Settings/SelectLanguage';
+import NotificationSettings from '@screens/Profile/Settings/NotificationSettings';
+import Terms from '@screens/Profile/Settings/Terms';
+import PrivacyNotice from '@screens/Profile/Settings/PrivacyNotice';
 
 const Stack = createNativeStackNavigator();
 
-export const AuthenticatedNavigator = ({ isAuthenticated, children }) => {
+export const AuthenticatedNavigator = ({ isAuthenticated, children, tabName }) => {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      {isAuthenticated ? children : <Stack.Screen name="Login" component={LoginPromptScreen} />}
+      {isAuthenticated ? (
+        children
+      ) : (
+        <>
+          <Stack.Screen name="Login" children={() => <LoginPromptScreen tabName={tabName} />} />
+          <Stack.Screen name={PROFILE_ROUTES.GENERAL_SETTINGS} component={GeneralSettings} />
+          <Stack.Screen name={PROFILE_ROUTES.SELECT_LANGUAGE} component={SelectLanguage} />
+          <Stack.Screen name={PROFILE_ROUTES.NOTIFICATION_SETTINGS} component={NotificationSettings} />
+          <Stack.Screen name={PROFILE_ROUTES.TERMS} component={Terms} />
+          <Stack.Screen name={PROFILE_ROUTES.PRIVACY_NOTICE} component={PrivacyNotice} />
+        </>
+      )}
     </Stack.Navigator>
   );
 };
@@ -35,8 +52,6 @@ export const AuthenticatedNavigator = ({ isAuthenticated, children }) => {
 const Tab = createBottomTabNavigator();
 
 export default function MainNavigator() {
-
-
   const t = useT();
   const insets = useSafeAreaInsets();
 

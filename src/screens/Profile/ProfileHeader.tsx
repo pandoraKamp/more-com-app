@@ -25,6 +25,7 @@ const styles = StyleSheet.create({
   iconButtonsContainer: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
+    alignSelf: 'flex-end',
     paddingVertical: 24,
   },
 });

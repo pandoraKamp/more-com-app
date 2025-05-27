@@ -44,6 +44,8 @@ const createStyles = (mode: ColorSchemeName, isDisabled: boolean) =>
       justifyContent: 'center',
     },
     label: {
+      flex: 1,
+      textAlign: 'center',
       color: isDisabled ? Theme.colors.darkBlue[200] : Theme.colors.white,
       fontSize: 16,
       fontFamily: Theme.fonts.fontFamily.semibold,

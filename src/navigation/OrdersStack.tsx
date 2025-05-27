@@ -33,7 +33,7 @@ export default function OrdersStack() {
   const { isAuthenticated } = useAuthStore();
 
   return (
-    <AuthenticatedNavigator isAuthenticated={isAuthenticated}>
+    <AuthenticatedNavigator isAuthenticated={isAuthenticated} tabName={"Orders"}>
       <Stack.Screen name="Orders" component={OrdersScreen} />
     </AuthenticatedNavigator>
   );

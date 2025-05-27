@@ -39,7 +39,7 @@ export default function ProfileStack() {
 
   return (
     <FormProvider {...methods}>
-      <AuthenticatedNavigator isAuthenticated={isAuthenticated}>
+      <AuthenticatedNavigator isAuthenticated={isAuthenticated} tabName={PROFILE_ROUTES.PROFILE}>
         <Stack.Screen name={PROFILE_ROUTES.PROFILE} component={Profile} />
         <Stack.Screen name={PROFILE_ROUTES.MY_PROFILE} component={MyProfile} />
         <Stack.Screen name={PROFILE_ROUTES.IMAGE_VERIFICATION} component={ImageVerification} />
