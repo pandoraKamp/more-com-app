@@ -58,7 +58,6 @@ export default function MyProfile({ route }) {
       Toast.show(ProfileToastTypes['error']);
     }
   });
-  Toast.show(ProfileToastTypes['success']);
   const t = useT();
   const toastConfig = getToastConfig(t);
 

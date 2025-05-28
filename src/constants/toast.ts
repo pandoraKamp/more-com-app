@@ -14,3 +14,17 @@ export const ProfileToastTypes = {
     topOffset: 26,
   },
 };
+export const SettingsToastTypes = {
+  [TOAST_TYPES.SUCCESS]: {
+    type: TOAST_TYPES.SUCCESS,
+    text1: 'Language has been changed successfully!',
+    position: TOAST_POSITIONS.TOP,
+    topOffset: 26,
+  },
+  [TOAST_TYPES.ERROR]: {
+    type: TOAST_TYPES.ERROR,
+    text1: 'Something went wrong. Please try again.',
+    position: TOAST_POSITIONS.TOP,
+    topOffset: 26,
+  },
+};
