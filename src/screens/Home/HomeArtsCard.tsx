@@ -24,7 +24,7 @@ type HomeCardProps = {
 };
 
 const HomeArtCard = memo((props: HomeCardProps) => {
-  const { imageUrl, title, date, venue, isFavorite, isLoading, style, url, onPress = () => {} } = props;
+  const { imageUrl, title, date, venue, isFavorite, isLoading, style, url, onPress } = props;
   const { venues } = useEventStore();
   const { width: screenWidth } = Dimensions.get('window');
   const IMAGE_SIZE = 64;
@@ -32,7 +32,10 @@ const HomeArtCard = memo((props: HomeCardProps) => {
   const navigation = useNavigation();
 
   const handleCardPress = () => {
-    onPress();
+    if (onPress) {
+      onPress();
+      return;
+    }
     navigation.navigate('EventDetails', { url: url });
   };
 

@@ -88,6 +88,7 @@ const mockData = {
       address: 'Στουρνάρη 32',
       city: 'Αθήνα',
       area: 'Αττική',
+      redirectUrl: 'venues/gipedo-tae-kwon-do/',
     },
     {
       id: 81,
@@ -97,6 +98,7 @@ const mockData = {
       address: 'Στουρνάρη 32',
       city: 'Αθήνα',
       area: 'Αττική',
+      redirectUrl: null,
     },
     {
       id: 82,
@@ -106,6 +108,7 @@ const mockData = {
       address: 'Στουρνάρη 32',
       city: 'Αθήνα',
       area: 'Αττική',
+      redirectUrl: 'venues/plateia-nerou/',
     },
     {
       id: 83,
@@ -115,6 +118,7 @@ const mockData = {
       address: 'Στουρνάρη 32',
       city: 'Αθήνα',
       area: 'Αττική',
+      redirectUrl: 'venues/theatro-veaki/',
     },
     {
       id: 84,
@@ -124,6 +128,7 @@ const mockData = {
       address: 'Στουρνάρη 32',
       city: 'Αθήνα',
       area: 'Αττική',
+      redirectUrl: 'venues/theatroxorn/',
     },
     {
       id: 85,
@@ -133,6 +138,7 @@ const mockData = {
       address: 'Στουρνάρη 32',
       city: 'Αθήνα',
       area: 'Αττική',
+      redirectUrl: null,
     },
     {
       id: 86,
@@ -142,6 +148,7 @@ const mockData = {
       address: 'Στουρνάρη 32',
       city: 'Αθήνα',
       area: 'Αττική',
+      redirectUrl: 'venue/neos-akadimos/',
     },
     {
       id: 87,
@@ -160,6 +167,7 @@ const mockData = {
       address: 'Στουρνάρη 32',
       city: 'Αθήνα',
       area: 'Αττική',
+      redirectUrl: null,
     },
     {
       id: 89,
@@ -169,6 +177,7 @@ const mockData = {
       address: 'Στουρνάρη 32',
       city: 'Αθήνα',
       area: 'Αττική',
+      redirectUrl: null,
     },
     {
       id: 90,
@@ -178,6 +187,7 @@ const mockData = {
       address: 'Στουρνάρη 32',
       city: 'Αθήνα',
       area: 'Αττική',
+      redirectUrl: 'venues/oaka/',
     },
     {
       id: 91,
@@ -187,6 +197,7 @@ const mockData = {
       address: 'Στουρνάρη 32',
       city: 'Αθήνα',
       area: 'Αττική',
+      redirectUrl: 'venues/cinobo-patision/',
     },
     {
       id: 92,
@@ -196,6 +207,7 @@ const mockData = {
       address: 'Στουρνάρη 32',
       city: 'Αθήνα',
       area: 'Αττική',
+      redirectUrl: null,
     },
     {
       id: 93,
@@ -205,6 +217,7 @@ const mockData = {
       address: 'Στουρνάρη 32',
       city: 'Αθήνα',
       area: 'Αττική',
+      redirectUrl: null,
     },
   ],
   events: {
@@ -432,7 +445,7 @@ const mockData = {
         isPopular: false,
         isFeatured: true,
         isRecentlyAdded: true,
-        redirectUrl: 'tickets/cinemas/niki/'
+        redirectUrl: 'tickets/cinemas/niki/',
       },
       {
         id: 220,
@@ -447,7 +460,7 @@ const mockData = {
         isPopular: false,
         isFeatured: true,
         isRecentlyAdded: true,
-        redirectUrl: 'tickets/cinemas/yparcho/'
+        redirectUrl: 'tickets/cinemas/yparcho/',
       },
       {
         id: 221,
@@ -462,7 +475,7 @@ const mockData = {
         isPopular: false,
         isFeatured: true,
         isRecentlyAdded: true,
-        redirectUrl: 'tickets/cinemas/mickey-17/'
+        redirectUrl: 'tickets/cinemas/mickey-17/',
       },
       {
         id: 222,
@@ -477,7 +490,7 @@ const mockData = {
         isPopular: false,
         isFeatured: true,
         isRecentlyAdded: true,
-        redirectUrl: 'tickets/cinema/spirited-away-2001-hayao-miyazaki/'
+        redirectUrl: 'tickets/cinema/spirited-away-2001-hayao-miyazaki/',
       },
     ],
     ['RO']: [

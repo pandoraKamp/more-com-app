@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import {
   StyleSheet,
   Text,
@@ -15,6 +15,7 @@ import { useNavigation } from '@react-navigation/native';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
 import useEventStore from '../../store/useEventsStore';
+import { useUserStore } from '@store';
 
 import Spacer from '@components/Spacer';
 import IconButton from '@components/buttons/IconButton';
@@ -27,6 +28,15 @@ const SearchLandingScreen = () => {
   const navigation = useNavigation();
   const { categories, venues, loading } = useEventStore();
   const { width: screenWidth } = Dimensions.get('window');
+  const { selectedLanguage, selectedCountry } = useUserStore();
+
+  const handleNavigateToEventOrVenue = useCallback(
+    (url: string) =>
+      navigation.navigate('EventDetails', {
+        url: `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${url}`,
+      }),
+    [selectedCountry, selectedLanguage],
+  );
 
   const CategoryTile = (props) => {
     const { categoryId } = props;
@@ -61,18 +71,23 @@ const SearchLandingScreen = () => {
 
   const renderVenue = useMemo(
     () => (item: string) => {
-      return (
-        <TouchableOpacity style={styles.vanueTile} key={item}>
+      const venue = venues.byId[item];
+      return venue.redirectUrl ? (
+        <TouchableOpacity
+          style={styles.vanueTile}
+          key={item}
+          onPress={()=> handleNavigateToEventOrVenue(venue.redirectUrl)}
+        >
           <Text
             style={{ fontFamily: Theme.fonts.fontFamily.normal, color: Theme.colors.darkBlue[900] }}
             numberOfLines={1}
           >
-            {venues.byId[item].name}
+            {venue.name}
           </Text>
         </TouchableOpacity>
-      );
+      ) : null;
     },
-    [venues],
+    [venues, selectedCountry, selectedLanguage],
   );
 
   const Footer = useMemo(

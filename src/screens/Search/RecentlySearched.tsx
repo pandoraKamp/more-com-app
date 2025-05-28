@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import { Dimensions, FlatList, Image, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useT } from '@transifex/react';
 import FastImage from 'react-native-fast-image';
@@ -27,6 +27,14 @@ const RecentlySearched = () => {
   const navigation = useNavigation();
   const { selectedLanguage, selectedCountry } = useUserStore();
 
+  const handleNavigateToEventOrVenue = useCallback(
+    (url: string) =>
+      navigation.navigate('EventDetails', {
+        url: `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${url}`,
+      }),
+    [selectedCountry, selectedLanguage],
+  );
+
   const renderRightAction = useMemo(
     () => (item: number) =>
       (
@@ -51,16 +59,7 @@ const RecentlySearched = () => {
         const event = events.byId[item];
         return (
           <Swipeable ref={swipeRef} renderRightActions={() => renderRightAction(item)}>
-            <Pressable
-              style={styles.swipeableCard}
-              onPress={() =>
-                navigation.navigate('EventDetails', {
-                  url: `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${
-                    event?.redirectUrl
-                  }`,
-                })
-              }
-            >
+            <Pressable style={styles.swipeableCard} onPress={() =>handleNavigateToEventOrVenue(event?.redirectUrl)}>
               <FastImage source={{ uri: event?.imageUrl }} style={styles.image} />
               <Spacer spacing={8} horizontal />
               <View>
@@ -89,9 +88,9 @@ const RecentlySearched = () => {
     () =>
       ({ item }: { item: number }) => {
         const venue = venues.byId[item];
-        return (
+        return venue.redirectUrl ? (
           <Swipeable ref={swipeRef} renderRightActions={() => renderRightAction(item)}>
-            <Pressable style={styles.swipeableCard} onPress={() => {}}>
+            <Pressable style={styles.swipeableCard} onPress={() => handleNavigateToEventOrVenue(venue.redirectUrl)}>
               <Image style={styles.image} source={placeholderImage} />
               <Spacer spacing={8} horizontal />
               <View>
@@ -107,7 +106,7 @@ const RecentlySearched = () => {
               </View>
             </Pressable>
           </Swipeable>
-        );
+        ) : null;
       },
     [venues],
   );

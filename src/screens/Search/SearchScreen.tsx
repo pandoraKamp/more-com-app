@@ -1,7 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, TextInput, View, SectionList, Text, Pressable } from 'react-native';
 import { useT } from '@transifex/react';
-import { useIsFocused } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import useEventStore from '../../store/useEventsStore';
 
@@ -16,14 +16,30 @@ import { useUserStore } from '@store';
 
 const SearchScreen = () => {
   const t = useT();
-  const { events, venues, favorites, setRecentlySearchedVenues, recentlySearchedEvents, setRecentlySearchedEvents } =
-    useEventStore();
+  const {
+    events,
+    venues,
+    favorites,
+    recentlySearchedVenues,
+    setRecentlySearchedVenues,
+    recentlySearchedEvents,
+    setRecentlySearchedEvents,
+  } = useEventStore();
   const isFocused = useIsFocused();
+  const navigation = useNavigation();
   const inputRef = useRef<TextInput>(null);
   const [searchPhrase, setSearchPhrase] = useState<string>(null);
   const [filteredEvents, setFilteredEvents] = useState(events.ids);
   const [filteredVenues, setFilteredVenues] = useState(venues.ids);
   const { selectedLanguage, selectedCountry } = useUserStore();
+
+  const handleNavigateToEventOrVenue = useCallback(
+    (url: string) =>
+      navigation.navigate('EventDetails', {
+        url: `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${url}`,
+      }),
+    [selectedCountry, selectedLanguage],
+  );
 
   useEffect(() => {
     inputRef?.current?.focus();
@@ -61,7 +77,6 @@ const SearchScreen = () => {
     () =>
       ({ id }: { id: string }) => {
         const event = events.byId[id];
-
         return (
           <HomeArtCard
             imageUrl={event.imageUrl}
@@ -71,10 +86,12 @@ const SearchScreen = () => {
             isFavorite={favorites.includes(id)}
             isLoading={false}
             style={{ width: '100%' }}
-            onPress={() =>
-              setRecentlySearchedEvents((prev) => (recentlySearchedEvents.includes(id) ? prev : [...prev, id]))
-            }
-            url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${event.redirectUrl}`}
+            onPress={() => {
+              setRecentlySearchedEvents((prev) => {
+                recentlySearchedEvents.includes(id) ? prev : [...prev, id];
+              });
+              handleNavigateToEventOrVenue(event.redirectUrl);
+            }}
           />
         );
       },
@@ -85,7 +102,7 @@ const SearchScreen = () => {
     () =>
       ({ id }: { id: string }) => {
         const venue = venues.byId[id];
-        return (
+        return venue.redirectUrl ? (
           <Pressable
             style={{
               backgroundColor: Theme.colors.white,
@@ -93,13 +110,17 @@ const SearchScreen = () => {
               padding: 8,
               justifyContent: 'space-between',
             }}
+            onPress={() => {
+              setRecentlySearchedVenues((prev) => (recentlySearchedVenues.includes(id) ? prev : [...prev, id]));
+              handleNavigateToEventOrVenue(venue.redirectUrl);
+            }}
           >
             <Text style={styles.title}>{venue?.name}</Text>
             <Text style={[styles.caption, styles.venue]} numberOfLines={1}>
               {venue?.city}, {venue?.area}
             </Text>
           </Pressable>
-        );
+        ) : null;
       },
     [venues, filteredVenues],
   );
