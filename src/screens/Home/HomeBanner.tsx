@@ -1,7 +1,9 @@
 import { Dimensions, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useT } from '@transifex/react';
+import { useNavigation } from '@react-navigation/native';
 
 import Spacer from '@components/Spacer';
+
 import { Theme } from '@theme';
 
 type HomeBannerProps = {
@@ -14,6 +16,7 @@ const HomeBanner = (props: HomeBannerProps) => {
   const { width: screenWidth } = Dimensions.get('window');
   const bannerImage = require('../../../assets/images/banner.png');
   const HORIZONTAL_SPACING = 16;
+  const navigation = useNavigation();
 
   return isLoading ? null : (
     <View style={{ flex: 1, paddingHorizontal: HORIZONTAL_SPACING }}>
@@ -42,7 +45,11 @@ const HomeBanner = (props: HomeBannerProps) => {
       >
         {t('Descover all kinds of categories with just one click!')}
       </Text>
-      <TouchableOpacity>
+      <TouchableOpacity
+        onPress={() =>
+          navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { categoryId: 100, fromHome: true } })
+        }
+      >
         <Text
           style={[
             styles.discoverEventsButton,

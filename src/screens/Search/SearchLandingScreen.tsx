@@ -2,13 +2,13 @@ import React, { useCallback, useMemo } from 'react';
 import {
   StyleSheet,
   Text,
-  TextInput,
   View,
   FlatList,
   TouchableOpacity,
   Dimensions,
   SafeAreaView,
   ScrollView,
+  Image,
 } from 'react-native';
 import { useT } from '@transifex/react';
 import { useNavigation } from '@react-navigation/native';
@@ -18,10 +18,10 @@ import useEventStore from '../../store/useEventsStore';
 import { useUserStore } from '@store';
 
 import Spacer from '@components/Spacer';
-import IconButton from '@components/buttons/IconButton';
 import SearchHeader from './SearchHeader';
 
 import { Theme } from '@theme';
+import { CATEGORY_TILE_IMAGES } from '../../constants/search';
 
 const SearchLandingScreen = () => {
   const t = useT();
@@ -40,17 +40,17 @@ const SearchLandingScreen = () => {
 
   const CategoryTile = (props) => {
     const { categoryId } = props;
+    const tileImage = CATEGORY_TILE_IMAGES[categoryId] || CATEGORY_TILE_IMAGES[100];
+
     return (
       <TouchableOpacity
-        style={[styles.tile, { maxWidth: screenWidth / 2 - 16 - 8 }]}
+        style={[styles.tile, { maxWidth: screenWidth / 2 - 16 - 4 }]}
         onPress={() => navigation.navigate('ExploreScreen', { categoryId })}
       >
         <View style={styles.row}>
           <Text style={styles.tileTitle}>{categories.byId[categoryId]?.name}</Text>
-          <IconButton name="chevron-right" size={24} color={Theme.colors.darkBlue[900]} />
+          <Image source={tileImage} style={{ width: 49, height: 48 }} />
         </View>
-        <Spacer spacing={6} />
-        <Text style={styles.tileSubtitle}>{categories.byId[categoryId]?.hashtag}</Text>
       </TouchableOpacity>
     );
   };
@@ -76,7 +76,7 @@ const SearchLandingScreen = () => {
         <TouchableOpacity
           style={styles.vanueTile}
           key={item}
-          onPress={()=> handleNavigateToEventOrVenue(venue.redirectUrl)}
+          onPress={() => handleNavigateToEventOrVenue(venue.redirectUrl)}
         >
           <Text
             style={{ fontFamily: Theme.fonts.fontFamily.normal, color: Theme.colors.darkBlue[900] }}
@@ -183,7 +183,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 8,
     marginBottom: 8,
-    marginRight: 8,
     marginLeft: 8,
   },
   row: {
