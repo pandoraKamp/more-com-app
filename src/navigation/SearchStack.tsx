@@ -5,15 +5,15 @@ import SearchLandingScreen from '@screens/Search/SearchLandingScreen';
 import SearchScreen from '@screens/Search/SearchScreen';
 import ExploreScreen from '@screens/Search/ExploreScreen';
 import MapScreen from '@screens/Search/MapScreen';
+import EventDetailsScreen from '@screens/Home/EventDetailsScreen';
 
 const Stack = createNativeStackNavigator();
 
 const SearchStack = () => {
-  
   const methods = useForm({
     defaultValues: {
-        range: { startDate: null, endDate: null },
-        selectedChipId: null,
+      range: { startDate: null, endDate: null },
+      selectedChipId: null,
     },
   });
 
@@ -42,6 +42,7 @@ const SearchStack = () => {
             animation: 'fade',
           }}
         />
+        <Stack.Screen name="EventDetails" component={EventDetailsScreen} />
       </Stack.Navigator>
     </FormProvider>
   );

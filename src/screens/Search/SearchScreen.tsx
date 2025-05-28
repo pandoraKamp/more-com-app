@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, TextInput, View, SafeAreaView, SectionList, Text, Pressable } from 'react-native';
+import { StyleSheet, TextInput, View, SectionList, Text, Pressable } from 'react-native';
 import { useT } from '@transifex/react';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { useIsFocused } from '@react-navigation/native';
 
 import useEventStore from '../../store/useEventsStore';
 
@@ -12,10 +12,10 @@ import HomeArtCard from '@screens/Home/HomeArtsCard';
 import Container from '@components/Container';
 
 import { Theme } from '@theme';
+import { useUserStore } from '@store';
 
 const SearchScreen = () => {
   const t = useT();
-  const navigation = useNavigation();
   const { events, venues, favorites, setRecentlySearchedVenues, recentlySearchedEvents, setRecentlySearchedEvents } =
     useEventStore();
   const isFocused = useIsFocused();
@@ -23,6 +23,7 @@ const SearchScreen = () => {
   const [searchPhrase, setSearchPhrase] = useState<string>(null);
   const [filteredEvents, setFilteredEvents] = useState(events.ids);
   const [filteredVenues, setFilteredVenues] = useState(venues.ids);
+  const { selectedLanguage, selectedCountry } = useUserStore();
 
   useEffect(() => {
     inputRef?.current?.focus();
@@ -73,6 +74,7 @@ const SearchScreen = () => {
             onPress={() =>
               setRecentlySearchedEvents((prev) => (recentlySearchedEvents.includes(id) ? prev : [...prev, id]))
             }
+            url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${event.redirectUrl}`}
           />
         );
       },

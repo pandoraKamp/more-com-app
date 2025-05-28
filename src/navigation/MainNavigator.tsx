@@ -15,18 +15,19 @@ import BottomBarBackground from './BottomBarBackground';
 import SearchTabBarButton from './SearchTabBarButton';
 
 // Screens
-import HomeScreen from '../screens/Home/HomeScreen';
 import LoginPromptScreen from '@screens/LoginPromptScreen';
 import FavouritesStack from './FavouritesStack';
 import OrdersStack from './OrdersStack';
 import ProfileStack from './ProfileStack';
 import SearchStack from './SearchStack';
-import { PROFILE_ROUTES } from '../constants/routes';
 import GeneralSettings from '@screens/Profile/Settings/GeneralSettings';
 import SelectLanguage from '@screens/Profile/Settings/SelectLanguage';
 import NotificationSettings from '@screens/Profile/Settings/NotificationSettings';
 import Terms from '@screens/Profile/Settings/Terms';
 import PrivacyNotice from '@screens/Profile/Settings/PrivacyNotice';
+import HomeStack from './HomeStack';
+
+import { PROFILE_ROUTES } from '../constants/routes';
 
 const Stack = createNativeStackNavigator();
 
@@ -92,8 +93,8 @@ export default function MainNavigator() {
         })}
       >
         <Tab.Screen
-          name="Home"
-          component={HomeScreen}
+          name="HomeStack"
+          component={HomeStack}
           options={{
             title: t('Home'),
             tabBarIcon: ({ color }) => <MoreIcons name="home" size={16} color={color} />,

@@ -1,12 +1,14 @@
 import { memo, useEffect, useRef } from 'react';
-import { Animated, Dimensions, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
+import { useNavigation } from '@react-navigation/native';
 
 import CarouselItemSkeleton from './CarouselItemSkeleton';
 
 const CarouselItem = memo(
-  ({ uri, isImageLoaded, onLoad }: { uri: string | undefined; isImageLoaded: boolean; onLoad: () => void }) => {
+  ({ uri, url, isImageLoaded, onLoad }: { uri: string | undefined; url: string; isImageLoaded: boolean; onLoad: () => void }) => {
     const opacity = useRef(new Animated.Value(0)).current;
+    const navigation = useNavigation();
 
     useEffect(() => {
       if (isImageLoaded) {
@@ -19,14 +21,14 @@ const CarouselItem = memo(
     }, [isImageLoaded]);
 
     return (
-      <View style={{ paddingHorizontal: 16 }}>
+      <Pressable style={{ paddingHorizontal: 16 }} onPress={() => navigation.navigate('EventDetails', { url: url })}>
         <View style={styles.imageWrapper}>
           <CarouselItemSkeleton/>
           <Animated.View style={[StyleSheet.absoluteFillObject, { opacity: isImageLoaded ? opacity : 0 }]}>
             <FastImage source={{ uri }} style={styles.image} onLoadEnd={onLoad} />
           </Animated.View>
         </View>
-      </View>
+      </Pressable>
     );
   },
 );

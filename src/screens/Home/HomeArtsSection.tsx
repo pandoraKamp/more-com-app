@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { FlatList, View } from 'react-native';
 
-import { useEventStore } from '@store';
+import { useEventStore, useUserStore } from '@store';
 
 import Spacer from '@components/Spacer';
 import HomeArtsCard from './HomeArtsCard';
@@ -17,6 +17,7 @@ const HomeArtsSection = (props: HomeSectionProps) => {
   const { events } = useEventStore((state) => ({
     events: state.events,
   }));
+  const { selectedLanguage, selectedCountry } = useUserStore();
 
   const columns = useMemo(() => {
     const chunkSize = 3;
@@ -25,7 +26,7 @@ const HomeArtsSection = (props: HomeSectionProps) => {
     return Array.from({ length: numChunks }, (_, i) => sectionEvents.slice(i * chunkSize, i * chunkSize + chunkSize));
   }, [sectionEvents]);
 
-  const skeletonColumns = useMemo(() => {  
+  const skeletonColumns = useMemo(() => {
     const placeholders = Array.from({ length: 6 }, (_, i) => `skeleton-${i}`);
     const chunkSize = 3;
     return Array.from({ length: 2 }, (_, i) => placeholders.slice(i * chunkSize, i * chunkSize + chunkSize));
@@ -48,6 +49,9 @@ const HomeArtsSection = (props: HomeSectionProps) => {
                   venue={event?.venue}
                   isFavorite={favorites.includes(eventId)}
                   isLoading={isLoading}
+                  url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${
+                    event?.redirectUrl
+                  }`}
                 />
               </View>
             );

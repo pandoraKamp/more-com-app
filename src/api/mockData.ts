@@ -200,8 +200,8 @@ const mockData = {
     {
       id: 93,
       name: 'Θερινός Κινηματογράφος Απόλλων',
-      latitude: 37.9750,
-      longitude: 23.7350,
+      latitude: 37.975,
+      longitude: 23.735,
       address: 'Στουρνάρη 32',
       city: 'Αθήνα',
       area: 'Αττική',
@@ -222,6 +222,7 @@ const mockData = {
         isPopular: true,
         isFeatured: false,
         isRecentlyAdded: true,
+        redirectUrl: 'tickets/music/blend/seds/velocity/ihatemodels-999999999-yasmingardezi',
       },
       {
         id: 202,
@@ -236,6 +237,7 @@ const mockData = {
         isPopular: false,
         isFeatured: true,
         isRecentlyAdded: true,
+        redirectUrl: 'tickets/music/bloody-hawk-live-stin-athina-1/',
       },
       {
         id: 203,
@@ -250,15 +252,14 @@ const mockData = {
         isPopular: true,
         isFeatured: true,
         isRecentlyAdded: true,
+        redirectUrl: 'tickets/music/festival/release-athens-2025/avenged-sevenfold/',
       },
       {
         id: 204,
         categoryId: 101,
         subCategoryIds: [303],
         name: 'ΔΟΝ ΖΟΥΑΝ',
-        dates: [
-          '2025-01-24T00:10:22', '2025-02-01T00:10:22', '2025-02-15T00:10:22', '2025-03-02T00:10:22',
-        ],
+        dates: ['2025-01-24T00:10:22', '2025-02-01T00:10:22', '2025-02-15T00:10:22', '2025-03-02T00:10:22'],
         venueIds: [83],
         country: 'GR',
         imageUrl: '/getattachment/01EF16F8-B78B-412C-8EE0-A40CE7F88C2F/evg_donzouan_1833_1184.png',
@@ -266,6 +267,7 @@ const mockData = {
         isPopular: true,
         isFeatured: true,
         isRecentlyAdded: true,
+        redirectUrl: 'tickets/theater/don-zouan/',
       },
       {
         id: 205,
@@ -280,6 +282,7 @@ const mockData = {
         isPopular: false,
         isFeatured: true,
         isRecentlyAdded: true,
+        redirectUrl: 'tickets/theater/martyras-katigorias/',
       },
       {
         id: 206,
@@ -294,6 +297,7 @@ const mockData = {
         isPopular: true,
         isFeatured: false,
         isRecentlyAdded: false,
+        redirectUrl: 'tickets/theater/kardia-tou-skylou-sto-aristoteleion/',
       },
       {
         id: 207,
@@ -308,6 +312,7 @@ const mockData = {
         isPopular: false,
         isFeatured: true,
         isRecentlyAdded: true,
+        redirectUrl: 'tickets/theater/i-falaina/',
       },
       {
         id: 208,
@@ -322,6 +327,7 @@ const mockData = {
         isPopular: false,
         isFeatured: true,
         isRecentlyAdded: true,
+        redirectUrl: 'tickets/happenings/festibal-athinon-epidaurou-2025/',
       },
       {
         id: 212,
@@ -336,6 +342,7 @@ const mockData = {
         isPopular: false,
         isFeatured: true,
         isRecentlyAdded: true,
+        redirectUrl: 'tickets/music/bicep-present-chroma/',
       },
       {
         id: 213,
@@ -350,6 +357,7 @@ const mockData = {
         isPopular: false,
         isFeatured: true,
         isRecentlyAdded: true,
+        redirectUrl: 'tickets/music/helmos-mountain-festival-2025/',
       },
       {
         id: 215,
@@ -364,6 +372,7 @@ const mockData = {
         isPopular: false,
         isFeatured: true,
         isRecentlyAdded: true,
+        redirectUrl: 'tickets/music/ejekt-festival-2025-green-day/',
       },
       {
         id: 216,
@@ -378,6 +387,7 @@ const mockData = {
         isPopular: false,
         isFeatured: true,
         isRecentlyAdded: true,
+        redirectUrl: 'tickets/cinema/2001-a-space-odyssey-best-of-24-25-cinobo-patision',
       },
       {
         id: 217,
@@ -392,6 +402,7 @@ const mockData = {
         isPopular: false,
         isFeatured: true,
         isRecentlyAdded: true,
+        redirectUrl: 'tickets/cinema/the-godfather-best-of-24-25-cinobo-patision',
       },
       {
         id: 218,
@@ -406,6 +417,7 @@ const mockData = {
         isPopular: false,
         isFeatured: true,
         isRecentlyAdded: true,
+        redirectUrl: 'tickets/cinemas/soundtrack-to-a-coup-detat',
       },
       {
         id: 219,
@@ -420,6 +432,7 @@ const mockData = {
         isPopular: false,
         isFeatured: true,
         isRecentlyAdded: true,
+        redirectUrl: 'tickets/cinemas/niki/'
       },
       {
         id: 220,
@@ -434,6 +447,7 @@ const mockData = {
         isPopular: false,
         isFeatured: true,
         isRecentlyAdded: true,
+        redirectUrl: 'tickets/cinemas/yparcho/'
       },
       {
         id: 221,
@@ -448,6 +462,7 @@ const mockData = {
         isPopular: false,
         isFeatured: true,
         isRecentlyAdded: true,
+        redirectUrl: 'tickets/cinemas/mickey-17/'
       },
       {
         id: 222,
@@ -462,6 +477,7 @@ const mockData = {
         isPopular: false,
         isFeatured: true,
         isRecentlyAdded: true,
+        redirectUrl: 'tickets/cinema/spirited-away-2001-hayao-miyazaki/'
       },
     ],
     ['RO']: [

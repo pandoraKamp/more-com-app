@@ -54,6 +54,7 @@ export const mapEventData = (events: any[]): Entity<EventEntity> => {
         isPopular: event.isPopular,
         isFeatured: event.isFeatured,
         isRecentlyAdded: event.isRecentlyAdded,
+        redirectUrl: event.redirectUrl,
       },
     };
     finalEvents.ids = [...finalEvents.ids, event.id];

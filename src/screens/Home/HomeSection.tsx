@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { FlatList, View } from 'react-native';
 import HomeCard from './HomeCard';
-import { useEventStore } from '@store';
+import { useEventStore, useUserStore } from '@store';
 import Spacer from '@components/Spacer';
 
 type HomeSectionProps = {
@@ -15,6 +15,7 @@ const HomeSection = (props: HomeSectionProps) => {
   const { events } = useEventStore((state) => ({
     events: state.events,
   }));
+  const { selectedLanguage, selectedCountry } = useUserStore();
 
   const renderItem = useMemo(
     () =>
@@ -28,6 +29,7 @@ const HomeSection = (props: HomeSectionProps) => {
             venue={event.venue}
             isFavorite={favorites.includes(item)}
             isLoading={false}
+            url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${event.redirectUrl}`}
           />
         );
       },

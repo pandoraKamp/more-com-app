@@ -3,7 +3,7 @@ import { Dimensions, StyleSheet, View } from 'react-native';
 import Carousel from 'react-native-reanimated-carousel';
 import AnimatedDotsCarousel from 'react-native-animated-dots-carousel';
 
-import { useEventStore } from '@store';
+import { useEventStore, useUserStore } from '@store';
 
 import Spacer from '@components/Spacer';
 import CarouselItem from './CarouselItem';
@@ -26,11 +26,15 @@ const HomeCarousel = (props: Props) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loadedImages, setLoadedImages] = useState<Set<string>>(new Set());
   const skeletonItems = ['skeleton-1', 'skeleton-2', 'skeleton-3'];
-  
+  const { selectedLanguage, selectedCountry } = useUserStore();
+
   const renderItem = useCallback(
     ({ item }: { item: string }) => {
       const event = events.byId[item];
       const uri = event?.imageUrl;
+      const url = `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${
+        event?.redirectUrl
+      }`;
 
       const isImageLoaded = loadedImages.has(item);
 
@@ -44,7 +48,7 @@ const HomeCarousel = (props: Props) => {
         }
       };
 
-      return <CarouselItem uri={uri} isImageLoaded={isImageLoaded} onLoad={handleImageLoad} />;
+      return <CarouselItem uri={uri} isImageLoaded={isImageLoaded} onLoad={handleImageLoad} url={url}/>;
     },
     [events, loadedImages, isLoading],
   );

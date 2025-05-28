@@ -1,4 +1,4 @@
-import { useEventStore } from '@store';
+import { useEventStore, useUserStore } from '@store';
 import React, { Dispatch, ForwardedRef, forwardRef, Ref, SetStateAction, useCallback, useEffect, useRef } from 'react';
 import { Dimensions, Platform, StyleSheet, View } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
@@ -20,6 +20,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
   const SCREEN_WIDTH = Dimensions.get('window').width;
   const CARD_WIDTH = SCREEN_WIDTH * 0.8;
   const ref = useRef(null);
+  const { selectedLanguage, selectedCountry } = useUserStore();
 
   useEffect(() => {
     const index = visibleEvents.findIndex((id) => id === selectedEventId);
@@ -48,6 +49,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
           isFavorite={favorites.includes(item)}
           isLoading={false}
           style={[{ width: CARD_WIDTH }, styles.cardItem]}
+          url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${event.redirectUrl}`}
         />
       </View>
     );

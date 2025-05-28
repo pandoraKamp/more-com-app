@@ -9,6 +9,7 @@ import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
 import { memo } from 'react';
+import { useNavigation } from '@react-navigation/native';
 
 type HomeCardProps = {
   imageUrl: string;
@@ -18,15 +19,22 @@ type HomeCardProps = {
   isFavorite: boolean;
   isLoading: boolean;
   style?: ViewStyle;
+  url?: string;
   onPress?: () => void;
 };
 
 const HomeArtCard = memo((props: HomeCardProps) => {
-  const { imageUrl, title, date, venue, isFavorite, isLoading, style, onPress } = props;
+  const { imageUrl, title, date, venue, isFavorite, isLoading, style, url, onPress = () => {} } = props;
   const { venues } = useEventStore();
   const { width: screenWidth } = Dimensions.get('window');
   const IMAGE_SIZE = 64;
   const PADDING_HORIZONTAL = 8;
+  const navigation = useNavigation();
+
+  const handleCardPress = () => {
+    onPress();
+    navigation.navigate('EventDetails', { url: url });
+  };
 
   return isLoading ? (
     <View style={[styles.container, { width: 0.8 * screenWidth }]}>
@@ -34,7 +42,6 @@ const HomeArtCard = memo((props: HomeCardProps) => {
         containerStyle={{ width: 64 }}
         isLoading={true}
         boneColor={Theme.colors.grey[600]}
-        useNativeDriver={false}
         layout={[{ key: 'image', width: 64, height: 64, borderRadius: 8 }]}
       />
       <Spacer spacing={8} horizontal />
@@ -42,7 +49,6 @@ const HomeArtCard = memo((props: HomeCardProps) => {
         containerStyle={{ flex: 1 }}
         isLoading={true}
         boneColor={Theme.colors.grey[600]}
-        useNativeDriver={false}
         layout={[
           {
             key: 'title1',
@@ -61,7 +67,7 @@ const HomeArtCard = memo((props: HomeCardProps) => {
       />
     </View>
   ) : (
-    <Pressable style={[styles.container, { width: 0.8 * screenWidth }, style]} onPress={onPress}>
+    <Pressable style={[styles.container, { width: 0.8 * screenWidth }, style]} onPress={handleCardPress}>
       <FastImage source={{ uri: imageUrl }} style={styles.image} />
       <Spacer spacing={8} horizontal />
       <View style={{ flex: 1 }}>

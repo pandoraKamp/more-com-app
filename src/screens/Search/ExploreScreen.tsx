@@ -7,7 +7,7 @@ import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useFormContext } from 'react-hook-form';
 import { useNavigationState } from '@react-navigation/native';
 
-import { useEventStore } from '@store';
+import { useEventStore, useUserStore } from '@store';
 import { useFilteredEvents } from '../../hooks/useFilterEvents';
 
 import SearchHeader from './SearchHeader';
@@ -44,6 +44,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   const { reset } = useFormContext();
   const { watch } = useFormContext();
   const range = watch('range');
+  const { selectedLanguage, selectedCountry } = useUserStore();
 
   useEffect(() => {
     return () => reset();
@@ -104,6 +105,9 @@ const ExploreScreen = (props: ExploreScreenProps) => {
                 isFavorite={favorites.includes(item)}
                 isLoading={false}
                 style={{ width: '100%' }}
+                url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${
+                  event.redirectUrl
+                }`}
               />
             </View>
           </Animated.View>
