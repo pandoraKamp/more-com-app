@@ -126,7 +126,11 @@ export default function CountriesList({
       </Animated.View>
       <Animated.View style={animatedListStyles} />
       {initialCountry && (
-        <SelectedItem item={initialCountry} selected={initialCountry?.dialCode === selected?.dialCode} />
+        <SelectedItem
+          item={initialCountry}
+          selected={initialCountry?.dialCode === selected?.dialCode}
+          hasAreaCodes={hasAreaCodes}
+        />
       )}
       <AnimatedSectionList
         sections={countriesData}
@@ -142,7 +146,7 @@ export default function CountriesList({
         bounces={false}
         stickySectionHeadersEnabled={false}
         showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps='always'
+        keyboardShouldPersistTaps="always"
       />
       <Spacer spacing={32} />
     </>

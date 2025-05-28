@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ColorSchemeName, StyleSheet, Text, TouchableOpacity, useColorScheme } from 'react-native';
+import { ColorSchemeName, StyleSheet, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { Theme } from '@theme';
 
@@ -21,13 +21,14 @@ const PrimaryButton = (props: Props) => {
 
   return (
     <TouchableOpacity style={styles.container} disabled={isDisabled} onPress={onPress}>
+      <View style={styles.row}>
       <Text style={styles.label}>{t(primaryLabel)}</Text>
       {isLoading ? (
-        <>
+        <View style={{ height: 18 }}>
           <Spacer spacing={8} horizontal />
           <AnimatedSpinner/>
-        </>
-      ) : null}
+        </View>
+      ) : null}</View>
     </TouchableOpacity>
   );
 };
@@ -44,7 +45,6 @@ const createStyles = (mode: ColorSchemeName, isDisabled: boolean) =>
       justifyContent: 'center',
     },
     label: {
-      flex: 1,
       textAlign: 'center',
       color: isDisabled ? Theme.colors.darkBlue[200] : Theme.colors.white,
       fontSize: Theme.fonts.fontSize.body2,
@@ -52,6 +52,7 @@ const createStyles = (mode: ColorSchemeName, isDisabled: boolean) =>
       includeFontPadding: false,
       alignSelf: 'center',
     },
+    row: {flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center'}
   });
 
 export default PrimaryButton;

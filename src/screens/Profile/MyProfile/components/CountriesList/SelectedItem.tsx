@@ -11,16 +11,18 @@ import { Country } from '@types';
 export default function SelectedItem({
   item,
   selected,
+  hasAreaCodes = false,
 }: {
   item: Country,
   selected: boolean;
+  hasAreaCodes?: boolean;
 }) {
   const t = useT();
 
   return (
     <View style={styles.selectedContainer}>
       <SectionHeader section={{ title: t('Current') }} />
-      <Item item={item} onPress={()=>{}} selected={selected}/>
+      <Item item={item} onPress={()=>{}} selected={selected} hasAreaCodes={hasAreaCodes}/>
     </View>
   );
 }
@@ -53,5 +55,6 @@ const styles = StyleSheet.create({
   },
   selectedContainer: {
     paddingBottom: 16,
+    marginTop: 16
   },
 });
