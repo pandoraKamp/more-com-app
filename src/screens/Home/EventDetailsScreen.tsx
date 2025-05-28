@@ -1,18 +1,30 @@
-import { IconButton } from '@components/buttons';
-import { Theme } from '@theme';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, Linking, Platform, SafeAreaView } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { FileDownloadEvent, ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import CookieManager from '@react-native-cookies/cookies';
-import { useUserStore } from '@store';
-import * as RNLocalize from 'react-native-localize';
 
+import { useUserStore } from '@store';
+
+import { IconButton } from '@components/buttons';
+
+import { Theme } from '@theme';
+
+const languageToLocaleMap: Record<string, string> = {
+  en: 'en-US',
+  el: 'el-GR',
+  fr: 'fr-FR',
+  it: 'it-IT',
+  es: 'es-ES',
+  pt: 'pt-PT',
+};
 const EventDetailsScreen = ({ route, navigation }) => {
   const { url } = route.params;
   const webViewRef = useRef<WebView>(null);
   const [currentUrl, setCurrentUrl] = useState<string>(url);
   const { selectedLanguage, selectedCountry } = useUserStore();
+  const selectedCode = selectedLanguage?.code ?? 'en';
+  const localizedCode = languageToLocaleMap[selectedCode] ?? `${selectedCode}-${selectedCode.toUpperCase()}`;
 
   const ticketsUrl = useMemo(() => {
     return `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/tickets/`;
@@ -70,8 +82,6 @@ const EventDetailsScreen = ({ route, navigation }) => {
     }
   }, []);
 
-  console.log(RNLocalize.getLocales()[0]?.languageTag.toLowerCase())
-
   useEffect(() => {
     CookieManager.set(
       currentUrl ?? 'http://www.more.com',
@@ -90,7 +100,7 @@ const EventDetailsScreen = ({ route, navigation }) => {
       currentUrl ?? 'http://www.more.com',
       {
         name: 'CMSPreferredCulture',
-        value: RNLocalize.getLocales()[0]?.languageTag?.toLowerCase(),
+        value: localizedCode,
         httpOnly: false,
         secure: false,
         domain: '.more.com',
@@ -113,7 +123,7 @@ const EventDetailsScreen = ({ route, navigation }) => {
     //   },
     //   true,
     // );
-  }, [RNLocalize]);
+  }, [localizedCode]);
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
