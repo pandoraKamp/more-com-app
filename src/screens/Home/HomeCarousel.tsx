@@ -50,7 +50,7 @@ const HomeCarousel = (props: Props) => {
 
       return <CarouselItem uri={uri} isImageLoaded={isImageLoaded} onLoad={handleImageLoad} url={url}/>;
     },
-    [events, loadedImages, isLoading],
+    [events, loadedImages, isLoading, selectedLanguage, selectedCountry],
   );
 
   return (

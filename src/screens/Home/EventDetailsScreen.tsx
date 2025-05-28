@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { BackHandler, Linking, Platform, SafeAreaView } from 'react-native';
+import { BackHandler, Linking, Platform, SafeAreaView, StyleSheet, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { FileDownloadEvent, ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import CookieManager from '@react-native-cookies/cookies';
@@ -10,25 +10,16 @@ import { IconButton } from '@components/buttons';
 
 import { Theme } from '@theme';
 
-const languageToLocaleMap: Record<string, string> = {
-  en: 'en-US',
-  el: 'el-GR',
-  fr: 'fr-FR',
-  it: 'it-IT',
-  es: 'es-ES',
-  pt: 'pt-PT',
-};
 const EventDetailsScreen = ({ route, navigation }) => {
   const { url } = route.params;
   const webViewRef = useRef<WebView>(null);
   const [currentUrl, setCurrentUrl] = useState<string>(url);
   const { selectedLanguage, selectedCountry } = useUserStore();
-  const selectedCode = selectedLanguage?.code ?? 'en';
-  const localizedCode = languageToLocaleMap[selectedCode] ?? `${selectedCode}-${selectedCode.toUpperCase()}`;
+  const selectedCode = useMemo(() => selectedLanguage.code, [selectedLanguage]);
 
   const ticketsUrl = useMemo(() => {
-    return `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/tickets/`;
-  }, [selectedLanguage, selectedCountry]);
+    return `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedCode}/tickets/`;
+  }, [selectedCode, selectedCountry]);
 
   const onAndroidBackPress = () => {
     if (webViewRef.current) {
@@ -96,19 +87,6 @@ const EventDetailsScreen = ({ route, navigation }) => {
       },
       true,
     );
-    CookieManager.set(
-      currentUrl ?? 'http://www.more.com',
-      {
-        name: 'CMSPreferredCulture',
-        value: localizedCode,
-        httpOnly: false,
-        secure: false,
-        domain: '.more.com',
-        path: '/',
-        version: '1',
-      },
-      true,
-    );
     // CookieManager.set(
     //   currentUrl ?? 'http://www.more.com',
     //   {
@@ -123,11 +101,18 @@ const EventDetailsScreen = ({ route, navigation }) => {
     //   },
     //   true,
     // );
-  }, [localizedCode]);
+  }, []);
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
-      <IconButton name="chevron-left" size={32} color={Theme.colors.darkBlue[900]} onPress={onHeaderBackButtonPress} />
+    <SafeAreaView style={styles.container}>
+      <View style={styles.header}>
+        <IconButton
+          name="chevron-left"
+          size={32}
+          color={Theme.colors.darkBlue[900]}
+          onPress={onHeaderBackButtonPress}
+        />
+      </View>
       <WebView
         ref={webViewRef}
         source={{
@@ -155,4 +140,8 @@ const EventDetailsScreen = ({ route, navigation }) => {
   );
 };
 
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: Theme.colors.white },
+  header: { paddingVertical: 28, paddingHorizontal: 16 },
+});
 export default EventDetailsScreen;

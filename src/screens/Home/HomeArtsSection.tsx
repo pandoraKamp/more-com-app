@@ -59,7 +59,7 @@ const HomeArtsSection = (props: HomeSectionProps) => {
         </View>
       );
     },
-    [events.byId, favorites, isLoading],
+    [events.byId, favorites, isLoading, selectedLanguage, selectedCountry],
   );
 
   const Separator = useMemo(
