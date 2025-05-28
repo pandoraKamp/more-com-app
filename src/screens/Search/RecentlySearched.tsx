@@ -3,8 +3,9 @@ import { Dimensions, FlatList, Image, Pressable, StyleSheet, Text, TouchableOpac
 import { useT } from '@transifex/react';
 import FastImage from 'react-native-fast-image';
 import { Swipeable } from 'react-native-gesture-handler';
+import { useNavigation } from '@react-navigation/native';
 
-import { useEventStore } from '@store';
+import { useEventStore, useUserStore } from '@store';
 
 import { MoreIcons } from '@components/icons';
 import Spacer from '@components/Spacer';
@@ -23,6 +24,8 @@ const RecentlySearched = () => {
   } = useEventStore();
   const { width: screenWidth } = Dimensions.get('window');
   const placeholderImage = require('../../../assets/images/placeholder.png');
+  const navigation = useNavigation();
+  const { selectedLanguage, selectedCountry } = useUserStore();
 
   const renderRightAction = useMemo(
     () => (item: number) =>
@@ -48,7 +51,16 @@ const RecentlySearched = () => {
         const event = events.byId[item];
         return (
           <Swipeable ref={swipeRef} renderRightActions={() => renderRightAction(item)}>
-            <Pressable style={styles.swipeableCard} onPress={() => {}}>
+            <Pressable
+              style={styles.swipeableCard}
+              onPress={() =>
+                navigation.navigate('EventDetails', {
+                  url: `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${
+                    event?.redirectUrl
+                  }`,
+                })
+              }
+            >
               <FastImage source={{ uri: event?.imageUrl }} style={styles.image} />
               <Spacer spacing={8} horizontal />
               <View>
