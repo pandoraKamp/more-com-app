@@ -3,6 +3,7 @@ import { TouchableOpacity, StyleSheet, Text, View } from 'react-native';
 import Intercom from '@intercom/intercom-react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { useT } from '@transifex/react';
+import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
 import { useAuthStore } from '@store';
 import Spacer from '@components/Spacer';
@@ -11,6 +12,7 @@ import ButtonPair from '@components/buttons/ButtonPair';
 import { Theme } from '@theme';
 
 type SignOutButtonProps = {
+  isLoading: boolean;
   onDismiss: () => void;
   onPress: () => void;
 };
@@ -18,7 +20,7 @@ type SignOutButtonProps = {
 const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref) => {
   const t = useT();
   const { isAuthenticated, logout } = useAuthStore();
-  const { onDismiss, onPress } = props;
+  const { isLoading, onDismiss, onPress } = props;
 
   const onSignOut = useCallback(async () => {
     await Intercom.logout();
@@ -27,7 +29,17 @@ const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref
     }
   }, [isAuthenticated, logout]);
 
-  return (
+  return isLoading ? (
+    <SkeletonContent
+      containerStyle={{paddingTop: 16}}
+      isLoading={true}
+      useNativeDriver={true}
+      boneColor={Theme.colors.grey[600]}
+      layout={[
+        { key: 'button', width: 112, height: 24 },
+      ]}
+    />
+  ) : (
     <View>
       <TouchableOpacity onPress={onPress}>
         <View style={styles.textContainer}>
@@ -66,7 +78,7 @@ const styles = StyleSheet.create({
   text: {
     fontFamily: Theme.fonts.fontFamily.semibold,
     lineHeight: 16,
-    fontSize: Theme.fonts.fontSize.body1,
+    fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.purple[500],
   },
   container: { paddingHorizontal: 16 },
@@ -78,12 +90,12 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.body1,
+    fontSize: Theme.fonts.fontSize.body2,
     color: '#000000',
   },
   subtitle: {
     fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body1,
+    fontSize: Theme.fonts.fontSize.body2,
     color: '#000000',
   },
 });

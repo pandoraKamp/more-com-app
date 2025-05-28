@@ -52,8 +52,13 @@ export default function MyProfile({ route }) {
   } = useMutation<Partial<User>, Error, Partial<User>>((user) => updateUser(user), {
     onSuccess: () => {
       refetch();
+      Toast.show(ProfileToastTypes['success']);
     },
+    onError: () => {
+      Toast.show(ProfileToastTypes['error']);
+    }
   });
+  Toast.show(ProfileToastTypes['success']);
   const t = useT();
   const toastConfig = getToastConfig(t);
 
@@ -94,6 +99,7 @@ export default function MyProfile({ route }) {
   });
 
   const isDisabled = isLoading || (!isDirty && !wantsToChangePhoto && !wantsToClearPhoto) || isError;
+  
   const showToast = () => {
     Toast.show(ProfileToastTypes[updateUserStatus]);
   };
@@ -102,12 +108,6 @@ export default function MyProfile({ route }) {
     setWantsToChangePhoto(!!base64);
     setLocalProfileImage(base64);
   }, [base64]);
-
-  useEffect(() => {
-    if (isSuccess || isApiError) {
-      showToast();
-    }
-  }, [updateUserStatus]);
 
   const profileImage =
     localProfileImage ??

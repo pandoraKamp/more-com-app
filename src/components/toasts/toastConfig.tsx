@@ -51,13 +51,13 @@ export const getToastConfig = (t) => ({
 
 const styles = StyleSheet.create({
   container: {
-    paddingVertical: 16,
+    paddingVertical: 4,
     paddingRight: 8,
     paddingLeft: 16,
     borderRadius: 8,
     flexDirection: 'row',
     alignItems: 'center',
-    width: '90%',
+    justifyContent: 'space-between'
   },
   title: {
     fontWeight: Theme.fonts.fontWeight.regular,

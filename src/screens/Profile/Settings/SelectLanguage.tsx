@@ -34,7 +34,7 @@ const SelectLanguage = () => {
   const handleOnLanguagePress = (item: ILanguage) => {
     tx.setCurrentLocale(item.code);
     setSelectedLanguage(item);
-    Toast.show(ProfileToastTypes[TOAST_TYPES.INFO]);
+    Toast.show(ProfileToastTypes[TOAST_TYPES.SUCCESS]);
   };
 
   const LanguageItem = useMemo(

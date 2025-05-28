@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body1,
+    fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
     lineHeight: 24,
   },
@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body1,
+    fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
   },
   row: {

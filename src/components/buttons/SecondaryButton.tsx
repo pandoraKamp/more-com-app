@@ -37,7 +37,7 @@ const createStyles = (isDisabled: boolean) =>
     },
     label: {
       color: isDisabled ? Theme.colors.darkBlue[50] : Theme.colors.purple[500],
-      fontSize: 16,
+      fontSize: Theme.fonts.fontSize.body2,
       fontWeight: Theme.fonts.fontWeight.semibold,
       includeFontPadding: false,
       alignSelf: 'center',

@@ -94,7 +94,8 @@ const createStyles = (isError: boolean) =>
       borderColor: isError ? Theme.colors.red[500] : Theme.colors.darkBlue[500],
       textAlign: 'center',
       fontFamily: Theme.fonts.fontFamily.normal,
-      fontSize: Theme.fonts.fontSize.h6,
+      fontSize: Theme.fonts.fontSize.body1,
+      paddingBottom: 9
     },
     errorText: {
       color: Theme.colors.red[500],

@@ -1,5 +1,5 @@
-import React, { useRef } from 'react';
-import { Platform, useWindowDimensions } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { Platform } from 'react-native';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import Intercom, { Visibility } from '@intercom/intercom-react-native';
@@ -17,27 +17,30 @@ import Container from '@components/Container';
 import { useQuery } from '@tanstack/react-query';
 import { fetchUser } from '@api';
 import { mapUserData } from '../../mappings/getUser';
-
-//constants
 import { useUserStore } from '@store';
 
-export function Profile() {
+//constants
+import { Theme } from '@theme';
+import { PROFILE_ROUTES } from '../../constants/routes';
+
+export function Profile({ navigation }) {
   const { setUser } = useUserStore();
-  const { width } = useWindowDimensions();
   const {
     data: user,
     isLoading,
   } = useQuery({
     queryKey: ['user'],
     queryFn: fetchUser,
-    retry: 2,
     onSuccess: (data) => {
       setUser(mapUserData(data));
+    },
+    onError: (err) => {
+      navigation.navigate(PROFILE_ROUTES.LOGIN_ERROR);
     },
   });
   const profilePic = user?.profilePhoto ? `data:image/png;base64,${user?.profilePhoto}` : undefined;
   const actionSheetRef = useRef<ActionSheetRef>(null);
-  
+
   const tabBarHeight = useBottomTabBarHeight();
   useFocusEffect(() => {
     Intercom.setLauncherVisibility(Visibility.VISIBLE);
@@ -47,38 +50,38 @@ export function Profile() {
 
   const onDismiss = () => {
     actionSheetRef.current?.hide();
-    Intercom.setLauncherVisibility(Visibility.VISIBLE)
+    Intercom.setLauncherVisibility(Visibility.VISIBLE);
   };
 
   const onPressSignOut = () => {
     actionSheetRef.current?.show();
-    Intercom.setLauncherVisibility(Visibility.GONE)
+    Intercom.setLauncherVisibility(Visibility.GONE);
   };
 
   return (
     <Container>
-        <ProfileHeader />
-        {isLoading ? (
-          <SkeletonContent
-            containerStyle={{ height: 180, alignItems: 'center' }}
-            isLoading={true}
-            useNativeDriver={true}
-            layout={[
-              { key: 'avatar', width: 120, height: 120, borderRadius: 60 },
-              { key: 'title', width: width - 32, height: 24, marginTop: 16 },
-            ]}
-          />
-        ) : (
-          <Avatar
-            initials={`${user?.firstName[0]}${user?.lastName[0]}`}
-            name={`${user?.firstName} ${user?.lastName}`}
-            profileImg={profilePic}
-          />
-        )}
-
-        <Spacer spacing={16} />
-        <ProfileButtons />
-        <SignOutButton ref={actionSheetRef} onDismiss={onDismiss} onPress={onPressSignOut}/>
+      <ProfileHeader />
+      {isLoading ? (
+        <SkeletonContent
+          containerStyle={{ height: 180, alignItems: 'center' }}
+          isLoading={true}
+          useNativeDriver={true}
+          boneColor={Theme.colors.grey[600]}
+          layout={[
+            { key: 'avatar', width: 120, height: 120, borderRadius: 60 },
+            { key: 'title', width: 156, height: 24, marginTop: 16 },
+          ]}
+        />
+      ) : (
+        <Avatar
+          initials={`${user?.firstName[0]}${user?.lastName[0]}`}
+          name={`${user?.firstName} ${user?.lastName}`}
+          profileImg={profilePic}
+        />
+      )}
+      <Spacer spacing={16} />
+      <ProfileButtons isLoading={isLoading} />
+      <SignOutButton ref={actionSheetRef} onDismiss={onDismiss} onPress={onPressSignOut} isLoading={isLoading} />
     </Container>
   );
 }

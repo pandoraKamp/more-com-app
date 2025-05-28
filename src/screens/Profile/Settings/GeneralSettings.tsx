@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontFamily: 'AvertaPE-Regular',
     lineHeight: 24,
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.caption,
     fontWeight: '400',
     color: Theme.colors.darkBlue[900],
   },

@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
   name: {
     color: Theme.colors.purple[500],
     fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.h6,
+    fontSize: Theme.fonts.fontSize.body1,
   },
 });
 
