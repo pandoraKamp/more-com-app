@@ -8,7 +8,7 @@ const SplashScreen = ({ onAnimationFinish }) => {
   return (
     <SafeAreaView style={styles.container}>
       <LottieView
-        source={require('../../assets/animations/splash1.json')} 
+        source={require('../../assets/animations/splash2.json')} 
         autoPlay
         loop={false}
         onAnimationFinish={onAnimationFinish}
