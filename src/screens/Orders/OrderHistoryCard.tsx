@@ -46,7 +46,7 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
       dateIcon: 'calendar',
       date: order.outboundDepartureDate,
       companyName: order.outboundCompanyName,
-      companyIcon: 'boat-front',
+      companyIcon: 'boat_front',
       secondary: order.inboundDeparturePort && {
         title: <TitleRow from={order.inboundDepartureName} to={order.inboundArrivalName} />,
         imageComponent:
@@ -60,7 +60,7 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
         horizontalSpacer: 16,
         verticalSpacer: 4,
         dateIcon: 'calendar',
-        companyIcon: 'boat-front',
+        companyIcon: 'boat_front',
       },
     },
     [ORDER_TYPE.ENTERTAINMENT]: {
