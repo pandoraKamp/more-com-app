@@ -9,10 +9,13 @@ import {
   SafeAreaView,
   ScrollView,
   Image,
+  Platform,
 } from 'react-native';
 import { useT } from '@transifex/react';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
+import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
+import Intercom, { Visibility } from '@intercom/intercom-react-native';
 
 import useEventStore from '../../store/useEventsStore';
 import { useUserStore } from '@store';
@@ -29,6 +32,13 @@ const SearchLandingScreen = () => {
   const { categories, venues, loading } = useEventStore();
   const { width: screenWidth } = Dimensions.get('window');
   const { selectedLanguage, selectedCountry } = useUserStore();
+  const tabBarHeight = useBottomTabBarHeight();
+  
+  useFocusEffect(() => {
+    Intercom.setLauncherVisibility(Visibility.VISIBLE);
+    Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
+    return () => Intercom.setLauncherVisibility(Visibility.GONE);
+  });
 
   const handleNavigateToEventOrVenue = useCallback(
     (url: string) =>

@@ -1,20 +1,27 @@
 //Libraries
 import React from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { AuthenticatedNavigator } from '@navigation/MainNavigator';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
-import { useFocusEffect } from '@react-navigation/native';
 import Intercom, { Visibility } from '@intercom/intercom-react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 
 //store
 import { useAuthStore } from '@store';
+
 // screens
+import OrderHistory from '@screens/Orders/OrderHistory';
+import OrderDetailsScreen from '@screens/Orders/OrderDetailsScreen';
+
+//theme
 import { Theme } from '@theme';
 
 const Stack = createNativeStackNavigator();
 
-const OrdersScreen = () => {
+export default function OrdersStack() {
+  const { isAuthenticated } = useAuthStore();
+
   const tabBarHeight = useBottomTabBarHeight();
   useFocusEffect(() => {
     Intercom.setLauncherVisibility(Visibility.VISIBLE);
@@ -23,18 +30,9 @@ const OrdersScreen = () => {
   });
 
   return (
-    <View style={styles.screen}>
-      <Text>Orders!</Text>
-    </View>
-  );
-};
-
-export default function OrdersStack() {
-  const { isAuthenticated } = useAuthStore();
-
-  return (
-    <AuthenticatedNavigator isAuthenticated={isAuthenticated} tabName={"Orders"}>
-      <Stack.Screen name="Orders" component={OrdersScreen} />
+    <AuthenticatedNavigator isAuthenticated={isAuthenticated} tabName={'Orders'}>
+      <Stack.Screen name="Orders" component={OrderHistory} />
+      <Stack.Screen name="OrderDetails" component={OrderDetailsScreen} />
     </AuthenticatedNavigator>
   );
 }

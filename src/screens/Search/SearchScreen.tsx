@@ -87,9 +87,7 @@ const SearchScreen = () => {
             isLoading={false}
             style={{ width: '100%' }}
             onPress={() => {
-              setRecentlySearchedEvents((prev) => {
-                recentlySearchedEvents.includes(id) ? prev : [...prev, id];
-              });
+              setRecentlySearchedEvents((prev) => (prev.includes(id) ? prev : [...prev, id]));
               handleNavigateToEventOrVenue(event.redirectUrl);
             }}
           />
@@ -111,7 +109,7 @@ const SearchScreen = () => {
               justifyContent: 'space-between',
             }}
             onPress={() => {
-              setRecentlySearchedVenues((prev) => (recentlySearchedVenues.includes(id) ? prev : [...prev, id]));
+              setRecentlySearchedVenues((prev) => (prev.includes(id) ? prev : [...prev, id]));
               handleNavigateToEventOrVenue(venue.redirectUrl);
             }}
           >

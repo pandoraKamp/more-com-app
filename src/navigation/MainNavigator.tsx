@@ -27,6 +27,7 @@ import Terms from '@screens/Profile/Settings/Terms';
 import PrivacyNotice from '@screens/Profile/Settings/PrivacyNotice';
 import HomeStack from './HomeStack';
 
+// Constants
 import { PROFILE_ROUTES } from '../constants/routes';
 
 const Stack = createNativeStackNavigator();
@@ -98,15 +99,15 @@ export default function MainNavigator() {
           component={HomeStack}
           options={{
             title: t('Home'),
-            tabBarIcon: ({ color }) => <MoreIcons name="home" size={16} color={color} />,
+            tabBarIcon: ({ color }) => <MoreIcons name="home" size={15} color={color} />,
           }}
         />
         <Tab.Screen
-          name="Favourites"
+          name="FavouritesStack"
           component={FavouritesStack}
           options={{
             title: t('Favourites'),
-            tabBarIcon: ({ color }) => <MoreIcons name="heart" size={16} color={color} />,
+            tabBarIcon: ({ color }) => <MoreIcons name="heart" size={15} color={color} />,
           }}
         />
         <Tab.Screen
@@ -132,11 +133,11 @@ export default function MainNavigator() {
           })}
         />
         <Tab.Screen
-          name="Orders"
+          name="OrdersStack"
           component={OrdersStack}
           options={{
             title: t('Orders'),
-            tabBarIcon: ({ color }) => <MoreIcons name="ticket" size={16} color={color} />,
+            tabBarIcon: ({ color }) => <MoreIcons name="ticket" size={15} color={color} />,
           }}
         />
         <Tab.Screen
@@ -144,8 +145,13 @@ export default function MainNavigator() {
           component={ProfileStack}
           options={{
             title: t('Account'),
-            tabBarIcon: ({ color }) => <MoreIcons name="profile" size={16} color={color} />,
+            tabBarIcon: ({ color }) => <MoreIcons name="profile" size={15} color={color} />,
           }}
+          listeners={({ navigation }) => ({
+            tabPress: () => {
+              navigation.navigate('ProfileStack', { screen: PROFILE_ROUTES.PROFILE });
+            },
+          })}
         />
       </Tab.Navigator>
     </NavigationContainer>
@@ -175,9 +181,9 @@ const styles = StyleSheet.create({
     height: 40,
   },
   label: {
-    fontFamily: 'AvertaPE-Regular',
-    fontSize: 10,
-    fontWeight: '600',
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontSize: Theme.fonts.fontSize.caption,
+    includeFontPadding: false
   },
   bottomPadding: {
     backgroundColor: 'white',

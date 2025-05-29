@@ -62,7 +62,7 @@ const MobileField: React.FC<MobileFieldProps> = ({
                       onChangeText={(text) => {
                         onChange(`${selectedPrefix?.dialCode || prefix} ${text}`);
                       }}
-                      placeholder={t('Mobile number')}
+                      placeholder={t('Mobile')}
                       keyboardType="phone-pad"
                       style={styles.placeholder}
                       placeholderTextColor={Theme.colors.darkBlue[100]}

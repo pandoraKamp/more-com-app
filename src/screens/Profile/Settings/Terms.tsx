@@ -8,13 +8,14 @@ import Container from '@components/Container';
 
 import { Theme } from '@theme';
 
-const Terms = () => {
+const Terms = ({ route }) => {
   const t = useT();
+  const {goBackDestination} = route.params || {};
 
   return (
     <Container>
-      <Header title={t('Terms of use')} canGoBack={true} />
-      <ScrollView showsVerticalScrollIndicator={false} style={{flex: 1}} >
+      <Header title={t('Terms of use')} canGoBack={true} goBackDestination={goBackDestination} />
+      <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1 }}>
         <Text style={styles.sectionTitle}>
           {t(`More.com Online Services Single Member SA
 Registered Office: 18-20 Amarousiou Chalandriou Avenue, 15125 Marousi, Attica

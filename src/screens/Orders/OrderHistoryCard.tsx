@@ -1,0 +1,131 @@
+import React, { useMemo } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import FastImage from 'react-native-fast-image';
+import { useNavigation } from '@react-navigation/native';
+
+import OrderStatus from './OrderStatus';
+import Spacer from '@components/Spacer';
+import Divider from '@components/Divider';
+import OrderDetails from './OrderDetails';
+import OrderHeader from './OrderHeader';
+import TitleRow from './TitleRow';
+import CompanyLogo from './CompanyLogo';
+
+import { useOrdersStore } from '@store';
+
+import { Theme } from '@theme';
+import { ORDER_TYPE } from '../../constants/orders';
+import { EntertainmentOrder, Entity, FerryOrder } from '../../types/orders';
+
+type OrderHistoryCardProps = {
+  orderId: string;
+  orders: Entity<FerryOrder | EntertainmentOrder>;
+};
+
+const OrderHistoryCard = (props: OrderHistoryCardProps) => {
+  const { orderId, orders } = props;
+  const navigation = useNavigation();
+  const { setSelecteOrderUrl } = useOrdersStore();
+
+  const order = useMemo(() => orders.byId[orderId] || null, [orderId]);
+  if (!order) return null;
+
+  const hasProducts = order.products > 0;
+  const hasVehicles = order.vehicles > 0;
+
+  const orderDetails = {
+    [ORDER_TYPE.FERRY]: {
+      tickets: order.passengers,
+      icon: order.passengers > 1 ? 'multiple-passengers' : 'profile-profile',
+      hasExtraIcon: hasVehicles,
+      extraIcon: 'car',
+      extraInfo: order.vehicles,
+      title: <TitleRow from={order.outboundDepartureName} to={order.outboundArrivalName} />,
+      imageComponent: <CompanyLogo companyCode={order.outboundCompanyCode} />,
+      horizontalSpacer: 16,
+      dateIcon: 'calendar',
+      date: order.outboundDepartureDate,
+      companyName: order.outboundCompanyName,
+      companyIcon: 'boat-front',
+      secondary: order.inboundDeparturePort && {
+        title: <TitleRow from={order.inboundDepartureName} to={order.inboundArrivalName} />,
+        imageComponent:
+          order.outboundCompanyCode === order.inboundCompanyCode ? (
+            <View style={styles.smallImage} />
+          ) : (
+            <CompanyLogo companyCode={order.inboundCompanyCode} />
+          ),
+        date: order.inboundDepartureDate,
+        companyName: order.inboundCompanyName,
+        horizontalSpacer: 16,
+        verticalSpacer: 4,
+        dateIcon: 'calendar',
+        companyIcon: 'boat-front',
+      },
+    },
+    [ORDER_TYPE.ENTERTAINMENT]: {
+      tickets: order.tickets,
+      icon: order.tickets > 1 ? 'multiple-tickets' : 'profile-ticket',
+      hasExtraIcon: hasProducts,
+      extraIcon: 'product',
+      extraInfo: order.products,
+      title: <Text style={styles.title} numberOfLines={2}>{order.title}</Text>,
+      imageComponent: <FastImage source={{ uri: order.imageUrl }} style={styles.image} />,
+      horizontalSpacer: 8,
+      dateIcon: 'calendar',
+      date: order.date,
+      companyIcon: 'location-marker',
+      companyName: order.venue,
+    },
+  };
+
+  const orderType = orderDetails[order.type];
+
+  const onPressHandler = () => {
+    setSelecteOrderUrl(order.orderHistoryPath);
+    navigation.navigate('OrderDetails');
+  };
+
+  return (
+    <TouchableOpacity style={styles.container} onPress={onPressHandler}>
+      <OrderStatus status={order.status} />
+      <OrderHeader id={orderId} {...orderType} />
+      <Spacer spacing={4} />
+      <Divider />
+      <Spacer spacing={12} />
+      <OrderDetails {...orderType} />
+      {order.type === ORDER_TYPE.FERRY && orderType.secondary ? (
+        <>
+          <Spacer spacing={16} />
+          <OrderDetails {...orderType.secondary} />
+        </>
+      ) : null}
+    </TouchableOpacity>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    backgroundColor: Theme.colors.white,
+    borderRadius: 8,
+    padding: 8,
+  },
+  title: {
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontSize: Theme.fonts.fontSize.body2,
+    color: Theme.colors.darkBlue[900],
+    lineHeight: 18,
+  },
+  image: {
+    height: 84,
+    width: 84,
+    borderRadius: 4,
+  },
+  smallImage: {
+    height: 76,
+    width: 76,
+    borderRadius: 4,
+  },
+});
+
+export default OrderHistoryCard;
