@@ -33,7 +33,7 @@ const SearchLandingScreen = () => {
   const { width: screenWidth } = Dimensions.get('window');
   const { selectedLanguage, selectedCountry } = useUserStore();
   const tabBarHeight = useBottomTabBarHeight();
-  
+
   useFocusEffect(() => {
     Intercom.setLauncherVisibility(Visibility.VISIBLE);
     Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
@@ -121,16 +121,21 @@ const SearchLandingScreen = () => {
     [navigation, venues],
   );
 
-  const TileSkeleton = () => (
-    <View style={[styles.tile, { maxWidth: screenWidth / 2 - 16 - 8, height: 66 }]}>
-      <SkeletonContent
-        containerStyle={{ flex: 1 }}
-        boneColor={Theme.colors.grey[600]}
-        isLoading={true}
-        useNativeDriver={false}
-        layout={[{ key: 'title', width: 73, height: 18, borderRadius: 4 }]}
-      />
-    </View>
+  const TileSkeleton = useMemo(
+    () => () => {
+      return (
+        <View style={[styles.tile, { maxWidth: screenWidth -32, height: 66 }]}>
+          <SkeletonContent
+            containerStyle={{ flex: 1 }}
+            boneColor={Theme.colors.grey[600]}
+            isLoading={true}
+            useNativeDriver={false}
+            layout={[{ key: 'title', width: 73, height: 18, borderRadius: 4 }]}
+          />
+        </View>
+      );
+    },
+    [],
   );
 
   return (
@@ -141,14 +146,13 @@ const SearchLandingScreen = () => {
           keyExtractor={(item) => item}
           numColumns={2}
           renderItem={() => <TileSkeleton />}
-          contentContainerStyle={{ paddingHorizontal: 8 }}
+          contentContainerStyle={{ paddingLeft: 8, paddingRight: 16 }}
           columnWrapperStyle={{ justifyContent: 'space-between' }}
           ListHeaderComponent={() => (
             <SkeletonContent
-              containerStyle={{ paddingHorizontal: 16 }}
+              containerStyle={{ flex: 1, marginLeft: 8, marginRight: 8 }}
               boneColor={Theme.colors.grey[600]}
               isLoading={true}
-              useNativeDriver={false}
               layout={[
                 { key: 'spacer_1', width: 0, height: 32, borderRadius: 4 },
                 { key: 'title', width: screenWidth - 32, height: 32, borderRadius: 4 },
