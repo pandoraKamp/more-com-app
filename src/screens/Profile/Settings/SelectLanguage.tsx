@@ -16,11 +16,13 @@ import Container from '@components/Container';
 import { Theme } from '@theme';
 import { SettingsToastTypes } from '../../../constants/toast';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
+import { set } from 'react-hook-form';
 
 const SelectLanguage = () => {
   const t = useT();
   const txLocale = tx.getCurrentLocale();
   const [languages, setLanguages] = useState<ILanguage[]>([]);
+  const [changedLanguage, setChangedLanguage] = useState<boolean>(false);
   const { selectedLanguage, setSelectedLanguage } = useUserStore();
 
   const toastConfig = getToastConfig(t);
@@ -31,10 +33,15 @@ const SelectLanguage = () => {
     });
   }, [tx]);
 
+  useEffect(() => {
+    changedLanguage && Toast.show(SettingsToastTypes[TOAST_TYPES.SUCCESS]);
+    setChangedLanguage(false);
+  }, [changedLanguage]);
+
   const handleOnLanguagePress = (item: ILanguage) => {
     tx.setCurrentLocale(item.code);
     setSelectedLanguage(item);
-    Toast.show(SettingsToastTypes[TOAST_TYPES.SUCCESS]);
+    setChangedLanguage(true);
   };
 
   const LanguageItem = useMemo(
