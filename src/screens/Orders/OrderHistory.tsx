@@ -21,7 +21,6 @@ import { Theme } from '@theme';
 
 const OrderHistory = () => {
   const t = useT();
-  const tabBarHeight = useBottomTabBarHeight();
   const [selectedMode, setSelectedMode] = useState(ORDER_TYPES.ACTIVE);
   const [status, setStatus] = useState(StatusType.LOADING);
   const { activeTickets, setActiveTickets, pastTickets, setPastTickets, seasonTickets, setSeasonTickets } =

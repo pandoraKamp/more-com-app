@@ -50,7 +50,7 @@ const SearchHeader = (props: SearchHeaderProps) => {
 };
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16 },
+  header: { flexDirection: 'row', alignItems: 'center'},
   inputContainer: {
     backgroundColor: Theme.colors.white,
     flexDirection: 'row',

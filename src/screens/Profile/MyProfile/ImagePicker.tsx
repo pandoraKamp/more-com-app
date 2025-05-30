@@ -133,6 +133,7 @@ const ImagePicker = forwardRef<
               <ImagePickerOption iconName="xmark-circle" title={t('Remove photo')} onPress={handleClearPhoto} />
             </>
           ) : null}
+          <Spacer spacing={16} />
         </View>
       )}
     </ActionSheet>

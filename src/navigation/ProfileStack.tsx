@@ -35,7 +35,7 @@ export default function ProfileStack() {
       newPassword: '',
       otp: '',
     },
-    shouldUnregister: true, 
+    shouldUnregister: true,
   });
 
   return (

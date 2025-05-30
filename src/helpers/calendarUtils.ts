@@ -105,6 +105,11 @@ export const getSelectedDates = (range) => {
   }
 };
 
+export const getSelectedAreas = (selectedAreas: string[]) => {
+  if (!selectedAreas || selectedAreas.length === 0) return null;
+  return selectedAreas.map((area) => area.replace(/_/g, ' ')).join(', ');
+};
+
 const styles = StyleSheet.create({
   marker: {
     backgroundColor: Theme.colors.purple[500],

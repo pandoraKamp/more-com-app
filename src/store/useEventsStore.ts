@@ -25,7 +25,7 @@ const mmkvStorage: StateStorage = {
 
 type EventStoreState = {
   categories: {
-    byId: Record<string, { name: string; subCategories: string[]}>;
+    byId: Record<string, { name: string; subCategories: string[] }>;
     ids: number[];
   };
   subCategories: {
@@ -39,6 +39,14 @@ type EventStoreState = {
   venues: {
     byId: Record<number, any>;
     ids: number[];
+  };
+  venueAreas: {
+    byId: Record<string, { area: string; cityIds: string[] }>;
+    ids: string[];
+  };
+  venueCities: {
+    byId: Record<string, { city: string; venueIds: number[]; area: string }>;
+    ids: string[];
   };
   recentlySearchedEvents: number[];
   setRecentlySearchedEvents: (eventIds: number[]) => void;
@@ -71,6 +79,14 @@ const useEventStore = create(
         byId: {},
         ids: [],
       },
+      venueAreas: {
+        byId: {},
+        ids: [],
+      },
+      venueCities: {
+        byId: {},
+        ids: [],
+      },
       recentlySearchedEvents: [],
       setRecentlySearchedEvents: (eventIds: number[] | ((prev: number[]) => number[])) =>
         set((state) => ({
@@ -96,7 +112,7 @@ const useEventStore = create(
           const normalizedSubCategories = await mapSubcategoriesData(subCategories, events);
           const favorites = await fetchFavorites();
           const venues = await fetchVenues();
-          const normalizedVenues = mapVenueData(venues);
+          const { venues: normalizedVenues, venueCities, venueAreas } = mapVenueData(venues);
 
           set({
             categories: normalizedCategories,
@@ -104,6 +120,8 @@ const useEventStore = create(
             events: normalizedEvents,
             venues: normalizedVenues,
             loading: false,
+            venueAreas,
+            venueCities,
             favorites: favorites,
           });
         } catch (error) {

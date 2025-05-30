@@ -2,11 +2,11 @@ import { forwardRef, useCallback, useMemo, useRef, useState } from 'react';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
-import { Dimensions, Platform, StyleSheet, View } from 'react-native';
+import { Dimensions, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { Dayjs } from 'dayjs';
 import { useFormContext } from 'react-hook-form';
 
-import { getSelectedDates } from '../../helpers/calendarUtils';
+import { getSelectedAreas, getSelectedDates } from '../../helpers/calendarUtils';
 
 import Spacer from '@components/Spacer';
 import BottomSheetHeader from '@screens/Profile/MyProfile/components/BottomSheetHeader';
@@ -38,6 +38,7 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
     formState: { isDirty },
   } = useFormContext();
   const range = watch('range');
+  const areas = watch('selectedAreas');
   const initialValuesRef = useRef(getValues());
   const [isSeaching, setIsSearching] = useState(false);
 
@@ -48,6 +49,7 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
   };
 
   const selectedDates = useMemo(() => getSelectedDates(range), [range]);
+  const selectedAreas = useMemo(() => getSelectedAreas(areas), [areas]);
 
   const onSubmit = useCallback(() => {
     onDismiss();
@@ -56,7 +58,7 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
   return (
     <ActionSheet
       ref={ref}
-      gestureEnabled
+      gestureEnabled={false}
       indicatorStyle={styles.indicator}
       closable={false}
       containerStyle={styles.container}
@@ -64,23 +66,21 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
     >
       {!isSeaching ? (
         <>
-          <View
-            style={[{ height: screenHeight - extraHeight, paddingHorizontal: 16, justifyContent: 'space-between' }]}
-          >
-            <View>
-              <BottomSheetHeader title={t('Filters')} onClose={handleCancel} />
+          <View style={[{ height: screenHeight - extraHeight, paddingHorizontal: 16 }]}>
+            <BottomSheetHeader title={t('Filters')} onClose={handleCancel} />
+            <ScrollView showsVerticalScrollIndicator={false}>
               <FiltersExpandable label={t('When')} selectedValue={selectedDates} defaultValue={'Anytime'}>
                 <FilterCalendar />
               </FiltersExpandable>
               <Spacer spacing={8} />
-              <FiltersExpandable label={t('Where')} selectedValue={null} defaultValue={'Anywhere'}>
+              <FiltersExpandable label={t('Where')} selectedValue={selectedAreas} defaultValue={'Anywhere'}>
                 <LocationFilter onPress={() => setIsSearching(true)} />
               </FiltersExpandable>
               <Spacer spacing={8} />
               <FiltersExpandable label={t('Facilities')} selectedValue={null} defaultValue={'Any'}></FiltersExpandable>
               <Spacer spacing={8} />
               <FiltersExpandable label={t('Sorting')} selectedValue={null} defaultValue={'Default'}></FiltersExpandable>
-            </View>
+            </ScrollView>
             <View style={styles.buttonContainer}>
               <PrimaryButton primaryLabel={'Search'} onPress={handleSubmit(onSubmit)} isDisabled={!isDirty} />
             </View>
@@ -94,9 +94,6 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
 });
 
 const styles = StyleSheet.create({
-  container: {
-    justifyContent: 'space-between',
-  },
   indicator: {
     backgroundColor: 'white',
   },
@@ -104,6 +101,7 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
     paddingHorizontal: 16,
     paddingTop: 24,
+    alignSelf: 'flex-end',
   },
 });
 

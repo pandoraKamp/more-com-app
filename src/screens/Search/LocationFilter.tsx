@@ -1,13 +1,17 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, Pressable, Text, StyleSheet } from 'react-native';
 import { useT } from '@transifex/react';
 import { MoreIcons } from '@components/icons';
 import Spacer from '@components/Spacer';
 import { Theme } from '@theme';
 import Divider from '@components/Divider';
+import { useFormContext } from 'react-hook-form';
+import { IconButton } from '@components/buttons';
 
-const LocationFilter = ({onPress}) => {
+const LocationFilter = ({ onPress }) => {
   const t = useT();
+  const { setValue, watch } = useFormContext();
+  const selectedAreas = watch('selectedAreas');
 
   const PressableSection = ({ title, onPress }: { title: string; onPress: () => void }) => {
     return (
@@ -36,6 +40,27 @@ const LocationFilter = ({onPress}) => {
       <Spacer spacing={16} />
       <Divider />
       <PressableSection title={t('Venues')} onPress={() => {}} />
+      {selectedAreas.length > 0 ? (
+        <View>
+          <Spacer spacing={16} />
+          <Spacer spacing={8} />
+          <View style={styles.chipsContainer}>
+            {selectedAreas.map((area: string) => (
+              <View style={styles.filterChip} key={area}>
+                <Text style={styles.label}>{area}</Text>
+                <IconButton
+                  name="cross"
+                  size={16}
+                  onPress={() => {
+                    const newValue = selectedAreas.filter((v) => v !== area);
+                    setValue('selectedAreas', newValue, { shouldDirty: true });
+                  }}
+                />
+              </View>
+            ))}
+          </View>
+        </View>
+      ) : null}
     </View>
   );
 };
@@ -64,6 +89,25 @@ const styles = StyleSheet.create({
     color: Theme.colors.darkBlue[900],
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
+  },
+  chipsContainer: { flexDirection: 'row', flexWrap: 'wrap' },
+  filterChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Theme.colors.purple[50],
+    borderColor: Theme.colors.purple[500],
+    borderWidth: 1,
+    borderRadius: 24,
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+    marginTop: 8,
+    marginRight: 8,
+  },
+  label: {
+    fontFamily: Theme.fonts.fontFamily.normal,
+    color: Theme.colors.darkBlue[900],
+    fontSize: Theme.fonts.fontSize.body2,
+    includeFontPadding: false,
   },
 });
 

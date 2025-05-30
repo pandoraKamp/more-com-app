@@ -32,10 +32,10 @@ export const mapEventData = (events: any[]): Entity<EventEntity> => {
     byId: {},
     ids: [],
   };
-  
+
   events.map((event: any) => {
     const sortedDates = getSortedEvents(event.dates);
-    
+
     finalEvents.byId = {
       ...finalEvents.byId,
 
@@ -62,34 +62,46 @@ export const mapEventData = (events: any[]): Entity<EventEntity> => {
   return finalEvents;
 };
 
-export const mapVenueData = (venues: any[]): Entity<VenueEntity> => {
-  if (venues.length === 0)
-    return {
-      byId: {},
-      ids: [],
-    };
+export const mapVenueData = (
+  venues: any[],
+): {
+  venues: Entity<VenueEntity>;
+  venueCities: Entity<{ city: string; venueIds: number[]; area: string }>;
+  venueAreas: Entity<{ area: string; cityIds: string[] }>;
+} => {
+  const venueEntities: Entity<VenueEntity> = { byId: {}, ids: [] };
+  const venueCities: Entity<{ id: string; venueIds: number[]; area: string }> = { byId: {}, ids: [] };
+  const venueAreas: Entity<{ id: string; cityIds: string[] }> = { byId: {}, ids: [] };
 
-  let finalVenues = {
-    byId: {},
-    ids: [],
-  };
+  venues.forEach((venue) => {
+    const { id, name, latitude, longitude, city, area, redirectUrl } = venue;
 
-  venues.map((venue: any) => {
-    finalVenues.byId = {
-      ...finalVenues.byId,
-      [venue.id]: {
-        id: venue.id,
-        name: venue.name,
-        latitude: venue.latitude,
-        longitude: venue.longitude,
-        city: venue.city,
-        area: venue.area,
-        redirectUrl: venue.redirectUrl,
-      },
-    };
-    finalVenues.ids = [...finalVenues.ids, venue.id];
+    // venues
+    venueEntities.byId[id] = { id, name, latitude, longitude, city, area, redirectUrl };
+    venueEntities.ids.push(id);
+
+    // cities
+    if (!venueCities.byId[city]) {
+      venueCities.byId[city] = { id: city, venueIds: [], area };
+      venueCities.ids.push(city);
+    }
+    venueCities.byId[city].venueIds.push(id);
+
+    // areas
+    if (!venueAreas.byId[area]) {
+      venueAreas.byId[area] = { id: area, cityIds: [] };
+      venueAreas.ids.push(area);
+    }
+    if (!venueAreas.byId[area].cityIds.includes(city)) {
+      venueAreas.byId[area].cityIds.push(city);
+    }
   });
-  return finalVenues;
+
+  return {
+    venues: venueEntities,
+    venueCities,
+    venueAreas,
+  };
 };
 
 export const mapCategoriesData = (categories: any[], events: any[]): Entity<VenueEntity> => {

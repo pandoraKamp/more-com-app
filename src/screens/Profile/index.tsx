@@ -40,14 +40,13 @@ export function Profile({ navigation }) {
   });
   const profilePic = user?.profilePhoto ? `data:image/png;base64,${user?.profilePhoto}` : undefined;
   const actionSheetRef = useRef<ActionSheetRef>(null);
-
   const tabBarHeight = useBottomTabBarHeight();
+
   useFocusEffect(() => {
     Intercom.setLauncherVisibility(Visibility.VISIBLE);
     Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
-    return () => Intercom.setLauncherVisibility(Visibility.GONE);
   });
-
+  
   const onDismiss = () => {
     actionSheetRef.current?.hide();
     Intercom.setLauncherVisibility(Visibility.VISIBLE);

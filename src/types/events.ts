@@ -26,4 +26,7 @@ export type VenueEntity = {
   name: string;
   latitude: number;
   longitude: number;
+  city: string;
+  area: string;
+  redirectUrl: string;
 };

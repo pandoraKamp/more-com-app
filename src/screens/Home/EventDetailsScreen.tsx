@@ -9,6 +9,8 @@ import { useUserStore } from '@store';
 import { IconButton } from '@components/buttons';
 
 import { Theme } from '@theme';
+import { useFocusEffect } from '@react-navigation/native';
+import Intercom, { Visibility } from '@intercom/intercom-react-native';
 
 const EventDetailsScreen = ({ route, navigation }) => {
   const { url } = route.params;
@@ -20,6 +22,10 @@ const EventDetailsScreen = ({ route, navigation }) => {
   const ticketsUrl = useMemo(() => {
     return `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedCode}/tickets/`;
   }, [selectedCode, selectedCountry]);
+
+  useFocusEffect(() => {
+    Intercom.setLauncherVisibility(Visibility.VISIBLE);
+  });
 
   const onAndroidBackPress = () => {
     if (webViewRef.current) {
