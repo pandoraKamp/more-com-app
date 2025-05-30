@@ -20,7 +20,13 @@ const SearchStack = () => {
   return (
     <FormProvider {...methods}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="Search" component={SearchLandingScreen} />
+        <Stack.Screen
+          name="Search"
+          component={SearchLandingScreen}
+          options={{
+            animation: 'none',
+          }}
+        />
         <Stack.Screen
           name="SearchScreen"
           component={SearchScreen}
@@ -32,7 +38,7 @@ const SearchStack = () => {
           name="ExploreScreen"
           component={ExploreScreen}
           options={{
-            animation: 'fade',
+            animation: 'none',
           }}
         />
         <Stack.Screen

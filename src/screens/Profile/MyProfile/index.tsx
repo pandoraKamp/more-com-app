@@ -23,6 +23,8 @@ import ImagePicker from './ImagePicker';
 import Spacer from '@components/Spacer';
 import { getToastConfig } from '@components/toasts/toastConfig';
 import Container from '@components/Container';
+import { useFocusEffect } from '@react-navigation/native';
+import Intercom, { Visibility } from '@intercom/intercom-react-native';
 
 import { useUserStore } from '@store';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -56,7 +58,7 @@ export default function MyProfile({ route }) {
     },
     onError: () => {
       Toast.show(ProfileToastTypes['error']);
-    }
+    },
   });
   const t = useT();
   const toastConfig = getToastConfig(t);
@@ -98,10 +100,10 @@ export default function MyProfile({ route }) {
   });
 
   const isDisabled = isLoading || (!isDirty && !wantsToChangePhoto && !wantsToClearPhoto) || isError;
-  
-  const showToast = () => {
-    Toast.show(ProfileToastTypes[updateUserStatus]);
-  };
+
+  useFocusEffect(() => {
+    Intercom.setLauncherVisibility(Visibility.GONE);
+  });
 
   useEffect(() => {
     setWantsToChangePhoto(!!base64);

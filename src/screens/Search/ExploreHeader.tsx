@@ -31,7 +31,7 @@ const ExploreHeader = (props: ExploreHeaderProps) => {
   } = useFormContext();
 
   return (
-    <React.Fragment key={categoryId.toString()}>
+    <View key={categoryId.toString()}>
       <View style={styles.titleContainer}>
         <Text style={styles.title}>{t(categories.byId[categoryId]?.name)}</Text>
         <TouchableOpacity style={styles.row} onPress={onPressFilters}>
@@ -48,7 +48,10 @@ const ExploreHeader = (props: ExploreHeaderProps) => {
           return !isSelected ? (
             <Pressable
               key={subCategoryId.toString()}
-              style={isAllEvents ? styles.categoryTile : styles.subCategoryTile}
+              style={({ pressed }) => [
+                isAllEvents ? styles.categoryTile : styles.subCategoryTile,
+                pressed ? { opacity: 0.6 } : {},
+              ]}
               onPress={
                 isAllEvents
                   ? () =>
@@ -79,7 +82,7 @@ const ExploreHeader = (props: ExploreHeaderProps) => {
         })}
       </ScrollView>
       <Spacer spacing={24} />
-    </React.Fragment>
+    </View>
   );
 };
 
@@ -93,7 +96,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
   },
   row: { flexDirection: 'row', alignItems: 'center' },
   filterButton: {
@@ -101,7 +103,7 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.purple[500],
   },
-  tilesContainer: { alignSelf: 'flex-start', paddingLeft: 16 },
+  tilesContainer: { alignSelf: 'flex-start' },
   categoryTile: {
     backgroundColor: Theme.colors.white,
     padding: 8,

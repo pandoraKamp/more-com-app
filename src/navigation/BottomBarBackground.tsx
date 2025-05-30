@@ -13,13 +13,14 @@ import {
   vec,
 } from '@shopify/react-native-skia';
 import { Theme } from '@theme';
-import { useWindowDimensions } from 'react-native';
+import { Platform, useWindowDimensions } from 'react-native';
 
 export default function BottomBarBackground() {
   const dimensions = useWindowDimensions();
+  const bottomTabHeight = Platform.OS === 'ios' ? 90 : 82; // Adjust height for iOS and Android
 
   const src = rect(0, 0, 390, 74);
-  const dst = rect(0, 0, dimensions.width, 82);
+  const dst = rect(0, 0, dimensions.width, bottomTabHeight);
   return (
     // eslint-disable-next-line react-native/no-inline-styles
     <Canvas style={{ flex: 1 }}>
@@ -58,9 +59,9 @@ export default function BottomBarBackground() {
           transform={[{ translateX: dimensions.width / 2 - 53.5 }]}
         />
       </Group>
-      <Box box={rrect(rect(0, 0, dimensions.width / 2 - 35, 82), 8, 8)} color="#fff" transform={[{ translateY: 6 }]} />
+      <Box box={rrect(rect(0, 0, dimensions.width / 2 - 35, bottomTabHeight), 8, 8)} color="#fff" transform={[{ translateY: 6 }]} />
       <Box
-        box={rrect(rect(dimensions.width / 2 + 35, 0, dimensions.width / 2 - 35, 82), 8, 8)}
+        box={rrect(rect(dimensions.width / 2 + 35, 0, dimensions.width / 2 - 35, bottomTabHeight), 8, 8)}
         color="#fff"
         transform={[{ translateY: 6 }]}
       />

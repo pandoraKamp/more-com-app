@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Platform, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useFormContext } from 'react-hook-form';
-import { useNavigationState } from '@react-navigation/native';
+import { useFocusEffect } from '@react-navigation/native';
+import Intercom, { Visibility } from '@intercom/intercom-react-native';
+import Container from '@components/Container';
 
 import { useEventStore, useUserStore } from '@store';
 import { useFilteredEvents } from '../../hooks/useFilterEvents';
@@ -41,10 +42,16 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   const { bottom } = useSafeAreaInsets();
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const isAllEvents = useMemo(() => categoryId === 100, [categoryId]);
-  const { reset } = useFormContext();
-  const { watch } = useFormContext();
+  const {
+    reset,
+    watch,
+  } = useFormContext();
   const range = watch('range');
   const { selectedLanguage, selectedCountry } = useUserStore();
+
+  useFocusEffect(() => {
+    Intercom.setLauncherVisibility(Visibility.GONE);
+  });
 
   useEffect(() => {
     return () => reset();
@@ -95,22 +102,18 @@ const ExploreScreen = (props: ExploreScreenProps) => {
         const event = events.byId[item];
 
         return (
-          <Animated.View entering={FadeIn.duration(300)} exiting={FadeOut.duration(300)}>
-            <View style={{ paddingHorizontal: 16 }}>
-              <HomeArtCard
-                imageUrl={event.imageUrl}
-                title={event.name}
-                date={event.date}
-                venue={event.venue}
-                isFavorite={favorites.includes(item)}
-                isLoading={false}
-                style={{ width: '100%' }}
-                url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${
-                  event.redirectUrl
-                }`}
-              />
-            </View>
-          </Animated.View>
+            <HomeArtCard
+              imageUrl={event.imageUrl}
+              title={event.name}
+              date={event.date}
+              venue={event.venue}
+              isFavorite={favorites.includes(item)}
+              isLoading={false}
+              style={{ width: '100%' }}
+              url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${
+                event.redirectUrl
+              }`}
+            />
         );
       },
     [filteredEvents, events],
@@ -149,7 +152,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   const EmptyState = useMemo(
     () => () =>
       (
-        <View style={{ paddingHorizontal: 16 }}>
+        <View>
           <Text style={[styles.title, { lineHeight: 24 }]}>{t('There are no results.')}</Text>
           <Text style={styles.subtitle}>{t('Please try again with different filters or keywords.')}</Text>
         </View>
@@ -158,13 +161,13 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
-      <SearchHeader onPress={() => navigation.navigate('SearchScreen')} fromHome={fromHome} />
+    <Container>
       <View style={{ flex: 1 }}>
+        <SearchHeader onPress={() => navigation.navigate('SearchScreen')} fromHome={fromHome} />
+        <Header />
         <FlatList
           keyExtractor={(item) => item}
           data={filteredEvents}
-          ListHeaderComponent={Header}
           renderItem={renderEventItem}
           showsVerticalScrollIndicator={false}
           ItemSeparatorComponent={Separator}
@@ -174,12 +177,11 @@ const ExploreScreen = (props: ExploreScreenProps) => {
         <MapButton />
       </View>
       <FiltersSheet ref={actionSheetRef} onDismiss={onDismissFilters} />
-    </SafeAreaView>
+    </Container>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Theme.colors.grey[300] },
   mapButton: {
     position: 'absolute',
     right: 16,
@@ -207,6 +209,26 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     lineHeight: 18,
     color: Theme.colors.darkBlue[900],
+  },
+  titleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  row: { flexDirection: 'row', alignItems: 'center' },
+  filterButton: {
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontSize: Theme.fonts.fontSize.body2,
+    color: Theme.colors.purple[500],
+  },
+  dotMarker: {
+    height: 4,
+    width: 4,
+    borderRadius: 2,
+    backgroundColor: Theme.colors.purple[500],
+    position: 'absolute',
+    top: 0,
+    right: 0,
   },
 });
 

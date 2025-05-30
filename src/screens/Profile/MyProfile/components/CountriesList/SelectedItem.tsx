@@ -10,18 +10,20 @@ import { Country } from '@types';
 
 export default function SelectedItem({
   item,
+  title,
   selected,
   hasAreaCodes = false,
 }: {
   item: Country,
   selected: boolean;
+  title?: string;
   hasAreaCodes?: boolean;
 }) {
   const t = useT();
 
   return (
     <View style={styles.selectedContainer}>
-      <SectionHeader section={{ title: t('Current') }} />
+      <SectionHeader section={{ title: title?? t('Current') }} />
       <Item item={item} onPress={()=>{}} selected={selected} hasAreaCodes={hasAreaCodes}/>
     </View>
   );

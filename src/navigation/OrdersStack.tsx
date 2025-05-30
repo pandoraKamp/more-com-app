@@ -21,12 +21,11 @@ const Stack = createNativeStackNavigator();
 
 export default function OrdersStack() {
   const { isAuthenticated } = useAuthStore();
-
   const tabBarHeight = useBottomTabBarHeight();
+
   useFocusEffect(() => {
     Intercom.setLauncherVisibility(Visibility.VISIBLE);
     Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
-    return () => Intercom.setLauncherVisibility(Visibility.GONE);
   });
 
   return (

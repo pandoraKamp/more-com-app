@@ -10,8 +10,8 @@ type ContainerProps = {
 const Container = (props: ContainerProps) => {
   const { children } = props;
   return (
-    <SafeAreaView style={{ flex: 1 }}>
-      <View style={styles.container}>{children}</View>
+    <SafeAreaView style={styles.container}>
+      <View style={{ flex: 1, paddingHorizontal: 16 }}>{children}</View>
     </SafeAreaView>
   );
 };
@@ -19,7 +19,6 @@ const Container = (props: ContainerProps) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingHorizontal: 16,
     backgroundColor: Theme.colors.grey[300],
   },
 });

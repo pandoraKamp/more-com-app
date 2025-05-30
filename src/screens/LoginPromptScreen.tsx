@@ -1,6 +1,9 @@
 import React from 'react';
-import { View, Text, StyleSheet, Image } from 'react-native';
+import { View, Text, StyleSheet, Image, Platform } from 'react-native';
 import { useT } from '@transifex/react';
+import { useFocusEffect } from '@react-navigation/native';
+import Intercom, { Visibility } from '@intercom/intercom-react-native';
+import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 
 import { useAuthStore } from '@store';
 
@@ -14,7 +17,13 @@ import { Theme } from '@theme';
 const LoginPromptScreen = ({tabName}) => {
   const t = useT();
   const { login } = useAuthStore();
+  const tabBarHeight = useBottomTabBarHeight();
 
+  useFocusEffect(() => {
+    Intercom.setLauncherVisibility(Visibility.VISIBLE);
+    Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
+  });
+  
   const UI_MAPPER = {
     ['Favourites']: {
       header: <Text style={styles.header}>{t('Wishlist')}</Text>,
@@ -72,10 +81,13 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontWeight.regular,
     paddingVertical: 24,
+    color: Theme.colors.darkBlue[900],
   },
   subtitle: {
     fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontWeight.regular,
+    color: Theme.colors.darkBlue[900],
+    textAlign: 'center',
   },
 });
 

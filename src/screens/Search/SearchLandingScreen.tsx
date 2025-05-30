@@ -4,12 +4,11 @@ import {
   Text,
   View,
   FlatList,
-  TouchableOpacity,
   Dimensions,
-  SafeAreaView,
   ScrollView,
   Image,
   Platform,
+  Pressable,
 } from 'react-native';
 import { useT } from '@transifex/react';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
@@ -22,6 +21,7 @@ import { useUserStore } from '@store';
 
 import Spacer from '@components/Spacer';
 import SearchHeader from './SearchHeader';
+import Container from '@components/Container';
 
 import { Theme } from '@theme';
 import { CATEGORY_TILE_IMAGES } from '../../constants/search';
@@ -29,15 +29,15 @@ import { CATEGORY_TILE_IMAGES } from '../../constants/search';
 const SearchLandingScreen = () => {
   const t = useT();
   const navigation = useNavigation();
-  const { categories, venues, loading } = useEventStore();
+  const { events, categories, venues, loading } = useEventStore();
   const { width: screenWidth } = Dimensions.get('window');
   const { selectedLanguage, selectedCountry } = useUserStore();
   const tabBarHeight = useBottomTabBarHeight();
+  const isLoading = useMemo(() => loading && events.ids.length === 0, [events, loading]);
 
   useFocusEffect(() => {
     Intercom.setLauncherVisibility(Visibility.VISIBLE);
     Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
-    return () => Intercom.setLauncherVisibility(Visibility.GONE);
   });
 
   const handleNavigateToEventOrVenue = useCallback(
@@ -53,15 +53,15 @@ const SearchLandingScreen = () => {
     const tileImage = CATEGORY_TILE_IMAGES[categoryId] || CATEGORY_TILE_IMAGES[100];
 
     return (
-      <TouchableOpacity
-        style={[styles.tile, { maxWidth: screenWidth / 2 - 16 - 4 }]}
+      <Pressable
+        style={({ pressed }) => [styles.tile, { maxWidth: screenWidth / 2 - 16 - 4 }, pressed && { opacity: 0.6 }]}
         onPress={() => navigation.navigate('ExploreScreen', { categoryId })}
       >
         <View style={styles.row}>
           <Text style={styles.tileTitle}>{categories.byId[categoryId]?.name}</Text>
           <Image source={tileImage} style={{ width: 49, height: 48 }} />
         </View>
-      </TouchableOpacity>
+      </Pressable>
     );
   };
 
@@ -83,8 +83,8 @@ const SearchLandingScreen = () => {
     () => (item: string) => {
       const venue = venues.byId[item];
       return venue.redirectUrl ? (
-        <TouchableOpacity
-          style={styles.vanueTile}
+        <Pressable
+          style={({ pressed }) => [styles.vanueTile, pressed && { opacity: 0.5 }]}
           key={item}
           onPress={() => handleNavigateToEventOrVenue(venue.redirectUrl)}
         >
@@ -94,7 +94,7 @@ const SearchLandingScreen = () => {
           >
             {venue.name}
           </Text>
-        </TouchableOpacity>
+        </Pressable>
       ) : null;
     },
     [venues, selectedCountry, selectedLanguage],
@@ -110,7 +110,7 @@ const SearchLandingScreen = () => {
           <ScrollView
             showsHorizontalScrollIndicator={false}
             horizontal
-            contentContainerStyle={[{ maxWidth: screenWidth - 16 }, styles.venueContainer]}
+            contentContainerStyle={[{ maxWidth: screenWidth - 32 }, styles.venueContainer]}
           >
             {venues.ids.map((venueId: string) => renderVenue(venueId))}
           </ScrollView>
@@ -124,12 +124,11 @@ const SearchLandingScreen = () => {
   const TileSkeleton = useMemo(
     () => () => {
       return (
-        <View style={[styles.tile, { maxWidth: screenWidth -32, height: 66 }]}>
+        <View style={[styles.tile, { maxWidth: screenWidth / 2 - 16 - 4, height: 66 }]}>
           <SkeletonContent
             containerStyle={{ flex: 1 }}
             boneColor={Theme.colors.grey[600]}
             isLoading={true}
-            useNativeDriver={false}
             layout={[{ key: 'title', width: 73, height: 18, borderRadius: 4 }]}
           />
         </View>
@@ -139,18 +138,17 @@ const SearchLandingScreen = () => {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
-      {loading ? (
+    <Container>
+      {isLoading ? (
         <FlatList
           data={Array.from({ length: 12 }).map((_, i) => i.toString())}
           keyExtractor={(item) => item}
           numColumns={2}
           renderItem={() => <TileSkeleton />}
-          contentContainerStyle={{ paddingLeft: 8, paddingRight: 16 }}
           columnWrapperStyle={{ justifyContent: 'space-between' }}
           ListHeaderComponent={() => (
             <SkeletonContent
-              containerStyle={{ flex: 1, marginLeft: 8, marginRight: 8 }}
+              containerStyle={{ flex: 1 }}
               boneColor={Theme.colors.grey[600]}
               isLoading={true}
               layout={[
@@ -167,7 +165,6 @@ const SearchLandingScreen = () => {
         <>
           <SearchHeader onPress={() => navigation.navigate('SearchScreen')} />
           <FlatList
-            contentContainerStyle={{ paddingHorizontal: 8 }}
             data={categories.ids}
             renderItem={renderCategory}
             keyExtractor={(item) => item.toString()}
@@ -175,21 +172,21 @@ const SearchLandingScreen = () => {
             ListHeaderComponent={Header}
             ListFooterComponent={Footer}
             showsVerticalScrollIndicator={false}
+            columnWrapperStyle={{ justifyContent: 'space-between' }}
           />
         </>
       )}
-    </SafeAreaView>
+    </Container>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { backgroundColor: Theme.colors.grey[300], flex: 1, paddingHorizontal: 16 },
+  container: { backgroundColor: Theme.colors.grey[300], flex: 1 },
   title: {
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
     lineHeight: 24,
-    paddingHorizontal: 8,
   },
   tile: {
     flex: 1,
@@ -197,7 +194,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 8,
     marginBottom: 8,
-    marginLeft: 8,
   },
   row: {
     flexDirection: 'row',
@@ -213,7 +209,7 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.caption,
     color: Theme.colors.purple[500],
   },
-  venueContainer: { flexWrap: 'wrap', paddingHorizontal: 8 },
+  venueContainer: { flexWrap: 'wrap' },
   vanueTile: {
     backgroundColor: Theme.colors.white,
     padding: 8,
