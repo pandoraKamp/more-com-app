@@ -15,7 +15,6 @@ const SearchStack = () => {
       range: { startDate: null, endDate: null },
       selectedChipId: null,
       selectedAreas: [],
-      selectedCity: [],
     },
   });
 

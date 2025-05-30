@@ -36,7 +36,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   const t = useT();
   const { navigation, route } = props;
   const categoryId = route.params?.categoryId;
-  const { categories, subCategories, events, favorites } = useEventStore();
+  const { categories, subCategories, events, venues, favorites } = useEventStore();
   const fromHome = route.params?.fromHome;
   const [selectedSubCategoryIds, setSelectedSubCategoryIds] = useState<number[]>([]);
   const { bottom } = useSafeAreaInsets();
@@ -47,6 +47,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     watch,
   } = useFormContext();
   const range = watch('range');
+  const selectedAreas = watch('selectedAreas');
   const { selectedLanguage, selectedCountry } = useUserStore();
 
   useFocusEffect(() => {
@@ -59,9 +60,11 @@ const ExploreScreen = (props: ExploreScreenProps) => {
 
   const filteredEvents = useFilteredEvents({
     events,
+    venues,
     categoryId,
     isAllEvents,
     selectedSubCategoryIds,
+    selectedAreas,
     range,
   });
 

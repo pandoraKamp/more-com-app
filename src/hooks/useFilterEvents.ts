@@ -1,20 +1,24 @@
 import { useMemo } from 'react';
-import dayjs, { Dayjs } from 'dayjs';
-import { Entity, EventEntity } from '../types/events';
+import { Dayjs } from 'dayjs';
+import { Entity, EventEntity, VenueEntity } from '../types/events';
 
 type UseFilteredEventsParams = {
   events: Entity<EventEntity>;
+  venues: Entity<VenueEntity>;
   categoryId: number;
   isAllEvents: boolean;
   selectedSubCategoryIds: number[];
+  selectedAreas: string[];
   range: { startDate: Dayjs; endDate: Dayjs };
 };
 
 export function useFilteredEvents({
   events,
+  venues,
   categoryId,
   isAllEvents,
   selectedSubCategoryIds,
+  selectedAreas,
   range,
 }: UseFilteredEventsParams): string[] {
   return useMemo(() => {
@@ -23,7 +27,7 @@ export function useFilteredEvents({
       if (!event) return false;
 
       // 1. Filter by date range
-      if (range?.startDate || range.endDate) {
+      if (range.startDate || range.endDate) {
         const dates = event.dates || [];
         const start = range.startDate;
         const end = range.endDate ? range.endDate : start;
@@ -38,10 +42,24 @@ export function useFilteredEvents({
         if (!matches) return false;
       }
 
-      // 2. Filter by category
+      //2. Filter by areas
+      if (selectedAreas.length > 0) {
+        const selectedVenues = event.venueIds;
+        const matchLocation = selectedVenues.some((venueId) => {
+          const venue = venues.byId[venueId];
+          if (!venue) return false;
+          // Check if the venue's area or city matches any of the selected areas
+          return selectedAreas.some((area) => {
+            return venue.area === area || venue.city === area;
+          });
+        });
+        if (!matchLocation) return false;
+      }
+
+      // 3. Filter by category
       if (!isAllEvents && event.categoryId !== categoryId) return false;
 
-      // 3. Filter by subcategories
+      // 4. Filter by subcategories
       if (selectedSubCategoryIds.length > 0) {
         const eventSubIds = event.subCategoryIds || [];
         const hasMatch = selectedSubCategoryIds.some((sid) => eventSubIds.includes(sid));
@@ -50,5 +68,5 @@ export function useFilteredEvents({
 
       return true;
     });
-  }, [events, categoryId, isAllEvents, selectedSubCategoryIds, range]);
+  }, [events, venues, selectedAreas, categoryId, isAllEvents, selectedSubCategoryIds, range]);
 }
