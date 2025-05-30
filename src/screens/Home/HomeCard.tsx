@@ -42,7 +42,7 @@ const HomeCard = (props: HomeCardProps) => {
   ) : (
     <Pressable style={styles.container} onPress={() => navigation.navigate('EventDetails', { url: url })}>
       <FastImage source={{ uri: imageUrl }} style={styles.image} />
-      <TouchableOpacity style={styles.favoriteButton}>
+      <TouchableOpacity style={styles.favoriteButton} hitSlop={{ top: 22, bottom: 22, left: 22, right: 22 }}>
         <MoreIcons
           name={isFavorite ? 'filled_heart' : 'heart'}
           size={13}
@@ -82,6 +82,7 @@ const styles = StyleSheet.create({
     right: 16,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingLeft: 1,
   },
   image: {
     borderRadius: 8,

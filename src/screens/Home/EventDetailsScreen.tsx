@@ -108,7 +108,7 @@ const EventDetailsScreen = ({ route, navigation }) => {
       <View style={styles.header}>
         <IconButton
           name="chevron-left"
-          size={32}
+          size={24}
           color={Theme.colors.darkBlue[900]}
           onPress={onHeaderBackButtonPress}
         />

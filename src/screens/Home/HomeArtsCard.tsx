@@ -86,7 +86,7 @@ const HomeArtCard = memo((props: HomeCardProps) => {
           </Text>
         </View>
       </View>
-      <TouchableOpacity style={styles.favoriteButton}>
+      <TouchableOpacity style={styles.favoriteButton} hitSlop={{ top: 22, bottom: 22, left: 22, right: 22 }}>
         <MoreIcons
           name={isFavorite ? 'filled_heart' : 'heart'}
           size={13}
@@ -111,6 +111,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 8,
     right: 8,
+    zIndex: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   image: {
     borderRadius: 4,

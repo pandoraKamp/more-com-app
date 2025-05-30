@@ -25,7 +25,7 @@ const HomeSectionHeader = (props: HomeSectionHeaderProps) => {
         useNativeDriver={false}
         layout={[{ key: 'header', width: 261, height: 20, borderRadius: 4 }]}
       />
-      <Spacer spacing={16} />
+      <Spacer spacing={8} />
     </View>
   ) : (
     <>
@@ -43,7 +43,7 @@ const HomeSectionHeader = (props: HomeSectionHeaderProps) => {
           </TouchableOpacity>
         ) : null}
       </View>
-      <Spacer spacing={16} />
+      <Spacer spacing={8} />
     </>
   );
 };

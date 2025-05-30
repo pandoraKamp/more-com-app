@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, Pressable, View } from 'react-native';
 import { useT } from '@transifex/react';
 
 import { IconButton } from '@components/buttons';
@@ -18,16 +18,22 @@ export default function BottomSheetHeader({
   const t = useT();
 
   return (
-    <View style={styles.container}>
-      <IconButton name="cross" size={24} color="black" onPress={onClose} />
-      <Text style={styles.title}>{title}</Text>
-      {onDone ? (
-        <TouchableOpacity onPress={onDone}>
-          <Text style={styles.button}>{t('Done')}</Text>
-        </TouchableOpacity>
-      ) : (
-        <View />
-      )}
+    <View>
+      <View style={styles.container}>
+        <IconButton name="cross" size={24} color="black" onPress={onClose} />
+        <Text style={styles.title}>{title}</Text>
+        {onDone ? (
+          <Pressable onPress={onDone}>
+            {({ pressed }) => (
+              <Text style={[styles.button, { color: pressed ? Theme.colors.purple[900] : Theme.colors.purple[500] }]}>
+                {t('Done')}
+              </Text>
+            )}
+          </Pressable>
+        ) : (
+          <View />
+        )}
+      </View>
     </View>
   );
 }
@@ -37,7 +43,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingBottom: 26,
+    paddingTop: 16,
+    paddingBottom: 16,
     backgroundColor: 'white',
     zIndex: 100,
   },
@@ -51,6 +58,6 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     color: Theme.colors.purple[500],
     fontSize: Theme.fonts.fontSize.body2,
-    fontFamily: Theme.fonts.fontWeight.semibold,
+    fontWeight: Theme.fonts.fontWeight.semibold,
   },
 });
