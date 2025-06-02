@@ -8,26 +8,66 @@ import Divider from '@components/Divider';
 import { useFormContext } from 'react-hook-form';
 import { IconButton } from '@components/buttons';
 import { getSelectedAreas } from '../../helpers/calendarUtils';
-import { useEventStore } from '@store';
+import { useEventStore, useUserStore } from '@store';
+import { countries } from '../../constants/home';
 
 const LocationFilter = ({ onPress }) => {
   const t = useT();
   const { setValue, watch } = useFormContext();
   const { venues } = useEventStore();
+  const { selectedCountry } = useUserStore();
   const areas = watch('selectedAreas');
+  const selectedVenueIds = watch('selectedVenueIds');
   const selectedAreas = useMemo(() => getSelectedAreas(areas, venues), [areas, venues]);
 
-  const PressableSection = ({ title, onPress }: { title: string; onPress: () => void }) => {
+  const selected = useMemo(() => {
+    return countries.find((country) => country.countryCode === selectedCountry);
+  }, [selectedCountry, countries]);
+
+  const PressableSection = ({
+    title,
+    selectedValue,
+    hasPressable = true,
+    onPress,
+  }: {
+    title: string;
+    selectedValue: string;
+    hasPressable?: boolean;
+    onPress: () => void;
+  }) => {
     return (
       <>
         <Spacer spacing={16} />
-        <Pressable style={{ flexDirection: 'row', justifyContent: 'space-between' }} onPress={onPress}>
+        <Pressable style={[styles.row, { justifyContent: 'space-between' }]} onPress={onPress}>
           <Text style={styles.title}>{title}</Text>
-          <MoreIcons name="chevron-right" size={24} color={Theme.colors.darkBlue[900]} />
+          <View style={styles.row}>
+            <Text style={styles.title}>{selectedValue}</Text>
+            {hasPressable ? (
+              <>
+                <Spacer spacing={4} horizontal />
+                <MoreIcons name="chevron-right" size={24} color={Theme.colors.darkBlue[900]} />
+              </>
+            ) : null}
+          </View>
         </Pressable>
       </>
     );
   };
+
+  const LocationChip = ({ id, area, field }) => (
+    <View style={styles.filterChip} key={area}>
+      <Text style={styles.label}>{area}</Text>
+      <IconButton
+        name="cross"
+        size={16}
+        onPress={() => {
+          const value = field === 'selectedAreas' ? selectedAreas : selectedVenueIds;
+          const newValue = value.filter((v) => (field === 'selectedAreas' ? v !== area : v !== id));
+          setValue(field, newValue, { shouldDirty: true });
+        }}
+      />
+    </View>
+  );
 
   return (
     <View>
@@ -37,30 +77,36 @@ const LocationFilter = ({ onPress }) => {
         <Spacer spacing={4} horizontal />
         <Text style={styles.input}>{t('Search location')}</Text>
       </Pressable>
-      <PressableSection title={t('Country')} onPress={() => {}} />
+      <PressableSection
+        title={t('Country')}
+        onPress={() => {}}
+        hasPressable={false}
+        selectedValue={t(selected?.name)}
+      />
       <Spacer spacing={16} />
       <Divider />
-      <PressableSection title={t('Regions')} onPress={() => {}} />
+      <PressableSection
+        title={t('Regions')}
+        onPress={() => {}}
+        selectedValue={areas.length > 0 && `${areas.length} selected`}
+      />
       <Spacer spacing={16} />
       <Divider />
-      <PressableSection title={t('Venues')} onPress={() => {}} />
-      {selectedAreas.length > 0 ? (
+      <PressableSection
+        title={t('Venues')}
+        onPress={() => {}}
+        selectedValue={selectedVenueIds.length > 0 && `${selectedVenueIds.length} selected`}
+      />
+      {selectedAreas.length > 0 || selectedVenueIds.length > 0 ? (
         <View>
           <Spacer spacing={16} />
           <Spacer spacing={8} />
           <View style={styles.chipsContainer}>
             {selectedAreas.map((area: string) => (
-              <View style={styles.filterChip} key={area}>
-                <Text style={styles.label}>{area}</Text>
-                <IconButton
-                  name="cross"
-                  size={16}
-                  onPress={() => {
-                    const newValue = selectedAreas.filter((v) => v !== area);
-                    setValue('selectedAreas', newValue, { shouldDirty: true });
-                  }}
-                />
-              </View>
+              <LocationChip area={area} field={'selectedAreas'} />
+            ))}
+            {selectedVenueIds.map((area: string) => (
+              <LocationChip id={area} area={venues.byId[area]?.name} field={'selectedVenueIds'} />
             ))}
           </View>
         </View>
@@ -113,6 +159,7 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     includeFontPadding: false,
   },
+  row: { flexDirection: 'row', alignItems: 'center' },
 });
 
 export default LocationFilter;

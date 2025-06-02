@@ -45,6 +45,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   const { reset, watch } = useFormContext();
   const range = watch('range');
   const selectedAreas = watch('selectedAreas');
+  const selectedVenueIds = watch('selectedVenueIds');
   const { selectedLanguage, selectedCountry } = useUserStore();
 
   useFocusEffect(() => {
@@ -61,7 +62,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     categoryId,
     isAllEvents,
     selectedSubCategoryIds,
-    selectedAreas,
+    selectedAreas: [...selectedAreas, ...selectedVenueIds],
     range,
   });
 

@@ -6,15 +6,20 @@ import SearchScreen from '@screens/Search/SearchScreen';
 import ExploreScreen from '@screens/Search/ExploreScreen';
 import MapScreen from '@screens/Search/MapScreen';
 import EventDetailsScreen from '@screens/Home/EventDetailsScreen';
+import { useUserStore } from '@store';
 
 const Stack = createNativeStackNavigator();
 
 const SearchStack = () => {
+  const { selectedCountry } = useUserStore();
+
   const methods = useForm({
     defaultValues: {
       range: { startDate: null, endDate: null },
       selectedChipId: null,
       selectedAreas: [],
+      selectedVenueIds: [],
+      selectedCountry: selectedCountry,
     },
   });
 

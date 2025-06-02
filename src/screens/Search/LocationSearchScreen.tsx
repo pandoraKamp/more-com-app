@@ -25,60 +25,66 @@ const LocationSearchScreen = ({ onClose }) => {
   const extraHeight = Platform.OS === 'ios' ? top + bottom : 32;
   const [searchPhrase, setSearchPhrase] = useState<string>(null);
   const [userLocation, setUserLocation] = useState(null);
-  const { control, setValue } = useFormContext();
+  const { control, setValue, getValues } = useFormContext();
   const {
     field: { value, onChange },
   } = useController({ name: 'selectedAreas', control });
+  const {
+    field: { value: venueValue, onChange: onChangeVenue },
+  } = useController({ name: 'selectedVenueIds', control });
 
   useEffect(() => {
     searchInputRef?.current?.focus();
   }, [searchInputRef]);
 
-useEffect(() => {
-  const lowerSearch = searchPhrase?.toLowerCase() || '';
+  useEffect(() => {
+    const lowerSearch = searchPhrase?.toLowerCase() || '';
 
-  // 1. Regions
-  const regionMatches = venueAreas.ids
-    .filter((areaId) => areaId.toLowerCase().includes(lowerSearch))
-    .map((areaId) => ({
-      id: areaId,
-      name: areaId,
-    }));
+    // 1. Regions
+    const regionMatches = venueAreas.ids
+      .filter((areaId) => areaId.toLowerCase().includes(lowerSearch))
+      .map((areaId) => ({
+        id: areaId,
+        name: areaId,
+      }));
 
-  // 2. Cities
-  const citySections = venueAreas.ids
-    .map((areaId) => {
-      const matchingCities = venueAreas.byId[areaId].cityIds.filter((cityId) =>
-        cityId.toLowerCase().includes(lowerSearch),
-      );
-      if (matchingCities.length === 0) return null;
+    // 2. Cities
+    const citySections = venueAreas.ids
+      .map((areaId) => {
+        const matchingCities = venueAreas.byId[areaId].cityIds.filter((cityId) =>
+          cityId.toLowerCase().includes(lowerSearch),
+        );
+        if (matchingCities.length === 0) return null;
 
-      return {
-        title: `Region | ${areaId}`,
-        data: matchingCities.map((cityId) => ({
-          id: cityId,
-          name: cityId,
-        })),
-      };
-    })
-    .filter(Boolean);
+        return {
+          title: `Region | ${areaId}`,
+          data: matchingCities.map((cityId) => ({
+            id: cityId,
+            name: cityId,
+          })),
+        };
+      })
+      .filter(Boolean);
 
-  // 3. Venues
-  const venueMatches = venues.ids
-    .filter((venueId) => venues.byId[venueId]?.name?.toLowerCase().includes(lowerSearch))
-    .map((venueId) => ({
-      id: venueId,
-      name: venues.byId[venueId]?.name || '',
-    }));
+    // 3. Venues
+    const venueMatches = venues.ids
+      .filter((venueId) => venues.byId[venueId]?.name?.toLowerCase().includes(lowerSearch))
+      .map((venueId) => ({
+        id: venueId,
+        name: venues.byId[venueId]?.name || '',
+      }));
 
-  const filtered: typeof venueSections = [
-    ...(regionMatches.length > 0 ? [{ title: t('Regions'), data: regionMatches }] : []),
-    ...citySections,
-    ...(venueMatches.length > 0 ? [{ title: t('Venue'), data: venueMatches }] : []),
-  ];
+    const filtered: typeof venueSections = [
+      ...(regionMatches.length > 0 ? [{ id: 1, title: t('Regions'), data: regionMatches }] : []),
+      ...citySections.map((section) => ({
+        ...section,
+        id: 2,
+      })),
+      ...(venueMatches.length > 0 ? [{ id: 3, title: t('Venue'), data: venueMatches }] : []),
+    ];
 
-  setFilteredAreas(filtered);
-}, [searchPhrase, venueAreas, venues]);
+    setFilteredAreas(filtered);
+  }, [searchPhrase, venueAreas, venues]);
 
   const getUserLocation = async () => {
     try {
@@ -101,6 +107,7 @@ useEffect(() => {
 
   const venueSections = [
     {
+      id: 1,
       title: t('Regions'),
       data: venueAreas.ids.map((areaId) => ({
         id: areaId,
@@ -111,6 +118,7 @@ useEffect(() => {
       .map((areaId) => {
         const cityIds = venueAreas.byId[areaId]?.cityIds ?? [];
         return {
+          id: 2,
           title: `Region | ${areaId}`,
           data: cityIds.map((cityId) => ({
             id: cityId,
@@ -120,6 +128,7 @@ useEffect(() => {
       })
       .filter((section) => section.data.length > 0),
     {
+      id: 3,
       title: t('Venue'),
       data: venues.ids.map((venueId) => ({
         id: venueId,
@@ -131,28 +140,27 @@ useEffect(() => {
   const [filteredAreas, setFilteredAreas] = useState(venueSections);
 
   const renderItem = useMemo(
-    () =>
-      ({ item }) =>
-        (
-          <Pressable
-            onPress={() => {
-              const newValue = Array.isArray(value) ? [...new Set([...value, item.id])] : [item.id];
-              onChange(newValue);
-              onClose();
-            }}
-            style={({ pressed }) => [styles.locationContainer, pressed && { opacity: 0.6 }]}
-          >
-            <MoreIcons name={'location-marker'} size={24} />
-            <Spacer spacing={4} horizontal />
-            <Text style={styles.title}>{item.name}</Text>
-          </Pressable>
-        ),
+    () => (id, item) =>
+      (
+        <Pressable
+          onPress={() => {
+            const newValue = id === 3 ? [...new Set([...venueValue, item.id])] : [...new Set([...value, item.id])];
+            id === 3 ? onChangeVenue(newValue) : onChange(newValue);
+            onClose();
+          }}
+          style={({ pressed }) => [styles.locationContainer, pressed && { opacity: 0.6 }]}
+        >
+          <MoreIcons name={id === 3 ? 'hotel' : 'location-marker'} size={24} />
+          <Spacer spacing={4} horizontal />
+          <Text style={styles.title}>{item.name}</Text>
+        </Pressable>
+      ),
     [filteredAreas],
   );
 
   const renderSection = useMemo(
     () =>
-      ({ section: { title } }) =>
+      ({ section: { title } }: { section: { title: string } }) =>
         (
           <>
             <Divider />
@@ -166,7 +174,7 @@ useEffect(() => {
 
   const ListEmptyComponent = useMemo(
     () => (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingVertical: 16 }}>
+      <View style={styles.emptyContainer}>
         <Text style={styles.title}>{t('No results found')}</Text>
       </View>
     ),
@@ -197,7 +205,7 @@ useEffect(() => {
         style={{ flex: 1, paddingTop: 8 }}
         sections={filteredAreas}
         keyExtractor={(item, index) => item.id + index}
-        renderItem={renderItem}
+        renderItem={({ item, section }) => renderItem(section.id, item)}
         renderSectionHeader={renderSection}
         stickySectionHeadersEnabled={false}
         contentContainerStyle={{ paddingBottom: 16 }}
@@ -224,6 +232,7 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
   },
   locationContainer: { flexDirection: 'row', alignItems: 'center', paddingTop: 4, paddingBottom: 8 },
+  emptyContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingVertical: 16 },
 });
 
 export default LocationSearchScreen;

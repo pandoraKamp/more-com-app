@@ -39,10 +39,11 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
     formState: { isDirty },
   } = useFormContext();
   const range = watch('range');
-  const areas = watch('selectedAreas');
+  const areas = getValues('selectedAreas');
+  const selectedVenues = watch('selectedVenueIds');
   const initialValuesRef = useRef(getValues());
   const [isSeaching, setIsSearching] = useState(false);
-  const {venues} = useEventStore();
+  const { venues } = useEventStore();
 
   const handleCancel = () => {
     //In case the user dismisses the sheet undo all the changes made
@@ -51,8 +52,8 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
   };
 
   const selectedDates = useMemo(() => getSelectedDates(range), [range]);
-  const selectedAreas = useMemo(() => getSelectedAreas(areas, venues), [areas, venues]);
-  const formattedAreas = useMemo(() => getFormattedAreas(selectedAreas), [selectedAreas]);
+  const selectedAreas = getSelectedAreas([...areas, ...selectedVenues], venues);
+  const formattedAreas = getFormattedAreas(selectedAreas);
 
   const onSubmit = useCallback(() => {
     onDismiss();
