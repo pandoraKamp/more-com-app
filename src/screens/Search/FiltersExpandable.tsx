@@ -26,7 +26,7 @@ const FiltersExpandable = (props: FiltersExpandableProps) => {
       <Pressable onPress={toggleExpand}>
         <View style={styles.row}>
           <Text style={styles.title}>{label}</Text>
-          <Text style={[styles.title, styles.selectd]} numberOfLines={1}>
+          <Text style={[styles.title, styles.selected]} numberOfLines={1}>
             {!expanded ? selectedValue ?? defaultValue : null}
           </Text>
         </View>
@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
   },
-  selectd: { fontWeight: Theme.fonts.fontWeight.regular, width: '80%', textAlign: 'right' },
+  selected: { fontWeight: Theme.fonts.fontWeight.regular, width: '70%', textAlign: 'right' },
 });
 
 export default FiltersExpandable;
