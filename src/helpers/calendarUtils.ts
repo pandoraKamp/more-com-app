@@ -2,6 +2,7 @@ import dayjs from 'dayjs';
 import { StyleSheet } from 'react-native';
 
 import { Theme } from '@theme';
+import { Entity, VenueEntity } from 'types/events';
 
 export const getDayCellMetrics = (screenWidth: number) => {
   const calendarPadding = 2 * 16;
@@ -105,7 +106,12 @@ export const getSelectedDates = (range) => {
   }
 };
 
-export const getSelectedAreas = (selectedAreas: string[]) => {
+export const getSelectedAreas = (selectedAreas: string[], venues: Entity<VenueEntity>) => {
+  if (!selectedAreas || selectedAreas.length === 0) return [];
+  return selectedAreas.map((area) => (venues.byId[area] ? venues.byId[area].name : area));
+};
+
+export const getFormattedAreas = (selectedAreas: string[]) => {
   if (!selectedAreas || selectedAreas.length === 0) return null;
   return selectedAreas.map((area) => area.replace(/_/g, ' ')).join(', ');
 };

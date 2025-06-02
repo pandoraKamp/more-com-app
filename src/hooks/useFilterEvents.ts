@@ -50,7 +50,7 @@ export function useFilteredEvents({
           if (!venue) return false;
           // Check if the venue's area or city matches any of the selected areas
           return selectedAreas.some((area) => {
-            return venue.area === area || venue.city === area;
+            return venue.area === area || venue.city === area || venue.id === area;
           });
         });
         if (!matchLocation) return false;

@@ -21,7 +21,7 @@ const LocationSearchScreen = ({ onClose }) => {
   const searchInputRef = useRef<TextInput>(null);
   const { height: screenHeight } = Dimensions.get('window');
   const { top, bottom } = useSafeAreaInsets();
-  const { venueAreas } = useEventStore();
+  const { venueAreas, venues } = useEventStore();
   const extraHeight = Platform.OS === 'ios' ? top + bottom : 32;
   const [searchPhrase, setSearchPhrase] = useState<string>(null);
   const [userLocation, setUserLocation] = useState(null);
@@ -34,41 +34,51 @@ const LocationSearchScreen = ({ onClose }) => {
     searchInputRef?.current?.focus();
   }, [searchInputRef]);
 
-  useEffect(() => {
-    const lowerSearch = searchPhrase?.toLowerCase() || '';
+useEffect(() => {
+  const lowerSearch = searchPhrase?.toLowerCase() || '';
 
-    const regionMatches = venueAreas.ids
-      .filter((areaId) => areaId.toLowerCase().includes(lowerSearch))
-      .map((areaId) => ({
-        id: areaId,
-        name: areaId,
-      }));
+  // 1. Regions
+  const regionMatches = venueAreas.ids
+    .filter((areaId) => areaId.toLowerCase().includes(lowerSearch))
+    .map((areaId) => ({
+      id: areaId,
+      name: areaId,
+    }));
 
-    const citySections = venueAreas.ids
-      .map((areaId) => {
-        const matchingCities = venueAreas.byId[areaId].cityIds.filter((cityId) =>
-          cityId.toLowerCase().includes(lowerSearch),
-        );
+  // 2. Cities
+  const citySections = venueAreas.ids
+    .map((areaId) => {
+      const matchingCities = venueAreas.byId[areaId].cityIds.filter((cityId) =>
+        cityId.toLowerCase().includes(lowerSearch),
+      );
+      if (matchingCities.length === 0) return null;
 
-        if (matchingCities.length === 0) return null;
+      return {
+        title: `Region | ${areaId}`,
+        data: matchingCities.map((cityId) => ({
+          id: cityId,
+          name: cityId,
+        })),
+      };
+    })
+    .filter(Boolean);
 
-        return {
-          title: `Region | ${areaId}`,
-          data: matchingCities.map((cityId) => ({
-            id: cityId,
-            name: cityId,
-          })),
-        };
-      })
-      .filter(Boolean);
+  // 3. Venues
+  const venueMatches = venues.ids
+    .filter((venueId) => venues.byId[venueId]?.name?.toLowerCase().includes(lowerSearch))
+    .map((venueId) => ({
+      id: venueId,
+      name: venues.byId[venueId]?.name || '',
+    }));
 
-    const filtered: typeof venueSections = [
-      ...(regionMatches.length > 0 ? [{ title: t('Regions'), data: regionMatches }] : []),
-      ...citySections,
-    ];
+  const filtered: typeof venueSections = [
+    ...(regionMatches.length > 0 ? [{ title: t('Regions'), data: regionMatches }] : []),
+    ...citySections,
+    ...(venueMatches.length > 0 ? [{ title: t('Venue'), data: venueMatches }] : []),
+  ];
 
-    setFilteredAreas(filtered);
-  }, [searchPhrase, venueAreas]);
+  setFilteredAreas(filtered);
+}, [searchPhrase, venueAreas, venues]);
 
   const getUserLocation = async () => {
     try {
@@ -109,6 +119,13 @@ const LocationSearchScreen = ({ onClose }) => {
         };
       })
       .filter((section) => section.data.length > 0),
+    {
+      title: t('Venue'),
+      data: venues.ids.map((venueId) => ({
+        id: venueId,
+        name: venues.byId[venueId]?.name || '',
+      })),
+    },
   ];
 
   const [filteredAreas, setFilteredAreas] = useState(venueSections);

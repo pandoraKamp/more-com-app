@@ -7,11 +7,15 @@ import { Theme } from '@theme';
 import Divider from '@components/Divider';
 import { useFormContext } from 'react-hook-form';
 import { IconButton } from '@components/buttons';
+import { getSelectedAreas } from '../../helpers/calendarUtils';
+import { useEventStore } from '@store';
 
 const LocationFilter = ({ onPress }) => {
   const t = useT();
   const { setValue, watch } = useFormContext();
-  const selectedAreas = watch('selectedAreas');
+  const { venues } = useEventStore();
+  const areas = watch('selectedAreas');
+  const selectedAreas = useMemo(() => getSelectedAreas(areas, venues), [areas, venues]);
 
   const PressableSection = ({ title, onPress }: { title: string; onPress: () => void }) => {
     return (

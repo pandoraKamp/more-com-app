@@ -6,7 +6,8 @@ import { Dimensions, Platform, ScrollView, StyleSheet, View } from 'react-native
 import { Dayjs } from 'dayjs';
 import { useFormContext } from 'react-hook-form';
 
-import { getSelectedAreas, getSelectedDates } from '../../helpers/calendarUtils';
+import { useEventStore } from '@store';
+import { getFormattedAreas, getSelectedAreas, getSelectedDates } from '../../helpers/calendarUtils';
 
 import Spacer from '@components/Spacer';
 import BottomSheetHeader from '@screens/Profile/MyProfile/components/BottomSheetHeader';
@@ -41,6 +42,7 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
   const areas = watch('selectedAreas');
   const initialValuesRef = useRef(getValues());
   const [isSeaching, setIsSearching] = useState(false);
+  const {venues} = useEventStore();
 
   const handleCancel = () => {
     //In case the user dismisses the sheet undo all the changes made
@@ -49,7 +51,8 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
   };
 
   const selectedDates = useMemo(() => getSelectedDates(range), [range]);
-  const selectedAreas = useMemo(() => getSelectedAreas(areas), [areas]);
+  const selectedAreas = useMemo(() => getSelectedAreas(areas, venues), [areas, venues]);
+  const formattedAreas = useMemo(() => getFormattedAreas(selectedAreas), [selectedAreas]);
 
   const onSubmit = useCallback(() => {
     onDismiss();
@@ -73,7 +76,7 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
                 <FilterCalendar />
               </FiltersExpandable>
               <Spacer spacing={8} />
-              <FiltersExpandable label={t('Where')} selectedValue={selectedAreas} defaultValue={'Anywhere'}>
+              <FiltersExpandable label={t('Where')} selectedValue={formattedAreas} defaultValue={'Anywhere'}>
                 <LocationFilter onPress={() => setIsSearching(true)} />
               </FiltersExpandable>
               <Spacer spacing={8} />
