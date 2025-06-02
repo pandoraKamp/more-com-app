@@ -9,9 +9,11 @@ import { Theme } from '@theme';
 export default function BottomSheetHeader({
   onClose,
   onDone,
+  hasBackButton = false,
   title,
 }: {
   title: string;
+  hasBackButton: boolean;
   onDone?: () => void;
   onClose: () => void;
 }) {
@@ -20,7 +22,7 @@ export default function BottomSheetHeader({
   return (
     <View>
       <View style={styles.container}>
-        <IconButton name="cross" size={24} color="black" onPress={onClose} />
+        <IconButton name={hasBackButton ? 'chevron-left' : 'cross'} size={24} color="black" onPress={onClose} />
         <Text style={styles.title}>{title}</Text>
         {onDone ? (
           <Pressable onPress={onDone}>
