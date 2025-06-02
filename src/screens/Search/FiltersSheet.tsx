@@ -20,11 +20,6 @@ import LocationSearchScreen from './LocationSearchScreen';
 
 type FiltersSheetProps = {};
 
-type Range = {
-  startDate: Dayjs;
-  endDate: Dayjs;
-};
-
 const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) => {
   const t = useT();
   const { onDismiss } = props;
@@ -39,12 +34,12 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
     formState: { isDirty },
   } = useFormContext();
   const range = watch('range');
-  const areas = getValues('selectedAreas');
+  const areas = watch('selectedAreas');
   const selectedVenues = watch('selectedVenueIds');
   const initialValuesRef = useRef(getValues());
   const [isSeaching, setIsSearching] = useState(false);
   const { venues } = useEventStore();
-
+  
   const handleCancel = () => {
     //In case the user dismisses the sheet undo all the changes made
     isDirty && reset(initialValuesRef.current, { keepDefaultValues: true });
@@ -65,7 +60,6 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
       gestureEnabled={false}
       indicatorStyle={styles.indicator}
       closable={false}
-      containerStyle={styles.container}
       keyboardHandlerEnabled={false}
     >
       {!isSeaching ? (
