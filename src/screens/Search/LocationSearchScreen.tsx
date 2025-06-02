@@ -25,7 +25,7 @@ const LocationSearchScreen = ({ onClose }) => {
   const extraHeight = Platform.OS === 'ios' ? top + bottom : 32;
   const [searchPhrase, setSearchPhrase] = useState<string>(null);
   const [userLocation, setUserLocation] = useState(null);
-  const { control, setValue, getValues } = useFormContext();
+  const { control } = useFormContext();
   const {
     field: { value, onChange },
   } = useController({ name: 'selectedAreas', control });
