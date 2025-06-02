@@ -44,7 +44,7 @@ const FilterCalendar = (props: FilterCalendarProps) => {
 
   return (
     <>
-      <CalendarChips />
+      <CalendarChips setVisibleMonth={setVisibleMonth}/>
       <Spacer spacing={12} />
       <Calendar
         key={visibleMonth.format('YYYY-MM')}

@@ -1,17 +1,20 @@
-import dayjs from 'dayjs';
+import dayjs, { Dayjs } from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
-import React, { useCallback, useMemo } from 'react';
+import React, { Dispatch, SetStateAction, useCallback, useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { useController, useFormContext } from 'react-hook-form';
 
 import { Theme } from '@theme';
 
-type CalendarChipsProps = {};
+type CalendarChipsProps = {
+  setVisibleMonth: Dispatch<SetStateAction<Dayjs>>;
+};
 
 dayjs.extend(isoWeek);
 
 const CalendarChips = (props: CalendarChipsProps) => {
+  const { setVisibleMonth } = props;
   const { control, setValue } = useFormContext();
   const {
     field: { value, onChange },
@@ -59,6 +62,7 @@ const CalendarChips = (props: CalendarChipsProps) => {
 
   const onPressChip = useCallback((item: any, isSelected: boolean) => {
     onChange(isSelected ? null : item.id);
+    setVisibleMonth(dayjs());
     setValue('range', isSelected ? { startDate: null, endDate: null } : item.range, {
       shouldDirty: true,
     });
