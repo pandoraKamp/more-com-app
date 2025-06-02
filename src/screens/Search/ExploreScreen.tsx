@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, Platform, StyleSheet, Text, TouchableOpacity, SafeAreaView, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionSheetRef } from 'react-native-actions-sheet';
@@ -42,10 +42,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   const { bottom } = useSafeAreaInsets();
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const isAllEvents = useMemo(() => categoryId === 100, [categoryId]);
-  const {
-    reset,
-    watch,
-  } = useFormContext();
+  const { reset, watch } = useFormContext();
   const range = watch('range');
   const selectedAreas = watch('selectedAreas');
   const { selectedLanguage, selectedCountry } = useUserStore();
@@ -69,7 +66,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   });
 
   const addSubCategory = (id: number) => {
-    setSelectedSubCategoryIds((prev) => [...prev, id]);
+    setSelectedSubCategoryIds((prev) => [id, ...prev]);
   };
 
   const removeSubCategory = (id: number) => {
@@ -105,18 +102,16 @@ const ExploreScreen = (props: ExploreScreenProps) => {
         const event = events.byId[item];
 
         return (
-            <HomeArtCard
-              imageUrl={event.imageUrl}
-              title={event.name}
-              date={event.date}
-              venue={event.venue}
-              isFavorite={favorites.includes(item)}
-              isLoading={false}
-              style={{ width: '100%' }}
-              url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${
-                event.redirectUrl
-              }`}
-            />
+          <HomeArtCard
+            imageUrl={event.imageUrl}
+            title={event.name}
+            date={event.date}
+            venue={event.venue}
+            isFavorite={favorites.includes(item)}
+            isLoading={false}
+            style={{ width: '100%' }}
+            url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${event.redirectUrl}`}
+          />
         );
       },
     [filteredEvents, events],
@@ -164,11 +159,14 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   );
 
   return (
-    <Container>
+    <SafeAreaView style={styles.container}>
       <View style={{ flex: 1 }}>
-        <SearchHeader onPress={() => navigation.navigate('SearchScreen')} fromHome={fromHome} />
+        <View style={{ paddingHorizontal: 16 }}>
+          <SearchHeader onPress={() => navigation.navigate('SearchScreen')} fromHome={fromHome} />
+        </View>
         <Header />
         <FlatList
+          style={{ paddingHorizontal: 16 }}
           keyExtractor={(item) => item}
           data={filteredEvents}
           renderItem={renderEventItem}
@@ -180,11 +178,15 @@ const ExploreScreen = (props: ExploreScreenProps) => {
         <MapButton />
       </View>
       <FiltersSheet ref={actionSheetRef} onDismiss={onDismissFilters} />
-    </Container>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: Theme.colors.grey[300],
+  },
   mapButton: {
     position: 'absolute',
     right: 16,

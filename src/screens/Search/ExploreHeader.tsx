@@ -1,3 +1,4 @@
+import React, { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { useNavigation } from '@react-navigation/native';
@@ -7,10 +8,9 @@ import { useEventStore } from '@store';
 
 import { IconButton } from '@components/buttons';
 import Spacer from '@components/Spacer';
+import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
-import React from 'react';
-import { MoreIcons } from '@components/icons';
 
 type ExploreHeaderProps = {
   categoryId: number;
@@ -30,6 +30,13 @@ const ExploreHeader = (props: ExploreHeaderProps) => {
     formState: { isDirty },
   } = useFormContext();
 
+  const subCategoryIds = useMemo(() => categories.byId[categoryId]?.subCategories || [], [categoryId]);
+
+  const orderedSubCategoryIds = useMemo(
+    () => [...selectedSubCategoryIds, ...subCategoryIds.filter((id) => !selectedSubCategoryIds.includes(id))],
+    [selectedSubCategoryIds, subCategoryIds],
+  );
+
   return (
     <View key={categoryId.toString()}>
       <View style={styles.titleContainer}>
@@ -43,7 +50,7 @@ const ExploreHeader = (props: ExploreHeaderProps) => {
       </View>
       <Spacer spacing={16} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tilesContainer}>
-        {categories.byId[categoryId]?.subCategories?.map((subCategoryId: number) => {
+        {orderedSubCategoryIds.map((subCategoryId: number) => {
           const isSelected = selectedSubCategoryIds.includes(subCategoryId);
           return !isSelected ? (
             <Pressable
@@ -96,6 +103,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    paddingHorizontal: 16,
   },
   row: { flexDirection: 'row', alignItems: 'center' },
   filterButton: {
@@ -103,7 +111,7 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.purple[500],
   },
-  tilesContainer: { alignSelf: 'flex-start' },
+  tilesContainer: { alignSelf: 'flex-start', paddingLeft: 16 },
   categoryTile: {
     backgroundColor: Theme.colors.white,
     padding: 8,
