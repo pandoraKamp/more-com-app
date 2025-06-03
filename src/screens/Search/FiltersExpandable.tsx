@@ -27,7 +27,7 @@ const FiltersExpandable = (props: FiltersExpandableProps) => {
         <View style={styles.row}>
           <Text style={styles.title}>{label}</Text>
           <Text style={[styles.title, styles.selected]} numberOfLines={1}>
-            {!expanded ? selectedValue ?? defaultValue : null}
+            {!expanded ? selectedValue ?? t(defaultValue) : null}
           </Text>
         </View>
       </Pressable>
