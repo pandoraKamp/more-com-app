@@ -106,16 +106,6 @@ export const getSelectedDates = (range) => {
   }
 };
 
-export const getSelectedAreas = (selectedAreas: string[], venues: Entity<VenueEntity>) => {
-  if (!selectedAreas || selectedAreas.length === 0) return [];
-  return selectedAreas.map((area) => (venues.byId[area] ? venues.byId[area].name : area));
-};
-
-export const getFormattedAreas = (selectedAreas: string[]) => {
-  if (!selectedAreas || selectedAreas.length === 0) return null;
-  return selectedAreas.map((area) => area.replace(/_/g, ' ')).join(', ');
-};
-
 const styles = StyleSheet.create({
   marker: {
     backgroundColor: Theme.colors.purple[500],

@@ -5,13 +5,14 @@ import { useFormContext } from 'react-hook-form';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 
 import { useEventStore, useUserStore } from '@store';
-import { getSelectedAreas } from '../../helpers/calendarUtils';
+import { getSelectedAreas } from '../../helpers/locationUtils';
 
 import { IconButton } from '@components/buttons';
 import Divider from '@components/Divider';
 import { MoreIcons } from '@components/icons';
 import Spacer from '@components/Spacer';
 import RegionSheet from './RegionSheet';
+import VenueSheet from './VenueSheet';
 
 import { Theme } from '@theme';
 import { countries } from '../../constants/home';
@@ -19,6 +20,7 @@ import { countries } from '../../constants/home';
 const LocationFilter = ({ onPress }) => {
   const t = useT();
   const regionRef = useRef<ActionSheetRef>(null);
+  const venueRef = useRef<ActionSheetRef>(null);
   const { setValue, watch } = useFormContext();
   const { venues } = useEventStore();
   const { selectedCountry } = useUserStore();
@@ -38,6 +40,14 @@ const LocationFilter = ({ onPress }) => {
     regionRef.current?.show();
   };
 
+  const onDismissVenuenSheet = () => {
+    venueRef.current?.hide();
+  };
+
+  const onVenuePress = () => {
+    venueRef.current?.show();
+  };
+
   const PressableSection = ({
     title,
     selectedValue,
@@ -50,7 +60,7 @@ const LocationFilter = ({ onPress }) => {
     onPress: () => void;
   }) => {
     return (
-      <>
+      <View key={title}>
         <Spacer spacing={16} />
         <Pressable style={[styles.row, { justifyContent: 'space-between' }]} onPress={onPress}>
           <Text style={styles.title}>{title}</Text>
@@ -64,7 +74,7 @@ const LocationFilter = ({ onPress }) => {
             ) : null}
           </View>
         </Pressable>
-      </>
+      </View>
     );
   };
 
@@ -109,7 +119,7 @@ const LocationFilter = ({ onPress }) => {
         <Divider />
         <PressableSection
           title={t('Venues')}
-          onPress={() => {}}
+          onPress={onVenuePress}
           selectedValue={selectedVenueIds.length > 0 && `${selectedVenueIds.length} selected`}
         />
         {selectedAreas.length > 0 || selectedVenueIds.length > 0 ? (
@@ -128,12 +138,12 @@ const LocationFilter = ({ onPress }) => {
         ) : null}
       </View>
       <RegionSheet ref={regionRef} onDismiss={onDismissRegionSheet} />
+      <VenueSheet ref={venueRef} onDismiss={onDismissVenuenSheet} />
     </>
   );
 };
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16 },
   inputContainer: {
     backgroundColor: Theme.colors.white,
     flexDirection: 'row',

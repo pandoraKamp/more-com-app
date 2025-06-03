@@ -7,7 +7,8 @@ import { Dayjs } from 'dayjs';
 import { useFormContext } from 'react-hook-form';
 
 import { useEventStore } from '@store';
-import { getFormattedAreas, getSelectedAreas, getSelectedDates } from '../../helpers/calendarUtils';
+import { getSelectedDates } from '../../helpers/calendarUtils';
+import { getFormattedAreas, getSelectedAreas } from '../../helpers/locationUtils';
 
 import Spacer from '@components/Spacer';
 import BottomSheetHeader from '@screens/Profile/MyProfile/components/BottomSheetHeader';

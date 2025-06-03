@@ -1,35 +1,22 @@
-import BottomSheetHeader from '@screens/Profile/MyProfile/components/BottomSheetHeader';
-import { useEventStore } from '@store';
-import { useT } from '@transifex/react';
-import { forwardRef, useMemo, useRef, useState } from 'react';
-import { Dimensions, Platform, SectionList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { forwardRef, useCallback, useMemo, useState } from 'react';
+import { Dimensions, Platform, SectionList, StyleSheet, Text, View } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
+import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Entity } from '../../types/events';
-import { IconButton } from '@components/buttons';
-import Spacer from '@components/Spacer';
-import { Theme } from '@theme';
 import { useController, useFormContext } from 'react-hook-form';
+
+import { useEventStore } from '@store';
+import { groupByFirstLetter } from '../../helpers/locationUtils';
+
+import BottomSheetHeader from '@screens/Profile/MyProfile/components/BottomSheetHeader';
+import Spacer from '@components/Spacer';
+import SheetItem from './SheetItem';
+
+import { Theme } from '@theme';
 
 type RegionSheetProps = {
   region?: string;
   onDismiss: () => void;
-};
-
-const groupByFirstLetter = (items: string[]) => {
-  const grouped = items.reduce((acc, item) => {
-    const letter = item.charAt(0).toUpperCase();
-    if (!acc[letter]) acc[letter] = [];
-    acc[letter].push(item);
-    return acc;
-  }, {} as Record<string, string[]>);
-
-  return Object.entries(grouped)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([title, data]) => ({
-      title,
-      data: data.sort((a, b) => a.localeCompare(b)),
-    }));
 };
 
 export const RegionSheet = forwardRef<ActionSheetRef, RegionSheetProps>((props, ref) => {
@@ -47,63 +34,55 @@ export const RegionSheet = forwardRef<ActionSheetRef, RegionSheetProps>((props, 
   const currentRegion = region ?? selectedRegion;
 
   const regionList = useMemo(() => {
-    return venueAreas.ids.map((id) => venueAreas.byId[id]?.id).filter(Boolean);
+    return venueAreas.ids
+      .map((id) => {
+        const area = venueAreas.byId[id];
+        return { id: area.id, name: area.id };
+      })
+      .filter(Boolean);
   }, [venueAreas]);
 
   const sections = useMemo(() => {
     if (currentRegion && venueAreas.byId[currentRegion]?.cityIds) {
-      return groupByFirstLetter(venueAreas.byId[currentRegion].cityIds);
+      const cities = venueAreas.byId[currentRegion].cityIds.map((id) => ({ id, name: id })).filter(Boolean);
+
+      return groupByFirstLetter(cities);
     }
+
     return groupByFirstLetter(regionList);
-  }, [currentRegion, venueAreas]);
+  }, [currentRegion, venueAreas, regionList]);
 
   const toggleSelection = (region: string) => {
     onChange(areas.includes(region) ? areas.filter((r) => r !== region) : [...areas, region]);
   };
 
-  const renderItem = useMemo(
-    () =>
-      ({ item }: { item: string }) => {
-        const isSelected = areas.includes(item);
-        return (
-          <View style={styles.row} key={item}>
-            <View style={styles.row}>
-              <IconButton
-                name={isSelected ? 'checkbox-true' : 'checkbox-false'}
-                size={24}
-                onPress={() => toggleSelection(item)}
-                color={Theme.colors.purple[500]}
-              />
-              <Spacer spacing={13} horizontal />
-              <Text style={styles.label}>{item}</Text>
-            </View>
-            <View style={{ flex: 1, alignItems: 'flex-end' }}>
-              {currentRegion ? null : (
-                <IconButton
-                  name={'chevron-right'}
-                  size={24}
-                  onPress={() => {
-                    setSelectedRegion(item);
-                  }}
-                  color={Theme.colors.darkBlue[900]}
-                />
-              )}
-            </View>
-          </View>
-        );
-      },
-    [currentRegion, areas],
+  const renderItem = useCallback(
+    ({ item }: { item: { id: string; name: string } }) => {
+      const isSelected = areas.includes(item.id);
+      return (
+        <SheetItem
+          item={item.name}
+          isSelected={isSelected}
+          onToggle={() => toggleSelection(item.id)}
+          onPress={currentRegion ? undefined : () => setSelectedRegion(item.id)}
+          hasButton={!currentRegion}
+        />
+      );
+    },
+    [areas, currentRegion],
   );
 
   const renderSectionHeader = useMemo(
     () =>
       ({ section }: { section: { title: string } }) =>
         (
-          <>
+          <View key={section.title}>
             <Spacer spacing={8} />
-            <Text style={styles.label}>{section.title}</Text>
+            <Text style={styles.label} key={section.title}>
+              {section.title}
+            </Text>
             <Spacer spacing={8} />
-          </>
+          </View>
         ),
     [],
   );
@@ -127,11 +106,13 @@ export const RegionSheet = forwardRef<ActionSheetRef, RegionSheetProps>((props, 
         />
         <SectionList
           sections={sections}
-          keyExtractor={(item) => item}
+          keyExtractor={(item) => item.id}
           renderItem={renderItem}
           renderSectionHeader={renderSectionHeader}
           ItemSeparatorComponent={renderSeparator}
           stickySectionHeadersEnabled={false}
+          showsVerticalScrollIndicator={false}
+          ListFooterComponent={<Spacer spacing={32} />}
         />
       </View>
     </ActionSheet>
