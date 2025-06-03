@@ -20,9 +20,9 @@ const LocationSearchScreen = ({ onClose }) => {
   const t = useT();
   const searchInputRef = useRef<TextInput>(null);
   const { height: screenHeight } = Dimensions.get('window');
-  const { top, bottom } = useSafeAreaInsets();
+  const { top } = useSafeAreaInsets();
   const { venueAreas, venues } = useEventStore();
-  const extraHeight = Platform.OS === 'ios' ? top + bottom : 32;
+  const extraHeight = Platform.OS === 'ios' ? top : 16;
   const [searchPhrase, setSearchPhrase] = useState<string>(null);
   const [userLocation, setUserLocation] = useState(null);
   const { control } = useFormContext();
@@ -40,49 +40,49 @@ const LocationSearchScreen = ({ onClose }) => {
   useEffect(() => {
     const lowerSearch = searchPhrase?.toLowerCase() || '';
 
-    // 1. Regions
     const regionMatches = venueAreas.ids
       .filter((areaId) => areaId.toLowerCase().includes(lowerSearch))
-      .map((areaId) => ({
-        id: areaId,
-        name: areaId,
-      }));
+      .map((areaId) => ({ id: areaId, name: areaId }));
 
-    // 2. Cities
     const citySections = venueAreas.ids
       .map((areaId) => {
-        const matchingCities = venueAreas.byId[areaId].cityIds.filter((cityId) =>
+        const matchingCities = venueAreas.byId[areaId]?.cityIds?.filter((cityId) =>
           cityId.toLowerCase().includes(lowerSearch),
         );
-        if (matchingCities.length === 0) return null;
-
+        if (!matchingCities?.length) return null;
         return {
+          id: `2-${areaId}`,
           title: `Region | ${areaId}`,
-          data: matchingCities.map((cityId) => ({
-            id: cityId,
-            name: cityId,
-          })),
+          data: matchingCities.map((cityId) => ({ id: cityId, name: cityId })),
         };
       })
       .filter(Boolean);
 
-    // 3. Venues
-    const venueMatches = venues.ids
-      .filter((venueId) => venues.byId[venueId]?.name?.toLowerCase().includes(lowerSearch))
-      .map((venueId) => ({
-        id: venueId,
-        name: venues.byId[venueId]?.name || '',
-      }));
+    const venueMatches = !searchPhrase
+      ? venues.ids.map((venueId) => ({
+          id: venueId,
+          name: venues.byId[venueId]?.name || '',
+        }))
+      : venues.ids
+          .filter((venueId) => venues.byId[venueId]?.name?.toLowerCase().includes(lowerSearch))
+          .map((venueId) => ({
+            id: venueId,
+            name: venues.byId[venueId]?.name || '',
+          }));
 
-    const filtered: typeof venueSections = [
+    const venueSection = {
+      id: 3,
+      title: t('Venue'),
+      data: venueMatches,
+    };
+
+    const filtered = [
       ...(regionMatches.length > 0 ? [{ id: 1, title: t('Regions'), data: regionMatches }] : []),
-      ...citySections.map((section) => ({
-        ...section,
-        id: 2,
-      })),
-      ...(venueMatches.length > 0 ? [{ id: 3, title: t('Venue'), data: venueMatches }] : []),
+      ...citySections,
+      ...(venueSection.data.length > 0 ? [venueSection] : []),
     ];
 
+    console.log('Filtered areas being set:', filtered);
     setFilteredAreas(filtered);
   }, [searchPhrase, venueAreas, venues]);
 
@@ -118,7 +118,7 @@ const LocationSearchScreen = ({ onClose }) => {
       .map((areaId) => {
         const cityIds = venueAreas.byId[areaId]?.cityIds ?? [];
         return {
-          id: 2,
+          id: `2-${areaId}`,
           title: `Region | ${areaId}`,
           data: cityIds.map((cityId) => ({
             id: cityId,
@@ -139,37 +139,28 @@ const LocationSearchScreen = ({ onClose }) => {
 
   const [filteredAreas, setFilteredAreas] = useState(venueSections);
 
-  const renderItem = useMemo(
-    () => (id, item) =>
-      (
-        <Pressable
-          onPress={() => {
-            const newValue = id === 3 ? [...new Set([...venueValue, item.id])] : [...new Set([...value, item.id])];
-            id === 3 ? onChangeVenue(newValue) : onChange(newValue);
-            onClose();
-          }}
-          style={({ pressed }) => [styles.locationContainer, pressed && { opacity: 0.6 }]}
-        >
-          <MoreIcons name={id === 3 ? 'hotel' : 'location-marker'} size={24} />
-          <Spacer spacing={4} horizontal />
-          <Text style={styles.title}>{item.name}</Text>
-        </Pressable>
-      ),
-    [filteredAreas],
+  const renderItem = (id, item) => (
+    <Pressable
+      onPress={() => {
+        const newValue = id === 3 ? [...new Set([...venueValue, item.id])] : [...new Set([...value, item.id])];
+        id === 3 ? onChangeVenue(newValue) : onChange(newValue);
+        onClose();
+      }}
+      style={({ pressed }) => [styles.locationContainer, pressed && { opacity: 0.6 }]}
+    >
+      <MoreIcons name={id === 3 ? 'hotel' : 'location-marker'} size={24} />
+      <Spacer spacing={4} horizontal />
+      <Text style={styles.title}>{item.name}</Text>
+    </Pressable>
   );
 
-  const renderSection = useMemo(
-    () =>
-      ({ section: { title } }: { section: { title: string } }) =>
-        (
-          <>
-            <Divider />
-            <Spacer spacing={8} />
-            <Text style={styles.sectionHeader}>{title}</Text>
-            <Spacer spacing={4} />
-          </>
-        ),
-    [filteredAreas],
+  const renderSection = ({ section: { title } }: { section: { title: string } }) => (
+    <>
+      <Divider />
+      <Spacer spacing={8} />
+      <Text style={styles.sectionHeader}>{title}</Text>
+      <Spacer spacing={4} />
+    </>
   );
 
   const ListEmptyComponent = useMemo(
@@ -204,7 +195,7 @@ const LocationSearchScreen = ({ onClose }) => {
       <SectionList
         style={{ flex: 1, paddingTop: 8 }}
         sections={filteredAreas}
-        keyExtractor={(item, index) => item.id + index}
+        keyExtractor={(item) => `${item.id}-${item.name}}`}
         renderItem={({ item, section }) => renderItem(section.id, item)}
         renderSectionHeader={renderSection}
         stickySectionHeadersEnabled={false}
@@ -212,6 +203,7 @@ const LocationSearchScreen = ({ onClose }) => {
         ListEmptyComponent={ListEmptyComponent}
         ListFooterComponent={Footer}
         showsVerticalScrollIndicator={false}
+        removeClippedSubviews={false}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
       />

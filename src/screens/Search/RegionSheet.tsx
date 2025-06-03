@@ -24,7 +24,7 @@ export const RegionSheet = forwardRef<ActionSheetRef, RegionSheetProps>((props, 
   const { region = null, onDismiss } = props;
   const { height: screenHeight } = Dimensions.get('window');
   const { top, bottom } = useSafeAreaInsets();
-  const extraHeight = Platform.OS === 'ios' ? top + bottom : 32;
+  const extraHeight = Platform.OS === 'ios' ? top : 32;
   const { venueAreas } = useEventStore();
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
   const { control } = useFormContext();
@@ -102,7 +102,14 @@ export const RegionSheet = forwardRef<ActionSheetRef, RegionSheetProps>((props, 
           title={currentRegion ? currentRegion : t('Choose regions')}
           hasBackButton={true}
           onClose={selectedRegion ? () => setSelectedRegion(null) : onDismiss}
-          onDone={onDismiss}
+          onDone={
+            selectedRegion
+              ? () => {
+                  onDismiss();
+                  setSelectedRegion(null);
+                }
+              : onDismiss
+          }
         />
         <SectionList
           sections={sections}
@@ -112,6 +119,7 @@ export const RegionSheet = forwardRef<ActionSheetRef, RegionSheetProps>((props, 
           ItemSeparatorComponent={renderSeparator}
           stickySectionHeadersEnabled={false}
           showsVerticalScrollIndicator={false}
+          removeClippedSubviews={false}
           ListFooterComponent={<Spacer spacing={32} />}
         />
       </View>

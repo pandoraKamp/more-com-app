@@ -1,7 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { IconButton } from '@components/buttons';
 import Spacer from '@components/Spacer';
+import { MoreIcons } from '@components/icons';
+
 import { Theme } from '@theme';
 
 type SheetItemProps = {
@@ -16,19 +17,20 @@ const SheetItem = (props: SheetItemProps) => {
   const { item, isSelected, hasButton = true, onToggle, onPress } = props;
   return (
     <View style={styles.row} key={item}>
-      <View style={styles.row} key={item}>
-        <IconButton
+      <Pressable style={styles.row} key={item} onPress={onToggle}>
+        <MoreIcons
           name={isSelected ? 'checkbox-true' : 'checkbox-false'}
           size={24}
-          onPress={onToggle}
-          color={Theme.colors.purple[500]}
+          color={isSelected ? Theme.colors.purple[500] : Theme.colors.grey[600]}
         />
         <Spacer spacing={13} horizontal />
         <Text style={styles.label}>{item}</Text>
-      </View>
+      </Pressable>
       <View style={{ flex: 1, alignItems: 'flex-end' }}>
         {hasButton ? (
-          <IconButton name={'chevron-right'} size={24} onPress={onPress} color={Theme.colors.darkBlue[900]} />
+          <Pressable hitSlop={{ left: 16, right: 16 }} onPress={onPress}>
+            <MoreIcons name={'chevron-right'} size={24} color={Theme.colors.darkBlue[900]} />
+          </Pressable>
         ) : null}
       </View>
     </View>

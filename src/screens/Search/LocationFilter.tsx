@@ -1,10 +1,10 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { View, Pressable, Text, StyleSheet } from 'react-native';
 import { useT } from '@transifex/react';
 import { useFormContext } from 'react-hook-form';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 
-import { useEventStore, useUserStore } from '@store';
+import { useEventStore } from '@store';
 import { getSelectedAreas } from '../../helpers/locationUtils';
 
 import { IconButton } from '@components/buttons';
@@ -15,7 +15,6 @@ import RegionSheet from './RegionSheet';
 import VenueSheet from './VenueSheet';
 
 import { Theme } from '@theme';
-import { countries } from '../../constants/home';
 
 const LocationFilter = ({ onPress }) => {
   const t = useT();
@@ -23,14 +22,9 @@ const LocationFilter = ({ onPress }) => {
   const venueRef = useRef<ActionSheetRef>(null);
   const { setValue, watch } = useFormContext();
   const { venues } = useEventStore();
-  const { selectedCountry } = useUserStore();
   const areas = watch('selectedAreas');
   const selectedVenueIds = watch('selectedVenueIds');
   const selectedAreas = useMemo(() => getSelectedAreas(areas, venues), [areas, venues]);
-
-  const selected = useMemo(() => {
-    return countries.find((country) => country.countryCode === selectedCountry);
-  }, [selectedCountry, countries]);
 
   const onDismissRegionSheet = () => {
     regionRef.current?.hide();
@@ -40,7 +34,7 @@ const LocationFilter = ({ onPress }) => {
     regionRef.current?.show();
   };
 
-  const onDismissVenuenSheet = () => {
+  const onDismissVenueSheet = () => {
     venueRef.current?.hide();
   };
 
@@ -103,14 +97,6 @@ const LocationFilter = ({ onPress }) => {
           <Text style={styles.input}>{t('Search location')}</Text>
         </Pressable>
         <PressableSection
-          title={t('Country')}
-          onPress={() => {}}
-          hasPressable={false}
-          selectedValue={t(selected?.name)}
-        />
-        <Spacer spacing={16} />
-        <Divider />
-        <PressableSection
           title={t('Regions')}
           onPress={onRegionPress}
           selectedValue={areas.length > 0 && `${areas.length} selected`}
@@ -138,7 +124,7 @@ const LocationFilter = ({ onPress }) => {
         ) : null}
       </View>
       <RegionSheet ref={regionRef} onDismiss={onDismissRegionSheet} />
-      <VenueSheet ref={venueRef} onDismiss={onDismissVenuenSheet} />
+      <VenueSheet ref={venueRef} onDismiss={onDismissVenueSheet} />
     </>
   );
 };
@@ -179,12 +165,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     marginTop: 8,
     marginRight: 8,
+    height: 25,
   },
   label: {
     fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.darkBlue[900],
     fontSize: Theme.fonts.fontSize.body2,
     includeFontPadding: false,
+    lineHeight: 16,
   },
   row: { flexDirection: 'row', alignItems: 'center' },
 });

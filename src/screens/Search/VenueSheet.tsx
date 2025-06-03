@@ -1,4 +1,4 @@
-import { forwardRef, useMemo, useState } from 'react';
+import { forwardRef, useMemo } from 'react';
 import { Dimensions, Platform, SectionList, StyleSheet, Text, View } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { useT } from '@transifex/react';
@@ -10,9 +10,9 @@ import { groupByFirstLetter } from '../../helpers/locationUtils';
 
 import BottomSheetHeader from '@screens/Profile/MyProfile/components/BottomSheetHeader';
 import Spacer from '@components/Spacer';
+import SheetItem from './SheetItem';
 
 import { Theme } from '@theme';
-import SheetItem from './SheetItem';
 
 type VenueSheetProps = {
   onDismiss: () => void;
@@ -22,25 +22,25 @@ export const VenueSheet = forwardRef<ActionSheetRef, VenueSheetProps>((props, re
   const t = useT();
   const { onDismiss } = props;
   const { height: screenHeight } = Dimensions.get('window');
-  const { top, bottom } = useSafeAreaInsets();
-  const extraHeight = Platform.OS === 'ios' ? top + bottom : 32;
+  const { top } = useSafeAreaInsets();
+  const extraHeight = Platform.OS === 'ios' ? top : 16;
   const { venues } = useEventStore();
   const { control } = useFormContext();
   const {
     field: { value: selectedVenues, onChange },
   } = useController({ name: 'selectedVenueIds', control });
 
-const venuesList = useMemo(() => {
-  return venues.ids
-    .map((id) => {
-      const venue = venues.byId[id];
-      return venue?.name ? { id, name: venue.name } : null;
-    })
-    .filter(Boolean);
-}, [venues]);
+  const venuesList = useMemo(() => {
+    return venues.ids
+      .map((id) => {
+        const venue = venues.byId[id];
+        return venue?.name ? { id, name: venue.name } : null;
+      })
+      .filter(Boolean);
+  }, [venues]);
 
 
-  const sections = useMemo(() => groupByFirstLetter(venuesList), [venues]);
+  const sections = useMemo(() => groupByFirstLetter(venuesList), [venuesList]);
 
   const toggleSelection = (region: string) => {
     onChange(
@@ -50,7 +50,7 @@ const venuesList = useMemo(() => {
 
   const renderItem = useMemo(
     () =>
-  ({ item }: { item: { id: string; name: string } }) => {
+      ({ item }: { item: { id: string; name: string } }) => {
         const isSelected = selectedVenues.includes(item.id);
         return (
           <SheetItem
@@ -69,13 +69,13 @@ const venuesList = useMemo(() => {
     () =>
       ({ section }: { section: { title: string } }) =>
         (
-          <View key={section.title}>
-            <Spacer spacing={8} />
-            <Text style={styles.label} key={section.title}>
-              {section.title}
-            </Text>
-            <Spacer spacing={8} />
-          </View>
+    <View key={section.title}>
+      <Spacer spacing={8} />
+      <Text style={styles.label} key={section.title}>
+        {section.title}
+      </Text>
+      <Spacer spacing={8} />
+    </View>
         ),
     [],
   );

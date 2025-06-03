@@ -26,7 +26,7 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
   const { onDismiss } = props;
   const { height: screenHeight } = Dimensions.get('window');
   const { top, bottom } = useSafeAreaInsets();
-  const extraHeight = Platform.OS === 'ios' ? top + bottom : 32;
+  const extraHeight = Platform.OS === 'ios' ? top : 16;
   const {
     watch,
     handleSubmit,
@@ -65,7 +65,8 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
     >
       {!isSeaching ? (
         <>
-          <View style={[{ height: screenHeight - extraHeight, paddingHorizontal: 16 }]}>
+    
+          <View style={[{ height: screenHeight - extraHeight, paddingHorizontal: 16}]}>
             <BottomSheetHeader title={t('Filters')} onClose={handleCancel} />
             <ScrollView showsVerticalScrollIndicator={false}>
               <FiltersExpandable label={t('When')} selectedValue={selectedDates} defaultValue={'Anytime'}>
@@ -98,7 +99,6 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     paddingBottom: 32,
-    paddingHorizontal: 16,
     paddingTop: 24,
     alignSelf: 'flex-end',
   },
