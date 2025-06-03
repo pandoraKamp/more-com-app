@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { Controller, useFormContext } from 'react-hook-form';
 import { useMutation } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
@@ -85,7 +85,7 @@ const ChangePassword = ({ navigation }) => {
             isDisabled={!isValid || isLoading}
             isLoading={isLoading}
           />
-          <Spacer spacing={40} />
+          {Platform.OS === 'android' ? <Spacer spacing={32} /> : null}
         </View>
       </View>
       <Toast config={toastConfig} />

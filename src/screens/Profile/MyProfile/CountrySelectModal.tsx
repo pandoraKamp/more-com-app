@@ -43,7 +43,6 @@ const CountrySelectModal = ({
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 16,
-    marginTop: 26,
     paddingBottom: 50,
     flex: 1,
   },

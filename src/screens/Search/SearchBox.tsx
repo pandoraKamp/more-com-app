@@ -63,7 +63,6 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     height: 32,
     flex: 1
-    // width: '90%',
   },
   input: {
     flex: 1,

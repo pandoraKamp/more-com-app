@@ -22,19 +22,23 @@ export default function BottomSheetHeader({
   return (
     <View>
       <View style={styles.container}>
-        <IconButton name={hasBackButton ? 'chevron-left' : 'cross'} size={24} color="black" onPress={onClose} />
-        <Text style={styles.title}>{title}</Text>
-        {onDone ? (
-          <Pressable onPress={onDone}>
-            {({ pressed }) => (
-              <Text style={[styles.button, { color: pressed ? Theme.colors.purple[900] : Theme.colors.purple[500] }]}>
-                {t('Done')}
-              </Text>
-            )}
-          </Pressable>
-        ) : (
-          <View />
-        )}
+        <View style={{ flex: 1 }}>
+          <IconButton name={hasBackButton ? 'chevron-left' : 'cross'} size={24} color="black" onPress={onClose} />
+        </View>
+        <View style={{ flex: 4, alignItems: 'center' }}>
+          <Text style={styles.title}>{title}</Text>
+        </View>
+        <View style={{ flex: 1, alignItems: 'flex-end' }}>
+          {onDone ? (
+            <Pressable onPress={onDone}>
+              {({ pressed }) => (
+                <Text style={[styles.button, { color: pressed ? Theme.colors.purple[900] : Theme.colors.purple[500] }]}>
+                  {t('Done')}
+                </Text>
+              )}
+            </Pressable>
+          ) : null}
+        </View>
       </View>
     </View>
   );
@@ -45,8 +49,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingTop: 16,
-    paddingBottom: 16,
+    paddingTop: 26,
+    paddingBottom: 26,
     backgroundColor: 'white',
     zIndex: 100,
   },
@@ -55,6 +59,7 @@ const styles = StyleSheet.create({
     fontWeight: Theme.fonts.fontWeight.semibold,
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
+    textAlign: 'center'
   },
   button: {
     lineHeight: 24,

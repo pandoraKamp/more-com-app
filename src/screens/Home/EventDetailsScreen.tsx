@@ -148,6 +148,6 @@ const EventDetailsScreen = ({ route, navigation }) => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Theme.colors.white },
-  header: { paddingVertical: 28, paddingHorizontal: 16 },
+  header: { paddingTop: 28, paddingBottom: 16, paddingHorizontal: 16 },
 });
 export default EventDetailsScreen;

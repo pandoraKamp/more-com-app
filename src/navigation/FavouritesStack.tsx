@@ -15,13 +15,12 @@ import { useAuthStore } from '@store';
 const Stack = createNativeStackNavigator();
 
 const FavouritesScreen = () => {
-
   const tabBarHeight = useBottomTabBarHeight();
   useFocusEffect(() => {
     Intercom.setLauncherVisibility(Visibility.VISIBLE);
     Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
   });
-  
+
   return (
     <View style={styles.screen}>
       <Text>Favourites!</Text>
@@ -34,7 +33,13 @@ export default function FavouritesStack() {
 
   return (
     <AuthenticatedNavigator isAuthenticated={isAuthenticated} tabName="Favourites">
-      <Stack.Screen name="Favourites" component={FavouritesScreen} />
+      <Stack.Screen
+        name="Favourites"
+        component={FavouritesScreen}
+        options={{
+          animation: 'none',
+        }}
+      />
     </AuthenticatedNavigator>
   );
 }

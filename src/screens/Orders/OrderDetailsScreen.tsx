@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Linking } from 'react-native';
+import { Linking, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import WebView from 'react-native-webview';
 import CookieManager from '@react-native-cookies/cookies';
@@ -7,6 +7,7 @@ import CookieManager from '@react-native-cookies/cookies';
 import { useOrdersStore } from '@store';
 
 import OrderDetailsHeader from './OrderDetailsHeader';
+import { Theme } from '@theme';
 
 const OrderDetailsScreen = ({ navigation }) => {
   const webViewRef = useRef<WebView>(null);
@@ -51,7 +52,7 @@ const OrderDetailsScreen = ({ navigation }) => {
   }, []);
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
+    <SafeAreaView style={styles.container}>
       <OrderDetailsHeader onPress={onHeaderBackButtonPress} />
       <WebView
         ref={webViewRef}
@@ -86,5 +87,9 @@ const OrderDetailsScreen = ({ navigation }) => {
     </SafeAreaView>
   );
 };
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: Theme.colors.grey[300] },
+});
 
 export default OrderDetailsScreen;

@@ -14,15 +14,15 @@ const OrderHeader = ({ id, tickets, icon, hasExtraIcon, extraInfo, extraIcon }) 
         {t('Order No:')} {id}
       </Text>
       <View style={styles.row}>
-        <Text style={[styles.text, { color: Theme.colors.purple[500] }]}>{tickets}</Text>
-        <Spacer spacing={4} horizontal />
+        <Text style={[styles.text, styles.label]}>{tickets}</Text>
+        <Spacer spacing={2} horizontal />
         <MoreIcons name={icon} size={24} color={Theme.colors.purple[500]} />
         {hasExtraIcon ? (
           <>
             <Spacer spacing={8} horizontal />
             <View style={styles.row}>
-              <Text style={[styles.text, { color: Theme.colors.purple[500] }]}>{extraInfo}</Text>
-              <Spacer spacing={4} horizontal />
+              <Text style={[styles.text, styles.label]}>{extraInfo}</Text>
+              <Spacer spacing={2} horizontal />
               <MoreIcons name={extraIcon} size={24} color={Theme.colors.purple[500]} />
             </View>
           </>
@@ -42,8 +42,10 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.regular,
     fontSize: Theme.fonts.fontSize.caption,
     color: Theme.colors.darkBlue[900],
-    lineHeight: 16
+    lineHeight: 16,
+    includeFontPadding: false,
   },
+  label: { color: Theme.colors.purple[500], fontFamily: Theme.fonts.fontFamily.semibold },
 });
 
 export default OrderHeader;

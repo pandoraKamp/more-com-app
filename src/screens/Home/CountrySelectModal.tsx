@@ -24,7 +24,7 @@ const CountrySelectModal = forwardRef<ActionSheetRef, CountrySelectModalProps>((
   const { isOpen, onDismiss } = props;
   const { height: screenHeight } = Dimensions.get('window');
   const { top, bottom } = useSafeAreaInsets();
-  const extraHeight = Platform.OS === 'ios' ? 50 + top + bottom : 32;
+  const extraHeight = Platform.OS === 'ios' ? top : 32;
   const { selectedCountry, setSelectedCountry } = useUserStore();
 
   const selected = useMemo(() => {
@@ -98,7 +98,6 @@ const CountrySelectModal = forwardRef<ActionSheetRef, CountrySelectModalProps>((
 const styles = StyleSheet.create({
   container: {
     marginHorizontal: 16,
-    paddingBottom: 50,
   },
   indicator: {
     backgroundColor: 'white',

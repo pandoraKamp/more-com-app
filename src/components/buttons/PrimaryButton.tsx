@@ -37,15 +37,17 @@ const createStyles = (mode: ColorSchemeName, isDisabled: boolean) =>
   StyleSheet.create({
     container: {
       backgroundColor: isDisabled ? Theme.colors.darkBlue[50] : Theme.colors.purple[500],
-      paddingVertical: 16,
+      paddingVertical: 8,
       paddingHorizontal: 24,
       borderRadius: 24,
       width: '100%',
       flexDirection: 'row',
       justifyContent: 'center',
+      height: 40
     },
     label: {
       textAlign: 'center',
+      textAlignVertical: 'center',
       color: isDisabled ? Theme.colors.darkBlue[200] : Theme.colors.white,
       fontSize: Theme.fonts.fontSize.body2,
       fontFamily: Theme.fonts.fontFamily.semibold,

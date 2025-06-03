@@ -55,7 +55,9 @@ const MapScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <SearchHeader onPress={() => navigation.navigate('SearchScreen')} />
+      <View style={{ paddingHorizontal: 16 }}>
+        <SearchHeader onPress={() => navigation.navigate('SearchScreen')} />
+      </View>
       <View style={{ flex: 1 }}>
         <CustomMap
           ref={mapRef}
