@@ -10,6 +10,7 @@ import CarouselItem from './CarouselItem';
 import CarouselItemSkeleton from './CarouselItemSkeleton';
 
 import { Theme } from '@theme';
+import { useSharedValue } from 'react-native-reanimated';
 
 type Props = {
   campaignEvents: string[];
@@ -17,11 +18,11 @@ type Props = {
 };
 
 const HomeCarousel = (props: Props) => {
+  const carouselRef = useRef(null);
   const { campaignEvents, isLoading } = props;
   const { events } = useEventStore((state) => ({
     events: state.events,
   }));
-
   const { width: screenWidth } = Dimensions.get('window');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loadedImages, setLoadedImages] = useState<Set<string>>(new Set());
@@ -48,7 +49,7 @@ const HomeCarousel = (props: Props) => {
         }
       };
 
-      return <CarouselItem uri={uri} isImageLoaded={isImageLoaded} onLoad={handleImageLoad} url={url}/>;
+      return <CarouselItem uri={uri} isImageLoaded={isImageLoaded} onLoad={handleImageLoad} url={url} />;
     },
     [events, loadedImages, isLoading, selectedLanguage, selectedCountry],
   );
@@ -57,6 +58,7 @@ const HomeCarousel = (props: Props) => {
     <>
       {isLoading ? <CarouselItemSkeleton /> : null}
       <Carousel
+        ref={carouselRef}
         keyExtractor={(item: string) => item}
         data={isLoading ? skeletonItems : campaignEvents}
         renderItem={renderItem}
@@ -65,7 +67,12 @@ const HomeCarousel = (props: Props) => {
         autoPlay={true}
         autoPlayInterval={4000}
         containerStyle={{ maxHeight: 204 }}
-        onSnapToItem={(index) => setCurrentIndex(index)}
+        onProgressChange={(_offsetProgress: number, absoluteProgress: number) => {
+          const current = carouselRef.current?.getCurrentIndex() || 0;
+          setCurrentIndex((prevIndex) => {
+            return current !== prevIndex ? current : prevIndex;
+          });
+        }}
       />
       <Spacer spacing={8} />
       <View style={styles.dotsContainer}>
