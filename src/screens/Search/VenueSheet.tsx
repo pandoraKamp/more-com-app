@@ -1,4 +1,4 @@
-import { forwardRef, useMemo } from 'react';
+import { forwardRef, useEffect, useMemo } from 'react';
 import { Dimensions, Platform, SectionList, StyleSheet, Text, View } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { useT } from '@transifex/react';
@@ -33,7 +33,7 @@ export const VenueSheet = forwardRef<ActionSheetRef, VenueSheetProps>((props, re
   const venuesList = useMemo(() => {
     return venues.ids
       .map((id) => {
-        const venue = venues.byId[id];
+    const venue = venues.byId[id];
         return venue.name ? { id, name: venue.name } : null;
       })
       .filter(Boolean);
@@ -50,16 +50,17 @@ export const VenueSheet = forwardRef<ActionSheetRef, VenueSheetProps>((props, re
   const renderItem = useMemo(
     () =>
       ({ item }: { item: { id: string; name: string } }) => {
-        const isSelected = selectedVenues.includes(item.id);
-        return (
-          <SheetItem
-            item={item.name}
-            isSelected={isSelected}
-            onToggle={() => toggleSelection(item.id)}
-            onPress={() => {}}
-            hasButton={false}
-          />
-        );
+    const isSelected = selectedVenues.includes(item.id);
+    return (
+      <SheetItem
+        key={item.id}
+        item={item.name}
+        isSelected={isSelected}
+        onToggle={() => toggleSelection(item.id)}
+        onPress={() => {}}
+        hasButton={false}
+      />
+    );
       },
     [selectedVenues, sections],
   );
@@ -68,16 +69,16 @@ export const VenueSheet = forwardRef<ActionSheetRef, VenueSheetProps>((props, re
     () =>
       ({ section }: { section: { title: string } }) =>
         (
-          <View key={section.title}>
-            <Spacer spacing={8} />
-            <Text style={styles.label} key={section.title}>
-              {section.title}
-            </Text>
-            <Spacer spacing={8} />
-          </View>
+      <View key={section.title}>
+        <Spacer spacing={8} />
+        <Text style={styles.label} key={section.title}>
+          {section.title}
+        </Text>
+        <Spacer spacing={8} />
+      </View>
         ),
     [],
-  );
+    );
 
   const renderSeparator = useMemo(() => () => <Spacer spacing={8} />, []);
 
@@ -93,7 +94,9 @@ export const VenueSheet = forwardRef<ActionSheetRef, VenueSheetProps>((props, re
         <BottomSheetHeader title={t('Choose venue')} hasBackButton={true} onClose={onDismiss} onDone={onDismiss} />
         <SectionList
           sections={sections}
-          keyExtractor={(item) => item.id}
+          initialNumToRender={100}
+          removeClippedSubviews={false}
+          keyExtractor={(item) => item.id.toString()}
           renderItem={renderItem}
           renderSectionHeader={renderSectionHeader}
           ItemSeparatorComponent={renderSeparator}
