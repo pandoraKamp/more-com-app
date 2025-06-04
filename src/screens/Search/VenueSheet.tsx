@@ -34,11 +34,10 @@ export const VenueSheet = forwardRef<ActionSheetRef, VenueSheetProps>((props, re
     return venues.ids
       .map((id) => {
         const venue = venues.byId[id];
-        return venue?.name ? { id, name: venue.name } : null;
+        return venue.name ? { id, name: venue.name } : null;
       })
       .filter(Boolean);
   }, [venues]);
-
 
   const sections = useMemo(() => groupByFirstLetter(venuesList), [venuesList]);
 
@@ -62,20 +61,20 @@ export const VenueSheet = forwardRef<ActionSheetRef, VenueSheetProps>((props, re
           />
         );
       },
-    [selectedVenues],
+    [selectedVenues, sections],
   );
 
   const renderSectionHeader = useMemo(
     () =>
       ({ section }: { section: { title: string } }) =>
         (
-    <View key={section.title}>
-      <Spacer spacing={8} />
-      <Text style={styles.label} key={section.title}>
-        {section.title}
-      </Text>
-      <Spacer spacing={8} />
-    </View>
+          <View key={section.title}>
+            <Spacer spacing={8} />
+            <Text style={styles.label} key={section.title}>
+              {section.title}
+            </Text>
+            <Spacer spacing={8} />
+          </View>
         ),
     [],
   );
