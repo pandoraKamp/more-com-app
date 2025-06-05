@@ -10,6 +10,9 @@ type UseFilteredEventsParams = {
   selectedSubCategoryIds: number[];
   selectedAreas: string[];
   range: { startDate: Dayjs; endDate: Dayjs };
+  userCoords: { longitude: null; latitude: null };
+  hasSelectedNearMe: boolean;
+  nearbyVenues: number[];
 };
 
 export function useFilteredEvents({
@@ -20,6 +23,9 @@ export function useFilteredEvents({
   selectedSubCategoryIds,
   selectedAreas,
   range,
+  userCoords,
+  hasSelectedNearMe,
+  nearbyVenues,
 }: UseFilteredEventsParams): string[] {
   return useMemo(() => {
     return events.ids.filter((id) => {
@@ -64,6 +70,12 @@ export function useFilteredEvents({
         const eventSubIds = event.subCategoryIds || [];
         const hasMatch = selectedSubCategoryIds.some((sid) => eventSubIds.includes(sid));
         if (!hasMatch) return false;
+      }
+
+      // 5. Filter by nearest distance (200km radius)
+      if (hasSelectedNearMe) {
+        const isNearby = event.venueIds.some((id) => nearbyVenues.includes(id));
+        if (!isNearby) return false;
       }
 
       return true;

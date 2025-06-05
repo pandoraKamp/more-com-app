@@ -19,7 +19,8 @@ const SearchStack = () => {
       selectedChipId: null,
       selectedAreas: [],
       selectedVenueIds: [],
-      selectedCountry: selectedCountry,
+      selectedNearMe: false,
+      userCoords: { altitude: null, latitude: null },
     },
   });
 

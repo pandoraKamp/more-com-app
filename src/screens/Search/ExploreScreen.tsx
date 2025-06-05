@@ -6,10 +6,10 @@ import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useFormContext } from 'react-hook-form';
 import { useFocusEffect } from '@react-navigation/native';
 import Intercom, { Visibility } from '@intercom/intercom-react-native';
-import Container from '@components/Container';
 
 import { useEventStore, useUserStore } from '@store';
 import { useFilteredEvents } from '../../hooks/useFilterEvents';
+import { getNearbyVenues } from '../../helpers/locationUtils';
 
 import SearchHeader from './SearchHeader';
 import Spacer from '@components/Spacer';
@@ -30,8 +30,6 @@ type ExploreScreenProps = {
   };
 };
 
-let hasExploreScreenMounted = false;
-
 const ExploreScreen = (props: ExploreScreenProps) => {
   const t = useT();
   const { navigation, route } = props;
@@ -46,7 +44,13 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   const range = watch('range');
   const selectedAreas = watch('selectedAreas');
   const selectedVenueIds = watch('selectedVenueIds');
+  const userCoords = watch('userCoords');
+  const hasSelectedNearMe = watch('selectedNearMe');
   const { selectedLanguage, selectedCountry } = useUserStore();
+  const nearbyVenues = getNearbyVenues(venues.byId, venues.ids, userCoords, 200);
+  const nearbyVenueIds = useMemo(() => nearbyVenues.map((venue) => venue.id), [nearbyVenues]);
+
+  console.log({ nearbyVenueIds });
 
   useFocusEffect(() => {
     Intercom.setLauncherVisibility(Visibility.GONE);
@@ -64,6 +68,9 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     selectedSubCategoryIds,
     selectedAreas: [...selectedAreas, ...selectedVenueIds],
     range,
+    userCoords,
+    hasSelectedNearMe,
+    nearbyVenues: nearbyVenueIds,
   });
 
   const addSubCategory = (id: number) => {

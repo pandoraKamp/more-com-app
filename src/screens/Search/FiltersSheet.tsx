@@ -37,6 +37,7 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
   const range = watch('range');
   const areas = watch('selectedAreas');
   const selectedVenues = watch('selectedVenueIds');
+  const hasSelectedNearMe = watch('selectedNearMe');
   const initialValuesRef = useRef(getValues());
   const [isSeaching, setIsSearching] = useState(false);
   const { venues } = useEventStore();
@@ -73,7 +74,7 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
                 <FilterCalendar />
               </FiltersExpandable>
               <Spacer spacing={8} />
-              <FiltersExpandable label={t('Where')} selectedValue={formattedAreas} defaultValue={'Anywhere'}>
+              <FiltersExpandable label={t('Where')} selectedValue={hasSelectedNearMe ? 'Κοντά μου' : formattedAreas} defaultValue={'Anywhere'}>
                 <LocationFilter onPress={() => setIsSearching(true)} />
               </FiltersExpandable>
               <Spacer spacing={8} />

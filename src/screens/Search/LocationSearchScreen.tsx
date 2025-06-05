@@ -24,7 +24,6 @@ const LocationSearchScreen = ({ onClose }) => {
   const { venueAreas, venues } = useEventStore();
   const extraHeight = Platform.OS === 'ios' ? top : 16;
   const [searchPhrase, setSearchPhrase] = useState<string>(null);
-  const [userLocation, setUserLocation] = useState(null);
   const { control } = useFormContext();
   const {
     field: { value, onChange },
@@ -32,6 +31,12 @@ const LocationSearchScreen = ({ onClose }) => {
   const {
     field: { value: venueValue, onChange: onChangeVenue },
   } = useController({ name: 'selectedVenueIds', control });
+  const {
+    field: { value: hasSelectedNearMe, onChange: onChangeNearMe },
+  } = useController({ name: 'selectedNearMe', control });
+  const {
+    field: { onChange: onChangeUserCoords },
+  } = useController({ name: 'userCoords', control });
 
   useEffect(() => {
     searchInputRef?.current?.focus();
@@ -82,7 +87,6 @@ const LocationSearchScreen = ({ onClose }) => {
       ...(venueSection.data.length > 0 ? [venueSection] : []),
     ];
 
-    console.log('Filtered areas being set:', filtered);
     setFilteredAreas(filtered);
   }, [searchPhrase, venueAreas, venues]);
 
@@ -90,7 +94,8 @@ const LocationSearchScreen = ({ onClose }) => {
     try {
       Geolocation.getCurrentPosition(
         (position) => {
-          setUserLocation({
+          onChangeNearMe(!hasSelectedNearMe);
+          onChangeUserCoords({
             latitude: position.coords.latitude,
             longitude: position.coords.longitude,
           });

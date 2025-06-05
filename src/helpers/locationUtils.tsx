@@ -27,3 +27,33 @@ export const groupByFirstLetter = (items: { id: string; name: string }[]) => {
       data: data.sort((a, b) => a.name.localeCompare(b.name)),
     }));
 };
+
+const haversineDistance = (lat1, lon1, lat2, lon2) => {
+  const R = 6371;
+  const toRad = (value) => (value * Math.PI) / 180;
+
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+};
+
+export const getNearbyVenues = (venuesById, venueIds, userLocation, maxDistanceKm = 200) => {
+  return venueIds
+    .map((venueId) => {
+      const venue = venuesById[venueId];
+      const distance = haversineDistance(
+        userLocation.latitude,
+        userLocation.longitude,
+        venue.latitude,
+        venue.longitude,
+      );
+      return { ...venue, distance };
+    })
+    .filter((venue) => venue.distance <= maxDistanceKm)
+    .sort((a, b) => a.distance - b.distance) //sort based on distance
+    .slice(0, 3); //get the top 3 closest venues
+};
