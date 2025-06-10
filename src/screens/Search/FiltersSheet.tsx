@@ -27,7 +27,7 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
   const t = useT();
   const { onDismiss } = props;
   const { height: screenHeight } = Dimensions.get('window');
-  const { top, bottom } = useSafeAreaInsets();
+  const { top } = useSafeAreaInsets();
   const extraHeight = Platform.OS === 'ios' ? top : 16;
   const {
     watch,
