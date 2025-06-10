@@ -50,8 +50,6 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   const nearbyVenues = getNearbyVenues(venues.byId, venues.ids, userCoords, 200);
   const nearbyVenueIds = useMemo(() => nearbyVenues.map((venue) => venue.id), [nearbyVenues]);
 
-  console.log({ nearbyVenueIds });
-
   useFocusEffect(() => {
     Intercom.setLauncherVisibility(Visibility.GONE);
   });
@@ -68,7 +66,6 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     selectedSubCategoryIds,
     selectedAreas: [...selectedAreas, ...selectedVenueIds],
     range,
-    userCoords,
     hasSelectedNearMe,
     nearbyVenues: nearbyVenueIds,
   });

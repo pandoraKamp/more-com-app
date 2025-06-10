@@ -10,7 +10,6 @@ type UseFilteredEventsParams = {
   selectedSubCategoryIds: number[];
   selectedAreas: string[];
   range: { startDate: Dayjs; endDate: Dayjs };
-  userCoords: { longitude: null; latitude: null };
   hasSelectedNearMe: boolean;
   nearbyVenues: number[];
 };
@@ -23,7 +22,6 @@ export function useFilteredEvents({
   selectedSubCategoryIds,
   selectedAreas,
   range,
-  userCoords,
   hasSelectedNearMe,
   nearbyVenues,
 }: UseFilteredEventsParams): string[] {
