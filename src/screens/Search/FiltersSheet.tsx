@@ -18,6 +18,7 @@ import { PrimaryButton } from '@components/buttons';
 import FilterCalendar from './FilterCalendar';
 import LocationFilter from './LocationFilter';
 import LocationSearchScreen from './LocationSearchScreen';
+import AccessibilityFilter from './AccessibilityFilter';
 
 type FiltersSheetProps = {};
 
@@ -66,8 +67,7 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
     >
       {!isSeaching ? (
         <>
-    
-          <View style={[{ height: screenHeight - extraHeight, paddingHorizontal: 16}]}>
+          <View style={[{ height: screenHeight - extraHeight, paddingHorizontal: 16 }]}>
             <BottomSheetHeader title={t('Filters')} onClose={handleCancel} />
             <ScrollView showsVerticalScrollIndicator={false}>
               <FiltersExpandable label={t('When')} selectedValue={selectedDates} defaultValue={'Anytime'}>
@@ -78,7 +78,9 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
                 <LocationFilter onPress={() => setIsSearching(true)} />
               </FiltersExpandable>
               <Spacer spacing={8} />
-              <FiltersExpandable label={t('Facilities')} selectedValue={null} defaultValue={'Any'}></FiltersExpandable>
+              <FiltersExpandable label={t('Facilities')} selectedValue={null} defaultValue={'Any'}>
+                <AccessibilityFilter />
+              </FiltersExpandable>
               <Spacer spacing={8} />
               <FiltersExpandable label={t('Sorting')} selectedValue={null} defaultValue={'Default'}></FiltersExpandable>
             </ScrollView>

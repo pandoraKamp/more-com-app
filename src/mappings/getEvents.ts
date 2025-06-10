@@ -1,6 +1,7 @@
 import dayjs, { Dayjs } from 'dayjs';
 
 import { Entity, EventEntity, VenueEntity } from '../types/events';
+import { ACCESSIBILITY_OPTIONS } from '../constants/search';
 
 const getSortedEvents = (dates: string[]): Dayjs[] => {
   if (!dates || dates.length === 0) return [dayjs()];
@@ -19,6 +20,12 @@ const getEventDate = (dates: Dayjs[]): string => {
   return sameMonth
     ? `${first.format('D')} - ${last.format('D MMM')}`
     : `${first.format('D MMM')} - ${last.format('D MMM')}`;
+};
+
+const getAccessibility = (event: EventEntity) => {
+  return Object.values(ACCESSIBILITY_OPTIONS)
+    .filter((option) => event?.accessibility & option.bit)
+    .map((result) => result.id);
 };
 
 export const mapEventData = (events: any[]): Entity<EventEntity> => {
@@ -55,6 +62,7 @@ export const mapEventData = (events: any[]): Entity<EventEntity> => {
         isFeatured: event.isFeatured,
         isRecentlyAdded: event.isRecentlyAdded,
         redirectUrl: event.redirectUrl,
+        accessibility: getAccessibility(event),
       },
     };
     finalEvents.ids = [...finalEvents.ids, event.id];

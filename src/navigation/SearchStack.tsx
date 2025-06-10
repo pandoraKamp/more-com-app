@@ -6,12 +6,10 @@ import SearchScreen from '@screens/Search/SearchScreen';
 import ExploreScreen from '@screens/Search/ExploreScreen';
 import MapScreen from '@screens/Search/MapScreen';
 import EventDetailsScreen from '@screens/Home/EventDetailsScreen';
-import { useUserStore } from '@store';
 
 const Stack = createNativeStackNavigator();
 
 const SearchStack = () => {
-  const { selectedCountry } = useUserStore();
 
   const methods = useForm({
     defaultValues: {
@@ -21,6 +19,9 @@ const SearchStack = () => {
       selectedVenueIds: [],
       selectedNearMe: false,
       userCoords: { altitude: null, latitude: null },
+      selectedAccessibility: [],
+      hasSelectedParking: null,
+      hasSelectedSeats: null,
     },
   });
 

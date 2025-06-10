@@ -10,7 +10,7 @@ type SheetItemProps = {
   isSelected: boolean;
   hasButton: boolean;
   onToggle: () => void;
-  onPress: () => void;
+  onPress?: () => void;
 };
 
 const SheetItem = (props: SheetItemProps) => {

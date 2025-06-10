@@ -235,6 +235,7 @@ const mockData = {
         isPopular: true,
         isFeatured: false,
         isRecentlyAdded: true,
+        accessibility: 554,
         redirectUrl: 'tickets/music/blend/seds/velocity/ihatemodels-999999999-yasmingardezi',
       },
       {
@@ -250,6 +251,7 @@ const mockData = {
         isPopular: false,
         isFeatured: true,
         isRecentlyAdded: true,
+        accessibility: 42,
         redirectUrl: 'tickets/music/bloody-hawk-live-stin-athina-1/',
       },
       {
