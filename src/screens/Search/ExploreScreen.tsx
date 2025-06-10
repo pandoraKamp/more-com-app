@@ -46,6 +46,9 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   const selectedVenueIds = watch('selectedVenueIds');
   const userCoords = watch('userCoords');
   const hasSelectedNearMe = watch('selectedNearMe');
+  const selectedAccessibility = watch('selectedAccessibility');
+  const hasSelectedParking = watch('hasSelectedParking');
+  const hasSelectedSeats = watch('hasSelectedSeats');
   const { selectedLanguage, selectedCountry } = useUserStore();
   const nearbyVenues = getNearbyVenues(venues.byId, venues.ids, userCoords, 200);
   const nearbyVenueIds = useMemo(() => nearbyVenues.map((venue) => venue.id), [nearbyVenues]);
@@ -68,8 +71,11 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     range,
     hasSelectedNearMe,
     nearbyVenues: nearbyVenueIds,
+    selectedAccessibility,
+    hasSelectedParking,
+    hasSelectedSeats
   });
-
+  
   const addSubCategory = (id: number) => {
     setSelectedSubCategoryIds((prev) => [id, ...prev]);
   };

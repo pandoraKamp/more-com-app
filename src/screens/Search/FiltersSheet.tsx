@@ -9,6 +9,7 @@ import { useFormContext } from 'react-hook-form';
 import { useEventStore } from '@store';
 import { getSelectedDates } from '../../helpers/calendarUtils';
 import { getFormattedAreas, getSelectedAreas } from '../../helpers/locationUtils';
+import { getSelectedAccessibility } from '../../helpers/accessibilityUtils';
 
 import Spacer from '@components/Spacer';
 import BottomSheetHeader from '@screens/Profile/MyProfile/components/BottomSheetHeader';
@@ -37,12 +38,15 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
   } = useFormContext();
   const range = watch('range');
   const areas = watch('selectedAreas');
+  const selectedAccessibility = watch('selectedAccessibility');
+  const hasSelectedParking = watch('hasSelectedParking');
+  const hasSelectedSeats = watch('hasSelectedSeats');
   const selectedVenues = watch('selectedVenueIds');
   const hasSelectedNearMe = watch('selectedNearMe');
   const initialValuesRef = useRef(getValues());
   const [isSeaching, setIsSearching] = useState(false);
   const { venues } = useEventStore();
-  
+
   const handleCancel = () => {
     //In case the user dismisses the sheet undo all the changes made
     isDirty && reset(initialValuesRef.current, { keepDefaultValues: true });
@@ -52,6 +56,7 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
   const selectedDates = useMemo(() => getSelectedDates(range), [range]);
   const selectedAreas = getSelectedAreas([...areas, ...selectedVenues], venues);
   const formattedAreas = getFormattedAreas(selectedAreas);
+  const formattedAccessibility = getSelectedAccessibility(hasSelectedParking, hasSelectedSeats, selectedAccessibility);
 
   const onSubmit = useCallback(() => {
     onDismiss();
@@ -74,11 +79,19 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
                 <FilterCalendar />
               </FiltersExpandable>
               <Spacer spacing={8} />
-              <FiltersExpandable label={t('Where')} selectedValue={hasSelectedNearMe ? 'Κοντά μου' : formattedAreas} defaultValue={'Anywhere'}>
+              <FiltersExpandable
+                label={t('Where')}
+                selectedValue={hasSelectedNearMe ? 'Κοντά μου' : formattedAreas}
+                defaultValue={'Anywhere'}
+              >
                 <LocationFilter onPress={() => setIsSearching(true)} />
               </FiltersExpandable>
               <Spacer spacing={8} />
-              <FiltersExpandable label={t('Facilities')} selectedValue={null} defaultValue={'Any'}>
+              <FiltersExpandable
+                label={t('Facilities')}
+                selectedValue={null}
+                defaultValue={formattedAccessibility ?? 'Any'}
+              >
                 <AccessibilityFilter />
               </FiltersExpandable>
               <Spacer spacing={8} />

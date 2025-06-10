@@ -12,6 +12,9 @@ type UseFilteredEventsParams = {
   range: { startDate: Dayjs; endDate: Dayjs };
   hasSelectedNearMe: boolean;
   nearbyVenues: number[];
+  selectedAccessibility: number[];
+  hasSelectedParking: boolean;
+  hasSelectedSeats: boolean;
 };
 
 export function useFilteredEvents({
@@ -24,6 +27,9 @@ export function useFilteredEvents({
   range,
   hasSelectedNearMe,
   nearbyVenues,
+  selectedAccessibility,
+  hasSelectedParking,
+  hasSelectedSeats
 }: UseFilteredEventsParams): string[] {
   return useMemo(() => {
     return events.ids.filter((id) => {
@@ -76,7 +82,25 @@ export function useFilteredEvents({
         if (!isNearby) return false;
       }
 
+      // 6. Filter events based on accessibility
+      if (selectedAccessibility.length > 0) {
+        const isAccessible = selectedAccessibility.some((acc: number) => event.accessibility.includes(acc));
+        if (!isAccessible) return false;
+      }
+
+      // 7. Filter events based on parking availability
+      if (hasSelectedParking) {
+        const hasParking = event.hasParking;
+        if (!hasParking) return false;
+      }
+
+      // 7. Filter events based on seat availability
+      if (hasSelectedSeats) {
+        const hasSeats = event.hasAvailableSeats === true;
+        if (!hasSeats) return false;
+      }
+
       return true;
     });
-  }, [events, venues, selectedAreas, categoryId, isAllEvents, selectedSubCategoryIds, range]);
+  }, [events, venues, selectedAreas, categoryId, isAllEvents, selectedSubCategoryIds, range, selectedAccessibility, hasSelectedParking]);
 }

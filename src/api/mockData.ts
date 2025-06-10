@@ -236,6 +236,8 @@ const mockData = {
         isFeatured: false,
         isRecentlyAdded: true,
         accessibility: 554,
+        hasParking: true,
+        isSoldOut: true,
         redirectUrl: 'tickets/music/blend/seds/velocity/ihatemodels-999999999-yasmingardezi',
       },
       {
@@ -252,6 +254,8 @@ const mockData = {
         isFeatured: true,
         isRecentlyAdded: true,
         accessibility: 42,
+        hasParking: true,
+        isSoldOut: true,
         redirectUrl: 'tickets/music/bloody-hawk-live-stin-athina-1/',
       },
       {
@@ -267,6 +271,8 @@ const mockData = {
         isPopular: true,
         isFeatured: true,
         isRecentlyAdded: true,
+        hasParking: false,
+        isSoldOut: true,
         redirectUrl: 'tickets/music/festival/release-athens-2025/avenged-sevenfold/',
       },
       {

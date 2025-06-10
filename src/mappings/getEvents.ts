@@ -63,6 +63,8 @@ export const mapEventData = (events: any[]): Entity<EventEntity> => {
         isRecentlyAdded: event.isRecentlyAdded,
         redirectUrl: event.redirectUrl,
         accessibility: getAccessibility(event),
+        hasParking: event.hasParking,
+        hasAvailableSeats: !event.isSoldOut
       },
     };
     finalEvents.ids = [...finalEvents.ids, event.id];

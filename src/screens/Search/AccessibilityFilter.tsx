@@ -36,10 +36,7 @@ const AccessibilityFilter = () => {
       {
         id: 1,
         title: 'Accessibility',
-        data: Object.entries(ACCESSIBILITY_OPTIONS).map(([id, option]) => ({
-          id,
-          text: option.text,
-        })),
+        data: Object.values(ACCESSIBILITY_OPTIONS),
         type: 'accessibility',
       },
       {
@@ -73,30 +70,50 @@ const AccessibilityFilter = () => {
         isSelected = selectedAccessibility.includes(item.id);
         onToggle = () => toggleSelection(item.id);
       } else if (section.type === 'parking') {
-        if (hasSelectedParking) {
-          isSelected = item.id === 'Yes' ? hasSelectedParking : !hasSelectedParking;
-        } else {
-          isSelected = false;
-        }
-        onToggle = () => (hasSelectedParking ? onChangeParking(null) : onChangeParking(!hasSelectedParking));
+        // Determine isSelected only if hasSelectedParking is not null
+        isSelected =
+          hasSelectedParking !== null &&
+          ((item.id === 'Yes' && hasSelectedParking === true) || (item.id === 'No' && hasSelectedParking === false));
+
+        onToggle = () => {
+          if (item.id === 'Yes') {
+            // Toggle Yes selection
+            if (hasSelectedParking === true) {
+              onChangeParking(null); // Deselect
+            } else {
+              onChangeParking(true); // Select Yes
+            }
+          } else {
+            // Toggle No selection
+            if (hasSelectedParking === false) {
+              onChangeParking(null); // Deselect
+            } else {
+              onChangeParking(false); // Select No
+            }
+          }
+        };
       } else if (section.type === 'seats') {
-        if (hasSelectedSeats) {
-          isSelected = item.id === 'Yes' ? hasSelectedSeats : !hasSelectedSeats;
-        } else {
-          isSelected = false;
-        }
-        onToggle = () => (hasSelectedSeats ? onChangeSeats(null) : onChangeSeats(!hasSelectedSeats));
+        isSelected =
+          hasSelectedSeats !== null &&
+          ((item.id === 'Yes' && hasSelectedSeats === true) || (item.id === 'No' && hasSelectedSeats === false));
+        onToggle = () => {
+          if (item.id === 'Yes') {
+            if (hasSelectedSeats === true) {
+              onChangeSeats(null);
+            } else {
+              onChangeSeats(true);
+            }
+          } else {
+            if (hasSelectedSeats === false) {
+              onChangeSeats(null);
+            } else {
+              onChangeSeats(false);
+            }
+          }
+        };
       }
 
-      return (
-        <SheetItem
-          key={item.id}
-          item={item.text}
-          isSelected={isSelected}
-          onToggle={onToggle}
-          hasButton={false}
-        />
-      );
+      return <SheetItem key={item.id} item={item.text} isSelected={isSelected} onToggle={onToggle} hasButton={false} />;
     },
     [selectedAccessibility, hasSelectedParking, hasSelectedSeats],
   );
