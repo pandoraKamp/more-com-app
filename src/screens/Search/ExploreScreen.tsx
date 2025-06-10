@@ -220,26 +220,7 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     color: Theme.colors.darkBlue[900],
   },
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
   row: { flexDirection: 'row', alignItems: 'center' },
-  filterButton: {
-    fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.body2,
-    color: Theme.colors.purple[500],
-  },
-  dotMarker: {
-    height: 4,
-    width: 4,
-    borderRadius: 2,
-    backgroundColor: Theme.colors.purple[500],
-    position: 'absolute',
-    top: 0,
-    right: 0,
-  },
 });
 
 export default ExploreScreen;
