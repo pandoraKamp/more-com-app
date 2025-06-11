@@ -1,7 +1,8 @@
-import { useEventStore, useUserStore } from '@store';
-import React, { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useRef } from 'react';
-import { Dimensions, FlatList, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import React, { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Dimensions, FlatList, Platform, StyleSheet, View } from 'react-native';
 import Carousel from 'react-native-reanimated-carousel';
+
+import { useEventStore, useUserStore } from '@store';
 
 import HomeArtCard from '../Home/HomeArtsCard';
 
@@ -23,12 +24,18 @@ const MapsCarousel = (props: MapsCarouselProps) => {
   const { selectedLanguage, selectedCountry } = useUserStore();
   const CAROUSEL_HEIGHT = useMemo(() => (Platform.OS === 'android' ? 120 : 80), [Platform]);
   const flatListRef = useRef<FlatList>(null);
+  const [showEvents, setShowEvents] = useState(true);
+
+  useEffect(() => {
+    console.log(selectedEventId);
+    setShowEvents(visibleEvents.includes(selectedEventId));
+  }, [selectedEventId, visibleEvents]);
 
   useEffect(() => {
     const index = visibleEvents.findIndex((id) => id === selectedEventId);
     if (index !== -1) {
-      ref?.current?.scrollTo({ index, animated: true });
-      flatListRef.current?.scrollToIndex({ index, animated: true });
+      setTimeout(() => ref?.current?.scrollTo({ index, animated: false }), 0);
+      flatListRef.current?.scrollToIndex({ index, animated: false });
     }
   }, [selectedEventId, visibleEvents]);
 
@@ -58,10 +65,28 @@ const MapsCarousel = (props: MapsCarouselProps) => {
     );
   };
 
-  return (
+  const renderSingleItem = ({ item }: { item: number }) => {
+    const event = events.byId[item];
+    return (
+      <View style={{ height: 80 }}>
+        <HomeArtCard
+          imageUrl={event.imageUrl}
+          title={event.name}
+          date={event.date}
+          venue={event.venue}
+          isFavorite={favorites.includes(item)}
+          isLoading={false}
+          style={[{ width: SCREEN_WIDTH - 32 }, { marginHorizontal: 16 }]}
+          url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${event.redirectUrl}`}
+        />
+      </View>
+    );
+  };
+
+  return showEvents ? (
     <View style={[styles.floatingList, { height: CAROUSEL_HEIGHT }]} pointerEvents="box-none">
       {visibleEvents.length === 1 ? (
-        renderItem({ item: visibleEvents[0] })
+        renderSingleItem({ item: visibleEvents[0] })
       ) : visibleEvents.length === 2 ? (
         <FlatList
           ref={flatListRef}
@@ -109,7 +134,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
         />
       )}
     </View>
-  );
+  ) : null;
 };
 
 const styles = StyleSheet.create({
