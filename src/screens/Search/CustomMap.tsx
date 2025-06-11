@@ -67,6 +67,9 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       const visibleSet = new Set(visibleEventIds);
       const stillVisible = prevVisibleEvents.filter((id) => visibleSet.has(id));
       const newVisible = [...visibleSet].filter((id) => !stillVisible.includes(id));
+      if (![...stillVisible, ...newVisible].includes(selectedEventId)) {
+        setSelectedEventId(null);
+      }
       return [...stillVisible, ...newVisible];
     });
   };
