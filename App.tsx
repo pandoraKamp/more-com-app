@@ -54,10 +54,9 @@ function App(): JSX.Element {
       //if user's country is supported by more.com (Belgium, Greece, Bulgaria, Croatia, Cyprus, Netherlands, Romania, Potugal, Luxemburg)
       //set the selectedCountry to the user's country
       //else set the country to Greece
-      countries.some((country) => country.countryCode === userCountry) ? setSelectedCountry(userCountry) : 'GR';
+      countries.some((country) => country.countryCode === userCountry) ? setSelectedCountry(userCountry) : setSelectedCountry('GR');
     }
   }, [selectedCountry]);
-
   useEffect(() => {
     DeviceInfo.getManufacturer().then((m) => {
       const huawei = m.toLowerCase() === 'huawei';
