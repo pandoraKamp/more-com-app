@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { SafeAreaView, StyleSheet, View } from 'react-native';
 import Geolocation from 'react-native-geolocation-service';
+import Intercom, { Visibility } from '@intercom/intercom-react-native';
+import { useFocusEffect } from '@react-navigation/native';
 
 import { useUserStore } from '@store';
 import { requestLocationPermission } from '../../helpers/locationPermissions';
@@ -19,6 +21,10 @@ const MapScreen = ({ navigation }) => {
   const [showEvents, setShowEvents] = useState(false);
   const { isHuaweiDevice } = useUserStore();
   const [userLocation, setUserLocation] = useState(null);
+
+  useFocusEffect(() => {
+    Intercom.setLauncherVisibility(Visibility.GONE);
+  });
 
   useEffect(() => {
     requestLocationPermission(getUserLocation);

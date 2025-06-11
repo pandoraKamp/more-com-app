@@ -1,7 +1,7 @@
 import { useEventStore, useUserStore } from '@store';
-import React, { Dispatch, ForwardedRef, forwardRef, Ref, SetStateAction, useCallback, useEffect, useRef } from 'react';
-import { Dimensions, Platform, StyleSheet, View } from 'react-native';
-import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+import React, { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useRef } from 'react';
+import { Dimensions, FlatList, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import Carousel from 'react-native-reanimated-carousel';
 
 import HomeArtCard from '../Home/HomeArtsCard';
 
@@ -21,11 +21,14 @@ const MapsCarousel = (props: MapsCarouselProps) => {
   const CARD_WIDTH = SCREEN_WIDTH * 0.8;
   const ref = useRef(null);
   const { selectedLanguage, selectedCountry } = useUserStore();
+  const CAROUSEL_HEIGHT = useMemo(() => (Platform.OS === 'android' ? 120 : 80), [Platform]);
+  const flatListRef = useRef<FlatList>(null);
 
   useEffect(() => {
     const index = visibleEvents.findIndex((id) => id === selectedEventId);
     if (index !== -1) {
       ref?.current?.scrollTo({ index, animated: true });
+      flatListRef.current?.scrollToIndex({ index, animated: true });
     }
   }, [selectedEventId, visibleEvents]);
 
@@ -56,27 +59,55 @@ const MapsCarousel = (props: MapsCarouselProps) => {
   };
 
   return (
-    <View style={styles.floatingList} pointerEvents="box-none">
-      <Carousel
-        ref={ref}
-        keyExtractor={(item: string) => item}
-        vertical={false}
-        loop={visibleEvents.length > 1}
-        autoPlay={false}
-        data={visibleEvents}
-        width={SCREEN_WIDTH}
-        mode="parallax"
-        pagingEnabled={true}
-        modeConfig={{
-          parallaxScrollingOffset: 70,
-          parallaxScrollingScale: 1,
-          parallaxAdjacentItemScale: 1,
-        }}
-        panGestureHandlerProps={{ activeOffsetX: [-10, 10] }}
-        height={Platform.OS === 'android' ? 120 : 80}
-        onSnapToItem={onSnapToItem}
-        renderItem={renderItem}
-      />
+    <View style={[styles.floatingList, { height: CAROUSEL_HEIGHT }]} pointerEvents="box-none">
+      {visibleEvents.length === 1 ? (
+        renderItem({ item: visibleEvents[0] })
+      ) : visibleEvents.length === 2 ? (
+        <FlatList
+          ref={flatListRef}
+          data={visibleEvents}
+          keyExtractor={(item) => item.toString()}
+          renderItem={renderItem}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          pagingEnabled
+          snapToAlignment="center"
+          decelerationRate="fast"
+          getItemLayout={(_, index) => ({
+            length: CARD_WIDTH,
+            offset: CARD_WIDTH * index,
+            index,
+          })}
+          onMomentumScrollEnd={(e) => {
+            const index = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
+            const eventId = visibleEvents[index];
+            if (eventId !== selectedEventId) {
+              setSelectedEventId(eventId);
+            }
+          }}
+        />
+      ) : (
+        <Carousel
+          ref={ref}
+          keyExtractor={(item: string) => item}
+          vertical={false}
+          loop={visibleEvents.length > 2}
+          autoPlay={false}
+          data={visibleEvents}
+          width={SCREEN_WIDTH}
+          mode="parallax"
+          pagingEnabled={true}
+          modeConfig={{
+            parallaxScrollingOffset: 70,
+            parallaxScrollingScale: 1,
+            parallaxAdjacentItemScale: 1,
+          }}
+          panGestureHandlerProps={{ activeOffsetX: [-10, 10] }}
+          height={CAROUSEL_HEIGHT}
+          onSnapToItem={onSnapToItem}
+          renderItem={renderItem}
+        />
+      )}
     </View>
   );
 };

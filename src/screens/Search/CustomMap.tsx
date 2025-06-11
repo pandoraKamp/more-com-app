@@ -1,9 +1,8 @@
 import React, { useEffect } from 'react';
 import { forwardRef, useCallback, useMemo, useRef } from 'react';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import MapView from 'react-native-map-clustering';
 import { Marker } from 'react-native-maps';
-import { TCarouselProps } from 'react-native-re-carousel';
 
 import { useEventStore } from '@store';
 
@@ -19,7 +18,7 @@ type CustomMapProps = {
   userLocation: { latitude: number; longitude: number } | null;
   visibleEvents: number[];
   isHuaweiDevice: boolean;
-  carouselRef: React.RefObject<<T>(props: React.PropsWithChildren<TCarouselProps<T>>) => JSX.Element>;
+  carouselRef: React.RefObject<<T>(props: React.PropsWithChildren<T>) => JSX.Element>;
   isProgrammaticScrollRef: React.RefObject<boolean>;
   selectedEventId: number;
   setShowEvents: (show: boolean) => void;
@@ -52,13 +51,16 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
 
     const visibleEventIds = events.ids.filter((eventId) => {
       const event = events.byId[eventId];
-      const venueId = event.venueIds?.[0];
-      const venue = venues.byId[venueId];
-      if (!venue) return false;
+      if (!event.venueIds || event.venueIds.length === 0) return false;
 
-      return (
-        venue.latitude >= latMin && venue.latitude <= latMax && venue.longitude >= lngMin && venue.longitude <= lngMax
-      );
+      return event.venueIds.some((venueId) => {
+        const venue = venues.byId[venueId];
+        if (!venue) return false;
+
+        return (
+          venue.latitude >= latMin && venue.latitude <= latMax && venue.longitude >= lngMin && venue.longitude <= lngMax
+        );
+      });
     });
 
     setVisibleEvents((prevVisibleEvents) => {
@@ -82,12 +84,12 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       </Marker>
     ) : null;
   }, [userLocation]);
-  
+
   const renderMarkers = useMemo(() => {
     return points.map((point, index) => {
       const { eventId, venueId, coordinates } = point;
       const isSelected = selectedEventId === eventId;
-  
+
       return (
         <Marker
           key={`marker-${eventId}-${isSelected ? 'selected' : 'default'}`}
@@ -104,7 +106,6 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       );
     });
   }, [points, selectedEventId]);
-  
 
   const renderCluster = (cluster) => {
     const { id, geometry, onPress, properties } = cluster;
@@ -154,6 +155,14 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     );
   }
 
+  const mapStyle = [
+    {
+      featureType: 'poi',
+      elementType: 'all',
+      stylers: [{ visibility: 'off' }],
+    },
+  ];
+
   return (
     <MapView
       ref={ref}
@@ -169,6 +178,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       superClusterRef={superClusterRef}
       showsBuildings={false}
       moveOnMarkerPress={false}
+      customMapStyle={Platform.OS === 'android' ? mapStyle : []}
     >
       {renderMarkers}
       {renderUserMarker}
