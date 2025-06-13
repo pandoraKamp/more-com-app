@@ -19,6 +19,7 @@ export type EventEntity = {
   isFeatured: boolean;
   isRecentlyAdded: boolean;
   redirectUrl: string;
+  tags: string[];
 };
 
 export type VenueEntity = {

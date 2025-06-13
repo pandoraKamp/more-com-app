@@ -54,6 +54,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     selectedVenueIds,
     hasSelectedNearMe,
     sorting,
+    tags
   ] = watch([
     FORM_FIELDS.RANGE,
     FORM_FIELDS.USER_COORDS,
@@ -64,6 +65,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     FORM_FIELDS.SELECTED_VENUE_IDS,
     FORM_FIELDS.SELECTED_NEAR_ME,
     FORM_FIELDS.SORTING,
+    FORM_FIELDS.SELECTED_TAGS
   ]);
   const nearbyVenues = getNearbyVenues(venues.byId, venues.ids, userCoords, 200);
   const nearbyVenueIds = useMemo(() => nearbyVenues.map((venue) => venue.id), [nearbyVenues]);
@@ -89,6 +91,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     selectedAccessibility,
     hasSelectedParking,
     hasSelectedSeats,
+    tags
   });
 
   const sortedEvents = useSortEvents({ sorting, filteredEvents, events });

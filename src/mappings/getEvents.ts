@@ -28,7 +28,7 @@ const getAccessibility = (event: EventEntity) => {
     .map((result) => result.id);
 };
 
-export const mapEventData = (events: any[]): Entity<EventEntity> => {
+export const mapEventData = (events: any[]): { finalEvents: Entity<EventEntity>; tags: string[] } => {
   if (events.length === 0)
     return {
       byId: {},
@@ -40,9 +40,10 @@ export const mapEventData = (events: any[]): Entity<EventEntity> => {
     ids: [],
   };
 
+  let tagSet: string[] = [];
+
   events.map((event: any) => {
     const sortedDates = getSortedEvents(event.dates);
-
     finalEvents.byId = {
       ...finalEvents.byId,
 
@@ -64,12 +65,14 @@ export const mapEventData = (events: any[]): Entity<EventEntity> => {
         redirectUrl: event.redirectUrl,
         accessibility: getAccessibility(event),
         hasParking: event.hasParking,
-        hasAvailableSeats: !event.isSoldOut
+        hasAvailableSeats: !event.isSoldOut,
+        tags: event.tags,
       },
     };
     finalEvents.ids = [...finalEvents.ids, event.id];
+    (event.tags || []).forEach((tag: string) => (!tagSet.includes(tag) ? (tagSet = [...tagSet, tag]) : null));
   });
-  return finalEvents;
+  return { finalEvents, tags: tagSet };
 };
 
 export const mapVenueData = (

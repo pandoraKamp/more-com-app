@@ -15,6 +15,7 @@ type UseFilteredEventsParams = {
   selectedAccessibility: number[];
   hasSelectedParking: boolean;
   hasSelectedSeats: boolean;
+  tags: string[];
 };
 
 export function useFilteredEvents({
@@ -30,6 +31,7 @@ export function useFilteredEvents({
   selectedAccessibility,
   hasSelectedParking,
   hasSelectedSeats,
+  tags,
 }: UseFilteredEventsParams): number[] {
   return useMemo(() => {
     const hasDateFilter = !!range.startDate || !!range.endDate;
@@ -94,6 +96,13 @@ export function useFilteredEvents({
 
       // 8. Filter by seat availability
       if (hasSelectedSeats && !event.hasAvailableSeats) return false;
+
+      // 10. Filter by selected tags
+      if (tags.length > 0) {
+        const eventTags = event.tags || [];
+        const hasMatch = eventTags.some((tag: string) => tags.includes(tag));
+        if (!hasMatch) return false;
+      }
 
       return true;
     });

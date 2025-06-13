@@ -1,3 +1,5 @@
+import { Theme } from '@theme';
+
 export const GREECE_COORDS = {
   latitude: 37.9838,
   longitude: 23.7275,
@@ -89,6 +91,7 @@ export const FORM_FIELDS = {
   HAS_SELECTED_PARKING: 'hasSelectedParking',
   HAS_SELECTED_SEATS: 'hasSelectedSeats',
   SORTING: 'sorting',
+  SELECTED_TAGS: 'selectedTags',
 };
 
 export const SORTING_VALUES = {
@@ -97,3 +100,17 @@ export const SORTING_VALUES = {
   POPULARITY: 'Popularity',
   DATE: 'Date',
 };
+export const TAG_COLOR_PAIRS = [
+  {
+    light: Theme.colors.oceanBlue[50],
+    dark: Theme.colors.oceanBlue[500],
+  },
+  {
+    light: Theme.colors.orange[100],
+    dark: Theme.colors.orange[500],
+  },
+  {
+    light: Theme.colors.yellow[100],
+    dark: Theme.colors.yellow[500],
+  },
+];

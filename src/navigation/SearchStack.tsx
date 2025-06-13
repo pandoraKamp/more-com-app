@@ -24,6 +24,7 @@ const SearchStack = () => {
       hasSelectedParking: null,
       hasSelectedSeats: null,
       sorting: SORTING_VALUES.DEFAULT,
+      selectedTags: []
     },
   });
 
@@ -58,7 +59,13 @@ const SearchStack = () => {
             animation: 'fade',
           }}
         />
-        <Stack.Screen name="EventDetails" component={EventDetailsScreen} />
+        <Stack.Screen
+          name="EventDetails"
+          component={EventDetailsScreen}
+          options={{
+            animation: 'fade',
+          }}
+        />
       </Stack.Navigator>
     </FormProvider>
   );

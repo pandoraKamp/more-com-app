@@ -6,7 +6,13 @@ import { Dimensions, Platform, ScrollView, StyleSheet, View } from 'react-native
 import { useFormContext } from 'react-hook-form';
 
 import { useEventStore } from '@store';
-import { getSelectedDates, getSelectedAccessibility, getFormattedAreas, getSelectedAreas, getFormattedStorting } from '../../helpers/search';
+import {
+  getSelectedDates,
+  getSelectedAccessibility,
+  getFormattedAreas,
+  getSelectedAreas,
+  getFormattedStorting,
+} from '../../helpers/search';
 
 import Spacer from '@components/Spacer';
 import BottomSheetHeader from '@screens/Profile/MyProfile/components/BottomSheetHeader';
@@ -18,6 +24,7 @@ import LocationFilter from './LocationFilter';
 import LocationSearchScreen from './LocationSearchScreen';
 import AccessibilityFilter from './AccessibilityFilter';
 import SortingFilter from './SortingFilter';
+import FilterTags from './FilterTags';
 
 import { FORM_FIELDS } from '../../constants/search';
 
@@ -26,6 +33,7 @@ type FiltersSheetProps = {};
 const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) => {
   const t = useT();
   const { onDismiss } = props;
+  const { tags, venues } = useEventStore();
   const { height: screenHeight } = Dimensions.get('window');
   const { top } = useSafeAreaInsets();
   const extraHeight = Platform.OS === 'ios' ? top : 16;
@@ -58,7 +66,6 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
 
   const initialValuesRef = useRef(getValues());
   const [isSeaching, setIsSearching] = useState(false);
-  const { venues } = useEventStore();
 
   const handleCancel = () => {
     //In case the user dismisses the sheet undo all the changes made
@@ -89,6 +96,7 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
           <View style={[{ height: screenHeight - extraHeight, paddingHorizontal: 16 }]}>
             <BottomSheetHeader title={t('Filters')} onClose={handleCancel} />
             <ScrollView showsVerticalScrollIndicator={false}>
+              {tags.length > 0 ? <FilterTags /> : null}
               <FiltersExpandable label={t('When')} selectedValue={selectedDates} defaultValue={'Anytime'}>
                 <FilterCalendar />
               </FiltersExpandable>

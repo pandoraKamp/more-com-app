@@ -238,6 +238,7 @@ const mockData = {
         accessibility: 554,
         hasParking: true,
         isSoldOut: true,
+        tags: ['rave'],
         redirectUrl: 'tickets/music/blend/seds/velocity/ihatemodels-999999999-yasmingardezi',
       },
       {
@@ -303,6 +304,7 @@ const mockData = {
         isPopular: false,
         isFeatured: true,
         isRecentlyAdded: true,
+        tags: ['offers'],
         redirectUrl: 'tickets/theater/martyras-katigorias/',
       },
       {
@@ -348,6 +350,7 @@ const mockData = {
         isPopular: false,
         isFeatured: true,
         isRecentlyAdded: true,
+        tags: ['summer', 'festival'],
         redirectUrl: 'tickets/happenings/festibal-athinon-epidaurou-2025/',
       },
       {
@@ -378,6 +381,7 @@ const mockData = {
         isPopular: false,
         isFeatured: true,
         isRecentlyAdded: true,
+        tags: ['summer', 'festival'],
         redirectUrl: 'tickets/music/helmos-mountain-festival-2025/',
       },
       {
@@ -393,6 +397,7 @@ const mockData = {
         isPopular: false,
         isFeatured: true,
         isRecentlyAdded: true,
+        tags: ['summer', 'festival'],
         redirectUrl: 'tickets/music/ejekt-festival-2025-green-day/',
       },
       {
@@ -483,6 +488,7 @@ const mockData = {
         isPopular: false,
         isFeatured: true,
         isRecentlyAdded: true,
+        tags: ['offers'],
         redirectUrl: 'tickets/cinemas/mickey-17/',
       },
       {
@@ -498,6 +504,7 @@ const mockData = {
         isPopular: false,
         isFeatured: true,
         isRecentlyAdded: true,
+        tags: ['offers'],
         redirectUrl: 'tickets/cinema/spirited-away-2001-hayao-miyazaki/',
       },
     ],

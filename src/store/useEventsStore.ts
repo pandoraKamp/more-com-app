@@ -48,6 +48,7 @@ type EventStoreState = {
     byId: Record<string, { city: string; venueIds: number[]; area: string }>;
     ids: string[];
   };
+  tags: string[];
   recentlySearchedEvents: number[];
   setRecentlySearchedEvents: (eventIds: number[]) => void;
 
@@ -87,6 +88,7 @@ const useEventStore = create(
         byId: {},
         ids: [],
       },
+      tags: [],
       recentlySearchedEvents: [],
       setRecentlySearchedEvents: (eventIds: number[] | ((prev: number[]) => number[])) =>
         set((state) => ({
@@ -106,7 +108,7 @@ const useEventStore = create(
         set({ loading: true, error: null });
         try {
           const events = await fetchEvents(country);
-          const normalizedEvents = mapEventData(events);
+          const { finalEvents, tags } = mapEventData(events);
           const { categories, subCategories } = await fetchCategories();
           const normalizedCategories = await mapCategoriesData(categories, events);
           const normalizedSubCategories = await mapSubcategoriesData(subCategories, events);
@@ -117,9 +119,10 @@ const useEventStore = create(
           set({
             categories: normalizedCategories,
             subCategories: normalizedSubCategories,
-            events: normalizedEvents,
+            events: finalEvents,
             venues: normalizedVenues,
             loading: false,
+            tags,
             venueAreas,
             venueCities,
             favorites: favorites,
