@@ -77,3 +77,23 @@ export const ACCESSIBILITY_OPTIONS = {
     text: 'Subtitles',
   },
 };
+
+export const FORM_FIELDS = {
+  RANGE: 'range',
+  SELECTED_CHIP_ID: 'selectedChipId',
+  SELCTED_AREAS: 'selectedAreas',
+  SELECTED_VENUE_IDS: 'selectedVenueIds',
+  SELECTED_NEAR_ME: 'selectedNearMe',
+  USER_COORDS: 'userCoords',
+  SELECTED_ACCESSIBILITY: 'selectedAccessibility',
+  HAS_SELECTED_PARKING: 'hasSelectedParking',
+  HAS_SELECTED_SEATS: 'hasSelectedSeats',
+  SORTING: 'sorting',
+};
+
+export const SORTING_VALUES = {
+  DEFAULT: 'default',
+  NEW: 'New',
+  POPULARITY: 'Popularity',
+  DATE: 'Date',
+};
