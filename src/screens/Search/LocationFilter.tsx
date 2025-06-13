@@ -5,7 +5,7 @@ import { useFormContext } from 'react-hook-form';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 
 import { useEventStore } from '@store';
-import { getSelectedAreas } from '../../helpers/locationUtils';
+import { getSelectedAreas } from '../../helpers/search';
 
 import { IconButton } from '@components/buttons';
 import Divider from '@components/Divider';
