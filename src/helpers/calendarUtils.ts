@@ -2,7 +2,6 @@ import dayjs from 'dayjs';
 import { StyleSheet } from 'react-native';
 
 import { Theme } from '@theme';
-import { Entity, VenueEntity } from 'types/events';
 
 export const getDayCellMetrics = (screenWidth: number) => {
   const calendarPadding = 2 * 16;
@@ -85,24 +84,6 @@ export const onDayPress = (day: { dateString: string }, value, onChange) => {
     onChange({ startDate: null, endDate: null });
   } else {
     onChange({ ...value, endDate: selected });
-  }
-};
-
-export const getSelectedDates = (range) => {
-  if (!range) return null;
-  if (!range.startDate) return null;
-
-  const start = dayjs(range.startDate);
-  if (!range.endDate) return `${start.format('D MMM YYYY')}`;
-
-  const end = dayjs(range.endDate);
-  const sameMonth = start.month() === end.month() && start.year() === end.year();
-
-  if (sameMonth) {
-    return `${start.format('D')} - ${end.format('D MMM YYYY')}`;
-  } else {
-    if (start.format('D') === '1') return `${start.format('MMM')} - ${end.format('D MMM YYYY')}`;
-    return `${start.format('D MMM')} - ${end.format('D MMM YYYY')}`;
   }
 };
 
