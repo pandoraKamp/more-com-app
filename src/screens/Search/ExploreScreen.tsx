@@ -9,6 +9,7 @@ import Intercom, { Visibility } from '@intercom/intercom-react-native';
 
 import { useEventStore, useUserStore } from '@store';
 import { useFilteredEvents } from '../../hooks/useFilterEvents';
+import { useSortEvents } from '../../hooks/useSortEvents';
 import { getNearbyVenues } from '../../helpers/locationUtils';
 
 import SearchHeader from './SearchHeader';
@@ -19,6 +20,7 @@ import HomeArtCard from '@screens/Home/HomeArtsCard';
 import FiltersSheet from './FiltersSheet';
 
 import { Theme } from '@theme';
+import { FORM_FIELDS } from '../../constants/search';
 
 type ExploreScreenProps = {
   navigation: any;
@@ -33,23 +35,36 @@ type ExploreScreenProps = {
 const ExploreScreen = (props: ExploreScreenProps) => {
   const t = useT();
   const { navigation, route } = props;
-  const categoryId = route.params?.categoryId;
-  const { categories, subCategories, events, venues, favorites } = useEventStore();
   const fromHome = route.params?.fromHome;
-  const [selectedSubCategoryIds, setSelectedSubCategoryIds] = useState<number[]>([]);
-  const { bottom } = useSafeAreaInsets();
+  const categoryId = route.params?.categoryId;
   const actionSheetRef = useRef<ActionSheetRef>(null);
+  const { bottom } = useSafeAreaInsets();
+  const { selectedLanguage, selectedCountry } = useUserStore();
+  const { categories, subCategories, events, venues, favorites } = useEventStore();
+  const [selectedSubCategoryIds, setSelectedSubCategoryIds] = useState<number[]>([]);
   const isAllEvents = useMemo(() => categoryId === 100, [categoryId]);
   const { reset, watch } = useFormContext();
-  const range = watch('range');
-  const selectedAreas = watch('selectedAreas');
-  const selectedVenueIds = watch('selectedVenueIds');
-  const userCoords = watch('userCoords');
-  const hasSelectedNearMe = watch('selectedNearMe');
-  const selectedAccessibility = watch('selectedAccessibility');
-  const hasSelectedParking = watch('hasSelectedParking');
-  const hasSelectedSeats = watch('hasSelectedSeats');
-  const { selectedLanguage, selectedCountry } = useUserStore();
+  const [
+    range,
+    userCoords,
+    selectedAreas,
+    selectedAccessibility,
+    hasSelectedParking,
+    hasSelectedSeats,
+    selectedVenueIds,
+    hasSelectedNearMe,
+    sorting,
+  ] = watch([
+    FORM_FIELDS.RANGE,
+    FORM_FIELDS.USER_COORDS,
+    FORM_FIELDS.SELCTED_AREAS,
+    FORM_FIELDS.SELECTED_ACCESSIBILITY,
+    FORM_FIELDS.HAS_SELECTED_PARKING,
+    FORM_FIELDS.HAS_SELECTED_SEATS,
+    FORM_FIELDS.SELECTED_VENUE_IDS,
+    FORM_FIELDS.SELECTED_NEAR_ME,
+    FORM_FIELDS.SORTING,
+  ]);
   const nearbyVenues = getNearbyVenues(venues.byId, venues.ids, userCoords, 200);
   const nearbyVenueIds = useMemo(() => nearbyVenues.map((venue) => venue.id), [nearbyVenues]);
 
@@ -73,9 +88,11 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     nearbyVenues: nearbyVenueIds,
     selectedAccessibility,
     hasSelectedParking,
-    hasSelectedSeats
+    hasSelectedSeats,
   });
-  
+
+  const sortedEvents = useSortEvents({ sorting, filteredEvents, events });
+
   const addSubCategory = (id: number) => {
     setSelectedSubCategoryIds((prev) => [id, ...prev]);
   };
@@ -179,7 +196,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
         <FlatList
           style={{ paddingHorizontal: 16 }}
           keyExtractor={(item) => item}
-          data={filteredEvents}
+          data={sortedEvents}
           renderItem={renderEventItem}
           showsVerticalScrollIndicator={false}
           ItemSeparatorComponent={Separator}
