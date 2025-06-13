@@ -29,39 +29,40 @@ export function useFilteredEvents({
   nearbyVenues,
   selectedAccessibility,
   hasSelectedParking,
-  hasSelectedSeats
-}: UseFilteredEventsParams): string[] {
+  hasSelectedSeats,
+}: UseFilteredEventsParams): number[] {
   return useMemo(() => {
+    const hasDateFilter = !!range.startDate || !!range.endDate;
+    const start = range.startDate;
+    const end = range.endDate || start;
+    const hasAreaFilter = selectedAreas.length > 0;
+    const hasSubCategoryFilter = selectedSubCategoryIds.length > 0;
+    const hasAccessibilityFilter = selectedAccessibility.length > 0;
+    const nearbyVenueSet = new Set(nearbyVenues);
+    const selectedAreaSet = new Set(selectedAreas);
+
     return events.ids.filter((id) => {
       const event = events.byId[id];
       if (!event) return false;
 
       // 1. Filter by date range
-      if (range.startDate || range.endDate) {
+      if (hasDateFilter) {
         const dates = event.dates || [];
-        const start = range.startDate;
-        const end = range.endDate ? range.endDate : start;
-
         const matches = dates.some(
           (date: Dayjs) =>
             date.isSame(start, 'day') ||
             date.isSame(end, 'day') ||
             (date.isAfter(start, 'day') && date.isBefore(end, 'day')),
         );
-
         if (!matches) return false;
       }
 
-      //2. Filter by areas
-      if (selectedAreas.length > 0) {
-        const selectedVenues = event.venueIds;
-        const matchLocation = selectedVenues.some((venueId) => {
+      // 2. Filter by selected areas
+      if (hasAreaFilter) {
+        const matchLocation = event.venueIds.some((venueId: number) => {
           const venue = venues.byId[venueId];
           if (!venue) return false;
-          // Check if the venue's area or city matches any of the selected areas
-          return selectedAreas.some((area) => {
-            return venue.area === area || venue.city === area || venue.id === area;
-          });
+          return selectedAreaSet.has(venue.area) || selectedAreaSet.has(venue.city) || selectedAreaSet.has(venue.id);
         });
         if (!matchLocation) return false;
       }
@@ -70,37 +71,46 @@ export function useFilteredEvents({
       if (!isAllEvents && event.categoryId !== categoryId) return false;
 
       // 4. Filter by subcategories
-      if (selectedSubCategoryIds.length > 0) {
+      if (hasSubCategoryFilter) {
         const eventSubIds = event.subCategoryIds || [];
         const hasMatch = selectedSubCategoryIds.some((sid) => eventSubIds.includes(sid));
         if (!hasMatch) return false;
       }
 
-      // 5. Filter by nearest distance (200km radius)
+      // 5. Filter by nearby venues
       if (hasSelectedNearMe) {
-        const isNearby = event.venueIds.some((id) => nearbyVenues.includes(id));
+        const isNearby = event.venueIds.some((id: number) => nearbyVenueSet.has(id));
         if (!isNearby) return false;
       }
 
-      // 6. Filter events based on accessibility
-      if (selectedAccessibility.length > 0) {
+      // 6. Filter by accessibility
+      if (hasAccessibilityFilter) {
         const isAccessible = selectedAccessibility.some((acc: number) => event.accessibility.includes(acc));
         if (!isAccessible) return false;
       }
 
-      // 7. Filter events based on parking availability
-      if (hasSelectedParking) {
-        const hasParking = event.hasParking;
-        if (!hasParking) return false;
-      }
+      // 7. Filter by parking
+      if (hasSelectedParking && !event.hasParking) return false;
 
-      // 7. Filter events based on seat availability
-      if (hasSelectedSeats) {
-        const hasSeats = event.hasAvailableSeats === true;
-        if (!hasSeats) return false;
-      }
+      // 8. Filter by seat availability
+      if (hasSelectedSeats && !event.hasAvailableSeats) return false;
 
       return true;
     });
-  }, [events, venues, selectedAreas, categoryId, isAllEvents, selectedSubCategoryIds, range, selectedAccessibility, hasSelectedParking]);
+  }, [
+    events.ids,
+    events.byId,
+    venues.byId,
+    categoryId,
+    isAllEvents,
+    selectedSubCategoryIds,
+    selectedAreas,
+    range.startDate,
+    range.endDate,
+    hasSelectedNearMe,
+    nearbyVenues,
+    selectedAccessibility,
+    hasSelectedParking,
+    hasSelectedSeats,
+  ]);
 }
