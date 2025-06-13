@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { useForm } from 'react-hook-form';
 import { ScrollView } from 'react-native-gesture-handler';
 import { ActionSheetRef } from 'react-native-actions-sheet';
@@ -35,7 +35,7 @@ import { mapUserData } from '../../../mappings/getUser';
 
 const countries = require('./components/CountriesList/countries.json') as Country[];
 
-export default function MyProfile({ route }) {
+const MyProfile = ({ route }) => {
   const { setUser } = useUserStore();
   const { data: user, refetch } = useQuery({
     queryKey: ['user'],
@@ -159,65 +159,67 @@ export default function MyProfile({ route }) {
   return (
     <Container>
       <Header title={t('My account')} />
-      <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
-        <Avatar
-          initials={`${user?.firstName?.[0]}${user?.lastName?.[0]}`}
-          profileImg={profileImage}
-          editable={true}
-          onPress={() => actionSheetRef.current?.show()}
-        />
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         <View>
-          {contactFields?.map((field) => (
-            <React.Fragment key={field.name}>
-              <Label label={field.label}>
-                <FormField
-                  name={field.name}
-                  control={control}
-                  rules={field?.rules}
-                  editable={field?.editable}
-                  trigger={trigger}
-                />
-              </Label>
-              <Separator />
-            </React.Fragment>
-          ))}
-          <MobileField
-            control={control}
-            isVisible={isVisible}
-            setIsVisible={setIsVisible}
-            selectedPrefix={selectedPrefix}
-            setSelectedPrefix={setSelectedPrefix}
-            trigger={trigger}
+          <Avatar
+            initials={`${user?.firstName?.[0]}${user?.lastName?.[0]}`}
+            profileImg={profileImage}
+            editable={true}
+            onPress={() => actionSheetRef.current?.show()}
           />
-          <Separator />
-          <DatePickerField
-            control={control}
-            name="birthDate"
-            label={t('Date of Birth')}
-            placeholder={t('DD/MM/YYYY')}
-            selectedDate={date}
-            onShow={(onChange) => {
-              setDatePickerVisible(true);
-              setDate(onChange);
-            }}
-          />
-          <Separator />
-          <CountryField
-            isCountryVisible={isCountryVisible}
-            setIsCountryVisible={setIsCountryVisible}
-            control={control}
-            selectedCountry={selectedCountry}
-            setSelectedCountry={setSelectedCountry}
-          />
-          <Separator />
+          <View>
+            {contactFields?.map((field) => (
+              <React.Fragment key={field.name}>
+                <Label label={field.label}>
+                  <FormField
+                    name={field.name}
+                    control={control}
+                    rules={field?.rules}
+                    editable={field?.editable}
+                    trigger={trigger}
+                  />
+                </Label>
+                <Separator />
+              </React.Fragment>
+            ))}
+            <MobileField
+              control={control}
+              isVisible={isVisible}
+              setIsVisible={setIsVisible}
+              selectedPrefix={selectedPrefix}
+              setSelectedPrefix={setSelectedPrefix}
+              trigger={trigger}
+            />
+            <Separator />
+            <DatePickerField
+              control={control}
+              name="birthDate"
+              label={t('Date of Birth')}
+              placeholder={t('DD/MM/YYYY')}
+              selectedDate={date}
+              onShow={(onChange) => {
+                setDatePickerVisible(true);
+                setDate(onChange);
+              }}
+            />
+            <Separator />
+            <CountryField
+              isCountryVisible={isCountryVisible}
+              setIsCountryVisible={setIsCountryVisible}
+              control={control}
+              selectedCountry={selectedCountry}
+              setSelectedCountry={setSelectedCountry}
+            />
+            <Separator />
+          </View>
         </View>
+        <PrimaryButton
+          primaryLabel={t('Save')}
+          onPress={handleSubmit(onSubmit)}
+          isDisabled={isDisabled}
+          isLoading={updateUserStatus === StatusType.LOADING}
+        />
       </ScrollView>
-      <PrimaryButton
-        primaryLabel={t('Save')}
-        onPress={handleSubmit(onSubmit)}
-        isDisabled={isDisabled}
-        isLoading={updateUserStatus === StatusType.LOADING}
-      />
       {Platform.OS === 'android' ? <Spacer spacing={40} /> : null}
       <DatePickerModal
         isVisible={isDatePickerVisible}
@@ -237,4 +239,10 @@ export default function MyProfile({ route }) {
       <Toast config={toastConfig} />
     </Container>
   );
-}
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, justifyContent: 'space-between' },
+});
+
+export default MyProfile;
