@@ -7,10 +7,11 @@ import ExploreScreen from '@screens/Search/ExploreScreen';
 import MapScreen from '@screens/Search/MapScreen';
 import EventDetailsScreen from '@screens/Home/EventDetailsScreen';
 
+import { SORTING_VALUES } from '../constants/search';
+
 const Stack = createNativeStackNavigator();
 
 const SearchStack = () => {
-
   const methods = useForm({
     defaultValues: {
       range: { startDate: null, endDate: null },
@@ -22,6 +23,7 @@ const SearchStack = () => {
       selectedAccessibility: [],
       hasSelectedParking: null,
       hasSelectedSeats: null,
+      sorting: SORTING_VALUES.DEFAULT,
     },
   });
 

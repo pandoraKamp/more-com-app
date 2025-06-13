@@ -1,15 +1,12 @@
-import { forwardRef, useCallback, useMemo, useRef, useState } from 'react';
+import React, { forwardRef, useCallback, useMemo, useRef, useState } from 'react';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { Dimensions, Platform, ScrollView, StyleSheet, View } from 'react-native';
-import { Dayjs } from 'dayjs';
 import { useFormContext } from 'react-hook-form';
 
 import { useEventStore } from '@store';
-import { getSelectedDates } from '../../helpers/calendarUtils';
-import { getFormattedAreas, getSelectedAreas } from '../../helpers/locationUtils';
-import { getSelectedAccessibility } from '../../helpers/accessibilityUtils';
+import { getSelectedDates, getSelectedAccessibility, getFormattedAreas, getSelectedAreas, getFormattedStorting } from '../../helpers/search';
 
 import Spacer from '@components/Spacer';
 import BottomSheetHeader from '@screens/Profile/MyProfile/components/BottomSheetHeader';
@@ -20,6 +17,9 @@ import FilterCalendar from './FilterCalendar';
 import LocationFilter from './LocationFilter';
 import LocationSearchScreen from './LocationSearchScreen';
 import AccessibilityFilter from './AccessibilityFilter';
+import SortingFilter from './SortingFilter';
+
+import { FORM_FIELDS } from '../../constants/search';
 
 type FiltersSheetProps = {};
 
@@ -36,13 +36,26 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
     getValues,
     formState: { isDirty },
   } = useFormContext();
-  const range = watch('range');
-  const areas = watch('selectedAreas');
-  const selectedAccessibility = watch('selectedAccessibility');
-  const hasSelectedParking = watch('hasSelectedParking');
-  const hasSelectedSeats = watch('hasSelectedSeats');
-  const selectedVenues = watch('selectedVenueIds');
-  const hasSelectedNearMe = watch('selectedNearMe');
+  const [
+    range,
+    areas,
+    selectedAccessibility,
+    hasSelectedParking,
+    hasSelectedSeats,
+    selectedVenues,
+    hasSelectedNearMe,
+    sorting,
+  ] = watch([
+    FORM_FIELDS.RANGE,
+    FORM_FIELDS.SELCTED_AREAS,
+    FORM_FIELDS.SELECTED_ACCESSIBILITY,
+    FORM_FIELDS.HAS_SELECTED_PARKING,
+    FORM_FIELDS.HAS_SELECTED_SEATS,
+    FORM_FIELDS.SELECTED_VENUE_IDS,
+    FORM_FIELDS.SELECTED_NEAR_ME,
+    FORM_FIELDS.SORTING,
+  ]);
+
   const initialValuesRef = useRef(getValues());
   const [isSeaching, setIsSearching] = useState(false);
   const { venues } = useEventStore();
@@ -57,6 +70,7 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
   const selectedAreas = getSelectedAreas([...areas, ...selectedVenues], venues);
   const formattedAreas = getFormattedAreas(selectedAreas);
   const formattedAccessibility = getSelectedAccessibility(hasSelectedParking, hasSelectedSeats, selectedAccessibility);
+  const formattedSorting = getFormattedStorting(sorting);
 
   const onSubmit = useCallback(() => {
     onDismiss();
@@ -89,13 +103,15 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
               <Spacer spacing={8} />
               <FiltersExpandable
                 label={t('Facilities')}
-                selectedValue={null}
+                selectedValue={formattedAccessibility}
                 defaultValue={formattedAccessibility ?? 'Any'}
               >
                 <AccessibilityFilter />
               </FiltersExpandable>
               <Spacer spacing={8} />
-              <FiltersExpandable label={t('Sorting')} selectedValue={null} defaultValue={'Default'}></FiltersExpandable>
+              <FiltersExpandable label={t('Sorting')} selectedValue={formattedSorting} defaultValue={'Default'}>
+                <SortingFilter />
+              </FiltersExpandable>
             </ScrollView>
             <View style={styles.buttonContainer}>
               <PrimaryButton primaryLabel={'Search'} onPress={handleSubmit(onSubmit)} isDisabled={!isDirty} />
