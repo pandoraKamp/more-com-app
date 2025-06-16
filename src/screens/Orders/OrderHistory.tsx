@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { SectionList, Text, StyleSheet } from 'react-native';
-import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useT } from '@transifex/react';
+import { useMutation } from '@tanstack/react-query';
 
 import { useOrdersStore } from '@store';
+import { getOrders, linkUnregistered } from '@api';
 import { mapEntertainmentOrders, mapOrderHistory } from '../../mappings/getOrderHistory';
 
 import Header from './Header';
@@ -15,52 +16,66 @@ import OrderHistoryCard from './OrderHistoryCard';
 import OrderHistorySkeleton from './OrderHistorySkeleton';
 
 import { ORDER_TYPES } from '../../constants/orders';
-import { StatusType } from '@types';
-import { generatePaginatedResponse, pastResponse, response } from '../../api/mockData';
 import { Theme } from '@theme';
 
 const OrderHistory = () => {
   const t = useT();
   const [selectedMode, setSelectedMode] = useState(ORDER_TYPES.ACTIVE);
-  const [status, setStatus] = useState(StatusType.LOADING);
   const { activeTickets, setActiveTickets, pastTickets, setPastTickets, seasonTickets, setSeasonTickets } =
     useOrdersStore();
   const [orders, setOrders] = useState({ byId: {}, allIds: [] });
-  const hasSeason = response.Pagination.SeasonTicketsCount > 0;
+  const [hasSeason, setHasSeason] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [hasMore, setHasMore] = useState(true);
+  const [hasMore, setHasMore] = useState(false);
 
-  const fetchMoreOrders = () => {
-    if (!hasMore) return;
-    const newPage = currentPage + 1;
-    const newOrders = mapOrderHistory(
-        selectedMode === ORDER_TYPES.ACTIVE ? generatePaginatedResponse(newPage) : pastResponse
-    );
-    setOrders((prevOrders) => {
-      const updatedById = { ...prevOrders.byId, ...newOrders.byId };
-      const updatedAllIds = Array.from(new Set([...prevOrders.allIds, ...newOrders.allIds]));
-      return { byId: updatedById, allIds: updatedAllIds };
-    });
-    setActiveTickets(orders);
-    setCurrentPage(newPage);
-    setHasMore(newOrders.allIds.length > orders.allIds.length);
-    setStatus(StatusType.SUCCESS);
-  };
+  const {
+    mutate: fetchOrders,
+    data: response,
+    isLoading: ordersLoading,
+    isSuccess,
+  } = useMutation(({ isPast }) => getOrders({ isPast }), {
+    onSuccess: (data) => {
+      setHasSeason(data.pagination.seasonOrderCount > 0);
+      hasSeason ? setSeasonTickets(mapEntertainmentOrders(data.entertainment, true)) : null;
+      const tempOrders = mapOrderHistory(data);
+      selectedMode === ORDER_TYPES.ACTIVE ? setActiveTickets(tempOrders) : setPastTickets(tempOrders);
+      setOrders(mapOrderHistory(data));
+    },
+    onError: (err) => {
+      console.log({ err });
+    },
+  });
+  const { mutate: linkUnregisteredApiCall, isLoading: isLinkUnregusterLoading } = useMutation({
+    mutationFn: linkUnregistered,
+    onSuccess: () => {
+      fetchOrders({ isPast: selectedMode === ORDER_TYPES.PAST });
+    },
+    onError: (err) => {
+      console.log({ err });
+    },
+  });
+  const [isLoading, setIsLoading] = useState(ordersLoading || isLinkUnregusterLoading);
+
+  // const fetchMoreOrders = () => {
+  //   if (!hasMore) return;
+  //   const newPage = currentPage + 1;
+  //   const newOrders = mapOrderHistory(
+  //       selectedMode === ORDER_TYPES.ACTIVE ? generatePaginatedResponse(newPage) : pastResponse
+  //   );
+  //   setOrders((prevOrders) => {
+  //     const updatedById = { ...prevOrders.byId, ...newOrders.byId };
+  //     const updatedAllIds = Array.from(new Set([...prevOrders.allIds, ...newOrders.allIds]));
+  //     return { byId: updatedById, allIds: updatedAllIds };
+  //   });
+  //   setActiveTickets(orders);
+  //   setCurrentPage(newPage);
+  //   setHasMore(newOrders.allIds.length > orders.allIds.length);
+  //   setStatus(StatusType.SUCCESS);
+  // };
 
   useEffect(() => {
-    setTimeout(() => {
-      hasSeason ? setSeasonTickets(mapEntertainmentOrders(response.Entertainment, true)) : null;
-      setActiveTickets(mapOrderHistory(response));
-      setPastTickets(mapOrderHistory(pastResponse));
-      setStatus(StatusType.SUCCESS);
-    }, 1000);
-  }, [response, selectedMode]);
-
-  useEffect(() => {
-    if (status === StatusType.SUCCESS && orders.allIds.length === 0) {
-      setOrders(selectedMode === ORDER_TYPES.ACTIVE ? activeTickets : pastTickets);
-    }
-  }, [status, activeTickets, pastTickets]);
+    linkUnregisteredApiCall();
+  }, []);
 
   const EmptyState = useMemo(
     () => () => {
@@ -123,22 +138,26 @@ const OrderHistory = () => {
   );
 
   const onSwitchPress = (orderType: string) => {
-    setOrders(orderType === ORDER_TYPES.ACTIVE ? activeTickets : pastTickets);
     setSelectedMode(orderType);
+    const hasData = orderType === ORDER_TYPES.ACTIVE ? activeTickets.allIds.length > 0 : pastTickets.allIds.length > 0;
+    if (!hasData) {
+      fetchOrders({ isPast: orderType === ORDER_TYPES.PAST });
+    }
+    setOrders(orderType === ORDER_TYPES.ACTIVE ? activeTickets : pastTickets);
   };
 
   return (
     <Container>
-      <Header title="Orders" canGoBack={false} isLoading={status === StatusType.LOADING} />
+      <Header title="Orders" canGoBack={false} isLoading={isLinkUnregusterLoading} />
       <OrdersSwitch
         selectedMode={selectedMode}
         onPastPress={() => onSwitchPress(ORDER_TYPES.PAST)}
         onActivePress={() => onSwitchPress(ORDER_TYPES.ACTIVE)}
-        isLoading={status === StatusType.LOADING} 
+        isLoading={isLinkUnregusterLoading}
       />
       <Spacer spacing={16} />
-      {status === StatusType.LOADING ? <Loader /> : null}
-      {status === StatusType.SUCCESS ? (
+      {isLinkUnregusterLoading|| ordersLoading ? <Loader /> : null}
+      {isSuccess ? (
         <SectionList
           style={{ flexGrow: 1 }}
           showsVerticalScrollIndicator={false}
@@ -149,12 +168,12 @@ const OrderHistory = () => {
                   {
                     id: 1,
                     title: t('Season tickets'),
-                    length: response.Pagination.SeasonTicketsCount,
+                    length: response?.pagination.seasonOrderCount,
                     data: seasonTickets.allIds,
                   },
                 ]
               : []),
-            { id: 2, title: t('Tickets'), length: response.Pagination.TotalOrderCount, data: orders.allIds },
+            { id: 2, title: t('Tickets'), length: orders?.allIds?.length, data: orders?.allIds },
           ]}
           renderItem={({ item, section }) => (section.id === 1 ? renderSeasonItem({ item }) : renderItem({ item }))}
           renderSectionFooter={Separator}
@@ -163,7 +182,7 @@ const OrderHistory = () => {
           ItemSeparatorComponent={Separator}
           ListFooterComponent={Footer}
           ListFooterComponent={hasMore ? Loader : Footer}
-          onEndReached={fetchMoreOrders}
+          // onEndReached={fetchMoreOrders}
           onEndReachedThreshold={0.5}
         />
       ) : null}

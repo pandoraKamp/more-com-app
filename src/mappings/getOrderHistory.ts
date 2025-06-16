@@ -4,12 +4,12 @@ import { EntertainmentOrder, EntertainmentOrderDTO, Entity, FerryOrder, FerryOrd
 
 type ResponseOrders = {
   Pagination: {
-    SeasonTicketsCount: number;
-    TotalOrderCount: number;
-    CurrentPage: number;
+    seasonOrdersCount: number;
+    totalOrderCount: number;
+    currentPage: number;
   };
-  Entertainment: EntertainmentOrderDTO[];
-  Ferry: FerryOrderDTO[];
+  entertainment: EntertainmentOrderDTO[];
+  ferry: FerryOrderDTO[];
 };
 
 const formatDate = (date: string, format: string) => dayjs(date).format(format);
@@ -17,18 +17,24 @@ const formatDate = (date: string, format: string) => dayjs(date).format(format);
 export const mapOrderHistory = (orders: ResponseOrders) => {
   let entertainmentOrders = { byId: {}, allIds: [] };
   let ferryOrders = { byId: {}, allIds: [] };
-  if (orders.Entertainment.length > 0) entertainmentOrders = mapEntertainmentOrders(orders.Entertainment, false);
-  if (orders.Ferry.length > 0) ferryOrders = mapFerryOrders(orders.Ferry);
+  if (orders.entertainment.length > 0) entertainmentOrders = mapEntertainmentOrders(orders.entertainment, false);
+  if (orders.ferry.length > 0) ferryOrders = mapFerryOrders(orders.ferry);
   return {
     byId: { ...entertainmentOrders.byId, ...ferryOrders.byId },
     allIds: [...entertainmentOrders.allIds, ...ferryOrders.allIds],
   };
 };
 
-const getOrderStatus = (status: 'CO' | 'CN' | 'IN' | 'PE') => {
+const getOrderStatus = ({
+  status,
+  numberOfTickets,
+}: {
+  status: 'CO' | 'CN' | 'IN' | 'PE';
+  numberOfTickets: number;
+}) => {
+  if (status === 'CN' || numberOfTickets === 0) return ORDER_STATUS.CANCELLED;
   if (status === 'CO') return ORDER_STATUS.COMPLETED;
   if (status === 'PE') return ORDER_STATUS.PENDING;
-  if (status === 'CN') return ORDER_STATUS.CANCELLED;
   if (status === 'IN') return ORDER_STATUS.IN_PROGRESS;
 };
 
@@ -55,7 +61,7 @@ export const mapEntertainmentOrders = (
       [order.orderId]: {
         id: order.orderId,
         type: ORDER_TYPE.ENTERTAINMENT,
-        status: getOrderStatus(order.orderStatus),
+        status: getOrderStatus({ status: order.orderStatus, numberOfTickets: order.numberOfTickets }),
         tickets: order.numberOfTickets,
         products: order.numberOfProducts,
         imageUrl: order.featuredImage,

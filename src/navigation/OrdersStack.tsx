@@ -30,7 +30,13 @@ export default function OrdersStack() {
 
   return (
     <AuthenticatedNavigator isAuthenticated={isAuthenticated} tabName={'Orders'}>
-      <Stack.Screen name="Orders" component={OrderHistory} />
+      <Stack.Screen
+        name="Orders"
+        component={OrderHistory}
+        options={{
+          animation: 'fade',
+        }}
+      />
       <Stack.Screen name="OrderDetails" component={OrderDetailsScreen} />
     </AuthenticatedNavigator>
   );

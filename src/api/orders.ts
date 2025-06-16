@@ -1,0 +1,53 @@
+import { useAuthStore, useUserStore } from '@store';
+import axios from 'axios';
+
+export const linkUnregistered = async () => {
+  const accessToken = useAuthStore.getState().tokens?.accessToken;
+  const email = useUserStore.getState().user?.email;
+  const [prefix, mobile] = useUserStore.getState().user?.phonenumber?.split(' ') ?? [];
+
+  if (!accessToken) {
+    throw new Error('Access token is missing');
+  }
+
+  try {
+    const response = await axios.post('https://login.more.com/api/Orders/Orders/link-unregistered', null, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+      params: {
+        email,
+        mobile,
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.error('API error:', error.response?.data || error.message);
+    throw error;
+  }
+};
+
+export const getOrders = async ({ isPast }: { isPast?: boolean }) => {
+  const accessToken = useAuthStore.getState().tokens?.accessToken;
+
+  if (!accessToken) {
+    throw new Error('Access token is missing');
+  }
+
+  try {
+    const response = await axios.get('https://login.more.com/api/Orders/Orders/page', {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+      params: {
+        page: 1,
+        past: isPast,
+        pageSize: 20,
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.error('API error:', error.response?.data || error.message);
+    throw error;
+  }
+};

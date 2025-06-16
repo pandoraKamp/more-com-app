@@ -14,9 +14,13 @@ const OrderHeader = ({ id, tickets, icon, hasExtraIcon, extraInfo, extraIcon }) 
         {t('Order No:')} {id}
       </Text>
       <View style={styles.row}>
-        <Text style={[styles.text, styles.label]}>{tickets}</Text>
-        <Spacer spacing={2} horizontal />
-        <MoreIcons name={icon} size={24} color={Theme.colors.purple[500]} />
+        {tickets > 0 && (
+          <>
+            <Text style={[styles.text, styles.label]}>{tickets}</Text>
+            <Spacer spacing={2} horizontal />
+            <MoreIcons name={icon} size={24} color={Theme.colors.purple[500]} />
+          </>
+        )}
         {hasExtraIcon ? (
           <>
             <Spacer spacing={8} horizontal />
