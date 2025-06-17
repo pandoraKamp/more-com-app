@@ -27,7 +27,7 @@ export const linkUnregistered = async () => {
   }
 };
 
-export const getOrders = async ({ isPast }: { isPast?: boolean }) => {
+export const getOrders = async ({ isPast, page }: { isPast?: boolean; page?: number }) => {
   const accessToken = useAuthStore.getState().tokens?.accessToken;
 
   if (!accessToken) {
@@ -40,7 +40,7 @@ export const getOrders = async ({ isPast }: { isPast?: boolean }) => {
         Authorization: `Bearer ${accessToken}`,
       },
       params: {
-        page: 1,
+        pageNumber: page,
         past: isPast,
         pageSize: 20,
       },

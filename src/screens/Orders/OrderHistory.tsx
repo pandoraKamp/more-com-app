@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { SectionList, Text, StyleSheet } from 'react-native';
 import { useT } from '@transifex/react';
 import { useMutation } from '@tanstack/react-query';
@@ -22,56 +22,65 @@ const OrderHistory = () => {
   const t = useT();
   const [selectedMode, setSelectedMode] = useState(ORDER_TYPES.ACTIVE);
   const { activeTickets, setActiveTickets, pastTickets, setPastTickets, seasonTickets, setSeasonTickets } =
-    useOrdersStore();
+  useOrdersStore();
   const [orders, setOrders] = useState({ byId: {}, allIds: [] });
   const [hasSeason, setHasSeason] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
+  const [isLoading, setIsLoading] = useState(orders.allIds.length === 0);
 
-  const {
-    mutate: fetchOrders,
-    data: response,
-    isLoading: ordersLoading,
-    isSuccess,
-  } = useMutation(({ isPast }) => getOrders({ isPast }), {
-    onSuccess: (data) => {
+  const { mutate: fetchOrders, data: response } = useMutation(({ isPast, page }) => getOrders({ isPast, page }), {
+    onSuccess: (data, variables) => {
+      const page = variables.page;
+      const newOrders = mapOrderHistory(data);
       setHasSeason(data.pagination.seasonOrderCount > 0);
-      hasSeason ? setSeasonTickets(mapEntertainmentOrders(data.entertainment, true)) : null;
-      const tempOrders = mapOrderHistory(data);
-      selectedMode === ORDER_TYPES.ACTIVE ? setActiveTickets(tempOrders) : setPastTickets(tempOrders);
-      setOrders(mapOrderHistory(data));
+      if (data.pagination.seasonOrderCount > 0) {
+        setSeasonTickets(mapEntertainmentOrders(data.entertainment, true));
+      }
+      if (page === 1) {
+        setOrders(newOrders);
+        if (selectedMode === ORDER_TYPES.ACTIVE) setActiveTickets(newOrders);
+        else setPastTickets(newOrders);
+      } else {
+        // Merge for pagination
+        setOrders((prev) => {
+          const merged = {
+            byId: { ...prev.byId, ...newOrders.byId },
+            allIds: [...prev.allIds, ...newOrders.allIds],
+          };
+          if (selectedMode === ORDER_TYPES.ACTIVE) setActiveTickets(merged);
+          else setPastTickets(merged);
+          return merged;
+        });
+      }
+      setIsLoading(false);
+      setHasMore(page < data.pagination.maxNumberOfPages);
+      setCurrentPage(page);
     },
     onError: (err) => {
       console.log({ err });
     },
   });
-  const { mutate: linkUnregisteredApiCall, isLoading: isLinkUnregusterLoading } = useMutation({
+
+  const { mutate: linkUnregisteredApiCall } = useMutation({
     mutationFn: linkUnregistered,
     onSuccess: () => {
-      fetchOrders({ isPast: selectedMode === ORDER_TYPES.PAST });
+      fetchOrders({ isPast: selectedMode === ORDER_TYPES.PAST, page: currentPage });
     },
     onError: (err) => {
       console.log({ err });
     },
   });
-  const [isLoading, setIsLoading] = useState(ordersLoading || isLinkUnregusterLoading);
 
-  // const fetchMoreOrders = () => {
-  //   if (!hasMore) return;
-  //   const newPage = currentPage + 1;
-  //   const newOrders = mapOrderHistory(
-  //       selectedMode === ORDER_TYPES.ACTIVE ? generatePaginatedResponse(newPage) : pastResponse
-  //   );
-  //   setOrders((prevOrders) => {
-  //     const updatedById = { ...prevOrders.byId, ...newOrders.byId };
-  //     const updatedAllIds = Array.from(new Set([...prevOrders.allIds, ...newOrders.allIds]));
-  //     return { byId: updatedById, allIds: updatedAllIds };
-  //   });
-  //   setActiveTickets(orders);
-  //   setCurrentPage(newPage);
-  //   setHasMore(newOrders.allIds.length > orders.allIds.length);
-  //   setStatus(StatusType.SUCCESS);
-  // };
+  const fetchMoreOrders = () => {
+    if (!hasMore || isLoading) return;
+
+    const nextPage = currentPage + 1;
+    fetchOrders({
+      isPast: selectedMode === ORDER_TYPES.PAST,
+      page: nextPage,
+    });
+  };
 
   useEffect(() => {
     linkUnregisteredApiCall();
@@ -84,11 +93,10 @@ const OrderHistory = () => {
     [selectedMode],
   );
 
-  const renderItem = useMemo(
-    () =>
-      ({ item }: { item: string }) => {
-        return <OrderHistoryCard orderId={item} orders={orders} />;
-      },
+  const renderItem = useCallback(
+    ({ item }: { item: string }) => {
+      return <OrderHistoryCard orderId={item} orders={orders} />;
+    },
     [orders],
   );
 
@@ -119,7 +127,7 @@ const OrderHistory = () => {
       ({ title, length }: { title: string; length: number }) => {
         return selectedMode === ORDER_TYPES.ACTIVE ? (
           <>
-            <Text style={styles.sectionHeader}>{`${title} (${length})`}</Text>
+            <Text style={styles.sectionHeader}>{title}</Text>
             <Spacer spacing={8} />
           </>
         ) : null;
@@ -138,27 +146,31 @@ const OrderHistory = () => {
   );
 
   const onSwitchPress = (orderType: string) => {
-    setSelectedMode(orderType);
     const hasData = orderType === ORDER_TYPES.ACTIVE ? activeTickets.allIds.length > 0 : pastTickets.allIds.length > 0;
     if (!hasData) {
-      fetchOrders({ isPast: orderType === ORDER_TYPES.PAST });
+      setIsLoading(true);
+      fetchOrders({ isPast: orderType === ORDER_TYPES.PAST, page: currentPage });
+    } else {
+      setOrders(orderType === ORDER_TYPES.ACTIVE ? activeTickets : pastTickets);
     }
-    setOrders(orderType === ORDER_TYPES.ACTIVE ? activeTickets : pastTickets);
+    setSelectedMode(orderType);
   };
 
   return (
     <Container>
-      <Header title="Orders" canGoBack={false} isLoading={isLinkUnregusterLoading} />
+      <Header title="Orders" canGoBack={false} isLoading={orders.allIds.length === 0} />
       <OrdersSwitch
         selectedMode={selectedMode}
         onPastPress={() => onSwitchPress(ORDER_TYPES.PAST)}
         onActivePress={() => onSwitchPress(ORDER_TYPES.ACTIVE)}
-        isLoading={isLinkUnregusterLoading}
+        isLoading={orders.allIds.length === 0}
       />
       <Spacer spacing={16} />
-      {isLinkUnregusterLoading|| ordersLoading ? <Loader /> : null}
-      {isSuccess ? (
+      {isLoading ? (
+        <Loader />
+      ) : (
         <SectionList
+          keyExtractor={(item) => item}
           style={{ flexGrow: 1 }}
           showsVerticalScrollIndicator={false}
           stickySectionHeadersEnabled={false}
@@ -169,7 +181,7 @@ const OrderHistory = () => {
                     id: 1,
                     title: t('Season tickets'),
                     length: response?.pagination.seasonOrderCount,
-                    data: seasonTickets.allIds,
+                    data: seasonTickets?.allIds,
                   },
                 ]
               : []),
@@ -182,10 +194,10 @@ const OrderHistory = () => {
           ItemSeparatorComponent={Separator}
           ListFooterComponent={Footer}
           ListFooterComponent={hasMore ? Loader : Footer}
-          // onEndReached={fetchMoreOrders}
+          onEndReached={fetchMoreOrders}
           onEndReachedThreshold={0.5}
         />
-      ) : null}
+      )}
     </Container>
   );
 };
