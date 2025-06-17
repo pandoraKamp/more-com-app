@@ -154,6 +154,9 @@ const EventDetailsScreen = ({ route, navigation }) => {
             });
             return;
           }
+          if (e.url.includes('GetAppleWalletPass')) {
+            return;
+          }
           setCurrentUrl(url);
         }}
       />
