@@ -1,8 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { SafeAreaView, View, SectionList, StyleSheet } from 'react-native';
+import { SafeAreaView, View, SectionList, StyleSheet, Platform } from 'react-native';
 import { useT } from '@transifex/react';
 import { ActionSheetRef } from 'react-native-actions-sheet';
-import FastImage from 'react-native-fast-image';
+import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
+import { useFocusEffect } from '@react-navigation/native';
+import Intercom, { Visibility } from '@intercom/intercom-react-native';
 
 import { useUserStore, useEventStore } from '@store';
 
@@ -44,7 +46,13 @@ const HomeScreen = () => {
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const [isOpen, setIsOpen] = useState(false);
   const isLoading = useMemo(() => loading && events.ids.length === 0, [events, loading]);
+  const tabBarHeight = useBottomTabBarHeight();
 
+  useFocusEffect(() => {
+    Intercom.setLauncherVisibility(Visibility.VISIBLE);
+    Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
+  });
+  
   useEffect(() => {
     fetchData({ country: selectedCountry || 'GR' });
   }, [fetchData, selectedCountry]);

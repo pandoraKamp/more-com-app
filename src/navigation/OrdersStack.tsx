@@ -1,11 +1,8 @@
 //Libraries
 import React from 'react';
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { AuthenticatedNavigator } from '@navigation/MainNavigator';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import Intercom, { Visibility } from '@intercom/intercom-react-native';
-import { useFocusEffect } from '@react-navigation/native';
-import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 
 //store
 import { useAuthStore } from '@store';
@@ -21,12 +18,6 @@ const Stack = createNativeStackNavigator();
 
 export default function OrdersStack() {
   const { isAuthenticated } = useAuthStore();
-  const tabBarHeight = useBottomTabBarHeight();
-
-  useFocusEffect(() => {
-    Intercom.setLauncherVisibility(Visibility.VISIBLE);
-    Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
-  });
 
   return (
     <AuthenticatedNavigator isAuthenticated={isAuthenticated} tabName={'Orders'}>

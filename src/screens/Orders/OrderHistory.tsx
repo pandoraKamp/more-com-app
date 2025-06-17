@@ -1,7 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { SectionList, Text, StyleSheet } from 'react-native';
+import React, { useCallback, useMemo, useState } from 'react';
+import { SectionList, Text, StyleSheet, Platform } from 'react-native';
 import { useT } from '@transifex/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
+import { useFocusEffect } from '@react-navigation/native';
+import Intercom, { Visibility } from '@intercom/intercom-react-native';
 
 import { useOrdersStore, useUserStore } from '@store';
 import { fetchUser, getOrders, linkUnregistered } from '@api';
@@ -30,6 +33,13 @@ const OrderHistory = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const [isLoading, setIsLoading] = useState(orders.allIds.length === 0);
+  const tabBarHeight = useBottomTabBarHeight();
+
+  useFocusEffect(() => {
+    Intercom.setLauncherVisibility(Visibility.VISIBLE);
+    Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
+  });
+  
   const {} = useQuery({
     queryKey: ['user'],
     queryFn: fetchUser,
@@ -81,7 +91,7 @@ const OrderHistory = () => {
       onError: (err) => {
         console.log({ err });
       },
-    }
+    },
   );
 
   const fetchMoreOrders = () => {

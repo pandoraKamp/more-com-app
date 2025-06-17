@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { FormProvider, useForm } from 'react-hook-form';
 
@@ -35,7 +36,7 @@ const SearchStack = () => {
           name="Search"
           component={SearchLandingScreen}
           options={{
-            animation: 'none',
+            animation: Platform.OS === 'android' ? 'none' : 'fade',
           }}
         />
         <Stack.Screen
@@ -49,7 +50,7 @@ const SearchStack = () => {
           name="ExploreScreen"
           component={ExploreScreen}
           options={{
-            animation: 'none',
+            animation: Platform.OS === 'android' ? 'none' : 'fade',
           }}
         />
         <Stack.Screen

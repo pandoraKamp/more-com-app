@@ -41,9 +41,15 @@ export default function ProfileStack() {
   return (
     <FormProvider {...methods}>
       <AuthenticatedNavigator isAuthenticated={isAuthenticated} tabName={PROFILE_ROUTES.PROFILE}>
-        <Stack.Screen name={PROFILE_ROUTES.PROFILE} component={Profile} />
+        <Stack.Screen
+          name={PROFILE_ROUTES.PROFILE}
+          component={Profile}
+          options={{
+            animation: 'none',
+          }}
+        />
         <Stack.Screen name={PROFILE_ROUTES.LOGIN_ERROR} component={LoginErrorScreen} />
-        <Stack.Screen name={PROFILE_ROUTES.MY_PROFILE} component={MyProfile} />
+        <Stack.Screen name={PROFILE_ROUTES.MY_PROFILE} component={MyProfile} options={{ animation: 'none' }} />
         <Stack.Screen name={PROFILE_ROUTES.IMAGE_VERIFICATION} component={ImageVerification} />
         <Stack.Screen name={PROFILE_ROUTES.ACCOUNT_SETTINGS} component={SettingsLandingScreen} />
         <Stack.Screen name={PROFILE_ROUTES.CHANGE_PASSWORD} component={ChangePassword} />

@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import WebView from 'react-native-webview';
 import CookieManager from '@react-native-cookies/cookies';
 import { FileDownloadEvent, ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
+import Intercom, { Visibility } from '@intercom/intercom-react-native';
 
 import { useAuthStore, useOrdersStore, useUserStore } from '@store';
 
@@ -18,6 +19,10 @@ const OrderDetailsScreen = ({ navigation }) => {
   const [currentUrl, setCurrentUrl] = useState<string>(selectedOrderUrl);
   const { selectedLanguage, selectedCountry } = useUserStore();
   const selectedCode = useMemo(() => selectedLanguage.code, [selectedLanguage]);
+
+  useEffect(() => {
+    Intercom.setLauncherVisibility(Visibility.GONE);
+  }, []);
 
   useEffect(() => {
     CookieManager.set(
