@@ -26,6 +26,7 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
   const { orderId, orders } = props;
   const navigation = useNavigation();
   const { setSelecteOrderUrl } = useOrdersStore();
+  const placeholderImage = require('../../../assets/images/placeholder.png');
 
   const order = useMemo(() => orders.byId[orderId] || null, [orderId]);
   if (!order) return null;
@@ -69,8 +70,18 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
       hasExtraIcon: hasProducts,
       extraIcon: 'product',
       extraInfo: order.products,
-      title: <Text style={styles.title} numberOfLines={2}>{order.title}</Text>,
-      imageComponent: <FastImage source={{ uri: order.imageUrl }} style={styles.image} />,
+      title: (
+        <Text style={styles.title} numberOfLines={2}>
+          {order.title}
+        </Text>
+      ),
+      imageComponent: (
+        <FastImage
+          source={{ uri: order.imageUrl ?? order.imageUrl }}
+          defaultSource={placeholderImage}
+          style={styles.image}
+        />
+      ),
       horizontalSpacer: 8,
       dateIcon: 'calendar',
       date: order.date,
