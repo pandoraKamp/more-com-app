@@ -124,8 +124,8 @@ const OrderHistory = () => {
 
   const renderSectionHeader = useMemo(
     () =>
-      ({ title, length }: { title: string; length: number }) => {
-        return selectedMode === ORDER_TYPES.ACTIVE ? (
+      ({ title }: { title: string }) => {
+        return selectedMode === ORDER_TYPES.ACTIVE && hasSeason ? (
           <>
             <Text style={styles.sectionHeader}>{title}</Text>
             <Spacer spacing={8} />
