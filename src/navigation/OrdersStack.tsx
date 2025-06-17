@@ -34,10 +34,16 @@ export default function OrdersStack() {
         name="Orders"
         component={OrderHistory}
         options={{
-          animation: 'fade',
+          animation: 'none',
         }}
       />
-      <Stack.Screen name="OrderDetails" component={OrderDetailsScreen} />
+      <Stack.Screen
+        name="OrderDetails"
+        component={OrderDetailsScreen}
+        options={{
+          animation: 'none',
+        }}
+      />
     </AuthenticatedNavigator>
   );
 }

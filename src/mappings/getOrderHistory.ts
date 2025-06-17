@@ -69,7 +69,7 @@ export const mapEntertainmentOrders = (
         date: formatDate(order.eventDate, 'D MMM YYYY, HH:mm'),
         venue: order.venue,
         isSeasonTicket: order.isSeasonTicket,
-        orderHistoryPath: `https://www.more.com${order.orderDetailsPath}`,
+        orderHistoryPath: order.orderDetailsPath,
       },
     };
     finalOrders.allIds = [...finalOrders.allIds, order.orderId];
@@ -112,7 +112,7 @@ export const mapFerryOrders = (orders: FerryOrderDTO[]): Entity<FerryOrder> => {
         outboundCompanyCode: order.outboundCompanyCode,
         inboundCompanyName: order.inboundCompanyName,
         inboundCompanyCode: order.inboundCompanyCode,
-        orderHistoryPath: `https://travel.more.com${order.orderHistoryPath}`,
+        orderHistoryPath: order.orderHistoryPath,
       },
     };
     finalOrders.allIds = [...finalOrders.allIds, order.orderId];

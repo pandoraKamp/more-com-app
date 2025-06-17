@@ -11,7 +11,7 @@ import OrderHeader from './OrderHeader';
 import TitleRow from './TitleRow';
 import CompanyLogo from './CompanyLogo';
 
-import { useOrdersStore } from '@store';
+import { useOrdersStore, useUserStore } from '@store';
 
 import { Theme } from '@theme';
 import { ORDER_TYPE } from '../../constants/orders';
@@ -27,6 +27,8 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
   const navigation = useNavigation();
   const { setSelecteOrderUrl } = useOrdersStore();
   const placeholderImage = require('../../../assets/images/placeholder.png');
+  const { selectedLanguage, selectedCountry } = useUserStore();
+  const selectedCode = useMemo(() => selectedLanguage.code, [selectedLanguage]);
 
   const order = useMemo(() => orders.byId[orderId] || null, [orderId]);
   if (!order) return null;
@@ -93,7 +95,8 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
   const orderType = orderDetails[order.type];
 
   const onPressHandler = () => {
-    setSelecteOrderUrl(order.orderHistoryPath);
+    const baseUrl = order.type === ORDER_TYPE.ENTERTAINMENT ? 'https://www.more.com/' : 'https://travel.more.com/';
+    setSelecteOrderUrl(`${baseUrl}${selectedCode}${order.orderHistoryPath}`);
     navigation.navigate('OrderDetails');
   };
 

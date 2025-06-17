@@ -1,30 +1,76 @@
+import { WebView } from 'react-native-webview';
+import CookieManager from '@react-native-cookies/cookies';
+import { useFocusEffect } from '@react-navigation/native';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, Linking, Platform, SafeAreaView, StyleSheet, View } from 'react-native';
-import { WebView } from 'react-native-webview';
 import { FileDownloadEvent, ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
-import CookieManager from '@react-native-cookies/cookies';
+import Intercom, { Visibility } from '@intercom/intercom-react-native';
 
-import { useUserStore } from '@store';
+import { useAuthStore, useUserStore } from '@store';
 
 import { IconButton } from '@components/buttons';
 
 import { Theme } from '@theme';
-import { useFocusEffect } from '@react-navigation/native';
-import Intercom, { Visibility } from '@intercom/intercom-react-native';
 
 const EventDetailsScreen = ({ route, navigation }) => {
   const { url } = route.params;
+  const { login, tokens } = useAuthStore();
   const webViewRef = useRef<WebView>(null);
-  const [currentUrl, setCurrentUrl] = useState<string>(url);
   const { selectedLanguage, selectedCountry } = useUserStore();
   const selectedCode = useMemo(() => selectedLanguage.code, [selectedLanguage]);
-
+  const [currentUrl, setCurrentUrl] = useState<string>(url);
   const ticketsUrl = useMemo(() => {
     return `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedCode}/tickets/`;
   }, [selectedCode, selectedCountry]);
 
+  useEffect(() => {
+    if (Platform.OS === 'android') {
+      BackHandler.addEventListener('hardwareBackPress', onAndroidBackPress);
+      return () => {
+        BackHandler.removeEventListener('hardwareBackPress', onAndroidBackPress);
+      };
+    }
+  }, []);
+
+  useEffect(() => {
+    if (tokens) {
+      // In case the user logins during the flow
+      CookieManager.set(
+        currentUrl ?? 'http://www.more.com',
+        {
+          name: '.Auth.Cookie',
+          value:
+            'SaeCYTEGAMjV2kDDrD1GDPLwGlmoAVUu7qPxdGvapDF7_BnVCVzBQ-m5Tx3uFVCHCT4Z7gTr_YLA9_hg-N05_gTtwKVRFt-N3LpwBOTclHz1z4n6qw6AM7Dv0v7UgVidUND_A_r9sgHrNvtO_mXTDoKU-Rl-dvVrluxsqCLbsjEXuMpEWrVnCD-9bBqa39ba3AxX65JNewr012LtlXrRA3uOK3eb-vry4bdRD8QXJJALUmlpsq6iwexYf5Qktq1eIMBZuPexRvmlW862yxahDzpNdY8us9DpI4Fw0hCPmWQuoU-YwBdSXGWjIHJzXCeTjJgapLyionyaBcOMJWF_EWDK0c0AZR7CertI9DY7zlSnjL_4ginpDJsKMUBGX8PS2XSAjfyEoaOERr27NeipCSG3MTqtTSHV2vxwvQUFXpg-XSHhXUMQ79YapCbb-5TKc980jXc6a21gByR-NNdr6Fgw8HatIEScZdpTwF7pM6tRRENclGi_PMtacjL1ZcXCzyRA_GNbZqJwZnEpWQ2aD79ryKQ-eK7Lte5R9ORdBvJ0fcn1t3y7gN0Z2mG0afB40J_c6hxPu5V4wTGTnt2jQDzdpUWpRbsmngmpfIDwAJKdKiI6e9nkIrrPxyTsLhF5GdFtkv-6j5WnKmTcHjVNspEiIJxQ2yx2NWH_Im7ei6ZqFbm-Cseyh5lL7RUWj9jmuLUT-rmK_2VVrSpEVY3Q8KwRk6EsE13m1nwtu4fnuaZbgJbAIFwLb-7xdg4_v4DDrCSMjbaeKzhfE19j6dMY0oxX0_FVAcyvkGn58KTv2UVFXQfIWbJWjkPEWCspvTa4KXqnzkqUXjuqXpLGFVSwoLHwCk2LdGcQtkECcbiltfYW8IXk4-H77pd6KEkMUXqEK6WfUkH_GHc8Q-7fIU03VeF_gvCDeGS-yWZDvLDmpNZDCUVuistVhlh3XR5x8QcBWPRpgZS2tt8givjySKz5tHEWgkvFpgNZ_GWhy-evZXcQFp8K57RdeyLiHh2MN0cIEUb3CUJ3tvnghjKoml_cXGTYLhShzVm0ugM5YYM-VFs5sEynZnsW_tBEmgK2_a3Z2eU9hwWUflnlPd9ruBg2wMA2ZjhvNCibhordEQX94XwSlJWC1Bcg4Vx2Q192G1-TW7kQPtQi5_c4pSVxdOAhBRZBb9jbkN1_6Ydm6mDy9PmCT0XkmR0XMvlYAW8ju9VAAxd2-d4kvU7R9Hl97ILoZU3nN817SdLkAfbD6KMmc9XGDr_tsNrwLiWrML-j4MRuXeh__6xq95ZKfKLar__VDl-ku2ElYq72NgZT8PGaiZI6FXtuTPfnniGN61eCaWdrSpPHv_kJ-LRGLf942qnOQBKvyT0OWsZcn3_mPS2eFhSCMp4UPEv0pjBOltvZqYa2tOdDwlTc9HLeka_ah9ESWpo0agpTWcGR-luuhZrV7Pdlusj3PomEPYGtpUsXRvImxlNzh8jtJiUq7gPp6CKg6elQ1IfdCo2jcY4wyM9hjdbzWyx_Xhn6RF_rmGsbycB-nKJCn_rflJxvqvoykJqfUpG1q2ybOzWKZS8Iz-Dd4MXpjc_Y92NeYTg3uR4SNI4-CLL-gnIbynDG51ioNU1jt7PTewHnsiE_sCI25H8Vfi_VWPVtYk7plY4pn2fytJ3UToG9sdoe3KpEqq2amZ4Af1DAFeIOuZlwkCPaqwQhpKtL1MDXeE8plR9ZnsMwM_13uq_DIHky9DUY4qxQWZ-F3vkVeR0lGmfs9jFZIfuV5MAVpKhdTWVVcbZi0ntDPfB1azJEJbc7zBffxNfuvWCxllfRqU8TmCtk3b-Uu8DHk9Y_ziymkQ54mvEVVojjiXX4V4zeUL1xMvFtXKVSKprOGzZGRjsYlOQZRQiv2Y8r0g0q8AjFCeKyfokwp9fNTlmk9eHpq5pmu6CU2JHK2CYtNHa0V3RU1psOUALYeyrJ0hy5FS3S3lYn-p1nRcwIX7DN3NTk6QVvCMlMEWBcza2z0oQYZpEWFiG9Z8HstkUi1a-hpFqkTWb3GPiILeo8otpUqsd3twY9aVZ_cA_6o_QO-RTmCFTEnf46LpWuNQp5uGfvJNn_CsG5N-o62-kpECIBj5gRTrA-RiEDRptELid6GtgpWYJ8mnWk_J2O6zSCgShSmPbe507bbRIlfvoA9IVXT4DMDLIZd5KZPXlaB7J-nPpqCFTNWh0c-SHtYxjhQQBTmhgAxb-WtGkSLVdUx7Z3yykJxYef98myUa6N2jgqQfVz3S7GyTgDq-2lL4CwWAZXlXHRbNz967wJY_bFbRiv7GU4eWlAGPmggLcdl1uWM03EU3jb0mdO6D9HghSepKvZJO7WaXR54za8nWelDpUysDGe5Cj9TnOBW1Bv19Son68DXCa2imfzqBodcbGKQb4irDMEIkA09FR3cIBvC6Rn_vJA2_nlSE4B1cORonN3QpkhpBYob98zZTrvDutlGj69QeGpyaemjrdyuIiccANoZZSiipmMJhB6f7jHeyHKQcVGFl3cPkFh2i7zxlAE5OtUfElrcG5xgJKVV-CSliJsuLDnMtzW9D3YW-IhXVOJgEBiK3768R-FOmYCPMDks3LSFVbseT-lxA85-K1QYejp2_ArlrPQrax-5Nvi2-HZfGEZifDLGbQZ4s73oNNISpYNYE7C-0BpcmMiKN9khVJZm97KRRsqopymNN8-efEwte1YuafjO0JYwOMMPaA_h_6MvgpLp1GxBsm4wZ_JyhmlfyetuqgLwm1HrElPlbOzIPo2gPvGZMTm1Y_0fGieZhMtRKUooqprHdGBqq7WphXBRAmgy2Ocu2yPxYHOhgjCWbIOXo7pqF2rlx7Ns-M8OI7gxrUnWfeuIbbRyMBp-drSBA47F0nxSAEa2AGYE1Gri0aYjM0upgQtozqjKgNVa4bWQ7FmNMrguwZFS4Ige4kVbWGX08mcuaWDs_-b5wT7doGck6XU3onYkgvDq_UoWHktCq-TBssrgXOX7lMqQGiC2Yg4ghk7in0d2DqP6L63PUACEA2NqpY6U9Ketge-yJ2RWyBM_VoWVQm-k1zfto6AEbp47_WDDq7uyrCMGBAdakNuKWpud_5dwXLzo9fNHgsELWDiHH-v80gWtQv7-Jhi15TFzI_VsVLM4mK2kkNBwxFor4nMa1XUjuZ5OVSQWQeuXs6I43vjBK4nBnxQisOpz-V25Uc5MHvREZ1tPFKr31DWy4PFCEvoLnixrLo1dSbhITy5tpqJt8-p0cudUVGJpCc1qDn1r_RDjQ-w3tNTgIsFQZo9L8Z75HXm7suDQ5vbHmsz3LyItZozEPUAq0WGwGLhYypmuoSblMFJztT7mYyC3iE',
+          httpOnly: false,
+          secure: true,
+          domain: '.more.com',
+          path: '/',
+          version: '1',
+        },
+        true,
+      );
+      webViewRef.current?.reload();
+    }
+  }, [webViewRef, tokens]);
+
+  useEffect(() => {
+    CookieManager.set(
+      currentUrl ?? 'http://www.more.com',
+      {
+        name: 'AcceptedCookies',
+        value: '0',
+        httpOnly: false,
+        secure: false,
+        domain: '.more.com',
+        path: '/',
+        version: '1',
+      },
+      true,
+    );
+  }, []);
+
   useFocusEffect(() => {
-    Intercom.setLauncherVisibility(Visibility.VISIBLE);
+    Intercom.setLauncherVisibility(Visibility.GONE);
   });
 
   const onAndroidBackPress = () => {
@@ -38,6 +84,12 @@ const EventDetailsScreen = ({ route, navigation }) => {
   const onOpenExternalLink = (loadRequest: ShouldStartLoadRequest) => {
     if (loadRequest.url === ticketsUrl) {
       navigation.goBack();
+      return false;
+    }
+
+    if (loadRequest.url.includes('login.more.com')) {
+      // In case the user want to login, prevent login via browser
+      login();
       return false;
     }
 
@@ -60,7 +112,7 @@ const EventDetailsScreen = ({ route, navigation }) => {
   };
 
   const onHeaderBackButtonPress = () => {
-    if (currentUrl === url || currentUrl?.includes('order-details')) navigation.goBack();
+    if (currentUrl === url || currentUrl.includes('order-details')) navigation.goBack();
     if (webViewRef.current) {
       webViewRef.current.goBack();
       return true;
@@ -69,45 +121,6 @@ const EventDetailsScreen = ({ route, navigation }) => {
   };
 
   const onContentProcessDidTerminate = () => webViewRef.current?.reload();
-
-  useEffect(() => {
-    if (Platform.OS === 'android') {
-      BackHandler.addEventListener('hardwareBackPress', onAndroidBackPress);
-      return () => {
-        BackHandler.removeEventListener('hardwareBackPress', onAndroidBackPress);
-      };
-    }
-  }, []);
-
-  useEffect(() => {
-    CookieManager.set(
-      currentUrl ?? 'http://www.more.com',
-      {
-        name: 'AcceptedCookies',
-        value: '0',
-        httpOnly: false,
-        secure: false,
-        domain: '.more.com',
-        path: '/',
-        version: '1',
-      },
-      true,
-    );
-    // CookieManager.set(
-    //   currentUrl ?? 'http://www.more.com',
-    //   {
-    //     name: '.Auth.Cookie',
-    //     value:
-    //       'Wz5Yfq-d0uSh78xaHctqK4dGY-XW8R9GhF6JKJHMqy8M4mWs_63gxKimlYg7fvaxCoc51mDBhAHsC2MOugtDTGLtExy8kmCvzZhYRZz48w1NY1nSZHp3h45DF-xT9wfzgEpatZTTh8w721L0Wrb5hvYMXcg0I9ws9c7hfI526L2FulSy54ESbfseCw3hP1zojkfsFiL9M8heNVQNlu6gZF8B1LjWZWw_51vl2sZLwFYZOzl8I35BqVpjNAfeBcQccMWDPzJeu4nGoA4TL9RV7SjZNXck5rcw-6eaSjj9gJLHtGCuNF2WF39ALIon4ofRVdYIojuaHmBBy0Ff22XKT6yilo8y8s3guTTALCjVqnd_mol8eQcmyiE09aesNkb6pF4U2oYXxvgVBxsNxnKuRHj-c65T57pzynxguVHLB681LnfMM_ouI_dzqFujXGcug1OoX8pryvaMJv2O36rebpZae16VC06Hq17Qs6k9yQMFw6jDReJvaa6QygOiOt2Uu4jhfZqbOHylhb5qQh_5g-0Q3SCHRO_rgohVuSUSlZtInbwHT9CdsBWywPULr7n0PiRpqLlPhzLaZr4Y4NHYezgivYI6m9OcAv1yBkOoDW5rshpMQfW3gq0yDyQWJHgNWaAPHE6xPdZ3x0RH6ld2WQKJCZ8Se73ivtRGmPgRROAn2020nQSWtTbMFKr1ErRHdcbIK9JEbZipn8bMtAVFTEeXwxIycfb_OUw-14YV5hrnKXfKinEo5c4eg99CLjW4AjfO1KX6vFIJaKd7Eq2Ul3G09CPVGG2N3EOi3UkRXPwF2wpIeUUmpE6C6bqGXmSIB4Q99u_DYG_8ydQayYVx_UtOsO-lIFvmB7JLEIJeorYtVsLxkJ6FdlFWA5vbDK1AbdXaSi7zoUYh9L_cQmkYP5UcclDRsF_AEsrNDv3EnUW-Hh37jVKufMCN6r0J-FHFN4ggCOBu8NqHT9eF71QilD93mmlYJVNrztMA-cPCGeLuh1kP0xbDj_QuzF9VxxiUewQlYyuRCZXmQEyaJPcMSmv6kh3554Gus9YPKqs6X9K58GqMyGACwULNPtDef3fdx25rSYhSvIfW3AgvwbmGtPHQLpG7gd5hAXgZh4lbOZPPtqovdJR54crVYIUHR_JwGKBdrQmOT0t0dNWapAAysCNUHhuka6FKQLBctpS0Pe1S8ey6oPv17d29agsLIvOSBy6TzVz92F_8cx-TKXr-1N0jCH3YLAO_4Xbx7CqFdfaJIYSzYvn5KEMU_LOO1W_HEh6PMyL-bc3mGBKFpU8x6OUfJs-gZjx2lM058QOLtkanobusC4Rb7gS7MvLwJGAB2mt8hbrOl3eb9tFsQSl-QB2M-x9UkCHXIcakFrlko6SOvu7ttgZtMDsf0LIu4BfZfDLxajPnJg3cAFYpTbaCygwrw6Ze654GvhTTZqspL_1XaBrR_nHZF0D8yuaglHjbbP6fvAB1R4ukBqeHZs7nqJ2FrmjPoozdiz5X_5KC9ppbz1soQBqIXN1WEd8GsLS-4qY0HoO18P-BBvYhQ8vsdMi0xwglUgVYyyS1NljFxvvOJ6DUv0qR1i8YMVupd4Ot00bKiDaxLGs6GdILA6bTrfkYkKTYq0AjYIgsT8hCC_k6mKS4xWukWCPJQyub2c8rUDvi5Jaa57hLCWQtpYkl2LPMlsI9drqWyDe4cuNmx1vplobf_pBljiuarEKBUizNuIDfcxsSch0DMXnRLI-IW8iHMla1D6S3L3sU58Hyk7qYJvbqj8CpIVn1YOW7SaGbbh-yfct1sj7lCF55VXIC8THQEaJgVl71ZpbXQluBjGSAdCzXHcQt_YacgH0M0zzwJd86DuKNDP32Wa6b02941xsD3GWlEkPGnDIpmHxz9vGjP7dqlCnSbmuor1cK0zZv_jVUOlTCgqcEh0PvR6g9NZQqtjV2KOqbGQ_zoKVV1PAxIZAL4_0b2t4mkOKGJ1nZiIdwnN6bSjFfS1jjsylXkk0DmcG7Ntq2Hsvilcb5EuCZWztAhLPQ2GvuggBk4nKcjO95jviefLvt4yXtg15kcfaZHl3iH-_sVIRxJRLwhFHL4fSHcj_TStSydRV5cMd8T_4TTu1j7uN55FqHe1MynceASj51Cm3PNJKR_0zihLNy3XMLkp4wTSxxWjjmJQe2PEkWWVHxGs-rEZ-8q60C1jp3rZtBVSyGQFsiuPJx9qrKGE1oiWI4hID6tcQaibZ4u3I8WTNpuVrOnRBoCKKkcCwa17So1hTgfsnSCB_-P475jjW5wyKjNbBWdvwkYbkJmgiiRtG19xkl_bJG5rxRx-euRYRXpleKlxta4-48NJx_K6G3ePA39PLWbJbLwWJ8--HHx9GffX6s1yuAJRsklLMqlii8U6P1Ji2z97sjT07sVm9KAXe_ZribZC4kiSG03py9hDvTwzDIew0jUVt2kUYzyGwwEXZCZE49orXGq4Xrr1Gq8O53Oo6ffbHyZ45iZiQS0YMPNfHmWriFNvX2WiHNdc8ogwgPvehL6Unf47GNgEzlosTiVg4ci1TMX7d4dLr4ZULS5zSwCbn9cmeBDQbSQcV9cNqfWZzx6o3nfENt9vdlyEn1zGhRnaHKeMV3eXROGsn6jdNxoBzu-UblQ-VfLLl11EYikIkfJWRMvo5UPNfZbjZUyoejkin3Zs-EgiT6OmLPO3pcG9MvQrQW7z6OVhSe_wBgpyXGkudC8eNDLu2UA7UQxZfRyCZTLO_PA_9i80D7pciRVawM6XYizjcG0qTNKKNEDuRUEQQuWewPiEAVH5cijEdgqahzaVVeeux9mtooPiXSvRknpxMd_IWpGLQh29h1A_vraJlyYy-H6-eNpSTlZoRknLVv36ea4P8hhDlXnmOuVoen1QgBSHmwnzb49CdvaFGGdiIjFutu6poWGq3LEe39y_sJl7maEF6WChzAPlu_g1C0w77qhRgltn6PNR8LxDOCaC9RxNitExC6hRJGFAfJeteh36QO6Qis0lqFk_Ah8Y2vzlf4x7ivtsB26B-ZMA7yC0qPshNTwg76qaVtBM7wfLxrlqxPiP86wjr8SEsTIEChyaDggUAtr7dfUJvfHB7XnSp5wlAxoKdd43tjmv-sGv3yIla00OnA9iYABNmVvHgQ3I3voBK8XEmXyd-scdMFkBcHd6nyOWvBBB2HWCKWWiWDf7lKSKU8AO8lQeXFl-UIBUdXQGQ2EqPOEzUtUsMXku8SoK-QLejVPk0HwimgEvdb_A18iXLVEqKdR74s2L2-58_cd2DO1wjJ4tjIGFMfNRORIExs9ldWqS4Y39jf3f1bloeDUNg6G_4WuQV_R37DqsyWatzCDhA',
-    //     httpOnly: false,
-    //     secure: true,
-    //     domain: '.more.com',
-    //     path: '/',
-    //     version: '1',
-    //   },
-    //   true,
-    // );
-  }, []);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -131,15 +144,17 @@ const EventDetailsScreen = ({ route, navigation }) => {
         allowsBackForwardNavigationGestures={true}
         onShouldStartLoadWithRequest={onOpenExternalLink}
         onFileDownload={onFileDownload}
-        onNavigationStateChange={(e) => setCurrentUrl(e.url)}
         onContentProcessDidTerminate={onContentProcessDidTerminate}
-        onOpenWindow={(e) => {
-          const newUrl = e.nativeEvent.targetUrl;
-          if (newUrl.includes('more.com')) {
-            setCurrentUrl(newUrl);
+        onNavigationStateChange={(e) => {
+          const url = e.url;
+          if (url.includes('terms')) {
+            navigation.navigate('ProfileStack', {
+              screen: 'Terms',
+              params: { goBackDestination: 'EventDetails' },
+            });
             return;
           }
-          Linking.openURL(newUrl).catch(() => webViewRef.current?.reload());
+          setCurrentUrl(url);
         }}
       />
     </SafeAreaView>
