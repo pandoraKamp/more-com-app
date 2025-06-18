@@ -27,7 +27,6 @@ const MapsCarousel = (props: MapsCarouselProps) => {
   const [showEvents, setShowEvents] = useState(true);
 
   useEffect(() => {
-    console.log(selectedEventId);
     setShowEvents(visibleEvents.includes(selectedEventId));
   }, [selectedEventId, visibleEvents]);
 
