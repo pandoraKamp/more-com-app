@@ -1,3 +1,4 @@
+import React, { useMemo } from 'react';
 import { useT } from '@transifex/react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useController, useFormContext } from 'react-hook-form';
@@ -11,7 +12,6 @@ import { IconButton } from '@components/buttons';
 
 import { Theme } from '@theme';
 import { FORM_FIELDS } from '../../constants/search';
-import { useMemo } from 'react';
 
 const FilterTags = () => {
   const t = useT();
@@ -48,7 +48,7 @@ const FilterTags = () => {
           const { light, dark } = getColorPairForTag(tag);
 
           return (
-            <>
+            <React.Fragment key={tag}>
               <Pressable
                 style={[
                   styles.tagTile,
@@ -72,7 +72,7 @@ const FilterTags = () => {
                 ) : null}
               </Pressable>
               <Spacer spacing={8} horizontal />
-            </>
+            </React.Fragment>
           );
         })}
       </View>

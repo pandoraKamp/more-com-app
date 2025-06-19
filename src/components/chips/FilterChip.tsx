@@ -17,8 +17,9 @@ const FilterChip = (props: Props) => {
   const { title, type, value, isLoading } = props;
   const navigation = useNavigation();
   const { selectedCountry, selectedLanguage, setCurrentUrl } = useUserStore();
-  const { categories, subCategories, addSubCategory, setSelectedKeyWord } = useEventStore();
-  console.log(subCategories.ids)
+  const { categories, venueCities, subCategories, addSubCategory, setSelectedKeyWord, setSelectedCity } =
+    useEventStore();
+
   const handlePress = () => {
     if (type === 'link') {
       const url = value[0].includes('https://')
@@ -27,8 +28,9 @@ const FilterChip = (props: Props) => {
       setCurrentUrl(url);
       navigation.navigate('EventDetails');
     }
-    if (type === 'category') {
+    if (type === 'category' || type === 'city') {
       value.map((categoryId: number) => (subCategories.ids.includes(categoryId) ? addSubCategory(categoryId) : null));
+      value.map((city: string) => (venueCities.ids.includes(city) ? setSelectedCity(city) : null));
       setSelectedKeyWord(title);
       navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { categoryId: 100, fromHome: true } });
     }

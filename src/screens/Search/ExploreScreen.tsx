@@ -52,6 +52,8 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     subCategories,
     setSelectedSubCategoryIds,
     setSelectedKeyWord,
+    selectedCity,
+    setSelectedCity,
   } = useEventStore((state) => ({
     selectedSubCategoryIds: state.selectedSubCategoryIds,
     addSubCategory: state.addSubCategory,
@@ -63,10 +65,12 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     subCategories: state.subCategories,
     setSelectedSubCategoryIds: state.setSelectedSubCategoryIds,
     setSelectedKeyWord: state.setSelectedKeyWord,
+    selectedCity: state.selectedCity,
+    setSelectedCity: state.setSelectedCity,
   }));
 
   const isAllEvents = useMemo(() => categoryId === 100, [categoryId]);
-  const { reset, watch } = useFormContext();
+  const { reset, watch, setValue } = useFormContext();
   const [
     range,
     userCoords,
@@ -92,21 +96,22 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   ]);
   const nearbyVenues = getNearbyVenues(venues.byId, venues.ids, userCoords, 200);
   const nearbyVenueIds = useMemo(() => nearbyVenues.map((venue: VenueEntity) => venue.id), [nearbyVenues]);
+  const selectedCities = useMemo(
+    () =>
+      selectedCity ? [...selectedAreas, ...selectedVenueIds, selectedCity] : [...selectedAreas, ...selectedVenueIds],
+    [selectedAreas, selectedVenueIds, selectedCity],
+  );
 
-  useFocusEffect(() => {
-    Intercom.setLauncherVisibility(Visibility.GONE);
-  });
-  console.log({selectedSubCategoryIds})
   useFocusEffect(
     useCallback(() => {
       // When screen is focused
-
+      Intercom.setLauncherVisibility(Visibility.GONE);
       return () => {
         // When screen is unfocused (navigated away from)
         reset();
         setSelectedSubCategoryIds([]);
         setSelectedKeyWord(null);
-        console.log('reseeet');
+        setSelectedCity(null);
       };
     }, []),
   );
@@ -117,7 +122,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     categoryId,
     isAllEvents,
     selectedSubCategoryIds,
-    selectedAreas: [...selectedAreas, ...selectedVenueIds],
+    selectedAreas: selectedCities,
     range,
     hasSelectedNearMe,
     nearbyVenues: nearbyVenueIds,

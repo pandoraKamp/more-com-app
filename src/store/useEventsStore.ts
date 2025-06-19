@@ -54,6 +54,8 @@ type EventStoreState = {
 
   recentlySearchedVenues: number[];
   setRecentlySearchedVenues: (venueIds: number[]) => void;
+  selectedCity: string;
+  setSelectedCity: (city: string) => void;
   selectedKeyWord: string;
   setSelectedKeyWord: (title: string) => void;
   selectedSubCategoryIds: number[];
@@ -107,6 +109,8 @@ const useEventStore = create(
         })),
       selectedKeyWord: null,
       setSelectedKeyWord: (title) => set({ selectedKeyWord: title }),
+      selectedCity: null,
+      setSelectedCity: (city) => set({ selectedCity: city }),
       selectedSubCategoryIds: [],
       setSelectedSubCategoryIds: (ids) => set({ selectedSubCategoryIds: ids }),
       addSubCategory: (id) => {
