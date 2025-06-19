@@ -109,6 +109,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
       return () => {
         // When screen is unfocused (navigated away from)
         reset();
+        //reset keywords filters
         setSelectedSubCategoryIds([]);
         setSelectedKeyWord(null);
         setSelectedCity(null);
