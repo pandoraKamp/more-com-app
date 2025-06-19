@@ -31,16 +31,15 @@ const SearchScreen = () => {
   const [searchPhrase, setSearchPhrase] = useState<string>(null);
   const [filteredEvents, setFilteredEvents] = useState(events.ids);
   const [filteredVenues, setFilteredVenues] = useState(venues.ids);
-  const { selectedLanguage, selectedCountry } = useUserStore();
+  const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
 
   const handleNavigateToEventOrVenue = useCallback(
-    (url: string) =>
-      navigation.navigate('EventDetails', {
-        url: `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${url}`,
-      }),
+    (url: string) => {
+      setCurrentUrl(`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${url}`);
+      navigation.navigate('EventDetails');
+    },
     [selectedCountry, selectedLanguage],
   );
-
   useEffect(() => {
     inputRef?.current?.focus();
   }, [isFocused]);

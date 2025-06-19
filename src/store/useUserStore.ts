@@ -38,6 +38,8 @@ type UserStore = {
   setUpdateUserStatus: (status: typeof StatusType) => void;
   isHuaweiDevice: boolean;
   setIsHuaweiDevice: (isHuawei: boolean) => void;
+  currentUrl: string;
+  setCurrentUrl: (url: string) => void;
 };
 
 export const useUserStore = create<UserStore>()(
@@ -60,6 +62,8 @@ export const useUserStore = create<UserStore>()(
       setUpdateUserStatus: (status) => set({ updateUserStatus: status }),
       isHuaweiDevice: false,
       setIsHuaweiDevice: (isHuawei) => set({ isHuaweiDevice: isHuawei }),
+      currentUrl: '',
+      setCurrentUrl: (url) => set({ currentUrl: url }),
     }),
     {
       name: 'user-store',

@@ -29,6 +29,7 @@ const ExploreHeader = (props: ExploreHeaderProps) => {
   const {
     formState: { isDirty },
   } = useFormContext();
+  const { selectedKeyWord } = useEventStore();
 
   const subCategoryIds = useMemo(() => categories.byId[categoryId]?.subCategories || [], [categoryId]);
 
@@ -38,9 +39,9 @@ const ExploreHeader = (props: ExploreHeaderProps) => {
   );
 
   return (
-    <View key={categoryId.toString()}>
+    <View key={categoryId?.toString()}>
       <View style={styles.titleContainer}>
-        <Text style={styles.title}>{t(categories.byId[categoryId]?.name)}</Text>
+        <Text style={styles.title}>{selectedKeyWord ?? t(categories.byId[categoryId]?.name)}</Text>
         <TouchableOpacity style={styles.row} onPress={onPressFilters}>
           <Text style={styles.filterButton}>{t('Filters')}</Text>
           <Spacer spacing={4} horizontal />
@@ -48,46 +49,50 @@ const ExploreHeader = (props: ExploreHeaderProps) => {
           {isDirty ? <View style={styles.dotMarker} /> : null}
         </TouchableOpacity>
       </View>
-      <Spacer spacing={16} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tilesContainer}>
-        {orderedSubCategoryIds.map((subCategoryId: number) => {
-          const isSelected = selectedSubCategoryIds.includes(subCategoryId);
-          return !isSelected ? (
-            <Pressable
-              key={subCategoryId.toString()}
-              style={({ pressed }) => [
-                isAllEvents ? styles.categoryTile : styles.subCategoryTile,
-                pressed ? { opacity: 0.6 } : {},
-              ]}
-              onPress={
-                isAllEvents
-                  ? () =>
-                      navigation.navigate({
-                        name: 'ExploreScreen',
-                        key: `ExploreScreen-${subCategoryId}`,
-                        params: { categoryId: subCategoryId },
-                      })
-                  : () => onAddSubCategory(subCategoryId)
-              }
-            >
-              <Text style={styles.subCategoryText}>
-                {t(isAllEvents ? categories.byId[subCategoryId]?.name : subCategories.byId[subCategoryId]?.name)}
-              </Text>
-            </Pressable>
-          ) : (
-            <View style={[styles.subCategoryTile, styles.selectedTile]} key={subCategoryId.toString()}>
-              <Text style={styles.subCategoryText}>{t(subCategories.byId[subCategoryId]?.name)}</Text>
-              <Spacer spacing={4} horizontal />
-              <IconButton
-                name="cross"
-                size={16}
-                color={Theme.colors.darkBlue[900]}
-                onPress={() => onRemoveSubCategory(subCategoryId)}
-              />
-            </View>
-          );
-        })}
-      </ScrollView>
+      {!selectedKeyWord ? (
+        <>
+          <Spacer spacing={16} />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tilesContainer}>
+            {orderedSubCategoryIds.map((subCategoryId: number) => {
+              const isSelected = selectedSubCategoryIds.includes(subCategoryId);
+              return !isSelected ? (
+                <Pressable
+                  key={subCategoryId?.toString()}
+                  style={({ pressed }) => [
+                    isAllEvents ? styles.categoryTile : styles.subCategoryTile,
+                    pressed ? { opacity: 0.6 } : {},
+                  ]}
+                  onPress={
+                    isAllEvents
+                      ? () =>
+                          navigation.navigate({
+                            name: 'ExploreScreen',
+                            key: `ExploreScreen-${subCategoryId}`,
+                            params: { categoryId: subCategoryId },
+                          })
+                      : () => onAddSubCategory(subCategoryId)
+                  }
+                >
+                  <Text style={styles.subCategoryText}>
+                    {t(isAllEvents ? categories.byId[subCategoryId]?.name : subCategories.byId[subCategoryId]?.name)}
+                  </Text>
+                </Pressable>
+              ) : (
+                <View style={[styles.subCategoryTile, styles.selectedTile]} key={subCategoryId.toString()}>
+                  <Text style={styles.subCategoryText}>{t(subCategories.byId[subCategoryId]?.name)}</Text>
+                  <Spacer spacing={4} horizontal />
+                  <IconButton
+                    name="cross"
+                    size={16}
+                    color={Theme.colors.darkBlue[900]}
+                    onPress={() => onRemoveSubCategory(subCategoryId)}
+                  />
+                </View>
+              );
+            })}
+          </ScrollView>
+        </>
+      ) : null}
       <Spacer spacing={24} />
     </View>
   );

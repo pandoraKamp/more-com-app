@@ -3,14 +3,36 @@ import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
 import { Theme } from '@theme';
+import { useNavigation } from '@react-navigation/native';
+import { useEventStore, useUserStore } from '@store';
 
 type Props = {
   title: string;
+  type: string;
+  value: string[];
   isLoading: boolean;
 };
 
 const FilterChip = (props: Props) => {
-  const { title, isLoading } = props;
+  const { title, type, value, isLoading } = props;
+  const navigation = useNavigation();
+  const { selectedCountry, selectedLanguage, setCurrentUrl } = useUserStore();
+  const { categories, subCategories, addSubCategory, setSelectedKeyWord } = useEventStore();
+  console.log(subCategories.ids)
+  const handlePress = () => {
+    if (type === 'link') {
+      const url = value[0].includes('https://')
+        ? value[0]
+        : `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${value[0]}`;
+      setCurrentUrl(url);
+      navigation.navigate('EventDetails');
+    }
+    if (type === 'category') {
+      value.map((categoryId: number) => (subCategories.ids.includes(categoryId) ? addSubCategory(categoryId) : null));
+      setSelectedKeyWord(title);
+      navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { categoryId: 100, fromHome: true } });
+    }
+  };
 
   return isLoading ? (
     <SkeletonContent
@@ -21,8 +43,8 @@ const FilterChip = (props: Props) => {
       layout={[{ key: 'chip', width: 77, height: 24, borderRadius: 4 }]}
     />
   ) : (
-    <TouchableOpacity style={styles.container}>
-      <Text style={styles.title}>{title}</Text>
+    <TouchableOpacity style={styles.container} onPress={handlePress}>
+      <Text style={styles.title}>{`# ${title}`}</Text>
     </TouchableOpacity>
   );
 };

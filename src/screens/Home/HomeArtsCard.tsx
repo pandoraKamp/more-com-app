@@ -1,15 +1,15 @@
 import { Dimensions, Pressable, StyleSheet, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
+import { useNavigation } from '@react-navigation/native';
 
-import { useEventStore } from '@store';
+import { useEventStore, useUserStore } from '@store';
 
 import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
 import { memo } from 'react';
-import { useNavigation } from '@react-navigation/native';
 
 type HomeCardProps = {
   imageUrl: string;
@@ -30,13 +30,15 @@ const HomeArtCard = memo((props: HomeCardProps) => {
   const IMAGE_SIZE = 64;
   const PADDING_HORIZONTAL = 8;
   const navigation = useNavigation();
+  const { setCurrentUrl } = useUserStore();
 
   const handleCardPress = () => {
     if (onPress) {
       onPress();
       return;
     }
-    navigation.navigate('EventDetails', { url: url });
+    setCurrentUrl(url);
+    navigation.navigate('EventDetails');
   };
 
   return isLoading ? (

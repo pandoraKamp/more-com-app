@@ -25,13 +25,13 @@ const RecentlySearched = () => {
   const { width: screenWidth } = Dimensions.get('window');
   const placeholderImage = require('../../../assets/images/placeholder.png');
   const navigation = useNavigation();
-  const { selectedLanguage, selectedCountry } = useUserStore();
+  const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
 
   const handleNavigateToEventOrVenue = useCallback(
-    (url: string) =>
-      navigation.navigate('EventDetails', {
-        url: `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${url}`,
-      }),
+    (url: string) => {
+      setCurrentUrl(`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${url}`);
+      navigation.navigate('EventDetails');
+    },
     [selectedCountry, selectedLanguage],
   );
 
@@ -59,7 +59,7 @@ const RecentlySearched = () => {
         const event = events.byId[item];
         return (
           <Swipeable ref={swipeRef} renderRightActions={() => renderRightAction(item)}>
-            <Pressable style={styles.swipeableCard} onPress={() =>handleNavigateToEventOrVenue(event?.redirectUrl)}>
+            <Pressable style={styles.swipeableCard} onPress={() => handleNavigateToEventOrVenue(event?.redirectUrl)}>
               <FastImage source={{ uri: event?.imageUrl }} style={styles.image} />
               <Spacer spacing={8} horizontal />
               <View>

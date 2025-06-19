@@ -25,7 +25,7 @@ const SearchStack = () => {
       hasSelectedParking: null,
       hasSelectedSeats: null,
       sorting: SORTING_VALUES.DEFAULT,
-      selectedTags: []
+      selectedTags: [],
     },
   });
 
@@ -36,7 +36,7 @@ const SearchStack = () => {
           name="Search"
           component={SearchLandingScreen}
           options={{
-            animation: Platform.OS === 'android' ? 'none' : 'fade',
+            animation: 'none',
           }}
         />
         <Stack.Screen

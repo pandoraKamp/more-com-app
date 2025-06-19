@@ -5,7 +5,7 @@ import { Theme } from '@theme';
 import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
-import { useEventStore } from '@store';
+import { useEventStore, useUserStore } from '@store';
 import { useNavigation } from '@react-navigation/native';
 
 type HomeCardProps = {
@@ -22,6 +22,12 @@ const HomeCard = (props: HomeCardProps) => {
   const { imageUrl, title, date, venue, isFavorite, isLoading, url } = props;
   const { venues } = useEventStore();
   const navigation = useNavigation();
+  const { setCurrentUrl } = useUserStore();
+
+  const handleCardPress = () => {
+    setCurrentUrl(url);
+    navigation.navigate('EventDetails');
+  };
 
   return isLoading ? (
     <SkeletonContent
@@ -40,7 +46,7 @@ const HomeCard = (props: HomeCardProps) => {
       ]}
     />
   ) : (
-    <Pressable style={styles.container} onPress={() => navigation.navigate('EventDetails', { url: url })}>
+    <Pressable style={styles.container} onPress={handleCardPress}>
       <FastImage source={{ uri: imageUrl }} style={styles.image} />
       <TouchableOpacity style={styles.favoriteButton} hitSlop={{ top: 22, bottom: 22, left: 22, right: 22 }}>
         <MoreIcons

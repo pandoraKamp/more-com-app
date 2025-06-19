@@ -54,6 +54,12 @@ type EventStoreState = {
 
   recentlySearchedVenues: number[];
   setRecentlySearchedVenues: (venueIds: number[]) => void;
+  selectedKeyWord: string;
+  setSelectedKeyWord: (title: string) => void;
+  selectedSubCategoryIds: number[];
+  setSelectedSubCategoryIds: (ids: number[]) => void;
+  addSubCategory: (id: number) => void;
+  removeSubCategory: (id: number) => void;
   favorites: string[];
   categoryEventMapping: Record<string, string[]>;
   loading: boolean;
@@ -94,11 +100,24 @@ const useEventStore = create(
         set((state) => ({
           recentlySearchedEvents: typeof eventIds === 'function' ? eventIds(state.recentlySearchedEvents) : eventIds,
         })),
+      recentlySearchedVenues: [],
       setRecentlySearchedVenues: (venueIds: number[] | ((prev: number[]) => number[])) =>
         set((state) => ({
           recentlySearchedVenues: typeof venueIds === 'function' ? venueIds(state.recentlySearchedVenues) : venueIds,
         })),
-      recentlySearchedVenues: [],
+      selectedKeyWord: null,
+      setSelectedKeyWord: (title) => set({ selectedKeyWord: title }),
+      selectedSubCategoryIds: [],
+      setSelectedSubCategoryIds: (ids) => set({ selectedSubCategoryIds: ids }),
+      addSubCategory: (id) => {
+        const prev = get().selectedSubCategoryIds;
+        set({ selectedSubCategoryIds: [id, ...prev] });
+      },
+
+      removeSubCategory: (id) => {
+        const prev = get().selectedSubCategoryIds;
+        set({ selectedSubCategoryIds: prev.filter((sid) => sid !== id) });
+      },
       favorites: [],
       categoryEventMapping: {},
       loading: true,

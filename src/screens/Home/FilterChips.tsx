@@ -13,23 +13,34 @@ const FilterChips = (props: FilterChipsProps) => {
   const filters = useMemo(() => {
     return [
       {
-        title: '# DJ Sets',
-        type: ['category'],
-        url: null,
+        id: 1,
+        title: 'Techno & House Parties',
+        type: 'category',
+        value: [316, 317, 318],
       },
       {
-        title: '# Φεστιβάλ Αθηνών',
-        type: ['event'],
-        url: '/tickets/happenings/festibal-athinon-epidaurou-2025/',
+        id: 2,
+        title: 'Aκτοπλοϊκά Εισιτήρια',
+        type: 'link',
+        value: [`https://travel.more.com/`],
       },
       {
-        title: '# Κωμοδίες Αθήνα',
-        type: ['category', 'city'],
+        id: 3,
+        title: 'EuroBasket',
+        type: 'link',
+        value: [`/tickets/sports/fiba-eurobasket-2025/`],
       },
       {
-        title: '# Παιδικά',
-        type: ['category'],
-        url: null,
+        id: 4,
+        title: 'Thessaloniki',
+        type: 'city',
+        value: ['Θεσσαλονίκη'],
+      },
+      {
+        id: 5,
+        title: 'Κωμωδίες Αθήνα',
+        type: 'category',
+        value: ['Αθήνα', 320],
       },
     ];
   }, [isLoading]);
@@ -37,7 +48,7 @@ const FilterChips = (props: FilterChipsProps) => {
   const renderItem = useMemo(
     () =>
       ({ item }: { item: any }) => {
-        return <FilterChip title={item?.title} isLoading={false} />;
+        return <FilterChip title={item?.title} value={item?.value} type={item?.type} isLoading={false} />;
       },
     [filters],
   );
@@ -53,15 +64,17 @@ const FilterChips = (props: FilterChipsProps) => {
     <View>
       {isLoading ? (
         <View style={styles.skeletonContainer}>
-          <Separator/>
+          <Separator />
           <FilterChip isLoading={isLoading} />
           <FilterChip isLoading={isLoading} />
           <FilterChip isLoading={isLoading} />
           <FilterChip isLoading={isLoading} />
           <FilterChip isLoading={isLoading} />
         </View>
-      ) : (
+      ) : null}
+      {!isLoading && filters.length > 0 ? (
         <FlatList
+          keyExtractor={(item) => item.id}
           contentContainerStyle={{ paddingLeft: 16 }}
           style={{ paddingBottom: 24 }}
           data={filters}
@@ -70,7 +83,7 @@ const FilterChips = (props: FilterChipsProps) => {
           ItemSeparatorComponent={Separator}
           showsHorizontalScrollIndicator={false}
         />
-      )}
+      ) : null}
     </View>
   );
 };

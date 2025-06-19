@@ -31,7 +31,7 @@ const SearchLandingScreen = () => {
   const navigation = useNavigation();
   const { events, categories, venues, loading } = useEventStore();
   const { width: screenWidth } = Dimensions.get('window');
-  const { selectedLanguage, selectedCountry } = useUserStore();
+  const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
   const tabBarHeight = useBottomTabBarHeight();
   const isLoading = useMemo(() => loading && events.ids.length === 0, [events, loading]);
 
@@ -41,10 +41,10 @@ const SearchLandingScreen = () => {
   });
 
   const handleNavigateToEventOrVenue = useCallback(
-    (url: string) =>
-      navigation.navigate('EventDetails', {
-        url: `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${url}`,
-      }),
+    (url: string) => {
+      setCurrentUrl(`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${url}`);
+      navigation.navigate('EventDetails');
+    },
     [selectedCountry, selectedLanguage],
   );
 

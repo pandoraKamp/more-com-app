@@ -4,7 +4,7 @@ const mockData = {
       {
         id: 101,
         name: 'Theatre',
-        subCategories: [301, 302, 303],
+        subCategories: [301, 302, 303, 320],
       },
       {
         id: 102,
@@ -77,6 +77,7 @@ const mockData = {
       { id: 317, name: 'Hip-Hop' },
       { id: 318, name: 'Festival' },
       { id: 319, name: 'Classic Cinema' },
+      { id: 320, name: 'Comedy' },
     ],
   },
   venues: [
@@ -340,7 +341,7 @@ const mockData = {
       {
         id: 208,
         categoryId: 101,
-        subCategoryIds: [301],
+        subCategoryIds: [301, 320],
         name: 'ΦΕΣΤΙΒΑΛ ΑΘΗΝΩΝ ΕΠΙΔΑΥΡΟΥ 2025',
         dates: ['2025-05-28T00:10:22', '2025-06-15T00:10:22', '2025-07-20T00:10:22', '2025-08-30T00:10:22'],
         venueIds: [85, 86, 88],

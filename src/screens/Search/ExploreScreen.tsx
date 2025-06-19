@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Platform, StyleSheet, Text, TouchableOpacity, SafeAreaView, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -21,6 +21,7 @@ import FiltersSheet from './FiltersSheet';
 
 import { Theme } from '@theme';
 import { FORM_FIELDS } from '../../constants/search';
+import { VenueEntity } from '../../types/events';
 
 type ExploreScreenProps = {
   navigation: any;
@@ -40,8 +41,30 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const { bottom } = useSafeAreaInsets();
   const { selectedLanguage, selectedCountry } = useUserStore();
-  const { categories, subCategories, events, venues, favorites } = useEventStore();
-  const [selectedSubCategoryIds, setSelectedSubCategoryIds] = useState<number[]>([]);
+  const {
+    selectedSubCategoryIds,
+    addSubCategory,
+    removeSubCategory,
+    events,
+    venues,
+    favorites,
+    categories,
+    subCategories,
+    setSelectedSubCategoryIds,
+    setSelectedKeyWord,
+  } = useEventStore((state) => ({
+    selectedSubCategoryIds: state.selectedSubCategoryIds,
+    addSubCategory: state.addSubCategory,
+    removeSubCategory: state.removeSubCategory,
+    events: state.events,
+    venues: state.venues,
+    favorites: state.favorites,
+    categories: state.categories,
+    subCategories: state.subCategories,
+    setSelectedSubCategoryIds: state.setSelectedSubCategoryIds,
+    setSelectedKeyWord: state.setSelectedKeyWord,
+  }));
+
   const isAllEvents = useMemo(() => categoryId === 100, [categoryId]);
   const { reset, watch } = useFormContext();
   const [
@@ -54,7 +77,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     selectedVenueIds,
     hasSelectedNearMe,
     sorting,
-    tags
+    tags,
   ] = watch([
     FORM_FIELDS.RANGE,
     FORM_FIELDS.USER_COORDS,
@@ -65,18 +88,28 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     FORM_FIELDS.SELECTED_VENUE_IDS,
     FORM_FIELDS.SELECTED_NEAR_ME,
     FORM_FIELDS.SORTING,
-    FORM_FIELDS.SELECTED_TAGS
+    FORM_FIELDS.SELECTED_TAGS,
   ]);
   const nearbyVenues = getNearbyVenues(venues.byId, venues.ids, userCoords, 200);
-  const nearbyVenueIds = useMemo(() => nearbyVenues.map((venue) => venue.id), [nearbyVenues]);
+  const nearbyVenueIds = useMemo(() => nearbyVenues.map((venue: VenueEntity) => venue.id), [nearbyVenues]);
 
   useFocusEffect(() => {
     Intercom.setLauncherVisibility(Visibility.GONE);
   });
+  console.log({selectedSubCategoryIds})
+  useFocusEffect(
+    useCallback(() => {
+      // When screen is focused
 
-  useEffect(() => {
-    return () => reset();
-  }, [reset]);
+      return () => {
+        // When screen is unfocused (navigated away from)
+        reset();
+        setSelectedSubCategoryIds([]);
+        setSelectedKeyWord(null);
+        console.log('reseeet');
+      };
+    }, []),
+  );
 
   const filteredEvents = useFilteredEvents({
     events,
@@ -91,17 +124,17 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     selectedAccessibility,
     hasSelectedParking,
     hasSelectedSeats,
-    tags
+    tags,
   });
 
   const sortedEvents = useSortEvents({ sorting, filteredEvents, events });
 
-  const addSubCategory = (id: number) => {
-    setSelectedSubCategoryIds((prev) => [id, ...prev]);
+  const handleAdd = (id: number) => {
+    addSubCategory(id);
   };
 
-  const removeSubCategory = (id: number) => {
-    setSelectedSubCategoryIds((prev) => prev.filter((sid) => sid !== id));
+  const handleRemove = (id: number) => {
+    removeSubCategory(id);
   };
 
   const onPressFilters = () => {
@@ -119,8 +152,8 @@ const ExploreScreen = (props: ExploreScreenProps) => {
           categoryId={categoryId}
           selectedSubCategoryIds={selectedSubCategoryIds}
           isAllEvents={isAllEvents}
-          onAddSubCategory={addSubCategory}
-          onRemoveSubCategory={removeSubCategory}
+          onAddSubCategory={handleAdd}
+          onRemoveSubCategory={handleRemove}
           onPressFilters={onPressFilters}
         />
       ),

@@ -4,11 +4,23 @@ import FastImage from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 
 import CarouselItemSkeleton from './CarouselItemSkeleton';
+import { useUserStore } from '@store';
 
 const CarouselItem = memo(
-  ({ uri, url, isImageLoaded, onLoad }: { uri: string | undefined; url: string; isImageLoaded: boolean; onLoad: () => void }) => {
+  ({
+    uri,
+    url,
+    isImageLoaded,
+    onLoad,
+  }: {
+    uri: string | undefined;
+    url: string;
+    isImageLoaded: boolean;
+    onLoad: () => void;
+  }) => {
     const opacity = useRef(new Animated.Value(0)).current;
     const navigation = useNavigation();
+    const { setCurrentUrl } = useUserStore();
 
     useEffect(() => {
       if (isImageLoaded) {
@@ -20,10 +32,15 @@ const CarouselItem = memo(
       }
     }, [isImageLoaded]);
 
+    const handleOnPress = () => {
+      setCurrentUrl(url);
+      navigation.navigate('EventDetails');
+    };
+
     return (
-      <Pressable style={{ paddingHorizontal: 16 }} onPress={() => navigation.navigate('EventDetails', { url: url })}>
+      <Pressable style={{ paddingHorizontal: 16 }} onPress={handleOnPress}>
         <View style={styles.imageWrapper}>
-          <CarouselItemSkeleton/>
+          <CarouselItemSkeleton />
           <Animated.View style={[StyleSheet.absoluteFillObject, { opacity: isImageLoaded ? opacity : 0 }]}>
             <FastImage source={{ uri }} style={styles.image} onLoadEnd={onLoad} />
           </Animated.View>
