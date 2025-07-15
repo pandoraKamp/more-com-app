@@ -9,7 +9,7 @@ export const GREECE_COORDS = {
 
 export const CATEGORIES = [
   'all',
-  'theatre',
+  'theater',
   'music',
   'dance',
   'seminar',
@@ -26,7 +26,7 @@ export type Category = (typeof CATEGORIES)[number];
 
 export const CATEGORY_TILE_IMAGES: Record<Category, any> = {
   all: require('../../assets/images/all.png'),
-  theatre: require('../../assets/images/theatre.png'),
+  theater: require('../../assets/images/theater.png'),
   music: require('../../assets/images/music.png'),
   dance: require('../../assets/images/dance.png'),
   seminar: require('../../assets/images/seminar.png'),
@@ -41,7 +41,7 @@ export const CATEGORY_TILE_IMAGES: Record<Category, any> = {
 
 export const CATEGORY_TILE_TITLES: Record<Category, any> = {
   all: 'All events',
-  theatre: 'Theatre',
+  theater: 'Theatre',
   music: 'Music',
   dance: 'Dance',
   seminar: 'Seminars',

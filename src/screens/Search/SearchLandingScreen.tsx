@@ -43,23 +43,32 @@ const SearchLandingScreen = (props) => {
     [selectedCountry, selectedLanguage],
   );
 
-  const CategoryTile = ({ categoryId }: { categoryId: string }) => {
-    const tileImage = CATEGORY_TILE_IMAGES[categoryId];
+  const CategoryTile = useMemo(
+    () =>
+      ({ categoryId }: { categoryId: string }) => {
+        const tileImage = CATEGORY_TILE_IMAGES[categoryId];
 
-    return (
-      <Pressable
-        style={({ pressed }) => [styles.tile, { maxWidth: screenWidth / 2 - 16 - 4 }, pressed && { opacity: 0.6 }]}
-        onPress={() => navigation.navigate('ExploreScreen', { categoryId })}
-      >
-        <View style={styles.row}>
-          <Text style={styles.tileTitle}>{t(CATEGORY_TILE_TITLES[categoryId])}</Text>
-          <Image source={tileImage} style={{ width: 49, height: 48 }} />
-        </View>
-      </Pressable>
-    );
-  };
+        return (
+          <Pressable
+            style={({ pressed }) => [styles.tile, { maxWidth: screenWidth / 2 - 16 - 4 }, pressed && { opacity: 0.6 }]}
+            onPress={() => navigation.navigate('ExploreScreen', { categoryId })}
+          >
+            <View style={styles.row}>
+              <Text style={styles.tileTitle}>{t(CATEGORY_TILE_TITLES[categoryId])}</Text>
+              <Image source={tileImage} style={{ width: 49, height: 48 }} />
+            </View>
+          </Pressable>
+        );
+      },
+    [],
+  );
 
-  const renderCategory = ({ item }: { item: string }) => <CategoryTile categoryId={item} />;
+  const renderCategory = useMemo(
+    () =>
+      ({ item }: { item: string }) =>
+        <CategoryTile categoryId={item} />,
+    [],
+  );
 
   const Header = useMemo(
     () => () => {

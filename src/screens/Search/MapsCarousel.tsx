@@ -58,7 +58,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
           isFavorite={favorites.includes(item)}
           isLoading={false}
           style={[{ width: CARD_WIDTH }, styles.cardItem]}
-          url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${event.redirectUrl}`}
+          url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
         />
       </View>
     );
@@ -76,7 +76,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
           isFavorite={favorites.includes(item)}
           isLoading={false}
           style={[{ width: SCREEN_WIDTH - 32 }, { marginHorizontal: 16 }]}
-          url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${event.redirectUrl}`}
+          url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
         />
       </View>
     );

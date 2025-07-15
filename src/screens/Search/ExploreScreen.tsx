@@ -54,22 +54,9 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     setSelectedKeyWord,
     selectedCity,
     setSelectedCity,
-  } = useEventStore((state) => ({
-    selectedSubCategoryIds: state.selectedSubCategoryIds,
-    addSubCategory: state.addSubCategory,
-    removeSubCategory: state.removeSubCategory,
-    events: state.events,
-    venues: state.venues,
-    favorites: state.favorites,
-    categories: state.categories,
-    subCategories: state.subCategories,
-    setSelectedSubCategoryIds: state.setSelectedSubCategoryIds,
-    setSelectedKeyWord: state.setSelectedKeyWord,
-    selectedCity: state.selectedCity,
-    setSelectedCity: state.setSelectedCity,
-  }));
+  } = useEventStore();
 
-  const isAllEvents = useMemo(() => categoryId === 100, [categoryId]);
+  const isAllEvents = useMemo(() => categoryId === 'all', [categoryId]);
   const { reset, watch, setValue } = useFormContext();
   const [
     range,
@@ -180,7 +167,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
             isFavorite={favorites.includes(item)}
             isLoading={false}
             style={{ width: '100%' }}
-            url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${event.redirectUrl}`}
+            url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
           />
         );
       },

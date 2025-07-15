@@ -35,7 +35,7 @@ const SearchScreen = () => {
 
   const handleNavigateToEventOrVenue = useCallback(
     (url: string) => {
-      setCurrentUrl(`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${url}`);
+      setCurrentUrl(`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${url}`);
       navigation.navigate('EventDetails');
     },
     [selectedCountry, selectedLanguage],

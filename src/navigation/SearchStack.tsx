@@ -36,7 +36,7 @@ const SearchStack = () => {
           name="Search"
           component={SearchScreenHOC}
           options={{
-            animation: 'none',
+            animation: 'fade',
           }}
         />
         <Stack.Screen

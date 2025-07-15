@@ -12,17 +12,17 @@ import SearchLandingScreen from './SearchLandingScreen';
 import { Theme } from '@theme';
 import { useMutation } from '@tanstack/react-query';
 import { fetchEventGroups, fetchHomeVenues } from '../../api/home';
-import { mapCategoriesData, mapEventGroups, mapHomeVenueData } from '../../mappings/getEvents';
+import { mapCategoriesData, mapEventGroups, mapHomeVenueData, mapSubCategoriesData } from '../../mappings/getEvents';
 
 const SearchScreenHOC = () => {
   const tabBarHeight = useBottomTabBarHeight();
-  const { categories, setEvents, setCategories, setHomeVenues } = useEventStore();
+  const { homeVenues, categories, setEvents, setCategories, setHomeVenues, setSubCategories } = useEventStore();
   const { mutate: getEventGroups, isLoading: categoriesLoading } = useMutation({
     mutationFn: fetchEventGroups,
     onSuccess: (result) => {
       setEvents(mapEventGroups(result));
       setCategories(mapCategoriesData(result.categories, result.categoryRelations));
-      getHomeVenues();
+      setSubCategories(mapSubCategoriesData(result.categoryRelations));
     },
     onError: (err) => {
       console.log({ err });
@@ -41,7 +41,8 @@ const SearchScreenHOC = () => {
 
   useEffect(() => {
     if (categories.ids.length === 0) getEventGroups();
-  }, [categories]);
+    if (homeVenues.ids.length === 0) getHomeVenues();
+  }, [categories, homeVenues]);
 
   useFocusEffect(() => {
     Intercom.setLauncherVisibility(Visibility.VISIBLE);
