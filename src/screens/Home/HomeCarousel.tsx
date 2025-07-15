@@ -20,8 +20,8 @@ type Props = {
 const HomeCarousel = (props: Props) => {
   const carouselRef = useRef(null);
   const { campaignEvents, isLoading } = props;
-  const { events } = useEventStore((state) => ({
-    events: state.events,
+  const { homeEvents: events } = useEventStore((state) => ({
+    homeEvents: state.homeEvents,
   }));
   const { width: screenWidth } = Dimensions.get('window');
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -33,7 +33,7 @@ const HomeCarousel = (props: Props) => {
     ({ item }: { item: string }) => {
       const event = events.byId[item];
       const uri = event?.imageUrl;
-      const url = `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${
+      const url = `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${
         event?.redirectUrl
       }`;
 

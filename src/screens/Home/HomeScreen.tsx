@@ -5,8 +5,11 @@ import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useFocusEffect } from '@react-navigation/native';
 import Intercom, { Visibility } from '@intercom/intercom-react-native';
+import { useMutation } from '@tanstack/react-query';
 
+import { fetchHomeEvents } from '../../api/home';
 import { useUserStore, useEventStore } from '@store';
+import { mapHomeEventData } from '../../mappings/getEvents';
 
 import Spacer from '@components/Spacer';
 import HomeCarousel from './HomeCarousel';
@@ -19,43 +22,51 @@ import HomeSectionHeader from './HomeSectionHeader';
 
 import { Theme } from '@theme';
 import { artSections, countries } from '../../constants/home';
+import { HomeEventEntity } from '../../types/events';
 
 const HomeScreen = () => {
   const t = useT();
   const { selectedCountry } = useUserStore();
   const {
     favorites: favouriteEvents,
-    events,
-    fetchData,
-    loading,
-    error,
+    homeEvents: events,
+    setHomeEvents,
   } = useEventStore((state) => ({
     favorites: state.favorites,
-    events: state.events,
-    fetchData: state.fetchData,
-    loading: state.loading,
-    error: state.error,
+    homeEvents: state.homeEvents,
+    setHomeEvents: state.setHomeEvents,
   }));
+
+  const { mutate: getHomeEvents, isLoading: loading } = useMutation({
+    mutationFn: fetchHomeEvents,
+    onSuccess: (result: HomeEventEntity[]) => {
+      setHomeEvents(mapHomeEventData(result));
+    },
+    onError: (err) => {
+      console.log('usemutation', { err });
+    },
+  });
+
+  useEffect(() => {
+    getHomeEvents();
+  }, [selectedCountry]);
+
+  const isLoading = useMemo(() => loading || events.ids.length === 0, [events, loading]);
   const carouselEvents = events.ids.filter((eventId) => events.byId[eventId].isCarousel);
   const popularEvents = events.ids.filter((eventId) => events.byId[eventId].isPopular);
   const featuredEvents = events.ids.filter((eventId) => events.byId[eventId].isFeatured);
   const recentlyAddedEvents = events.ids.filter((eventId) => events.byId[eventId].isRecentlyAdded);
-  const theatreEvents = events.ids.filter((eventId) => events.byId[eventId].categoryId === 101);
-  const musicEvents = events.ids.filter((eventId) => events.byId[eventId].categoryId === 102);
-  const cinemaEvents = events.ids.filter((eventId) => events.byId[eventId].categoryId === 111);
+  const theatreEvents = events.ids.filter((eventId) => events.byId[eventId].categoryId === 1);
+  const musicEvents = events.ids.filter((eventId) => events.byId[eventId].categoryId === 2);
+  const cinemaEvents = events.ids.filter((eventId) => events.byId[eventId].categoryId === 6);
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const [isOpen, setIsOpen] = useState(false);
-  const isLoading = useMemo(() => loading && events.ids.length === 0, [events, loading]);
   const tabBarHeight = useBottomTabBarHeight();
 
   useFocusEffect(() => {
     Intercom.setLauncherVisibility(Visibility.VISIBLE);
     Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
   });
-  
-  useEffect(() => {
-    fetchData({ country: selectedCountry || 'GR' });
-  }, [fetchData, selectedCountry]);
 
   const selected = useMemo(() => {
     return countries.find((country) => country.countryCode === selectedCountry);

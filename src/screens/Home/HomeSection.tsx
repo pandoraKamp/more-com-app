@@ -12,8 +12,8 @@ type HomeSectionProps = {
 
 const HomeSection = (props: HomeSectionProps) => {
   const { sectionEvents, favorites, isLoading } = props;
-  const { events } = useEventStore((state) => ({
-    events: state.events,
+  const { homeEvents: events } = useEventStore((state) => ({
+    homeEvents: state.homeEvents,
   }));
   const { selectedLanguage, selectedCountry } = useUserStore();
 
@@ -29,7 +29,7 @@ const HomeSection = (props: HomeSectionProps) => {
             venue={event.venue}
             isFavorite={favorites.includes(item)}
             isLoading={false}
-            url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${event.redirectUrl}`}
+            url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
           />
         );
       },

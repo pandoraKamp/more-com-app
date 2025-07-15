@@ -32,7 +32,7 @@ const FilterChip = (props: Props) => {
       value.map((categoryId: number) => (subCategories.ids.includes(categoryId) ? addSubCategory(categoryId) : null));
       value.map((city: string) => (venueCities.ids.includes(city) ? setSelectedCity(city) : null));
       setSelectedKeyWord(title);
-      navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { categoryId: 100, fromHome: true } });
+      navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { categoryId: 'all', fromHome: true } });
     }
   };
 

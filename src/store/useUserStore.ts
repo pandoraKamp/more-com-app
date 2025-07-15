@@ -52,7 +52,7 @@ export const useUserStore = create<UserStore>()(
         name: '',
         rtl: false,
       },
-      selectedCountry: null,
+      selectedCountry: 'GR',
       setSelectedCountry: (country) => set({ selectedCountry: country }),
       setSelectedLanguage: (lang) => set({ selectedLanguage: lang }),
       fetchUserStatus: StatusType.IDLE,

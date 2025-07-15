@@ -84,7 +84,7 @@ const HomeArtCard = memo((props: HomeCardProps) => {
           <Text style={[styles.caption, styles.date]}>{date}</Text>
           <Spacer spacing={4} horizontal />
           <Text style={[styles.caption, styles.venue]} numberOfLines={1}>
-            {venues.byId?.[venue]?.name}
+            {venue ? venue : venues.byId?.[venue]?.name}
           </Text>
         </View>
       </View>

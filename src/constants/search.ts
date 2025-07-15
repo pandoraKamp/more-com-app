@@ -7,19 +7,51 @@ export const GREECE_COORDS = {
   longitudeDelta: 1,
 };
 
-export const CATEGORY_TILE_IMAGES = {
-  100: require('../../assets/images/100.png'),
-  101: require('../../assets/images/101.png'),
-  102: require('../../assets/images/102.png'),
-  103: require('../../assets/images/103.png'),
-  104: require('../../assets/images/104.png'),
-  105: require('../../assets/images/105.png'),
-  106: require('../../assets/images/106.png'),
-  107: require('../../assets/images/107.png'),
-  108: require('../../assets/images/108.png'),
-  109: require('../../assets/images/109.png'),
-  110: require('../../assets/images/110.png'),
-  111: require('../../assets/images/111.png'),
+export const CATEGORIES = [
+  'all',
+  'theatre',
+  'music',
+  'dance',
+  'seminar',
+  'happeningsescaperoom',
+  'happenings',
+  'museums',
+  'walk',
+  'standupcomedy',
+  'sports',
+  'cinema',
+] as const;
+
+export type Category = (typeof CATEGORIES)[number];
+
+export const CATEGORY_TILE_IMAGES: Record<Category, any> = {
+  all: require('../../assets/images/all.png'),
+  theatre: require('../../assets/images/theatre.png'),
+  music: require('../../assets/images/music.png'),
+  dance: require('../../assets/images/dance.png'),
+  seminar: require('../../assets/images/seminar.png'),
+  happeningsescaperoom: require('../../assets/images/happeningsescaperoom.png'),
+  happenings: require('../../assets/images/happenings.png'),
+  museums: require('../../assets/images/museums.png'),
+  walk: require('../../assets/images/walk.png'),
+  standupcomedy: require('../../assets/images/standupcomedy.png'),
+  sports: require('../../assets/images/sports.png'),
+  cinema: require('../../assets/images/cinema.png'),
+};
+
+export const CATEGORY_TILE_TITLES: Record<Category, any> = {
+  all: 'All events',
+  theatre: 'Theatre',
+  music: 'Music',
+  dance: 'Dance',
+  seminar: 'Seminars',
+  happeningsescaperoom: 'Escape rooms',
+  happenings: 'Occations',
+  museums: 'Museums',
+  walk: 'Trips',
+  standupcomedy: 'Stand up',
+  sports: 'Sports',
+  cinema: 'Cinema',
 };
 
 export const ACCESSIBILITY_OPTIONS = {

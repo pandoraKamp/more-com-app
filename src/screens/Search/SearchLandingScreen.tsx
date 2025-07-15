@@ -1,15 +1,5 @@
 import React, { useCallback, useMemo } from 'react';
-import {
-  StyleSheet,
-  Text,
-  View,
-  FlatList,
-  Dimensions,
-  ScrollView,
-  Image,
-  Platform,
-  Pressable,
-} from 'react-native';
+import { StyleSheet, Text, View, FlatList, Dimensions, ScrollView, Image, Platform, Pressable } from 'react-native';
 import { useT } from '@transifex/react';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
@@ -24,33 +14,37 @@ import SearchHeader from './SearchHeader';
 import Container from '@components/Container';
 
 import { Theme } from '@theme';
-import { CATEGORY_TILE_IMAGES } from '../../constants/search';
+import { CATEGORIES, CATEGORY_TILE_IMAGES, CATEGORY_TILE_TITLES } from '../../constants/search';
 
-const SearchLandingScreen = () => {
+const SearchLandingScreen = (props) => {
+  const { loading } = props;
   const t = useT();
   const navigation = useNavigation();
-  const { events, categories, venues, loading } = useEventStore();
+  const { categories, homeVenues: venues } = useEventStore();
   const { width: screenWidth } = Dimensions.get('window');
   const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
   const tabBarHeight = useBottomTabBarHeight();
-  const isLoading = useMemo(() => loading && events.ids.length === 0, [events, loading]);
+  const isLoading = useMemo(() => loading && categories.ids.length === 0, [categories, loading]);
+  const menuItems = useMemo(
+    () => categories.ids.filter((categoryId: string) => CATEGORIES.includes(categoryId)),
+    [categories],
+  );
 
   useFocusEffect(() => {
     Intercom.setLauncherVisibility(Visibility.VISIBLE);
     Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
   });
 
-  const handleNavigateToEventOrVenue = useCallback(
+  const handleNavigateToVenue = useCallback(
     (url: string) => {
-      setCurrentUrl(`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${url}`);
+      setCurrentUrl(url);
       navigation.navigate('EventDetails');
     },
     [selectedCountry, selectedLanguage],
   );
 
-  const CategoryTile = (props) => {
-    const { categoryId } = props;
-    const tileImage = CATEGORY_TILE_IMAGES[categoryId] || CATEGORY_TILE_IMAGES[100];
+  const CategoryTile = ({ categoryId }: { categoryId: string }) => {
+    const tileImage = CATEGORY_TILE_IMAGES[categoryId];
 
     return (
       <Pressable
@@ -58,7 +52,7 @@ const SearchLandingScreen = () => {
         onPress={() => navigation.navigate('ExploreScreen', { categoryId })}
       >
         <View style={styles.row}>
-          <Text style={styles.tileTitle}>{categories.byId[categoryId]?.name}</Text>
+          <Text style={styles.tileTitle}>{t(CATEGORY_TILE_TITLES[categoryId])}</Text>
           <Image source={tileImage} style={{ width: 49, height: 48 }} />
         </View>
       </Pressable>
@@ -86,7 +80,7 @@ const SearchLandingScreen = () => {
         <Pressable
           style={({ pressed }) => [styles.vanueTile, pressed && { opacity: 0.5 }]}
           key={item}
-          onPress={() => handleNavigateToEventOrVenue(venue.redirectUrl)}
+          onPress={() => handleNavigateToVenue(venue.redirectUrl)}
         >
           <Text
             style={{ fontFamily: Theme.fonts.fontFamily.normal, color: Theme.colors.darkBlue[900] }}
@@ -165,7 +159,7 @@ const SearchLandingScreen = () => {
         <>
           <SearchHeader onPress={() => navigation.navigate('SearchScreen')} />
           <FlatList
-            data={categories.ids}
+            data={menuItems}
             renderItem={renderCategory}
             keyExtractor={(item) => item.toString()}
             numColumns={2}

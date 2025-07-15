@@ -23,6 +23,7 @@ const HomeCard = (props: HomeCardProps) => {
   const { venues } = useEventStore();
   const navigation = useNavigation();
   const { setCurrentUrl } = useUserStore();
+  const placeholderImage = require('../../../assets/images/placeholder.png');
 
   const handleCardPress = () => {
     setCurrentUrl(url);
@@ -47,7 +48,7 @@ const HomeCard = (props: HomeCardProps) => {
     />
   ) : (
     <Pressable style={styles.container} onPress={handleCardPress}>
-      <FastImage source={{ uri: imageUrl }} style={styles.image} />
+      <FastImage source={{ uri: imageUrl }} style={styles.image} defaultSource={placeholderImage} />
       <TouchableOpacity style={styles.favoriteButton} hitSlop={{ top: 22, bottom: 22, left: 22, right: 22 }}>
         <MoreIcons
           name={isFavorite ? 'filled_heart' : 'heart'}
@@ -62,7 +63,9 @@ const HomeCard = (props: HomeCardProps) => {
       <View style={{ flexGrow: 1 }} />
       <Text style={[styles.caption, { color: Theme.colors.purple[500] }]}>{date}</Text>
       <Spacer spacing={2} />
-      <Text style={[styles.caption, { color: Theme.colors.grey[900] }]}>{venues.byId?.[venue]?.name}</Text>
+      <Text style={[styles.caption, { color: Theme.colors.grey[900] }]}>
+        {venue ? venue : venues.byId?.[venue]?.name}
+      </Text>
     </Pressable>
   );
 };

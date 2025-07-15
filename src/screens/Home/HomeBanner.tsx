@@ -47,7 +47,7 @@ const HomeBanner = (props: HomeBannerProps) => {
       </Text>
       <TouchableOpacity
         onPress={() =>
-          navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { categoryId: 100, fromHome: true } })
+          navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { categoryId: 'all', fromHome: true } })
         }
       >
         <Text

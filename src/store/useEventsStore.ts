@@ -2,8 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist, StateStorage } from 'zustand/middleware';
 import { MMKV } from 'react-native-mmkv';
 
-import { fetchCategories, fetchEvents, fetchFavorites, fetchVenues } from '../api/mockData';
-import { mapCategoriesData, mapEventData, mapSubcategoriesData, mapVenueData } from '../mappings/getEvents';
+import { Entity, HomeEventEntity, HomeVenueEntity } from 'types/events';
 
 const userStorage = new MMKV({
   id: 'token-storage',
@@ -36,6 +35,8 @@ type EventStoreState = {
     byId: Record<number, any>;
     ids: number[];
   };
+  homeEvents: Entity<HomeEventEntity>;
+  homeVenues: Entity<HomeVenueEntity>;
   venues: {
     byId: Record<number, any>;
     ids: number[];
@@ -51,7 +52,10 @@ type EventStoreState = {
   tags: string[];
   recentlySearchedEvents: number[];
   setRecentlySearchedEvents: (eventIds: number[]) => void;
-
+  setEvents: (events: Entity<EventEntity>) => void;
+  setCategories: (categories) => void;
+  setHomeEvents: (homeEvents: Entity<HomeEventEntity>) => void;
+  setHomeVenues: (homeVenues: Entity<HomeVenueEntity>) => void;
   recentlySearchedVenues: number[];
   setRecentlySearchedVenues: (venueIds: number[]) => void;
   selectedCity: string;
@@ -65,6 +69,7 @@ type EventStoreState = {
   favorites: string[];
   categoryEventMapping: Record<string, string[]>;
   loading: boolean;
+  setLoading: (loading: boolean) => void;
   error: string | null;
   fetchData: (params: { country: string }) => Promise<void>;
 };
@@ -84,6 +89,10 @@ const useEventStore = create(
         byId: {},
         ids: [],
       },
+      homeEvents: {
+        byId: {},
+        ids: [],
+      },
       venues: {
         byId: {},
         ids: [],
@@ -98,6 +107,10 @@ const useEventStore = create(
       },
       tags: [],
       recentlySearchedEvents: [],
+      setHomeEvents: (homeEvents: Entity<HomeEventEntity>) => set({ homeEvents }),
+      setHomeVenues: (homeVenues: Entity<HomeVenueEntity>) => set({ homeVenues }),
+      setEvents: (events: Entity<HomeEventEntity>) => set({ events }),
+      setCategories: (categories) => set({ categories }),
       setRecentlySearchedEvents: (eventIds: number[] | ((prev: number[]) => number[])) =>
         set((state) => ({
           recentlySearchedEvents: typeof eventIds === 'function' ? eventIds(state.recentlySearchedEvents) : eventIds,
@@ -125,36 +138,8 @@ const useEventStore = create(
       favorites: [],
       categoryEventMapping: {},
       loading: true,
+      setLoading: (loading: boolean) => set({ loading }),
       error: null,
-
-      fetchData: async ({ country }: { country: string }) => {
-        set({ loading: true, error: null });
-        try {
-          const events = await fetchEvents(country);
-          const { finalEvents, tags } = mapEventData(events);
-          const { categories, subCategories } = await fetchCategories();
-          const normalizedCategories = await mapCategoriesData(categories, events);
-          const normalizedSubCategories = await mapSubcategoriesData(subCategories, events);
-          const favorites = await fetchFavorites();
-          const venues = await fetchVenues();
-          const { venues: normalizedVenues, venueCities, venueAreas } = mapVenueData(venues);
-
-          set({
-            categories: normalizedCategories,
-            subCategories: normalizedSubCategories,
-            events: finalEvents,
-            venues: normalizedVenues,
-            loading: false,
-            tags,
-            venueAreas,
-            venueCities,
-            favorites: favorites,
-          });
-        } catch (error) {
-          console.log({ error });
-          set({ error: 'Failed to fetch data', loading: false });
-        }
-      },
     }),
     {
       name: 'event-store',

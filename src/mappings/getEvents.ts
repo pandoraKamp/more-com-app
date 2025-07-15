@@ -1,6 +1,18 @@
 import dayjs, { Dayjs } from 'dayjs';
 
-import { Entity, EventEntity, VenueEntity } from '../types/events';
+import {
+  CategoryRelations,
+  Entity,
+  EventDate,
+  EventEntity,
+  EventGroup,
+  EventGroupResponse,
+  HomeEventEntity,
+  VenueEntity,
+  HomeVenueResponse,
+  HomeVenue,
+  HomeVenueEntity,
+} from '../types/events';
 import { ACCESSIBILITY_OPTIONS } from '../constants/search';
 
 const getSortedEvents = (dates: string[]): Dayjs[] => {
@@ -28,7 +40,7 @@ const getAccessibility = (event: EventEntity) => {
     .map((result) => result.id);
 };
 
-export const mapEventData = (events: any[]): { finalEvents: Entity<EventEntity>; tags: string[] } => {
+export const mapHomeEventData = (events: HomeEventEntity[]): { finalEvents: Entity<HomeEventEntity> } => {
   if (events.length === 0)
     return {
       byId: {},
@@ -40,39 +52,67 @@ export const mapEventData = (events: any[]): { finalEvents: Entity<EventEntity>;
     ids: [],
   };
 
-  let tagSet: string[] = [];
-
-  events.map((event: any) => {
-    const sortedDates = getSortedEvents(event.dates);
+  events.map((event: HomeEventEntity) => {
     finalEvents.byId = {
       ...finalEvents.byId,
 
-      [event.id]: {
-        id: event.id,
+      [event.eventGroupId]: {
+        id: event.eventGroupId,
         categoryId: event.categoryId,
-        subCategoryIds: event.subCategoryIds,
         name: event.name,
-        dates: sortedDates,
-        date: getEventDate(sortedDates),
-        venue: event.venueIds.length > 1 ? 87 : event.venueIds[0],
-        venueIds: event.venueIds,
-        country: event.country,
+        date: getEventDate([dayjs(event.nextEventDate), dayjs(event.lastEventDate)]),
+        venue: event.venueName,
         imageUrl: `https://www.more.com${event.imageUrl}`,
         isCarousel: event.isCarousel,
         isPopular: event.isPopular,
         isFeatured: event.isFeatured,
         isRecentlyAdded: event.isRecentlyAdded,
         redirectUrl: event.redirectUrl,
-        accessibility: getAccessibility(event),
-        hasParking: event.hasParking,
-        hasAvailableSeats: !event.isSoldOut,
+      },
+    };
+    finalEvents.ids = [...finalEvents.ids, event.eventGroupId];
+  });
+  return finalEvents;
+};
+
+export const mapEventGroups = (result: EventGroupResponse): { finalEvents: Entity<EventEntity>; tags: string[] } => {
+  if (result.groups.length === 0)
+    return {
+      byId: {},
+      ids: [],
+    };
+
+  let finalEvents = {
+    byId: {},
+    ids: [],
+  };
+
+  result.groups.map((event: EventGroup) => {
+    const dates = result.dates
+      .filter((date: EventDate) => date.eventGroupId === event.eventGroupId)
+      .map((date) => date.eventDate);
+    const sortedDates = getSortedEvents(dates);
+    finalEvents.byId = {
+      ...finalEvents.byId,
+
+      [event.eventGroupId]: {
+        id: event.eventGroupId,
+        categoryId: event.categoryId,
+        subCategoryIds: event.subCategories,
+        name: event.name,
+        dates: sortedDates,
+        date: getEventDate(sortedDates),
+        venueId: event.venueId,
+        imageUrl: event.imageUrl ?? `https://www.more.com${event.imageUrl}`,
+        redirectUrl: event.redirectUrl,
+        hasAvailableSeats: event.occupancy !== 100.0,
+        popularity: event.popularity,
         tags: event.tags,
       },
     };
-    finalEvents.ids = [...finalEvents.ids, event.id];
-    (event.tags || []).forEach((tag: string) => (!tagSet.includes(tag) ? (tagSet = [...tagSet, tag]) : null));
+    finalEvents.ids = [...finalEvents.ids, event.eventGroupId];
   });
-  return { finalEvents, tags: tagSet };
+  return { finalEvents, tags: result.tags };
 };
 
 export const mapVenueData = (
@@ -117,7 +157,27 @@ export const mapVenueData = (
   };
 };
 
-export const mapCategoriesData = (categories: any[], events: any[]): Entity<VenueEntity> => {
+export const mapHomeVenueData = (homeVenues: HomeVenueResponse) => {
+  console.log({homeVenues})
+  if (homeVenues.length === 0) return;
+
+  let finalVenues: Entity<HomeVenueEntity> = {
+    byId: {},
+    ids: [],
+  };
+
+  homeVenues.map((homeVenue: HomeVenue) => {
+    finalVenues.byId[homeVenue.venueName] = {
+      name: homeVenue.venueName,
+      redirectUrl: homeVenue.venueUrl,
+    };
+    finalVenues.ids = [...finalVenues.ids, homeVenue.venueName];
+  });
+
+  return finalVenues;
+};
+
+export const mapCategoriesData = (categories: string[], categoryRelations: CategoryRelations[]): any => {
   if (categories.length === 0) {
     return {
       byId: {},
@@ -125,63 +185,31 @@ export const mapCategoriesData = (categories: any[], events: any[]): Entity<Venu
     };
   }
 
-  const finalCategories = {
+  let finalCategories = {
     byId: {},
-    ids: [] as number[],
+    ids: [] as string[],
   };
 
-  categories.forEach((category) => {
-    const categoryEvents = events.filter((event) => event.categoryId === category.id);
-    if (categoryEvents.length === 0) return;
-    const usedSubCategoryIds = new Set<number>();
-    categoryEvents.forEach((event) => {
-      event.subCategoryIds?.forEach((id: number) => {
-        if (category.subCategories?.includes(id)) {
-          usedSubCategoryIds.add(id);
-        }
-      });
-    });
-    finalCategories.byId[category.id] = {
-      id: category.id,
-      name: category.name,
-      subCategories: Array.from(usedSubCategoryIds),
-      latitude: category.latitude,
-      longitude: category.longitude,
+  const validCategories = categories.filter((category) => /^[a-zA-Z]+$/.test(category));
+
+  validCategories.map((category: string) => {
+    const relation = categoryRelations.find((rel) => rel.mainCategory === category);
+
+    finalCategories.byId[category] = {
+      id: category,
+      name: category,
+      subCategories: relation?.subCategories || [],
     };
-    finalCategories.ids.push(category.id);
+    finalCategories.ids = [...finalCategories.ids, category];
   });
 
-  finalCategories.byId[100] = {
-    id: 100,
+  finalCategories.byId['all'] = {
+    id: 'all',
     name: 'All events',
     subCategories: finalCategories.ids,
   };
 
-  finalCategories.ids = [100, ...finalCategories.ids];
+  finalCategories.ids = ['all', ...finalCategories.ids];
 
   return finalCategories;
-};
-
-export const mapSubcategoriesData = (subCategories: any[], events: any[]): Entity<VenueEntity> => {
-  if (subCategories.length === 0)
-    return {
-      byId: {},
-      ids: [],
-    };
-
-  const finalSubcategories = {
-    byId: {},
-    ids: [],
-  };
-
-  subCategories.forEach((subCategory: any) => {
-    if (events.some((event) => event.subCategoryIds?.includes(subCategory.id))) {
-      finalSubcategories.byId[subCategory.id] = {
-        id: subCategory.id,
-        name: subCategory.name,
-      };
-      finalSubcategories.ids.push(subCategory.id);
-    }
-  });
-  return finalSubcategories;
 };

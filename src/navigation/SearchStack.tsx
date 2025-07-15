@@ -2,11 +2,11 @@ import { Platform } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { FormProvider, useForm } from 'react-hook-form';
 
-import SearchLandingScreen from '@screens/Search/SearchLandingScreen';
 import SearchScreen from '@screens/Search/SearchScreen';
 import ExploreScreen from '@screens/Search/ExploreScreen';
 import MapScreen from '@screens/Search/MapScreen';
 import EventDetailsScreen from '@screens/Home/EventDetailsScreen';
+import SearchScreenHOC from '@screens/Search/SearchScreenHOC';
 
 import { SORTING_VALUES } from '../constants/search';
 
@@ -34,7 +34,7 @@ const SearchStack = () => {
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen
           name="Search"
-          component={SearchLandingScreen}
+          component={SearchScreenHOC}
           options={{
             animation: 'none',
           }}
