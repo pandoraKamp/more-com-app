@@ -158,7 +158,6 @@ export const mapVenueData = (
 };
 
 export const mapHomeVenueData = (homeVenues: HomeVenueResponse) => {
-  console.log({homeVenues})
   if (homeVenues.length === 0) return;
 
   let finalVenues: Entity<HomeVenueEntity> = {
