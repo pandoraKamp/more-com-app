@@ -66,7 +66,7 @@ export default function ProfileButtons(props: ProfileButtonsProps) {
         style={styles.buttonContainer}
       />
       <Spacer spacing={24} />
-      <ProfileButton
+      {/* <ProfileButton
         title={t('Ticket holder profiles')}
         onPress={() => console.log('Ticket holder profiles')}
         leftIconProps={{
@@ -87,7 +87,7 @@ export default function ProfileButtons(props: ProfileButtonsProps) {
         }}
         style={styles.buttonContainer}
       />
-      <Spacer spacing={24} />
+      <Spacer spacing={24} /> */}
       <ProfileButton
         title={t('Support')}
         onPress={onSupport}
