@@ -49,10 +49,10 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     events,
     venues,
     favorites,
-    setSelectedSubCategoryIds,
-    setSelectedKeyWord,
     selectedCity,
     setSelectedCity,
+    setSelectedKeyWord,
+    setSelectedSubCategoryIds,
   } = useEventStore();
 
   const isAllEvents = useMemo(() => categoryId === 'all', [categoryId]);
@@ -129,13 +129,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   };
 
   const Header = useCallback(
-    () => (
-      <ExploreHeader
-        categoryId={categoryId}
-        isAllEvents={isAllEvents}
-        onPressFilters={onPressFilters}
-      />
-    ),
+    () => <ExploreHeader categoryId={categoryId} isAllEvents={isAllEvents} onPressFilters={onPressFilters} />,
     [isAllEvents, categoryId],
   );
 
