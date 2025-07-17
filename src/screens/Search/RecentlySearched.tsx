@@ -30,7 +30,7 @@ const RecentlySearched = () => {
     () => recentlySearchedEvents.filter((eventId: string) => events.ids.includes(eventId)),
     [recentlySearchedEvents, events],
   );
-  console.log({ recentlySearchedEvents, recentlySearchedVenues });
+
   const handleNavigateToEventOrVenue = useCallback(
     (url: string) => {
       setCurrentUrl(url);
