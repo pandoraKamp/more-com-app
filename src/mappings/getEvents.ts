@@ -196,18 +196,19 @@ export const mapCategoriesData = (
   validCategories.forEach((category) => {
     const relation = categoryRelations.find((rel) => rel.mainCategory === category);
     const subCategorySet = new Set<string>();
+    const formattedCategory = category.toLowerCase();
 
     if (relation?.subCategories) {
       relation.subCategories.forEach((sub) => subCategorySet.add(sub));
     }
 
-    finalCategories.byId[category] = {
-      id: category,
-      name: category,
+    finalCategories.byId[formattedCategory] = {
+      id: formattedCategory,
+      name: formattedCategory,
       subCategories: Array.from(subCategorySet),
     };
 
-    finalCategories.ids.add(category);
+    finalCategories.ids.add(formattedCategory);
   });
 
   // Add "all" category with all collected unique category ids
