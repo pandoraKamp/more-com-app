@@ -71,7 +71,6 @@ const FilterTags = () => {
                   />
                 ) : null}
               </Pressable>
-              <Spacer spacing={8} horizontal />
             </React.Fragment>
           );
         })}
@@ -100,7 +99,9 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     flexDirection: 'row',
     alignItems: 'center',
-    height: 24
+    height: 24,
+    marginBottom: 8,
+    marginRight: 8
   },
 });
 
