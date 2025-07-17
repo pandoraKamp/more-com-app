@@ -90,6 +90,7 @@ export const mapEventGroups = (result: EventGroupResponse): { finalEvents: Entit
   };
 
   result.groups.map((event: EventGroup) => {
+    if (!event.redirectUrl || event.redirectUrl === '') return;
     if (!finalEvents.byId[event.eventGroupId]) {
       const dates = result.dates
         .filter((date: EventDate) => date.eventGroupId === event.eventGroupId)
@@ -102,7 +103,7 @@ export const mapEventGroups = (result: EventGroupResponse): { finalEvents: Entit
           id: event.eventGroupId,
           categoryId: event.additionalCategories[0],
           subCategoryIds: event.subCategories[0] !== 'empty' ? event.subCategories : [],
-          name: event.name,
+          name: event.title,
           dates: sortedDates,
           date: getEventDate(sortedDates),
           venueId: event.venueId,
