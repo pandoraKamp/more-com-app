@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
-import { Dayjs } from 'dayjs';
+import dayjs, { Dayjs } from 'dayjs';
 import { Entity, EventEntity, VenueEntity } from '../types/events';
 
 type UseFilteredEventsParams = {
+  shouldFilter: boolean;
   events: Entity<EventEntity>;
   venues: Entity<VenueEntity>;
   categoryId: number;
@@ -19,6 +20,7 @@ type UseFilteredEventsParams = {
 };
 
 export function useFilteredEvents({
+  shouldFilter,
   events,
   venues,
   categoryId,
@@ -34,6 +36,8 @@ export function useFilteredEvents({
   tags,
 }: UseFilteredEventsParams): number[] {
   return useMemo(() => {
+    if (!shouldFilter) return events.ids;
+    console.log('filterrrrr');
     const hasDateFilter = !!range.startDate || !!range.endDate;
     const start = range.startDate;
     const end = range.endDate || start;
@@ -42,20 +46,21 @@ export function useFilteredEvents({
     const hasAccessibilityFilter = selectedAccessibility.length > 0;
     const nearbyVenueSet = new Set(nearbyVenues);
     const selectedAreaSet = new Set(selectedAreas);
+    const startTs = dayjs(start).startOf('day').valueOf();
+    const endTs = dayjs(end).endOf('day').valueOf();
 
     return events.ids.filter((id) => {
       const event = events.byId[id];
       if (!event) return false;
 
       // 1. Filter by date range
-      if (hasDateFilter) {
-        const dates = event.dates || [];
-        const matches = dates.some(
-          (date: Dayjs) =>
-            date.isSame(start, 'day') ||
-            date.isSame(end, 'day') ||
-            (date.isAfter(start, 'day') && date.isBefore(end, 'day')),
-        );
+      if (hasDateFilter && start && end) {
+        const dates = event.dates ?? [];
+        const matches = dates.some((date: Dayjs) => {
+          const ts = date.valueOf();
+          return ts >= startTs && ts <= endTs;
+        });
+
         if (!matches) return false;
       }
 
