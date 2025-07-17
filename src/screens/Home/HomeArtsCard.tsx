@@ -22,8 +22,9 @@ type HomeCardProps = {
   url?: string;
   onPress?: () => void;
 };
+const placeholderImage = require('../../../assets/images/placeholder.png');
 
-const HomeArtCard = memo((props: HomeCardProps) => {
+const HomeArtCard = (props: HomeCardProps) => {
   const { imageUrl, title, date, venue, isFavorite, isLoading, style, url, onPress } = props;
   const { venues } = useEventStore();
   const { width: screenWidth } = Dimensions.get('window');
@@ -40,7 +41,6 @@ const HomeArtCard = memo((props: HomeCardProps) => {
     setCurrentUrl(url);
     navigation.navigate('EventDetails');
   };
-
   return isLoading ? (
     <View style={[styles.container, { width: 0.8 * screenWidth }]}>
       <SkeletonContent
@@ -73,7 +73,7 @@ const HomeArtCard = memo((props: HomeCardProps) => {
     </View>
   ) : (
     <Pressable style={[styles.container, { width: 0.8 * screenWidth }, style]} onPress={handleCardPress}>
-      <FastImage source={{ uri: imageUrl }} style={styles.image} />
+      <FastImage source={{ uri: imageUrl }} style={styles.image} defaultSource={placeholderImage}/>
       <Spacer spacing={8} horizontal />
       <View style={{ flex: 1 }}>
         <Text style={styles.title} numberOfLines={2}>
@@ -97,7 +97,7 @@ const HomeArtCard = memo((props: HomeCardProps) => {
       </TouchableOpacity>
     </Pressable>
   );
-});
+};
 
 const styles = StyleSheet.create({
   container: {
@@ -137,4 +137,14 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
 });
-export default HomeArtCard;
+
+export default memo(
+  HomeArtCard,
+  (prev, next) =>
+    prev.imageUrl === next.imageUrl &&
+    prev.title === next.title &&
+    prev.date === next.date &&
+    prev.venue === next.venue &&
+    prev.isFavorite === next.isFavorite &&
+    prev.url === next.url,
+);
