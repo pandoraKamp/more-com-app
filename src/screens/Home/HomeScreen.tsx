@@ -146,9 +146,9 @@ const HomeScreen = () => {
             { id: 'featured', title: t('Featured'), data: [''], events: featuredEvents },
             { id: 'recently_added', title: t('Recently Added'), data: [''], events: recentlyAddedEvents },
             { id: 'banner', title: '', data: [''] },
-            { id: 'theatre', title: t('Theatre'), data: [''], events: theatreEvents, categoryId: 101 },
-            { id: 'music', title: t('Music'), data: [''], events: musicEvents, categoryId: 102 },
-            { id: 'cinema', title: t('Cinema'), data: [''], events: cinemaEvents, categoryId: 111 },
+            { id: 'theatre', title: t('Theatre'), data: [''], events: theatreEvents, categoryId: 'theater' },
+            { id: 'music', title: t('Music'), data: [''], events: musicEvents, categoryId: 'music' },
+            { id: 'cinema', title: t('Cinema'), data: [''], events: cinemaEvents, categoryId: 'cinema' },
           ]}
           renderItem={({ section: { events, id } }) =>
             id === 'carousel' ? renderCarousel() : id === 'banner' ? renderBanner() : renderItem({ id, events })
