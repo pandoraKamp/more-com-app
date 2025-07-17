@@ -20,9 +20,9 @@ const LocationSearchScreen = ({ onClose }) => {
   const t = useT();
   const searchInputRef = useRef<TextInput>(null);
   const { height: screenHeight } = Dimensions.get('window');
-  const { top } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const { venueAreas, venues } = useEventStore();
-  const extraHeight = Platform.OS === 'ios' ? top : 16;
+  const extraHeight = Platform.OS === 'ios' ? top + bottom : 16;
   const [searchPhrase, setSearchPhrase] = useState<string>(null);
   const { control } = useFormContext();
   const {
