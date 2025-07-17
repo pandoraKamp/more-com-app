@@ -39,7 +39,7 @@ export const CATEGORY_TILE_IMAGES: Record<Category, any> = {
   cinema: require('../../assets/images/cinema.png'),
 };
 
-export const CATEGORY_TILE_TITLES: Record<Category, any> = {
+export const CATEGORY_TILE_TITLES = {
   all: 'All events',
   theater: 'Theatre',
   music: 'Music',
@@ -52,6 +52,11 @@ export const CATEGORY_TILE_TITLES: Record<Category, any> = {
   standupcomedy: 'Stand up',
   sports: 'Sports',
   cinema: 'Cinema',
+  conference: 'Conference',
+  festival: 'Festival',
+  show: 'Show',
+  subscriptions: 'Subscriptions',
+  workshop: 'Workshops',
 };
 
 export const ACCESSIBILITY_OPTIONS = {
