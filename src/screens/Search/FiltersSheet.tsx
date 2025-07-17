@@ -38,7 +38,6 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
   const { top, bottom } = useSafeAreaInsets();
   const extraHeight = Platform.OS === 'ios' ? top + bottom : 16;
   const {
-    watch,
     handleSubmit,
     reset,
     getValues,
@@ -53,7 +52,7 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
     selectedVenues,
     hasSelectedNearMe,
     sorting,
-  ] = watch([
+  ] = getValues([
     FORM_FIELDS.RANGE,
     FORM_FIELDS.SELCTED_AREAS,
     FORM_FIELDS.SELECTED_ACCESSIBILITY,
