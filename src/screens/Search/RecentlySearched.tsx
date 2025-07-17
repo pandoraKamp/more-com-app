@@ -16,7 +16,7 @@ const RecentlySearched = () => {
   const swipeRef = useRef();
   const {
     events,
-    venues,
+    homeVenues: venues,
     recentlySearchedEvents,
     recentlySearchedVenues,
     setRecentlySearchedVenues,
@@ -26,10 +26,14 @@ const RecentlySearched = () => {
   const placeholderImage = require('../../../assets/images/placeholder.png');
   const navigation = useNavigation();
   const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
-
+  const filteredEvents = useMemo(
+    () => recentlySearchedEvents.filter((eventId: string) => events.ids.includes(eventId)),
+    [recentlySearchedEvents, events],
+  );
+  console.log({ recentlySearchedEvents, recentlySearchedVenues });
   const handleNavigateToEventOrVenue = useCallback(
     (url: string) => {
-      setCurrentUrl(`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/${url}`);
+      setCurrentUrl(url);
       navigation.navigate('EventDetails');
     },
     [selectedCountry, selectedLanguage],
@@ -57,10 +61,14 @@ const RecentlySearched = () => {
     () =>
       ({ item }: { item: number }) => {
         const event = events.byId[item];
+        const url = `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${
+          event?.redirectUrl
+        }`;
+        const venue = event?.venue;
         return (
           <Swipeable ref={swipeRef} renderRightActions={() => renderRightAction(item)}>
-            <Pressable style={styles.swipeableCard} onPress={() => handleNavigateToEventOrVenue(event?.redirectUrl)}>
-              <FastImage source={{ uri: event?.imageUrl }} style={styles.image} />
+            <Pressable style={styles.swipeableCard} onPress={() => handleNavigateToEventOrVenue(url)}>
+              <FastImage source={{ uri: event?.imageUrl }} style={styles.image} defaultSource={placeholderImage} />
               <Spacer spacing={8} horizontal />
               <View>
                 <View style={{ flex: 1, width: screenWidth - 32 - 40 - 8, paddingRight: 8 }}>
@@ -72,7 +80,7 @@ const RecentlySearched = () => {
                     <Text style={[styles.caption, styles.date]}>{event?.date}</Text>
                     <Spacer spacing={4} horizontal />
                     <Text style={[styles.caption, styles.venue]} numberOfLines={1}>
-                      {venues.byId?.[event?.venue]?.name}
+                      {venue ? venue : venues.byId?.[venue]?.name}
                     </Text>
                   </View>
                 </View>
@@ -88,9 +96,16 @@ const RecentlySearched = () => {
     () =>
       ({ item }: { item: number }) => {
         const venue = venues.byId[item];
-        return venue.redirectUrl ? (
+        if (!venue) return;
+        const url = venue?.redirectUrl;
+        return (
           <Swipeable ref={swipeRef} renderRightActions={() => renderRightAction(item)}>
-            <Pressable style={styles.swipeableCard} onPress={() => handleNavigateToEventOrVenue(venue.redirectUrl)}>
+            <Pressable
+              style={styles.swipeableCard}
+              onPress={() => {
+                handleNavigateToEventOrVenue(url);
+              }}
+            >
               <Image style={styles.image} source={placeholderImage} />
               <Spacer spacing={8} horizontal />
               <View>
@@ -99,14 +114,16 @@ const RecentlySearched = () => {
                     {venue?.name}
                   </Text>
                   <View style={{ flexGrow: 1 }} />
-                  <Text style={[styles.caption, styles.venue]} numberOfLines={1}>
-                    {venue?.city}, {venue?.area}
-                  </Text>
+                  {venue?.city ? (
+                    <Text style={[styles.caption, styles.venue]} numberOfLines={1}>
+                      {venue?.city}, {venue?.area}
+                    </Text>
+                  ) : null}
                 </View>
               </View>
             </Pressable>
           </Swipeable>
-        ) : null;
+        );
       },
     [venues],
   );
@@ -157,8 +174,9 @@ const RecentlySearched = () => {
   );
   return (
     <FlatList
+      style={{ flex: 1 }}
       keyExtractor={(item) => item?.toString()}
-      data={[...recentlySearchedEvents, ...recentlySearchedVenues].slice(0, 30)}
+      data={[...filteredEvents, ...recentlySearchedVenues].slice(0, 30)}
       renderItem={({ item }) =>
         recentlySearchedEvents.includes(item) ? renderEventItem({ item }) : renderVenueItem({ item })
       }

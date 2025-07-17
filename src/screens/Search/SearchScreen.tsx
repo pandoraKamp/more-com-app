@@ -18,7 +18,7 @@ const SearchScreen = () => {
   const t = useT();
   const {
     events,
-    venues,
+    homeVenues: venues,
     favorites,
     recentlySearchedVenues,
     setRecentlySearchedVenues,
@@ -33,13 +33,10 @@ const SearchScreen = () => {
   const [filteredVenues, setFilteredVenues] = useState(venues.ids);
   const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
 
-  const handleNavigateToEventOrVenue = useCallback(
-    (url: string) => {
-      setCurrentUrl(`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${url}`);
-      navigation.navigate('EventDetails');
-    },
-    [selectedCountry, selectedLanguage],
-  );
+  const handleNavigateToEventOrVenue = useCallback(() => {
+    navigation.navigate('EventDetails');
+  }, []);
+
   useEffect(() => {
     inputRef?.current?.focus();
   }, [isFocused]);
@@ -87,7 +84,10 @@ const SearchScreen = () => {
             style={{ width: '100%' }}
             onPress={() => {
               setRecentlySearchedEvents((prev) => (prev.includes(id) ? prev : [...prev, id]));
-              handleNavigateToEventOrVenue(event.redirectUrl);
+              setCurrentUrl(
+                `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`,
+              );
+              handleNavigateToEventOrVenue();
             }}
           />
         );
@@ -106,20 +106,24 @@ const SearchScreen = () => {
               borderRadius: 8,
               padding: 8,
               justifyContent: 'space-between',
+              height: 53,
             }}
             onPress={() => {
               setRecentlySearchedVenues((prev) => (prev.includes(id) ? prev : [...prev, id]));
+              setCurrentUrl(venue.redirectUrl);
               handleNavigateToEventOrVenue(venue.redirectUrl);
             }}
           >
             <Text style={styles.title}>{venue?.name}</Text>
-            <Text style={[styles.caption, styles.venue]} numberOfLines={1}>
-              {venue?.city}, {venue?.area}
-            </Text>
+            {venue?.city ? (
+              <Text style={[styles.caption, styles.venue]} numberOfLines={1}>
+                {venue?.city}, {venue?.area}
+              </Text>
+            ) : null}
           </Pressable>
         ) : null;
       },
-    [venues, filteredVenues],
+    [venues, filteredVenues, recentlySearchedVenues],
   );
 
   const Separator = useMemo(
@@ -147,7 +151,7 @@ const SearchScreen = () => {
     <Container>
       <SearchBox searchPhrase={searchPhrase} setSearchPhrase={setSearchPhrase} ref={inputRef} />
       <Spacer spacing={24} />
-      <View>
+      <View style={{ flex: 1 }}>
         {!searchPhrase ? (
           <RecentlySearched />
         ) : filteredEvents.length === 0 && filteredVenues.length === 0 ? (
