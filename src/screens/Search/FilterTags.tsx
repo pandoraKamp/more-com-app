@@ -94,7 +94,6 @@ const styles = StyleSheet.create({
     textAlignVertical: 'center',
   },
   tagTile: {
-    paddingVertical: 4,
     paddingHorizontal: 8,
     borderRadius: 4,
     flexDirection: 'row',

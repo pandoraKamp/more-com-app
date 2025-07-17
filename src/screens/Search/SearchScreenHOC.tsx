@@ -6,8 +6,14 @@ import Intercom, { Visibility } from '@intercom/intercom-react-native';
 import { useMutation } from '@tanstack/react-query';
 
 import useEventStore from '../../store/useEventsStore';
-import { fetchEventGroups, fetchHomeVenues } from '../../api/home';
-import { mapCategoriesData, mapEventGroups, mapHomeVenueData, mapSubCategoriesData } from '../../mappings/getEvents';
+import { fetchEventGroups, fetchHomeVenues, fetchVenues } from '../../api/home';
+import {
+  mapCategoriesData,
+  mapEventGroups,
+  mapHomeVenueData,
+  mapSubCategoriesData,
+  mapVenueData,
+} from '../../mappings/getEvents';
 
 import SearchEmptyState from './EmptyState';
 import SearchLandingScreen from './SearchLandingScreen';
@@ -16,8 +22,19 @@ import { Theme } from '@theme';
 
 const SearchScreenHOC = () => {
   const tabBarHeight = useBottomTabBarHeight();
-  const { homeVenues, categories, setEvents, setCategories, setHomeVenues, setSubCategories, setTags } =
-    useEventStore();
+  const {
+    venues,
+    homeVenues,
+    categories,
+    setEvents,
+    setCategories,
+    setHomeVenues,
+    setVenues,
+    setSubCategories,
+    setTags,
+    setCities,
+    setAreas,
+  } = useEventStore();
   const { mutate: getEventGroups, isLoading: categoriesLoading } = useMutation({
     mutationFn: fetchEventGroups,
     onSuccess: (result) => {
@@ -39,18 +56,32 @@ const SearchScreenHOC = () => {
       console.log({ err });
     },
   });
-  const loading = useMemo(() => categoriesLoading || venuesLoading, [categoriesLoading, venuesLoading]);
+  const { mutate: getVenues } = useMutation({
+    mutationFn: fetchVenues,
+    onSuccess: (result) => {
+      const { venueAreas, venueCities, venues } = mapVenueData(result);
+      setVenues(venues);
+      setAreas(venueAreas);
+      setCities(venueCities);
+    },
+    onError: (err) => {
+      console.log({ err });
+    },
+  });
 
+  const loading = useMemo(() => categoriesLoading || venuesLoading, [categoriesLoading, venuesLoading]);
+  
   useEffect(() => {
     if (categories.ids.length === 0) getEventGroups();
     if (homeVenues.ids.length === 0) getHomeVenues();
-  }, [categories, homeVenues]);
+    if (venues.ids.length === 0) getVenues();
+  }, [categories, homeVenues, venues]);
 
   useFocusEffect(
     useCallback(() => {
-    Intercom.setLauncherVisibility(Visibility.VISIBLE);
-    Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
-    return () => Intercom.setLauncherVisibility(Visibility.GONE);
+      Intercom.setLauncherVisibility(Visibility.VISIBLE);
+      Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
+      return () => Intercom.setLauncherVisibility(Visibility.GONE);
     }, []),
   );
 

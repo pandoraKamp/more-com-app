@@ -66,11 +66,11 @@ export function useFilteredEvents({
 
       // 2. Filter by selected areas
       if (hasAreaFilter) {
-        const matchLocation = event.venueIds.some((venueId: number) => {
-          const venue = venues.byId[venueId];
-          if (!venue) return false;
-          return selectedAreaSet.has(venue.area) || selectedAreaSet.has(venue.city) || selectedAreaSet.has(venue.id);
-        });
+        const venueId = event.venueId;
+        const venue = venues.byId[venueId];
+        if (!venue) return false;
+        const matchLocation =
+          selectedAreaSet.has(venue.area) || selectedAreaSet.has(venue.city) || selectedAreaSet.has(venue.id);
         if (!matchLocation) return false;
       }
 

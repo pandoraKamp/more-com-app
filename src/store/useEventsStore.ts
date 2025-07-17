@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist, StateStorage } from 'zustand/middleware';
 import { MMKV } from 'react-native-mmkv';
 
-import { Entity, HomeEventEntity, HomeVenueEntity } from 'types/events';
+import { Entity, HomeEventEntity, HomeVenueEntity, VenueEntity } from '../types/events';
 
 const userStorage = new MMKV({
   id: 'token-storage',
@@ -57,6 +57,9 @@ type EventStoreState = {
   setSubCategories: (subCategories) => void;
   setHomeEvents: (homeEvents: Entity<HomeEventEntity>) => void;
   setHomeVenues: (homeVenues: Entity<HomeVenueEntity>) => void;
+  setVenues: (venues: Entity<VenueEntity>) => void;
+  setCities: (venueCities) => void;
+  setAreas: (venueAreas) => void;
   setTags: (tags: string[]) => void;
   recentlySearchedVenues: number[];
   setRecentlySearchedVenues: (venueIds: number[]) => void;
@@ -115,6 +118,9 @@ const useEventStore = create(
       recentlySearchedEvents: [],
       setHomeEvents: (homeEvents: Entity<HomeEventEntity>) => set({ homeEvents }),
       setHomeVenues: (homeVenues: Entity<HomeVenueEntity>) => set({ homeVenues }),
+      setVenues: (venues: Entity<VenueEntity>) => set({ venues }),
+      setCities: (venueCities) => set({ venueCities }),
+      setAreas: (venueAreas) => set({ venueAreas }),
       setEvents: (events: Entity<HomeEventEntity>) => set({ events }),
       setCategories: (categories) => set({ categories }),
       setSubCategories: (subCategories) => set({ subCategories }),

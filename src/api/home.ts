@@ -52,3 +52,20 @@ export const fetchHomeVenues = async () => {
     throw error;
   }
 };
+
+export const fetchVenues = async () => {
+  const language = useUserStore.getState().selectedLanguage?.code ?? 'en';
+  const country = useUserStore.getState().selectedCountry ?? 'GR';
+
+  try {
+    const response = await axios.get<EventGroupResponse>('https://preview.more.com/_api/venues', {
+      params: {
+        country: country,
+        lang: language,
+      },
+    });
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};

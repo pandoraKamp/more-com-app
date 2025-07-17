@@ -74,7 +74,7 @@ const LocationFilter = ({ onPress }) => {
 
   const LocationChip = ({ id, area, field }) => (
     <View style={styles.filterChip} key={area}>
-      <Text style={styles.label}>{area}</Text>
+      <Text style={styles.label} numberOfLines={1}>{area}</Text>
       <IconButton
         name="cross"
         size={16}
@@ -173,6 +173,7 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     includeFontPadding: false,
     lineHeight: 16,
+    maxWidth: 326
   },
   row: { flexDirection: 'row', alignItems: 'center' },
 });

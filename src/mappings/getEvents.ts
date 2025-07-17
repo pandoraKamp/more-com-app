@@ -133,26 +133,28 @@ export const mapVenueData = (
   const venueAreas: Entity<{ id: string; cityIds: string[] }> = { byId: {}, ids: [] };
 
   venues.forEach((venue) => {
-    const { id, name, latitude, longitude, city, area, redirectUrl } = venue;
+    if (!venueEntities.byId[venue.id]) {
+      const { id, name, latitude, longitude, city, area, redirectUrl } = venue;
 
-    // venues
-    venueEntities.byId[id] = { id, name, latitude, longitude, city, area, redirectUrl };
-    venueEntities.ids.push(id);
+      // venues
+      venueEntities.byId[id] = { id, name, latitude, longitude, city, area, redirectUrl };
+      venueEntities.ids.push(id);
 
-    // cities
-    if (!venueCities.byId[city]) {
-      venueCities.byId[city] = { id: city, venueIds: [], area };
-      venueCities.ids.push(city);
-    }
-    venueCities.byId[city].venueIds.push(id);
+      // cities
+      if (!venueCities.byId[city]) {
+        venueCities.byId[city] = { id: city, venueIds: [], area };
+        venueCities.ids.push(city);
+      }
+      venueCities.byId[city].venueIds.push(id);
 
-    // areas
-    if (!venueAreas.byId[area]) {
-      venueAreas.byId[area] = { id: area, cityIds: [] };
-      venueAreas.ids.push(area);
-    }
-    if (!venueAreas.byId[area].cityIds.includes(city)) {
-      venueAreas.byId[area].cityIds.push(city);
+      // areas
+      if (!venueAreas.byId[area]) {
+        venueAreas.byId[area] = { id: area, cityIds: [] };
+        venueAreas.ids.push(area);
+      }
+      if (!venueAreas.byId[area].cityIds.includes(city)) {
+        venueAreas.byId[area].cityIds.push(city);
+      }
     }
   });
 
