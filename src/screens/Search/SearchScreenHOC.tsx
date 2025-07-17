@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useFocusEffect } from '@react-navigation/native';
@@ -16,13 +16,15 @@ import { mapCategoriesData, mapEventGroups, mapHomeVenueData, mapSubCategoriesDa
 
 const SearchScreenHOC = () => {
   const tabBarHeight = useBottomTabBarHeight();
-  const { homeVenues, categories, setEvents, setCategories, setHomeVenues, setSubCategories } = useEventStore();
+  const { homeVenues, categories, setEvents, setCategories, setHomeVenues, setSubCategories, setTags } =
+    useEventStore();
   const { mutate: getEventGroups, isLoading: categoriesLoading } = useMutation({
     mutationFn: fetchEventGroups,
     onSuccess: (result) => {
       setEvents(mapEventGroups(result));
       setCategories(mapCategoriesData(result.categories, result.categoryRelations));
       setSubCategories(mapSubCategoriesData(result.categoryRelations));
+      setTags(result.tags);
     },
     onError: (err) => {
       console.log({ err });
@@ -44,11 +46,13 @@ const SearchScreenHOC = () => {
     if (homeVenues.ids.length === 0) getHomeVenues();
   }, [categories, homeVenues]);
 
-  useFocusEffect(() => {
+  useFocusEffect(
+    useCallback(() => {
     Intercom.setLauncherVisibility(Visibility.VISIBLE);
     Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
     return () => Intercom.setLauncherVisibility(Visibility.GONE);
-  });
+    }, []),
+  );
 
   const hasCategories = categories.ids.length > 1;
 
