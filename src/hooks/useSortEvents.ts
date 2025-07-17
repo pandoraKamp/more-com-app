@@ -16,9 +16,9 @@ export const useSortEvents = ({ sorting, filteredEvents, events }: useSortEvents
     items.sort((a, b) => {
       switch (sorting) {
         case SORTING_VALUES.POPULARITY:
-          return (b.isPopular ? 1 : 0) - (a.isPopular ? 1 : 0);
+          return a.popularity  - b.popularity;
         case SORTING_VALUES.NEW:
-          return (b.isRecentlyAdded ? 1 : 0) - (a.isRecentlyAdded ? 1 : 0); 
+          return b.dateCreated.valueOf() - a.dateCreated.valueOf(); 
         case SORTING_VALUES.DATE:
           return a.dates[0].valueOf() - b.dates[0].valueOf(); 
         default:

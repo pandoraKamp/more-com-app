@@ -106,6 +106,7 @@ export const mapEventGroups = (result: EventGroupResponse): { finalEvents: Entit
           name: event.title,
           dates: sortedDates,
           date: getEventDate(sortedDates),
+          dateCreated: dayjs(event.createdDate),
           venueId: event.venueId,
           venue: event.venueName,
           imageUrl: event.imageUrl ? `https://www.more.com${event.imageUrl}` : null,
@@ -141,18 +142,18 @@ export const mapVenueData = (
       venueEntities.ids.push(id);
 
       // cities
-      if (!venueCities.byId[city]) {
+      if (!venueCities.byId[city] && city !== '') {
         venueCities.byId[city] = { id: city, venueIds: [], area };
         venueCities.ids.push(city);
       }
       venueCities.byId[city].venueIds.push(id);
 
       // areas
-      if (!venueAreas.byId[area]) {
+      if (!venueAreas.byId[area] && area !== '') {
         venueAreas.byId[area] = { id: area, cityIds: [] };
         venueAreas.ids.push(area);
       }
-      if (!venueAreas.byId[area].cityIds.includes(city)) {
+      if (area !== '' && !venueAreas.byId[area].cityIds.includes(city)) {
         venueAreas.byId[area].cityIds.push(city);
       }
     }
