@@ -86,7 +86,7 @@ export function useFilteredEvents({
 
       // 5. Filter by nearby venues
       if (hasSelectedNearMe) {
-        const isNearby = event.venueIds.some((id: number) => nearbyVenueSet.has(id));
+        const isNearby = nearbyVenueSet.has(event.venueId);
         if (!isNearby) return false;
       }
 
