@@ -1,47 +1,37 @@
-import React, { useMemo } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useT } from '@transifex/react';
-import { useNavigation } from '@react-navigation/native';
 import { useFormContext } from 'react-hook-form';
 
 import { useEventStore } from '@store';
 
-import { IconButton } from '@components/buttons';
 import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
+import CategoryChips from './CategoryChips';
 
 import { Theme } from '@theme';
+import { CATEGORY_TILE_TITLES } from '../../constants/search';
 
 type ExploreHeaderProps = {
   categoryId: number;
-  selectedSubCategoryIds: number[];
   isAllEvents: boolean;
-  onAddSubCategory: (id: number) => void;
-  onRemoveSubCategory: (id: number) => void;
   onPressFilters: () => void;
 };
 const ExploreHeader = (props: ExploreHeaderProps) => {
   const t = useT();
-  const { categoryId, selectedSubCategoryIds, isAllEvents, onAddSubCategory, onRemoveSubCategory, onPressFilters } =
-    props;
-  const { categories, subCategories } = useEventStore();
-  const navigation = useNavigation();
+  const { categoryId, isAllEvents, onPressFilters } = props;
+  const { selectedKeyWord, categories } = useEventStore();
+
   const {
     formState: { isDirty },
   } = useFormContext();
-  const { selectedKeyWord } = useEventStore();
-
-  const subCategoryIds = useMemo(() => categories.byId[categoryId]?.subCategories || [], [categoryId]);
-
-  const orderedSubCategoryIds = useMemo(
-    () => [...selectedSubCategoryIds, ...subCategoryIds.filter((id) => !selectedSubCategoryIds.includes(id))],
-    [selectedSubCategoryIds, subCategoryIds],
-  );
 
   return (
-    <View key={categoryId?.toString()}>
+    <View key={categoryId}>
       <View style={styles.titleContainer}>
-        <Text style={styles.title}>{selectedKeyWord ?? t(categories.byId[categoryId]?.name)}</Text>
+        <Text style={styles.title}>
+          {selectedKeyWord ? t(categories.byId[categoryId]?.name) : t(CATEGORY_TILE_TITLES[categoryId])}
+        </Text>
         <TouchableOpacity style={styles.row} onPress={onPressFilters}>
           <Text style={styles.filterButton}>{t('Filters')}</Text>
           <Spacer spacing={4} horizontal />
@@ -49,50 +39,7 @@ const ExploreHeader = (props: ExploreHeaderProps) => {
           {isDirty ? <View style={styles.dotMarker} /> : null}
         </TouchableOpacity>
       </View>
-      {!selectedKeyWord ? (
-        <>
-          <Spacer spacing={16} />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tilesContainer}>
-            {orderedSubCategoryIds.map((subCategoryId: number) => {
-              const isSelected = selectedSubCategoryIds.includes(subCategoryId);
-              return !isSelected ? (
-                <Pressable
-                  key={subCategoryId?.toString()}
-                  style={({ pressed }) => [
-                    isAllEvents ? styles.categoryTile : styles.subCategoryTile,
-                    pressed ? { opacity: 0.6 } : {},
-                  ]}
-                  onPress={
-                    isAllEvents
-                      ? () =>
-                          navigation.navigate({
-                            name: 'ExploreScreen',
-                            key: `ExploreScreen-${subCategoryId}`,
-                            params: { categoryId: subCategoryId },
-                          })
-                      : () => onAddSubCategory(subCategoryId)
-                  }
-                >
-                  <Text style={styles.subCategoryText}>
-                    {t(isAllEvents ? categories.byId[subCategoryId]?.name : subCategories.byId[subCategoryId]?.name)}
-                  </Text>
-                </Pressable>
-              ) : (
-                <View style={[styles.subCategoryTile, styles.selectedTile]} key={subCategoryId.toString()}>
-                  <Text style={styles.subCategoryText}>{t(subCategories.byId[subCategoryId]?.name)}</Text>
-                  <Spacer spacing={4} horizontal />
-                  <IconButton
-                    name="cross"
-                    size={16}
-                    color={Theme.colors.darkBlue[900]}
-                    onPress={() => onRemoveSubCategory(subCategoryId)}
-                  />
-                </View>
-              );
-            })}
-          </ScrollView>
-        </>
-      ) : null}
+      <CategoryChips isAllEvents={isAllEvents} categoryId={categoryId} />
       <Spacer spacing={24} />
     </View>
   );
@@ -115,34 +62,6 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.purple[500],
-  },
-  tilesContainer: { alignSelf: 'flex-start', paddingLeft: 16 },
-  categoryTile: {
-    backgroundColor: Theme.colors.white,
-    padding: 8,
-    borderRadius: 8,
-    marginRight: 8,
-  },
-  subCategoryTile: {
-    borderColor: Theme.colors.darkBlue[900],
-    borderWidth: 1,
-    borderRadius: 24,
-    paddingVertical: 4,
-    paddingHorizontal: 8,
-    marginTop: 8,
-    marginRight: 8,
-  },
-  subCategoryText: {
-    fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body2,
-    color: Theme.colors.darkBlue[900],
-    lineHeight: 16,
-  },
-  selectedTile: {
-    borderColor: Theme.colors.purple[500],
-    backgroundColor: Theme.colors.purple[50],
-    flexDirection: 'row',
-    alignItems: 'center',
   },
   dotMarker: {
     height: 4,

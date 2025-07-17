@@ -64,10 +64,10 @@ type EventStoreState = {
   setSelectedCity: (city: string) => void;
   selectedKeyWord: string;
   setSelectedKeyWord: (title: string) => void;
-  selectedSubCategoryIds: number[];
-  setSelectedSubCategoryIds: (ids: number[]) => void;
-  addSubCategory: (id: number) => void;
-  removeSubCategory: (id: number) => void;
+  selectedSubCategoryIds: string[];
+  setSelectedSubCategoryIds: (ids: string[]) => void;
+  addSubCategory: (id: string) => void;
+  removeSubCategory: (id: string) => void;
   favorites: string[];
   categoryEventMapping: Record<string, string[]>;
   loading: boolean;

@@ -4,7 +4,7 @@ import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useFormContext } from 'react-hook-form';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import Intercom, { Visibility } from '@intercom/intercom-react-native';
 
 import { useEventStore, useUserStore } from '@store';
@@ -33,8 +33,11 @@ type ExploreScreenProps = {
   };
 };
 
+const Footer = () => <Spacer spacing={120} />;
+
 const ExploreScreen = (props: ExploreScreenProps) => {
   const t = useT();
+  const isFocused = useIsFocused();
   const { navigation, route } = props;
   const fromHome = route.params?.fromHome;
   const categoryId = route.params?.categoryId;
@@ -43,13 +46,9 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   const { selectedLanguage, selectedCountry } = useUserStore();
   const {
     selectedSubCategoryIds,
-    addSubCategory,
-    removeSubCategory,
     events,
     venues,
     favorites,
-    categories,
-    subCategories,
     setSelectedSubCategoryIds,
     setSelectedKeyWord,
     selectedCity,
@@ -57,7 +56,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   } = useEventStore();
 
   const isAllEvents = useMemo(() => categoryId === 'all', [categoryId]);
-  const { reset, watch, setValue } = useFormContext();
+  const { getValues, formState } = useFormContext();
   const [
     range,
     userCoords,
@@ -69,7 +68,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     hasSelectedNearMe,
     sorting,
     tags,
-  ] = watch([
+  ] = getValues([
     FORM_FIELDS.RANGE,
     FORM_FIELDS.USER_COORDS,
     FORM_FIELDS.SELCTED_AREAS,
@@ -94,8 +93,6 @@ const ExploreScreen = (props: ExploreScreenProps) => {
       // When screen is focused
       Intercom.setLauncherVisibility(Visibility.GONE);
       return () => {
-        // When screen is unfocused (navigated away from)
-        reset();
         //reset keywords filters
         setSelectedSubCategoryIds([]);
         setSelectedKeyWord(null);
@@ -105,6 +102,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   );
 
   const filteredEvents = useFilteredEvents({
+    shouldFilter: isFocused && (formState.isSubmitted || !formState.isDirty),
     events,
     venues,
     categoryId,
@@ -122,14 +120,6 @@ const ExploreScreen = (props: ExploreScreenProps) => {
 
   const sortedEvents = useSortEvents({ sorting, filteredEvents, events });
 
-  const handleAdd = (id: number) => {
-    addSubCategory(id);
-  };
-
-  const handleRemove = (id: number) => {
-    removeSubCategory(id);
-  };
-
   const onPressFilters = () => {
     actionSheetRef.current?.show();
   };
@@ -138,80 +128,60 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     actionSheetRef.current?.hide();
   };
 
-  const Header = useMemo(
-    () => () =>
-      (
-        <ExploreHeader
-          categoryId={categoryId}
-          selectedSubCategoryIds={selectedSubCategoryIds}
-          isAllEvents={isAllEvents}
-          onAddSubCategory={handleAdd}
-          onRemoveSubCategory={handleRemove}
-          onPressFilters={onPressFilters}
-        />
-      ),
-    [isAllEvents, categories, subCategories, categoryId, selectedSubCategoryIds],
+  const Header = useCallback(
+    () => (
+      <ExploreHeader
+        categoryId={categoryId}
+        isAllEvents={isAllEvents}
+        onPressFilters={onPressFilters}
+      />
+    ),
+    [isAllEvents, categoryId],
   );
 
-  const renderEventItem = useMemo(
-    () =>
-      ({ item }: { item: number }) => {
-        const event = events.byId[item];
-
-        return (
-          <HomeArtCard
-            imageUrl={event.imageUrl}
-            title={event.name}
-            date={event.date}
-            venue={event.venue}
-            isFavorite={favorites.includes(item)}
-            isLoading={false}
-            style={{ width: '100%' }}
-            url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
-          />
-        );
-      },
-    [filteredEvents, events],
-  );
-
-  const Separator = useMemo(
-    () => () => {
-      return <Spacer spacing={8} />;
-    },
-    [],
-  );
-
-  const Footer = useMemo(
-    () => () => {
-      return <Spacer spacing={120} />;
-    },
-    [],
-  );
-
-  const MapButton = useMemo(
-    () => () => {
+  const renderEventItem = useCallback(
+    ({ item }: { item: number }) => {
+      const event = events.byId[item];
       return (
-        <TouchableOpacity
-          style={[styles.mapButton, { bottom: Platform.OS === 'android' ? 100 : 100 - bottom }]}
-          onPress={() => navigation.navigate('MapScreen')}
-        >
-          <MoreIcons name="location-marker" color={Theme.colors.white} size={24} />
-          <Spacer spacing={2} horizontal />
-          <Text style={[styles.subCategoryText, styles.mapButtonText]}>{t('View map')}</Text>
-        </TouchableOpacity>
+        <HomeArtCard
+          imageUrl={event.imageUrl}
+          title={event.name}
+          date={event.date}
+          venue={event.venue}
+          isFavorite={favorites.includes(item)}
+          isLoading={false}
+          style={{ width: '100%' }}
+          url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
+        />
       );
     },
-    [],
+    [events, favorites, selectedCountry, selectedLanguage],
   );
 
-  const EmptyState = useMemo(
-    () => () =>
-      (
-        <View>
-          <Text style={[styles.title, { lineHeight: 24 }]}>{t('There are no results.')}</Text>
-          <Text style={styles.subtitle}>{t('Please try again with different filters or keywords.')}</Text>
-        </View>
-      ),
+  const Separator = useCallback(() => {
+    return <Spacer spacing={8} />;
+  }, []);
+
+  const MapButton = useCallback(() => {
+    return (
+      <TouchableOpacity
+        style={[styles.mapButton, { bottom: Platform.OS === 'android' ? 100 : 100 - bottom }]}
+        onPress={() => navigation.navigate('MapScreen')}
+      >
+        <MoreIcons name="location-marker" color={Theme.colors.white} size={24} />
+        <Spacer spacing={2} horizontal />
+        <Text style={[styles.subCategoryText, styles.mapButtonText]}>{t('View map')}</Text>
+      </TouchableOpacity>
+    );
+  }, []);
+
+  const EmptyState = useCallback(
+    () => (
+      <View>
+        <Text style={[styles.title, { lineHeight: 24 }]}>{t('There are no results.')}</Text>
+        <Text style={styles.subtitle}>{t('Please try again with different filters or keywords.')}</Text>
+      </View>
+    ),
     [],
   );
 
@@ -223,13 +193,17 @@ const ExploreScreen = (props: ExploreScreenProps) => {
         </View>
         <Header />
         <FlatList
-          style={{ paddingHorizontal: 16 }}
-          keyExtractor={(item) => item}
           data={sortedEvents}
+          keyExtractor={(item) => item.toString()}
           renderItem={renderEventItem}
+          onEndReachedThreshold={0.5}
+          contentContainerStyle={{ paddingHorizontal: 16 }}
           showsVerticalScrollIndicator={false}
           ItemSeparatorComponent={Separator}
           ListFooterComponent={Footer}
+          initialNumToRender={20}
+          maxToRenderPerBatch={20}
+          windowSize={12}
           ListEmptyComponent={EmptyState}
         />
         <MapButton />
