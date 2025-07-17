@@ -39,7 +39,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   const fromHome = route.params?.fromHome;
   const categoryId = route.params?.categoryId;
   const actionSheetRef = useRef<ActionSheetRef>(null);
-  const { bottom } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const { selectedLanguage, selectedCountry } = useUserStore();
   const {
     selectedSubCategoryIds,
@@ -216,7 +216,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={[styles.container, { paddingTop: top, paddingBottom: bottom }]}>
       <View style={{ flex: 1 }}>
         <View style={{ paddingHorizontal: 16 }}>
           <SearchHeader onPress={() => navigation.navigate('SearchScreen')} fromHome={fromHome} />
@@ -235,7 +235,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
         <MapButton />
       </View>
       <FiltersSheet ref={actionSheetRef} onDismiss={onDismissFilters} />
-    </SafeAreaView>
+    </View>
   );
 };
 

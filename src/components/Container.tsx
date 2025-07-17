@@ -1,7 +1,8 @@
 import React, { ReactElement } from 'react';
-import { View, StyleSheet, SafeAreaView } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 
 import { Theme } from '@theme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type ContainerProps = {
   children: ReactElement<any, any>;
@@ -9,10 +10,12 @@ type ContainerProps = {
 
 const Container = (props: ContainerProps) => {
   const { children } = props;
+  const insets = useSafeAreaInsets();
+
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <View style={{ flex: 1, paddingHorizontal: 16 }}>{children}</View>
-    </SafeAreaView>
+    </View>
   );
 };
 

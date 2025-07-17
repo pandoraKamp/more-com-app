@@ -31,12 +31,16 @@ const SearchStack = () => {
 
   return (
     <FormProvider {...methods}>
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Navigator
+        screenOptions={{
+          headerShown: false,
+        }}
+      >
         <Stack.Screen
           name="Search"
           component={SearchScreenHOC}
           options={{
-            animation: 'fade',
+            animation: 'none',
           }}
         />
         <Stack.Screen
@@ -50,21 +54,21 @@ const SearchStack = () => {
           name="ExploreScreen"
           component={ExploreScreen}
           options={{
-            animation: Platform.OS === 'android' ? 'none' : 'fade',
+            animation: 'none' ,
           }}
         />
         <Stack.Screen
           name="MapScreen"
           component={MapScreen}
           options={{
-            animation: 'fade',
+            animation: 'none',
           }}
         />
         <Stack.Screen
           name="EventDetails"
           component={EventDetailsScreen}
           options={{
-            animation: 'fade',
+            animation: 'none',
           }}
         />
       </Stack.Navigator>

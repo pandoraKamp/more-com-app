@@ -13,6 +13,7 @@ import { IconButton } from '@components/buttons';
 import { Theme } from '@theme';
 
 const EventDetailsScreen = ({ navigation }) => {
+  const insets = useSafeAreaInsets();
   const { currentUrl: url } = useUserStore();
   const { login, tokens } = useAuthStore();
   const webViewRef = useRef<WebView>(null);
@@ -137,7 +138,7 @@ const EventDetailsScreen = ({ navigation }) => {
   const onContentProcessDidTerminate = () => webViewRef.current?.reload();
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <View style={styles.header}>
         <IconButton
           name="chevron-left"
@@ -167,7 +168,7 @@ const EventDetailsScreen = ({ navigation }) => {
           setCurrentUrl(e.url);
         }}
       />
-    </SafeAreaView>
+    </View>
   );
 };
 

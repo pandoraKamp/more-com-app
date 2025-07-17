@@ -35,8 +35,8 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
   const { onDismiss } = props;
   const { tags, venues } = useEventStore();
   const { height: screenHeight } = Dimensions.get('window');
-  const { top } = useSafeAreaInsets();
-  const extraHeight = Platform.OS === 'ios' ? top : 16;
+  const { top, bottom } = useSafeAreaInsets();
+  const extraHeight = Platform.OS === 'ios' ? top + bottom : 16;
   const {
     watch,
     handleSubmit,
@@ -138,7 +138,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
   },
   buttonContainer: {
-    paddingBottom: 32,
     paddingTop: 24,
     alignSelf: 'flex-end',
   },
