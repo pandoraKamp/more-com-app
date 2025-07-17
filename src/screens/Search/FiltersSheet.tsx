@@ -68,7 +68,7 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
 
   const handleCancel = () => {
     //In case the user dismisses the sheet undo all the changes made
-    isDirty && reset(initialValuesRef.current, { keepDefaultValues: true });
+    isDirty && reset(initialValuesRef.current);
     onDismiss();
   };
 
