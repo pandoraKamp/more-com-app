@@ -3,16 +3,16 @@ import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useFocusEffect } from '@react-navigation/native';
 import Intercom, { Visibility } from '@intercom/intercom-react-native';
+import { useMutation } from '@tanstack/react-query';
 
 import useEventStore from '../../store/useEventsStore';
+import { fetchEventGroups, fetchHomeVenues } from '../../api/home';
+import { mapCategoriesData, mapEventGroups, mapHomeVenueData, mapSubCategoriesData } from '../../mappings/getEvents';
 
 import SearchEmptyState from './EmptyState';
 import SearchLandingScreen from './SearchLandingScreen';
 
 import { Theme } from '@theme';
-import { useMutation } from '@tanstack/react-query';
-import { fetchEventGroups, fetchHomeVenues } from '../../api/home';
-import { mapCategoriesData, mapEventGroups, mapHomeVenueData, mapSubCategoriesData } from '../../mappings/getEvents';
 
 const SearchScreenHOC = () => {
   const tabBarHeight = useBottomTabBarHeight();
