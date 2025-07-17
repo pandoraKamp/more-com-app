@@ -194,7 +194,7 @@ export const mapCategoriesData = (
   const validCategories = categories.filter((category) => /^[a-zA-Z]+$/.test(category));
 
   validCategories.forEach((category) => {
-    const relation = categoryRelations.find((rel) => rel.mainCategory === category);
+    const relation = categoryRelations.find((rel) => rel.mainCategory.toLowerCase() === category);
     const subCategorySet = new Set<string>();
     const formattedCategory = category.toLowerCase();
 
