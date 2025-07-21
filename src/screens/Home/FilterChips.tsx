@@ -1,5 +1,6 @@
 import FilterChip from '@components/chips/FilterChip';
 import Spacer from '@components/Spacer';
+import { useEventStore } from '@store';
 import { useMemo } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
@@ -9,55 +10,31 @@ type FilterChipsProps = {
 
 const FilterChips = (props: FilterChipsProps) => {
   const { isLoading } = props;
-
-  const filters = useMemo(() => {
-    return [
-      {
-        id: 1,
-        title: 'Techno & House Parties',
-        type: 'category',
-        value: [316, 317, 318],
-      },
-      {
-        id: 2,
-        title: 'Aκτοπλοϊκά Εισιτήρια',
-        type: 'link',
-        value: [`https://travel.more.com/`],
-      },
-      {
-        id: 3,
-        title: 'EuroBasket',
-        type: 'link',
-        value: [`/tickets/sports/fiba-eurobasket-2025/`],
-      },
-      {
-        id: 4,
-        title: 'Thessaloniki',
-        type: 'city',
-        value: ['Θεσσαλονίκη'],
-      },
-      {
-        id: 5,
-        title: 'Κωμωδίες Αθήνα',
-        type: 'category',
-        value: ['Αθήνα', 320],
-      },
-    ];
-  }, [isLoading]);
+  const { keyWords } = useEventStore();
 
   const renderItem = useMemo(
     () =>
-      ({ item }: { item: any }) => {
-        return <FilterChip title={item?.title} value={item?.value} type={item?.type} isLoading={false} />;
+      ({ item }: { item: string }) => {
+        const filter = keyWords.byId[item];
+        return (
+          <FilterChip
+            url={filter.url}
+            title={filter.title}
+            value={filter.mobileLinkUrl}
+            type={filter.type}
+            filters={filter.filters}
+            isLoading={false}
+          />
+        );
       },
-    [filters],
+    [keyWords],
   );
 
   const Separator = useMemo(
     () => () => {
       return <Spacer spacing={8} horizontal />;
     },
-    [filters],
+    [keyWords],
   );
 
   return (
@@ -72,12 +49,12 @@ const FilterChips = (props: FilterChipsProps) => {
           <FilterChip isLoading={isLoading} />
         </View>
       ) : null}
-      {!isLoading && filters.length > 0 ? (
+      {!isLoading && keyWords.ids.length > 0 ? (
         <FlatList
-          keyExtractor={(item) => item.id}
+          keyExtractor={(item) => item}
           contentContainerStyle={{ paddingLeft: 16 }}
           style={{ paddingBottom: 24 }}
-          data={filters}
+          data={keyWords.ids}
           horizontal={true}
           renderItem={renderItem}
           ItemSeparatorComponent={Separator}

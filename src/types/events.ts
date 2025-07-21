@@ -108,3 +108,20 @@ export type VenueEntity = {
   area: string;
   redirectUrl: string;
 };
+
+export type HomeKeyword = {
+  id: string;
+  title: string;
+  url: string;
+  type: 'link' | 'category';
+  mobileLinkUrl: string;
+};
+export type KeywordResponse = HomeKeyword[];
+
+export type KeywordEntity = {
+  id: string;
+  title: string;
+  type: 'link' | 'category';
+  mobileLinkUrl: string;
+  filters: { areaId?: number; categoryId?: string; subCategoryId?: string[]; tags?: string[] };
+};

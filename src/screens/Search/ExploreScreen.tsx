@@ -40,13 +40,13 @@ const Separator = () => {
 const EmptyState = () => {
   const t = useT();
 
-  return(
+  return (
     <View>
       <Text style={[styles.title, { lineHeight: 24 }]}>{t('There are no results.')}</Text>
       <Text style={styles.subtitle}>{t('Please try again with different filters or keywords.')}</Text>
     </View>
-  )
-}
+  );
+};
 
 const MapButton = () => {
   const { bottom } = useSafeAreaInsets();
@@ -70,18 +70,22 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   const isFocused = useIsFocused();
   const { navigation, route } = props;
   const fromHome = route.params?.fromHome;
+  const flatListRef = useRef<FlatList<number>>(null);
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const { top, bottom } = useSafeAreaInsets();
   const { selectedLanguage, selectedCountry } = useUserStore();
 
-  const categoryId = useEventStore(state => state.selectedCategory);
-  const selectedSubCategoryIds = useEventStore(state => state.selectedSubCategoryIds);
-  const events = useEventStore(state => state.events);
-  const venues = useEventStore(state => state.venues);
-  const favorites = useEventStore(state => state.favorites);
-  const selectedCity = useEventStore(state => state.selectedCity);
-  const setSelectedCity = useEventStore(state => state.setSelectedCity);
-  const setSelectedKeyWord = useEventStore(state => state.setSelectedKeyWord);
+  const categoryId = useEventStore((state) => state.selectedCategory);
+  const selectedSubCategoryIds = useEventStore((state) => state.selectedSubCategoryIds);
+  const events = useEventStore((state) => state.events);
+  const venues = useEventStore((state) => state.venues);
+  const favorites = useEventStore((state) => state.favorites);
+  const selectedTags = useEventStore((state) => state.selectedTags);
+  const selectedCity = useEventStore((state) => state.selectedCity);
+  const setSelectedTags = useEventStore((state) => state.setSelectedTags);
+  const setSelectedCity = useEventStore((state) => state.setSelectedCity);
+  const setSelectedKeyWord = useEventStore((state) => state.setSelectedKeyWord);
+  const setSelectedSubCategoryIds = useEventStore((state) => state.setSelectedSubCategoryIds);
 
   const isAllEvents = useMemo(() => categoryId === 'all', [categoryId]);
 
@@ -109,7 +113,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     FORM_FIELDS.SORTING,
     FORM_FIELDS.SELECTED_TAGS,
   ]);
-  
+
   const nearbyVenueIds = useMemo(
     () => (hasSelectedNearMe ? getNearbyVenues(venues.byId, venues.ids, userCoords, 200) : []),
     [hasSelectedNearMe, userCoords],
@@ -125,10 +129,13 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     useCallback(() => {
       // When screen is focused
       Intercom.setLauncherVisibility(Visibility.GONE);
+      flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
       return () => {
         //reset keywords filters
         setSelectedKeyWord(null);
+        setSelectedTags([]);
         setSelectedCity(null);
+        setSelectedSubCategoryIds([]);
       };
     }, []),
   );
@@ -147,7 +154,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     selectedAccessibility,
     hasSelectedParking,
     hasSelectedSeats,
-    tags,
+    tags: selectedTags ? selectedTags : tags,
   });
 
   const sortedEvents = useSortEvents({ sorting, filteredEvents, events });
@@ -164,7 +171,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     ({ item }: { item: number }) => {
       const event = events.byId[item];
       const isFavorite = favorites.includes(item);
-      const url = `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`
+      const url = `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`;
 
       return (
         <HomeArtCard
@@ -188,11 +195,9 @@ const ExploreScreen = (props: ExploreScreenProps) => {
         <View style={{ paddingHorizontal: 16 }}>
           <SearchHeader onPress={() => navigation.navigate('SearchScreen')} fromHome={fromHome} />
         </View>
-        <ExploreHeader 
-          categoryId={categoryId} 
-          isAllEvents={isAllEvents} 
-          onPressFilters={onPressFilters} />
+        <ExploreHeader categoryId={categoryId} isAllEvents={isAllEvents} onPressFilters={onPressFilters} />
         <FlatList
+          ref={flatListRef}
           data={sortedEvents}
           keyExtractor={(item) => item.toString()}
           renderItem={renderEventItem}

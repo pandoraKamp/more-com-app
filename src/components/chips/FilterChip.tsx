@@ -7,32 +7,36 @@ import { useNavigation } from '@react-navigation/native';
 import { useEventStore, useUserStore } from '@store';
 
 type Props = {
-  title: string;
-  type: string;
-  value: string[];
+  title?: string;
+  type?: string;
+  value?: string;
+  url?: string;
+  filters?: { areaId: number; subCategoryIds: string[]; categoryId: string; tags: string[] };
   isLoading: boolean;
 };
 
 const FilterChip = (props: Props) => {
-  const { title, type, value, isLoading } = props;
+  const { title, type, url, value, filters, isLoading } = props;
   const navigation = useNavigation();
-  const { selectedCountry, selectedLanguage, setCurrentUrl } = useUserStore();
-  const { categories, venueCities, subCategories, addSubCategory, setSelectedKeyWord, setSelectedCity } =
-    useEventStore();
+  const { setCurrentUrl } = useUserStore();
+  const { subCategories, addSubCategory, setSelectedKeyWord, setSelectedCity, setSelectedTags } = useEventStore();
 
   const handlePress = () => {
-    if (type === 'link') {
-      const url = value[0].includes('https://')
-        ? value[0]
-        : `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${value[0]}`;
+    if (type === 'event' || type === 'link') {
       setCurrentUrl(url);
       navigation.navigate('EventDetails');
     }
-    if (type === 'category' || type === 'city') {
-      value.map((categoryId: number) => (subCategories.ids.includes(categoryId) ? addSubCategory(categoryId) : null));
-      value.map((city: string) => (venueCities.ids.includes(city) ? setSelectedCity(city) : null));
+    if (filters && filters.tags.length > 0) {
+      console.log(filters)
       setSelectedKeyWord(title);
-      navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { categoryId: 'all', fromHome: true } });
+      setSelectedTags(filters.tags);
+      navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { fromHome: true } });
+    }
+    if (filters && filters.subCategoryIds.length > 0 || filters.areaId) {
+      setSelectedKeyWord(title);
+      filters.subCategoryIds.map((subId: string) => (subCategories.ids.includes(subId) ? addSubCategory(subId) : null));
+      setSelectedCity(filters.areaId);
+      navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { fromHome: true } });
     }
   };
 
@@ -46,7 +50,7 @@ const FilterChip = (props: Props) => {
     />
   ) : (
     <TouchableOpacity style={styles.container} onPress={handlePress}>
-      <Text style={styles.title}>{`# ${title}`}</Text>
+      <Text style={styles.title}>{title}</Text>
     </TouchableOpacity>
   );
 };

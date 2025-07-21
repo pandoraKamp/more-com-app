@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist, StateStorage } from 'zustand/middleware';
 import { MMKV } from 'react-native-mmkv';
 
-import { Entity, HomeEventEntity, HomeVenueEntity, VenueEntity } from '../types/events';
+import { Entity, HomeEventEntity, HomeVenueEntity, KeywordEntity, VenueEntity } from '../types/events';
 
 const userStorage = new MMKV({
   id: 'token-storage',
@@ -50,8 +50,14 @@ type EventStoreState = {
     ids: string[];
   };
   tags: string[];
+  selectedTags: string[];
   recentlySearchedEvents: number[];
   selectedCategory: string;
+  keyWords: {
+    byId: {};
+    ids: string[];
+  };
+  setKeywords: (keywords: Entity<KeywordEntity>) => void;
   setSelectedCategory: (categoryId: string) => void;
   setRecentlySearchedEvents: (eventIds: number[]) => void;
   setEvents: (events: Entity<EventEntity>) => void;
@@ -63,6 +69,7 @@ type EventStoreState = {
   setCities: (venueCities) => void;
   setAreas: (venueAreas) => void;
   setTags: (tags: string[]) => void;
+  setSelectedTags: (tags: string[]) => void;
   recentlySearchedVenues: number[];
   setRecentlySearchedVenues: (venueIds: number[]) => void;
   selectedCity: string;
@@ -117,8 +124,11 @@ const useEventStore = create(
         ids: [],
       },
       tags: [],
+      selectedTags: [],
       recentlySearchedEvents: [],
       selectedCategory: 'all',
+      keyWords: { byId: {}, ids: [] },
+      setKeywords: (keywords) => set({ keyWords: keywords }),
       setSelectedCategory: (categoryId: string) => set({ selectedCategory: categoryId }),
       setHomeEvents: (homeEvents: Entity<HomeEventEntity>) => set({ homeEvents }),
       setHomeVenues: (homeVenues: Entity<HomeVenueEntity>) => set({ homeVenues }),
@@ -129,6 +139,7 @@ const useEventStore = create(
       setCategories: (categories) => set({ categories }),
       setSubCategories: (subCategories) => set({ subCategories }),
       setTags: (tags: string[]) => set({ tags }),
+      setSelectedTags: (selectedTags: string[]) => set({ selectedTags }),
       setRecentlySearchedEvents: (eventIds: number[] | ((prev: number[]) => number[])) =>
         set((state) => ({
           recentlySearchedEvents: typeof eventIds === 'function' ? eventIds(state.recentlySearchedEvents) : eventIds,

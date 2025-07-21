@@ -7,9 +7,15 @@ import { useFocusEffect } from '@react-navigation/native';
 import Intercom, { Visibility } from '@intercom/intercom-react-native';
 import { useMutation } from '@tanstack/react-query';
 
-import { fetchHomeEvents } from '../../api/home';
+import { fetchEventGroups, fetchHomeEvents, fetchKeywords } from '../../api/home';
 import { useUserStore, useEventStore } from '@store';
-import { mapHomeEventData } from '../../mappings/getEvents';
+import {
+  mapCategoriesData,
+  mapEventGroups,
+  mapHomeEventData,
+  mapKeywordsData,
+  mapSubCategoriesData,
+} from '../../mappings/getEvents';
 
 import Spacer from '@components/Spacer';
 import HomeCarousel from './HomeCarousel';
@@ -22,7 +28,7 @@ import HomeSectionHeader from './HomeSectionHeader';
 
 import { Theme } from '@theme';
 import { artSections, countries } from '../../constants/home';
-import { HomeEventEntity } from '../../types/events';
+import { EventGroupResponse, HomeEventEntity, KeywordResponse } from '../../types/events';
 
 const HomeScreen = () => {
   const t = useT();
@@ -30,12 +36,16 @@ const HomeScreen = () => {
   const {
     favorites: favouriteEvents,
     homeEvents: events,
+    keyWords,
+    categories,
+    events: eventGroups,
+    setCategories,
+    setSubCategories,
+    setEvents,
+    setTags,
     setHomeEvents,
-  } = useEventStore((state) => ({
-    favorites: state.favorites,
-    homeEvents: state.homeEvents,
-    setHomeEvents: state.setHomeEvents,
-  }));
+    setKeywords,
+  } = useEventStore();
 
   const { mutate: getHomeEvents, isLoading: loading } = useMutation({
     mutationFn: fetchHomeEvents,
@@ -46,12 +56,42 @@ const HomeScreen = () => {
       console.log('usemutation', { err });
     },
   });
+  const { mutate: getHomeKeywords, isLoading: keywordsLoading } = useMutation({
+    mutationFn: fetchKeywords,
+    onSuccess: (result: KeywordResponse) => {
+      setKeywords(mapKeywordsData(result));
+    },
+    onError: (err) => {
+      console.log('usemutation', { err });
+    },
+  });
+  const { mutate: getEventGroups, isLoading: categoriesLoading } = useMutation({
+    mutationFn: fetchEventGroups,
+    onSuccess: (result: EventGroupResponse) => {
+      setEvents(mapEventGroups(result));
+      setCategories(mapCategoriesData(result.categories, result.categoryRelations));
+      setSubCategories(mapSubCategoriesData(result.categoryRelations));
+      setTags(result.tags);
+      console.log('groups successs');
+    },
+    onError: (err) => {
+      console.log({ err });
+    },
+  });
 
   useEffect(() => {
     getHomeEvents();
   }, [selectedCountry]);
 
-  const isLoading = useMemo(() => loading || events.ids.length === 0, [events, loading]);
+  useEffect(() => {
+    if (categories.ids.length === 0) getEventGroups();
+  }, [categories]);
+
+  useEffect(() => {
+    if (keyWords.ids.length === 0) getHomeKeywords();
+  }, [selectedCountry]);
+
+  const isLoading = useMemo(() => loading || eventGroups.ids.length === 0 || events.ids.length === 0, [events, loading, eventGroups]);
   const carouselEvents = events.ids.filter((eventId) => events.byId[eventId].isCarousel);
   const popularEvents = events.ids.filter((eventId) => events.byId[eventId].isPopular);
   const featuredEvents = events.ids.filter((eventId) => events.byId[eventId].isFeatured);
@@ -62,7 +102,7 @@ const HomeScreen = () => {
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const [isOpen, setIsOpen] = useState(false);
   const tabBarHeight = useBottomTabBarHeight();
-
+  
   useFocusEffect(() => {
     Intercom.setLauncherVisibility(Visibility.VISIBLE);
     Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);

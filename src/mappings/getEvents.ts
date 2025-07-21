@@ -12,6 +12,9 @@ import {
   HomeVenueResponse,
   HomeVenue,
   HomeVenueEntity,
+  KeywordEntity,
+  KeywordResponse,
+  HomeKeyword,
 } from '../types/events';
 import { ACCESSIBILITY_OPTIONS } from '../constants/search';
 
@@ -250,4 +253,54 @@ export const mapSubCategoriesData = (categoryRelations: CategoryRelations[]): En
   });
 
   return finalSubCategories;
+};
+
+const parseQueryParams = (url: string): Record<string, string> => {
+  const query = url.split('?')[1];
+  if (!query) return {};
+
+  return query
+    .split('&')
+    .map((pair) => pair.split('='))
+    .reduce((acc, [key, value]) => {
+      acc[decodeURIComponent(key)] = decodeURIComponent(value || '');
+      return acc;
+    }, {} as Record<string, string>);
+};
+
+export const mapKeywordsData = (keyWords: KeywordResponse): Entity<KeywordEntity> => {
+  const finalKeywords: Entity<KeywordEntity> = {
+    byId: {},
+    ids: [],
+  };
+
+  if (!keyWords || keyWords.length === 0) return finalKeywords;
+
+  keyWords.forEach((keyword: HomeKeyword) => {
+    if (!finalKeywords.byId[keyword.id] && keyword.mobileLinkUrl !== '') {
+      const params = parseQueryParams(keyword.mobileLinkUrl);
+      const categoryId = params['cat'] || null;
+      const subCategoryIds = params['subcat'] ? params['subcat'].split(',') : [];
+      const tags = params['tags'] ? params['tags'].split(',') : [];
+      const areaId = params['areaId'] ? parseInt(params['areaId'], 10) : null;
+
+      finalKeywords.byId[keyword.id] = {
+        id: keyword.id,
+        title: `# ${keyword.title}`,
+        type: keyword.type,
+        mobileLinkUrl: keyword.mobileLinkUrl,
+        url: keyword.url,
+        filters: {
+          tags,
+          areaId,
+          categoryId,
+          subCategoryIds,
+        },
+      };
+
+      finalKeywords.ids.push(keyword.id);
+    }
+  });
+
+  return finalKeywords;
 };

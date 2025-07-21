@@ -29,28 +29,12 @@ const SearchScreenHOC = () => {
     venues,
     homeVenues,
     categories,
-    setEvents,
-    setCategories,
     setHomeVenues,
     setVenues,
-    setSubCategories,
-    setTags,
     setCities,
     setAreas,
   } = useEventStore();
-  const { mutate: getEventGroups, isLoading: categoriesLoading } = useMutation({
-    mutationFn: fetchEventGroups,
-    onSuccess: (result) => {
-      setEvents(mapEventGroups(result));
-      setCategories(mapCategoriesData(result.categories, result.categoryRelations));
-      setSubCategories(mapSubCategoriesData(result.categoryRelations));
-      setTags(result.tags);
-      console.log('groups successs');
-    },
-    onError: (err) => {
-      console.log({ err });
-    },
-  });
+
   const { mutate: getHomeVenues, isLoading: venuesLoading } = useMutation({
     mutationFn: fetchHomeVenues,
     onSuccess: (result) => {
@@ -74,12 +58,6 @@ const SearchScreenHOC = () => {
       console.log({ err });
     },
   });
-
-  const loading = useMemo(() => categoriesLoading || venuesLoading, [categoriesLoading, venuesLoading]);
-
-  useEffect(() => {
-    if (categories.ids.length === 0) getEventGroups();
-  }, [categories]);
 
   useEffect(() => {
     if (homeVenues.ids.length === 0) getHomeVenues();
@@ -115,7 +93,7 @@ const SearchScreenHOC = () => {
     [],
   );
 
-  if (loading) {
+  if (venuesLoading) {
     return (
       <Container>
         <FlatList
