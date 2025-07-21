@@ -5,6 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
+import { useEventStore } from '@store';
 
 type HomeBannerProps = {
   isLoading: boolean;
@@ -17,6 +18,12 @@ const HomeBanner = (props: HomeBannerProps) => {
   const bannerImage = require('../../../assets/images/banner.png');
   const HORIZONTAL_SPACING = 16;
   const navigation = useNavigation();
+  const { setSelectedCategory } = useEventStore();
+
+  const handleNavigation = () => {
+    setSelectedCategory('all');
+    navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { fromHome: true } });
+  };
 
   return isLoading ? null : (
     <View style={{ flex: 1, paddingHorizontal: HORIZONTAL_SPACING }}>
@@ -45,11 +52,7 @@ const HomeBanner = (props: HomeBannerProps) => {
       >
         {t('Descover all kinds of categories with just one click!')}
       </Text>
-      <TouchableOpacity
-        onPress={() =>
-          navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { categoryId: 'all', fromHome: true } })
-        }
-      >
+      <TouchableOpacity onPress={handleNavigation}>
         <Text
           style={[
             styles.discoverEventsButton,

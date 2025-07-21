@@ -20,8 +20,8 @@ const SearchLandingScreen = (props) => {
   const { loading } = props;
   const t = useT();
   const navigation = useNavigation();
-  const { categories, homeVenues: venues } = useEventStore();
-  const { width: screenWidth } = Dimensions.get('window');
+  const { homeVenues: venues, setSelectedCategory } = useEventStore();
+  const categories = useEventStore((state) => state.categories.ids);
   const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
   const tabBarHeight = useBottomTabBarHeight();
   const isLoading = useMemo(() => loading && categories.ids.length === 0, [categories, loading]);
@@ -30,44 +30,29 @@ const SearchLandingScreen = (props) => {
     [categories],
   );
 
-  useFocusEffect(() => {
-    Intercom.setLauncherVisibility(Visibility.VISIBLE);
-    Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
-  });
+  useFocusEffect(
+    useCallback(() => {
+      Intercom.setLauncherVisibility(Visibility.VISIBLE);
+      Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
+    }, []),
+  );
 
-  const handleNavigateToVenue = useCallback(
-    (url: string) => {
-      setCurrentUrl(url);
-      navigation.navigate('EventDetails');
+  const handleNavigateToVenue = useCallback((url: string) => {
+    setCurrentUrl(url);
+    navigation.navigate('EventDetails');
+  }, []);
+
+  const handleNavigateToCategory = useCallback((categoryId: string) => {
+    setSelectedCategory(categoryId);
+    navigation.navigate('ExploreScreen');
+  }, []);
+
+  const renderCategory = useCallback(
+    ({ item }: { item: string }) => {
+      const onPress = () => handleNavigateToCategory(item);
+      return <CategoryTile categoryId={item} onPress={onPress} />;
     },
-    [selectedCountry, selectedLanguage],
-  );
-
-  const CategoryTile = useMemo(
-    () =>
-      ({ categoryId }: { categoryId: string }) => {
-        const tileImage = CATEGORY_TILE_IMAGES[categoryId];
-
-        return (
-          <Pressable
-            style={({ pressed }) => [styles.tile, { maxWidth: screenWidth / 2 - 16 - 4 }, pressed && { opacity: 0.6 }]}
-            onPress={() => navigation.navigate('ExploreScreen', { categoryId })}
-          >
-            <View style={styles.row}>
-              <Text style={styles.tileTitle}>{t(CATEGORY_TILE_TITLES[categoryId])}</Text>
-              <Image source={tileImage} style={{ width: 49, height: 48 }} />
-            </View>
-          </Pressable>
-        );
-      },
-    [],
-  );
-
-  const renderCategory = useMemo(
-    () =>
-      ({ item }: { item: string }) =>
-        <CategoryTile categoryId={item} />,
-    [],
+    [handleNavigateToCategory],
   );
 
   const Header = useMemo(

@@ -51,6 +51,8 @@ type EventStoreState = {
   };
   tags: string[];
   recentlySearchedEvents: number[];
+  selectedCategory: string;
+  setSelectedCategory: (categoryId: string) => void;
   setRecentlySearchedEvents: (eventIds: number[]) => void;
   setEvents: (events: Entity<EventEntity>) => void;
   setCategories: (categories) => void;
@@ -116,6 +118,8 @@ const useEventStore = create(
       },
       tags: [],
       recentlySearchedEvents: [],
+      selectedCategory: 'all',
+      setSelectedCategory: (categoryId: string) => set({ selectedCategory: categoryId }),
       setHomeEvents: (homeEvents: Entity<HomeEventEntity>) => set({ homeEvents }),
       setHomeVenues: (homeVenues: Entity<HomeVenueEntity>) => set({ homeVenues }),
       setVenues: (venues: Entity<VenueEntity>) => set({ venues }),

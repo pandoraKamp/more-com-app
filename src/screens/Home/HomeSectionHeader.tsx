@@ -8,6 +8,7 @@ import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
 import { artSections } from '../../constants/home';
+import { useEventStore } from '@store';
 
 type HomeSectionHeaderProps = { id: string; title: string; isLoading: boolean; categoryId?: number };
 
@@ -15,6 +16,13 @@ const HomeSectionHeader = (props: HomeSectionHeaderProps) => {
   const { id, title, isLoading, categoryId } = props;
   const navigation = useNavigation();
   const t = useT();
+  const { setSelectedCategory } = useEventStore();
+
+  const handleNavigation = () => {
+    setSelectedCategory(categoryId);
+    navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { fromHome: true } });
+  };
+
   return isLoading ? (
     <View style={{ paddingHorizontal: 16 }}>
       <Spacer spacing={24} />
@@ -33,10 +41,7 @@ const HomeSectionHeader = (props: HomeSectionHeaderProps) => {
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>{t(title)}</Text>
         {artSections.includes(id) ? (
-          <TouchableOpacity
-            style={styles.row}
-            onPress={() => navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { categoryId, fromHome: true } })}
-          >
+          <TouchableOpacity style={styles.row} onPress={handleNavigation}>
             <Text style={styles.seeAllButton}>{t('See all')}</Text>
             <Spacer spacing={8} horizontal />
             <MoreIcons name="chevron-right" size={20} color={Theme.colors.purple[500]} />

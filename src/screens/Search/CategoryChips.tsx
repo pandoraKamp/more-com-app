@@ -13,8 +13,15 @@ const CategoryChips = (props) => {
   const isFocused = useIsFocused();
   const { isAllEvents, categoryId } = props;
   const navigation = useNavigation();
-  const { selectedKeyWord, categories, subCategories, selectedSubCategoryIds, addSubCategory, removeSubCategory } =
-    useEventStore();
+  const {
+    selectedKeyWord,
+    categories,
+    subCategories,
+    selectedSubCategoryIds,
+    addSubCategory,
+    removeSubCategory,
+    setSelectedCategory,
+  } = useEventStore();
   const subCategoryIds = useMemo(() => categories.byId[categoryId]?.subCategories || [], [categoryId]);
 
   const orderedSubCategoryIds = useMemo(
@@ -29,6 +36,14 @@ const CategoryChips = (props) => {
   const handleRemove = useCallback((id: string) => {
     removeSubCategory(id);
   }, []);
+
+  const handleCategoryPress = (subCategoryId: string) => {
+    setSelectedCategory(subCategoryId);
+    navigation.navigate({
+      name: 'ExploreScreen',
+      key: `ExploreScreen-${subCategoryId}`,
+    });
+  };
 
   const renderItem = useCallback(
     ({ item: subCategoryId }) => {
@@ -58,16 +73,7 @@ const CategoryChips = (props) => {
             isAllEvents ? styles.categoryTile : styles.subCategoryTile,
             pressed ? { opacity: 0.6 } : {},
           ]}
-          onPress={
-            isAllEvents
-              ? () =>
-                  navigation.navigate({
-                    name: 'ExploreScreen',
-                    key: `ExploreScreen-${subCategoryId}`,
-                    params: { categoryId: subCategoryId },
-                  })
-              : () => handleAdd(subCategoryId)
-          }
+          onPress={isAllEvents ? () => handleCategoryPress(subCategoryId) : () => handleAdd(subCategoryId)}
         >
           <Text style={styles.subCategoryText}>
             {t(isAllEvents ? t(CATEGORY_TILE_TITLES[subCategoryId]) || categoryName : name)}
