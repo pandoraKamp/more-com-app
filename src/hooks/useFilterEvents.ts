@@ -126,5 +126,6 @@ export function useFilteredEvents({
     selectedAccessibility,
     hasSelectedParking,
     hasSelectedSeats,
+    tags
   ]);
 }

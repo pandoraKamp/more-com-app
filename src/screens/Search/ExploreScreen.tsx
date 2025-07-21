@@ -154,7 +154,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     selectedAccessibility,
     hasSelectedParking,
     hasSelectedSeats,
-    tags: selectedTags ? selectedTags : tags,
+    tags: [...selectedTags,...tags],
   });
 
   const sortedEvents = useSortEvents({ sorting, filteredEvents, events });
