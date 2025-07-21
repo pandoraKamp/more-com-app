@@ -69,7 +69,7 @@ export const VenueSheet = forwardRef<ActionSheetRef, VenueSheetProps>((props, re
     () =>
       ({ section }: { section: { title: string } }) =>
         (
-      <View key={section.title}>
+      <View key={section.title} key={section.title}>
         <Spacer spacing={8} />
         <Text style={styles.label} key={section.title}>
           {section.title}

@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View, FlatList, Dimensions, ScrollView, Image, Platform, Pressable } from 'react-native';
 import { useT } from '@transifex/react';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
@@ -14,19 +14,20 @@ import SearchHeader from './SearchHeader';
 import Container from '@components/Container';
 
 import { Theme } from '@theme';
-import { CATEGORIES, CATEGORY_TILE_IMAGES, CATEGORY_TILE_TITLES } from '../../constants/search';
+import { CATEGORIES } from '../../constants/search';
+import CategoryTile from './CategoryTile';
 
-const SearchLandingScreen = (props) => {
-  const { loading } = props;
+const { width: screenWidth } = Dimensions.get('window');
+
+const SearchLandingScreen = () => {
   const t = useT();
   const navigation = useNavigation();
   const { homeVenues: venues, setSelectedCategory } = useEventStore();
   const categories = useEventStore((state) => state.categories.ids);
   const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
   const tabBarHeight = useBottomTabBarHeight();
-  const isLoading = useMemo(() => loading && categories.ids.length === 0, [categories, loading]);
-  const menuItems = useMemo(
-    () => categories.ids.filter((categoryId: string) => CATEGORIES.includes(categoryId)),
+
+  const menuItems = useMemo(() => categories.filter((categoryId: string) => CATEGORIES.includes(categoryId)),
     [categories],
   );
 
@@ -67,8 +68,8 @@ const SearchLandingScreen = (props) => {
     [navigation],
   );
 
-  const renderVenue = useMemo(
-    () => (item: string) => {
+  const renderVenue = useCallback(
+    (item: string) => {
       const venue = venues.byId[item];
       return venue.redirectUrl ? (
         <Pressable
@@ -109,61 +110,19 @@ const SearchLandingScreen = (props) => {
     [navigation, venues],
   );
 
-  const TileSkeleton = useMemo(
-    () => () => {
-      return (
-        <View style={[styles.tile, { maxWidth: screenWidth / 2 - 16 - 4, height: 66 }]}>
-          <SkeletonContent
-            containerStyle={{ flex: 1 }}
-            boneColor={Theme.colors.grey[600]}
-            isLoading={true}
-            layout={[{ key: 'title', width: 73, height: 18, borderRadius: 4 }]}
-          />
-        </View>
-      );
-    },
-    [],
-  );
-
   return (
     <Container>
-      {isLoading ? (
-        <FlatList
-          data={Array.from({ length: 12 }).map((_, i) => i.toString())}
-          keyExtractor={(item) => item}
-          numColumns={2}
-          renderItem={() => <TileSkeleton />}
-          columnWrapperStyle={{ justifyContent: 'space-between' }}
-          ListHeaderComponent={() => (
-            <SkeletonContent
-              containerStyle={{ flex: 1 }}
-              boneColor={Theme.colors.grey[600]}
-              isLoading={true}
-              layout={[
-                { key: 'spacer_1', width: 0, height: 32, borderRadius: 4 },
-                { key: 'title', width: screenWidth - 32, height: 32, borderRadius: 4 },
-                { key: 'spacer_2', width: 0, height: 24, borderRadius: 4 },
-                { key: 'subtitle', width: 134, height: 20, borderRadius: 4 },
-                { key: 'spacer_3', width: 0, height: 24, borderRadius: 4 },
-              ]}
-            />
-          )}
-        />
-      ) : (
-        <>
-          <SearchHeader onPress={() => navigation.navigate('SearchScreen')} />
-          <FlatList
-            data={menuItems}
-            renderItem={renderCategory}
-            keyExtractor={(item) => item.toString()}
-            numColumns={2}
-            ListHeaderComponent={Header}
-            ListFooterComponent={Footer}
-            showsVerticalScrollIndicator={false}
-            columnWrapperStyle={{ justifyContent: 'space-between' }}
-          />
-        </>
-      )}
+      <SearchHeader onPress={() => navigation.navigate('SearchScreen')} />
+      <FlatList
+        data={menuItems}
+        renderItem={renderCategory}
+        keyExtractor={(item) => item}
+        numColumns={2}
+        ListHeaderComponent={Header}
+        ListFooterComponent={Footer}
+        showsVerticalScrollIndicator={false}
+        columnWrapperStyle={{ justifyContent: 'space-between' }}
+      />
     </Container>
   );
 };

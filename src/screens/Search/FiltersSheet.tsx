@@ -41,6 +41,7 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
     handleSubmit,
     reset,
     getValues,
+    watch,
     formState: { isDirty },
   } = useFormContext();
   const [
@@ -52,7 +53,7 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
     selectedVenues,
     hasSelectedNearMe,
     sorting,
-  ] = getValues([
+  ] = watch([
     FORM_FIELDS.RANGE,
     FORM_FIELDS.SELCTED_AREAS,
     FORM_FIELDS.SELECTED_ACCESSIBILITY,
@@ -102,7 +103,7 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
               <Spacer spacing={8} />
               <FiltersExpandable
                 label={t('Where')}
-                selectedValue={hasSelectedNearMe ? 'Κοντά μου' : formattedAreas}
+                selectedValue={hasSelectedNearMe ? t('Near me') : formattedAreas}
                 defaultValue={'Anywhere'}
               >
                 <LocationFilter onPress={() => setIsSearching(true)} />

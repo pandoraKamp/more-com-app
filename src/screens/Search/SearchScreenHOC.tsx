@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Dimensions, FlatList, Platform, StyleSheet, Text, View } from 'react-native';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useFocusEffect } from '@react-navigation/native';
 import Intercom, { Visibility } from '@intercom/intercom-react-native';
@@ -17,11 +17,14 @@ import {
 
 import SearchEmptyState from './EmptyState';
 import SearchLandingScreen from './SearchLandingScreen';
+import SkeletonContent from 'react-native-skeleton-content-nonexpo';
+import Container from '@components/Container';
 
 import { Theme } from '@theme';
 
 const SearchScreenHOC = () => {
   const tabBarHeight = useBottomTabBarHeight();
+  const { width: screenWidth } = Dimensions.get('window');
   const {
     venues,
     homeVenues,
@@ -42,6 +45,7 @@ const SearchScreenHOC = () => {
       setCategories(mapCategoriesData(result.categories, result.categoryRelations));
       setSubCategories(mapSubCategoriesData(result.categoryRelations));
       setTags(result.tags);
+      console.log('groups successs');
     },
     onError: (err) => {
       console.log({ err });
@@ -50,6 +54,7 @@ const SearchScreenHOC = () => {
   const { mutate: getHomeVenues, isLoading: venuesLoading } = useMutation({
     mutationFn: fetchHomeVenues,
     onSuccess: (result) => {
+      console.log('home venues successs');
       setHomeVenues(mapHomeVenueData(result));
     },
     onError: (err) => {
@@ -59,6 +64,7 @@ const SearchScreenHOC = () => {
   const { mutate: getVenues } = useMutation({
     mutationFn: fetchVenues,
     onSuccess: (result) => {
+      console.log('venues successs');
       const { venueAreas, venueCities, venues } = mapVenueData(result);
       setVenues(venues);
       setAreas(venueAreas);
@@ -70,12 +76,18 @@ const SearchScreenHOC = () => {
   });
 
   const loading = useMemo(() => categoriesLoading || venuesLoading, [categoriesLoading, venuesLoading]);
-  
+
   useEffect(() => {
     if (categories.ids.length === 0) getEventGroups();
+  }, [categories]);
+
+  useEffect(() => {
     if (homeVenues.ids.length === 0) getHomeVenues();
+  }, [homeVenues]);
+
+  useEffect(() => {
     if (venues.ids.length === 0) getVenues();
-  }, [categories, homeVenues, venues]);
+  }, [venues]);
 
   useFocusEffect(
     useCallback(() => {
@@ -85,11 +97,59 @@ const SearchScreenHOC = () => {
     }, []),
   );
 
-  const hasCategories = categories.ids.length > 1;
+  const hasCategories = useMemo(() => categories.ids.length > 1, [categories]);
+
+  const TileSkeleton = useMemo(
+    () => () => {
+      return (
+        <View style={[styles.tile, { maxWidth: screenWidth / 2 - 16 - 4, height: 66 }]}>
+          <SkeletonContent
+            containerStyle={{ flex: 1 }}
+            boneColor={Theme.colors.grey[600]}
+            isLoading={true}
+            layout={[{ key: 'title', width: 73, height: 18, borderRadius: 4 }]}
+          />
+        </View>
+      );
+    },
+    [],
+  );
+
+  if (loading) {
+    return (
+      <Container>
+        <FlatList
+          data={Array.from({ length: 12 }).map((_, i) => i.toString())}
+          keyExtractor={(item) => item}
+          numColumns={2}
+          renderItem={() => <TileSkeleton />}
+          columnWrapperStyle={{ justifyContent: 'space-between' }}
+          ListHeaderComponent={() => (
+            <SkeletonContent
+              containerStyle={{ flex: 1 }}
+              boneColor={Theme.colors.grey[600]}
+              isLoading={true}
+              layout={[
+                { key: 'spacer_1', width: 0, height: 32, borderRadius: 4 },
+                { key: 'title', width: screenWidth - 32, height: 32, borderRadius: 4 },
+                { key: 'spacer_2', width: 0, height: 24, borderRadius: 4 },
+                { key: 'subtitle', width: 134, height: 20, borderRadius: 4 },
+                { key: 'spacer_3', width: 0, height: 24, borderRadius: 4 },
+              ]}
+            />
+          )}
+        />
+      </Container>
+    );
+  }
+
+  if (!hasCategories) {
+    return <SearchEmptyState />;
+  }
 
   return (
     <View style={styles.container}>
-      {loading || hasCategories ? <SearchLandingScreen loading={loading} /> : <SearchEmptyState />}
+      <SearchLandingScreen />
     </View>
   );
 };
@@ -104,6 +164,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: Theme.colors.grey[300],
+  },
+  tile: {
+    flex: 1,
+    backgroundColor: Theme.colors.white,
+    borderRadius: 8,
+    padding: 8,
+    marginBottom: 8,
   },
 });
 

@@ -1,10 +1,10 @@
-import React, { useCallback, useRef , useMemo } from 'react';
+import React, { useCallback, useRef, useMemo, useState, useEffect } from 'react';
 import { FlatList, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useFormContext } from 'react-hook-form';
-import { useFocusEffect, useIsFocused } from '@react-navigation/native';
+import { useFocusEffect, useIsFocused, useNavigation } from '@react-navigation/native';
 import Intercom, { Visibility } from '@intercom/intercom-react-native';
 
 import { useEventStore, useUserStore } from '@store';
@@ -21,7 +21,6 @@ import FiltersSheet from './FiltersSheet';
 
 import { Theme } from '@theme';
 import { FORM_FIELDS } from '../../constants/search';
-import { VenueEntity } from '../../types/events';
 
 type ExploreScreenProps = {
   navigation: any;
@@ -34,28 +33,58 @@ type ExploreScreenProps = {
 };
 
 const Footer = () => <Spacer spacing={120} />;
+const Separator = () => {
+  return <Spacer spacing={8} />;
+};
+
+const EmptyState = () => {
+  const t = useT();
+
+  return(
+    <View>
+      <Text style={[styles.title, { lineHeight: 24 }]}>{t('There are no results.')}</Text>
+      <Text style={styles.subtitle}>{t('Please try again with different filters or keywords.')}</Text>
+    </View>
+  )
+}
+
+const MapButton = () => {
+  const { bottom } = useSafeAreaInsets();
+  const navigation = useNavigation();
+  const t = useT();
+
+  return (
+    <TouchableOpacity
+      style={[styles.mapButton, { bottom: Platform.OS === 'android' ? 100 : 100 - bottom }]}
+      onPress={() => navigation.navigate('MapScreen')}
+    >
+      <MoreIcons name="location-marker" color={Theme.colors.white} size={24} />
+      <Spacer spacing={2} horizontal />
+      <Text style={[styles.subCategoryText, styles.mapButtonText]}>{t('View map')}</Text>
+    </TouchableOpacity>
+  );
+};
 
 const ExploreScreen = (props: ExploreScreenProps) => {
   const t = useT();
   const isFocused = useIsFocused();
   const { navigation, route } = props;
   const fromHome = route.params?.fromHome;
-  const categoryId = route.params?.categoryId;
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const { top, bottom } = useSafeAreaInsets();
   const { selectedLanguage, selectedCountry } = useUserStore();
-  const {
-    selectedSubCategoryIds,
-    events,
-    venues,
-    favorites,
-    selectedCity,
-    setSelectedCity,
-    setSelectedKeyWord,
-    setSelectedSubCategoryIds,
-  } = useEventStore();
+
+  const categoryId = useEventStore(state => state.selectedCategory);
+  const selectedSubCategoryIds = useEventStore(state => state.selectedSubCategoryIds);
+  const events = useEventStore(state => state.events);
+  const venues = useEventStore(state => state.venues);
+  const favorites = useEventStore(state => state.favorites);
+  const selectedCity = useEventStore(state => state.selectedCity);
+  const setSelectedCity = useEventStore(state => state.setSelectedCity);
+  const setSelectedKeyWord = useEventStore(state => state.setSelectedKeyWord);
 
   const isAllEvents = useMemo(() => categoryId === 'all', [categoryId]);
+
   const { getValues, formState } = useFormContext();
   const [
     range,
@@ -80,8 +109,12 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     FORM_FIELDS.SORTING,
     FORM_FIELDS.SELECTED_TAGS,
   ]);
-  const nearbyVenues = getNearbyVenues(venues.byId, venues.ids, userCoords, 200);
-  const nearbyVenueIds = useMemo(() => nearbyVenues.map((venue: VenueEntity) => venue.id), [nearbyVenues]);
+  
+  const nearbyVenueIds = useMemo(
+    () => (hasSelectedNearMe ? getNearbyVenues(venues.byId, venues.ids, userCoords, 200) : []),
+    [hasSelectedNearMe, userCoords],
+  );
+
   const selectedCities = useMemo(
     () =>
       selectedCity ? [...selectedAreas, ...selectedVenueIds, selectedCity] : [...selectedAreas, ...selectedVenueIds],
@@ -94,7 +127,6 @@ const ExploreScreen = (props: ExploreScreenProps) => {
       Intercom.setLauncherVisibility(Visibility.GONE);
       return () => {
         //reset keywords filters
-        setSelectedSubCategoryIds([]);
         setSelectedKeyWord(null);
         setSelectedCity(null);
       };
@@ -128,55 +160,26 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     actionSheetRef.current?.hide();
   };
 
-  const Header = useCallback(
-    () => <ExploreHeader categoryId={categoryId} isAllEvents={isAllEvents} onPressFilters={onPressFilters} />,
-    [isAllEvents, categoryId],
-  );
-
   const renderEventItem = useCallback(
     ({ item }: { item: number }) => {
       const event = events.byId[item];
+      const isFavorite = favorites.includes(item);
+      const url = `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`
+
       return (
         <HomeArtCard
           imageUrl={event.imageUrl}
           title={event.name}
           date={event.date}
           venue={event.venue}
-          isFavorite={favorites.includes(item)}
+          isFavorite={isFavorite}
           isLoading={false}
           style={{ width: '100%' }}
-          url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
+          url={url}
         />
       );
     },
     [events, favorites, selectedCountry, selectedLanguage],
-  );
-
-  const Separator = useCallback(() => {
-    return <Spacer spacing={8} />;
-  }, []);
-
-  const MapButton = useCallback(() => {
-    return (
-      <TouchableOpacity
-        style={[styles.mapButton, { bottom: Platform.OS === 'android' ? 100 : 100 - bottom }]}
-        onPress={() => navigation.navigate('MapScreen')}
-      >
-        <MoreIcons name="location-marker" color={Theme.colors.white} size={24} />
-        <Spacer spacing={2} horizontal />
-        <Text style={[styles.subCategoryText, styles.mapButtonText]}>{t('View map')}</Text>
-      </TouchableOpacity>
-    );
-  }, []);
-
-  const EmptyState = useCallback(
-    () => (
-      <View>
-        <Text style={[styles.title, { lineHeight: 24 }]}>{t('There are no results.')}</Text>
-        <Text style={styles.subtitle}>{t('Please try again with different filters or keywords.')}</Text>
-      </View>
-    ),
-    [],
   );
 
   return (
@@ -185,7 +188,10 @@ const ExploreScreen = (props: ExploreScreenProps) => {
         <View style={{ paddingHorizontal: 16 }}>
           <SearchHeader onPress={() => navigation.navigate('SearchScreen')} fromHome={fromHome} />
         </View>
-        <Header />
+        <ExploreHeader 
+          categoryId={categoryId} 
+          isAllEvents={isAllEvents} 
+          onPressFilters={onPressFilters} />
         <FlatList
           data={sortedEvents}
           keyExtractor={(item) => item.toString()}

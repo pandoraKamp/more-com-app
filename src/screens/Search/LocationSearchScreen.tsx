@@ -99,6 +99,7 @@ const LocationSearchScreen = ({ onClose }) => {
             latitude: position.coords.latitude,
             longitude: position.coords.longitude,
           });
+          onClose();
         },
         (error) => {
           console.log(error.code, error.message);

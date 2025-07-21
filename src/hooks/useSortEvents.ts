@@ -11,6 +11,7 @@ type useSortEventsProps = {
 
 export const useSortEvents = ({ sorting, filteredEvents, events }: useSortEventsProps) => {
   return useMemo(() => {
+    if (sorting === SORTING_VALUES.DEFAULT) return filteredEvents;
     const items = [...filteredEvents].map((id: number) => events.byId[id]);
 
     items.sort((a, b) => {
