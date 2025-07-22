@@ -17,6 +17,11 @@ const SearchBox = forwardRef<ElementRef, SearchBoxProps>((props, ref) => {
   const t = useT();
   const { searchPhrase, placeholder, hasBackButton = true, setSearchPhrase } = props;
 
+  const clearInput = () => {
+    ref?.current?.clear();
+    setSearchPhrase('');
+  };
+
   return (
     <>
       <Spacer spacing={24} />
@@ -44,6 +49,7 @@ const SearchBox = forwardRef<ElementRef, SearchBoxProps>((props, ref) => {
               setSearchPhrase(term);
             }}
           />
+          <IconButton name="cross" size={24} color={Theme.colors.darkBlue[300]} onPress={clearInput} />
         </View>
       </View>
     </>
@@ -62,7 +68,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     height: 32,
-    flex: 1
+    flex: 1,
   },
   input: {
     flex: 1,
