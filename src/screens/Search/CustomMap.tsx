@@ -34,12 +34,11 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   const points = useMemo(() => {
     return events.ids.flatMap((eventId) => {
       const event = events.byId[eventId];
-      if (!event?.venueIds) return [];
-      return event.venueIds.map((venueId: number) => {
-        const venue = venues.byId[venueId];
-        if (!venue) return;
-        return { eventId, venueId, coordinates: { longitude: venue.longitude, latitude: venue.latitude } };
-      });
+      if (!event?.venueId) return [];
+      const venueId = event.venueId;
+      if (!venues.byId[venueId]) return [];
+      const venue = venues.byId[venueId];
+      return { eventId, venueId, coordinates: { longitude: venue.longitude, latitude: venue.latitude } };
     });
   }, []);
 
@@ -51,16 +50,13 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
 
     const visibleEventIds = events.ids.filter((eventId) => {
       const event = events.byId[eventId];
-      if (!event.venueIds || event.venueIds.length === 0) return false;
-
-      return event.venueIds.some((venueId) => {
-        const venue = venues.byId[venueId];
-        if (!venue) return false;
-
-        return (
-          venue.latitude >= latMin && venue.latitude <= latMax && venue.longitude >= lngMin && venue.longitude <= lngMax
-        );
-      });
+      if (!event.venueId) return false;
+      const venueId = event.venueId;
+      const venue = venues.byId[venueId];
+      if (!venue) return false;
+      return (
+        venue.latitude >= latMin && venue.latitude <= latMax && venue.longitude >= lngMin && venue.longitude <= lngMax
+      );
     });
 
     setVisibleEvents((prevVisibleEvents) => {
