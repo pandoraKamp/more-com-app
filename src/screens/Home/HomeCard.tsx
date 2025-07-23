@@ -7,11 +7,13 @@ import { MoreIcons } from '@components/icons';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import { useEventStore, useUserStore } from '@store';
 import { useNavigation } from '@react-navigation/native';
+import { useMemo } from 'react';
+import { getEventDate } from '../../mappings/getEvents';
 
 type HomeCardProps = {
   imageUrl?: string;
   title?: string;
-  date?: string;
+  dates?: string[];
   venue?: string;
   isFavorite?: boolean;
   isLoading?: boolean;
@@ -19,11 +21,12 @@ type HomeCardProps = {
 };
 
 const HomeCard = (props: HomeCardProps) => {
-  const { imageUrl, title, date, venue, isFavorite, isLoading, url } = props;
+  const { imageUrl, title, dates, venue, isFavorite, isLoading, url } = props;
   const { venues } = useEventStore();
   const navigation = useNavigation();
   const { setCurrentUrl } = useUserStore();
   const placeholderImage = require('../../../assets/images/placeholder.png');
+  const date = useMemo(() => getEventDate(dates), [dates]);
 
   const handleCardPress = () => {
     setCurrentUrl(url);

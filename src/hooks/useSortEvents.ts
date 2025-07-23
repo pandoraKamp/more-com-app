@@ -12,22 +12,37 @@ type useSortEventsProps = {
 export const useSortEvents = ({ sorting, filteredEvents, events }: useSortEventsProps) => {
   return useMemo(() => {
     if (sorting === SORTING_VALUES.DEFAULT) return filteredEvents;
-    const items = [...filteredEvents].map((id: number) => events.byId[id]);
 
-    items.sort((a, b) => {
+    // Precompute earliest date timestamp for each event
+    const itemsWithEarliestDate = filteredEvents.map(id => {
+      const event = events.byId[id];
+      let earliestTs = Infinity;
+      if (event.dates && event.dates.length > 0) {
+        for (const dateStr of event.dates) {
+          const ts = Date.parse(dateStr);
+          if (ts < earliestTs) earliestTs = ts;
+        }
+      }
+      return { event, earliestTs };
+    });
+
+    itemsWithEarliestDate.sort((a, b) => {
       switch (sorting) {
         case SORTING_VALUES.POPULARITY:
-          return a.popularity  - b.popularity;
+          return a.event.popularity - b.event.popularity;
+
         case SORTING_VALUES.NEW:
-          return b.dateCreated.valueOf() - a.dateCreated.valueOf(); 
+          return b.event.dateCreated.valueOf() - a.event.dateCreated.valueOf();
+
         case SORTING_VALUES.DATE:
-          return a.dates[0].valueOf() - b.dates[0].valueOf(); 
+          return a.earliestTs - b.earliestTs;
+
         default:
-          return 0; // leave order unchanged
+          return 0;
       }
     });
-    const itemsById = [...items].map((event) => event.id);
 
-    return itemsById;
+    return itemsWithEarliestDate.map(({ event }) => event.id);
   }, [sorting, filteredEvents, events]);
 };
+

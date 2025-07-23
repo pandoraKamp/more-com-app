@@ -53,7 +53,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
         <HomeArtCard
           imageUrl={event.imageUrl}
           title={event.name}
-          date={event.date}
+          dates={event.dates}
           venue={event.venue}
           isFavorite={favorites.includes(item)}
           isLoading={false}
@@ -71,7 +71,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
         <HomeArtCard
           imageUrl={event.imageUrl}
           title={event.name}
-          date={event.date}
+          dates={event.dates}
           venue={event.venue}
           isFavorite={favorites.includes(item)}
           isLoading={false}

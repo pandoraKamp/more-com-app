@@ -56,8 +56,8 @@ export function useFilteredEvents({
       // 1. Filter by date range
       if (hasDateFilter && start && end) {
         const dates = event.dates ?? [];
-        const matches = dates.some((date: Dayjs) => {
-          const ts = date.valueOf();
+        const matches = dates.some((d: string) => {
+          const ts = Date.parse(d);
           return ts >= startTs && ts <= endTs;
         });
 

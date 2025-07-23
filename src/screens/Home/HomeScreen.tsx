@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { SectionList as RNSectionList } from 'react-native';
 import { SafeAreaView, View, SectionList, StyleSheet, Platform } from 'react-native';
 import { useT } from '@transifex/react';
 import { ActionSheetRef } from 'react-native-actions-sheet';
@@ -7,15 +8,9 @@ import { useFocusEffect } from '@react-navigation/native';
 import Intercom, { Visibility } from '@intercom/intercom-react-native';
 import { useMutation } from '@tanstack/react-query';
 
-import { fetchEventGroups, fetchHomeEvents, fetchKeywords } from '../../api/home';
+import { fetchHomeEvents, fetchKeywords } from '../../api/home';
 import { useUserStore, useEventStore } from '@store';
-import {
-  mapCategoriesData,
-  mapEventGroups,
-  mapHomeEventData,
-  mapKeywordsData,
-  mapSubCategoriesData,
-} from '../../mappings/getEvents';
+import { mapHomeEventData, mapKeywordsData } from '../../mappings/getEvents';
 
 import Spacer from '@components/Spacer';
 import HomeCarousel from './HomeCarousel';
@@ -28,29 +23,31 @@ import HomeSectionHeader from './HomeSectionHeader';
 
 import { Theme } from '@theme';
 import { artSections, countries } from '../../constants/home';
-import { EventGroupResponse, HomeEventEntity, KeywordResponse } from '../../types/events';
+import { HomeEventEntity, KeywordResponse } from '../../types/events';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const HomeScreen = () => {
   const t = useT();
+  const insets = useSafeAreaInsets();
+  const sectionRef = useRef<RNSectionList<any>>(null);
+  const actionSheetRef = useRef<ActionSheetRef>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const tabBarHeight = useBottomTabBarHeight();
   const { selectedCountry } = useUserStore();
-  const {
-    favorites: favouriteEvents,
-    homeEvents: events,
-    keyWords,
-    categories,
-    events: eventGroups,
-    setCategories,
-    setSubCategories,
-    setEvents,
-    setTags,
-    setHomeEvents,
-    setKeywords,
-  } = useEventStore();
+  const { favorites: favouriteEvents, homeEvents: events, keyWords, setHomeEvents, setKeywords } = useEventStore();
+  const carouselEvents = events.ids.filter((eventId) => events.byId[eventId].isCarousel);
+  const popularEvents = events.ids.filter((eventId) => events.byId[eventId].isPopular);
+  const featuredEvents = events.ids.filter((eventId) => events.byId[eventId].isFeatured);
+  const recentlyAddedEvents = events.ids.filter((eventId) => events.byId[eventId].isRecentlyAdded);
+  const theatreEvents = events.ids.filter((eventId) => events.byId[eventId].categoryId === 1);
+  const musicEvents = events.ids.filter((eventId) => events.byId[eventId].categoryId === 2);
+  const cinemaEvents = events.ids.filter((eventId) => events.byId[eventId].categoryId === 6);
 
   const { mutate: getHomeEvents, isLoading: loading } = useMutation({
     mutationFn: fetchHomeEvents,
     onSuccess: (result: HomeEventEntity[]) => {
       setHomeEvents(mapHomeEventData(result));
+      console.log('home events successs');
     },
     onError: (err) => {
       console.log('usemutation', { err });
@@ -60,53 +57,30 @@ const HomeScreen = () => {
     mutationFn: fetchKeywords,
     onSuccess: (result: KeywordResponse) => {
       setKeywords(mapKeywordsData(result));
+      console.log('keywords successs');
     },
     onError: (err) => {
       console.log('usemutation', { err });
     },
   });
-  const { mutate: getEventGroups, isLoading: categoriesLoading } = useMutation({
-    mutationFn: fetchEventGroups,
-    onSuccess: (result: EventGroupResponse) => {
-      setEvents(mapEventGroups(result));
-      setCategories(mapCategoriesData(result.categories, result.categoryRelations));
-      setSubCategories(mapSubCategoriesData(result.categoryRelations));
-      setTags(result.tags);
-      console.log('groups successs');
-    },
-    onError: (err) => {
-      console.log({ err });
-    },
+
+  useFocusEffect(() => {
+    Intercom.setLauncherVisibility(Visibility.VISIBLE);
+    Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
   });
 
   useEffect(() => {
-    getHomeEvents();
-  }, [selectedCountry]);
-
-  useEffect(() => {
-    if (categories.ids.length === 0) getEventGroups();
-  }, [categories]);
+    if (events.ids.length === 0) getHomeEvents();
+  }, [events]);
 
   useEffect(() => {
     if (keyWords.ids.length === 0) getHomeKeywords();
   }, [selectedCountry]);
 
-  const isLoading = useMemo(() => loading || eventGroups.ids.length === 0 || events.ids.length === 0, [events, loading, eventGroups]);
-  const carouselEvents = events.ids.filter((eventId) => events.byId[eventId].isCarousel);
-  const popularEvents = events.ids.filter((eventId) => events.byId[eventId].isPopular);
-  const featuredEvents = events.ids.filter((eventId) => events.byId[eventId].isFeatured);
-  const recentlyAddedEvents = events.ids.filter((eventId) => events.byId[eventId].isRecentlyAdded);
-  const theatreEvents = events.ids.filter((eventId) => events.byId[eventId].categoryId === 1);
-  const musicEvents = events.ids.filter((eventId) => events.byId[eventId].categoryId === 2);
-  const cinemaEvents = events.ids.filter((eventId) => events.byId[eventId].categoryId === 6);
-  const actionSheetRef = useRef<ActionSheetRef>(null);
-  const [isOpen, setIsOpen] = useState(false);
-  const tabBarHeight = useBottomTabBarHeight();
-  
-  useFocusEffect(() => {
-    Intercom.setLauncherVisibility(Visibility.VISIBLE);
-    Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
-  });
+  const isLoading = useMemo(
+    () => keywordsLoading || loading || events.ids.length === 0,
+    [keywordsLoading, events, loading],
+  );
 
   const selected = useMemo(() => {
     return countries.find((country) => country.countryCode === selectedCountry);
@@ -115,7 +89,11 @@ const HomeScreen = () => {
   const SectionListHeader = useMemo(
     () => () => {
       return (
-        <HomeHeader selectedCountryName={selected?.name} onCountryPress={openCountryModal} isLoading={isLoading} />
+        <HomeHeader
+          selectedCountryName={selected?.name || 'Greece'}
+          onCountryPress={openCountryModal}
+          isLoading={isLoading}
+        />
       );
     },
     [selected, isLoading],
@@ -175,9 +153,10 @@ const HomeScreen = () => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <View style={{ flex: 1 }}>
         <SectionList
+          ref={sectionRef}
           stickySectionHeadersEnabled={false}
           showsVerticalScrollIndicator={false}
           sections={[
@@ -201,7 +180,7 @@ const HomeScreen = () => {
         />
       </View>
       <CountrySelectModal ref={actionSheetRef} onDismiss={closeCountryModal} isOpen={isOpen} />
-    </SafeAreaView>
+    </View>
   );
 };
 

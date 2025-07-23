@@ -60,15 +60,28 @@ type EventStoreState = {
   setKeywords: (keywords: Entity<KeywordEntity>) => void;
   setSelectedCategory: (categoryId: string) => void;
   setRecentlySearchedEvents: (eventIds: number[]) => void;
-  setEvents: (events: Entity<EventEntity>) => void;
-  setCategories: (categories) => void;
-  setSubCategories: (subCategories) => void;
   setHomeEvents: (homeEvents: Entity<HomeEventEntity>) => void;
   setHomeVenues: (homeVenues: Entity<HomeVenueEntity>) => void;
-  setVenues: (venues: Entity<VenueEntity>) => void;
-  setCities: (venueCities) => void;
-  setAreas: (venueAreas) => void;
-  setTags: (tags: string[]) => void;
+  setVenueData: ({
+    venues,
+    venueCities,
+    venueAreas,
+  }: {
+    venues: Entity<VenueEntity>;
+    venueCities: Entity<{ city: string; venueIds: number[]; area: string }>;
+    venueAreas: Entity<{ area: string; cityIds: string[] }>;
+  }) => void;
+  setEventGroupData: ({
+    events,
+    categories,
+    subCategories,
+    tags,
+  }: {
+    events: Entity<any>;
+    categories: Entity<{ name: string; subCategories: string[] }>;
+    subCategories: Entity<{ name: string; id: number }>;
+    tags: string[];
+  }) => void;
   setSelectedTags: (tags: string[]) => void;
   recentlySearchedVenues: number[];
   setRecentlySearchedVenues: (venueIds: number[]) => void;
@@ -132,13 +145,19 @@ const useEventStore = create(
       setSelectedCategory: (categoryId: string) => set({ selectedCategory: categoryId }),
       setHomeEvents: (homeEvents: Entity<HomeEventEntity>) => set({ homeEvents }),
       setHomeVenues: (homeVenues: Entity<HomeVenueEntity>) => set({ homeVenues }),
-      setVenues: (venues: Entity<VenueEntity>) => set({ venues }),
-      setCities: (venueCities) => set({ venueCities }),
-      setAreas: (venueAreas) => set({ venueAreas }),
-      setEvents: (events: Entity<HomeEventEntity>) => set({ events }),
-      setCategories: (categories) => set({ categories }),
-      setSubCategories: (subCategories) => set({ subCategories }),
-      setTags: (tags: string[]) => set({ tags }),
+      setVenueData: ({ venues, venueCities, venueAreas }) =>
+        set(() => ({
+          venues,
+          venueCities,
+          venueAreas,
+        })),
+      setEventGroupData: ({ events, categories, subCategories, tags }) =>
+        set(() => ({
+          events,
+          categories,
+          subCategories,
+          tags,
+        })),
       setSelectedTags: (selectedTags: string[]) => set({ selectedTags }),
       setRecentlySearchedEvents: (eventIds: number[] | ((prev: number[]) => number[])) =>
         set((state) => ({

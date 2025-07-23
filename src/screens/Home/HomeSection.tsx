@@ -25,7 +25,7 @@ const HomeSection = (props: HomeSectionProps) => {
           <HomeCard
             imageUrl={event.imageUrl}
             title={event.name}
-            date={event.date}
+            dates={event.dates}
             venue={event.venue}
             isFavorite={favorites.includes(item)}
             isLoading={false}

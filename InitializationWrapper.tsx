@@ -1,19 +1,23 @@
 import { PropsWithChildren, useCallback, useEffect, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import Intercom from '@intercom/intercom-react-native';
-import { useAuthStore, useUserStore } from '@store';
+import { useAuthStore, useEventStore, useUserStore } from '@store';
 
 import { getUserLocale } from '@utils/localizationUtils';
 import { fetchUser } from '@api';
 import { mapUserData } from './src/mappings/getUser';
+import { mapCategoriesData, mapEventGroups, mapSubCategoriesData } from './src/mappings/getEvents';
+import { fetchEventGroups } from './src/api/home';
 
 import SplashScreen from '@screens/SplashScreen';
+
+import { EventGroupResponse } from './src/types/events';
 
 export default function InitializationWrapper({ children }: PropsWithChildren) {
   const { setUser, selectedLanguage } = useUserStore();
   const { refresh } = useAuthStore();
   const [isSplashDone, setIsSplashDone] = useState(false);
-
+  const { categories, setEventGroupData } = useEventStore();
   const { data: user } = useQuery({
     queryKey: ['user'],
     queryFn: fetchUser,
@@ -23,6 +27,29 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
       setUser(mapUserData(data));
     },
   });
+  const { mutate: getEventGroups } = useMutation({
+    mutationFn: fetchEventGroups,
+    onSuccess: (result: EventGroupResponse) => {
+      const mappedEvents = mapEventGroups(result);
+      const mappedCategories = mapCategoriesData(result.categories, result.categoryRelations);
+      const mappedSubCategories = mapSubCategoriesData(result.categoryRelations);
+      setEventGroupData({
+        events: mappedEvents,
+        categories: mappedCategories,
+        subCategories: mappedSubCategories,
+        tags: result.tags,
+      });
+    },
+    onError: (err) => {
+      console.log({ err });
+    },
+  });
+
+  useEffect(() => {
+    if (categories.ids.length === 0) {
+      getEventGroups();
+    }
+  }, [categories]);
 
   // If we have the user's tokens we can log them in
   useEffect(() => {

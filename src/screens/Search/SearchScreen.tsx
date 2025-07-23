@@ -77,7 +77,7 @@ const SearchScreen = () => {
           <HomeArtCard
             imageUrl={event.imageUrl}
             title={event.name}
-            date={event.date}
+            dates={event.dates}
             venue={event.venue}
             isFavorite={favorites.includes(id)}
             isLoading={false}

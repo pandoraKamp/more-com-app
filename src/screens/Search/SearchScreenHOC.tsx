@@ -1,19 +1,13 @@
 import React, { useCallback, useEffect, useMemo } from 'react';
-import { Dimensions, FlatList, Platform, StyleSheet, Text, View } from 'react-native';
+import { Dimensions, FlatList, Platform, StyleSheet, View } from 'react-native';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useFocusEffect } from '@react-navigation/native';
 import Intercom, { Visibility } from '@intercom/intercom-react-native';
 import { useMutation } from '@tanstack/react-query';
 
 import useEventStore from '../../store/useEventsStore';
-import { fetchEventGroups, fetchHomeVenues, fetchVenues } from '../../api/home';
-import {
-  mapCategoriesData,
-  mapEventGroups,
-  mapHomeVenueData,
-  mapSubCategoriesData,
-  mapVenueData,
-} from '../../mappings/getEvents';
+import { fetchHomeVenues, fetchVenues } from '../../api/home';
+import { mapHomeVenueData, mapVenueData } from '../../mappings/getEvents';
 
 import SearchEmptyState from './EmptyState';
 import SearchLandingScreen from './SearchLandingScreen';
@@ -25,15 +19,7 @@ import { Theme } from '@theme';
 const SearchScreenHOC = () => {
   const tabBarHeight = useBottomTabBarHeight();
   const { width: screenWidth } = Dimensions.get('window');
-  const {
-    venues,
-    homeVenues,
-    categories,
-    setHomeVenues,
-    setVenues,
-    setCities,
-    setAreas,
-  } = useEventStore();
+  const { venues, homeVenues, categories, setHomeVenues, setVenueData } = useEventStore();
 
   const { mutate: getHomeVenues, isLoading: venuesLoading } = useMutation({
     mutationFn: fetchHomeVenues,
@@ -48,11 +34,12 @@ const SearchScreenHOC = () => {
   const { mutate: getVenues } = useMutation({
     mutationFn: fetchVenues,
     onSuccess: (result) => {
-      console.log('venues successs');
       const { venueAreas, venueCities, venues } = mapVenueData(result);
-      setVenues(venues);
-      setAreas(venueAreas);
-      setCities(venueCities);
+      setVenueData({
+        venues,
+        venueCities,
+        venueAreas,
+      });
     },
     onError: (err) => {
       console.log({ err });
@@ -93,7 +80,7 @@ const SearchScreenHOC = () => {
     [],
   );
 
-  if (venuesLoading) {
+  if (venues.ids.length === 0 || venuesLoading) {
     return (
       <Container>
         <FlatList

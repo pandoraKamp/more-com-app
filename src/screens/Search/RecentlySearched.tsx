@@ -10,6 +10,7 @@ import { useEventStore, useUserStore } from '@store';
 import { MoreIcons } from '@components/icons';
 import Spacer from '@components/Spacer';
 import { Theme } from '@theme';
+import { getEventDate } from '../../mappings/getEvents';
 
 const RecentlySearched = () => {
   const t = useT();
@@ -65,6 +66,7 @@ const RecentlySearched = () => {
           event?.redirectUrl
         }`;
         const venue = event?.venue;
+        const date = getEventDate(event.dates);
         return (
           <Swipeable ref={swipeRef} renderRightActions={() => renderRightAction(item)}>
             <Pressable style={styles.swipeableCard} onPress={() => handleNavigateToEventOrVenue(url)}>
@@ -77,7 +79,7 @@ const RecentlySearched = () => {
                   </Text>
                   <View style={{ flexGrow: 1 }} />
                   <View style={styles.row}>
-                    <Text style={[styles.caption, styles.date]}>{event?.date}</Text>
+                    <Text style={[styles.caption, styles.date]}>{date}</Text>
                     <Spacer spacing={4} horizontal />
                     <Text style={[styles.caption, styles.venue]} numberOfLines={1}>
                       {venue ? venue : venues.byId?.[venue]?.name}

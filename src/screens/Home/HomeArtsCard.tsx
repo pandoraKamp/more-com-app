@@ -9,12 +9,13 @@ import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
+import { getEventDate } from '../../mappings/getEvents';
 
 type HomeCardProps = {
   imageUrl: string;
   title: string;
-  date: string;
+  dates: string[];
   venue: string;
   isFavorite: boolean;
   isLoading: boolean;
@@ -25,13 +26,14 @@ type HomeCardProps = {
 const placeholderImage = require('../../../assets/images/placeholder.png');
 
 const HomeArtCard = (props: HomeCardProps) => {
-  const { imageUrl, title, date, venue, isFavorite, isLoading, style, url, onPress } = props;
+  const { imageUrl, title, dates, venue, isFavorite, isLoading, style, url, onPress } = props;
   const { venues } = useEventStore();
   const { width: screenWidth } = Dimensions.get('window');
   const IMAGE_SIZE = 64;
   const PADDING_HORIZONTAL = 8;
   const navigation = useNavigation();
   const { setCurrentUrl } = useUserStore();
+  const date = useMemo(() => getEventDate(dates), [dates]);
 
   const handleCardPress = () => {
     if (onPress) {
@@ -41,6 +43,7 @@ const HomeArtCard = (props: HomeCardProps) => {
     setCurrentUrl(url);
     navigation.navigate('EventDetails');
   };
+  
   return isLoading ? (
     <View style={[styles.container, { width: 0.8 * screenWidth }]}>
       <SkeletonContent
@@ -73,7 +76,7 @@ const HomeArtCard = (props: HomeCardProps) => {
     </View>
   ) : (
     <Pressable style={[styles.container, { width: 0.8 * screenWidth }, style]} onPress={handleCardPress}>
-      <FastImage source={{ uri: imageUrl }} style={styles.image} defaultSource={placeholderImage}/>
+      <FastImage source={{ uri: imageUrl }} style={styles.image} defaultSource={placeholderImage} />
       <Spacer spacing={8} horizontal />
       <View style={{ flex: 1 }}>
         <Text style={styles.title} numberOfLines={2}>
