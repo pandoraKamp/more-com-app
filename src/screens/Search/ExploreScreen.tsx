@@ -69,7 +69,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   const t = useT();
   const isFocused = useIsFocused();
   const { navigation, route } = props;
-  const fromHome = route.params?.fromHome;
+  const fromHome = route.params?.fromHome || false;
   const flatListRef = useRef<FlatList<number>>(null);
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const { top, bottom } = useSafeAreaInsets();
@@ -88,8 +88,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   const setSelectedSubCategoryIds = useEventStore((state) => state.setSelectedSubCategoryIds);
 
   const isAllEvents = useMemo(() => categoryId === 'all', [categoryId]);
-
-  const { getValues, formState } = useFormContext();
+  const { getValues, formState, reset } = useFormContext();
   const [
     range,
     userCoords,
@@ -130,15 +129,19 @@ const ExploreScreen = (props: ExploreScreenProps) => {
       // When screen is focused
       Intercom.setLauncherVisibility(Visibility.GONE);
       flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
-      return () => {
-        //reset keywords filters
-        setSelectedKeyWord(null);
-        setSelectedTags([]);
-        setSelectedCity(null);
-        setSelectedSubCategoryIds([]);
-      };
     }, []),
   );
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('beforeRemove', () => {
+      reset();
+      setSelectedKeyWord(null);
+      setSelectedTags([]);
+      setSelectedCity(null);
+      setSelectedSubCategoryIds([]);
+    });
+    return unsubscribe;
+  }, [navigation]);
 
   const filteredEvents = useFilteredEvents({
     shouldFilter: isFocused && (formState.isSubmitted || !formState.isDirty),
@@ -154,7 +157,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     selectedAccessibility,
     hasSelectedParking,
     hasSelectedSeats,
-    tags: [...selectedTags,...tags],
+    tags: [...selectedTags, ...tags],
   });
 
   const sortedEvents = useSortEvents({ sorting, filteredEvents, events });
@@ -177,7 +180,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
         <HomeArtCard
           imageUrl={event.imageUrl}
           title={event.name}
-          date={event.date}
+          dates={event.dates}
           venue={event.venue}
           isFavorite={isFavorite}
           isLoading={false}
