@@ -37,7 +37,8 @@ export const RegionSheet = forwardRef<ActionSheetRef, RegionSheetProps>((props, 
     return venueAreas.ids
       .map((id) => {
         const area = venueAreas.byId[id];
-        return { id: area.id, name: area.id };
+        if (!area) return null;
+        return { id, name: area.area };
       })
       .filter(Boolean);
   }, [venueAreas]);
@@ -50,7 +51,7 @@ export const RegionSheet = forwardRef<ActionSheetRef, RegionSheetProps>((props, 
     }
 
     return groupByFirstLetter(regionList);
-  }, [currentRegion, venueAreas, regionList]);
+  }, [currentRegion, venueAreas]);
 
   const toggleSelection = (region: string) => {
     onChange(areas.includes(region) ? areas.filter((r) => r !== region) : [...areas, region]);
