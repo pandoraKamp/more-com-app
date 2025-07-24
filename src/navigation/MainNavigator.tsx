@@ -62,6 +62,7 @@ export default function MainNavigator() {
     if (
       routeName === 'Profile' ||
       routeName === 'Home' ||
+      routeName === 'HomeScreen' ||
       routeName === 'Search' ||
       routeName === 'ExploreScreen' ||
       routeName === 'MapScreen' ||
@@ -183,7 +184,7 @@ const styles = StyleSheet.create({
   label: {
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.caption,
-    includeFontPadding: false
+    includeFontPadding: false,
   },
   bottomPadding: {
     backgroundColor: 'white',

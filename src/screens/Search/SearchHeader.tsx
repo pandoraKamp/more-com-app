@@ -1,5 +1,5 @@
 import { useT } from '@transifex/react';
-import { useNavigation } from '@react-navigation/native';
+import { CommonActions, useNavigation } from '@react-navigation/native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { IconButton } from '@components/buttons';
@@ -20,7 +20,13 @@ const SearchHeader = (props: SearchHeaderProps) => {
 
   const handleBack = () => {
     if (fromHome) {
-      navigation.navigate('Home');
+      navigation.dispatch(
+        CommonActions.reset({
+          index: 0,
+          routes: [{ name: 'HomeStack' }],
+        }),
+      );
+
     } else {
       navigation.goBack();
     }
