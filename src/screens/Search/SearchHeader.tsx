@@ -1,6 +1,10 @@
+import { memo, useCallback } from 'react';
 import { useT } from '@transifex/react';
+import { useFormContext } from 'react-hook-form';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { useEventStore } from '@store';
 
 import { IconButton } from '@components/buttons';
 import { MoreIcons } from '@components/icons';
@@ -17,6 +21,13 @@ const SearchHeader = (props: SearchHeaderProps) => {
   const { fromHome, onPress } = props;
   const navigation = useNavigation();
   const t = useT();
+  const { resetFilters } = useEventStore();
+  const { reset } = useFormContext();
+
+  const resetScreen = useCallback(() => {
+    reset();
+    resetFilters();
+  }, []);
 
   const handleBack = () => {
     if (fromHome) {
@@ -27,6 +38,7 @@ const SearchHeader = (props: SearchHeaderProps) => {
         }),
       );
 
+      resetScreen();
     } else {
       navigation.goBack();
     }
@@ -56,7 +68,7 @@ const SearchHeader = (props: SearchHeaderProps) => {
 };
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center'},
+  header: { flexDirection: 'row', alignItems: 'center' },
   inputContainer: {
     backgroundColor: Theme.colors.white,
     flexDirection: 'row',
@@ -78,4 +90,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default SearchHeader;
+export default memo(SearchHeader, (prev, next) => prev.onPress === next.onPress && prev.fromHome === next.fromHome);

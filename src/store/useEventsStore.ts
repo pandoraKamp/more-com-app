@@ -57,6 +57,7 @@ type EventStoreState = {
     byId: {};
     ids: string[];
   };
+  resetFilters: () => void;
   setKeywords: (keywords: Entity<KeywordEntity>) => void;
   setSelectedCategory: (categoryId: string) => void;
   setRecentlySearchedEvents: (eventIds: number[]) => void;
@@ -141,6 +142,13 @@ const useEventStore = create(
       recentlySearchedEvents: [],
       selectedCategory: 'all',
       keyWords: { byId: {}, ids: [] },
+      resetFilters: () =>
+        set({
+          selectedKeyword: null,
+          selectedTags: [],
+          selectedCity: null,
+          selectedSubCategoryIds: [],
+        }),
       setKeywords: (keywords) => set({ keyWords: keywords }),
       setSelectedCategory: (categoryId: string) => set({ selectedCategory: categoryId }),
       setHomeEvents: (homeEvents: Entity<HomeEventEntity>) => set({ homeEvents }),

@@ -82,10 +82,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   const favorites = useEventStore((state) => state.favorites);
   const selectedTags = useEventStore((state) => state.selectedTags);
   const selectedCity = useEventStore((state) => state.selectedCity);
-  const setSelectedTags = useEventStore((state) => state.setSelectedTags);
-  const setSelectedCity = useEventStore((state) => state.setSelectedCity);
-  const setSelectedKeyWord = useEventStore((state) => state.setSelectedKeyWord);
-  const setSelectedSubCategoryIds = useEventStore((state) => state.setSelectedSubCategoryIds);
+  const resetFilters = useEventStore((state) => state.resetFilters);
 
   const isAllEvents = useMemo(() => categoryId === 'all', [categoryId]);
   const { getValues, formState, reset } = useFormContext();
@@ -124,6 +121,11 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     [selectedAreas, selectedVenueIds, selectedCity],
   );
 
+  const resetScreen = useCallback(() => {
+    reset();
+    resetFilters();
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
       // When screen is focused
@@ -133,13 +135,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   );
 
   useEffect(() => {
-    const unsubscribe = navigation.addListener('beforeRemove', () => {
-      reset();
-      setSelectedKeyWord(null);
-      setSelectedTags([]);
-      setSelectedCity(null);
-      setSelectedSubCategoryIds([]);
-    });
+    const unsubscribe = navigation.addListener('beforeRemove', resetScreen);
     return unsubscribe;
   }, [navigation]);
 
@@ -159,7 +155,6 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     hasSelectedSeats,
     tags: [...selectedTags, ...tags],
   });
-
   const sortedEvents = useSortEvents({ sorting, filteredEvents, events });
 
   const onPressFilters = () => {
