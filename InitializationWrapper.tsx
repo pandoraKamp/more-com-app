@@ -6,8 +6,8 @@ import { useAuthStore, useEventStore, useUserStore } from '@store';
 import { getUserLocale } from '@utils/localizationUtils';
 import { fetchUser } from '@api';
 import { mapUserData } from './src/mappings/getUser';
-import { mapCategoriesData, mapEventGroups, mapSubCategoriesData } from './src/mappings/getEvents';
-import { fetchEventGroups } from './src/api/home';
+import { mapCategoriesData, mapEventGroups, mapSubCategoriesData, mapVenueData } from './src/mappings/getEvents';
+import { fetchEventGroups, fetchVenues } from './src/api/home';
 
 import SplashScreen from '@screens/SplashScreen';
 
@@ -17,7 +17,7 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
   const { setUser, selectedLanguage } = useUserStore();
   const { refresh } = useAuthStore();
   const [isSplashDone, setIsSplashDone] = useState(false);
-  const { categories, setEventGroupData } = useEventStore();
+  const { venues, categories, setEventGroupData, setVenueData } = useEventStore();
   const { data: user } = useQuery({
     queryKey: ['user'],
     queryFn: fetchUser,
@@ -44,6 +44,25 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
       console.log({ err });
     },
   });
+  const { mutate: getVenues } = useMutation({
+    mutationFn: fetchVenues,
+    onSuccess: (result) => {
+      const { venueAreas, venueCities, venues } = mapVenueData(result);
+      setVenueData({
+        venues,
+        venueCities,
+        venueAreas,
+      });
+      console.log('venues success');
+    },
+    onError: (err) => {
+      console.log({ err });
+    },
+  });
+
+  useEffect(() => {
+    if (venues.ids.length === 0) getVenues();
+  }, [venues]);
 
   useEffect(() => {
     if (categories.ids.length === 0) {

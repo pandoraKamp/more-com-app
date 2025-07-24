@@ -31,28 +31,10 @@ const SearchScreenHOC = () => {
       console.log({ err });
     },
   });
-  const { mutate: getVenues } = useMutation({
-    mutationFn: fetchVenues,
-    onSuccess: (result) => {
-      const { venueAreas, venueCities, venues } = mapVenueData(result);
-      setVenueData({
-        venues,
-        venueCities,
-        venueAreas,
-      });
-    },
-    onError: (err) => {
-      console.log({ err });
-    },
-  });
 
   useEffect(() => {
     if (homeVenues.ids.length === 0) getHomeVenues();
   }, [homeVenues]);
-
-  useEffect(() => {
-    if (venues.ids.length === 0) getVenues();
-  }, [venues]);
 
   useFocusEffect(
     useCallback(() => {
