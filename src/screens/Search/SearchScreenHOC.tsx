@@ -6,8 +6,8 @@ import Intercom, { Visibility } from '@intercom/intercom-react-native';
 import { useMutation } from '@tanstack/react-query';
 
 import useEventStore from '../../store/useEventsStore';
-import { fetchHomeVenues, fetchVenues } from '../../api/home';
-import { mapHomeVenueData, mapVenueData } from '../../mappings/getEvents';
+import { fetchHomeVenues } from '../../api/home';
+import { mapHomeVenueData } from '../../mappings/getEvents';
 
 import SearchEmptyState from './EmptyState';
 import SearchLandingScreen from './SearchLandingScreen';
@@ -15,15 +15,15 @@ import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import Container from '@components/Container';
 
 import { Theme } from '@theme';
+import { HomeVenueResponse } from '../../types/events';
 
 const SearchScreenHOC = () => {
   const tabBarHeight = useBottomTabBarHeight();
   const { width: screenWidth } = Dimensions.get('window');
-  const { venues, homeVenues, categories, setHomeVenues, setVenueData } = useEventStore();
-
+  const { venues, homeVenues, categories, setHomeVenues } = useEventStore();
   const { mutate: getHomeVenues, isLoading: venuesLoading } = useMutation({
     mutationFn: fetchHomeVenues,
-    onSuccess: (result) => {
+    onSuccess: (result: HomeVenueResponse) => {
       console.log('home venues successs');
       setHomeVenues(mapHomeVenueData(result));
     },
