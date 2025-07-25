@@ -83,7 +83,7 @@ const SearchScreen = () => {
             isLoading={false}
             style={{ width: '100%' }}
             onPress={() => {
-              setRecentlySearchedEvents((prev) => (prev.includes(id) ? prev : [...prev, id]));
+              setRecentlySearchedEvents((prev) => (prev.includes(id) ? prev : [id, ...prev]));
               setCurrentUrl(
                 `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`,
               );
