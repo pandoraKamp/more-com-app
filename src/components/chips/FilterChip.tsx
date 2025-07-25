@@ -7,25 +7,31 @@ import { useNavigation } from '@react-navigation/native';
 import { useEventStore, useUserStore } from '@store';
 
 type Props = {
-  title?: string;
+  title: string;
   type?: string;
-  value?: string;
-  url?: string;
-  filters?: { areaId: number; subCategoryIds: string[]; categoryId: string; tags: string[] };
+  value: string;
+  url: string;
+  filters: { areaId: number; subCategoryIds: string[]; categoryId: string; tags: string[] };
   isLoading: boolean;
 };
 
 const FilterChip = (props: Props) => {
   const { title, type, url, value, filters, isLoading } = props;
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
   const { setCurrentUrl } = useUserStore();
-  const { subCategories, setSelectedCategory, addSubCategory, setSelectedKeyWord, setSelectedCity, setSelectedTags } =
-    useEventStore();
+  const {
+    subCategories,
+    setSelectedCategory,
+    setSelectedSubCategoryIds,
+    setSelectedKeyWord,
+    setSelectedCity,
+    setSelectedTags,
+  } = useEventStore();
 
   const handlePress = () => {
     if (type === 'event' || type === 'link') {
-      setCurrentUrl(url);
       navigation.navigate('EventDetails');
+      setCurrentUrl(url);
     }
     if (filters && filters.tags.length > 0) {
       setSelectedKeyWord(title);
@@ -34,11 +40,11 @@ const FilterChip = (props: Props) => {
       navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { fromHome: true } });
     }
     if ((filters && filters.subCategoryIds.length > 0) || filters.areaId) {
+      navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { fromHome: true } });
       setSelectedKeyWord(title);
       setSelectedCategory('all');
-      filters.subCategoryIds.map((subId: string) => (subCategories.ids.includes(subId) ? addSubCategory(subId) : null));
+      setSelectedSubCategoryIds(filters.subCategoryIds);
       setSelectedCity(filters.areaId);
-      navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { fromHome: true } });
     }
   };
 
@@ -47,7 +53,6 @@ const FilterChip = (props: Props) => {
       containerStyle={{ paddingLeft: 8, paddingBottom: 24 }}
       boneColor={Theme.colors.grey[600]}
       isLoading={true}
-      useNativeDriver={false}
       layout={[{ key: 'chip', width: 77, height: 24, borderRadius: 4 }]}
     />
   ) : (
