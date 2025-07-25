@@ -100,6 +100,7 @@ type EventStoreState = {
   setLoading: (loading: boolean) => void;
   error: string | null;
   fetchData: (params: { country: string }) => Promise<void>;
+  resetStore: () => void;
 };
 
 const useEventStore = create(
@@ -192,10 +193,53 @@ const useEventStore = create(
         set({ selectedSubCategoryIds: prev.filter((sid) => sid !== id) });
       },
       favorites: [],
-      categoryEventMapping: {},
-      loading: true,
       setLoading: (loading: boolean) => set({ loading }),
       error: null,
+      resetStore: () =>
+        set({
+          categories: {
+            byId: {},
+            ids: [],
+          },
+          subCategories: {
+            byId: {},
+            ids: [],
+          },
+          events: {
+            byId: {},
+            ids: [],
+          },
+          homeEvents: {
+            byId: {},
+            ids: [],
+          },
+          homeVenues: {
+            byId: {},
+            ids: [],
+          },
+          venues: {
+            byId: {},
+            ids: [],
+          },
+          venueAreas: {
+            byId: {},
+            ids: [],
+          },
+          venueCities: {
+            byId: {},
+            ids: [],
+          },
+          tags: [],
+          selectedTags: [],
+          selectedCategory: 'all',
+          keyWords: { byId: {}, ids: [] },
+          selectedKeyWord: null,
+          selectedCity: null,
+          selectedSubCategoryIds: [],
+          favorites: [],
+          loading: true,
+          error: null,
+        }),
     }),
     {
       name: 'event-store',

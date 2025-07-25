@@ -5,7 +5,7 @@ import { ILanguage, tx } from '@transifex/native';
 import { useT } from '@transifex/react';
 import Toast from 'react-native-toast-message';
 
-import { useUserStore } from '@store';
+import { useEventStore, useUserStore } from '@store';
 
 import Header from '../Header';
 import Divider from '@components/Divider';
@@ -24,7 +24,7 @@ const SelectLanguage = () => {
   const [languages, setLanguages] = useState<ILanguage[]>([]);
   const [changedLanguage, setChangedLanguage] = useState<boolean>(false);
   const { selectedLanguage, setSelectedLanguage } = useUserStore();
-
+  const { resetStore } = useEventStore();
   const toastConfig = getToastConfig(t);
 
   useEffect(() => {
@@ -41,7 +41,8 @@ const SelectLanguage = () => {
   const handleOnLanguagePress = (item: ILanguage) => {
     tx.setCurrentLocale(item.code);
     setSelectedLanguage(item);
-    setChangedLanguage(true);
+    setTimeout(() => setChangedLanguage(true), 1000);
+    resetStore();
   };
 
   const LanguageItem = useMemo(

@@ -62,13 +62,11 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
 
   useEffect(() => {
     if (venues.ids.length === 0) getVenues();
-  }, [venues]);
+  }, [venues, selectedLanguage]);
 
   useEffect(() => {
-    if (categories.ids.length === 0) {
-      getEventGroups();
-    }
-  }, [categories]);
+    if (categories.ids.length === 0) getEventGroups();
+  }, [categories, selectedLanguage]);
 
   // If we have the user's tokens we can log them in
   useEffect(() => {

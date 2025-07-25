@@ -33,7 +33,7 @@ const HomeScreen = () => {
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const [isOpen, setIsOpen] = useState(false);
   const tabBarHeight = useBottomTabBarHeight();
-  const { selectedCountry } = useUserStore();
+  const { selectedCountry, selectedLanguage } = useUserStore();
   const { favorites: favouriteEvents, homeEvents: events, keyWords, setHomeEvents, setKeywords } = useEventStore();
   const carouselEvents = events.ids.filter((eventId) => events.byId[eventId].isCarousel);
   const popularEvents = events.ids.filter((eventId) => events.byId[eventId].isPopular);
@@ -71,11 +71,11 @@ const HomeScreen = () => {
 
   useEffect(() => {
     if (events.ids.length === 0) getHomeEvents();
-  }, [events]);
+  }, [events, selectedLanguage]);
 
   useEffect(() => {
     if (keyWords.ids.length === 0) getHomeKeywords();
-  }, [selectedCountry]);
+  }, [selectedCountry, selectedLanguage]);
 
   const isLoading = useMemo(
     () => keywordsLoading || loading || events.ids.length === 0,

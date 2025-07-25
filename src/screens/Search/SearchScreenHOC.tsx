@@ -15,11 +15,13 @@ import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import Container from '@components/Container';
 
 import { Theme } from '@theme';
-import { HomeVenueResponse } from '../../types/events';
+import { HomeVenueResponse } from 'types/events';
+import { useUserStore } from '@store';
 
 const SearchScreenHOC = () => {
   const tabBarHeight = useBottomTabBarHeight();
   const { width: screenWidth } = Dimensions.get('window');
+  const { selectedLanguage } = useUserStore();
   const { venues, homeVenues, categories, setHomeVenues } = useEventStore();
   const { mutate: getHomeVenues, isLoading: venuesLoading } = useMutation({
     mutationFn: fetchHomeVenues,
@@ -34,7 +36,7 @@ const SearchScreenHOC = () => {
 
   useEffect(() => {
     if (homeVenues.ids.length === 0) getHomeVenues();
-  }, [homeVenues]);
+  }, [homeVenues, selectedLanguage]);
 
   useFocusEffect(
     useCallback(() => {
