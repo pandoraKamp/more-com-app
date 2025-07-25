@@ -21,7 +21,7 @@ const ExploreHeader = React.memo(
   (props: ExploreHeaderProps) => {
     const t = useT();
     const { categoryId, isAllEvents, onPressFilters } = props;
-    const { selectedKeyWord, categories } = useEventStore();
+    const { selectedKeyWord } = useEventStore();
 
     const {
       formState: { isDirty },
