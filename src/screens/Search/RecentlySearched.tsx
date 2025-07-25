@@ -178,6 +178,7 @@ const RecentlySearched = () => {
     <FlatList
       style={{ flex: 1 }}
       keyExtractor={(item) => item?.toString()}
+      showsVerticalScrollIndicator={false}
       data={[...filteredEvents, ...recentlySearchedVenues].slice(0, 30)}
       renderItem={({ item }) =>
         recentlySearchedEvents.includes(item) ? renderEventItem({ item }) : renderVenueItem({ item })
