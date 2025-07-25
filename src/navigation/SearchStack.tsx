@@ -1,6 +1,5 @@
-import { Platform } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { FormProvider, useForm, useFormContext } from 'react-hook-form';
+import { FormProvider, useForm } from 'react-hook-form';
 
 import SearchScreen from '@screens/Search/SearchScreen';
 import ExploreScreen from '@screens/Search/ExploreScreen';
@@ -37,9 +36,8 @@ const SearchStack = () => {
 
   useEffect(() => {
     const unsubscribe = navigation.addListener('tabPress', () => {
-      console.log('EDWWWWWWWW');
       methods.reset();
-      setSelectedKeyWord(null);
+      setSelectedKeyWord('');
       setSelectedTags([]);
       setSelectedCity(null);
       setSelectedSubCategoryIds([]);
