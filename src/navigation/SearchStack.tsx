@@ -16,7 +16,7 @@ const Stack = createNativeStackNavigator();
 
 const SearchStack = () => {
   const navigation = useNavigation();
-  const { setSelectedKeyWord, setSelectedTags, setSelectedCity, setSelectedSubCategoryIds } = useEventStore();
+  const { resetFilters } = useEventStore();
 
   const methods = useForm({
     defaultValues: {
@@ -37,10 +37,7 @@ const SearchStack = () => {
   useEffect(() => {
     const unsubscribe = navigation.addListener('tabPress', () => {
       methods.reset();
-      setSelectedKeyWord('');
-      setSelectedTags([]);
-      setSelectedCity(null);
-      setSelectedSubCategoryIds([]);
+      resetFilters();
     });
     return unsubscribe;
   }, [navigation]);

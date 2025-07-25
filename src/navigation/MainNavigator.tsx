@@ -116,6 +116,7 @@ export default function MainNavigator() {
           component={SearchStack}
           listeners={({ navigation }) => ({
             tabPress: (e) => {
+              e.preventDefault();
               navigation.navigate('SearchStack', {
                 screen: 'Search',
               });

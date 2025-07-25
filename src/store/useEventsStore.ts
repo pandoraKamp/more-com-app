@@ -145,7 +145,7 @@ const useEventStore = create(
       keyWords: { byId: {}, ids: [] },
       resetFilters: () =>
         set({
-          selectedKeyword: null,
+          selectedKeyWord: null,
           selectedTags: [],
           selectedCity: null,
           selectedSubCategoryIds: [],
