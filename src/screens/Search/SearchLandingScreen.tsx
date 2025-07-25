@@ -44,8 +44,8 @@ const SearchLandingScreen = () => {
   }, []);
 
   const handleNavigateToCategory = useCallback((categoryId: string) => {
-    setSelectedCategory(categoryId);
     navigation.navigate('ExploreScreen');
+    setSelectedCategory(categoryId);
   }, []);
 
   const renderCategory = useCallback(
