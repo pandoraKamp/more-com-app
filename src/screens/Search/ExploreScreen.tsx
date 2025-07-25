@@ -68,6 +68,8 @@ const MapButton = () => {
 const ExploreScreen = (props: ExploreScreenProps) => {
   const t = useT();
   const isFocused = useIsFocused();
+  const PAGE_SIZE = 50;
+  const [page, setPage] = useState(1);
   const { navigation, route } = props;
   const fromHome = route.params?.fromHome || false;
   const flatListRef = useRef<FlatList<number>>(null);
@@ -157,6 +159,10 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   });
   const sortedEvents = useSortEvents({ sorting, filteredEvents, events });
 
+  const paginatedEvents = useMemo(() => {
+    return sortedEvents.slice(0, page * PAGE_SIZE);
+  }, [sortedEvents, page]);
+
   const onPressFilters = () => {
     actionSheetRef.current?.show();
   };
@@ -169,7 +175,9 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     ({ item }: { item: number }) => {
       const event = events.byId[item];
       const isFavorite = favorites.includes(item);
-      const url = `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`;
+      const url = `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/tickets${
+        event.redirectUrl
+      }`;
 
       return (
         <HomeArtCard
@@ -196,7 +204,8 @@ const ExploreScreen = (props: ExploreScreenProps) => {
         <ExploreHeader categoryId={categoryId} isAllEvents={isAllEvents} onPressFilters={onPressFilters} />
         <FlatList
           ref={flatListRef}
-          data={sortedEvents}
+          data={paginatedEvents}
+          onEndReached={() => setPage((p) => p + 1)}
           keyExtractor={(item) => item.toString()}
           renderItem={renderEventItem}
           onEndReachedThreshold={0.5}
