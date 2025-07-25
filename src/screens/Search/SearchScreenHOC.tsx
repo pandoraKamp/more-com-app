@@ -1,13 +1,10 @@
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { Dimensions, FlatList, Platform, StyleSheet, View } from 'react-native';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useFocusEffect } from '@react-navigation/native';
 import Intercom, { Visibility } from '@intercom/intercom-react-native';
-import { useMutation } from '@tanstack/react-query';
 
 import useEventStore from '../../store/useEventsStore';
-import { fetchHomeVenues } from '../../api/home';
-import { mapHomeVenueData } from '../../mappings/getEvents';
 
 import SearchEmptyState from './EmptyState';
 import SearchLandingScreen from './SearchLandingScreen';
@@ -15,28 +12,11 @@ import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import Container from '@components/Container';
 
 import { Theme } from '@theme';
-import { HomeVenueResponse } from 'types/events';
-import { useUserStore } from '@store';
 
 const SearchScreenHOC = () => {
   const tabBarHeight = useBottomTabBarHeight();
   const { width: screenWidth } = Dimensions.get('window');
-  const { selectedLanguage } = useUserStore();
-  const { venues, homeVenues, categories, setHomeVenues } = useEventStore();
-  const { mutate: getHomeVenues, isLoading: venuesLoading } = useMutation({
-    mutationFn: fetchHomeVenues,
-    onSuccess: (result: HomeVenueResponse) => {
-      console.log('home venues successs');
-      setHomeVenues(mapHomeVenueData(result));
-    },
-    onError: (err) => {
-      console.log({ err });
-    },
-  });
-
-  useEffect(() => {
-    if (homeVenues.ids.length === 0) getHomeVenues();
-  }, [homeVenues, selectedLanguage]);
+  const { venues, categories, loading } = useEventStore();
 
   useFocusEffect(
     useCallback(() => {
@@ -64,7 +44,7 @@ const SearchScreenHOC = () => {
     [],
   );
 
-  if (venues.ids.length === 0 || venuesLoading) {
+  if (venues.ids.length === 0 || loading) {
     return (
       <Container>
         <FlatList

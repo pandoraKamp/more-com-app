@@ -23,7 +23,6 @@ import HomeSectionHeader from './HomeSectionHeader';
 
 import { Theme } from '@theme';
 import { artSections, countries } from '../../constants/home';
-import { HomeEventEntity, KeywordResponse } from '../../types/events';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const HomeScreen = () => {
@@ -34,7 +33,7 @@ const HomeScreen = () => {
   const [isOpen, setIsOpen] = useState(false);
   const tabBarHeight = useBottomTabBarHeight();
   const { selectedCountry, selectedLanguage } = useUserStore();
-  const { favorites: favouriteEvents, homeEvents: events, keyWords, setHomeEvents, setKeywords } = useEventStore();
+  const { favorites: favouriteEvents, homeEvents: events, loading: isLoading } = useEventStore();
   const carouselEvents = events.ids.filter((eventId) => events.byId[eventId].isCarousel);
   const popularEvents = events.ids.filter((eventId) => events.byId[eventId].isPopular);
   const featuredEvents = events.ids.filter((eventId) => events.byId[eventId].isFeatured);
@@ -43,44 +42,10 @@ const HomeScreen = () => {
   const musicEvents = events.ids.filter((eventId) => events.byId[eventId].categoryId === 2);
   const cinemaEvents = events.ids.filter((eventId) => events.byId[eventId].categoryId === 6);
 
-  const { mutate: getHomeEvents, isLoading: loading } = useMutation({
-    mutationFn: fetchHomeEvents,
-    onSuccess: (result: HomeEventEntity[]) => {
-      setHomeEvents(mapHomeEventData(result));
-      console.log('home events successs');
-    },
-    onError: (err) => {
-      console.log('usemutation', { err });
-    },
-  });
-  const { mutate: getHomeKeywords, isLoading: keywordsLoading } = useMutation({
-    mutationFn: fetchKeywords,
-    onSuccess: (result: KeywordResponse) => {
-      setKeywords(mapKeywordsData(result));
-      console.log('keywords successs');
-    },
-    onError: (err) => {
-      console.log('usemutation', { err });
-    },
-  });
-
   useFocusEffect(() => {
     Intercom.setLauncherVisibility(Visibility.VISIBLE);
     Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
   });
-
-  useEffect(() => {
-    if (events.ids.length === 0) getHomeEvents();
-  }, [events, selectedLanguage]);
-
-  useEffect(() => {
-    if (keyWords.ids.length === 0) getHomeKeywords();
-  }, [selectedCountry, selectedLanguage]);
-
-  const isLoading = useMemo(
-    () => keywordsLoading || loading || events.ids.length === 0,
-    [keywordsLoading, events, loading],
-  );
 
   const selected = useMemo(() => {
     return countries.find((country) => country.countryCode === selectedCountry);
