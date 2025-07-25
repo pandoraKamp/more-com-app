@@ -25,11 +25,11 @@ const mmkvStorage: StateStorage = {
 type EventStoreState = {
   categories: {
     byId: Record<string, { name: string; subCategories: string[] }>;
-    ids: number[];
+    ids: string[];
   };
   subCategories: {
     byId: Record<string, { name: string; id: number }>;
-    ids: number[];
+    ids: string[];
   };
   events: {
     byId: Record<number, any>;
@@ -87,7 +87,7 @@ type EventStoreState = {
   recentlySearchedVenues: number[];
   setRecentlySearchedVenues: (venueIds: number[]) => void;
   selectedCity: string;
-  setSelectedCity: (city: string) => void;
+  setSelectedCity: (city: number) => void;
   selectedKeyWord: string;
   setSelectedKeyWord: (title: string) => void;
   selectedSubCategoryIds: string[];
