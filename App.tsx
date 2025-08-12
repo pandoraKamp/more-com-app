@@ -15,6 +15,7 @@ import { useUserStore } from '@store';
 
 import InitializationWrapper from './InitializationWrapper';
 import MainNavigator from '@navigation/MainNavigator';
+import OnboardingStack from '@navigation/OnboardingStack';
 
 import { Theme } from '@theme';
 import { countries } from './src/constants/home';
@@ -34,8 +35,14 @@ onlineManager.setEventListener((setOnline) => {
 });
 
 function App(): JSX.Element {
-  const { selectedLanguage, setSelectedLanguage, selectedCountry, setSelectedCountry, setIsHuaweiDevice, isHuaweiDevice } =
-    useUserStore();
+  const {
+    selectedLanguage,
+    setSelectedLanguage,
+    selectedCountry,
+    setSelectedCountry,
+    setIsHuaweiDevice,
+    hasCompletedOnboarding,
+  } = useUserStore();
 
   useEffect(() => {
     //check if user has changed the language
@@ -71,7 +78,7 @@ function App(): JSX.Element {
           <InitializationWrapper>
             <View style={styles.container}>
               <StatusBar barStyle="dark-content" backgroundColor={Theme.colors.grey[200]} />
-              <MainNavigator />
+              {hasCompletedOnboarding ? <MainNavigator /> : <OnboardingStack />}
             </View>
           </InitializationWrapper>
         </GestureHandlerRootView>

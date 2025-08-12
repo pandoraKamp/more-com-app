@@ -40,6 +40,10 @@ type UserStore = {
   setIsHuaweiDevice: (isHuawei: boolean) => void;
   currentUrl: string;
   setCurrentUrl: (url: string) => void;
+  hasAcceptedCookies: boolean;
+  setHasAcceptedCookies: (accepted: boolean) => void;
+  hasCompletedOnboarding: boolean;
+  setHasCompletedOnboarding: (completed: boolean) => void;
 };
 
 export const useUserStore = create<UserStore>()(
@@ -64,11 +68,20 @@ export const useUserStore = create<UserStore>()(
       setIsHuaweiDevice: (isHuawei) => set({ isHuaweiDevice: isHuawei }),
       currentUrl: '',
       setCurrentUrl: (url) => set({ currentUrl: url }),
+      hasAcceptedCookies: false,
+      setHasAcceptedCookies: (accepted) => set({ hasAcceptedCookies: accepted }),
+      hasCompletedOnboarding: false,
+      setHasCompletedOnboarding: (completed) => set({ hasCompletedOnboarding: completed }),
     }),
     {
       name: 'user-store',
       storage: createJSONStorage(() => mmkvStorage),
-      partialize: (state) => ({ selectedLanguage: state.selectedLanguage, selectedCountry: state.selectedCountry }),
+      partialize: (state) => ({
+        selectedLanguage: state.selectedLanguage,
+        selectedCountry: state.selectedCountry,
+        hasCompletedOnboarding: state.hasCompletedOnboarding,
+        hasAcceptedCookies: state.hasAcceptedCookies,
+      }),
     },
   ),
 );
