@@ -53,6 +53,9 @@
 		CC7A74FD2ACAB3F700EC7FA8 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		EE53B6961CA4B6A700C0D604 /* libPods-More-MoreTests.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-More-MoreTests.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		F3FEFC9F2E4C841800A6F79B /* More.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = More.entitlements; path = More/More.entitlements; sourceTree = "<group>"; };
+		F3FEFCA02E4C862300A6F79B /* More.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = More.entitlements; sourceTree = "<group>"; };
+		F3FEFCA12E4C863C00A6F79B /* More-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "More-Bridging-Header.h"; sourceTree = "<group>"; };
 		F5A0046438EB5DF4A9DF2147 /* libPods-More.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-More.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -96,6 +99,7 @@
 		13B07FAE1A68108700A75B9A /* More */ = {
 			isa = PBXGroup;
 			children = (
+				F3FEFC9F2E4C841800A6F79B /* More.entitlements */,
 				13B07FAF1A68108700A75B9A /* AppDelegate.h */,
 				13B07FB01A68108700A75B9A /* AppDelegate.mm */,
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
@@ -137,6 +141,7 @@
 		83CBB9F61A601CBA00E9B192 = {
 			isa = PBXGroup;
 			children = (
+				F3FEFCA02E4C862300A6F79B /* More.entitlements */,
 				CC7A74FD2ACAB3F700EC7FA8 /* GoogleService-Info.plist */,
 				13B07FAE1A68108700A75B9A /* More */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
@@ -145,6 +150,7 @@
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				BBD78D7AC51CEA395F1C20DB /* Pods */,
 				5B9C6D39718742DCB7DBDA2E /* Resources */,
+				F3FEFCA12E4C863C00A6F79B /* More-Bridging-Header.h */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -231,7 +237,7 @@
 						TestTargetID = 13B07F861A680F5B00A75B9A;
 					};
 					13B07F861A680F5B00A75B9A = {
-						LastSwiftMigration = 1120;
+						LastSwiftMigration = 1610;
 					};
 				};
 			};
@@ -527,6 +533,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = More/More.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 7SPC4B3X25;
 				ENABLE_BITCODE = NO;
@@ -542,8 +549,9 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = come.more.morecom;
+				PRODUCT_BUNDLE_IDENTIFIER = com.more.morecom;
 				PRODUCT_NAME = More;
+				SWIFT_OBJC_BRIDGING_HEADER = "More-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -556,6 +564,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = More/More.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 7SPC4B3X25;
 				INFOPLIST_FILE = More/Info.plist;
@@ -570,8 +579,9 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = come.more.morecom;
+				PRODUCT_BUNDLE_IDENTIFIER = com.more.morecom;
 				PRODUCT_NAME = More;
+				SWIFT_OBJC_BRIDGING_HEADER = "More-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
 			};

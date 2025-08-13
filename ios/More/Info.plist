@@ -2,23 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>UIViewControllerBasedStatusBarAppearance</key>
-	<false/>
-	<key>UIUserInterfaceStyle</key> <string>Light</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Allow permission to send photos to the support center</string>
-	<key>NSCameraUsageDescription</key>
-	<string>We need access to your camera</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>We need access to your photo library</string>
-	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>We need access to add photos to your library</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-    <string>Wee need access to your location</string>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>We need access to your location even when the app is in the background.</string>
-	<key>NSLocationAlwaysDescription</key>
-    <string>Wee need access to your location</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
@@ -52,8 +35,24 @@
 			</dict>
 		</dict>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>We need access to your camera</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>We need access to your location even when the app is in the background.</string>
+	<key>NSLocationAlwaysDescription</key>
+	<string>Wee need access to your location</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string/>
+	<string></string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>We need access to add photos to your library</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>We need access to your photo library</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Do you want to allow "more.com" to use biometrics?</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Enabling biometrics allows you to quick and secure login to "more.com" application.</string>
+	<key>NSUserNotificationUsageDescription</key>
+	<string>Notifications may include alerts, sounds and icon badges. These can be configured in settings.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>AvertaPE-Regular.otf</string>
@@ -71,5 +70,9 @@
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
+	<key>UIUserInterfaceStyle</key>
+	<string>Light</string>
+	<key>UIViewControllerBasedStatusBarAppearance</key>
+	<false/>
 </dict>
 </plist>
