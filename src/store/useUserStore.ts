@@ -44,6 +44,18 @@ type UserStore = {
   setHasAcceptedCookies: (accepted: boolean) => void;
   hasCompletedOnboarding: boolean;
   setHasCompletedOnboarding: (completed: boolean) => void;
+  hasCompletedLocationStep: boolean;
+  setHasCompletedLocationStep: (completed: boolean) => void;
+  hasCompletedNotificationStep: boolean;
+  setHasCompletedNotificationStep: (completed: boolean) => void;
+  hasCompletedSignInStep: boolean;
+  setHasCompletedSignInStep: (completed: boolean) => void;
+  hasCompletedBiometricsStep: boolean;
+  setHasCompletedBiometricsStep: (completed: boolean) => void;
+  hasCompletedQuickPinStep: boolean;
+  setHasCompletedQuickPinStep: (completed: boolean) => void;
+  quickPin: string;
+  setQuickPin: (pin: string) => void;
 };
 
 export const useUserStore = create<UserStore>()(
@@ -72,6 +84,18 @@ export const useUserStore = create<UserStore>()(
       setHasAcceptedCookies: (accepted) => set({ hasAcceptedCookies: accepted }),
       hasCompletedOnboarding: false,
       setHasCompletedOnboarding: (completed) => set({ hasCompletedOnboarding: completed }),
+      hasCompletedLocationStep: false,
+      setHasCompletedLocationStep: (completed) => set({ hasCompletedLocationStep: completed }),
+      hasCompletedNotificationStep: false,
+      setHasCompletedNotificationStep: (completed) => set({ hasCompletedNotificationStep: completed }),
+      hasCompletedSignInStep: false,
+      setHasCompletedSignInStep: (completed) => set({ hasCompletedSignInStep: completed }),
+      hasCompletedBiometricsStep: false,
+      setHasCompletedBiometricsStep: (completed) => set({ hasCompletedBiometricsStep: completed }),
+      hasCompletedQuickPinStep: false,
+      setHasCompletedQuickPinStep: (completed) => set({ hasCompletedQuickPinStep: completed }),
+      quickPin: '',
+      setQuickPin: (pin) => set({ quickPin: pin }),
     }),
     {
       name: 'user-store',
@@ -81,6 +105,12 @@ export const useUserStore = create<UserStore>()(
         selectedCountry: state.selectedCountry,
         hasCompletedOnboarding: state.hasCompletedOnboarding,
         hasAcceptedCookies: state.hasAcceptedCookies,
+        hasCompletedLocationStep: state.hasCompletedLocationStep,
+        hasCompletedNotificationStep: state.hasCompletedNotificationStep,
+        hasCompletedSignInSte: state.hasCompletedSignInStep,
+        hasCompletedBiometricsStep: state.hasCompletedBiometricsStep,
+        hasCompletedQuickPinStep: state.hasCompletedQuickPinStep,
+        quickPin: state.quickPin,
       }),
     },
   ),
