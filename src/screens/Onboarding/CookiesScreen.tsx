@@ -7,17 +7,23 @@ import { useT } from '@transifex/react';
 import { FlatList, ScrollView, SectionList, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import CookiesExpandable from './CookiesExpandable';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { COOKIE_TYPE, COOKIES } from '../../constants/onboarding';
 import { useUserStore } from '@store';
 
 type Cookie = { placeholder1: string; placeholder2: string; placeholder3: string };
 
-const CookiesScreen = () => {
+const CookiesScreen = ({ navigation }) => {
   const t = useT();
   const insets = useSafeAreaInsets();
   const [cookieSettingsVisible, setCookieSettingsVisible] = useState(false);
-  const { setHasAcceptedCookies } = useUserStore();
+  const { hasAcceptedCookies, setHasAcceptedCookies } = useUserStore();
+
+  useEffect(() => {
+    if (hasAcceptedCookies) {
+      navigation.navigate('OnboardingScreen');
+    }
+  }, [hasAcceptedCookies]);
 
   const onButtonPress = () => {
     setHasAcceptedCookies(true);
@@ -46,7 +52,7 @@ const CookiesScreen = () => {
 
   return (
     <ScrollView
-      style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
+      style={[styles.container, { paddingTop: insets.top }]}
       contentContainerStyle={styles.scrollview}
     >
       <View style={{ flexGrow: 1 }}>
