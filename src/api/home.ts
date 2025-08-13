@@ -69,3 +69,18 @@ export const fetchVenues = async () => {
     throw error;
   }
 };
+
+export const fetchKeywords = async () => {
+  const country = useUserStore.getState().selectedCountry ?? 'GR';
+
+  try {
+    const response = await axios.get<EventGroupResponse>('https://preview.more.com/_api/home/keywords', {
+      params: {
+        country: country,
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.log(error);
+  }
+};
