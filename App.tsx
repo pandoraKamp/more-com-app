@@ -14,8 +14,7 @@ import { configureLocale } from '@utils/localizationUtils';
 import { useUserStore } from '@store';
 
 import InitializationWrapper from './InitializationWrapper';
-import MainNavigator from '@navigation/MainNavigator';
-import OnboardingStack from '@navigation/OnboardingStack';
+import RootNavigator from '@navigation/RootNavigation';
 
 import { Theme } from '@theme';
 import { countries } from './src/constants/home';
@@ -78,7 +77,7 @@ function App(): JSX.Element {
           <InitializationWrapper>
             <View style={styles.container}>
               <StatusBar barStyle="dark-content" backgroundColor={Theme.colors.grey[200]} />
-              {hasCompletedOnboarding ? <MainNavigator /> : <OnboardingStack />}
+              <RootNavigator />
             </View>
           </InitializationWrapper>
         </GestureHandlerRootView>
