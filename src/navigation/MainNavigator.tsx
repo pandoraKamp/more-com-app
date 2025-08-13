@@ -77,7 +77,6 @@ export default function MainNavigator() {
   };
 
   return (
-    <NavigationContainer>
       <Tab.Navigator
         initialRouteName="Home"
         screenOptions={({ route }) => ({
@@ -155,7 +154,6 @@ export default function MainNavigator() {
           })}
         />
       </Tab.Navigator>
-    </NavigationContainer>
   );
 }
 

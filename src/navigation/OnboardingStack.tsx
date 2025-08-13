@@ -5,9 +5,11 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { NavigationContainer } from '@react-navigation/native';
 
 //store
+import { useUserStore } from '@store';
 
 // screens
 import CookiesScreen from '@screens/Onboarding/CookiesScreen';
+import OnboardingScreen from '@screens/Onboarding/OnboardingScreen';
 
 //theme
 import { Theme } from '@theme';
@@ -15,19 +17,27 @@ import { Theme } from '@theme';
 const Stack = createNativeStackNavigator();
 
 export default function OnboardingStack() {
-
+  const { hasAcceptedCookies } = useUserStore();
   return (
-    <NavigationContainer>
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
-        <Stack.Screen
-          name="Cookies"
-          component={CookiesScreen}
-          options={{
-            animation: 'none',
-          }}
-        />
-      </Stack.Navigator>
-    </NavigationContainer>
+    <Stack.Navigator
+      screenOptions={{ headerShown: false }}
+      initialRouteName={hasAcceptedCookies ? 'OnboardingScreen' : 'Cookies'}
+    >
+      <Stack.Screen
+        name="Cookies"
+        component={CookiesScreen}
+        options={{
+          animation: 'none',
+        }}
+      />
+      <Stack.Screen
+        name="OnboardingScreen"
+        component={OnboardingScreen}
+        options={{
+          animation: 'none',
+        }}
+      />
+    </Stack.Navigator>
   );
 }
 
