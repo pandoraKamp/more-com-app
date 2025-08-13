@@ -30,15 +30,17 @@ const SecondaryButton = (props: Props) => {
 const createStyles = (isDisabled: boolean) =>
   StyleSheet.create({
     container: {
-      padding: 16,
+      paddingVertical: 8,
+      paddingHorizontal: 16,
       borderRadius: 24,
       borderColor: Theme.colors.purple[500],
       width: '100%',
+      height: 40
     },
     label: {
       color: isDisabled ? Theme.colors.darkBlue[50] : Theme.colors.purple[500],
       fontSize: Theme.fonts.fontSize.body2,
-      fontWeight: Theme.fonts.fontWeight.semibold,
+      fontFamily: Theme.fonts.fontFamily.semibold,
       includeFontPadding: false,
       alignSelf: 'center',
     },
