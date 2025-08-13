@@ -5,7 +5,7 @@ import Intercom, { Visibility } from '@intercom/intercom-react-native';
 import { useFocusEffect } from '@react-navigation/native';
 
 import { useUserStore } from '@store';
-import { requestLocationPermission } from '../../helpers/locationPermissions';
+import { requestLocationPermission } from '../../helpers/permissions';
 
 import CustomMap from '@screens/Search/CustomMap';
 import MapsCarousel from './MapsCarousel';

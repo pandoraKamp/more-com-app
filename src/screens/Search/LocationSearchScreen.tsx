@@ -7,7 +7,7 @@ import Geolocation from 'react-native-geolocation-service';
 import { useController, useFormContext } from 'react-hook-form';
 
 import { useEventStore } from '@store';
-import { requestLocationPermission } from '../../helpers/locationPermissions';
+import { requestLocationPermission } from '../../helpers/permissions';
 
 import SearchBox from './SearchBox';
 import Spacer from '@components/Spacer';
