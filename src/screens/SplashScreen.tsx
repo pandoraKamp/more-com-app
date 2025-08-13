@@ -1,25 +1,29 @@
 // SplashScreen.js
 import React, { useEffect } from 'react';
-import { View, StyleSheet, SafeAreaView } from 'react-native';
+import { StyleSheet, SafeAreaView, Dimensions } from 'react-native';
 import LottieView from 'lottie-react-native';
 import { Theme } from '@theme';
-import { useFocusEffect } from '@react-navigation/native';
+
 import Intercom, { Visibility } from '@intercom/intercom-react-native';
 
 const SplashScreen = ({ onAnimationFinish }) => {
-  
+  const animationRef = React.useRef(null);
+  const { width, height } = Dimensions.get('window');
+
   useEffect(() => {
     Intercom.setLauncherVisibility(Visibility.GONE);
   }, []);
 
+
   return (
     <SafeAreaView style={styles.container}>
       <LottieView
+        ref={animationRef}
         source={require('../../assets/animations/splash2.json')}
         autoPlay
         loop={false}
         onAnimationFinish={onAnimationFinish}
-        style={StyleSheet.absoluteFillObject}
+        style={{ height, width }}
       />
     </SafeAreaView>
   );
