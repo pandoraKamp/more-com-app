@@ -21,8 +21,14 @@
   NSString *appId = [RNCConfig envFor:@"INTERCOM_APP_ID"];
 
   [IntercomModule initialize:apiKey withAppId:appId];
+  [application registerForRemoteNotifications];
 
   return [super application:application didFinishLaunchingWithOptions:launchOptions];
+}
+
+- (void)application:(UIApplication *)application
+ didRegisterForRemoteNotificationsWithDeviceToken:(NSData *)deviceToken {
+ [FIRMessaging messaging].APNSToken = deviceToken;
 }
 
 - (BOOL)application: (UIApplication *)application

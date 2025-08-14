@@ -1,6 +1,6 @@
 import { Alert, Platform } from 'react-native';
 import { openSettings, PERMISSIONS, request, requestNotifications, RESULTS } from 'react-native-permissions';
-import messaging from '@react-native-firebase/messaging';
+import messaging, { registerDeviceForRemoteMessages } from '@react-native-firebase/messaging';
 
 export const requestLocationPermission = async (onPermissionsGranted: () => void) => {
   let permission;
@@ -71,6 +71,8 @@ export const requestNotificationPermission = async (onPermissionsGranted: () => 
 
     if (permissionGranted) {
       // Request Firebase messaging permission
+      await messaging().registerDeviceForRemoteMessages();
+
       const authStatus = await messaging().requestPermission();
       if (
         authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
