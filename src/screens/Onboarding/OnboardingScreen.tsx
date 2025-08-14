@@ -83,6 +83,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  actionSheet:{
+    minHeight: 340
+  },
   content: {
     justifyContent: 'center',
     alignItems: 'center',
