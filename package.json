@@ -10,7 +10,8 @@
     "test": "jest",
     "config-clear": "rm -f node_modules/react-native-config/ios/ReactNativeConfig/GeneratedDotEnv.m",
     "tx-push": "txjs-cli push src/ --token=$TX_TOKEN_MORE --secret=$TX_SECRET_MORE",
-    "pod-install": "RCT_NEW_ARCH_ENABLED=1 bundle exec pod install"
+    "pod-install": "RCT_NEW_ARCH_ENABLED=1 bundle exec pod install",
+    "postinstall": "patch-package"
   },
   "dependencies": {
     "@gorhom/bottom-sheet": "^4.5.1",
@@ -33,6 +34,7 @@
     "base-64": "^1.0.0",
     "dayjs": "^1.11.13",
     "lottie-react-native": "^7.2.2",
+    "patch-package": "^8.0.0",
     "react": "18.2.0",
     "react-hook-form": "^7.47.0",
     "react-native": "0.72.4",
