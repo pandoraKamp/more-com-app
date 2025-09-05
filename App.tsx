@@ -33,7 +33,7 @@ onlineManager.setEventListener((setOnline) => {
   });
 });
 
-function App(): JSX.Element {
+function App(): React.JSX.Element {
   const {
     selectedLanguage,
     setSelectedLanguage,

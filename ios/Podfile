@@ -11,8 +11,7 @@ end
 node_require('react-native/scripts/react_native_pods.rb')
 node_require('react-native-permissions/scripts/setup.rb')
 
-
-platform :ios, '15.0'
+platform :ios, '16.0'
 prepare_react_native_project!
 
 setup_permissions([
@@ -24,18 +23,7 @@ setup_permissions([
   'Notifications',
   'FaceID',
   'BluetoothPeripheral',
-  ])
-
-# If you are using a `react-native-flipper` your iOS build will fail when `NO_FLIPPER=1` is set.
-# because `react-native-flipper` depends on (FlipperKit,...) that will be excluded
-#
-# To fix this you can also exclude `react-native-flipper` using a `react-native.config.js`
-# ```js
-# module.exports = {
-#   dependencies: {
-#     ...(process.env.NO_FLIPPER ? { 'react-native-flipper': { platforms: { ios: null } } } : {}),
-# ```
-flipper_config = ENV['NO_FLIPPER'] == "1" ? FlipperConfiguration.disabled : FlipperConfiguration.enabled
+])
 
 linkage = ENV['USE_FRAMEWORKS']
 if linkage != nil
@@ -46,40 +34,47 @@ end
 target 'More' do
   config = use_native_modules!
 
-  # Flags change depending on the env values.
-  flags = get_default_flags()
-
   pod 'Firebase', :modular_headers => true
   pod 'FirebaseCore', :modular_headers => true
   pod 'GoogleUtilities', :modular_headers => true
   $RNFirebaseAsStaticFramework = true
 
   use_react_native!(
+    :fabric_enabled => true,
     :path => config[:reactNativePath],
-    # Hermes is now enabled by default. Disable by setting this flag to false.
-    :hermes_enabled => flags[:hermes_enabled],
-    :fabric_enabled => flags[:fabric_enabled],
-    # Enables Flipper.
-    #
-    # Note that if you have use_frameworks! enabled, Flipper will not work and
-    # you should disable the next line.
-    :flipper_configuration => flipper_config,
     # An absolute path to your application root.
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
+end
 
-  target 'MoreTests' do
-    inherit! :complete
-    # Pods for testing
-  end
+post_install do |installer|
+  # Path to the Yoga headers in Private
+   private_yoga_headers = "#{installer.sandbox.root}/Headers/Private/Yoga"
+   # Path to the Yoga headers in Public
+   public_yoga_headers = "#{installer.sandbox.root}/Headers/Public/Yoga"
 
-  post_install do |installer|
-    # https://github.com/facebook/react-native/blob/main/packages/react-native/scripts/react_native_pods.rb#L197-L202
-    react_native_post_install(
-      installer,
-      config[:reactNativePath],
-      :mac_catalyst_enabled => false
-    )
-    __apply_Xcode_12_5_M1_post_install_workaround(installer)
-  end
+   # Copy the Yoga headers from Private to Public
+   FileUtils.mkdir_p(public_yoga_headers) unless Dir.exist?(public_yoga_headers)
+   system("rsync -a #{private_yoga_headers}/ #{public_yoga_headers}")
+
+   # Modify RCT-Folly Portability.h to disable coroutines (your tweak)
+   Dir.glob(installer.sandbox.root + "RCT-Folly/folly/Portability.h") do |file|
+     begin
+       system "chmod +w #{file}"
+       contents = File.read(file)
+       modified_contents = contents.gsub(/#define FOLLY_HAS_COROUTINES 1/, '#define FOLLY_HAS_COROUTINES 0')
+       File.write(file, modified_contents)
+       system "chmod -w #{file}"
+     rescue => e
+       Pod::UI.warn "Failed to modify Portability.h: #{e.message}"
+     end
+   end
+
+   # Do NOT reference `config` here (it's out of scope).
+  react_native_post_install(
+    installer,
+    :mac_catalyst_enabled => false
+    # :ccache_enabled => true
+  )
+
 end
