@@ -32,6 +32,13 @@ export type HomeEventEntity = {
   redirectUrl: string;
 };
 
+export type CarouselEventEntity = {
+  eventGroupId: number;
+  imageUrl: string;
+  order: number;
+  redirectUrl: string;
+};
+
 export type EventGroup = {
   eventGroupId: number;
   eventGroupCode: string;
@@ -93,6 +100,19 @@ export type HomeVenue = {
 };
 
 export type HomeVenueResponse = HomeVenue[];
+
+export type CarouselItem = {
+  id: number;
+  eventGroupId: number;
+  eventGroupCode: string;
+  title: string;
+  imageUrl: string;
+  isCustom: boolean;
+  order: number;
+  redirectUrl: string;
+};
+
+export type CarouselResponse = CarouselItem[];
 
 export type HomeVenueEntity = {
   name: string;

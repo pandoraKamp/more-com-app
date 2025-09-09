@@ -4,6 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { fetchUser } from '@api';
 import { useEventStore, useUserStore } from '@store';
 import {
+  mapCarouselEventData,
   mapCategoriesData,
   mapEventGroups,
   mapHomeEventData,
@@ -13,9 +14,16 @@ import {
   mapVenueData,
 } from '../mappings/getEvents';
 import { mapUserData } from '../mappings/getUser';
-import { fetchEventGroups, fetchHomeEvents, fetchHomeVenues, fetchKeywords, fetchVenues } from '../api/home';
+import {
+  fetchCarouselEvents,
+  fetchEventGroups,
+  fetchHomeEvents,
+  fetchHomeVenues,
+  fetchKeywords,
+  fetchVenues,
+} from '../api/home';
 
-import { EventGroupResponse, HomeEventEntity, HomeVenueResponse, KeywordResponse } from '../types/events';
+import { CarouselResponse, EventGroupResponse, HomeEventEntity, HomeVenueResponse, KeywordResponse } from '../types/events';
 
 const useInitialize = () => {
   const { setUser, selectedLanguage } = useUserStore();
@@ -23,11 +31,13 @@ const useInitialize = () => {
     venues,
     categories,
     events,
+    carouselEvents,
     keyWords,
     homeVenues,
     setHomeVenues,
     setLoading,
     setHomeEvents,
+    setCarouselEvents,
     setKeywords,
     setEventGroupData,
     setVenueData,
@@ -82,6 +92,16 @@ const useInitialize = () => {
       console.log('usemutation', { err });
     },
   });
+  const { mutate: getCarouselEvents, isLoading: carouselEventsLoading } = useMutation({
+    mutationFn: fetchCarouselEvents,
+    onSuccess: (result: CarouselResponse[]) => {
+      setCarouselEvents(mapCarouselEventData(result));
+      console.log('carousel events successs');
+    },
+    onError: (err) => {
+      console.log('usemutation', { err });
+    },
+  });
   const { mutate: getHomeKeywords, isLoading: keywordsLoading } = useMutation({
     mutationFn: fetchKeywords,
     onSuccess: (result: KeywordResponse) => {
@@ -116,6 +136,10 @@ const useInitialize = () => {
   }, [events, selectedLanguage]);
 
   useEffect(() => {
+    if (carouselEvents.ids.length === 0) getCarouselEvents();
+  }, [carouselEvents, selectedLanguage]);
+
+  useEffect(() => {
     if (keyWords.ids.length === 0) getHomeKeywords();
   }, [keyWords, selectedLanguage]);
 
@@ -134,6 +158,7 @@ const useInitialize = () => {
         keywordsLoading ||
         venuesLoading ||
         homeVenuesLoading ||
+        carouselEventsLoading ||
         homeVenues.ids.length === 0 ||
         categories.ids.length === 0 ||
         keyWords.ids.length === 0 ||

@@ -1,16 +1,13 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import type { SectionList as RNSectionList } from 'react-native';
-import { SafeAreaView, View, SectionList, StyleSheet, Platform } from 'react-native';
+import { View, SectionList, StyleSheet, Platform } from 'react-native';
 import { useT } from '@transifex/react';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useFocusEffect } from '@react-navigation/native';
 import Intercom, { Visibility } from '@intercom/intercom-react-native';
-import { useMutation } from '@tanstack/react-query';
 
-import { fetchHomeEvents, fetchKeywords } from '../../api/home';
 import { useUserStore, useEventStore } from '@store';
-import { mapHomeEventData, mapKeywordsData } from '../../mappings/getEvents';
 
 import Spacer from '@components/Spacer';
 import HomeCarousel from './HomeCarousel';
@@ -32,9 +29,8 @@ const HomeScreen = () => {
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const [isOpen, setIsOpen] = useState(false);
   const tabBarHeight = useBottomTabBarHeight();
-  const { selectedCountry, selectedLanguage } = useUserStore();
-  const { favorites: favouriteEvents, homeEvents: events, loading: isLoading } = useEventStore();
-  const carouselEvents = events.ids.filter((eventId) => events.byId[eventId].isCarousel);
+  const { selectedCountry } = useUserStore();
+  const { favorites: favouriteEvents, homeEvents: events, carouselEvents, loading: isLoading } = useEventStore();
   const popularEvents = events.ids.filter((eventId) => events.byId[eventId].isPopular);
   const featuredEvents = events.ids.filter((eventId) => events.byId[eventId].isFeatured);
   const recentlyAddedEvents = events.ids.filter((eventId) => events.byId[eventId].isRecentlyAdded);
@@ -76,7 +72,7 @@ const HomeScreen = () => {
 
   const renderCarousel = useMemo(
     () => () => {
-      return <HomeCarousel campaignEvents={carouselEvents} isLoading={isLoading} />;
+      return <HomeCarousel campaignEvents={carouselEvents.ids} isLoading={isLoading} />;
     },
     [carouselEvents, isLoading],
   );

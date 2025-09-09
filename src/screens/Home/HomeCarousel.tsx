@@ -2,6 +2,7 @@ import React, { useCallback, useRef, useState } from 'react';
 import { Dimensions, StyleSheet, View } from 'react-native';
 import Carousel from 'react-native-reanimated-carousel';
 import AnimatedDotsCarousel from 'react-native-animated-dots-carousel';
+import { useIsFocused } from '@react-navigation/native';
 
 import { useEventStore, useUserStore } from '@store';
 
@@ -10,7 +11,6 @@ import CarouselItem from './CarouselItem';
 import CarouselItemSkeleton from './CarouselItemSkeleton';
 
 import { Theme } from '@theme';
-import { useSharedValue } from 'react-native-reanimated';
 
 type Props = {
   campaignEvents: string[];
@@ -20,15 +20,17 @@ type Props = {
 const HomeCarousel = (props: Props) => {
   const carouselRef = useRef(null);
   const { campaignEvents, isLoading } = props;
-  const { homeEvents: events } = useEventStore((state) => ({
-    homeEvents: state.homeEvents,
+  const { carouselEvents: events } = useEventStore((state) => ({
+    carouselEvents: state.carouselEvents,
   }));
   const { width: screenWidth } = Dimensions.get('window');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loadedImages, setLoadedImages] = useState<Set<string>>(new Set());
   const skeletonItems = ['skeleton-1', 'skeleton-2', 'skeleton-3'];
   const { selectedLanguage, selectedCountry } = useUserStore();
-
+  const data = isLoading ? skeletonItems : campaignEvents;
+  const [isDragging, setIsDragging] = useState(false);
+  const isFocused = useIsFocused();
   const renderItem = useCallback(
     ({ item }: { item: string }) => {
       const event = events.byId[item];
@@ -49,9 +51,17 @@ const HomeCarousel = (props: Props) => {
         }
       };
 
-      return <CarouselItem uri={uri} isImageLoaded={isImageLoaded} onLoad={handleImageLoad} url={url} />;
+      return (
+        <CarouselItem
+          uri={uri}
+          isImageLoaded={isImageLoaded}
+          onLoad={handleImageLoad}
+          url={url}
+          isCarouselDragging={isDragging}
+        />
+      );
     },
-    [events, loadedImages, isLoading, selectedLanguage, selectedCountry],
+    [events, loadedImages, isLoading, selectedLanguage, selectedCountry, isDragging],
   );
 
   return (
@@ -59,25 +69,25 @@ const HomeCarousel = (props: Props) => {
       {isLoading ? <CarouselItemSkeleton /> : null}
       <Carousel
         ref={carouselRef}
-        keyExtractor={(item: string) => item}
-        data={isLoading ? skeletonItems : campaignEvents}
+        data={data}
         renderItem={renderItem}
         width={screenWidth}
         loop={true}
-        autoPlay={true}
-        autoPlayInterval={4000}
+        autoPlay={isFocused && !isLoading}
+        autoPlayInterval={2000}
         containerStyle={{ maxHeight: 204 }}
-        onProgressChange={(_offsetProgress: number, absoluteProgress: number) => {
-          const current = carouselRef.current?.getCurrentIndex() || 0;
-          setCurrentIndex((prevIndex) => {
-            return current !== prevIndex ? current : prevIndex;
-          });
-        }}
+        onScrollStart={() => setIsDragging(true)}
+        onScrollEnd={() => setIsDragging(false)}
+        onSnapToItem={(index) => setCurrentIndex(index)}
+        // onProgressChange={(_o, _p) => {
+        //   const current = carouselRef.current?.getCurrentIndex() || 0;
+        //   setCurrentIndex((prev) => (current !== prev ? current : prev));
+        // }}
       />
       <Spacer spacing={8} />
       <View style={styles.dotsContainer}>
         <AnimatedDotsCarousel
-          length={campaignEvents.length}
+          length={isLoading ? 0 : data.length}
           currentIndex={currentIndex}
           maxIndicators={3}
           interpolateOpacityAndColor={true}

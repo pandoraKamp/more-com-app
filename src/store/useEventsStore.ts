@@ -2,7 +2,14 @@ import { create } from 'zustand';
 import { createJSONStorage, persist, StateStorage } from 'zustand/middleware';
 import { MMKV } from 'react-native-mmkv';
 
-import { Entity, HomeEventEntity, HomeVenueEntity, KeywordEntity, VenueEntity } from '../types/events';
+import {
+  CarouselEventEntity,
+  Entity,
+  HomeEventEntity,
+  HomeVenueEntity,
+  KeywordEntity,
+  VenueEntity,
+} from '../types/events';
 
 const userStorage = new MMKV({
   id: 'token-storage',
@@ -36,6 +43,7 @@ type EventStoreState = {
     ids: number[];
   };
   homeEvents: Entity<HomeEventEntity>;
+  carouselEvents: Entity<CarouselEventEntity>;
   homeVenues: Entity<HomeVenueEntity>;
   venues: {
     byId: Record<number, any>;
@@ -62,6 +70,7 @@ type EventStoreState = {
   setSelectedCategory: (categoryId: string) => void;
   setRecentlySearchedEvents: (eventIds: number[]) => void;
   setHomeEvents: (homeEvents: Entity<HomeEventEntity>) => void;
+  setCarouselEvents: (carouselEvents: Entity<CarouselEventEntity>) => void;
   setHomeVenues: (homeVenues: Entity<HomeVenueEntity>) => void;
   setVenueData: ({
     venues,
@@ -122,6 +131,10 @@ const useEventStore = create(
         byId: {},
         ids: [],
       },
+      carouselEvents: {
+        byId: {},
+        ids: [],
+      },
       homeVenues: {
         byId: {},
         ids: [],
@@ -153,6 +166,7 @@ const useEventStore = create(
       setKeywords: (keywords) => set({ keyWords: keywords }),
       setSelectedCategory: (categoryId: string) => set({ selectedCategory: categoryId }),
       setHomeEvents: (homeEvents: Entity<HomeEventEntity>) => set({ homeEvents }),
+      setCarouselEvents: (carouselEvents: Entity<CarouselEventEntity>) => set({ carouselEvents }),
       setHomeVenues: (homeVenues: Entity<HomeVenueEntity>) => set({ homeVenues }),
       setVenueData: ({ venues, venueCities, venueAreas }) =>
         set(() => ({

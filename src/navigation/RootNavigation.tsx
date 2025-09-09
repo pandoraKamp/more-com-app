@@ -10,19 +10,14 @@ const Stack = createNativeStackNavigator();
 
 export default function RootNavigator() {
   const hasCompletedOnboarding = useUserStore((s) => s.hasCompletedOnboarding);
-  const phase = hasCompletedOnboarding ? 'app' : 'onboarding';
 
   return (
     <NavigationContainer>
-      <Stack.Navigator
-        key={phase}
-        initialRouteName={phase === 'app' ? 'App' : 'Onboarding'}
-        screenOptions={{ headerShown: false }}
-      >
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
         {hasCompletedOnboarding ? (
-          <Stack.Screen name="App" component={MainNavigator} />
+          <Stack.Screen name="App" component={MainNavigator} options={{ animation: 'none' }}/>
         ) : (
-          <Stack.Screen name="Onboarding" component={OnboardingStack} />
+          <Stack.Screen name="Onboarding" component={OnboardingStack} options={{ animation: 'none' }}/>
         )}
       </Stack.Navigator>
     </NavigationContainer>

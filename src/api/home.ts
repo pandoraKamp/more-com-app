@@ -19,6 +19,18 @@ export const fetchHomeEvents = async () => {
   }
 };
 
+export const fetchCarouselEvents = async () => {
+  const language = useUserStore.getState().selectedLanguage?.code ?? 'en';
+  const country = useUserStore.getState().selectedCountry ?? 'GR';
+
+  try {
+    const response = await axios.get<HomeEventEntity>('https://preview.more.com/_api/home/carousel-eventgroups');
+    return response.data;
+  } catch (error) {
+    console.log('failed to fetch carouselEvents', error);
+  }
+};
+
 export const fetchEventGroups = async () => {
   const language = useUserStore.getState().selectedLanguage?.code ?? 'en';
   const country = useUserStore.getState().selectedCountry ?? 'GR';
