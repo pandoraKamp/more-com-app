@@ -6,37 +6,57 @@ import FirebaseCore
 import Intercom
 
 @main
-class AppDelegate: RCTAppDelegate {
+class AppDelegate: RCTAppDelegate, RNAppAuthAuthorizationFlowManager {
+
+  // Required by RNAppAuthAuthorizationFlowManager
+  weak var authorizationFlowManagerDelegate: RNAppAuthAuthorizationFlowManagerDelegate?
 
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil
   ) -> Bool {
-
-    // RN config
+    // RN bootstrap
     self.moduleName = "More"
     self.dependencyProvider = RCTAppDependencyProvider()
     self.initialProps = [:]
 
-    // Firebase
+    // Your existing setup
     FirebaseApp.configure()
-
-    // Read your keys from Info.plist (recommended)
-    let apiKey = Bundle.main.object(forInfoDictionaryKey: "INTERCOM_IOS_API_KEY") as? String
-    let appId  = Bundle.main.object(forInfoDictionaryKey: "INTERCOM_APP_ID") as? String
-    if let apiKey, let appId {
-      Intercom.setApiKey(apiKey, forAppId: appId)
-    }
-
+    Intercom.setApiKey("ios_sdk-bbcb654f5a8355c97c72921cb103168a917ec589", forAppId: "emurbqpt")
     application.registerForRemoteNotifications()
 
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
-  override func sourceURL(for bridge: RCTBridge) -> URL? {
-    return self.bundleURL()
+  // Handle OAuth redirect URL (custom scheme)
+  override func application(_ app: UIApplication,
+                            open url: URL,
+                            options: [UIApplication.OpenURLOptionsKey : Any] = [:]) -> Bool {
+    if let delegate = authorizationFlowManagerDelegate,
+       delegate.resumeExternalUserAgentFlow(with: url) {
+      return true
+    }
+    // Fall back to RN Linking
+    return RCTLinkingManager.application(app, open: url, options: options)
   }
 
+  // Universal links
+  override func application(_ application: UIApplication,
+                            continue userActivity: NSUserActivity,
+                            restorationHandler: @escaping ([UIUserActivityRestoring]?) -> Void) -> Bool {
+    if userActivity.activityType == NSUserActivityTypeBrowsingWeb,
+       let url = userActivity.webpageURL,
+       let delegate = authorizationFlowManagerDelegate,
+       delegate.resumeExternalUserAgentFlow(with: url) {
+      return true
+    }
+    // Fall back to RN Linking
+    return RCTLinkingManager.application(application,
+                                         continue: userActivity,
+                                         restorationHandler: restorationHandler)
+  }
+
+  override func sourceURL(for bridge: RCTBridge) -> URL? { bundleURL() }
   override func bundleURL() -> URL? {
     #if DEBUG
       return RCTBundleURLProvider.sharedSettings().jsBundleURL(forBundleRoot: "index")

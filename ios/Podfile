@@ -34,6 +34,7 @@ end
 target 'More' do
   config = use_native_modules!
 
+  pod 'Firebase/Messaging'
   pod 'Firebase', :modular_headers => true
   pod 'FirebaseCore', :modular_headers => true
   pod 'GoogleUtilities', :modular_headers => true
