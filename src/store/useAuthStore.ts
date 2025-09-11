@@ -35,6 +35,8 @@ export type AuthStoreState = {
   isAuthenticated: boolean;
   isExternalAccount: boolean;
   tokens?: AuthorizeResult;
+  authCookie?: string;
+  setAuthCookie: (authCookie: string) => void;
   login: () => Promise<void>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -47,6 +49,7 @@ export const useAuthStore = create<AuthStoreState>()(
         isAuthenticated: false,
         isExternalAccount: false,
         tokens: undefined,
+        authCookie: undefined,
         login: async () => {
           const result = await login();
 
@@ -93,6 +96,7 @@ export const useAuthStore = create<AuthStoreState>()(
             }
           }
         },
+        setAuthCookie: (authCookie: string) => set({ authCookie }),
       }),
       {
         name: 'auth-storage',

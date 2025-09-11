@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import Config from 'react-native-config';
 import { prefetchConfiguration, authorize, refresh, revoke } from 'react-native-app-auth';
+import axios from 'axios';
 
 const config = {
   issuer: Config.AUTH_ISSUER,
@@ -33,16 +34,6 @@ export async function login() {
       additionalParameters: { prompt: 'login' },
       iosPrefersEphemeralSession: true,
     });
-
-    // setIsAuthenticated(true);
-
-    // setTokens({
-    //   accessToken: response.accessToken,
-    //   accessTokenExpirationDate: response.accessTokenExpirationDate,
-    //   refreshToken: response.refreshToken,
-    //   idToken: response.idToken,
-    // });
-
     return response;
   } catch (error) {
     return false;
@@ -65,3 +56,27 @@ export async function logout({ accessToken, refreshToken }: { accessToken: strin
     return false;
   }
 }
+
+export const getUserCookie = async ({
+  AccessToken,
+  IdToken,
+  RefreshToken,
+}: {
+  AccessToken: string;
+  IdToken: string;
+  RefreshToken: string;
+}) => {
+  const payload = {
+    accessToken: AccessToken,
+    idToken: IdToken,
+    refreshToken: RefreshToken,
+  };
+  console.log({payload})
+  try {
+    const response = await axios.post('https://preview.more.com/_api/onboarding/token-signin', payload, {});
+    return response.data;
+  } catch (error) {
+    console.error('API error:', error);
+    throw error;
+  }
+};
