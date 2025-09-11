@@ -1,8 +1,7 @@
 import { memo, useEffect, useRef } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import { Animated, StyleSheet, View, Pressable } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
-import { Pressable } from 'react-native-gesture-handler';
 
 import CarouselItemSkeleton from './CarouselItemSkeleton';
 import { useUserStore } from '@store';
@@ -42,13 +41,13 @@ const CarouselItem = memo(
     };
 
     return (
-      <Pressable style={{ paddingHorizontal: 16 }} onPress={handleOnPress} disabled={isCarouselDragging}>
-        <View style={styles.card}>
+      <Pressable style={{ paddingHorizontal: 16 }} onPress={handleOnPress}>
+        <View>
           {!isImageLoaded && <CarouselItemSkeleton />}
           <Animated.View style={[StyleSheet.absoluteFillObject, { opacity }]}>
             <FastImage
               source={{ uri, cache: FastImage.cacheControl.immutable }}
-              style={styles.image} 
+              style={styles.image}
               onLoadEnd={onLoad}
               resizeMode={FastImage.resizeMode.cover}
             />
@@ -59,21 +58,18 @@ const CarouselItem = memo(
   },
 );
 
-  const styles = StyleSheet.create({
-  card: {
+const styles = StyleSheet.create({
+  image: {
     height: 204,
-    width: '100%',
     borderRadius: 8,
     overflow: 'hidden',
-    backgroundColor: '#000',       // opaque to avoid brief transparent flashes
-    // iOS-only hints to reduce flicker during animation
-    shadowColor: 'transparent',
-    shouldRasterizeIOS: true,
   },
-  image: {
+  imageWrapper: {
+    height: 204,
+    borderRadius: 8,
+    overflow: 'hidden',
+    position: 'relative',
     width: '100%',
-    height: '100%',
-    // borderRadius removed here to avoid double clipping
   },
 });
 
