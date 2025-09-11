@@ -70,7 +70,10 @@ export function useFilteredEvents({
         const venue = venues.byId[venueId];
         if (!venue) return false;
         const matchLocation =
-          selectedAreaSet.has(venue.area) || selectedAreaSet.has(venue.city) || selectedAreaSet.has(venue.id);
+          selectedAreaSet.has(venue.area) ||
+          selectedAreaSet.has(venue.city) ||
+          selectedAreaSet.has(venue.id) ||
+          selectedAreaSet.has(venue.areaId);
         if (!matchLocation) return false;
       }
 
@@ -126,6 +129,6 @@ export function useFilteredEvents({
     selectedAccessibility,
     hasSelectedParking,
     hasSelectedSeats,
-    tags
+    tags,
   ]);
 }
