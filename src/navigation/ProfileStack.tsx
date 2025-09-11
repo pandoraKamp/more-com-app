@@ -48,19 +48,47 @@ export default function ProfileStack() {
             animation: 'none',
           }}
         />
-        <Stack.Screen name={PROFILE_ROUTES.LOGIN_ERROR} component={LoginErrorScreen} />
+        <Stack.Screen name={PROFILE_ROUTES.LOGIN_ERROR} component={LoginErrorScreen} options={{ animation: 'none' }} />
         <Stack.Screen name={PROFILE_ROUTES.MY_PROFILE} component={MyProfile} options={{ animation: 'none' }} />
-        <Stack.Screen name={PROFILE_ROUTES.IMAGE_VERIFICATION} component={ImageVerification} />
-        <Stack.Screen name={PROFILE_ROUTES.ACCOUNT_SETTINGS} component={SettingsLandingScreen} />
-        <Stack.Screen name={PROFILE_ROUTES.CHANGE_PASSWORD} component={ChangePassword} />
-        <Stack.Screen name={PROFILE_ROUTES.OTP} component={OTPScreen} />
-        <Stack.Screen name={PROFILE_ROUTES.PASSWORD_COMPLETION} component={PasswordCompletion} />
-        <Stack.Screen name={PROFILE_ROUTES.HELP_CENTER} component={HelpCenter} />
-        <Stack.Screen name={PROFILE_ROUTES.GENERAL_SETTINGS} component={GeneralSettings} />
-        <Stack.Screen name={PROFILE_ROUTES.SELECT_LANGUAGE} component={SelectLanguage} />
-        <Stack.Screen name={PROFILE_ROUTES.NOTIFICATION_SETTINGS} component={NotificationSettings} />
-        <Stack.Screen name={PROFILE_ROUTES.TERMS} component={Terms} />
-        <Stack.Screen name={PROFILE_ROUTES.PRIVACY_NOTICE} component={PrivacyNotice} />
+        <Stack.Screen
+          name={PROFILE_ROUTES.IMAGE_VERIFICATION}
+          component={ImageVerification}
+          options={{ animation: 'none' }}
+        />
+        <Stack.Screen
+          name={PROFILE_ROUTES.ACCOUNT_SETTINGS}
+          component={SettingsLandingScreen}
+          options={{ animation: 'none' }}
+        />
+        <Stack.Screen
+          name={PROFILE_ROUTES.CHANGE_PASSWORD}
+          component={ChangePassword}
+          options={{ animation: 'none' }}
+        />
+        <Stack.Screen name={PROFILE_ROUTES.OTP} component={OTPScreen} options={{ animation: 'none' }} />
+        <Stack.Screen
+          name={PROFILE_ROUTES.PASSWORD_COMPLETION}
+          component={PasswordCompletion}
+          options={{ animation: 'none' }}
+        />
+        <Stack.Screen name={PROFILE_ROUTES.HELP_CENTER} component={HelpCenter} options={{ animation: 'none' }} />
+        <Stack.Screen
+          name={PROFILE_ROUTES.GENERAL_SETTINGS}
+          component={GeneralSettings}
+          options={{ animation: 'none' }}
+        />
+        <Stack.Screen
+          name={PROFILE_ROUTES.SELECT_LANGUAGE}
+          component={SelectLanguage}
+          options={{ animation: 'none' }}
+        />
+        <Stack.Screen
+          name={PROFILE_ROUTES.NOTIFICATION_SETTINGS}
+          component={NotificationSettings}
+          options={{ animation: 'none' }}
+        />
+        <Stack.Screen name={PROFILE_ROUTES.TERMS} component={Terms} options={{ animation: 'none' }} />
+        <Stack.Screen name={PROFILE_ROUTES.PRIVACY_NOTICE} component={PrivacyNotice} options={{ animation: 'none' }} />
       </AuthenticatedNavigator>
     </FormProvider>
   );
