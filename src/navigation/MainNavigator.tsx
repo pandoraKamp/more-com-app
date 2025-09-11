@@ -65,7 +65,6 @@ export default function MainNavigator() {
       routeName === 'HomeScreen' ||
       routeName === 'Search' ||
       routeName === 'ExploreScreen' ||
-      routeName === 'MapScreen' ||
       routeName === 'Orders' ||
       routeName === 'Favourites' ||
       routeName === 'Login' ||
