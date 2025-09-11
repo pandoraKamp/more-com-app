@@ -46,6 +46,17 @@ const FilterChip = (props: Props) => {
       setSelectedSubCategoryIds(filters.subCategoryIds);
       setSelectedCity(filters.areaId);
     }
+    if (filters && filters.areaId) {
+      navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { fromHome: true } });
+      setSelectedKeyWord(title);
+      setSelectedCategory('all');
+      setSelectedCity(filters.areaId);
+    }
+    if (filters && filters.categoryId && filters.subCategoryIds.length === 0) {
+      navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { fromHome: true } });
+      setSelectedKeyWord(title);
+      setSelectedCategory(filters.categoryId);
+    }
   };
 
   return isLoading ? (
