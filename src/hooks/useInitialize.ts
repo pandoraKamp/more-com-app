@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 
 import { fetchUser } from '@api';
-import { useEventStore, useUserStore } from '@store';
+import { useAuthStore, useEventStore, useUserStore } from '@store';
 import {
   mapCarouselEventData,
   mapCategoriesData,
@@ -22,11 +22,20 @@ import {
   fetchKeywords,
   fetchVenues,
 } from '../api/home';
+import { getUserCookie } from '../api/auth';
 
-import { CarouselResponse, EventGroupResponse, HomeEventEntity, HomeVenueResponse, KeywordResponse } from '../types/events';
+import {
+  CarouselResponse,
+  EventGroupResponse,
+  HomeEventEntity,
+  HomeVenueResponse,
+  KeywordResponse,
+} from '../types/events';
 
 const useInitialize = () => {
-  const { setUser, selectedLanguage } = useUserStore();
+  const { user: appUser, setUser, selectedLanguage } = useUserStore();
+  const { tokens, setAuthCookie } = useAuthStore();
+
   const {
     venues,
     categories,
@@ -42,10 +51,10 @@ const useInitialize = () => {
     setEventGroupData,
     setVenueData,
   } = useEventStore();
-  const { data: user } = useMutation({
-    mutationFn: fetchUser,
+  const {} = useQuery({
+    queryKey: ['user'],
+    queryFn: fetchUser,
     retry: 2,
-    staleTime: 1000 * 60 * 5,
     onSuccess: (data) => {
       setUser(mapUserData(data));
     },
@@ -62,6 +71,16 @@ const useInitialize = () => {
         subCategories: mappedSubCategories,
         tags: result.tags,
       });
+    },
+    onError: (err) => {
+      console.log({ err });
+    },
+  });
+  const { mutate: getCookie } = useMutation({
+    mutationFn: getUserCookie,
+    onSuccess: (result: string) => {
+      console.log({ result });
+      setAuthCookie(result);
     },
     onError: (err) => {
       console.log({ err });
@@ -124,10 +143,6 @@ const useInitialize = () => {
   });
 
   useEffect(() => {
-    if (!user) fetchUser();
-  }, [user, selectedLanguage]);
-
-  useEffect(() => {
     if (homeVenues.ids.length === 0) getHomeVenues();
   }, [homeVenues, selectedLanguage]);
 
@@ -150,6 +165,11 @@ const useInitialize = () => {
   useEffect(() => {
     if (categories.ids.length === 0) getEventGroups();
   }, [categories, selectedLanguage]);
+
+  // useEffect(() => {
+  //   if (tokens)
+  //     getCookie({ AccessToken: tokens.accessToken, IdToken: tokens.idToken, RefreshToken: tokens.refreshToken });
+  // }, [categories, selectedLanguage]);
 
   useEffect(() => {
     setLoading(
@@ -178,7 +198,7 @@ const useInitialize = () => {
     categories,
     homeVenues,
   ]);
-  return { user };
+  return { user: appUser };
 };
 
 export default useInitialize;
