@@ -43,6 +43,11 @@ class MainApplication : Application(), ReactApplication {
       // If you opted-in for the New Architecture, we load the native entry point for this app.
       load()
     }
+    IntercomModule.initialize(
+      this,
+      "android_sdk-890ac696254d2f7a8f862f7a81d0a659b2ad7a23",
+      "emurbqpt"                                           
+    )
     MapsInitializer.setApiKey("DAEDAN6sTgwKhSQqolM7Pht0aUmmd3ft3KZbEuoOywPbyv5kJbU4aWraYUkFRKykKr8DO77cOYR8rC5RDjS94JVh6qmO6638Pi1TTQ=="); 
     MapsInitializer.initialize(this, "DAEDAN6sTgwKhSQqolM7Pht0aUmmd3ft3KZbEuoOywPbyv5kJbU4aWraYUkFRKykKr8DO77cOYR8rC5RDjS94JVh6qmO6638Pi1TTQ==");
   }
