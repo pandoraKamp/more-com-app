@@ -12,6 +12,8 @@ import {
   KeywordEntity,
   KeywordResponse,
   HomeKeyword,
+  CarouselEventEntity,
+  CarouselResponse,
 } from '../types/events';
 import { ACCESSIBILITY_OPTIONS } from '../constants/search';
 
@@ -63,7 +65,7 @@ const getAccessibility = (event: EventEntity) => {
 };
 
 export const mapHomeEventData = (events: HomeEventEntity[]): { finalEvents: Entity<HomeEventEntity> } => {
-  if (events.length === 0)
+  if (!events || events.length === 0)
     return {
       byId: {},
       ids: [],
@@ -90,6 +92,35 @@ export const mapHomeEventData = (events: HomeEventEntity[]): { finalEvents: Enti
           isPopular: event.isPopular,
           isFeatured: event.isFeatured,
           isRecentlyAdded: event.isRecentlyAdded,
+          redirectUrl: event.redirectUrl,
+        },
+      };
+      finalEvents.ids = [...finalEvents.ids, event.eventGroupId];
+    }
+  });
+  return finalEvents;
+};
+
+export const mapCarouselEventData = (events: CarouselResponse): { finalEvents: Entity<CarouselEventEntity> } => {
+  if (!events || events.length === 0)
+    return {
+      byId: {},
+      ids: [],
+    };
+
+  let finalEvents = {
+    byId: {},
+    ids: [],
+  };
+  console.log({events})
+  events.map((event: CarouselEventEntity) => {
+    if (!finalEvents.byId[event.eventGroupId]) {
+      finalEvents.byId = {
+        ...finalEvents.byId,
+
+        [event.eventGroupId]: {
+          id: event.eventGroupId,
+          imageUrl: `https://www.more.com${event.imageUrl}`,
           redirectUrl: event.redirectUrl,
         },
       };
