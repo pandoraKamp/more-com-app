@@ -11,7 +11,7 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
   const { selectedLanguage } = useUserStore();
   const [isSplashDone, setIsSplashDone] = useState(false);
   const { refresh } = useAuthStore();
-  const {user} = useInitialize();
+  const { user } = useInitialize();
   // If we have the user's tokens we can log them in
   useEffect(() => {
     (async () => {
@@ -60,7 +60,7 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
         }
       }
     })();
-  }, [user, updateUserParameters]);
+  }, [user, updateUserParameters, selectedLanguage]);
 
   return isSplashDone ? <>{children}</> : <SplashScreen onAnimationFinish={() => setIsSplashDone(true)} />;
 }
