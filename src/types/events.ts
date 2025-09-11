@@ -126,6 +126,7 @@ export type VenueEntity = {
   longitude: number;
   city: string;
   area: string;
+  areaId: number;
   redirectUrl: string;
 };
 
