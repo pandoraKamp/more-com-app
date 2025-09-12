@@ -1,15 +1,19 @@
-import Spacer from '@components/Spacer';
 import Intercom, { Visibility } from '@intercom/intercom-react-native';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useFocusEffect } from '@react-navigation/native';
-import GenericCard from '@screens/Search/GenericCard';
-import { useEventStore, useUserStore } from '@store';
-import { Theme } from '@theme';
 import { useT } from '@transifex/react';
-import { useCallback, useRef } from 'react';
-import { FlatList, Platform, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { FlatList, Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { useEventStore, useUserStore } from '@store';
+
+import GenericCard from '@screens/Search/GenericCard';
 import FavouritesEmptyState from './FavouritesEmptyState';
+import Header from './Header';
+import Spacer from '@components/Spacer';
+
+import { Theme } from '@theme';
 
 const Footer = () => <Spacer spacing={120} />;
 const Separator = () => {
@@ -23,10 +27,21 @@ const FavouritesScreen = ({ navigation }) => {
   const { favorites, events, setSelectedCategory } = useEventStore();
   const { selectedCountry, selectedLanguage } = useUserStore();
   const flatListRef = useRef<FlatList<number>>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const skeletonItems = [
+    'skeleton-1',
+    'skeleton-2',
+    'skeleton-3',
+    'skeleton-4',
+    'skeleton-5',
+    'skeleton-6',
+    'skeleton-7',
+  ];
+  const data = isLoading ? skeletonItems : favorites;
 
   const handleNavigation = () => {
     setSelectedCategory('all');
-    navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { fromHome: true } });
+    navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { redirectUrl: 'FavouritesStack' } });
   };
 
   const EmptyState = useCallback(() => <FavouritesEmptyState onPress={handleNavigation} />, []);
@@ -40,32 +55,37 @@ const FavouritesScreen = ({ navigation }) => {
     ({ item }: { item: number }) => {
       const event = events.byId[item];
       const url = `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/tickets${
-        event.redirectUrl
+        event?.redirectUrl
       }`;
 
       return (
         <GenericCard
-          imageUrl={event.imageUrl}
-          title={event.name}
-          dates={event.dates}
-          venue={event.venue}
+          imageUrl={event?.imageUrl}
+          title={event?.name}
+          dates={event?.dates}
+          venue={event?.venue}
           isFavorite
-          isLoading={false}
+          isLoading={isLoading}
           style={{ width: '100%' }}
           url={url}
         />
       );
     },
-    [favorites, selectedCountry, selectedLanguage],
+    [favorites, selectedCountry, selectedLanguage, isLoading],
   );
+
+  useEffect(() => {
+    setTimeout(() => setIsLoading(false), 2000);
+  }, []);
 
   return (
     <View style={[styles.screen, { paddingTop: top, paddingBottom: bottom }]}>
       <View style={styles.titleContainer}>
-        <Text style={styles.title}>{t('Favourites')}</Text>
+        <Header title={t('Favourites')} canGoBack={false} isLoading={isLoading} />
+        <Spacer spacing={24} />
         <FlatList
           ref={flatListRef}
-          data={favorites}
+          data={data}
           keyExtractor={(item) => item.toString()}
           renderItem={renderEventItem}
           onEndReachedThreshold={0.5}
