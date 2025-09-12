@@ -48,19 +48,6 @@ const EventDetailsScreen = ({ navigation }) => {
     //   },
     //   true,
     // );
-    CookieManager.set(
-      currentUrl ?? 'http://www.more.com',
-      {
-        name: '.Auth.Token',
-        value: tokens?.accessToken,
-        httpOnly: false,
-        secure: true,
-        domain: '.more.com',
-        path: '/',
-        version: '1',
-      },
-      true,
-    );
   }, [tokens, authCookie]);
 
   useEffect(() => {
