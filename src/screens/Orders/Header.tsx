@@ -32,7 +32,7 @@ export default function Header({
           isLoading={true}
           useAnimatedDriver={true}
           boneColor={Theme.colors.grey[600]}
-          layout={[{ key: 'switch', width: 134, height: 36, borderRadius: 4 }]}
+          layout={[{ key: 'switch', width: 134, height: 16, borderRadius: 4 }]}
         />
       ) : (
         <View style={styles.titleContainer}>
