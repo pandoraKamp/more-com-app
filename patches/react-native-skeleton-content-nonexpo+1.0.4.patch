@@ -8,14 +8,14 @@ index 0327c18..79daa0c 100644
                          easing: this.props.easing,
 -                        delay: this.props.duration
 +                        delay: this.props.duration,
-+                        useNativeDriver: false
++                        useNativeDriver: true
                      }),
                      react_native_1.Animated.timing(this.animationPulse, {
                          toValue: 0,
                          easing: this.props.easing,
 -                        duration: this.props.duration / 2
 +                        duration: this.props.duration / 2,
-+                        useNativeDriver: false
++                        useNativeDriver: true
                      })
                  ])).start();
              }
@@ -25,7 +25,7 @@ index 0327c18..79daa0c 100644
                      duration: this.props.duration,
 -                    easing: this.props.easing
 +                    easing: this.props.easing,
-+                    useNativeDriver: false
++                    useNativeDriver: true
                  })).start();
              }
          };
