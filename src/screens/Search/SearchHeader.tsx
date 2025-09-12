@@ -13,33 +13,27 @@ import Spacer from '@components/Spacer';
 import { Theme } from '@theme';
 
 type SearchHeaderProps = {
-  fromHome?: boolean;
+  redirectUrl?: string;
   onPress: () => void;
 };
 
 const SearchHeader = (props: SearchHeaderProps) => {
-  const { fromHome, onPress } = props;
+  const { redirectUrl, onPress } = props;
   const navigation = useNavigation();
   const t = useT();
   const { resetFilters } = useEventStore();
   const { reset } = useFormContext();
-
   const resetScreen = useCallback(() => {
     reset();
     resetFilters();
   }, []);
 
   const handleBack = () => {
-    if (fromHome) {
-      navigation.dispatch(
-        CommonActions.reset({
-          index: 0,
-          routes: [{ name: 'HomeStack' }],
-        }),
-      );
-
+    if (redirectUrl) {
+      navigation.navigate(redirectUrl);
       resetScreen();
     } else {
+      console.log({redirectUrl}, navigation.getState());
       navigation.goBack();
     }
   };
@@ -90,4 +84,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default memo(SearchHeader, (prev, next) => prev.onPress === next.onPress && prev.fromHome === next.fromHome);
+export default memo(SearchHeader, (prev, next) => prev.onPress === next.onPress && prev.redirectUrl === next.redirectUrl);

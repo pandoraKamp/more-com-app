@@ -20,7 +20,7 @@ const HomeSectionHeader = (props: HomeSectionHeaderProps) => {
 
   const handleNavigation = () => {
     setSelectedCategory(categoryId);
-    navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { fromHome: true } });
+    navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { redirectUrl: 'HomeStack' } });
   };
 
   return isLoading ? (

@@ -21,13 +21,14 @@ import FiltersSheet from './FiltersSheet';
 
 import { Theme } from '@theme';
 import { FORM_FIELDS } from '../../constants/search';
+import GenericCard from '@screens/Search/GenericCard';
 
 type ExploreScreenProps = {
   navigation: any;
   route: {
     params: {
       categoryId: number;
-      fromHome?: boolean;
+      redirectUrl?: string;
     };
   };
 };
@@ -71,12 +72,11 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   const PAGE_SIZE = 50;
   const [page, setPage] = useState(1);
   const { navigation, route } = props;
-  const fromHome = route.params?.fromHome || false;
+  const redirectUrl = route.params?.redirectUrl || false;
   const flatListRef = useRef<FlatList<number>>(null);
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const { top, bottom } = useSafeAreaInsets();
   const { selectedLanguage, selectedCountry } = useUserStore();
-
   const categoryId = useEventStore((state) => state.selectedCategory);
   const selectedSubCategoryIds = useEventStore((state) => state.selectedSubCategoryIds);
   const events = useEventStore((state) => state.events);
@@ -111,12 +111,11 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     FORM_FIELDS.SORTING,
     FORM_FIELDS.SELECTED_TAGS,
   ]);
-
   const nearbyVenueIds = useMemo(
     () => (hasSelectedNearMe ? getNearbyVenues(venues.byId, venues.ids, userCoords, 200) : []),
     [hasSelectedNearMe, userCoords],
   );
-
+  
   const selectedCities = useMemo(
     () =>
       selectedCity ? [...selectedAreas, ...selectedVenueIds, selectedCity] : [...selectedAreas, ...selectedVenueIds],
@@ -142,7 +141,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   }, [navigation]);
 
   const filteredEvents = useFilteredEvents({
-    shouldFilter: isFocused && (formState.isSubmitted || !formState.isDirty),
+    shouldFilter:  (formState.isSubmitted || !formState.isDirty),
     events,
     venues,
     categoryId,
@@ -180,7 +179,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
       }`;
 
       return (
-        <HomeArtCard
+        <GenericCard
           imageUrl={event.imageUrl}
           title={event.name}
           dates={event.dates}
@@ -199,7 +198,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     <View style={[styles.container, { paddingTop: top, paddingBottom: bottom }]}>
       <View style={{ flex: 1 }}>
         <View style={{ paddingHorizontal: 16 }}>
-          <SearchHeader onPress={() => navigation.navigate('SearchScreen')} fromHome={fromHome} />
+          <SearchHeader onPress={() => navigation.navigate('SearchScreen')} redirectUrl={redirectUrl} />
         </View>
         <ExploreHeader categoryId={categoryId} isAllEvents={isAllEvents} onPressFilters={onPressFilters} />
         <FlatList

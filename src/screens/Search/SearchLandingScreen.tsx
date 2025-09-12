@@ -27,7 +27,8 @@ const SearchLandingScreen = () => {
   const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
   const tabBarHeight = useBottomTabBarHeight();
 
-  const menuItems = useMemo(() => categories.filter((categoryId: string) => CATEGORIES.includes(categoryId)),
+  const menuItems = useMemo(
+    () => categories.filter((categoryId: string) => CATEGORIES.includes(categoryId)),
     [categories],
   );
 
@@ -44,7 +45,7 @@ const SearchLandingScreen = () => {
   }, []);
 
   const handleNavigateToCategory = useCallback((categoryId: string) => {
-    navigation.navigate('ExploreScreen');
+    navigation.navigate('ExploreScreen', { redirectUrl: 'Search' });
     setSelectedCategory(categoryId);
   }, []);
 

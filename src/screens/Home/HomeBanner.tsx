@@ -22,7 +22,7 @@ const HomeBanner = (props: HomeBannerProps) => {
 
   const handleNavigation = () => {
     setSelectedCategory('all');
-    navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { fromHome: true } });
+    navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { redirectUrl: 'HomeStack'} });
   };
 
   return isLoading ? null : (
