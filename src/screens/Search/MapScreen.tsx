@@ -3,6 +3,7 @@ import { SafeAreaView, StyleSheet, View } from 'react-native';
 import Geolocation from 'react-native-geolocation-service';
 import Intercom, { Visibility } from '@intercom/intercom-react-native';
 import { useFocusEffect } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useUserStore } from '@store';
 import { requestLocationPermission } from '../../helpers/permissions';
@@ -21,6 +22,7 @@ const MapScreen = ({ navigation }) => {
   const [showEvents, setShowEvents] = useState(false);
   const { isHuaweiDevice } = useUserStore();
   const [userLocation, setUserLocation] = useState(null);
+  const { top } = useSafeAreaInsets();
 
   useFocusEffect(() => {
     Intercom.setLauncherVisibility(Visibility.GONE);
@@ -60,7 +62,7 @@ const MapScreen = ({ navigation }) => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={[styles.container, { paddingTop: top }]}>
       <View style={{ paddingHorizontal: 16 }}>
         <SearchHeader onPress={() => navigation.navigate('SearchScreen')} />
       </View>
@@ -87,7 +89,7 @@ const MapScreen = ({ navigation }) => {
           />
         ) : null}
       </View>
-    </SafeAreaView>
+    </View>
   );
 };
 
