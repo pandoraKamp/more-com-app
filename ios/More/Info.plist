@@ -46,7 +46,7 @@
 	<key>NSLocationAlwaysUsageDescription</key>
 	<string>We need access to your location</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string></string>
+	<string>We use your location to show events near you.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>We need access to add photos to your library</string>
 	<key>NSPhotoLibraryUsageDescription</key>

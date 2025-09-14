@@ -1,10 +1,11 @@
 import React, { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Dimensions, FlatList, Platform, StyleSheet, View } from 'react-native';
-import Carousel from 'react-native-reanimated-carousel';
+import Carousel, { TAnimationStyle, WithAnimation } from 'react-native-reanimated-carousel';
 
 import { useEventStore, useUserStore } from '@store';
 
-import HomeArtCard from '../Home/HomeArtsCard';
+import GenericCard from './GenericCard';
+import { interpolate } from 'react-native-reanimated';
 
 type MapsCarouselProps = {
   selectedEventId: number | null;
@@ -22,7 +23,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
   const CARD_WIDTH = SCREEN_WIDTH * 0.8;
   const ref = useRef(null);
   const { selectedLanguage, selectedCountry } = useUserStore();
-  const CAROUSEL_HEIGHT = useMemo(() => (Platform.OS === 'android' ? 120 : 80), [Platform]);
+  const CAROUSEL_HEIGHT = useMemo(() => (Platform.OS === 'android' ? 120 : 88), [Platform]);
   const flatListRef = useRef<FlatList>(null);
   const [showEvents, setShowEvents] = useState(true);
 
@@ -49,26 +50,22 @@ const MapsCarousel = (props: MapsCarouselProps) => {
   const renderItem = ({ item }: { item: number }) => {
     const event = events.byId[item];
     return (
-      <View style={{ height: 80 }}>
-        <HomeArtCard
+        <GenericCard
           imageUrl={event.imageUrl}
           title={event.name}
           dates={event.dates}
           venue={event.venue}
           isFavorite={favorites.includes(item)}
           isLoading={false}
-          style={[{ width: CARD_WIDTH }, styles.cardItem]}
           url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
         />
-      </View>
     );
   };
 
   const renderSingleItem = ({ item }: { item: number }) => {
     const event = events.byId[item];
     return (
-      <View style={{ height: 80 }}>
-        <HomeArtCard
+        <GenericCard
           imageUrl={event.imageUrl}
           title={event.name}
           dates={event.dates}
@@ -78,9 +75,14 @@ const MapsCarousel = (props: MapsCarouselProps) => {
           style={[{ width: SCREEN_WIDTH - 32 }, { marginHorizontal: 16 }]}
           url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
         />
-      </View>
     );
   };
+
+  const modeConfig = React.useMemo(() => ({
+    parallaxScrollingOffset: 70,
+    parallaxScrollingScale: 1,
+    parallaxAdjacentItemScale: 1,
+  }), []);
 
   return showEvents ? (
     <View style={[styles.floatingList, { height: CAROUSEL_HEIGHT }]} pointerEvents="box-none">
@@ -121,11 +123,8 @@ const MapsCarousel = (props: MapsCarouselProps) => {
           width={SCREEN_WIDTH}
           mode="parallax"
           pagingEnabled={true}
-          modeConfig={{
-            parallaxScrollingOffset: 70,
-            parallaxScrollingScale: 1,
-            parallaxAdjacentItemScale: 1,
-          }}
+          modeConfig={modeConfig}
+          windowSize={3}
           panGestureHandlerProps={{ activeOffsetX: [-10, 10] }}
           height={CAROUSEL_HEIGHT}
           onSnapToItem={onSnapToItem}
@@ -140,12 +139,13 @@ const styles = StyleSheet.create({
   floatingList: {
     position: 'absolute',
     bottom: 80,
+    // left: 16,
     left: 0,
     right: 0,
     zIndex: 10,
   },
   cardItem: {
-    height: 80,
+    height: 88,
     marginHorizontal: 8,
   },
 });
