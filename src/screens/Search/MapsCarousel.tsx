@@ -1,11 +1,11 @@
 import React, { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Dimensions, FlatList, Platform, StyleSheet, View } from 'react-native';
-import Carousel, { TAnimationStyle, WithAnimation } from 'react-native-reanimated-carousel';
+import Carousel from 'react-native-reanimated-carousel';
 
 import { useEventStore, useUserStore } from '@store';
 
 import GenericCard from './GenericCard';
-import { interpolate } from 'react-native-reanimated';
+import Spacer from '@components/Spacer';
 
 type MapsCarouselProps = {
   selectedEventId: number | null;
@@ -16,75 +16,98 @@ type MapsCarouselProps = {
   setSelectedEventId: Dispatch<SetStateAction<number | null>>;
 };
 
+const SIDE_INSET = 16; // space at the very left/right of the carousel
+
 const MapsCarousel = (props: MapsCarouselProps) => {
-  const { visibleEvents, mapRef, selectedEventId, setSelectedEventId } = props;
-  const { venues, events, favorites } = useEventStore();
+  const { visibleEvents, selectedEventId, setSelectedEventId } = props;
+  const { events, favorites } = useEventStore();
   const SCREEN_WIDTH = Dimensions.get('window').width;
+  const PAGE_WIDTH = SCREEN_WIDTH - SIDE_INSET * 4; // page narrower than screen
   const CARD_WIDTH = SCREEN_WIDTH * 0.8;
   const ref = useRef(null);
   const { selectedLanguage, selectedCountry } = useUserStore();
   const CAROUSEL_HEIGHT = useMemo(() => (Platform.OS === 'android' ? 120 : 88), [Platform]);
   const flatListRef = useRef<FlatList>(null);
-  const [showEvents, setShowEvents] = useState(true);
 
+  // In the effect that does programmatic scrolls:
   useEffect(() => {
-    setShowEvents(visibleEvents.includes(selectedEventId));
-  }, [selectedEventId, visibleEvents]);
-
-  useEffect(() => {
-    const index = visibleEvents.findIndex((id) => id === selectedEventId);
+    if (isUserSwipingRef.current) return; // <-- ignore while a user fling is active
+    const index = visibleEvents.indexOf(selectedEventId ?? -1);
     if (index !== -1) {
-      setTimeout(() => ref?.current?.scrollTo({ index, animated: false }), 0);
-      flatListRef.current?.scrollToIndex({ index, animated: false });
+      ref.current?.scrollTo({ index, animated: false });
+      flatListRef.current?.scrollToIndex?.({ index, animated: false });
     }
   }, [selectedEventId, visibleEvents]);
 
   const onSnapToItem = useCallback(
     (index: number) => {
+      // Only update selection once we’ve fully settled
       const eventId = visibleEvents[index];
-      setSelectedEventId(eventId);
+      if (eventId !== selectedEventId) setSelectedEventId(eventId);
     },
-    [visibleEvents, events, venues, mapRef],
+    [visibleEvents, selectedEventId, setSelectedEventId],
   );
 
-  const renderItem = ({ item }: { item: number }) => {
-    const event = events.byId[item];
-    return (
-        <GenericCard
-          imageUrl={event.imageUrl}
-          title={event.name}
-          dates={event.dates}
-          venue={event.venue}
-          isFavorite={favorites.includes(item)}
-          isLoading={false}
-          url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
-        />
-    );
-  };
+  const renderItem = useCallback(
+    ({ item }: { item: number }) => {
+      const event = events.byId[item];
+      return (
+        <>
+          <GenericCard
+            style={{ width: SCREEN_WIDTH * 0.8 }}
+            imageUrl={event.imageUrl}
+            title={event.name}
+            dates={event.dates}
+            venue={event.venue}
+            isFavorite={favorites.includes(item)}
+            isLoading={false}
+            url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
+          />
+          <Spacer spacing={16} horizontal/>
+        </>
+      );
+    },
+    [events.byId, favorites, selectedCountry, selectedLanguage?.code, SCREEN_WIDTH],
+  );
 
   const renderSingleItem = ({ item }: { item: number }) => {
     const event = events.byId[item];
     return (
-        <GenericCard
-          imageUrl={event.imageUrl}
-          title={event.name}
-          dates={event.dates}
-          venue={event.venue}
-          isFavorite={favorites.includes(item)}
-          isLoading={false}
-          style={[{ width: SCREEN_WIDTH - 32 }, { marginHorizontal: 16 }]}
-          url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
-        />
+      <GenericCard
+        imageUrl={event.imageUrl}
+        title={event.name}
+        dates={event.dates}
+        venue={event.venue}
+        isFavorite={favorites.includes(item)}
+        isLoading={false}
+        style={[{ width: SCREEN_WIDTH - 32 }, { marginHorizontal: 16 }]}
+        url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
+      />
     );
   };
 
-  const modeConfig = React.useMemo(() => ({
-    parallaxScrollingOffset: 70,
-    parallaxScrollingScale: 1,
-    parallaxAdjacentItemScale: 1,
-  }), []);
+  const modeConfig = React.useMemo(
+    () => ({
+      parallaxScrollingOffset: 70,
+      parallaxScrollingScale: 1,
+      parallaxAdjacentItemScale: 1,
+    }),
+    [],
+  );
 
-  return showEvents ? (
+  const isUserSwipingRef = useRef(false);
+  let swipeIdleTimer: ReturnType<typeof setTimeout> | null = null;
+
+  // Mark "swiping" whenever progress changes; clear a moment after it stops.
+  const onProgressChange = useCallback((_offsetProgress: number, _absoluteProgress: number) => {
+    isUserSwipingRef.current = true;
+    if (swipeIdleTimer) clearTimeout(swipeIdleTimer);
+    swipeIdleTimer = setTimeout(() => {
+      isUserSwipingRef.current = false;
+    }, 120);
+  }, []);
+
+  return (
     <View style={[styles.floatingList, { height: CAROUSEL_HEIGHT }]} pointerEvents="box-none">
       {visibleEvents.length === 1 ? (
         renderSingleItem({ item: visibleEvents[0] })
@@ -115,31 +138,31 @@ const MapsCarousel = (props: MapsCarouselProps) => {
       ) : (
         <Carousel
           ref={ref}
-          keyExtractor={(item: string) => item}
+          keyExtractor={(item, index) => `${item}-${index}`}
           vertical={false}
           loop={visibleEvents.length > 2}
           autoPlay={false}
           data={visibleEvents}
-          width={SCREEN_WIDTH}
-          mode="parallax"
+          width={PAGE_WIDTH}
+          height={CAROUSEL_HEIGHT}
+          style={{ width: SCREEN_WIDTH, paddingHorizontal: SIDE_INSET }}
           pagingEnabled={true}
           modeConfig={modeConfig}
-          windowSize={3}
+          windowSize={2}
           panGestureHandlerProps={{ activeOffsetX: [-10, 10] }}
-          height={CAROUSEL_HEIGHT}
           onSnapToItem={onSnapToItem}
           renderItem={renderItem}
+          onProgressChange={onProgressChange}
         />
       )}
     </View>
-  ) : null;
+  );
 };
 
 const styles = StyleSheet.create({
   floatingList: {
     position: 'absolute',
     bottom: 80,
-    // left: 16,
     left: 0,
     right: 0,
     zIndex: 10,

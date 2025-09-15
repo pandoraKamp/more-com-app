@@ -87,7 +87,7 @@ const GenericCard = (props: GenericCardProps) => {
     </View>
   ) : (
     <Pressable style={[styles.container, { width: 0.8 * screenWidth }, style]} onPress={handleCardPress}>
-      <FastImage source={{ uri: imageUrl }} style={styles.image} defaultSource={placeholderImage} />
+      <FastImage key={imageUrl} source={{ uri: imageUrl }} style={styles.image} defaultSource={placeholderImage} />
       <Spacer spacing={8} horizontal />
       <View style={styles.innerContainer}>
         <View>
@@ -159,7 +159,7 @@ export default memo(
   (prev, next) =>
     prev.imageUrl === next.imageUrl &&
     prev.title === next.title &&
-    prev.date === next.date &&
+    prev.dates === next.dates &&
     prev.venue === next.venue &&
     prev.isFavorite === next.isFavorite &&
     prev.url === next.url,

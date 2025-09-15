@@ -1,15 +1,12 @@
 import React, { useRef, useEffect } from 'react';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { StyleSheet, Text } from 'react-native';
 
 import { Theme } from '@theme';
 
 const ClusterMarker = React.memo(({ pointCount, selected }: { pointCount: number; selected: boolean }) => {
   const scale = useSharedValue(1);
+  const is3Digit = pointCount.toString().length === 3;
 
   useEffect(() => {
     if (selected) {
@@ -31,6 +28,9 @@ const ClusterMarker = React.memo(({ pointCount, selected }: { pointCount: number
         styles.cluster,
         {
           backgroundColor: selected ? Theme.colors.purple[900] : Theme.colors.purple[500],
+          height: is3Digit ? 28 : 22,
+          width: is3Digit ? 28 : 22,
+          borderRadius: is3Digit ? 14 : 11,
         },
         animatedStyle,
       ]}
@@ -42,9 +42,6 @@ const ClusterMarker = React.memo(({ pointCount, selected }: { pointCount: number
 
 const styles = StyleSheet.create({
   cluster: {
-    borderRadius: 11,
-    height: 22,
-    width: 22,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,

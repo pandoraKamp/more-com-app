@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { forwardRef, useCallback, useMemo, useRef } from 'react';
 import { Platform, StyleSheet } from 'react-native';
 import MapView from 'react-native-map-clustering';
@@ -12,7 +12,6 @@ import EventMarker from './EventMarker';
 import ClusterMarker from './ClusterMarker';
 
 import { GREECE_COORDS } from '../../constants/search';
-import { Theme } from '@theme';
 
 type CustomMapProps = {
   userLocation: { latitude: number; longitude: number } | null;
@@ -91,7 +90,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
 
       return (
         <Marker
-          key={`marker-${eventId}-${isSelected ? 'selected' : 'default'}`}
+          key={`marker-${eventId}`}
           coordinate={coordinates}
           zIndex={index}
           tracksViewChanges={false}
@@ -115,7 +114,11 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     };
     const leaves = superClusterRef?.current.getLeaves(id, Infinity);
     const isClusterSelected = leaves.some((leaf: Leaf) => leaf.properties.eventId === selectedEventId);
-    const allSameVenue = leaves.every((leaf) => leaf.properties.venueId === leaves[0].properties.venueId);
+    const allSameVenue = leaves.every(
+      (leaf: Leaf) =>
+        leaf.properties.coordinate.latitude === leaves[0].properties.coordinate.latitude &&
+        leaf.properties.coordinate.longitude === leaves[0].properties.coordinate.longitude,
+    );
     const onClusterPress = () => {
       if (allSameVenue) {
         const { eventId } = leaves[0].properties;
@@ -126,7 +129,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     };
     return (
       <Marker
-        key={`cluster-${id}-${isClusterSelected ? 'selected' : 'default'}`}
+        key={`cluster-${id}`}
         coordinate={coordinate}
         onPress={onClusterPress}
         cluster={true}
@@ -183,21 +186,6 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       {renderUserMarker}
     </MapView>
   );
-});
-
-const styles = StyleSheet.create({
-  customMarker: {
-    height: 15,
-    width: 15,
-    backgroundColor: Theme.colors.purple[500],
-    borderRadius: 7.5,
-  },
-  selectedMarker: {
-    height: 24,
-    width: 24,
-    backgroundColor: Theme.colors.purple[900],
-    borderRadius: 12,
-  },
 });
 
 export default CustomMap;
