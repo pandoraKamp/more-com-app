@@ -1,4 +1,4 @@
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useT } from '@transifex/react';
 
 import { PrimaryButton } from '@components/buttons';
@@ -7,28 +7,43 @@ import Spacer from '@components/Spacer';
 
 import { useAuthStore, useUserStore } from '@store';
 
-import { Theme } from '@theme';
+import LottieView from 'lottie-react-native';
+import { useEffect } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-type LoginProps = {
-  onGuestPress: () => void;
-};
+const gradient = require('../../../assets/animations/onboarding.json');
+const wordings = require('../../../assets/animations/Text.json');
 
-const SignIn = (props: LoginProps) => {
-  const { onGuestPress } = props;
+const SignIn = () => {
   const t = useT();
+  const { top, bottom } = useSafeAreaInsets();
   const { login } = useAuthStore();
+  const { tokens } = useAuthStore();
+  const { hasCompletedOnboarding, setHasCompletedOnboarding } = useUserStore();
+
+  const finishOnboarding = async () => {
+    setTimeout(() => setHasCompletedOnboarding(true), 200);
+  };
+
+  useEffect(() => {
+    if (tokens?.accessToken) {
+      finishOnboarding();
+    }
+  }, [tokens?.accessToken, hasCompletedOnboarding]);
 
   return (
-    <View style={styles.container}>
-      <Spacer spacing={16} />
-      <Text style={styles.subtitle}>{t('Sign in or create an account to unlock all features.')}</Text>
-      <Spacer spacing={24} />
-      <View style={styles.imageContainer}>
-        <Image source={require('../../../assets/images/profile_3d.png')} style={styles.image} />
+    <View style={[styles.container, { paddingBottom: bottom, paddingTop: top }]}>
+      <LottieView source={gradient} autoPlay loop={true} style={StyleSheet.absoluteFillObject} />
+      <LottieView
+        source={wordings}
+        autoPlay
+        loop={true}
+        style={{ position: 'absolute', width: 214, height: 240, top: 88, left: 16 }}
+      />
+      <View style={[styles.actions, { paddingBottom: bottom + 32 }]}>
+        <PrimaryButton primaryLabel={t('Sign in')} onPress={login} />
         <Spacer spacing={16} />
-        <PrimaryButton primaryLabel="Sign in" onPress={() => login()} />
-        <Spacer spacing={16} />
-        <SecondaryButton label="Continue as guest" onPress={onGuestPress} outline />
+        <SecondaryButton label={t('Continue as guest')} onPress={finishOnboarding} outline />
       </View>
     </View>
   );
@@ -36,28 +51,21 @@ const SignIn = (props: LoginProps) => {
 
 const styles = StyleSheet.create({
   container: {
-    padding: 16,
+    flex: 1,
   },
-  imageContainer: {
+  wordingAnimation: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    bottom: 0,
     alignItems: 'center',
   },
-  image: {
-    width: 84,
-    height: 84,
-  },
-  title: {
-    color: Theme.colors.darkBlue[500],
-    fontSize: Theme.fonts.fontSize.body2,
-    fontFamily: Theme.fonts.fontFamily.semibold,
-    includeFontPadding: false,
-    lineHeight: 18,
-  },
-  subtitle: {
-    color: Theme.colors.darkBlue[500],
-    fontSize: Theme.fonts.fontSize.body2,
-    fontFamily: Theme.fonts.fontFamily.normal,
-    includeFontPadding: false,
-    lineHeight: 18,
+  actions: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    bottom: 0,
+    alignItems: 'center',
   },
 });
 export default SignIn;

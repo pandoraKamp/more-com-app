@@ -1,77 +1,62 @@
 import { useEffect, useRef } from 'react';
-import { useT } from '@transifex/react';
-import { Dimensions, InteractionManager, StyleSheet, View } from 'react-native';
+import { Animated, Dimensions, Easing, StyleSheet, View } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import LocationPremissions from './LocationPermissions';
 import LottieView from 'lottie-react-native';
 
-import { useAuthStore, useUserStore } from '@store';
+import { useUserStore } from '@store';
 
 import NotificationsPremissions from './NotificationsPermissions';
-import SignIn from './SignIn';
 
 import { Theme } from '@theme';
+import Cookies from './Cookies';
 
+const animation = require('../../../assets/animations/onboarding.json');
 
-const OnboardingScreen = () => {
-  const t = useT();
-  const { tokens } = useAuthStore();
+const OnboardingScreen = ({ navigation }) => {
   const actionSheetRef = useRef<ActionSheetRef>(null);
+  const lottieRef = useRef<LottieView>(null); // ← add
+  const fade = useRef(new Animated.Value(0)).current; // ← add
   const { width, height } = Dimensions.get('window');
-  const {
-    hasCompletedOnboarding,
-    hasCompletedLocationStep,
-    hasCompletedNotificationStep,
-    hasCompletedSignInStep,
-    hasCompletedBiometricsStep,
-    hasCompletedQuickPinStep,
-    setHasCompletedOnboarding,
-  } = useUserStore();
+  const { hasAcceptedCookies, hasCompletedLocationStep, hasCompletedNotificationStep } = useUserStore();
 
-  const FIRST_STEP = !hasCompletedLocationStep;
-  const SECOND_STEP = hasCompletedLocationStep && !hasCompletedNotificationStep;
-  const THIRD_STEP = hasCompletedLocationStep && hasCompletedNotificationStep && !hasCompletedSignInStep;
-  const FOURTH_STEP =
-    hasCompletedLocationStep && hasCompletedNotificationStep && hasCompletedSignInStep && !hasCompletedBiometricsStep;
-  const FIFTH_STEP =
-    hasCompletedLocationStep &&
-    hasCompletedNotificationStep &&
-    hasCompletedSignInStep &&
-    hasCompletedBiometricsStep &&
-    !hasCompletedQuickPinStep;
+  const FIRST_STEP = !hasAcceptedCookies;
+  const SECOND_STEP = hasAcceptedCookies && !hasCompletedLocationStep;
+  const THIRD_STEP = hasAcceptedCookies && hasCompletedLocationStep && !hasCompletedNotificationStep;
 
   useEffect(() => {
-    const sub = InteractionManager.runAfterInteractions(() => {
-      actionSheetRef.current?.show();
-    });
-    return () => sub?.cancel?.();
-  }, []);
-
-  const finishOnboarding = async () => {
-    actionSheetRef.current?.hide();
-    setTimeout(() => setHasCompletedOnboarding(true), 200);
-  };
-
-  useEffect(() => {
-    if (tokens?.accessToken) {
-      finishOnboarding();
+    if (hasCompletedNotificationStep) {
+      actionSheetRef.current?.hide();
+      navigation.navigate('LoginScreen');
     }
-  }, [tokens?.accessToken, hasCompletedOnboarding]);
+  }, [hasCompletedNotificationStep, navigation]);
+
+  useEffect(() => {
+    const id = setTimeout(() => {
+      Animated.timing(fade, {
+        toValue: 1,
+        duration: 500,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }).start(() => {
+        lottieRef.current?.play();
+        actionSheetRef?.current?.show();
+      });
+    }, 300);
+
+    return () => clearTimeout(id);
+  }, [fade]);
 
   return (
     <View style={styles.container}>
-      <LottieView
-        source={require('../../../assets/animations/onboarding.json')}
-        autoPlay
-        loop={true}
-        style={{ height, width }}
-      />
-      <ActionSheet ref={actionSheetRef} gestureEnabled={false} closable={false}>
-        {FIRST_STEP ? <LocationPremissions /> : null}
-        {SECOND_STEP ? <NotificationsPremissions /> : null}
-        {THIRD_STEP ? <SignIn onGuestPress={finishOnboarding} /> : null}
-        {/* {FOURTH_STEP ? <Biometrics /> : null}
-        {FIFTH_STEP ? <QuickPin /> : null} */}
+      <Animated.View style={{ opacity: fade }}>
+        <LottieView ref={lottieRef} source={animation} autoPlay={false} loop style={{ height, width }} />
+      </Animated.View>
+
+      <ActionSheet ref={actionSheetRef} gestureEnabled={false} closable={false} defaultOverlayOpacity={0}>
+        {FIRST_STEP ? <Cookies /> : null}
+        {SECOND_STEP ? <LocationPremissions /> : null}
+        {THIRD_STEP ? <NotificationsPremissions /> : null}
       </ActionSheet>
     </View>
   );
@@ -82,9 +67,10 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: Theme.colors.purple[500],
   },
-  actionSheet:{
-    minHeight: 340
+  actionSheet: {
+    minHeight: 340,
   },
   content: {
     justifyContent: 'center',

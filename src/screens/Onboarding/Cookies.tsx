@@ -4,7 +4,7 @@ import Divider from '@components/Divider';
 import Spacer from '@components/Spacer';
 import { Theme } from '@theme';
 import { useT } from '@transifex/react';
-import { FlatList, ScrollView, SectionList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, View, SectionList, StyleSheet, Text, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import CookiesExpandable from './CookiesExpandable';
 import { useCallback, useEffect, useState } from 'react';
@@ -13,17 +13,11 @@ import { useUserStore } from '@store';
 
 type Cookie = { placeholder1: string; placeholder2: string; placeholder3: string };
 
-const CookiesScreen = ({ navigation }) => {
+const Cookies = () => {
   const t = useT();
   const insets = useSafeAreaInsets();
   const [cookieSettingsVisible, setCookieSettingsVisible] = useState(false);
-  const { hasAcceptedCookies, setHasAcceptedCookies } = useUserStore();
-
-  useEffect(() => {
-    if (hasAcceptedCookies) {
-      navigation.navigate('OnboardingScreen');
-    }
-  }, [hasAcceptedCookies]);
+  const { setHasAcceptedCookies } = useUserStore();
 
   const onButtonPress = () => {
     setHasAcceptedCookies(true);
@@ -51,25 +45,18 @@ const CookiesScreen = ({ navigation }) => {
   );
 
   return (
-    <ScrollView
-      style={[styles.container, { paddingTop: insets.top }]}
-      contentContainerStyle={styles.scrollview}
-    >
-      <View style={{ flexGrow: 1 }}>
-        <Spacer spacing={24} />
-        <Text style={styles.header}>
-          {t(
-            'Χρησιμοποιούμε cookies ώστε να εξασφαλίσουμε για εσάς μια κορυφαία εμπειρία πλοήγησης στην ιστοσελίδα μας.',
-          )}
-        </Text>
-        <Spacer spacing={16} />
-        <Text style={styles.subtitle}>
-          {t(
-            'Κάνουμε χρήση cookies με σκοπό την εξατομίκευση του περιεχομένου και των διαφημίσεων, την παροχή λειτουργιών μέσων κοινωνικής δικτύωσης και την ανάλυση της επισκεψιμότητας των ιστοσελίδων μας. Σας δίνεται η δυνατότητα για "Απόρριψη όλων" των μη απαραίτητων cookies, εάν δεν συμφωνείτε με τη χρήση τους, ή μπορείτε να ορίσετε τις δικές σας προτιμήσεις, κάνοντας κλικ στο "Ρυθμίσεις cookies". Διαφορετικά, εάν συμφωνείτε με τη χρήση των cookies, παρακαλούμε όπως επιλέξετε "Αποδοχή όλων".Για περισσότερες σχετικές πληροφορίες, ανατρέξτε στην πολιτική μας για τα cookies.',
-          )}
-        </Text>
-        <Spacer spacing={8} />
-      </View>
+    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+      <Spacer spacing={36} />
+      <Text style={styles.header}>
+        {t('We use cookies to ensure you have a top-notch browsing experience on our website.')}
+      </Text>
+      <Spacer spacing={16} />
+      <Text style={styles.subtitle}>
+        {t(
+          'We use cookies to personalize content and ads, provide social media features, and analyze traffic on our website. You have the option to “Reject All” non-essential cookies if you do not agree to their use, or you can set your own preferences by clicking on “Cookie Settings.” Otherwise, if you agree to the use of cookies, please select “Accept All.” For more information, please refer to our Cookie Policy.',
+        )}
+      </Text>
+      <Spacer spacing={8} />
       {cookieSettingsVisible ? (
         <View>
           <Spacer spacing={12} />
@@ -105,27 +92,27 @@ const CookiesScreen = ({ navigation }) => {
       ) : null}
       <View>
         <Spacer spacing={32} />
-        <PrimaryButton primaryLabel={t('Accept all')} onPress={onButtonPress} />
-        <Spacer spacing={16} />
-        <PrimaryButton primaryLabel={t('Only essential')} onPress={onButtonPress} />
+        <PrimaryButton primaryLabel={t('Allow all')} onPress={onButtonPress} />
         <Spacer spacing={16} />
         <SecondaryButton
           label={cookieSettingsVisible ? t('Accept selected') : t('Cookies settings')}
           onPress={cookieSettingsVisible ? onButtonPress : () => setCookieSettingsVisible(true)}
         />
       </View>
-      <Spacer spacing={32} />
     </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flexGrow: 1, backgroundColor: Theme.colors.white, paddingHorizontal: 16 },
-  scrollview: { justifyContent: 'space-between', flexGrow: 1 },
+  container: {
+    backgroundColor: Theme.colors.white,
+    paddingHorizontal: 16,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+  },
   header: {
     fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.semibold,
-    paddingVertical: 24,
     color: Theme.colors.darkBlue[900],
   },
   subtitle: {
@@ -148,4 +135,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default CookiesScreen;
+export default Cookies;

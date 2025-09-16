@@ -15,9 +15,9 @@ export default function RootNavigator() {
     <NavigationContainer>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {hasCompletedOnboarding ? (
-          <Stack.Screen name="App" component={MainNavigator} options={{ animation: 'none' }}/>
+          <Stack.Screen name="App" component={MainNavigator} options={{ animation: 'fade' }}/>
         ) : (
-          <Stack.Screen name="Onboarding" component={OnboardingStack} options={{ animation: 'none' }}/>
+          <Stack.Screen name="Onboarding" component={OnboardingStack} options={{ animation: 'fade' }}/>
         )}
       </Stack.Navigator>
     </NavigationContainer>
