@@ -13,6 +13,7 @@ import { memo, useMemo } from 'react';
 import { getEventDate } from '../../mappings/getEvents';
 
 type GenericCardProps = {
+  id: number;
   imageUrl: string;
   title: string;
   dates: string[];
@@ -26,8 +27,8 @@ type GenericCardProps = {
 const placeholderImage = require('../../../assets/images/placeholder.png');
 
 const GenericCard = (props: GenericCardProps) => {
-  const { imageUrl, title, dates, venue, isFavorite, isLoading, style, url, onPress } = props;
-  const { venues } = useEventStore();
+  const { id, imageUrl, title, dates, venue, isFavorite, isLoading, style, url, onPress } = props;
+  const { venues, favorites, setFavourites } = useEventStore();
   const { width: screenWidth } = Dimensions.get('window');
   const IMAGE_SIZE = 72;
   const PADDING_HORIZONTAL = 16;
@@ -38,6 +39,11 @@ const GenericCard = (props: GenericCardProps) => {
   const navigation = useNavigation();
   const { setCurrentUrl } = useUserStore();
   const date = useMemo(() => getEventDate(dates), [dates]);
+
+  const handleLikePress = (isLiked: boolean) => {
+    const filtered = isLiked ? favorites.filter((eventId) => eventId !== id) : [...favorites, id];
+    setFavourites(filtered);
+  };
 
   const handleCardPress = () => {
     if (onPress) {
@@ -103,7 +109,11 @@ const GenericCard = (props: GenericCardProps) => {
           </Text>
         </View>
       </View>
-      <TouchableOpacity style={styles.favoriteButton} hitSlop={{ top: 22, bottom: 22, left: 22, right: 22 }}>
+      <TouchableOpacity
+        style={styles.favoriteButton}
+        hitSlop={{ top: 22, bottom: 22, left: 22, right: 22 }}
+        onPress={() =>handleLikePress(isFavorite)}
+      >
         <MoreIcons
           name={isFavorite ? 'filled_heart' : 'heart'}
           size={13}

@@ -7,6 +7,7 @@ import FavouritesScreen from '@screens/Favorites/FavoritesScreen';
 
 //store
 import { useAuthStore } from '@store';
+import EventDetailsScreen from '@screens/Home/EventDetailsScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -22,6 +23,7 @@ export default function FavouritesStack() {
           animation: 'none',
         }}
       />
+      <Stack.Screen name="EventDetails" component={EventDetailsScreen} options={{ animation: 'none' }} />
     </AuthenticatedNavigator>
   );
 }

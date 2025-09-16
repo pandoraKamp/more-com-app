@@ -54,6 +54,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
       return (
         <>
           <GenericCard
+            id={item}
             style={{ width: SCREEN_WIDTH * 0.8 }}
             imageUrl={event.imageUrl}
             title={event.name}
@@ -63,7 +64,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
             isLoading={false}
             url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
           />
-          <Spacer spacing={16} horizontal/>
+          <Spacer spacing={16} horizontal />
         </>
       );
     },

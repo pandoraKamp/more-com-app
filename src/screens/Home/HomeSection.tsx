@@ -23,6 +23,7 @@ const HomeSection = (props: HomeSectionProps) => {
         const event = events.byId[item];
         return (
           <HomeCard
+            id={item}
             imageUrl={event.imageUrl}
             title={event.name}
             dates={event.dates}

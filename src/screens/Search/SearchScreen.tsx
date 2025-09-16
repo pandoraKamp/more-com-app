@@ -75,6 +75,7 @@ const SearchScreen = () => {
         const event = events.byId[id];
         return (
           <HomeArtCard
+            id={id}
             imageUrl={event.imageUrl}
             title={event.name}
             dates={event.dates}

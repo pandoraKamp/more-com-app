@@ -4,7 +4,7 @@ import { FlatList, View } from 'react-native';
 import { useEventStore, useUserStore } from '@store';
 
 import Spacer from '@components/Spacer';
-import HomeArtsCard from './HomeArtsCard';
+import HomeArtCard from './HomeArtsCard';
 
 type HomeSectionProps = {
   sectionEvents: number[];
@@ -42,7 +42,8 @@ const HomeArtsSection = (props: HomeSectionProps) => {
             const isLast = index === item.length - 1;
             return (
               <View key={eventId} style={{ marginTop: isFirst ? 0 : 4, marginBottom: isLast ? 0 : 4 }}>
-                <HomeArtsCard
+                <HomeArtCard
+                  id={eventId}
                   imageUrl={event?.imageUrl}
                   title={event?.name}
                   dates={event?.dates}

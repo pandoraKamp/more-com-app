@@ -180,6 +180,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
 
       return (
         <GenericCard
+          id={item}
           imageUrl={event.imageUrl}
           title={event.name}
           dates={event.dates}

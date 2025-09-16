@@ -13,6 +13,7 @@ import { memo, useMemo } from 'react';
 import { getEventDate } from '../../mappings/getEvents';
 
 type HomeCardProps = {
+  id: number;
   imageUrl: string;
   title: string;
   dates: string[];
@@ -26,8 +27,8 @@ type HomeCardProps = {
 const placeholderImage = require('../../../assets/images/placeholder.png');
 
 const HomeArtCard = (props: HomeCardProps) => {
-  const { imageUrl, title, dates, venue, isFavorite, isLoading, style, url, onPress } = props;
-  const { venues } = useEventStore();
+  const { id, imageUrl, title, dates, venue, isFavorite, isLoading, style, url, onPress } = props;
+  const { venues, favorites, setFavourites } = useEventStore();
   const { width: screenWidth } = Dimensions.get('window');
   const IMAGE_SIZE = 64;
   const PADDING_HORIZONTAL = 8;
@@ -35,6 +36,10 @@ const HomeArtCard = (props: HomeCardProps) => {
   const { setCurrentUrl } = useUserStore();
   const date = useMemo(() => getEventDate(dates), [dates]);
 
+  const handleLikePress = (isLiked: boolean) => {
+    const filtered = isLiked ? favorites.filter((eventId) => eventId !== id) : [...favorites, id];
+    setFavourites(filtered);
+  };
   const handleCardPress = () => {
     if (onPress) {
       onPress();
@@ -43,7 +48,7 @@ const HomeArtCard = (props: HomeCardProps) => {
     setCurrentUrl(url);
     navigation.navigate('EventDetails');
   };
-  
+
   return isLoading ? (
     <View style={[styles.container, { width: 0.8 * screenWidth }]}>
       <SkeletonContent
@@ -91,7 +96,11 @@ const HomeArtCard = (props: HomeCardProps) => {
           </Text>
         </View>
       </View>
-      <TouchableOpacity style={styles.favoriteButton} hitSlop={{ top: 22, bottom: 22, left: 22, right: 22 }}>
+      <TouchableOpacity
+        style={styles.favoriteButton}
+        hitSlop={{ top: 22, bottom: 22, left: 22, right: 22 }}
+        onPress={() => handleLikePress(isFavorite)}
+      >
         <MoreIcons
           name={isFavorite ? 'filled_heart' : 'heart'}
           size={13}
