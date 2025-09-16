@@ -62,10 +62,13 @@ const HomeScreen = () => {
 
   const renderSectionHeader = useMemo(
     () =>
-      ({ title, id, categoryId }: { title: string; id: string; categoryId?: number }) => {
-        return id === 'carousel' || id === 'banner' ? null : (
-          <HomeSectionHeader id={id} title={title} isLoading={isLoading} categoryId={categoryId} />
-        );
+      ({ title, id, categoryId, events }: { title: string; id: string; categoryId?: number; events: string[] }) => {
+        {
+          if (events?.length === 0) return null;
+          return id === 'carousel' || id === 'banner' ? null : (
+            <HomeSectionHeader id={id} title={title} isLoading={isLoading} categoryId={categoryId} />
+          );
+        }
       },
     [isLoading],
   );
@@ -77,12 +80,7 @@ const HomeScreen = () => {
     [carouselEvents, isLoading],
   );
 
-  const renderBanner = useMemo(
-    () => () => {
-      return <HomeBanner isLoading={isLoading} />;
-    },
-    [isLoading],
-  );
+  const renderBanner = () => <HomeBanner isLoading={isLoading} />;
 
   const renderItem = useMemo(
     () =>
@@ -133,8 +131,8 @@ const HomeScreen = () => {
           renderItem={({ section: { events, id } }) =>
             id === 'carousel' ? renderCarousel() : id === 'banner' ? renderBanner() : renderItem({ id, events })
           }
-          renderSectionHeader={({ section: { id, title, categoryId } }) =>
-            renderSectionHeader({ title, id, categoryId })
+          renderSectionHeader={({ section: { id, title, categoryId, events } }) =>
+            renderSectionHeader({ title, id, categoryId, events })
           }
           ListHeaderComponent={SectionListHeader}
           ListFooterComponent={SectionListFooter}

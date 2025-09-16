@@ -21,8 +21,8 @@ const HomeBanner = (props: HomeBannerProps) => {
   const { setSelectedCategory } = useEventStore();
 
   const handleNavigation = () => {
+    navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { redirectUrl: 'Home'} });
     setSelectedCategory('all');
-    navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { redirectUrl: 'HomeStack'} });
   };
 
   return isLoading ? null : (

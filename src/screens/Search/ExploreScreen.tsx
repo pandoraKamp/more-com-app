@@ -141,7 +141,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   }, [navigation]);
 
   const filteredEvents = useFilteredEvents({
-    shouldFilter:  (formState.isSubmitted || !formState.isDirty),
+    shouldFilter: formState.isSubmitted || !formState.isDirty,
     events,
     venues,
     categoryId,
