@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Linking, StyleSheet, View } from 'react-native';
 import WebView from 'react-native-webview';
 import CookieManager from '@react-native-cookies/cookies';
 import { FileDownloadEvent, ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
@@ -11,9 +10,11 @@ import { useAuthStore, useOrdersStore, useUserStore } from '@store';
 import OrderDetailsHeader from './OrderDetailsHeader';
 
 import { Theme } from '@theme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const OrderDetailsScreen = ({ navigation }) => {
   const webViewRef = useRef<WebView>(null);
+  const { top, bottom } = useSafeAreaInsets();
   const { login, tokens } = useAuthStore();
   const { selectedOrderUrl } = useOrdersStore();
   const [currentUrl, setCurrentUrl] = useState<string>(selectedOrderUrl);
@@ -104,7 +105,7 @@ const OrderDetailsScreen = ({ navigation }) => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={[styles.container, { paddingTop: top, paddingBottom: bottom }]}>
       <OrderDetailsHeader onPress={onHeaderBackButtonPress} />
       <WebView
         ref={webViewRef}
@@ -134,7 +135,7 @@ const OrderDetailsScreen = ({ navigation }) => {
           setCurrentUrl(e.url);
         }}
       />
-    </SafeAreaView>
+    </View>
   );
 };
 

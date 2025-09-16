@@ -49,10 +49,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   buttonText: {
-    fontFamily: 'AvertaPE-Regular',
-    lineHeight: 24,
+    fontFamily:  Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
-    fontWeight: '400',
     color: Theme.colors.darkBlue[900],
   },
   innerContainer: {
