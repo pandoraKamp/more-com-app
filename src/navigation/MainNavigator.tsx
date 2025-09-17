@@ -27,6 +27,9 @@ import Terms from '@screens/Profile/Settings/Terms';
 import PrivacyNotice from '@screens/Profile/Settings/PrivacyNotice';
 import HomeStack from './HomeStack';
 
+//Components
+import ProfileBottomNavigationButton from '@screens/Profile/ProfileBottomNavigationButton';
+
 // Constants
 import { PROFILE_ROUTES } from '../constants/routes';
 
@@ -144,7 +147,7 @@ export default function MainNavigator() {
           component={ProfileStack}
           options={{
             title: t('Account'),
-            tabBarIcon: ({ color }) => <MoreIcons name="profile" size={15} color={color} />,
+            tabBarIcon: ({ color }) => <ProfileBottomNavigationButton color={color} />,
           }}
           listeners={({ navigation }) => ({
             tabPress: () => {

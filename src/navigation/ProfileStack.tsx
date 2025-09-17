@@ -22,6 +22,7 @@ import Terms from '@screens/Profile/Settings/Terms';
 import PrivacyNotice from '@screens/Profile/Settings/PrivacyNotice';
 import NotificationSettings from '@screens/Profile/Settings/NotificationSettings';
 import LoginErrorScreen from '@screens/Profile/LoginErrorScreen';
+import Notifications from '@screens/Profile/Settings/Notifications';
 
 import { PROFILE_ROUTES } from '../constants/routes';
 
@@ -89,6 +90,7 @@ export default function ProfileStack() {
         />
         <Stack.Screen name={PROFILE_ROUTES.TERMS} component={Terms} options={{ animation: 'none' }} />
         <Stack.Screen name={PROFILE_ROUTES.PRIVACY_NOTICE} component={PrivacyNotice} options={{ animation: 'none' }} />
+        <Stack.Screen name={PROFILE_ROUTES.NOTIFICATIONS} component={Notifications} options={{ animation: 'none' }} />
       </AuthenticatedNavigator>
     </FormProvider>
   );

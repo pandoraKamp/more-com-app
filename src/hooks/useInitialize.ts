@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 import { fetchUser } from '@api';
-import { useAuthStore, useEventStore, useUserStore } from '@store';
+import { useAuthStore, useEventStore, useUserStore, useNotificationsStore } from '@store';
 import {
   mapCarouselEventData,
   mapCategoriesData,
@@ -35,6 +35,7 @@ import {
 const useInitialize = () => {
   const { user: appUser, setUser, selectedLanguage } = useUserStore();
   const { tokens, setAuthCookie } = useAuthStore();
+  const { notificationId, setNotificationId, setUnreadNotifications } = useNotificationsStore();
 
   const {
     venues,
@@ -81,6 +82,15 @@ const useInitialize = () => {
     onSuccess: (result: string) => {
       console.log({ result });
       setAuthCookie(result);
+    },
+    onError: (err) => {
+      console.log({ err });
+    },
+  });
+  const { mutate: getNotificationsCount } = useMutation({
+    mutationFn: getCount,
+    onSuccess: (result: string) => {
+      setUnreadNotifications(result?.unreadCount);
     },
     onError: (err) => {
       console.log({ err });

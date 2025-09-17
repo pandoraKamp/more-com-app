@@ -5,7 +5,9 @@ import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { useT } from '@transifex/react';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
-import { useAuthStore } from '@store';
+import { newGuid } from '../../helpers/newGuid';
+
+import { useAuthStore, useNotificationsStore } from '@store';
 import Spacer from '@components/Spacer';
 import ButtonPair from '@components/buttons/ButtonPair';
 
@@ -20,13 +22,15 @@ type SignOutButtonProps = {
 const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref) => {
   const t = useT();
   const { isAuthenticated, logout } = useAuthStore();
+  const { setNotificationId } = useNotificationsStore();
   const { isLoading, onDismiss, onPress } = props;
 
   const onSignOut = useCallback(async () => {
-    await Intercom.logout();
     if (isAuthenticated) {
       await logout();
     }
+    await Intercom.logout();
+    setNotificationId(newGuid());
   }, [isAuthenticated, logout]);
 
   return isLoading ? (

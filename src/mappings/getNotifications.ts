@@ -1,0 +1,42 @@
+import { Entity, NotificationEntity } from 'types/notifications';
+
+export const mapNotificationData = (
+  notifications: NotificationEntity[],
+): { finalNotifications: Entity<NotificationEntity> } => {
+  if (!notifications || notifications.length === 0)
+    return {
+      byId: {},
+      ids: [],
+    };
+
+  let finalNotifications = {
+    byId: {},
+    ids: [],
+  };
+
+  notifications.map((notification: NotificationEntity) => {
+    if (!finalNotifications.byId[notification.id]) {
+      finalNotifications.byId = {
+        ...finalNotifications.byId,
+
+        [notification.id]: {
+          id: notification.id,
+          content: {
+            title: notification.content.title,
+            body: notification.content.body?.trimStart(),
+            buttonText: notification.content.buttonText,
+            buttonUrl: notification.content.buttonUrl,
+            bannerImageUrl: notification.content.bannerImageUrl,
+            previewImageUrl: notification.content.previewImageUrl,
+            redirectImmediately: notification.content.redirectImmediately,
+          },
+          read: notification.read,
+          readPreview: notification.readPreview,
+          dateSent: notification.dateSent,
+        },
+      };
+      finalNotifications.ids = [...finalNotifications.ids, notification.id];
+    }
+  });
+  return finalNotifications;
+};
