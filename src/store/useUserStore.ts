@@ -100,17 +100,38 @@ export const useUserStore = create<UserStore>()(
     {
       name: 'user-store',
       storage: createJSONStorage(() => mmkvStorage),
-      partialize: (state) => ({
-        selectedLanguage: state.selectedLanguage,
-        selectedCountry: state.selectedCountry,
-        hasCompletedOnboarding: state.hasCompletedOnboarding,
-        hasAcceptedCookies: state.hasAcceptedCookies,
-        hasCompletedLocationStep: state.hasCompletedLocationStep,
-        hasCompletedNotificationStep: state.hasCompletedNotificationStep,
-        hasCompletedSignInSte: state.hasCompletedSignInStep,
-        hasCompletedBiometricsStep: state.hasCompletedBiometricsStep,
-        hasCompletedQuickPinStep: state.hasCompletedQuickPinStep,
-        quickPin: state.quickPin,
+      onRehydrateStorage: (state) => {
+        console.log('hydration starts');
+        return (state, error) => {
+          if (error) {
+            console.log('an error happened during hydration', error);
+          } else {
+            console.log('hydration finished');
+          }
+        };
+      },
+      partialize: ({
+        selectedLanguage,
+        selectedCountry,
+        hasCompletedOnboarding,
+        hasAcceptedCookies,
+        hasCompletedLocationStep,
+        hasCompletedNotificationStep,
+        hasCompletedSignInStep,
+        hasCompletedBiometricsStep,
+        hasCompletedQuickPinStep,
+        quickPin,
+      }) => ({
+        selectedLanguage,
+        selectedCountry,
+        hasCompletedOnboarding,
+        hasAcceptedCookies,
+        hasCompletedLocationStep,
+        hasCompletedNotificationStep,
+        hasCompletedSignInStep,
+        hasCompletedBiometricsStep,
+        hasCompletedQuickPinStep,
+        quickPin,
       }),
     },
   ),

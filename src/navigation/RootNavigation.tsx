@@ -1,7 +1,7 @@
+import React, { useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-
-import { useUserStore } from '@store';
+import { useAuthStore, useUserStore } from '@store';
 
 import MainNavigator from './MainNavigator';
 import OnboardingStack from './OnboardingStack';
@@ -10,6 +10,16 @@ const Stack = createNativeStackNavigator();
 
 export default function RootNavigator() {
   const hasCompletedOnboarding = useUserStore((s) => s.hasCompletedOnboarding);
+  // wait for zustand-persist hydration before deciding the initial route
+  const [hydrated, setHydrated] = React.useState(useUserStore.persist.hasHydrated());
+  
+  useEffect(() => {
+    const unsub = useUserStore.persist.onFinishHydration(() => setHydrated(true));
+    return unsub;
+  }, []);
+
+  // optional: show splash/blank until hydrated to avoid flicker
+  if (!hydrated) return null;
 
   return (
     <NavigationContainer>
