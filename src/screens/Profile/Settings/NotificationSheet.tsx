@@ -80,12 +80,11 @@ export const NotificationSheet = forwardRef<ActionSheetRef, NotificatyionSheetPr
             ]}
           />
         ) : (
-          <ScrollView contentContainerStyle={styles.container}>
+          <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
             <View>
               <FastImage
                 source={{ uri: selectedNotification?.content?.bannerImageUrl }}
                 style={[styles.image, { width: width - 32 }]}
-                defaultSource={placeholderImage}
               />
               <Spacer spacing={16} />
               <Text style={styles.title} numberOfLines={1}>
@@ -94,7 +93,7 @@ export const NotificationSheet = forwardRef<ActionSheetRef, NotificatyionSheetPr
               <RenderHTML
                 contentWidth={width - 32}
                 source={{ html: inlineEmojiImages(selectedNotification?.content?.body || '') }}
-                ignoredStyles={['fontSize']} 
+                ignoredStyles={['fontSize']}
                 baseStyle={{
                   color: Theme.colors.darkBlue[400],
                   fontFamily: Theme.fonts.fontFamily.normal,

@@ -99,6 +99,7 @@ const Notifications = ({ route }) => {
         <NotificationsSkeleton />
       ) : (
         <FlatList
+          showsVerticalScrollIndicator={false}
           keyExtractor={(item) => item?.toString()}
           data={notifications?.ids}
           renderItem={renderItem}
