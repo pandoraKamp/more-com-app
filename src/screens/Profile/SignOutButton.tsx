@@ -29,7 +29,6 @@ const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref
     if (isAuthenticated) {
       await logout();
     }
-    await Intercom.logout();
     setNotificationId(newGuid());
   }, [isAuthenticated, logout]);
 
