@@ -23,6 +23,8 @@ import {
   fetchVenues,
 } from '../api/home';
 import { getUserCookie } from '../api/auth';
+import { getCount } from '../api/notifications';
+import { newGuid } from '../helpers/newGuid';
 
 import {
   CarouselResponse,
@@ -31,6 +33,7 @@ import {
   HomeVenueResponse,
   KeywordResponse,
 } from '../types/events';
+import { AppState } from 'react-native';
 
 const useInitialize = () => {
   const { user: appUser, setUser, selectedLanguage } = useUserStore();
@@ -80,7 +83,6 @@ const useInitialize = () => {
   const { mutate: getCookie } = useMutation({
     mutationFn: getUserCookie,
     onSuccess: (result: string) => {
-      console.log({ result });
       setAuthCookie(result);
     },
     onError: (err) => {
@@ -173,13 +175,31 @@ const useInitialize = () => {
   }, [venues, selectedLanguage]);
 
   useEffect(() => {
-    if (categories.ids.length === 0) getEventGroups();
-  }, [categories, selectedLanguage]);
+    if (notificationId) {
+      getNotificationsCount({ userId: notificationId });
+    } else {
+      const newId = newGuid();
+      getNotificationsCount({ userId: newId });
+      setNotificationId(newId);
+    }
+  }, [notificationId]);
 
   // useEffect(() => {
   //   if (tokens)
   //     getCookie({ AccessToken: tokens.accessToken, IdToken: tokens.idToken, RefreshToken: tokens.refreshToken });
   // }, [categories, selectedLanguage]);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', async (nextAppState) => {
+      if (nextAppState === 'active') {
+        // force manual rehydration
+        await useUserStore?.persist?.rehydrate?.();
+      }
+    });
+
+    return () => subscription.remove();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     setLoading(
