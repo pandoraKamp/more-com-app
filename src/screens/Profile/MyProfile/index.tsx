@@ -101,6 +101,8 @@ const MyProfile = ({ route }) => {
 
   const isDisabled = isLoading || (!isDirty && !wantsToChangePhoto && !wantsToClearPhoto) || isError;
 
+    const handleCloseToast = () => Toast.hide();
+  
   useFocusEffect(() => {
     Intercom.setLauncherVisibility(Visibility.GONE);
   });
@@ -236,7 +238,7 @@ const MyProfile = ({ route }) => {
         profilePhoto={user?.profilePhoto}
         setWantsToClearPhoto={setWantsToClearPhoto}
       />
-      <Toast config={toastConfig} />
+      <Toast config={toastConfig} onPress={handleCloseToast}/>
     </Container>
   );
 };

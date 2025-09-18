@@ -36,6 +36,8 @@ const ChangePassword = ({ navigation }) => {
     },
   });
 
+  const handleCloseToast = () => Toast.hide();
+
   const handleOnBlur = (name: string, onBlur: () => void) => {
     onBlur();
     trigger(name);
@@ -88,7 +90,7 @@ const ChangePassword = ({ navigation }) => {
           {Platform.OS === 'android' ? <Spacer spacing={32} /> : null}
         </View>
       </View>
-      <Toast config={toastConfig} />
+      <Toast config={toastConfig} onPress={handleCloseToast} />
     </Container>
   );
 };

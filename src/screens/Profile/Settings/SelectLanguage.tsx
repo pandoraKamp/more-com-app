@@ -1,6 +1,5 @@
-import React from 'react';
-import { useEffect, useMemo, useState } from 'react';
-import { FlatList, SafeAreaView, StyleSheet, Text, TouchableOpacity } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { ILanguage, tx } from '@transifex/native';
 import { useT } from '@transifex/react';
 import Toast from 'react-native-toast-message';
@@ -16,27 +15,44 @@ import Container from '@components/Container';
 import { Theme } from '@theme';
 import { SettingsToastTypes } from '../../../constants/toast';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
-import { set } from 'react-hook-form';
+import SkeletonContent from 'react-native-skeleton-content-nonexpo';
+import Spacer from '@components/Spacer';
 
 const SelectLanguage = () => {
   const t = useT();
-  const txLocale = tx.getCurrentLocale();
   const [languages, setLanguages] = useState<ILanguage[]>([]);
-  const [changedLanguage, setChangedLanguage] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [changedLanguage, setChangedLanguage] = useState(false);
   const { selectedLanguage, setSelectedLanguage } = useUserStore();
   const { resetStore } = useEventStore();
   const toastConfig = getToastConfig(t);
 
   useEffect(() => {
-    tx.getLanguages().then((lang) => {
-      setLanguages(lang);
-    });
-  }, [tx]);
+    let mounted = true;
+    const load = async () => {
+      try {
+        setIsLoading(true);
+        const lang = await tx.getLanguages();
+        if (mounted) setLanguages(lang);
+      } finally {
+        // small delay prevents blink when load is very fast
+        setTimeout(() => mounted && setIsLoading(false), 150);
+      }
+    };
+    load();
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   useEffect(() => {
-    changedLanguage && Toast.show(SettingsToastTypes[TOAST_TYPES.SUCCESS]);
-    setChangedLanguage(false);
+    if (changedLanguage) {
+      Toast.show(SettingsToastTypes[TOAST_TYPES.SUCCESS]);
+      setChangedLanguage(false);
+    }
   }, [changedLanguage]);
+
+  const handleCloseToast = () => Toast.hide();
 
   const handleOnLanguagePress = (item: ILanguage) => {
     tx.setCurrentLocale(item.code);
@@ -47,24 +63,50 @@ const SelectLanguage = () => {
 
   const LanguageItem = useMemo(
     () =>
-      ({ item }: { item: ILanguage }) => {
-        return (
+      ({ item }: { item: ILanguage }) =>
+        (
           <TouchableOpacity style={styles.sectionContainer} onPress={() => handleOnLanguagePress(item)}>
             <Text style={styles.sectionTitle}>{t(item.name)}</Text>
             {selectedLanguage.code === item.code ? (
               <MoreIcons name="check" size={24} color={Theme.colors.purple[500]} />
             ) : null}
           </TouchableOpacity>
-        );
-      },
-    [selectedLanguage, languages, t],
+        ),
+    [selectedLanguage, t],
+  );
+
+  const LanguageSkeleton = () => (
+    <View>
+      {Array.from({ length: 6 }).map((_, i) => (
+        <React.Fragment key={i}>
+          <SkeletonContent
+            containerStyle={styles.skeletonText}
+            isLoading={true}
+            boneColor={Theme.colors.grey[600]}
+            layout={[{ key: 'line', width: 200, height: 24, borderRadius: 4 }]}
+          />
+          <Spacer spacing={16} />
+          <Divider />
+          <Spacer spacing={16} />
+        </React.Fragment>
+      ))}
+    </View>
   );
 
   return (
     <Container>
       <Header title={t('Language')} canGoBack={true} />
-      <FlatList data={languages} ItemSeparatorComponent={Divider} renderItem={LanguageItem} />
-      <Toast config={toastConfig} />
+      {isLoading ? (
+        <LanguageSkeleton />
+      ) : (
+        <FlatList
+          data={languages}
+          keyExtractor={(item) => item.code}
+          ItemSeparatorComponent={Divider}
+          renderItem={LanguageItem}
+        />
+      )}
+      <Toast config={toastConfig} onPress={handleCloseToast} />
     </Container>
   );
 };
@@ -82,6 +124,12 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     fontWeight: '400',
     color: Theme.colors.darkBlue[900],
+  },
+  skeletonText: {
+    width: 200,
+    height: 20,
+    borderRadius: 4,
+    backgroundColor: Theme.colors.grey[600],
   },
 });
 
