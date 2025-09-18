@@ -3,9 +3,9 @@ import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { useFocusEffect } from '@react-navigation/native';
 import Intercom, { Visibility } from '@intercom/intercom-react-native';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 
-import { GetAll, getAll } from '../../../api/notifications';
+import { GetAll, getAll, getCount } from '../../../api/notifications';
 import { mapNotificationData } from '../../../mappings/getNotifications';
 import { useNotificationsStore } from '@store';
 
@@ -21,7 +21,7 @@ import NotificationSheet from './NotificationSheet';
 
 const Notifications = ({ route }) => {
   const t = useT();
-  const { notificationId, notifications, setNotifications } = useNotificationsStore();
+  const { notificationId, notifications, setNotifications, setUnreadNotifications } = useNotificationsStore();
   const { goBackDestination } = route.params || {};
   const notificationRef = useRef<ActionSheetRef>(null);
   const [selectedNotification, setSelectedNotification] = useState(null);
@@ -37,9 +37,21 @@ const Notifications = ({ route }) => {
     onSuccess: (data: GetAll) => setNotifications(mapNotificationData(data?.notifications)),
   });
 
-  useFocusEffect(() => {
-    Intercom.setLauncherVisibility(Visibility.GONE);
+  const { mutate: getNotificationsCount } = useMutation({
+    mutationFn: getCount,
+    onSuccess: (result: string) => {
+      setUnreadNotifications(result?.unreadCount);
+    },
+    onError: (err) => {
+      console.log({ err });
+    },
   });
+
+  useEffect(() => {
+    Intercom.setLauncherVisibility(Visibility.GONE);
+    //on umount get the updated notifications count in case the user opened a notification
+    return () => getNotificationsCount({ userId: notificationId });
+  }, []);
 
   const onDismissNotificationSheet = () => {
     setSelectedNotification(null);
