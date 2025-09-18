@@ -28,11 +28,14 @@ const OrderHistory = () => {
   const [selectedMode, setSelectedMode] = useState(ORDER_TYPES.ACTIVE);
   const { activeTickets, setActiveTickets, pastTickets, setPastTickets, seasonTickets, setSeasonTickets } =
     useOrdersStore();
-  const [orders, setOrders] = useState({ byId: {}, allIds: [] });
+  const [orders, setOrders] = useState<{ byId: any; allIds: string[] }>({ byId: {}, allIds: [] });
   const [hasSeason, setHasSeason] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
+  // initial page skeleton flag
   const [isLoading, setIsLoading] = useState(orders.allIds.length === 0);
+  // pull-to-refresh flag
+  const [refreshing, setRefreshing] = useState(false);
   const tabBarHeight = useBottomTabBarHeight();
 
   useFocusEffect(() => {
@@ -58,45 +61,49 @@ const OrderHistory = () => {
       console.log({ err });
     },
   });
-  const { mutate: fetchOrders, data: response } = useMutation(
-    ({ isPast, page }: { isPast: boolean; page: number }) => getOrders({ isPast, page }),
-    {
-      onSuccess: (data, variables) => {
-        const page = variables.page;
-        const newOrders = mapOrderHistory(data);
-        setHasSeason(data.pagination.seasonOrderCount > 0);
-        if (data.pagination.seasonOrderCount > 0) {
-          setSeasonTickets(mapEntertainmentOrders(data.entertainment, true));
-        }
-        if (page === 1) {
-          setOrders(newOrders);
-          if (selectedMode === ORDER_TYPES.ACTIVE) setActiveTickets(newOrders);
-          else setPastTickets(newOrders);
-        } else {
-          // Merge for pagination
-          setOrders((prev) => {
-            const merged = {
-              byId: { ...prev.byId, ...newOrders.byId },
-              allIds: [...prev.allIds, ...newOrders.allIds],
-            };
-            if (selectedMode === ORDER_TYPES.ACTIVE) setActiveTickets(merged);
-            else setPastTickets(merged);
-            return merged;
-          });
-        }
-        setIsLoading(false);
-        setHasMore(page < data.pagination.maxNumberOfPages);
-        setCurrentPage(page);
-      },
-      onError: (err) => {
-        console.log({ err });
-      },
+
+  const {
+    mutate: fetchOrders,
+    mutateAsync: fetchOrdersAsync, // for pull-to-refresh
+    data: response,
+  } = useMutation(({ isPast, page }: { isPast: boolean; page: number }) => getOrders({ isPast, page }), {
+    onSuccess: (data, variables) => {
+      const page = variables.page;
+      const newOrders = mapOrderHistory(data);
+
+      setHasSeason(data.pagination.seasonOrderCount > 0);
+      if (data.pagination.seasonOrderCount > 0) {
+        setSeasonTickets(mapEntertainmentOrders(data.entertainment, true));
+      }
+
+      if (page === 1) {
+        setOrders(newOrders);
+        if (selectedMode === ORDER_TYPES.ACTIVE) setActiveTickets(newOrders);
+        else setPastTickets(newOrders);
+      } else {
+        setOrders((prev) => {
+          const merged = {
+            byId: { ...prev.byId, ...newOrders.byId },
+            allIds: [...prev.allIds, ...newOrders.allIds],
+          };
+          if (selectedMode === ORDER_TYPES.ACTIVE) setActiveTickets(merged);
+          else setPastTickets(merged);
+          return merged;
+        });
+      }
+
+      setIsLoading(false);
+      setHasMore(page < data.pagination.maxNumberOfPages);
+      setCurrentPage(page);
     },
-  );
+    onError: (err) => {
+      console.log({ err });
+      setIsLoading(false);
+    },
+  });
 
   const fetchMoreOrders = () => {
-    if (!hasMore || isLoading) return;
-
+    if (!hasMore || isLoading || refreshing) return;
     const nextPage = currentPage + 1;
     fetchOrders({
       isPast: selectedMode === ORDER_TYPES.PAST,
@@ -104,41 +111,36 @@ const OrderHistory = () => {
     });
   };
 
-  const EmptyState = useMemo(
-    () => () => {
-      return <OrdersEmptyState selected={selectedMode.toLowerCase()} />;
-    },
-    [selectedMode],
-  );
+  // PULL TO REFRESH
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      setCurrentPage(1);
+      await fetchOrdersAsync({ isPast: selectedMode === ORDER_TYPES.PAST, page: 1 });
+      // keep skeleton off; we just refresh the list in place
+    } catch (e) {
+      // swallow; errors already logged in onError
+    } finally {
+      setRefreshing(false);
+    }
+  }, [selectedMode, fetchOrdersAsync]);
+
+  const EmptyState = useMemo(() => () => <OrdersEmptyState selected={selectedMode.toLowerCase()} />, [selectedMode]);
 
   const renderItem = useCallback(
-    ({ item }: { item: string }) => {
-      return <OrderHistoryCard orderId={item} orders={orders} />;
-    },
+    ({ item }: { item: string }) => <OrderHistoryCard orderId={item} orders={orders} />,
     [orders],
   );
 
   const renderSeasonItem = useMemo(
     () =>
-      ({ item }: { item: string }) => {
-        return <OrderHistoryCard orderId={item} orders={seasonTickets} />;
-      },
+      ({ item }: { item: string }) =>
+        <OrderHistoryCard orderId={item} orders={seasonTickets} />,
     [seasonTickets],
   );
 
-  const Separator = useMemo(
-    () => () => {
-      return <Spacer spacing={16} />;
-    },
-    [],
-  );
-
-  const Footer = useMemo(
-    () => () => {
-      return <Spacer spacing={82} />;
-    },
-    [],
-  );
+  const Separator = useMemo(() => () => <Spacer spacing={16} />, []);
+  const Footer = useMemo(() => () => <Spacer spacing={82} />, []);
 
   const renderSectionHeader = useMemo(
     () =>
@@ -210,10 +212,12 @@ const OrderHistory = () => {
           renderSectionHeader={({ section: { title, length } }) => renderSectionHeader({ title, length })}
           ListEmptyComponent={EmptyState}
           ItemSeparatorComponent={Separator}
-          ListFooterComponent={Footer}
           ListFooterComponent={hasMore ? Loader : Footer}
           onEndReached={fetchMoreOrders}
           onEndReachedThreshold={0.5}
+          // Pull-to-refresh
+          refreshing={refreshing}
+          onRefresh={onRefresh}
         />
       )}
     </Container>
