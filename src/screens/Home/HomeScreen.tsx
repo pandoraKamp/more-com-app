@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { SectionList as RNSectionList } from 'react-native';
 import { View, SectionList, StyleSheet, Platform } from 'react-native';
 import { useT } from '@transifex/react';
@@ -38,10 +38,10 @@ const HomeScreen = () => {
   const musicEvents = events.ids.filter((eventId) => events.byId[eventId].categoryId === 2);
   const cinemaEvents = events.ids.filter((eventId) => events.byId[eventId].categoryId === 6);
 
-  useFocusEffect(() => {
-    Intercom.setLauncherVisibility(Visibility.VISIBLE);
+  useEffect(() => {
+    !isLoading && Intercom.setLauncherVisibility(Visibility.VISIBLE);
     Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
-  });
+  }, [Intercom, isLoading]);
 
   const selected = useMemo(() => {
     return countries.find((country) => country.countryCode === selectedCountry);
@@ -64,7 +64,7 @@ const HomeScreen = () => {
     () =>
       ({ title, id, categoryId, events }: { title: string; id: string; categoryId?: number; events: string[] }) => {
         {
-          if (events?.length === 0) return null;
+          if (events?.length === 0 && !isLoading) return null;
           return id === 'carousel' || id === 'banner' ? null : (
             <HomeSectionHeader id={id} title={title} isLoading={isLoading} categoryId={categoryId} />
           );
