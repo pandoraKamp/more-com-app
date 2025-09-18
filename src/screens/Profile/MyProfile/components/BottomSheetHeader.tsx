@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
   },
   title: {
     lineHeight: 24,
-    fontWeight: Theme.fonts.fontWeight.semibold,
+    fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
     textAlign: 'center'
@@ -65,6 +65,6 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     color: Theme.colors.purple[500],
     fontSize: Theme.fonts.fontSize.body2,
-    fontWeight: Theme.fonts.fontWeight.semibold,
+    fontFamily: Theme.fonts.fontFamily.semibold,
   },
 });
