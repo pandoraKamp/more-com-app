@@ -1,5 +1,6 @@
 declare module 'react-native-config' {
   export interface NativeConfig {
+    CLARITY_APP_ID: any;
     AUTH_ISSUER: string;
     AUTH_CLIENT_ID: string;
     AUTH_REDIRECT_URL: string;

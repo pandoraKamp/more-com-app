@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { StatusBar, StyleSheet, View } from 'react-native';
+import { Alert, StatusBar, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Config from 'react-native-config';
 import { tx } from '@transifex/native';
@@ -8,6 +8,8 @@ import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import * as RNLocalize from 'react-native-localize';
 import DeviceInfo from 'react-native-device-info';
+import messaging from '@react-native-firebase/messaging';
+import * as Clarity from '@microsoft/react-native-clarity';
 
 import MemoryCache from '@utils/MemoryCache';
 import { configureLocale } from '@utils/localizationUtils';
@@ -34,14 +36,9 @@ onlineManager.setEventListener((setOnline) => {
 });
 
 function App(): React.JSX.Element {
-  const {
-    selectedLanguage,
-    setSelectedLanguage,
-    selectedCountry,
-    setSelectedCountry,
-    setIsHuaweiDevice,
-    hasCompletedOnboarding,
-  } = useUserStore();
+  const { user, selectedLanguage, setSelectedLanguage, selectedCountry, setSelectedCountry, setIsHuaweiDevice } =
+    useUserStore();
+  const projectId = Config.CLARITY_APP_ID;
 
   useEffect(() => {
     //check if user has changed the language
@@ -60,7 +57,9 @@ function App(): React.JSX.Element {
       //if user's country is supported by more.com (Belgium, Greece, Bulgaria, Croatia, Cyprus, Netherlands, Romania, Potugal, Luxemburg)
       //set the selectedCountry to the user's country
       //else set the country to Greece
-      countries.some((country) => country.countryCode === userCountry) ? setSelectedCountry(userCountry) : setSelectedCountry('GR');
+      countries.some((country) => country.countryCode === userCountry)
+        ? setSelectedCountry(userCountry)
+        : setSelectedCountry('GR');
     }
   }, [selectedCountry]);
   useEffect(() => {
@@ -69,6 +68,26 @@ function App(): React.JSX.Element {
       setIsHuaweiDevice(huawei);
     });
   }, [DeviceInfo]);
+
+  useEffect(() => {
+    const fcmToken = messaging().getToken();
+    console.log({ fcmToken });
+    const unsubscribe = messaging().onMessage(async (remoteMessage) => {
+      Alert.alert('A new FCM message arrived!', JSON.stringify(remoteMessage));
+    });
+
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    const clarityConfig = {
+      logLevel: Clarity.LogLevel.Verbose,
+    };
+    Clarity.initialize(projectId, clarityConfig);
+    Clarity.startNewSession((sessionId) => {
+      user ? Clarity.setCustomUserId(user.userName) : null;
+    });
+  }, [user]);
 
   return (
     <QueryClientProvider client={queryClient}>
