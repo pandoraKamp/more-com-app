@@ -32,6 +32,7 @@ import ProfileBottomNavigationButton from '@screens/Profile/ProfileBottomNavigat
 
 // Constants
 import { PROFILE_ROUTES } from '../constants/routes';
+import Notifications from '@screens/Profile/Settings/NotificationsScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -42,12 +43,33 @@ export const AuthenticatedNavigator = ({ isAuthenticated, children, tabName }) =
         children
       ) : (
         <>
-          <Stack.Screen name="Login" children={() => <LoginPromptScreen tabName={tabName} />} />
-          <Stack.Screen name={PROFILE_ROUTES.GENERAL_SETTINGS} component={GeneralSettings} />
-          <Stack.Screen name={PROFILE_ROUTES.SELECT_LANGUAGE} component={SelectLanguage} />
-          <Stack.Screen name={PROFILE_ROUTES.NOTIFICATION_SETTINGS} component={NotificationSettings} />
-          <Stack.Screen name={PROFILE_ROUTES.TERMS} component={Terms} />
-          <Stack.Screen name={PROFILE_ROUTES.PRIVACY_NOTICE} component={PrivacyNotice} />
+          <Stack.Screen
+            name="Login"
+            children={() => <LoginPromptScreen tabName={tabName} />}
+            options={{ animation: 'none' }}
+          />
+          <Stack.Screen
+            name={PROFILE_ROUTES.GENERAL_SETTINGS}
+            component={GeneralSettings}
+            options={{ animation: 'none' }}
+          />
+          <Stack.Screen
+            name={PROFILE_ROUTES.SELECT_LANGUAGE}
+            component={SelectLanguage}
+            options={{ animation: 'none' }}
+          />
+          <Stack.Screen
+            name={PROFILE_ROUTES.NOTIFICATION_SETTINGS}
+            component={NotificationSettings}
+            options={{ animation: 'none' }}
+          />
+          <Stack.Screen name={PROFILE_ROUTES.TERMS} component={Terms} options={{ animation: 'none' }} />
+          <Stack.Screen
+            name={PROFILE_ROUTES.PRIVACY_NOTICE}
+            component={PrivacyNotice}
+            options={{ animation: 'none' }}
+          />
+          <Stack.Screen name={PROFILE_ROUTES.NOTIFICATIONS} component={Notifications} options={{ animation: 'none' }} />
         </>
       )}
     </Stack.Navigator>
@@ -79,83 +101,83 @@ export default function MainNavigator() {
   };
 
   return (
-      <Tab.Navigator
-        initialRouteName="Home"
-        screenOptions={({ route }) => ({
-          tabBarHideOnKeyboard: true,
-          tabBarStyle: [styles.tabBarContainer, tabBarVisibility(route)],
-          tabBarItemStyle: [styles.itemContainer, { paddingBottom: -insets.bottom }],
-          tabBarActiveTintColor: Theme.colors.purple[500],
-          tabBarInactiveTintColor: Theme.colors.darkBlue[900],
-          tabBarBackground: () => <BottomBarBackground />,
-          tabBarLabel: ({ color, children }) => (
-            <Text style={[styles.label, { color }]} allowFontScaling>
-              {children}
-            </Text>
-          ),
-          headerShown: false,
+    <Tab.Navigator
+      initialRouteName="Home"
+      screenOptions={({ route }) => ({
+        tabBarHideOnKeyboard: true,
+        tabBarStyle: [styles.tabBarContainer, tabBarVisibility(route)],
+        tabBarItemStyle: [styles.itemContainer, { paddingBottom: -insets.bottom }],
+        tabBarActiveTintColor: Theme.colors.purple[500],
+        tabBarInactiveTintColor: Theme.colors.darkBlue[900],
+        tabBarBackground: () => <BottomBarBackground />,
+        tabBarLabel: ({ color, children }) => (
+          <Text style={[styles.label, { color }]} allowFontScaling>
+            {children}
+          </Text>
+        ),
+        headerShown: false,
+      })}
+    >
+      <Tab.Screen
+        name="HomeStack"
+        component={HomeStack}
+        options={{
+          title: t('Home'),
+          tabBarIcon: ({ color }) => <MoreIcons name="home" size={15} color={color} />,
+        }}
+      />
+      <Tab.Screen
+        name="FavouritesStack"
+        component={FavouritesStack}
+        options={{
+          title: t('Favourites'),
+          tabBarIcon: ({ color }) => <MoreIcons name="heart" size={15} color={color} />,
+        }}
+      />
+      <Tab.Screen
+        name="SearchStack"
+        component={SearchStack}
+        listeners={({ navigation }) => ({
+          tabPress: (e) => {
+            e.preventDefault();
+            navigation.navigate('SearchStack', {
+              screen: 'Search',
+            });
+          },
         })}
-      >
-        <Tab.Screen
-          name="HomeStack"
-          component={HomeStack}
-          options={{
-            title: t('Home'),
-            tabBarIcon: ({ color }) => <MoreIcons name="home" size={15} color={color} />,
-          }}
-        />
-        <Tab.Screen
-          name="FavouritesStack"
-          component={FavouritesStack}
-          options={{
-            title: t('Favourites'),
-            tabBarIcon: ({ color }) => <MoreIcons name="heart" size={15} color={color} />,
-          }}
-        />
-        <Tab.Screen
-          name="SearchStack"
-          component={SearchStack}
-          listeners={({ navigation }) => ({
-            tabPress: (e) => {
-              e.preventDefault();
-              navigation.navigate('SearchStack', {
-                screen: 'Search',
-              });
-            },
-          })}
-          options={({ navigation }) => ({
-            tabBarButton: (props: BottomTabBarButtonProps) => (
-              <SearchTabBarButton
-                {...props}
-                active={navigation.isFocused()}
-                activeColor={Theme.colors.purple[500]}
-                inactiveColor={Theme.colors.darkBlue[900]}
-              />
-            ),
-          })}
-        />
-        <Tab.Screen
-          name="OrdersStack"
-          component={OrdersStack}
-          options={{
-            title: t('Orders'),
-            tabBarIcon: ({ color }) => <MoreIcons name="ticket" size={15} color={color} />,
-          }}
-        />
-        <Tab.Screen
-          name="ProfileStack"
-          component={ProfileStack}
-          options={{
-            title: t('Account'),
-            tabBarIcon: ({ color }) => <ProfileBottomNavigationButton color={color} />,
-          }}
-          listeners={({ navigation }) => ({
-            tabPress: () => {
-              navigation.navigate('ProfileStack', { screen: PROFILE_ROUTES.PROFILE });
-            },
-          })}
-        />
-      </Tab.Navigator>
+        options={({ navigation }) => ({
+          tabBarButton: (props: BottomTabBarButtonProps) => (
+            <SearchTabBarButton
+              {...props}
+              active={navigation.isFocused()}
+              activeColor={Theme.colors.purple[500]}
+              inactiveColor={Theme.colors.darkBlue[900]}
+            />
+          ),
+        })}
+      />
+      <Tab.Screen
+        name="OrdersStack"
+        component={OrdersStack}
+        options={{
+          title: t('Orders'),
+          tabBarIcon: ({ color }) => <MoreIcons name="ticket" size={15} color={color} />,
+        }}
+      />
+      <Tab.Screen
+        name="ProfileStack"
+        component={ProfileStack}
+        options={{
+          title: t('Account'),
+          tabBarIcon: ({ color }) => <ProfileBottomNavigationButton color={color} />,
+        }}
+        listeners={({ navigation }) => ({
+          tabPress: () => {
+            navigation.navigate('ProfileStack', { screen: PROFILE_ROUTES.PROFILE });
+          },
+        })}
+      />
+    </Tab.Navigator>
   );
 }
 

@@ -44,7 +44,7 @@ export const getAll = async ({ userId }: { userId: string }) => {
   const accessToken = useAuthStore.getState().tokens?.accessToken;
   const country = useUserStore.getState().selectedCountry ?? 'GR';
   const language = useUserStore.getState().selectedLanguage?.code ?? 'el';
-  console.log({language})
+
   try {
     const response = await axios.get<GetAll>('https://login.more.com/api/notifications/notification/page', {
       headers: accessToken
@@ -58,6 +58,32 @@ export const getAll = async ({ userId }: { userId: string }) => {
         Country: country,
         Language: language,
         PageSize: 128,
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.log('failed to fetch notification count', error);
+  }
+};
+
+export const getById = async ({ userId, notificationId }: { userId: string; notificationId: number }) => {
+  const accessToken = useAuthStore.getState().tokens?.accessToken;
+  const country = useUserStore.getState().selectedCountry ?? 'GR';
+  const language = useUserStore.getState().selectedLanguage?.code ?? 'el';
+
+  try {
+    const response = await axios.get<NotificationEntity>('https://login.more.com/api/notifications/notification', {
+      headers: accessToken
+        ? {
+            Authorization: `Bearer ${accessToken}`,
+          }
+        : {},
+      params: {
+        UserId: userId,
+        NotificationId: notificationId,
+        Platform: 2,
+        Country: country,
+        Language: language,
       },
     });
     return response.data;

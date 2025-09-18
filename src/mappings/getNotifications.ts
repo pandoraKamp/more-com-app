@@ -40,3 +40,28 @@ export const mapNotificationData = (
   });
   return finalNotifications;
 };
+
+export const mapSelectedNotificationData = (
+  notification: NotificationEntity,
+): { finalNotification: NotificationEntity } => {
+  if (!notification) return {};
+
+  let finalNotification = {};
+
+  finalNotification = {
+    id: notification.id,
+    content: {
+      title: notification.content.title,
+      body: notification.content.body?.trimStart(),
+      buttonText: notification.content.buttonText,
+      buttonUrl: notification.content.buttonUrl,
+      bannerImageUrl: notification.content.bannerImageUrl,
+      previewImageUrl: notification.content.previewImageUrl,
+      redirectImmediately: notification.content.redirectImmediately,
+    },
+    read: notification.read,
+    readPreview: notification.readPreview,
+    dateSent: notification.dateSent,
+  };
+  return finalNotification;
+};

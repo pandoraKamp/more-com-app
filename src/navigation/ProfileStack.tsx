@@ -22,7 +22,7 @@ import Terms from '@screens/Profile/Settings/Terms';
 import PrivacyNotice from '@screens/Profile/Settings/PrivacyNotice';
 import NotificationSettings from '@screens/Profile/Settings/NotificationSettings';
 import LoginErrorScreen from '@screens/Profile/LoginErrorScreen';
-import Notifications from '@screens/Profile/Settings/Notifications';
+import Notifications from '@screens/Profile/Settings/NotificationsScreen';
 
 import { PROFILE_ROUTES } from '../constants/routes';
 

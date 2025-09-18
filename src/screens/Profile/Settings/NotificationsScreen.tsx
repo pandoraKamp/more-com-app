@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { useFocusEffect } from '@react-navigation/native';
 import Intercom, { Visibility } from '@intercom/intercom-react-native';
@@ -16,23 +16,40 @@ import NotificationsCard from './NotificationsCard';
 
 import { Theme } from '@theme';
 import NotificationsEmptyState from './NotificationsEmptyState';
+import { ActionSheetRef } from 'react-native-actions-sheet';
+import NotificationSheet from './NotificationSheet';
 
 const Notifications = ({ route }) => {
   const t = useT();
-  const { notifications, setNotifications } = useNotificationsStore();
+  const { notificationId, notifications, setNotifications } = useNotificationsStore();
   const { goBackDestination } = route.params || {};
-  const { isLoading } = useQuery({
-    queryKey: ['notifications'],
-    queryFn: getAll,
-    retry: 2,
-    onSuccess: (data: GetAll) => {
-      setNotifications(mapNotificationData(data?.notifications));
-    },
+  const notificationRef = useRef<ActionSheetRef>(null);
+  const [selectedNotification, setSelectedNotification] = useState(null);
+  const {
+    isLoading, // true only on the very first load
+    isFetching, // true on background refetches too
+    refetch,
+  } = useQuery({
+    queryKey: ['notifications', notificationId],
+    queryFn: () => getAll({ userId: notificationId }),
+    enabled: !!notificationId,
+    staleTime: 60_000, // avoid aggressive refetching when navigating back
+    onSuccess: (data: GetAll) => setNotifications(mapNotificationData(data?.notifications)),
   });
 
   useFocusEffect(() => {
     Intercom.setLauncherVisibility(Visibility.GONE);
   });
+
+  const onDismissNotificationSheet = () => {
+    setSelectedNotification(null);
+    notificationRef.current?.hide();
+  };
+
+  const onNotificationPress = (id: number) => {
+    setSelectedNotification(id);
+    notificationRef.current?.show();
+  };
 
   const renderItem = useMemo(
     () =>
@@ -55,6 +72,7 @@ const Notifications = ({ route }) => {
               url={notification.buttonUrl}
               read={notification.read}
               date={notification.dateSent}
+              onPress={() => onNotificationPress(item)}
             />
           </View>
         );
@@ -71,10 +89,13 @@ const Notifications = ({ route }) => {
 
   const EmptyState = useMemo(() => () => <NotificationsEmptyState />, []);
 
+  const hasData = !!notifications?.ids?.length;
+  const showSkeleton = isLoading && !hasData;
+
   return (
     <Container>
       <Header title={t('Notifications')} canGoBack={true} goBackDestination={goBackDestination} />
-      {isLoading ? (
+      {showSkeleton ? (
         <NotificationsSkeleton />
       ) : (
         <FlatList
@@ -83,8 +104,14 @@ const Notifications = ({ route }) => {
           renderItem={renderItem}
           ItemSeparatorComponent={Separator}
           ListEmptyComponent={EmptyState}
+          refreshControl={<RefreshControl refreshing={isFetching && hasData} onRefresh={refetch} />}
         />
       )}
+      <NotificationSheet
+        notificationId={selectedNotification}
+        ref={notificationRef}
+        onDismiss={onDismissNotificationSheet}
+      />
     </Container>
   );
 };

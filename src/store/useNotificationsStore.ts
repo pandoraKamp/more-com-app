@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist, StateStorage } from 'zustand/middleware';
 import { MMKV } from 'react-native-mmkv';
 import { Entity } from 'types/events';
+import { NotificationEntity } from 'types/notifications';
 
 const notificationStorage = new MMKV({
   id: 'token-storage',
@@ -32,6 +33,8 @@ type NotificationsStore = {
     ids: number[];
   };
   setNotifications: (notifications: { notifications: Entity<any> }) => void;
+  selectedNotification: NotificationEntity;
+  setSelectedNotification: (notification: NotificationEntity) => void;
 };
 
 export const useNotificationsStore = create<NotificationsStore>()(
@@ -49,9 +52,11 @@ export const useNotificationsStore = create<NotificationsStore>()(
         set(() => ({
           notifications,
         })),
+      selectedNotification: null,
+      setSelectedNotification: (notification) => set({ selectedNotification: notification }),
     }),
     {
-      name: 'user-store',
+      name: 'notification-store',
       storage: createJSONStorage(() => mmkvStorage),
       partialize: (state) => ({
         notificationId: state.notificationId,

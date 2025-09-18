@@ -40,7 +40,6 @@ const NotificationsCard = (props: NotificationsCardProps) => {
       onPress();
       return;
     }
-
   };
 
   return isLoading ? (
