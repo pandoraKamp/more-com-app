@@ -71,7 +71,7 @@ export const getUserCookie = async ({
     idToken: IdToken,
     refreshToken: RefreshToken,
   };
-  console.log({payload})
+
   try {
     const response = await axios.post('https://preview.more.com/_api/onboarding/token-signin', payload, {});
     return response.data;
