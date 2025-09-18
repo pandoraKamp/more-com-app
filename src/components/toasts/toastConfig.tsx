@@ -6,7 +6,7 @@ import { Theme } from '@theme';
 import { IconButton } from '@components/buttons';
 
 export const getToastConfig = (t) => ({
-  success: ({ text1, props }) => (
+  success: ({ text1, onPress, props }) => (
     <View
       style={[
         styles.container,
@@ -17,10 +17,10 @@ export const getToastConfig = (t) => ({
     >
       <Text style={styles.title}>{t(text1)}</Text>
       <Spacer horizontal spacing={8} />
-      <IconButton name="cross" size={24} color={Theme.colors.white} />
+      <IconButton name="cross" size={24} color={Theme.colors.white} onPress={onPress} />
     </View>
   ),
-  error: ({ text1, props }) => (
+  error: ({ text1, onPress, props }) => (
     <View
       style={[
         styles.container,
@@ -31,7 +31,7 @@ export const getToastConfig = (t) => ({
     >
       <Text style={styles.title}>{t(text1)}</Text>
       <Spacer horizontal spacing={8} />
-      <IconButton name="cross" size={24} color={Theme.colors.white} />
+      <IconButton name="cross" size={24} color={Theme.colors.white} onPress={onPress} />
     </View>
   ),
   info: ({ text1, props }) => (
