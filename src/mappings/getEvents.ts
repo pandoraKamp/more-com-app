@@ -158,6 +158,7 @@ export const mapEventGroups = (result: EventGroupResponse): Entity<EventEntity> 
 
     byId[eventId] = {
       id: eventId,
+      cmsNodeId: event.cmsNodeId,
       categoryId: event.additionalCategories[0],
       subCategoryIds: event.subCategories[0] !== 'empty' ? event.subCategories : [],
       name: event.title,

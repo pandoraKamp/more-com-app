@@ -41,6 +41,7 @@ export type CarouselEventEntity = {
 
 export type EventGroup = {
   eventGroupId: number;
+  cmsNodeId: number;
   eventGroupCode: string;
   categoryId: number;
   additionalCategories: string[];
