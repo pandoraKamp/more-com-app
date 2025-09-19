@@ -1,33 +1,43 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { IconButton } from '@components/buttons';
-import { Theme } from '@theme';
+import { useNavigation } from '@react-navigation/native';
+
+import { useAuthStore, useNotificationsStore } from '@store';
 
 import Spacer from '../../components/Spacer';
-import { useNavigation } from '@react-navigation/native';
+
+import { Theme } from '@theme';
 import { PROFILE_ROUTES } from '../../constants/routes';
-import { useNotificationsStore } from '@store';
 
 export default function ProfileHeader() {
   const navigation = useNavigation();
   const { unreadNotifications } = useNotificationsStore();
+  const { tokens } = useAuthStore();
 
   const navigateToGeneralSettings = () => navigation.navigate(PROFILE_ROUTES.GENERAL_SETTINGS);
   const navigateToNotifications = () => navigation.navigate(PROFILE_ROUTES.NOTIFICATIONS);
 
+  const isUserLoggedIn = useMemo(() => !!tokens?.accessToken, [tokens]);
+
   return (
     <View style={styles.iconButtonsContainer}>
-      <IconButton name="profile-gear" size={32} color={Theme.colors.purple[500]} onPress={navigateToGeneralSettings} />
+      <IconButton
+        name="profile-gear"
+        size={32}
+        color={isUserLoggedIn ? Theme.colors.purple[500] : Theme.colors.white}
+        onPress={navigateToGeneralSettings}
+      />
       <Spacer spacing={16} horizontal />
       {unreadNotifications > 0 ? (
-        <View style={styles.badge}>
+        <View style={[styles.badge, { backgroundColor: Theme.colors.purple[500] }]}>
           <Text style={styles.badgeText}>{unreadNotifications}</Text>
         </View>
       ) : null}
       <IconButton
         name="profile-notification-bell"
         size={32}
-        color={Theme.colors.purple[500]}
+        color={isUserLoggedIn ? Theme.colors.purple[500] : Theme.colors.white}
         onPress={navigateToNotifications}
       />
     </View>
@@ -47,8 +57,7 @@ const styles = StyleSheet.create({
     width: 13,
     height: 13,
     borderRadius: 6.5,
-    backgroundColor: Theme.colors.purple[500],
-    borderWidth: 1,
+    borderWidth: 0.5,
     borderColor: Theme.colors.white,
     alignItems: 'center',
     justifyContent: 'center',
