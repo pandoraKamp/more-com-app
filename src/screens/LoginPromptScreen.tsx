@@ -4,26 +4,30 @@ import { useT } from '@transifex/react';
 import { useFocusEffect } from '@react-navigation/native';
 import Intercom, { Visibility } from '@intercom/intercom-react-native';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
+import LottieView from 'lottie-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuthStore } from '@store';
 
 import { PrimaryButton } from '@components/buttons';
-import Container from '@components/Container';
 import Spacer from '@components/Spacer';
 import ProfileHeader from './Profile/ProfileHeader';
 
 import { Theme } from '@theme';
 
-const LoginPromptScreen = ({tabName}) => {
+const gradient = require('../../assets/animations/onboarding.json');
+
+const LoginPromptScreen = ({ tabName }) => {
   const t = useT();
   const { login } = useAuthStore();
   const tabBarHeight = useBottomTabBarHeight();
-
+  const { top } = useSafeAreaInsets();
+  
   useFocusEffect(() => {
     Intercom.setLauncherVisibility(Visibility.VISIBLE);
     Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
   });
-  
+
   const UI_MAPPER = {
     ['Favourites']: {
       header: <Text style={styles.header}>{t('Wishlist')}</Text>,
@@ -43,20 +47,19 @@ const LoginPromptScreen = ({tabName}) => {
   };
 
   return (
-    <Container>
-      <View style={styles.container}>
-        {UI_MAPPER?.[tabName]?.header}
-        <Spacer spacing={172} />
-        <View style={styles.innerContainer}>
-          <Image source={UI_MAPPER?.[tabName]?.image} style={styles.image} resizeMode="contain" />
-          <Spacer spacing={8} />
-          <Text style={styles.subtitle}>{UI_MAPPER?.[tabName]?.title}</Text>
-          <Spacer spacing={24} />
-          <PrimaryButton primaryLabel={t('Login')} onPress={() => login()} />
-        </View>
-        <View />
+    <View style={[styles.container, { paddingTop: top }]}>
+      <LottieView source={gradient} autoPlay loop={true} style={StyleSheet.absoluteFillObject} />
+      {UI_MAPPER?.[tabName]?.header}
+      <Spacer spacing={172} />
+      <View style={styles.innerContainer}>
+        <Image source={UI_MAPPER?.[tabName]?.image} style={styles.image} resizeMode="contain" />
+        <Spacer spacing={8} />
+        <Text style={styles.subtitle}>{UI_MAPPER?.[tabName]?.title}</Text>
+        <Spacer spacing={24} />
+        <PrimaryButton primaryLabel={t('Login')} onPress={() => login()} />
       </View>
-    </Container>
+      <View />
+    </View>
   );
 };
 
@@ -64,6 +67,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',
+    paddingHorizontal: 16,
   },
   innerContainer: {
     alignItems: 'center',
@@ -81,7 +85,7 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontWeight.regular,
     paddingVertical: 24,
-    color: Theme.colors.darkBlue[900],
+    color: Theme.colors.white,
   },
   subtitle: {
     fontSize: Theme.fonts.fontSize.body2,
