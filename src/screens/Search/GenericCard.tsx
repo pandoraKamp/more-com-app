@@ -28,7 +28,7 @@ const placeholderImage = require('../../../assets/images/placeholder.png');
 
 const GenericCard = (props: GenericCardProps) => {
   const { id, imageUrl, title, dates, venue, isFavorite, isLoading, style, url, onPress } = props;
-  const { venues, favorites, setFavourites } = useEventStore();
+  const { venues, favourites, setFavourites } = useEventStore();
   const { width: screenWidth } = Dimensions.get('window');
   const IMAGE_SIZE = 72;
   const PADDING_HORIZONTAL = 16;
@@ -41,7 +41,7 @@ const GenericCard = (props: GenericCardProps) => {
   const date = useMemo(() => getEventDate(dates), [dates]);
 
   const handleLikePress = (isLiked: boolean) => {
-    const filtered = isLiked ? favorites.filter((eventId) => eventId !== id) : [...favorites, id];
+    const filtered = isLiked ? favourites.filter((eventId) => eventId !== id) : [...favourites, id];
     setFavourites(filtered);
   };
 

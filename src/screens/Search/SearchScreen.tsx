@@ -19,7 +19,7 @@ const SearchScreen = () => {
   const {
     events,
     homeVenues: venues,
-    favorites,
+    favourites,
     recentlySearchedVenues,
     setRecentlySearchedVenues,
     recentlySearchedEvents,
@@ -80,7 +80,7 @@ const SearchScreen = () => {
             title={event.name}
             dates={event.dates}
             venue={event.venue}
-            isFavorite={favorites.includes(id)}
+            isFavorite={favourites.includes(id)}
             isLoading={false}
             style={{ width: '100%' }}
             onPress={() => {

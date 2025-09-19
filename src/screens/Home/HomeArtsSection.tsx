@@ -8,12 +8,12 @@ import HomeArtCard from './HomeArtsCard';
 
 type HomeSectionProps = {
   sectionEvents: number[];
-  favorites: number[];
+  favourites: string[];
   isLoading: boolean;
 };
 
 const HomeArtsSection = (props: HomeSectionProps) => {
-  const { sectionEvents, favorites, isLoading } = props;
+  const { sectionEvents, favourites, isLoading } = props;
   const { homeEvents: events } = useEventStore((state) => ({
     homeEvents: state.homeEvents,
   }));
@@ -48,7 +48,7 @@ const HomeArtsSection = (props: HomeSectionProps) => {
                   title={event?.name}
                   dates={event?.dates}
                   venue={event?.venue}
-                  isFavorite={favorites.includes(eventId)}
+                  isFavorite={favourites.includes(eventId)}
                   isLoading={isLoading}
                   url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${
                     event?.redirectUrl
@@ -60,7 +60,7 @@ const HomeArtsSection = (props: HomeSectionProps) => {
         </View>
       );
     },
-    [events.byId, favorites, isLoading, selectedLanguage, selectedCountry],
+    [events.byId, favourites, isLoading, selectedLanguage, selectedCountry],
   );
 
   const Separator = useMemo(

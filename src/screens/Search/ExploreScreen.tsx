@@ -81,7 +81,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   const selectedSubCategoryIds = useEventStore((state) => state.selectedSubCategoryIds);
   const events = useEventStore((state) => state.events);
   const venues = useEventStore((state) => state.venues);
-  const favorites = useEventStore((state) => state.favorites);
+  const favourites = useEventStore((state) => state.favourites);
   const selectedTags = useEventStore((state) => state.selectedTags);
   const selectedCity = useEventStore((state) => state.selectedCity);
   const resetFilters = useEventStore((state) => state.resetFilters);
@@ -173,7 +173,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   const renderEventItem = useCallback(
     ({ item }: { item: number }) => {
       const event = events.byId[item];
-      const isFavorite = favorites.includes(item);
+      const isFavorite = favourites.includes(item);
       const url = `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/tickets${
         event.redirectUrl
       }`;
@@ -192,7 +192,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
         />
       );
     },
-    [events, favorites, selectedCountry, selectedLanguage],
+    [events, favourites, selectedCountry, selectedLanguage],
   );
 
   return (

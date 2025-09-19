@@ -20,7 +20,7 @@ const SIDE_INSET = 16; // space at the very left/right of the carousel
 
 const MapsCarousel = (props: MapsCarouselProps) => {
   const { visibleEvents, selectedEventId, setSelectedEventId } = props;
-  const { events, favorites } = useEventStore();
+  const { events, favourites } = useEventStore();
   const SCREEN_WIDTH = Dimensions.get('window').width;
   const PAGE_WIDTH = SCREEN_WIDTH - SIDE_INSET * 4; // page narrower than screen
   const CARD_WIDTH = SCREEN_WIDTH * 0.8;
@@ -60,7 +60,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
             title={event.name}
             dates={event.dates}
             venue={event.venue}
-            isFavorite={favorites.includes(item)}
+            isFavorite={favourites.includes(item)}
             isLoading={false}
             url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
           />
@@ -68,7 +68,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
         </>
       );
     },
-    [events.byId, favorites, selectedCountry, selectedLanguage?.code, SCREEN_WIDTH],
+    [events.byId, favourites, selectedCountry, selectedLanguage?.code, SCREEN_WIDTH],
   );
 
   const renderSingleItem = ({ item }: { item: number }) => {
@@ -79,7 +79,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
         title={event.name}
         dates={event.dates}
         venue={event.venue}
-        isFavorite={favorites.includes(item)}
+        isFavorite={favourites.includes(item)}
         isLoading={false}
         style={[{ width: SCREEN_WIDTH - 32 }, { marginHorizontal: 16 }]}
         url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}

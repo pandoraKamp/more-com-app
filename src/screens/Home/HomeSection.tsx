@@ -6,12 +6,12 @@ import Spacer from '@components/Spacer';
 
 type HomeSectionProps = {
   sectionEvents: number[];
-  favorites: number[];
+  favourites: string[];
   isLoading: boolean;
 };
 
 const HomeSection = (props: HomeSectionProps) => {
-  const { sectionEvents, favorites, isLoading } = props;
+  const { sectionEvents, favourites, isLoading } = props;
   const { homeEvents: events } = useEventStore((state) => ({
     homeEvents: state.homeEvents,
   }));
@@ -28,7 +28,7 @@ const HomeSection = (props: HomeSectionProps) => {
             title={event.name}
             dates={event.dates}
             venue={event.venue}
-            isFavorite={favorites.includes(item)}
+            isFavorite={favourites.includes(item)}
             isLoading={false}
             url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
           />

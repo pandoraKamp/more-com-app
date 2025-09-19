@@ -4,8 +4,8 @@ import { View, SectionList, StyleSheet, Platform } from 'react-native';
 import { useT } from '@transifex/react';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
-import { useFocusEffect } from '@react-navigation/native';
 import Intercom, { Visibility } from '@intercom/intercom-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useUserStore, useEventStore } from '@store';
 
@@ -17,10 +17,10 @@ import HomeBanner from './HomeBanner';
 import CountrySelectModal from './CountrySelectModal';
 import HomeHeader from './HomeHeader';
 import HomeSectionHeader from './HomeSectionHeader';
+import ErrorScreen from '@components/errorHandling/ErrorScreen';
 
 import { Theme } from '@theme';
 import { artSections, countries } from '../../constants/home';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const HomeScreen = () => {
   const t = useT();
@@ -30,7 +30,13 @@ const HomeScreen = () => {
   const [isOpen, setIsOpen] = useState(false);
   const tabBarHeight = useBottomTabBarHeight();
   const { selectedCountry } = useUserStore();
-  const { favorites: favouriteEvents, homeEvents: events, carouselEvents, loading: isLoading } = useEventStore();
+  const {
+    favourites: favouriteEvents,
+    homeEvents: events,
+    carouselEvents,
+    loading: isLoading,
+    error,
+  } = useEventStore();
   const popularEvents = events.ids.filter((eventId) => events.byId[eventId].isPopular);
   const featuredEvents = events.ids.filter((eventId) => events.byId[eventId].isFeatured);
   const recentlyAddedEvents = events.ids.filter((eventId) => events.byId[eventId].isRecentlyAdded);
@@ -86,9 +92,9 @@ const HomeScreen = () => {
     () =>
       ({ id, events }: { id: string; events: any }) => {
         return artSections.includes(id) ? (
-          <HomeArtsSection sectionEvents={events} favorites={favouriteEvents} isLoading={isLoading} />
+          <HomeArtsSection sectionEvents={events} favourites={favouriteEvents} isLoading={isLoading} />
         ) : (
-          <HomeSection sectionEvents={events} favorites={favouriteEvents} isLoading={isLoading} />
+          <HomeSection sectionEvents={events} favourites={favouriteEvents} isLoading={isLoading} />
         );
       },
     [isLoading, recentlyAddedEvents, featuredEvents, popularEvents, favouriteEvents],
@@ -110,6 +116,10 @@ const HomeScreen = () => {
     actionSheetRef.current?.show();
     setIsOpen(true);
   };
+
+  if (error) {
+    return <ErrorScreen onPressTryAgain={() => {}} />;
+  }
 
   return (
     <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>

@@ -103,12 +103,13 @@ type EventStoreState = {
   setSelectedSubCategoryIds: (ids: string[]) => void;
   addSubCategory: (id: string) => void;
   removeSubCategory: (id: string) => void;
-  favorites: string[];
+  favourites: string[];
   setFavourites: (ids: string[]) => void;
   categoryEventMapping: Record<string, string[]>;
   loading: boolean;
   setLoading: (loading: boolean) => void;
-  error: string | null;
+  error: boolean;
+  setError: (error: boolean) => void;
   fetchData: (params: { country: string }) => Promise<void>;
   resetStore: () => void;
 };
@@ -207,10 +208,11 @@ const useEventStore = create(
         const prev = get().selectedSubCategoryIds;
         set({ selectedSubCategoryIds: prev.filter((sid) => sid !== id) });
       },
-      favorites: [],
-      setFavourites: (ids) => set({ favorites: ids }),
+      favourites: [],
+      setFavourites: (ids) => set({ favourites: ids }),
       setLoading: (loading: boolean) => set({ loading }),
-      error: null,
+      error: false,
+      setError: (error: boolean) => set({ error }),
       resetStore: () =>
         set({
           categories: {
@@ -252,7 +254,7 @@ const useEventStore = create(
           selectedKeyWord: null,
           selectedCity: null,
           selectedSubCategoryIds: [],
-          favorites: [],
+          favourites: [],
           loading: true,
           error: null,
         }),
