@@ -112,7 +112,6 @@ export const mapCarouselEventData = (events: CarouselResponse): { finalEvents: E
     byId: {},
     ids: [],
   };
-  console.log({events})
   events.map((event: CarouselEventEntity) => {
     if (!finalEvents.byId[event.eventGroupId]) {
       finalEvents.byId = {
