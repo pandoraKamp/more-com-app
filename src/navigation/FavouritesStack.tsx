@@ -3,11 +3,11 @@ import React from 'react';
 import { AuthenticatedNavigator } from '@navigation/MainNavigator';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import FavouritesScreen from '@screens/Favorites/FavoritesScreen';
+import FavouritesScreen from '@screens/Favourites/FavouritesScreen';
+import EventDetailsScreen from '@screens/Home/EventDetailsScreen';
 
 //store
 import { useAuthStore } from '@store';
-import EventDetailsScreen from '@screens/Home/EventDetailsScreen';
 
 const Stack = createNativeStackNavigator();
 
