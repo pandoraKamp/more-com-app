@@ -34,6 +34,7 @@ import {
   KeywordResponse,
 } from '../types/events';
 import { AppState } from 'react-native';
+import { useFavourites } from './useFavourites';
 
 const useInitialize = () => {
   const { user: appUser, setUser, selectedLanguage } = useUserStore();
@@ -47,20 +48,27 @@ const useInitialize = () => {
     carouselEvents,
     keyWords,
     homeVenues,
+    favourites,
     setHomeVenues,
     setLoading,
+    setError,
     setHomeEvents,
     setCarouselEvents,
     setKeywords,
     setEventGroupData,
     setVenueData,
   } = useEventStore();
+  const { isLoading: isFavouritesLoading, fetchFavourites } = useFavourites({ autoLoad: true });
   const {} = useQuery({
     queryKey: ['user'],
     queryFn: fetchUser,
     retry: 2,
     onSuccess: (data) => {
       setUser(mapUserData(data));
+    },
+    onError: (err) => {
+      // setError(true);
+      console.log('error fetching user')
     },
   });
   const { mutate: getEventGroups, isLoading: eventGroupsLoading } = useMutation({
@@ -77,7 +85,7 @@ const useInitialize = () => {
       });
     },
     onError: (err) => {
-      console.log({ err });
+      setError(true);
     },
   });
   const { mutate: getCookie } = useMutation({
@@ -86,7 +94,7 @@ const useInitialize = () => {
       setAuthCookie(result);
     },
     onError: (err) => {
-      console.log({ err });
+      setError(true);
     },
   });
   const { mutate: getNotificationsCount } = useMutation({
@@ -95,7 +103,7 @@ const useInitialize = () => {
       setUnreadNotifications(result?.unreadCount);
     },
     onError: (err) => {
-      console.log({ err });
+      setError(true);
     },
   });
   const { mutate: getVenues, isLoading: venuesLoading } = useMutation({
@@ -110,7 +118,7 @@ const useInitialize = () => {
       console.log('venues success');
     },
     onError: (err) => {
-      console.log({ err });
+      setError(true);
     },
   });
   const { mutate: getHomeEvents, isLoading: homeEventsLoading } = useMutation({
@@ -120,7 +128,7 @@ const useInitialize = () => {
       console.log('home events successs');
     },
     onError: (err) => {
-      console.log('usemutation', { err });
+      setError(true);
     },
   });
   const { mutate: getCarouselEvents, isLoading: carouselEventsLoading } = useMutation({
@@ -130,7 +138,7 @@ const useInitialize = () => {
       console.log('carousel events successs');
     },
     onError: (err) => {
-      console.log('usemutation', { err });
+      setError(true);
     },
   });
   const { mutate: getHomeKeywords, isLoading: keywordsLoading } = useMutation({
@@ -140,7 +148,7 @@ const useInitialize = () => {
       console.log('keywords successs');
     },
     onError: (err) => {
-      console.log('usemutation', { err });
+      setError(true);
     },
   });
   const { mutate: getHomeVenues, isLoading: homeVenuesLoading } = useMutation({
@@ -150,7 +158,7 @@ const useInitialize = () => {
       setHomeVenues(mapHomeVenueData(result));
     },
     onError: (err) => {
-      console.log({ err });
+      setError(true);
     },
   });
 
@@ -175,6 +183,10 @@ const useInitialize = () => {
   }, [venues, selectedLanguage]);
 
   useEffect(() => {
+    if (categories.ids.length === 0) getEventGroups();
+  }, [categories, selectedLanguage]);
+
+  useEffect(() => {
     if (notificationId) {
       getNotificationsCount({ userId: notificationId });
     } else {
@@ -187,7 +199,7 @@ const useInitialize = () => {
   // useEffect(() => {
   //   if (tokens)
   //     getCookie({ AccessToken: tokens.accessToken, IdToken: tokens.idToken, RefreshToken: tokens.refreshToken });
-  // }, [categories, selectedLanguage]);
+  // }, [tokens]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', async (nextAppState) => {
@@ -208,26 +220,10 @@ const useInitialize = () => {
         keywordsLoading ||
         venuesLoading ||
         homeVenuesLoading ||
-        carouselEventsLoading ||
-        homeVenues.ids.length === 0 ||
-        categories.ids.length === 0 ||
-        keyWords.ids.length === 0 ||
-        events.ids.length === 0 ||
-        venues.ids.length === 0 ||
-        categories.ids.length === 0,
+        carouselEventsLoading
     );
-  }, [
-    eventGroupsLoading,
-    homeEventsLoading,
-    keywordsLoading,
-    venuesLoading,
-    categories,
-    keyWords,
-    events,
-    venues,
-    categories,
-    homeVenues,
-  ]);
+  }, [eventGroupsLoading, homeEventsLoading, keywordsLoading, venuesLoading]);
+
   return { user: appUser };
 };
 
