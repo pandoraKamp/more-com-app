@@ -24,7 +24,12 @@ export const fetchCarouselEvents = async () => {
   const country = useUserStore.getState().selectedCountry ?? 'GR';
 
   try {
-    const response = await axios.get<HomeEventEntity>('https://preview.more.com/_api/home/carousel-eventgroups');
+    const response = await axios.get<HomeEventEntity>('https://preview.more.com/_api/home/carousel-eventgroups', {
+       params: {
+        country: country,
+        lang: language,
+      },
+    });
     return response.data;
   } catch (error) {
     console.log('failed to fetch carouselEvents', error);
