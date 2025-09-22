@@ -8,14 +8,15 @@ import HomeArtCard from './HomeArtsCard';
 
 type HomeSectionProps = {
   sectionEvents: number[];
-  favourites: string[];
+  onPressHeart: () => void;
   isLoading: boolean;
 };
 
 const HomeArtsSection = (props: HomeSectionProps) => {
-  const { sectionEvents, favourites, isLoading } = props;
-  const { homeEvents: events } = useEventStore((state) => ({
+  const { sectionEvents, onPressHeart, isLoading } = props;
+  const { homeEvents: events, favourites } = useEventStore((state) => ({
     homeEvents: state.homeEvents,
+    favourites: state.favourites,
   }));
   const { selectedLanguage, selectedCountry } = useUserStore();
 
@@ -48,7 +49,8 @@ const HomeArtsSection = (props: HomeSectionProps) => {
                   title={event?.name}
                   dates={event?.dates}
                   venue={event?.venue}
-                  isFavorite={favourites.includes(eventId)}
+                  isFavorite={favourites.ids?.includes(eventId)}
+                  onPressHeart={onPressHeart}
                   isLoading={isLoading}
                   url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${
                     event?.redirectUrl

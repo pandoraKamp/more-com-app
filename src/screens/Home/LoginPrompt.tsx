@@ -1,0 +1,59 @@
+import React, { forwardRef } from 'react';
+import { View, StyleSheet, Image, Text } from 'react-native';
+import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
+import { useT } from '@transifex/react';
+
+import { useAuthStore } from '@store';
+
+import Spacer from '@components/Spacer';
+import { PrimaryButton } from '@components/buttons';
+
+import { Theme } from '@theme';
+
+type LoginPromptProps = {
+  isOpen: boolean;
+  onDismiss: () => void;
+};
+
+const LoginPrompt = forwardRef<ActionSheetRef, LoginPromptProps>((props, ref) => {
+  const t = useT();
+  const { onDismiss } = props;
+  const { login } = useAuthStore();
+
+  return (
+    <ActionSheet ref={ref} gestureEnabled indicatorStyle={styles.indicator} onClose={onDismiss}>
+      <View style={styles.container}>
+        <Spacer spacing={24} />
+        <Image source={require('../../../assets/images/favs_3d.png')} resizeMode="contain" style={styles.image} />
+        <Spacer spacing={8} />
+        <Text style={styles.subtitle}>{t('Sign in or create an account to add to your wishlist.')}</Text>
+        <Spacer spacing={24} />
+        <PrimaryButton primaryLabel={t('Login')} onPress={() => login()} />
+      </View>
+      <Spacer spacing={32} />
+    </ActionSheet>
+  );
+});
+
+const styles = StyleSheet.create({
+  container: {
+    alignItems: 'center',
+    paddingHorizontal: 16,
+  },
+  indicator: {
+    backgroundColor: Theme.colors.darkBlue[200],
+    marginTop: 16,
+  },
+  image: {
+    height: 84,
+    width: 84,
+  },
+  subtitle: {
+    fontSize: Theme.fonts.fontSize.body2,
+    fontFamily: Theme.fonts.fontWeight.regular,
+    color: Theme.colors.darkBlue[900],
+    textAlign: 'center',
+  },
+});
+
+export default LoginPrompt;

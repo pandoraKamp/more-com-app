@@ -4,10 +4,9 @@ import { View, SectionList, StyleSheet, Platform } from 'react-native';
 import { useT } from '@transifex/react';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
-import Intercom, { Visibility } from '@intercom/intercom-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useUserStore, useEventStore } from '@store';
+import { useUserStore, useEventStore, useAuthStore } from '@store';
 
 import Spacer from '@components/Spacer';
 import HomeCarousel from './HomeCarousel';
@@ -21,15 +20,20 @@ import ErrorScreen from '@components/errorHandling/ErrorScreen';
 
 import { Theme } from '@theme';
 import { artSections, countries } from '../../constants/home';
+import LoginPrompt from './LoginPrompt';
+import { useHeartToggle } from '../../hooks/useHeartToggle';
 
 const HomeScreen = () => {
   const t = useT();
   const insets = useSafeAreaInsets();
   const sectionRef = useRef<RNSectionList<any>>(null);
   const actionSheetRef = useRef<ActionSheetRef>(null);
+  const favsRef = useRef<ActionSheetRef>(null);
   const [isOpen, setIsOpen] = useState(false);
-  const tabBarHeight = useBottomTabBarHeight();
   const { selectedCountry } = useUserStore();
+  const { onHeartPress } = useHeartToggle({
+    onAuthRequired: () => favsRef.current?.show(),
+  });
   const {
     favourites: favouriteEvents,
     homeEvents: events,
@@ -37,6 +41,7 @@ const HomeScreen = () => {
     loading: isLoading,
     error,
   } = useEventStore();
+  const { isAuthenticated } = useAuthStore();
   const popularEvents = events.ids.filter((eventId) => events.byId[eventId].isPopular);
   const featuredEvents = events.ids.filter((eventId) => events.byId[eventId].isFeatured);
   const recentlyAddedEvents = events.ids.filter((eventId) => events.byId[eventId].isRecentlyAdded);
@@ -44,14 +49,15 @@ const HomeScreen = () => {
   const musicEvents = events.ids.filter((eventId) => events.byId[eventId].categoryId === 2);
   const cinemaEvents = events.ids.filter((eventId) => events.byId[eventId].categoryId === 6);
 
-  useEffect(() => {
-    !isLoading && Intercom.setLauncherVisibility(Visibility.VISIBLE);
-    Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
-  }, [Intercom, isLoading]);
-
   const selected = useMemo(() => {
     return countries.find((country) => country.countryCode === selectedCountry);
   }, [selectedCountry, countries]);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      favsRef?.current?.hide();
+    }
+  }, [isAuthenticated]);
 
   const SectionListHeader = useMemo(
     () => () => {
@@ -92,9 +98,9 @@ const HomeScreen = () => {
     () =>
       ({ id, events }: { id: string; events: any }) => {
         return artSections.includes(id) ? (
-          <HomeArtsSection sectionEvents={events} favourites={favouriteEvents} isLoading={isLoading} />
+          <HomeArtsSection sectionEvents={events} onPressHeart={onHeartPress} isLoading={isLoading} />
         ) : (
-          <HomeSection sectionEvents={events} favourites={favouriteEvents} isLoading={isLoading} />
+          <HomeSection sectionEvents={events} onPressHeart={onHeartPress} isLoading={isLoading} />
         );
       },
     [isLoading, recentlyAddedEvents, featuredEvents, popularEvents, favouriteEvents],
@@ -149,6 +155,7 @@ const HomeScreen = () => {
         />
       </View>
       <CountrySelectModal ref={actionSheetRef} onDismiss={closeCountryModal} isOpen={isOpen} />
+      <LoginPrompt ref={favsRef} />
     </View>
   );
 };

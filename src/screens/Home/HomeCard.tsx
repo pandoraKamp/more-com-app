@@ -19,20 +19,16 @@ type HomeCardProps = {
   isFavorite?: boolean;
   isLoading?: boolean;
   url?: string;
+  onPressHeart?: (id: number) => void;
 };
 
 const HomeCard = (props: HomeCardProps) => {
-  const { id, imageUrl, title, dates, venue, isFavorite, isLoading, url } = props;
+  const { id, imageUrl, title, dates, venue, isFavorite, isLoading, url, onPressHeart } = props;
   const { venues, favourites, setFavourites } = useEventStore();
   const navigation = useNavigation();
   const { setCurrentUrl } = useUserStore();
   const placeholderImage = require('../../../assets/images/placeholder.png');
   const date = useMemo(() => getEventDate(dates), [dates]);
-
-  const handleLikePress = (isLiked: boolean) => {
-    const filtered = isLiked ? favourites.filter((eventId) => eventId !== id) : [...favourites, id];
-    setFavourites(filtered);
-  };
 
   const handleCardPress = () => {
     setCurrentUrl(url);
@@ -61,7 +57,7 @@ const HomeCard = (props: HomeCardProps) => {
       <TouchableOpacity
         style={styles.favoriteButton}
         hitSlop={{ top: 22, bottom: 22, left: 22, right: 22 }}
-        onPress={() => handleLikePress(isFavorite)}
+        onPress={() => onPressHeart(id)}
       >
         <MoreIcons
           name={isFavorite ? 'filled_heart' : 'heart'}

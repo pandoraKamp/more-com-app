@@ -3,44 +3,29 @@ import CookieManager from '@react-native-cookies/cookies';
 import { previewApi } from '../api/favourites';
 import { useAuthStore, useEventStore } from '@store';
 
-type UseFavouritesOptions = {
-  /** Auto-run on mount */
-  autoLoad?: boolean;
-};
+type UseFavouritesOptions = { autoLoad?: boolean };
+type FetchOpts = { force?: boolean };
 
-type UseFavouritesReturn = {
-  isLoading: boolean;
-  refreshing: boolean;
-  error: unknown;
-  /** Fetch without touching `refreshing` flag */
-  fetchFavourites: () => Promise<number[] | void>;
-  /** Pull-to-refresh friendly wrapper (sets `refreshing`) */
-  refresh: () => Promise<void>;
-};
-
-/**
- * Reusable hook to fetch favourites (cookie-auth).
- * Ensures cookie is set before each request and guards against
- * updates after unmount + duplicate in-flight calls.
- */
-export function useFavourites({ autoLoad = true }: UseFavouritesOptions): UseFavouritesReturn {
+export function useFavourites({ autoLoad = true }: UseFavouritesOptions) {
   const { events, setFavourites } = useEventStore();
+  const { authCookie } = useAuthStore();
+
   const [isLoading, setIsLoading] = useState<boolean>(!!autoLoad);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<unknown>(null);
-  const { authCookie } = useAuthStore();
 
   const aliveRef = useRef(true);
   const inFlightRef = useRef<Promise<any> | null>(null);
 
-  useEffect(() => {
-    return () => {
+  useEffect(
+    () => () => {
       aliveRef.current = false;
-    };
-  }, []);
+    },
+    [],
+  );
 
   const ensureCookie = useCallback(async () => {
-    // Setting again is harmless; server decides validity/expiry.
+    if (!authCookie) return; // no-op if you don't have one yet
     await CookieManager.set('https://preview.more.com', {
       name: '.Auth.Cookie.preview',
       value: authCookie,
@@ -51,46 +36,52 @@ export function useFavourites({ autoLoad = true }: UseFavouritesOptions): UseFav
     });
   }, [authCookie]);
 
-  const fetchFavourites = useCallback(async () => {
-    // De-dup concurrent calls
-    if (inFlightRef.current) return inFlightRef.current;
+  const fetchFavourites = useCallback(
+    async ({ force = false }: FetchOpts = {}) => {
+      if (inFlightRef.current && !force) return inFlightRef.current;
 
-    const run = (async () => {
-      try {
-        await ensureCookie();
-        const res = await previewApi.get<number[]>('/_api/follow');
-        if (aliveRef.current) {
-          let favs: number[] = [];
-          res.data.map((cmsNodeId: number) =>
-            events.ids.find((id) => {
-              if (events.byId[id]?.cmsNodeId === cmsNodeId) favs = [...favs, id];
-            }),
-          );
-          setFavourites(favs);
-          setError(null);
+      const run = (async () => {
+        try {
+          await ensureCookie();
+          const res = await previewApi.get<number[]>('/_api/follow');
+
+          if (aliveRef.current) {
+            // map cmsNodeIds -> your event entities
+            const finalEvents = { byId: {} as any, ids: [] as number[] };
+            res.data.forEach((cmsNodeId) => {
+              const eventId = events.ids.find((id) => events.byId[id]?.cmsNodeId === cmsNodeId);
+              if (eventId != null) {
+                finalEvents.byId[eventId] = events.byId[eventId];
+                finalEvents.ids.push(eventId);
+              }
+            });
+            setFavourites(finalEvents);
+            setError(null);
+          }
+          return res.data;
+        } catch (e) {
+          if (aliveRef.current) setError(e);
+        } finally {
+          // only clear if *this* run is the current one
+          if (inFlightRef.current === run) inFlightRef.current = null;
         }
-        return res.data;
-      } catch (e) {
-        if (aliveRef.current) setError(e);
-      } finally {
-        inFlightRef.current = null;
-      }
-    })();
+      })();
 
-    inFlightRef.current = run;
-    return run;
-  }, [ensureCookie, events]);
+      inFlightRef.current = run;
+      return run;
+    },
+    [ensureCookie, events, setFavourites],
+  );
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
     try {
-      await fetchFavourites();
+      await fetchFavourites({ force: true });
     } finally {
       if (aliveRef.current) setRefreshing(false);
     }
   }, [fetchFavourites]);
 
-  // initial load
   useEffect(() => {
     if (!autoLoad) return;
     (async () => {

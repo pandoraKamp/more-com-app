@@ -5,7 +5,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useFormContext } from 'react-hook-form';
 import { useFocusEffect, useIsFocused, useNavigation } from '@react-navigation/native';
-import Intercom, { Visibility } from '@intercom/intercom-react-native';
 
 import { useEventStore, useUserStore } from '@store';
 import { useFilteredEvents } from '../../hooks/useFilterEvents';
@@ -22,6 +21,8 @@ import FiltersSheet from './FiltersSheet';
 import { Theme } from '@theme';
 import { FORM_FIELDS } from '../../constants/search';
 import GenericCard from '@screens/Search/GenericCard';
+import { useHeartToggle } from '../../hooks/useHeartToggle';
+import LoginPrompt from '@screens/Home/LoginPrompt';
 
 type ExploreScreenProps = {
   navigation: any;
@@ -75,6 +76,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   const redirectUrl = route.params?.redirectUrl || false;
   const flatListRef = useRef<FlatList<number>>(null);
   const actionSheetRef = useRef<ActionSheetRef>(null);
+  const favsRef = useRef<ActionSheetRef>(null);
   const { top, bottom } = useSafeAreaInsets();
   const { selectedLanguage, selectedCountry } = useUserStore();
   const categoryId = useEventStore((state) => state.selectedCategory);
@@ -85,7 +87,9 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   const selectedTags = useEventStore((state) => state.selectedTags);
   const selectedCity = useEventStore((state) => state.selectedCity);
   const resetFilters = useEventStore((state) => state.resetFilters);
-
+  const { onHeartPress } = useHeartToggle({
+    onAuthRequired: () => favsRef.current?.show(),
+  });
   const isAllEvents = useMemo(() => categoryId === 'all', [categoryId]);
   const { getValues, formState, reset } = useFormContext();
   const [
@@ -115,7 +119,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     () => (hasSelectedNearMe ? getNearbyVenues(venues.byId, venues.ids, userCoords, 200) : []),
     [hasSelectedNearMe, userCoords],
   );
-  
+
   const selectedCities = useMemo(
     () =>
       selectedCity ? [...selectedAreas, ...selectedVenueIds, selectedCity] : [...selectedAreas, ...selectedVenueIds],
@@ -130,7 +134,6 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   useFocusEffect(
     useCallback(() => {
       // When screen is focused
-      Intercom.setLauncherVisibility(Visibility.GONE);
       flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
     }, []),
   );
@@ -173,7 +176,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   const renderEventItem = useCallback(
     ({ item }: { item: number }) => {
       const event = events.byId[item];
-      const isFavorite = favourites.includes(item);
+      const isFavorite = favourites.ids.includes(item);
       const url = `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/tickets${
         event.redirectUrl
       }`;
@@ -189,6 +192,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
           isLoading={false}
           style={{ width: '100%' }}
           url={url}
+          onHeartPress={onHeartPress}
         />
       );
     },
@@ -221,6 +225,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
         <MapButton />
       </View>
       <FiltersSheet ref={actionSheetRef} onDismiss={onDismissFilters} />
+      <LoginPrompt ref={favsRef} />
     </View>
   );
 };

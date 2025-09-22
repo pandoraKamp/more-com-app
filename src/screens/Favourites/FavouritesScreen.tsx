@@ -1,4 +1,3 @@
-import Intercom, { Visibility } from '@intercom/intercom-react-native';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useFocusEffect } from '@react-navigation/native';
 import { useT } from '@transifex/react';
@@ -14,6 +13,7 @@ import Header from './Header';
 import Spacer from '@components/Spacer';
 import { Theme } from '@theme';
 import { useFavourites } from '../../hooks/useFavourites';
+import { useHeartToggle } from '../../hooks/useHeartToggle';
 
 const Footer = () => <Spacer spacing={120} />;
 const Separator = () => <Spacer spacing={8} />;
@@ -30,14 +30,15 @@ const skeletonItems = [
 
 const FavouritesScreen = ({ navigation }) => {
   const t = useT();
-  const tabBarHeight = useBottomTabBarHeight();
   const { top, bottom } = useSafeAreaInsets();
 
-  const { events, favourites, setSelectedCategory } = useEventStore();
+  const { favourites, setSelectedCategory } = useEventStore();
   const { selectedCountry, selectedLanguage } = useUserStore();
 
   const flatListRef = useRef<FlatList<number>>(null);
-
+  const { onHeartPress } = useHeartToggle({
+    onAuthRequired: () => {},
+  });
   const { isLoading, refreshing, refresh } = useFavourites({ autoLoad: true });
 
   const handleNavigation = useCallback(() => {
@@ -52,7 +53,7 @@ const FavouritesScreen = ({ navigation }) => {
 
   const renderEventItem = useCallback(
     ({ item }: { item: number }) => {
-      const event = events.byId[item];
+      const event = favourites.byId[item];
 
       const url = event
         ? `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/tickets${event.redirectUrl}`
@@ -69,20 +70,14 @@ const FavouritesScreen = ({ navigation }) => {
           isLoading={isLoading}
           style={{ width: '100%' }}
           url={url}
+          onHeartPress={onHeartPress}
         />
       );
     },
-    [events.ids, events.byId, selectedCountry, selectedLanguage, isLoading],
+    [favourites, selectedCountry, selectedLanguage, isLoading],
   );
 
-  const data = isLoading ? skeletonItems : favourites;
-
-  useFocusEffect(
-    useCallback(() => {
-      Intercom.setLauncherVisibility(Visibility.VISIBLE);
-      Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
-    }, [tabBarHeight]),
-  );
+  const data = isLoading ? skeletonItems : favourites.ids;
 
   return (
     <View style={[styles.screen, { paddingTop: top, paddingBottom: bottom }]}>

@@ -103,8 +103,11 @@ type EventStoreState = {
   setSelectedSubCategoryIds: (ids: string[]) => void;
   addSubCategory: (id: string) => void;
   removeSubCategory: (id: string) => void;
-  favourites: string[];
-  setFavourites: (ids: string[]) => void;
+  favourites: {
+    byId: {};
+    ids: string[];
+  };
+  setFavourites: ({favourites}) => void;
   categoryEventMapping: Record<string, string[]>;
   loading: boolean;
   setLoading: (loading: boolean) => void;
@@ -254,7 +257,6 @@ const useEventStore = create(
           selectedKeyWord: null,
           selectedCity: null,
           selectedSubCategoryIds: [],
-          favourites: [],
           loading: true,
           error: null,
         }),

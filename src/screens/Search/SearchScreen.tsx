@@ -4,6 +4,7 @@ import { useT } from '@transifex/react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import useEventStore from '../../store/useEventsStore';
+import { useHeartToggle } from '../../hooks/useHeartToggle';
 
 import Spacer from '@components/Spacer';
 import SearchBox from './SearchBox';
@@ -13,6 +14,8 @@ import Container from '@components/Container';
 
 import { Theme } from '@theme';
 import { useUserStore } from '@store';
+import { ActionSheetRef } from 'react-native-actions-sheet';
+import LoginPrompt from '@screens/Home/LoginPrompt';
 
 const SearchScreen = () => {
   const t = useT();
@@ -28,11 +31,14 @@ const SearchScreen = () => {
   const isFocused = useIsFocused();
   const navigation = useNavigation();
   const inputRef = useRef<TextInput>(null);
+  const favsRef = useRef<ActionSheetRef>(null);
   const [searchPhrase, setSearchPhrase] = useState<string>(null);
   const [filteredEvents, setFilteredEvents] = useState(events.ids);
   const [filteredVenues, setFilteredVenues] = useState(venues.ids);
   const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
-
+  const { onHeartPress } = useHeartToggle({
+    onAuthRequired: () => favsRef.current?.show(),
+  });
   const handleNavigateToEventOrVenue = useCallback(() => {
     navigation.navigate('EventDetails');
   }, []);
@@ -80,7 +86,7 @@ const SearchScreen = () => {
             title={event.name}
             dates={event.dates}
             venue={event.venue}
-            isFavorite={favourites.includes(id)}
+            isFavorite={favourites.ids.includes(id)}
             isLoading={false}
             style={{ width: '100%' }}
             onPress={() => {
@@ -90,10 +96,11 @@ const SearchScreen = () => {
               );
               handleNavigateToEventOrVenue();
             }}
+            onPressHeart={onHeartPress}
           />
         );
       },
-    [filteredEvents, events, recentlySearchedEvents],
+    [filteredEvents, events, recentlySearchedEvents, favourites],
   );
 
   const renderVenueItem = useMemo(
@@ -175,6 +182,7 @@ const SearchScreen = () => {
           />
         )}
       </View>
+      <LoginPrompt ref={favsRef} />
     </Container>
   );
 };

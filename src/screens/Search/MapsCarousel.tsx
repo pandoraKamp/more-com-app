@@ -6,6 +6,9 @@ import { useEventStore, useUserStore } from '@store';
 
 import GenericCard from './GenericCard';
 import Spacer from '@components/Spacer';
+import { useHeartToggle } from '../../hooks/useHeartToggle';
+import LoginPrompt from '@screens/Home/LoginPrompt';
+import { ActionSheetRef } from 'react-native-actions-sheet';
 
 type MapsCarouselProps = {
   selectedEventId: number | null;
@@ -25,9 +28,13 @@ const MapsCarousel = (props: MapsCarouselProps) => {
   const PAGE_WIDTH = SCREEN_WIDTH - SIDE_INSET * 4; // page narrower than screen
   const CARD_WIDTH = SCREEN_WIDTH * 0.8;
   const ref = useRef(null);
+  const favsRef = useRef<ActionSheetRef>(null);
   const { selectedLanguage, selectedCountry } = useUserStore();
   const CAROUSEL_HEIGHT = useMemo(() => (Platform.OS === 'android' ? 120 : 88), [Platform]);
   const flatListRef = useRef<FlatList>(null);
+  const { onHeartPress } = useHeartToggle({
+    onAuthRequired: () => favsRef.current?.show(),
+  });
 
   // In the effect that does programmatic scrolls:
   useEffect(() => {
@@ -60,9 +67,10 @@ const MapsCarousel = (props: MapsCarouselProps) => {
             title={event.name}
             dates={event.dates}
             venue={event.venue}
-            isFavorite={favourites.includes(item)}
+            isFavorite={favourites.ids.includes(item)}
             isLoading={false}
             url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
+            onHeartPress={onHeartPress}
           />
           <Spacer spacing={16} horizontal />
         </>
@@ -79,10 +87,11 @@ const MapsCarousel = (props: MapsCarouselProps) => {
         title={event.name}
         dates={event.dates}
         venue={event.venue}
-        isFavorite={favourites.includes(item)}
+        isFavorite={favourites.ids.includes(item)}
         isLoading={false}
         style={[{ width: SCREEN_WIDTH - 32 }, { marginHorizontal: 16 }]}
         url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
+        onHeartPress={onHeartPress}
       />
     );
   };
@@ -156,6 +165,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
           onProgressChange={onProgressChange}
         />
       )}
+      <LoginPrompt ref={favsRef} />
     </View>
   );
 };
