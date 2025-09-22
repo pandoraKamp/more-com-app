@@ -26,6 +26,8 @@ const mmkvStorage: StateStorage = {
 type NotificationsStore = {
   notificationId: string;
   setNotificationId: (notificationId: string) => void;
+  visitorNotificationId: string;
+  setVisitorNotificationId: (visitorNotificationId: string) => void;
   unreadNotifications: number;
   setUnreadNotifications: (count: number) => void;
   notifications: {
@@ -42,6 +44,8 @@ export const useNotificationsStore = create<NotificationsStore>()(
     (set) => ({
       notificationId: '',
       setNotificationId: (notificationId) => set({ notificationId: notificationId }),
+      visitorNotificationId: '',
+      setVisitorNotificationId: (visitorNotificationId: string) => set({ visitorNotificationId }),
       unreadNotifications: 0,
       setUnreadNotifications: (count) => set({ unreadNotifications: count }),
       notifications: {
@@ -60,6 +64,7 @@ export const useNotificationsStore = create<NotificationsStore>()(
       storage: createJSONStorage(() => mmkvStorage),
       partialize: (state) => ({
         notificationId: state.notificationId,
+        visitorNotificationId: state.visitorNotificationId,
       }),
     },
   ),

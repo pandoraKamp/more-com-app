@@ -2,20 +2,23 @@ import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
 
 import { requestNotificationPermission } from '../../helpers/permissions';
+import { newGuid } from '../../helpers/newGuid';
 
 import { PrimaryButton } from '@components/buttons';
 import SecondaryButton from '@components/buttons/SecondaryButton';
 import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
-import { useUserStore } from '@store';
+import { useNotificationsStore, useUserStore } from '@store';
 
 const NotificationsPremissions = () => {
   const t = useT();
   const { setHasCompletedNotificationStep } = useUserStore();
+  const { setVisitorNotificationId } = useNotificationsStore();
 
   const pressHandler = () => {
     setHasCompletedNotificationStep(true);
+    setVisitorNotificationId(newGuid());
   };
 
   const NOTIFICATION_ITEMS = [

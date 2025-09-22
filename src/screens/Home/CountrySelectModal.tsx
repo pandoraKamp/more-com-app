@@ -9,7 +9,7 @@ import BottomSheetHeader from '@screens/Profile/MyProfile/components/BottomSheet
 
 import { countries } from '../../constants/home';
 import Item from '@screens/Profile/MyProfile/components/CountriesList/Item';
-import { useUserStore } from '@store';
+import { useEventStore, useUserStore } from '@store';
 import { Country } from '@types';
 import Spacer from '@components/Spacer';
 import Divider from '@components/Divider';
@@ -26,6 +26,7 @@ const CountrySelectModal = forwardRef<ActionSheetRef, CountrySelectModalProps>((
   const { top, bottom } = useSafeAreaInsets();
   const extraHeight = Platform.OS === 'ios' ? top + bottom : 32;
   const { selectedCountry, setSelectedCountry } = useUserStore();
+  const { resetStore } = useEventStore();
 
   const selected = useMemo(() => {
     return countries.find((country) => country.countryCode === selectedCountry);
@@ -35,6 +36,11 @@ const CountrySelectModal = forwardRef<ActionSheetRef, CountrySelectModalProps>((
     return countries.filter((country) => country.countryCode !== selectedCountry);
   }, [countries, isOpen]);
 
+  const onPressItem = (item: string) => {
+    setSelectedCountry(item);
+    resetStore();
+  };
+
   const renderItem = useMemo(
     () =>
       ({ item }: { item: Country }) => {
@@ -42,7 +48,7 @@ const CountrySelectModal = forwardRef<ActionSheetRef, CountrySelectModalProps>((
           <Item
             item={item}
             selected={item.countryCode === selectedCountry}
-            onPress={() => setSelectedCountry(item.countryCode)}
+            onPress={() => onPressItem(item?.countryCode)}
           />
         );
       },
@@ -66,7 +72,7 @@ const CountrySelectModal = forwardRef<ActionSheetRef, CountrySelectModalProps>((
     () => () => {
       return (
         <>
-          <SelectedItem item={selected} selected={selected.countryCode === selectedCountry} title={t('Selected')}/>
+          <SelectedItem item={selected} selected={selected.countryCode === selectedCountry} title={t('Selected')} />
           <Spacer spacing={16} />
         </>
       );
@@ -83,7 +89,7 @@ const CountrySelectModal = forwardRef<ActionSheetRef, CountrySelectModalProps>((
       containerStyle={styles.container}
     >
       <View style={[styles.container, { height: screenHeight - extraHeight }]}>
-        <BottomSheetHeader title={t('Choose country')} onClose={onDismiss} onDone={onDismiss}/>
+        <BottomSheetHeader title={t('Choose country')} onClose={onDismiss} onDone={onDismiss} />
         <FlatList
           data={countryList}
           ListHeaderComponent={Header}
