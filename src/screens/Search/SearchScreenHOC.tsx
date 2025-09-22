@@ -2,7 +2,6 @@ import React, { useCallback, useMemo } from 'react';
 import { Dimensions, FlatList, Platform, StyleSheet, View } from 'react-native';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useFocusEffect } from '@react-navigation/native';
-import Intercom, { Visibility } from '@intercom/intercom-react-native';
 
 import useEventStore from '../../store/useEventsStore';
 
@@ -17,14 +16,6 @@ const SearchScreenHOC = () => {
   const tabBarHeight = useBottomTabBarHeight();
   const { width: screenWidth } = Dimensions.get('window');
   const { venues, categories, loading } = useEventStore();
-
-  useFocusEffect(
-    useCallback(() => {
-      Intercom.setLauncherVisibility(Visibility.VISIBLE);
-      Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
-      return () => Intercom.setLauncherVisibility(Visibility.GONE);
-    }, []),
-  );
 
   const hasCategories = useMemo(() => categories.ids.length > 1, [categories]);
 

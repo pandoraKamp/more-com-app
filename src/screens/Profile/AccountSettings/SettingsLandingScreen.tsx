@@ -3,7 +3,6 @@ import { StyleSheet, View } from 'react-native';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useT } from '@transifex/react';
 import { useFocusEffect } from '@react-navigation/native';
-import Intercom, { Visibility } from '@intercom/intercom-react-native';
 
 import { useAuthStore } from '@store';
 
@@ -20,11 +19,7 @@ const SettingsLandingScreen = ({ navigation }) => {
   const t = useT();
   const { isExternalAccount } = useAuthStore();
   const actionSheetRef = useRef<ActionSheetRef>(null);
-
-  useEffect(() => {
-    Intercom.setLauncherVisibility(Visibility.GONE);
-  }, []);
-
+  
   const onDismiss = () => {
     actionSheetRef.current?.hide();
   };

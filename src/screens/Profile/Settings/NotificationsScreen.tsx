@@ -1,8 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useT } from '@transifex/react';
-import { useFocusEffect } from '@react-navigation/native';
-import Intercom, { Visibility } from '@intercom/intercom-react-native';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 import { GetAll, getAll, getCount } from '../../../api/notifications';
@@ -48,7 +46,6 @@ const Notifications = ({ route }) => {
   });
 
   useEffect(() => {
-    Intercom.setLauncherVisibility(Visibility.GONE);
     //on umount get the updated notifications count in case the user opened a notification
     return () => getNotificationsCount({ userId: notificationId });
   }, []);

@@ -7,7 +7,7 @@ import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
 import { newGuid } from '../../helpers/newGuid';
 
-import { useAuthStore, useNotificationsStore } from '@store';
+import { useAuthStore, useEventStore, useNotificationsStore } from '@store';
 import Spacer from '@components/Spacer';
 import ButtonPair from '@components/buttons/ButtonPair';
 
@@ -21,7 +21,8 @@ type SignOutButtonProps = {
 
 const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref) => {
   const t = useT();
-  const { isAuthenticated, logout } = useAuthStore();
+  const { isAuthenticated, logout, setAuthCookie } = useAuthStore();
+  const { setFavourites } = useEventStore();
   const { setNotificationId } = useNotificationsStore();
   const { isLoading, onDismiss, onPress } = props;
 
@@ -29,18 +30,17 @@ const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref
     if (isAuthenticated) {
       await logout();
     }
-    setNotificationId(newGuid());
+    setNotificationId(null);
+    setAuthCookie(null);
+    setFavourites([]);
   }, [isAuthenticated, logout]);
 
   return isLoading ? (
     <SkeletonContent
-      containerStyle={{paddingTop: 16}}
+      containerStyle={{ paddingTop: 16 }}
       isLoading={true}
-      useNativeDriver={true}
       boneColor={Theme.colors.grey[600]}
-      layout={[
-        { key: 'button', width: 112, height: 24 },
-      ]}
+      layout={[{ key: 'button', width: 112, height: 24 }]}
     />
   ) : (
     <View>

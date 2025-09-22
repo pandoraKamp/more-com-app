@@ -23,8 +23,6 @@ import ImagePicker from './ImagePicker';
 import Spacer from '@components/Spacer';
 import { getToastConfig } from '@components/toasts/toastConfig';
 import Container from '@components/Container';
-import { useFocusEffect } from '@react-navigation/native';
-import Intercom, { Visibility } from '@intercom/intercom-react-native';
 
 import { useUserStore } from '@store';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -101,11 +99,7 @@ const MyProfile = ({ route }) => {
 
   const isDisabled = isLoading || (!isDirty && !wantsToChangePhoto && !wantsToClearPhoto) || isError;
 
-    const handleCloseToast = () => Toast.hide();
-  
-  useFocusEffect(() => {
-    Intercom.setLauncherVisibility(Visibility.GONE);
-  });
+  const handleCloseToast = () => Toast.hide();
 
   useEffect(() => {
     setWantsToChangePhoto(!!base64);

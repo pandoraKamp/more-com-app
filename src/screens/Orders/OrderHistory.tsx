@@ -4,7 +4,6 @@ import { useT } from '@transifex/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useFocusEffect } from '@react-navigation/native';
-import Intercom, { Visibility } from '@intercom/intercom-react-native';
 
 import { useOrdersStore, useUserStore } from '@store';
 import { fetchUser, getOrders, linkUnregistered } from '@api';
@@ -36,13 +35,7 @@ const OrderHistory = () => {
   const [isLoading, setIsLoading] = useState(orders.allIds.length === 0);
   // pull-to-refresh flag
   const [refreshing, setRefreshing] = useState(false);
-  const tabBarHeight = useBottomTabBarHeight();
 
-  useFocusEffect(() => {
-    Intercom.setLauncherVisibility(Visibility.VISIBLE);
-    Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
-  });
-  
   const {} = useQuery({
     queryKey: ['user'],
     queryFn: fetchUser,

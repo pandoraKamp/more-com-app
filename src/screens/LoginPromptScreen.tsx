@@ -1,8 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, Image, Platform } from 'react-native';
 import { useT } from '@transifex/react';
-import { useFocusEffect } from '@react-navigation/native';
-import Intercom, { Visibility } from '@intercom/intercom-react-native';
+
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import LottieView from 'lottie-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -23,10 +22,6 @@ const LoginPromptScreen = ({ tabName }) => {
   const tabBarHeight = useBottomTabBarHeight();
   const { top } = useSafeAreaInsets();
   
-  useFocusEffect(() => {
-    Intercom.setLauncherVisibility(Visibility.VISIBLE);
-    Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
-  });
 
   const UI_MAPPER = {
     ['Favourites']: {

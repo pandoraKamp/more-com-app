@@ -4,15 +4,9 @@ import { StyleSheet, SafeAreaView, Dimensions, View } from 'react-native';
 import LottieView from 'lottie-react-native';
 import { Theme } from '@theme';
 
-import Intercom, { Visibility } from '@intercom/intercom-react-native';
-
 const SplashScreen = ({ onAnimationFinish }) => {
   const animationRef = React.useRef(null);
   const { width, height } = Dimensions.get('window');
-
-  useEffect(() => {
-    Intercom.setLauncherVisibility(Visibility.GONE);
-  }, []);
 
   const handleFinish = (isCancelled?: boolean) => {
     if (isCancelled) return;

@@ -2,8 +2,6 @@ import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native';
-import Intercom, { Visibility } from '@intercom/intercom-react-native';
 
 import { getUserLocale } from '@utils/localizationUtils';
 import { useUserStore } from '@store';
@@ -14,11 +12,6 @@ const HelpCenterScreen = () => {
   const { selectedLanguage } = useUserStore();
   const { top } = useSafeAreaInsets();
   const userLocale = getUserLocale(selectedLanguage);
-
-  useFocusEffect(() => {
-    Intercom.setLauncherVisibility(Visibility.GONE);
-    return () => Intercom.setLauncherVisibility(Visibility.VISIBLE);
-  });
 
   return (
     <View style={[styles.container, { paddingTop: top }]}>

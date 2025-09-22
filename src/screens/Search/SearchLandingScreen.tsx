@@ -1,10 +1,8 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { StyleSheet, Text, View, FlatList, Dimensions, ScrollView, Image, Platform, Pressable } from 'react-native';
+import React, { useCallback, useMemo } from 'react';
+import { StyleSheet, Text, FlatList, Dimensions, ScrollView, Platform, Pressable } from 'react-native';
 import { useT } from '@transifex/react';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
-import Intercom, { Visibility } from '@intercom/intercom-react-native';
 
 import useEventStore from '../../store/useEventsStore';
 import { useUserStore } from '@store';
@@ -30,13 +28,6 @@ const SearchLandingScreen = () => {
   const menuItems = useMemo(
     () => categories.filter((categoryId: string) => CATEGORIES.includes(categoryId)),
     [categories],
-  );
-
-  useFocusEffect(
-    useCallback(() => {
-      Intercom.setLauncherVisibility(Visibility.VISIBLE);
-      Intercom.setBottomPadding(Platform.OS === 'ios' ? 40 : tabBarHeight + 120);
-    }, []),
   );
 
   const handleNavigateToVenue = useCallback((url: string) => {

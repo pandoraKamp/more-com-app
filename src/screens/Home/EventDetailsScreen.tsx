@@ -4,7 +4,6 @@ import { useFocusEffect } from '@react-navigation/native';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, Linking, Platform, StyleSheet, View } from 'react-native';
 import { FileDownloadEvent, ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
-import Intercom, { Visibility } from '@intercom/intercom-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuthStore, useUserStore } from '@store';
@@ -65,10 +64,6 @@ const EventDetailsScreen = ({ navigation }) => {
       true,
     );
   }, []);
-
-  useFocusEffect(() => {
-    Intercom.setLauncherVisibility(Visibility.GONE);
-  });
 
   const onOpenExternalLink = (loadRequest: ShouldStartLoadRequest) => {
 
