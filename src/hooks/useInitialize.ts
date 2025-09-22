@@ -37,18 +37,11 @@ import { AppState } from 'react-native';
 import { useFavourites } from './useFavourites';
 
 const useInitialize = () => {
-  const { user: appUser, setUser, selectedLanguage } = useUserStore();
-  const { tokens, setAuthCookie } = useAuthStore();
-  const { notificationId, setNotificationId, setUnreadNotifications } = useNotificationsStore();
+  const { user: appUser, setUser, selectedLanguage, selectedCountry } = useUserStore();
+  const { tokens, isAuthenticated, setAuthCookie } = useAuthStore();
+  const { notificationId, visitorNotificationId, setNotificationId, setUnreadNotifications } = useNotificationsStore();
 
   const {
-    venues,
-    categories,
-    events,
-    carouselEvents,
-    keyWords,
-    homeVenues,
-    favourites,
     setHomeVenues,
     setLoading,
     setError,
@@ -58,7 +51,7 @@ const useInitialize = () => {
     setEventGroupData,
     setVenueData,
   } = useEventStore();
-  const { isLoading: isFavouritesLoading, fetchFavourites } = useFavourites({ autoLoad: true });
+  const {} = useFavourites({ autoLoad: true });
   const {} = useQuery({
     queryKey: ['user'],
     queryFn: fetchUser,
@@ -67,8 +60,7 @@ const useInitialize = () => {
       setUser(mapUserData(data));
     },
     onError: (err) => {
-      // setError(true);
-      console.log('error fetching user')
+      console.log('error fetching user');
     },
   });
   const { mutate: getEventGroups, isLoading: eventGroupsLoading } = useMutation({
@@ -83,6 +75,7 @@ const useInitialize = () => {
         subCategories: mappedSubCategories,
         tags: result.tags,
       });
+      console.log('event groups success');
     },
     onError: (err) => {
       setError(true);
@@ -101,10 +94,9 @@ const useInitialize = () => {
     mutationFn: getCount,
     onSuccess: (result: string) => {
       setUnreadNotifications(result?.unreadCount);
+      console.log('unread notifications success');
     },
-    onError: (err) => {
-      setError(true);
-    },
+    onError: (err) => {},
   });
   const { mutate: getVenues, isLoading: venuesLoading } = useMutation({
     mutationFn: fetchVenues,
@@ -163,43 +155,39 @@ const useInitialize = () => {
   });
 
   useEffect(() => {
-    if (homeVenues.ids.length === 0) getHomeVenues();
-  }, [homeVenues, selectedLanguage]);
+    getHomeVenues();
+  }, [selectedLanguage, selectedCountry]);
 
   useEffect(() => {
-    if (events.ids.length === 0) getHomeEvents();
-  }, [events, selectedLanguage]);
+    getHomeEvents();
+  }, [selectedLanguage, selectedCountry]);
 
   useEffect(() => {
-    if (carouselEvents.ids.length === 0) getCarouselEvents();
-  }, [carouselEvents, selectedLanguage]);
+    getCarouselEvents();
+  }, [selectedLanguage, selectedCountry]);
 
   useEffect(() => {
-    if (keyWords.ids.length === 0) getHomeKeywords();
-  }, [keyWords, selectedLanguage]);
+    getHomeKeywords();
+  }, [selectedLanguage, selectedCountry]);
 
   useEffect(() => {
-    if (venues.ids.length === 0) getVenues();
-  }, [venues, selectedLanguage]);
+    getVenues();
+  }, [selectedLanguage, selectedCountry]);
 
   useEffect(() => {
-    if (categories.ids.length === 0) getEventGroups();
-  }, [categories, selectedLanguage]);
+    getEventGroups();
+  }, [selectedLanguage, selectedCountry]);
 
   useEffect(() => {
-    if (notificationId) {
+    if (isAuthenticated && appUser?.id && !notificationId) {
+      setNotificationId(appUser?.id);
+      getNotificationsCount({ userId: appUser?.id });
+    } else if (notificationId) {
       getNotificationsCount({ userId: notificationId });
-    } else {
-      const newId = newGuid();
-      getNotificationsCount({ userId: newId });
-      setNotificationId(newId);
+    } else if (visitorNotificationId) {
+      getNotificationsCount({ userId: visitorNotificationId });
     }
-  }, [notificationId]);
-
-  // useEffect(() => {
-  //   if (tokens)
-  //     getCookie({ AccessToken: tokens.accessToken, IdToken: tokens.idToken, RefreshToken: tokens.refreshToken });
-  // }, [tokens]);
+  }, [isAuthenticated, visitorNotificationId, notificationId, appUser]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', async (nextAppState) => {
@@ -220,9 +208,9 @@ const useInitialize = () => {
         keywordsLoading ||
         venuesLoading ||
         homeVenuesLoading ||
-        carouselEventsLoading
+        carouselEventsLoading,
     );
-  }, [eventGroupsLoading, homeEventsLoading, keywordsLoading, venuesLoading]);
+  }, [eventGroupsLoading, homeEventsLoading, keywordsLoading, venuesLoading, homeVenuesLoading, carouselEventsLoading]);
 
   return { user: appUser };
 };
