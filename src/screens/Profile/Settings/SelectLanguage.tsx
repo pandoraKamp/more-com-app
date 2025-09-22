@@ -83,7 +83,7 @@ const SelectLanguage = () => {
             containerStyle={styles.skeletonText}
             isLoading={true}
             boneColor={Theme.colors.grey[600]}
-            layout={[{ key: 'line', width: 200, height: 24, borderRadius: 4 }]}
+            layout={[{ key: 'line', width: 200, height: 18, borderRadius: 4 }]}
           />
           <Spacer spacing={16} />
           <Divider />
