@@ -94,12 +94,12 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body2,
-    color: '#000000',
+    color: Theme.colors.black,
   },
   subtitle: {
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
-    color: '#000000',
+    color: Theme.colors.black,
   },
 });
 
