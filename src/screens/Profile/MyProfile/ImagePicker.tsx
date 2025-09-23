@@ -103,40 +103,42 @@ const ImagePicker = forwardRef<
   };
 
   return (
-    <ActionSheet ref={ref} gestureEnabled indicatorStyle={styles.indicator} onClose={onDismiss}>
-      {showClearPhotoVerification ? (
-        <View style={styles.container}>
-          <Spacer spacing={16} />
-          <Text style={styles.title}>{t('Remove photo')}</Text>
-          <Spacer spacing={24} />
-          <Text style={styles.subtitle}>{t('Are you sure you want to remove your photo?')}</Text>
-          <Spacer spacing={24} />
-          <ButtonPair
-            secondaryLabel={t('Cancel')}
-            primaryLabel={t('Yes')}
-            onSecondaryPress={() => setShowClearVerification(false)}
-            onPrimaryPress={clearPhotoVerification}
-            horizontal
-          />
-        </View>
-      ) : (
-        <View style={styles.container}>
-          <Spacer spacing={16} />
-          <Text style={styles.title}>{t('Edit profile photo')}</Text>
-          <Spacer spacing={24} />
-          <ImagePickerOption iconName="camera" title={t('Take a photo')} onPress={handleOpenCamera} />
-          <Spacer spacing={8} />
-          <ImagePickerOption iconName="images" title={t('Select from library')} onPress={handleOpenPhotoLibrary} />
-          {profilePhoto ? (
-            <>
-              <Spacer spacing={8} />
-              <ImagePickerOption iconName="xmark-circle" title={t('Remove photo')} onPress={handleClearPhoto} />
-            </>
-          ) : null}
-          <Spacer spacing={16} />
-        </View>
-      )}
-    </ActionSheet>
+    <View style={{ width: '100%' }}>
+      <ActionSheet ref={ref} gestureEnabled indicatorStyle={styles.indicator} onClose={onDismiss}>
+        {showClearPhotoVerification ? (
+          <View style={styles.container}>
+            <Spacer spacing={16} />
+            <Text style={styles.title}>{t('Remove photo')}</Text>
+            <Spacer spacing={24} />
+            <Text style={styles.subtitle}>{t('Are you sure you want to remove your photo?')}</Text>
+            <Spacer spacing={24} />
+            <ButtonPair
+              secondaryLabel={t('Cancel')}
+              primaryLabel={t('Yes')}
+              onSecondaryPress={() => setShowClearVerification(false)}
+              onPrimaryPress={clearPhotoVerification}
+              horizontal
+            />
+          </View>
+        ) : (
+          <View style={styles.container}>
+            <Spacer spacing={16} />
+            <Text style={styles.title}>{t('Edit profile photo')}</Text>
+            <Spacer spacing={24} />
+            <ImagePickerOption iconName="camera" title={t('Take a photo')} onPress={handleOpenCamera} />
+            <Spacer spacing={8} />
+            <ImagePickerOption iconName="images" title={t('Select from library')} onPress={handleOpenPhotoLibrary} />
+            {profilePhoto ? (
+              <>
+                <Spacer spacing={8} />
+                <ImagePickerOption iconName="xmark-circle" title={t('Remove photo')} onPress={handleClearPhoto} />
+              </>
+            ) : null}
+            <Spacer spacing={16} />
+          </View>
+        )}
+      </ActionSheet>
+    </View>
   );
 });
 

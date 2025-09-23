@@ -84,52 +84,55 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
   }, [range]);
 
   return (
-    <ActionSheet
-      ref={ref}
-      gestureEnabled={false}
-      indicatorStyle={styles.indicator}
-      closable={false}
-      keyboardHandlerEnabled={false}
-    >
-      {!isSeaching ? (
-        <>
-          <View style={[{ height: screenHeight - extraHeight, paddingHorizontal: 16 }]}>
-            <BottomSheetHeader title={t('Filters')} onClose={handleCancel} />
-            <ScrollView showsVerticalScrollIndicator={false}>
-              {tags.length > 0 ? <FilterTags /> : null}
-              <FiltersExpandable label={t('When')} selectedValue={selectedDates} defaultValue={'Anytime'}>
-                <FilterCalendar />
-              </FiltersExpandable>
-              <Spacer spacing={8} />
-              <FiltersExpandable
-                label={t('Where')}
-                selectedValue={hasSelectedNearMe ? t('Near me') : formattedAreas}
-                defaultValue={'Anywhere'}
-              >
-                <LocationFilter onPress={() => setIsSearching(true)} />
-              </FiltersExpandable>
-              <Spacer spacing={8} />
-              <FiltersExpandable
-                label={t('Facilities')}
-                selectedValue={formattedAccessibility}
-                defaultValue={formattedAccessibility ?? 'Any'}
-              >
-                <AccessibilityFilter />
-              </FiltersExpandable>
-              <Spacer spacing={8} />
-              <FiltersExpandable label={t('Sorting')} selectedValue={formattedSorting} defaultValue={'Default'}>
-                <SortingFilter />
-              </FiltersExpandable>
-            </ScrollView>
-            <View style={styles.buttonContainer}>
-              <PrimaryButton primaryLabel={'Search'} onPress={handleSubmit(onSubmit)} isDisabled={!isDirty} />
+    <View style={{ width: '100%' }}>
+      <ActionSheet
+        ref={ref}
+        gestureEnabled={false}
+        indicatorStyle={styles.indicator}
+        closable={false}
+        keyboardHandlerEnabled={false}
+      >
+        {!isSeaching ? (
+          <>
+            <View style={[{ height: screenHeight - extraHeight, paddingHorizontal: 16 }]}>
+              <BottomSheetHeader title={t('Filters')} onClose={handleCancel} />
+              <ScrollView showsVerticalScrollIndicator={false}>
+                {tags.length > 0 ? <FilterTags /> : null}
+                <FiltersExpandable label={t('When')} selectedValue={selectedDates} defaultValue={'Anytime'}>
+                  <FilterCalendar />
+                </FiltersExpandable>
+                <Spacer spacing={8} />
+                <FiltersExpandable
+                  label={t('Where')}
+                  selectedValue={hasSelectedNearMe ? t('Near me') : formattedAreas}
+                  defaultValue={'Anywhere'}
+                >
+                  <LocationFilter onPress={() => setIsSearching(true)} />
+                </FiltersExpandable>
+                <Spacer spacing={8} />
+                <FiltersExpandable
+                  label={t('Facilities')}
+                  selectedValue={formattedAccessibility}
+                  defaultValue={formattedAccessibility ?? 'Any'}
+                >
+                  <AccessibilityFilter />
+                </FiltersExpandable>
+                <Spacer spacing={8} />
+                <FiltersExpandable label={t('Sorting')} selectedValue={formattedSorting} defaultValue={'Default'}>
+                  <SortingFilter />
+                </FiltersExpandable>
+              </ScrollView>
+              <View style={styles.buttonContainer}>
+                <PrimaryButton primaryLabel={'Search'} onPress={handleSubmit(onSubmit)} isDisabled={!isDirty} />
+                {Platform.OS === 'android' && <Spacer spacing={32} />}
+              </View>
             </View>
-          </View>
-        </>
-      ) : (
-        <LocationSearchScreen onClose={() => setIsSearching(false)} />
-      )}
-    </ActionSheet>
+          </>
+        ) : (
+          <LocationSearchScreen onClose={() => setIsSearching(false)} />
+        )}
+      </ActionSheet>
+    </View>
   );
 });
 

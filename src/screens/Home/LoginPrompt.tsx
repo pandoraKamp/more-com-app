@@ -11,7 +11,6 @@ import { PrimaryButton } from '@components/buttons';
 import { Theme } from '@theme';
 
 type LoginPromptProps = {
-  isOpen: boolean;
   onDismiss: () => void;
 };
 
@@ -21,17 +20,19 @@ const LoginPrompt = forwardRef<ActionSheetRef, LoginPromptProps>((props, ref) =>
   const { login } = useAuthStore();
 
   return (
-    <ActionSheet ref={ref} gestureEnabled indicatorStyle={styles.indicator} onClose={onDismiss}>
-      <View style={styles.container}>
-        <Spacer spacing={24} />
-        <Image source={require('../../../assets/images/favs_3d.png')} resizeMode="contain" style={styles.image} />
-        <Spacer spacing={8} />
-        <Text style={styles.subtitle}>{t('Sign in or create an account to add to your wishlist.')}</Text>
-        <Spacer spacing={24} />
-        <PrimaryButton primaryLabel={t('Login')} onPress={() => login()} />
-      </View>
-      <Spacer spacing={32} />
-    </ActionSheet>
+    <View style={{ width: '100%' }}>
+      <ActionSheet ref={ref} gestureEnabled indicatorStyle={styles.indicator} onClose={onDismiss}>
+        <View style={styles.container}>
+          <Spacer spacing={24} />
+          <Image source={require('../../../assets/images/favs_3d.png')} resizeMode="contain" style={styles.image} />
+          <Spacer spacing={8} />
+          <Text style={styles.subtitle}>{t('Sign in or create an account to add to your wishlist.')}</Text>
+          <Spacer spacing={24} />
+          <PrimaryButton primaryLabel={t('Login')} onPress={() => login()} />
+        </View>
+        <Spacer spacing={32} />
+      </ActionSheet>
+    </View>
   );
 });
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Animated, Dimensions, Easing, StyleSheet, View } from 'react-native';
+import { Animated, Dimensions, Easing, Platform, StyleSheet, View } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import LocationPremissions from './LocationPermissions';
 import LottieView from 'lottie-react-native';
@@ -52,12 +52,14 @@ const OnboardingScreen = ({ navigation }) => {
       <Animated.View style={{ opacity: fade }}>
         <LottieView ref={lottieRef} source={animation} autoPlay={false} loop style={{ height, width }} />
       </Animated.View>
-
-      <ActionSheet ref={actionSheetRef} gestureEnabled={false} closable={false} defaultOverlayOpacity={0}>
-        {FIRST_STEP ? <Cookies /> : null}
-        {SECOND_STEP ? <LocationPremissions /> : null}
-        {THIRD_STEP ? <NotificationsPremissions /> : null}
-      </ActionSheet>
+      <View style={{ width: '100%' }}>
+        <ActionSheet ref={actionSheetRef} gestureEnabled={false} closable={false} defaultOverlayOpacity={0}>
+          {FIRST_STEP ? <Cookies /> : null}
+          {SECOND_STEP ? <LocationPremissions /> : null}
+          {THIRD_STEP ? <NotificationsPremissions /> : null}
+          {Platform.OS === 'android' ? <View style={{ height: 32 }} /> : null}
+        </ActionSheet>
+      </View>
     </View>
   );
 };
