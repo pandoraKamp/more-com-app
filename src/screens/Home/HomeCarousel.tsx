@@ -31,6 +31,7 @@ const HomeCarousel = (props: Props) => {
   const data = isLoading ? skeletonItems : campaignEvents;
   const [isDragging, setIsDragging] = useState(false);
   const isFocused = useIsFocused();
+
   const renderItem = useCallback(
     ({ item }: { item: string }) => {
       const event = events.byId[item];
@@ -64,6 +65,8 @@ const HomeCarousel = (props: Props) => {
     [events, loadedImages, isLoading, selectedLanguage, selectedCountry, isDragging],
   );
 
+  if (events.ids.length === 0 && !isLoading) return null;
+
   return (
     <>
       {isLoading ? <CarouselItemSkeleton /> : null}
@@ -85,26 +88,28 @@ const HomeCarousel = (props: Props) => {
         // }}
       />
       <Spacer spacing={8} />
-      <View style={styles.dotsContainer}>
-        <AnimatedDotsCarousel
-          length={isLoading ? 0 : data.length}
-          currentIndex={currentIndex}
-          maxIndicators={3}
-          interpolateOpacityAndColor={true}
-          activeIndicatorConfig={styles.activeDots}
-          inactiveIndicatorConfig={styles.inactiveDots}
-          decreasingDots={[
-            {
-              config: styles.mediumDots,
-              quantity: 2,
-            },
-            {
-              config: styles.smallDots,
-              quantity: 1,
-            },
-          ]}
-        />
-      </View>
+      {events.ids.length !== 0 ? (
+        <View style={styles.dotsContainer}>
+          <AnimatedDotsCarousel
+            length={isLoading ? 0 : data.length}
+            currentIndex={currentIndex}
+            maxIndicators={3}
+            interpolateOpacityAndColor={true}
+            activeIndicatorConfig={styles.activeDots}
+            inactiveIndicatorConfig={styles.inactiveDots}
+            decreasingDots={[
+              {
+                config: styles.mediumDots,
+                quantity: 2,
+              },
+              {
+                config: styles.smallDots,
+                quantity: 1,
+              },
+            ]}
+          />
+        </View>
+      ) : null}
     </>
   );
 };

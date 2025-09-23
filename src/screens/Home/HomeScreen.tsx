@@ -22,6 +22,7 @@ import { Theme } from '@theme';
 import { artSections, countries } from '../../constants/home';
 import LoginPrompt from './LoginPrompt';
 import { useHeartToggle } from '../../hooks/useHeartToggle';
+import EmptyState from './EmptyState';
 
 const HomeScreen = () => {
   const t = useT();
@@ -38,6 +39,7 @@ const HomeScreen = () => {
     favourites: favouriteEvents,
     homeEvents: events,
     carouselEvents,
+    events: eventGroups,
     loading: isLoading,
     error,
   } = useEventStore();
@@ -61,13 +63,7 @@ const HomeScreen = () => {
 
   const SectionListHeader = useMemo(
     () => () => {
-      return (
-        <HomeHeader
-          selectedCountryName={selected?.name || 'Greece'}
-          onCountryPress={openCountryModal}
-          isLoading={isLoading}
-        />
-      );
+      return <HomeHeader selectedCountry={selected} onCountryPress={openCountryModal} isLoading={isLoading} />;
     },
     [selected, isLoading],
   );
@@ -92,7 +88,7 @@ const HomeScreen = () => {
     [carouselEvents, isLoading],
   );
 
-  const renderBanner = () => <HomeBanner isLoading={isLoading} />;
+  const renderBanner = () => <HomeBanner isLoading={isLoading} onCountryPress={openCountryModal} />;
 
   const renderItem = useMemo(
     () =>
@@ -115,7 +111,7 @@ const HomeScreen = () => {
 
   const closeCountryModal = () => {
     actionSheetRef.current?.hide();
-    setTimeout(() => setIsOpen(false), 1000);
+    setIsOpen(false);
   };
 
   const openCountryModal = () => {
@@ -127,32 +123,57 @@ const HomeScreen = () => {
     return <ErrorScreen onPressTryAgain={() => {}} />;
   }
 
+  if (!isLoading && events.ids.length === 0 && carouselEvents.ids.length === 0 && eventGroups.ids.length === 0) {
+    return <EmptyState onPressCountry={openCountryModal} selectedCountry={selected?.name} />;
+  }
+
   return (
     <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <View style={{ flex: 1 }}>
-        <SectionList
-          ref={sectionRef}
-          stickySectionHeadersEnabled={false}
-          showsVerticalScrollIndicator={false}
-          sections={[
-            { id: 'carousel', title: '', data: [''] },
-            { id: 'popular', title: t('Popular'), data: [''], events: popularEvents },
-            { id: 'featured', title: t('Featured'), data: [''], events: featuredEvents },
-            { id: 'recently_added', title: t('Recently Added'), data: [''], events: recentlyAddedEvents },
-            { id: 'banner', title: '', data: [''] },
-            { id: 'theatre', title: t('Theatre'), data: [''], events: theatreEvents, categoryId: 'theater' },
-            { id: 'music', title: t('Music'), data: [''], events: musicEvents, categoryId: 'music' },
-            { id: 'cinema', title: t('Cinema'), data: [''], events: cinemaEvents, categoryId: 'cinema' },
-          ]}
-          renderItem={({ section: { events, id } }) =>
-            id === 'carousel' ? renderCarousel() : id === 'banner' ? renderBanner() : renderItem({ id, events })
-          }
-          renderSectionHeader={({ section: { id, title, categoryId, events } }) =>
-            renderSectionHeader({ title, id, categoryId, events })
-          }
-          ListHeaderComponent={SectionListHeader}
-          ListFooterComponent={SectionListFooter}
-        />
+        {selectedCountry === 'GR' ? (
+          <SectionList
+            ref={sectionRef}
+            stickySectionHeadersEnabled={false}
+            showsVerticalScrollIndicator={false}
+            sections={[
+              { id: 'carousel', title: '', data: [''] },
+              { id: 'popular', title: t('Popular'), data: [''], events: popularEvents },
+              { id: 'featured', title: t('Featured'), data: [''], events: featuredEvents },
+              { id: 'recently_added', title: t('Recently Added'), data: [''], events: recentlyAddedEvents },
+              { id: 'banner', title: '', data: [''] },
+              { id: 'theatre', title: t('Theatre'), data: [''], events: theatreEvents, categoryId: 'theater' },
+              { id: 'music', title: t('Music'), data: [''], events: musicEvents, categoryId: 'music' },
+              { id: 'cinema', title: t('Cinema'), data: [''], events: cinemaEvents, categoryId: 'cinema' },
+            ]}
+            renderItem={({ section: { events, id } }) =>
+              id === 'carousel' ? renderCarousel() : id === 'banner' ? renderBanner() : renderItem({ id, events })
+            }
+            renderSectionHeader={({ section: { id, title, categoryId, events } }) =>
+              renderSectionHeader({ title, id, categoryId, events })
+            }
+            ListHeaderComponent={SectionListHeader}
+            ListFooterComponent={SectionListFooter}
+          />
+        ) : (
+          <SectionList
+            ref={sectionRef}
+            stickySectionHeadersEnabled={false}
+            showsVerticalScrollIndicator={false}
+            sections={[
+              { id: 'carousel', title: '', data: [''] },
+              { id: 'events', title: t('Events'), data: [''], events: events.ids },
+              { id: 'banner', title: '', data: [''] },
+            ]}
+            renderItem={({ section: { events, id } }) =>
+              id === 'carousel' ? renderCarousel() : id === 'banner' ? renderBanner() : renderItem({ id, events })
+            }
+            renderSectionHeader={({ section: { id, title, categoryId, events } }) =>
+              renderSectionHeader({ title, id, categoryId, events })
+            }
+            ListHeaderComponent={SectionListHeader}
+            ListFooterComponent={SectionListFooter}
+          />
+        )}
       </View>
       <CountrySelectModal ref={actionSheetRef} onDismiss={closeCountryModal} isOpen={isOpen} />
       <LoginPrompt ref={favsRef} />

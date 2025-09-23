@@ -8,13 +8,13 @@ import { Theme } from '@theme';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
 type HomeHeaderProps = {
-  selectedCountryName: string;
+  selectedCountry: { name: string; dialCode: string; countryCode: string; image: string } | undefined;
   onCountryPress: () => void;
   isLoading: boolean;
 };
 
 const HomeHeader = (props: HomeHeaderProps) => {
-  const { selectedCountryName, onCountryPress, isLoading } = props;
+  const { selectedCountry, onCountryPress, isLoading } = props;
   const t = useT();
 
   return (
@@ -26,7 +26,6 @@ const HomeHeader = (props: HomeHeaderProps) => {
             containerStyle={{ alignContent: 'flex-start' }}
             boneColor={Theme.colors.grey[600]}
             isLoading={true}
-            useNativeDriver={false}
             layout={[
               { key: 'welcome', width: 261, height: 24, borderRadius: 4 },
               { key: 'spacer', width: 0, height: 4 },
@@ -39,14 +38,20 @@ const HomeHeader = (props: HomeHeaderProps) => {
             <View style={styles.row}>
               <Text style={styles.subtitle}>{t('Events in ')}</Text>
               <TouchableOpacity onPress={onCountryPress}>
-                <Text style={[styles.subtitle, { textDecorationLine: 'underline' }]}>{t(selectedCountryName)}</Text>
+                <Text style={[styles.subtitle, { textDecorationLine: 'underline' }]}>{t(selectedCountry?.name)}</Text>
               </TouchableOpacity>
             </View>
           </>
         )}
       </View>
-      <Spacer spacing={24} />
-      <FilterChips isLoading={isLoading} />
+      {selectedCountry?.countryCode === 'GR' ? (
+        <>
+          <Spacer spacing={24} />
+          <FilterChips isLoading={isLoading} />
+        </>
+      ) : (
+        <Spacer spacing={24} />
+      )}
     </>
   );
 };

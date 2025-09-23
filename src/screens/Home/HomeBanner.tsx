@@ -5,15 +5,17 @@ import { useNavigation } from '@react-navigation/native';
 import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
-import { useEventStore } from '@store';
+import { useEventStore, useUserStore } from '@store';
 
 type HomeBannerProps = {
   isLoading: boolean;
+  onCountryPress?: () => void;
 };
 
 const HomeBanner = (props: HomeBannerProps) => {
   const t = useT();
-  const { isLoading } = props;
+  const { isLoading, onCountryPress } = props;
+  const { selectedCountry } = useUserStore();
   const { width: screenWidth } = Dimensions.get('window');
   const bannerImage = require('../../../assets/images/banner.png');
   const HORIZONTAL_SPACING = 16;
@@ -21,7 +23,7 @@ const HomeBanner = (props: HomeBannerProps) => {
   const { setSelectedCategory } = useEventStore();
 
   const handleNavigation = () => {
-    navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { redirectUrl: 'Home'} });
+    navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { redirectUrl: 'Home' } });
     setSelectedCategory('all');
   };
 
@@ -50,9 +52,11 @@ const HomeBanner = (props: HomeBannerProps) => {
           },
         ]}
       >
-        {t('Descover all kinds of categories with just one click!')}
+        {selectedCountry === 'GR'
+          ? t('Descover all kinds of categories with just one click!')
+          : t('Explore other countries and discover what’s on!')}
       </Text>
-      <TouchableOpacity onPress={handleNavigation}>
+      <TouchableOpacity onPress={selectedCountry === 'GR' ? handleNavigation : onCountryPress} activeOpacity={0.7}>
         <Text
           style={[
             styles.discoverEventsButton,
@@ -62,7 +66,7 @@ const HomeBanner = (props: HomeBannerProps) => {
             },
           ]}
         >
-          {t('Discover events')}
+          {selectedCountry === 'GR' ? t('Discover events') : t('Switch country')}
         </Text>
       </TouchableOpacity>
     </View>
