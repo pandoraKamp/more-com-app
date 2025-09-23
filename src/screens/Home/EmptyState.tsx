@@ -4,7 +4,7 @@ import { Theme } from '@theme';
 import { useT } from '@transifex/react';
 import LottieView from 'lottie-react-native';
 import { useEffect, useRef, useState } from 'react';
-import { Dimensions, Image, StyleSheet, Text, View } from 'react-native';
+import { Dimensions, Image, Platform, StyleSheet, Text, View } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import CountrySelect from './CountrySelect';
 
@@ -33,29 +33,37 @@ const EmptyState = ({ selectedCountry }: { selectedCountry: string }) => {
 
   return (
     <View style={styles.container}>
-      <LottieView ref={lottieRef} source={animation} autoPlay={false} loop style={{ height, width }} />
-      <ActionSheet ref={actionSheetRef} gestureEnabled={false} defaultOverlayOpacity={0}>
-        {mode === 'main' ? (
-          <View style={styles.actionSheet}>
-            <Spacer spacing={16} />
-            <Text style={styles.title}>{t('Events coming soon!')}</Text>
-            <Spacer spacing={16} />
-            <Text style={styles.subtitle}>
-              {t(
-                `There are no events in ${selectedCountry} at the moment! Switch countries to discover what's happening elsewhere.`,
-              )}
-            </Text>
-            <Spacer spacing={16} />
-            <View style={styles.imageContainer}>
-              <Image source={require('../../../assets/images/location_icon.png')} style={styles.image} />
-              <Spacer spacing={24} />
-              <PrimaryButton primaryLabel="Choose country" onPress={openCountryModal} />
+      <LottieView
+        ref={lottieRef}
+        source={animation}
+        autoPlay={false}
+        loop
+        style={[StyleSheet.absoluteFillObject, Platform.OS === 'android' ? { transform: [{ scale: 1.08 }] } : null]}
+      />
+      <View style={{ width: '100%' }}>
+        <ActionSheet ref={actionSheetRef} gestureEnabled={false} defaultOverlayOpacity={0}>
+          {mode === 'main' ? (
+            <View style={styles.actionSheet}>
+              <Spacer spacing={16} />
+              <Text style={styles.title}>{t('Events coming soon!')}</Text>
+              <Spacer spacing={16} />
+              <Text style={styles.subtitle}>
+                {t(
+                  `There are no events in ${selectedCountry} at the moment! Switch countries to discover what's happening elsewhere.`,
+                )}
+              </Text>
+              <Spacer spacing={16} />
+              <View style={styles.imageContainer}>
+                <Image source={require('../../../assets/images/location_icon.png')} style={styles.image} />
+                <Spacer spacing={24} />
+                <PrimaryButton primaryLabel="Choose country" onPress={openCountryModal} />
+              </View>
             </View>
-          </View>
-        ) : (
-          <CountrySelect isOpen onDismiss={closeCountryModal} />
-        )}
-      </ActionSheet>
+          ) : (
+            <CountrySelect onDismiss={closeCountryModal} />
+          )}
+        </ActionSheet>
+      </View>
     </View>
   );
 };

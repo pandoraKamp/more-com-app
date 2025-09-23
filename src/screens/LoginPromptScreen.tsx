@@ -2,7 +2,6 @@ import React from 'react';
 import { View, Text, StyleSheet, Image, Platform } from 'react-native';
 import { useT } from '@transifex/react';
 
-import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import LottieView from 'lottie-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -19,9 +18,7 @@ const gradient = require('../../assets/animations/onboarding.json');
 const LoginPromptScreen = ({ tabName }) => {
   const t = useT();
   const { login } = useAuthStore();
-  const tabBarHeight = useBottomTabBarHeight();
   const { top } = useSafeAreaInsets();
-  
 
   const UI_MAPPER = {
     ['Favourites']: {
@@ -43,7 +40,12 @@ const LoginPromptScreen = ({ tabName }) => {
 
   return (
     <View style={[styles.container, { paddingTop: top }]}>
-      <LottieView source={gradient} autoPlay loop={true} style={StyleSheet.absoluteFillObject} />
+      <LottieView
+        source={gradient}
+        autoPlay
+        loop
+        style={[StyleSheet.absoluteFillObject, Platform.OS === 'android' ? { transform: [{ scale: 1.08 }] } : null]}
+      />
       {UI_MAPPER?.[tabName]?.header}
       <Spacer spacing={172} />
       <View style={styles.innerContainer}>
@@ -78,13 +80,13 @@ const styles = StyleSheet.create({
   },
   header: {
     fontSize: Theme.fonts.fontSize.body2,
-    fontFamily: Theme.fonts.fontWeight.regular,
+    fontFamily: Theme.fonts.fontFamily.normal,
     paddingVertical: 24,
     color: Theme.colors.white,
   },
   subtitle: {
     fontSize: Theme.fonts.fontSize.body2,
-    fontFamily: Theme.fonts.fontWeight.regular,
+    fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.darkBlue[900],
     textAlign: 'center',
   },
