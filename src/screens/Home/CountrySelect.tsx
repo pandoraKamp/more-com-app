@@ -15,13 +15,12 @@ import Divider from '@components/Divider';
 import { Theme } from '@theme';
 
 type CountrySelectProps = {
-  isOpen: boolean;
   onDismiss: () => void;
 };
 
 const CountrySelect = (props: CountrySelectProps) => {
   const t = useT();
-  const { isOpen, onDismiss } = props;
+  const { onDismiss } = props;
   const { height: screenHeight } = Dimensions.get('window');
   const { top, bottom } = useSafeAreaInsets();
   const extraHeight = Platform.OS === 'ios' ? top + bottom : 32;
@@ -31,11 +30,11 @@ const CountrySelect = (props: CountrySelectProps) => {
 
   const selected = useMemo(() => {
     return countries.find((country) => country.countryCode === selectedCountry);
-  }, [countries, isOpen]);
+  }, [countries]);
 
   const countryList = useMemo(() => {
     return countries.filter((country) => country.countryCode !== selectedCountry);
-  }, [countries, isOpen]);
+  }, [countries]);
 
   const onPressItem = (item: string) => {
     setSelectedCountryLocal(item);
@@ -81,6 +80,7 @@ const CountrySelect = (props: CountrySelectProps) => {
 
   const Header = useMemo(
     () => () => {
+      if (!selected) return null;
       return (
         <>
           <SelectedItem
@@ -92,7 +92,7 @@ const CountrySelect = (props: CountrySelectProps) => {
         </>
       );
     },
-    [selectedCountryLocal, isOpen],
+    [selectedCountryLocal],
   );
 
   return (
