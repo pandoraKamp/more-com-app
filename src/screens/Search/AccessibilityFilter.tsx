@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   title: {
-    fontWeight: Theme.fonts.fontWeight.semibold,
+    fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
   },

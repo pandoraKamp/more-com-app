@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
   container: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' },
   placeholder: {
     fontSize: Theme.fonts.fontSize.body2,
-    fontWeight: Theme.fonts.fontWeight.regular,
+    fontFamily: Theme.fonts.fontFamily.normal,
     maxWidth: 120,
     color: Theme.colors.darkBlue[900],
   },

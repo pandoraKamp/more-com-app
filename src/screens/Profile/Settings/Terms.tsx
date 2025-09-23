@@ -479,10 +479,9 @@ F. Subscription Packages for Services/Products
 
 const styles = StyleSheet.create({
   sectionTitle: {
-    fontFamily: 'AvertaPE-Regular',
     lineHeight: 24,
     fontSize: Theme.fonts.fontSize.body2,
-    fontWeight: '400',
+    fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.darkBlue[900],
   },
 });

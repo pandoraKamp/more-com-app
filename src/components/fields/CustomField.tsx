@@ -139,7 +139,7 @@ const createStyles = (isFocused: boolean, errorText: string) =>
     },
     helper: {
       color: Theme.colors.red[500],
-      fontFamily: Theme.fonts.fontFamily.regular,
+      fontFamily: Theme.fonts.fontFamily.normal,
       fontSize: Theme.fonts.fontSize.caption,
     },
   });

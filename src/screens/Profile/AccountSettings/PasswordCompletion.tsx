@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: Theme.fonts.fontSize.h5,
-    fontWeight: Theme.fonts.fontWeight.semibold,
+    fontFamily: Theme.fonts.fontFamily.semibold,
     textAlign: 'center',
     color: Theme.colors.darkBlue[900],
   },

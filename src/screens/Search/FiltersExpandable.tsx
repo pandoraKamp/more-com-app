@@ -50,11 +50,11 @@ const styles = StyleSheet.create({
   },
   title: {
     lineHeight: 24,
-    fontWeight: Theme.fonts.fontWeight.semibold,
+    fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
   },
-  selected: { fontWeight: Theme.fonts.fontWeight.regular, width: '70%', textAlign: 'right' },
+  selected: { fontFamily: Theme.fonts.fontFamily.normal, width: '70%', textAlign: 'right' },
 });
 
 export default FiltersExpandable;

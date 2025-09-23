@@ -47,7 +47,7 @@ const DatePickerField: React.FC<DatePickerFieldProps> = (props) => {
 const styles = StyleSheet.create({
   placeholder: {
     fontSize: Theme.fonts.fontSize.body2,
-    fontWeight: Theme.fonts.fontWeight.regular,
+    fontFamily: Theme.fonts.fontFamily.normal,
   },
 });
 

@@ -44,7 +44,7 @@ const FormField = (props: FormFieldProps) => {
 const styles = StyleSheet.create({
   input: {
     fontSize: Theme.fonts.fontSize.body2,
-    fontWeight: Theme.fonts.fontWeight.regular,
+    fontFamily: Theme.fonts.fontFamily.normal,
     includeFontPadding: false,
     minWidth: 150,
     textAlign: 'right',

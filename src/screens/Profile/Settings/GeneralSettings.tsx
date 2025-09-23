@@ -45,10 +45,9 @@ const GeneralSettings = () => {
 
 const styles = StyleSheet.create({
   sectionTitle: {
-    fontFamily: 'AvertaPE-Regular',
     lineHeight: 24,
     fontSize: Theme.fonts.fontSize.caption,
-    fontWeight: '400',
+    fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.darkBlue[900],
   },
   subContainer: { backgroundColor: Theme.colors.white, padding: 16, borderRadius: 8 },
