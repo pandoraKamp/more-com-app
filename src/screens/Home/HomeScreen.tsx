@@ -123,7 +123,7 @@ const HomeScreen = () => {
     return <ErrorScreen onPressTryAgain={() => {}} />;
   }
 
-  if (!isLoading && events.ids.length === 0 && carouselEvents.ids.length === 0 && eventGroups.ids.length === 0) {
+  if (!isLoading && events.ids.length === 0 && carouselEvents.ids.length === 0 ) {
     return <EmptyState onPressCountry={openCountryModal} selectedCountry={selected?.name} />;
   }
 
