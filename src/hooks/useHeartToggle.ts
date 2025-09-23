@@ -30,7 +30,7 @@ export function useHeartToggle({ onAuthRequired }: Options = {}) {
 
       if (inFlightByIdRef.current[eventId]) return inFlightByIdRef.current[eventId]!;
 
-      const isFaved = favourites.ids.includes(eventId);
+      const isFaved = favourites.ids?.includes(eventId);
 
       const run = (async () => {
         const prev = isFaved ? optimisticRemove(eventId) : optimisticAdd(eventId);

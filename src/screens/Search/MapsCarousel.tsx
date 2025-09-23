@@ -67,7 +67,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
             title={event.name}
             dates={event.dates}
             venue={event.venue}
-            isFavorite={favourites.ids.includes(item)}
+            isFavorite={favourites.ids?.includes(item)}
             isLoading={false}
             url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
             onHeartPress={onHeartPress}
@@ -87,7 +87,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
         title={event.name}
         dates={event.dates}
         venue={event.venue}
-        isFavorite={favourites.ids.includes(item)}
+        isFavorite={favourites.ids?.includes(item)}
         isLoading={false}
         style={[{ width: SCREEN_WIDTH - 32 }, { marginHorizontal: 16 }]}
         url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}

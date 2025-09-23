@@ -86,7 +86,7 @@ const SearchScreen = () => {
             title={event.name}
             dates={event.dates}
             venue={event.venue}
-            isFavorite={favourites.ids.includes(id)}
+            isFavorite={favourites.ids?.includes(id)}
             isLoading={false}
             style={{ width: '100%' }}
             onPress={() => {

@@ -29,7 +29,7 @@ const HomeSection = (props: HomeSectionProps) => {
             title={event.name}
             dates={event.dates}
             venue={event.venue}
-            isFavorite={favourites.ids.includes(item)}
+            isFavorite={favourites.ids?.includes(item)}
             isLoading={false}
             onPressHeart={onPressHeart}
             url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
