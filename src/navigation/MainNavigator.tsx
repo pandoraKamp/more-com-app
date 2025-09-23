@@ -1,6 +1,6 @@
 /* eslint-disable react/no-unstable-nested-components */
 import React from 'react';
-import { Platform, StyleSheet, Text } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomTabBarButtonProps, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { getFocusedRouteNameFromRoute, NavigationContainer } from '@react-navigation/native';
@@ -33,6 +33,7 @@ import ProfileBottomNavigationButton from '@screens/Profile/ProfileBottomNavigat
 // Constants
 import { PROFILE_ROUTES } from '../constants/routes';
 import Notifications from '@screens/Profile/Settings/NotificationsScreen';
+import CustomTabBar from './CustomTabBar';
 
 const Stack = createNativeStackNavigator();
 
@@ -102,6 +103,7 @@ export default function MainNavigator() {
 
   return (
     <Tab.Navigator
+      tabBar={(props) => <CustomTabBar {...props} />}
       initialRouteName="Home"
       screenOptions={({ route }) => ({
         tabBarHideOnKeyboard: true,
@@ -139,21 +141,15 @@ export default function MainNavigator() {
         component={SearchStack}
         listeners={({ navigation }) => ({
           tabPress: (e) => {
+            console.log('Search tab pressed');
             e.preventDefault();
             navigation.navigate('SearchStack', {
               screen: 'Search',
             });
           },
         })}
-        options={({ navigation }) => ({
-          tabBarButton: (props: BottomTabBarButtonProps) => (
-            <SearchTabBarButton
-              {...props}
-              active={navigation.isFocused()}
-              activeColor={Theme.colors.purple[500]}
-              inactiveColor={Theme.colors.darkBlue[900]}
-            />
-          ),
+        options={() => ({
+          tabBarButton: () => <View style={{ width: 51 }} />,
         })}
       />
       <Tab.Screen

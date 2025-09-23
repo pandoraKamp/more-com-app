@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Alert, StatusBar, StyleSheet, View } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 import Config from 'react-native-config';
 import { tx } from '@transifex/native';
 import NetInfo from '@react-native-community/netinfo';
@@ -10,6 +10,7 @@ import * as RNLocalize from 'react-native-localize';
 import DeviceInfo from 'react-native-device-info';
 import messaging from '@react-native-firebase/messaging';
 import * as Clarity from '@microsoft/react-native-clarity';
+import { Host } from 'react-native-portalize';
 
 import MemoryCache from '@utils/MemoryCache';
 import { configureLocale } from '@utils/localizationUtils';
@@ -91,14 +92,16 @@ function App(): React.JSX.Element {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <SafeAreaProvider>
+      <SafeAreaProvider initialMetrics={initialWindowMetrics}>
         <GestureHandlerRootView style={{ flex: 1 }}>
-          <InitializationWrapper>
-            <View style={styles.container}>
-              <StatusBar barStyle="dark-content" backgroundColor={Theme.colors.grey[200]} />
-              <RootNavigator />
-            </View>
-          </InitializationWrapper>
+          <Host>
+            <InitializationWrapper>
+              <View style={styles.container}>
+                <StatusBar barStyle="dark-content" backgroundColor={Theme.colors.grey[200]} />
+                <RootNavigator />
+              </View>
+            </InitializationWrapper>
+          </Host>
         </GestureHandlerRootView>
       </SafeAreaProvider>
     </QueryClientProvider>

@@ -11,7 +11,7 @@ export default function SearchTabBarButton(
   const { onPress, active, activeColor, inactiveColor } = props;
 
   return (
-    <TouchableOpacity onPress={onPress}>
+    <TouchableOpacity onPress={onPress} style={{ position: 'absolute', alignSelf: 'center', bottom: 30 }}>
       <Shadow
         style={styles.centralBtn}
         startColor={Theme.colors.darkBlue[50]}
