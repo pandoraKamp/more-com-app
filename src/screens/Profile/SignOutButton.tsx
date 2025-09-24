@@ -1,11 +1,8 @@
 import React, { forwardRef, useCallback } from 'react';
 import { TouchableOpacity, StyleSheet, Text, View } from 'react-native';
-import Intercom from '@intercom/intercom-react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { useT } from '@transifex/react';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
-
-import { newGuid } from '../../helpers/newGuid';
 
 import { useAuthStore, useEventStore, useNotificationsStore } from '@store';
 import Spacer from '@components/Spacer';
@@ -22,18 +19,18 @@ type SignOutButtonProps = {
 const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref) => {
   const t = useT();
   const { isAuthenticated, logout, setAuthCookie } = useAuthStore();
-  const { setFavourites } = useEventStore();
+  const { resetFavourites } = useEventStore();
   const { setNotificationId } = useNotificationsStore();
   const { isLoading, onDismiss, onPress } = props;
 
-  const onSignOut = useCallback(async () => {
+  const onSignOut = async () => {
+    setNotificationId(null);
+    setAuthCookie(null);
+    resetFavourites();
     if (isAuthenticated) {
       await logout();
     }
-    setNotificationId(null);
-    setAuthCookie(null);
-    setFavourites([]);
-  }, [isAuthenticated, logout]);
+  };
 
   return isLoading ? (
     <SkeletonContent
