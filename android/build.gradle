@@ -34,16 +34,33 @@ buildscript {
 
 apply plugin: "com.facebook.react.rootproject"
 
-// Force one NDK for all modules (app + libraries)
-subprojects { p ->
-  p.plugins.withId("com.android.application") {
-    p.android {
-      ndkVersion "27.1.12297006"
+// Force one NDK for all modules and resolution strategy for play-services-location
+subprojects { subproject ->
+    subproject.plugins.withId("com.android.application") {
+        subproject.android.ndkVersion "27.1.12297006"
     }
-  }
-  p.plugins.withId("com.android.library") {
-    p.android {
-      ndkVersion "27.1.12297006"
+    subproject.plugins.withId("com.android.library") {
+        subproject.android.ndkVersion "27.1.12297006"
     }
-  }
+
+    subproject.configurations.all { configuration ->
+        configuration.resolutionStrategy.eachDependency { details ->
+            if (details.requested.group == 'com.google.android.gms') {
+                switch (details.requested.name) {
+                    case 'play-services-location':
+                        details.useVersion '20.0.0' // for RN Maps 1.26.0
+                        break
+                    case 'play-services-base':
+                        details.useVersion '18.5.0'
+                        break
+                    case 'play-services-basement':
+                        details.useVersion '18.5.0'
+                        break
+                    case 'play-services-tasks':
+                        details.useVersion '18.2.0'
+                        break
+                }
+            }
+        }
+    }
 }

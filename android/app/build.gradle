@@ -125,6 +125,12 @@ android {
     buildFeatures {
         buildConfig = true
     }
+    buildscript {
+        ext {
+            googlePlayServicesVersion = "21.0.1"
+        }
+}
+
 }
 
 dependencies {
@@ -133,7 +139,13 @@ dependencies {
     implementation project(':react-native-image-picker')
     implementation 'com.huawei.agconnect:agconnect-core:1.5.2.300'
     implementation 'com.huawei.hms:maps:6.11.0.301'
-
+    implementation(project(':react-native-geolocation-service')) {
+        // Exclude any Google Play Services version it brings in
+        exclude group: 'com.google.android.gms', module: 'play-services-location'
+    }
+    
+    // Explicitly add a compatible version
+    implementation 'com.google.android.gms:play-services-location:20.0.0'
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
