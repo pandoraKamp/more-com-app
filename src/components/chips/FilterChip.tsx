@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, Pressable } from 'react-native';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
 import { Theme } from '@theme';
@@ -67,9 +67,9 @@ const FilterChip = (props: Props) => {
       layout={[{ key: 'chip', width: 77, height: 24, borderRadius: 4 }]}
     />
   ) : (
-    <TouchableOpacity style={styles.container} onPress={handlePress}>
+    <Pressable style={styles.container} onPress={handlePress}>
       <Text style={styles.title}>{title}</Text>
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 
