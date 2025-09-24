@@ -91,6 +91,7 @@
     "@react-native/metro-config": "0.77.0",
     "@react-native/typescript-config": "0.77.0",
     "@tanstack/eslint-plugin-query": "^4.36.0",
+    "@tanstack/react-query-devtools": "^5.90.2",
     "@tsconfig/react-native": "^3.0.0",
     "@types/jest": "^29.5.13",
     "@types/react": "^18.2.6",
@@ -109,6 +110,7 @@
     "react-native-flipper-zustand": "^3.0.1",
     "react-native-mmkv-flipper-plugin": "^1.0.0",
     "react-test-renderer": "18.3.1",
+    "reactotron-react-native": "^5.1.17",
     "typescript": "5.0.4"
   },
   "commitlint": {

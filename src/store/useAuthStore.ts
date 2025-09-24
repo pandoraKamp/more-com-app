@@ -5,6 +5,7 @@ import zustandFlipper from 'react-native-flipper-zustand';
 import { MMKV } from 'react-native-mmkv';
 import { initializeMMKVFlipper } from 'react-native-mmkv-flipper-plugin';
 import { login, logout, refreshUserToken } from '@api';
+import { reactotronZustand } from '../config/ReactotronZustand';
 
 import { getClaims } from '../helpers/decodeToken';
 import { Claims } from '../types/authentication';
@@ -45,7 +46,8 @@ export type AuthStoreState = {
 export const useAuthStore = create<AuthStoreState>()(
   zustandFlipper(
     persist(
-      (set, get) => ({
+      reactotronZustand(
+        (set, get) => ({
         isAuthenticated: false,
         isExternalAccount: false,
         tokens: undefined,
@@ -97,7 +99,9 @@ export const useAuthStore = create<AuthStoreState>()(
           }
         },
         setAuthCookie: (authCookie: string) => set({ authCookie }),
-      }),
+        }),
+        'Auth Store'
+      ),
       {
         name: 'auth-storage',
         storage: createJSONStorage(() => mmkvStorage),

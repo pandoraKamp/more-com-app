@@ -4,6 +4,7 @@ import { User, StatusType } from '@types';
 import { ILanguage } from '@transifex/native';
 import { createJSONStorage, persist, StateStorage } from 'zustand/middleware';
 import { MMKV } from 'react-native-mmkv';
+import { reactotronZustand } from '../config/ReactotronZustand';
 
 const userStorage = new MMKV({
   id: 'token-storage',
@@ -60,7 +61,8 @@ type UserStore = {
 
 export const useUserStore = create<UserStore>()(
   persist(
-    (set) => ({
+    reactotronZustand(
+      (set) => ({
       user: undefined,
       selectedLanguage: {
         code: '',
@@ -96,7 +98,9 @@ export const useUserStore = create<UserStore>()(
       setHasCompletedQuickPinStep: (completed) => set({ hasCompletedQuickPinStep: completed }),
       quickPin: '',
       setQuickPin: (pin) => set({ quickPin: pin }),
-    }),
+      }),
+      'User Store'
+    ),
     {
       name: 'user-store',
       storage: createJSONStorage(() => mmkvStorage),

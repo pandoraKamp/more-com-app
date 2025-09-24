@@ -107,7 +107,7 @@ type EventStoreState = {
     byId: {};
     ids: string[];
   };
-  setFavourites: ({favourites}) => void;
+  setFavourites: ({ favourites }) => void;
   categoryEventMapping: Record<string, string[]>;
   loading: boolean;
   setLoading: (loading: boolean) => void;
@@ -115,6 +115,7 @@ type EventStoreState = {
   setError: (error: boolean) => void;
   fetchData: (params: { country: string }) => Promise<void>;
   resetStore: () => void;
+  resetFavourites: () => void;
 };
 
 const useEventStore = create(
@@ -260,6 +261,7 @@ const useEventStore = create(
           loading: true,
           error: null,
         }),
+      resetFavourites: () => set({ favourites: { byId: {}, ids: [] } }),
     }),
     {
       name: 'event-store',
