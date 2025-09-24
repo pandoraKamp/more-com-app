@@ -19,7 +19,6 @@ const CategoryTile = React.memo(({ categoryId, onPress }: { categoryId: string; 
       style={({ pressed }) => [styles.tile, { maxWidth: screenWidth / 2 - 16 - 4 }, pressed && { opacity: 0.6 }]}
       onPress={handlePress}
     >
-      {console.log({ categoryId })}
       <View style={styles.row}>
         <Text style={styles.tileTitle}>{t(CATEGORY_TILE_TITLES[categoryId])}</Text>
         <Image source={tileImage} style={{ width: 49, height: 48 }} />

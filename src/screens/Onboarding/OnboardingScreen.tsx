@@ -15,8 +15,8 @@ const animation = require('../../../assets/animations/onboarding.json');
 
 const OnboardingScreen = ({ navigation }) => {
   const actionSheetRef = useRef<ActionSheetRef>(null);
-  const lottieRef = useRef<LottieView>(null); // ← add
-  const fade = useRef(new Animated.Value(0)).current; // ← add
+  const lottieRef = useRef<LottieView>(null); 
+  const fade = useRef(new Animated.Value(0)).current; 
   const { width, height } = Dimensions.get('window');
   const { hasAcceptedCookies, hasCompletedLocationStep, hasCompletedNotificationStep } = useUserStore();
 
@@ -57,7 +57,6 @@ const OnboardingScreen = ({ navigation }) => {
           {FIRST_STEP ? <Cookies /> : null}
           {SECOND_STEP ? <LocationPremissions /> : null}
           {THIRD_STEP ? <NotificationsPremissions /> : null}
-          {Platform.OS === 'android' ? <View style={{ height: 32 }} /> : null}
         </ActionSheet>
       </View>
     </View>
