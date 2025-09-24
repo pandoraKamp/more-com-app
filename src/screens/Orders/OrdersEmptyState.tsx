@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     textAlign: 'center',
-    fontFamily: Theme.fonts.fontFamily.regular,
+    fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body1,
     color: Theme.colors.grey[700],
   },
