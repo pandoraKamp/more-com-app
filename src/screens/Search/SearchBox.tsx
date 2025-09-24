@@ -45,9 +45,12 @@ const SearchBox = forwardRef<ElementRef, SearchBoxProps>((props, ref) => {
             style={styles.input}
             placeholder={t(placeholder ?? 'Search anything ')}
             placeholderTextColor={Theme.colors.darkBlue[300]}
+            value={searchPhrase}
             onChangeText={(term: string) => {
               setSearchPhrase(term);
             }}
+            underlineColorAndroid="transparent"
+            selectionColor={Theme.colors.darkBlue[900]}
           />
           <IconButton name="cross" size={24} color={Theme.colors.darkBlue[300]} onPress={clearInput} />
         </View>
@@ -74,7 +77,12 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
-    paddingVertical: 0,
+    color: Theme.colors.darkBlue[900],
+    ...(Platform.OS === 'android' && {
+      paddingVertical: 0,
+      textAlignVertical: 'center',
+      includeFontPadding: false,
+    }),
   },
 });
 
