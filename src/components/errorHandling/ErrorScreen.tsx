@@ -1,4 +1,4 @@
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, Platform, StyleSheet, Text, View } from 'react-native';
 
 import { Theme } from '@theme';
 import Spacer from '@components/Spacer';
@@ -14,7 +14,12 @@ const ErrorScreen = ({ onPressTryAgain }: { onPressTryAgain: () => void }) => {
 
   return (
     <View style={[styles.container, { paddingTop: top }]}>
-      <LottieView source={gradient} autoPlay loop={true} style={StyleSheet.absoluteFillObject} />
+      <LottieView
+        source={gradient}
+        autoPlay
+        loop={true}
+        style={[StyleSheet.absoluteFillObject, Platform.OS === 'android' ? { transform: [{ scale: 1.08 }] } : null]}
+      />
       <View style={{ alignItems: 'center', justifyContent: 'center', flex: 1 }}>
         <View style={styles.subContainer}>
           <Image source={errorImage} style={styles.image} resizeMode="contain" />
