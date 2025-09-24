@@ -124,7 +124,7 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
               </ScrollView>
               <View style={styles.buttonContainer}>
                 <PrimaryButton primaryLabel={'Search'} onPress={handleSubmit(onSubmit)} isDisabled={!isDirty} />
-                {Platform.OS === 'android' && <Spacer spacing={32} />}
+                <Spacer spacing={32} />
               </View>
             </View>
           </>
