@@ -3,10 +3,10 @@ import type { SectionList as RNSectionList } from 'react-native';
 import { View, SectionList, StyleSheet, Platform } from 'react-native';
 import { useT } from '@transifex/react';
 import { ActionSheetRef } from 'react-native-actions-sheet';
-import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useUserStore, useEventStore, useAuthStore } from '@store';
+import useInitialize from '../../hooks/useInitialize';
 
 import Spacer from '@components/Spacer';
 import HomeCarousel from './HomeCarousel';
@@ -30,8 +30,8 @@ const HomeScreen = () => {
   const sectionRef = useRef<RNSectionList<any>>(null);
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const favsRef = useRef<ActionSheetRef>(null);
-  const [isOpen, setIsOpen] = useState(false);
   const { selectedCountry } = useUserStore();
+  const { refetchAllData } = useInitialize();
   const { onHeartPress } = useHeartToggle({
     onAuthRequired: () => favsRef.current?.show(),
   });
@@ -111,19 +111,17 @@ const HomeScreen = () => {
 
   const closeCountryModal = () => {
     actionSheetRef.current?.hide();
-    setIsOpen(false);
   };
 
   const openCountryModal = () => {
     actionSheetRef.current?.show();
-    setIsOpen(true);
   };
 
   if (error) {
-    return <ErrorScreen onPressTryAgain={() => {}} />;
+    return <ErrorScreen onPressTryAgain={refetchAllData} />;
   }
 
-  if (!isLoading && events.ids.length === 0 && carouselEvents.ids.length === 0 ) {
+  if (!isLoading && events.ids.length === 0 && carouselEvents.ids.length === 0) {
     return <EmptyState onPressCountry={openCountryModal} selectedCountry={selected?.name} />;
   }
 
@@ -174,9 +172,9 @@ const HomeScreen = () => {
             ListFooterComponent={SectionListFooter}
           />
         )}
+        <CountrySelectModal ref={actionSheetRef} onDismiss={closeCountryModal} />
+        <LoginPrompt ref={favsRef} onDismiss={() => favsRef?.current?.hide()} />
       </View>
-      <CountrySelectModal ref={actionSheetRef} onDismiss={closeCountryModal} isOpen={isOpen} />
-      <LoginPrompt ref={favsRef} />
     </View>
   );
 };

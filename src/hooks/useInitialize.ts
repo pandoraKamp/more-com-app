@@ -212,7 +212,26 @@ const useInitialize = () => {
     );
   }, [eventGroupsLoading, homeEventsLoading, keywordsLoading, venuesLoading, homeVenuesLoading, carouselEventsLoading]);
 
-  return { user: appUser };
+  const refetchAllData = () => {
+    setError(false);
+    getHomeVenues();
+    getHomeEvents();
+    getCarouselEvents();
+    getHomeKeywords();
+    getVenues();
+    getEventGroups();
+
+    if (isAuthenticated && appUser?.id && !notificationId) {
+      setNotificationId(appUser?.id);
+      getNotificationsCount({ userId: appUser?.id });
+    } else if (notificationId) {
+      getNotificationsCount({ userId: notificationId });
+    } else if (visitorNotificationId) {
+      getNotificationsCount({ userId: visitorNotificationId });
+    }
+  };
+
+  return { user: appUser, refetchAllData };
 };
 
 export default useInitialize;
