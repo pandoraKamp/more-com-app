@@ -23,7 +23,7 @@ import { Theme } from '@theme';
 
 const OrderHistory = () => {
   const t = useT();
-  const { setUser } = useUserStore();
+  const { setUser, user } = useUserStore();
   const [selectedMode, setSelectedMode] = useState(ORDER_TYPES.ACTIVE);
   const { activeTickets, setActiveTickets, pastTickets, setPastTickets, seasonTickets, setSeasonTickets } =
     useOrdersStore();
@@ -35,6 +35,7 @@ const OrderHistory = () => {
   const [isLoading, setIsLoading] = useState(orders.allIds.length === 0);
   // pull-to-refresh flag
   const [refreshing, setRefreshing] = useState(false);
+  const [prefix, mobile] = user?.phonenumber?.split(' ') ?? [];
 
   const {} = useQuery({
     queryKey: ['user'],
@@ -42,10 +43,11 @@ const OrderHistory = () => {
     retry: 2,
     onSuccess: (data) => {
       setUser(mapUserData(data));
-      linkUnregisteredApiCall();
+      const [prefix, mobile] = data?.phonenumber?.split(' ') ?? [];
+      if (mobile) linkUnregisteredApiCall();
     },
   });
-  const { mutate: linkUnregisteredApiCall } = useMutation({
+  const { mutate: linkUnregisteredApiCall, isError } = useMutation({
     mutationFn: linkUnregistered,
     onSuccess: () => {
       fetchOrders({ isPast: selectedMode === ORDER_TYPES.PAST, page: currentPage });
@@ -59,6 +61,7 @@ const OrderHistory = () => {
     mutate: fetchOrders,
     mutateAsync: fetchOrdersAsync, // for pull-to-refresh
     data: response,
+    isError: ordersError,
   } = useMutation(({ isPast, page }: { isPast: boolean; page: number }) => getOrders({ isPast, page }), {
     onSuccess: (data, variables) => {
       const page = variables.page;
@@ -168,6 +171,22 @@ const OrderHistory = () => {
     }
     setSelectedMode(orderType);
   };
+
+  if (!mobile || isError || ordersError) {
+    return (
+      <Container>
+        <Header title="Orders" canGoBack={false} isLoading={false} />
+        <OrdersSwitch
+          selectedMode={selectedMode}
+          onPastPress={() => onSwitchPress(ORDER_TYPES.PAST)}
+          onActivePress={() => onSwitchPress(ORDER_TYPES.ACTIVE)}
+          isLoading={false}
+        />
+        <Spacer spacing={16} />
+        <EmptyState />
+      </Container>
+    );
+  }
 
   return (
     <Container>
