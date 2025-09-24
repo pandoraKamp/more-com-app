@@ -122,7 +122,6 @@ const GenericCard = (props: GenericCardProps) => {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     height: 88,
     borderRadius: 8,
     padding: 8,

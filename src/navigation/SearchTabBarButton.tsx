@@ -1,17 +1,22 @@
 import React from 'react';
 import { BottomTabBarButtonProps } from '@react-navigation/bottom-tabs';
-import { StyleSheet, TouchableOpacity } from 'react-native';
+import { Platform, StyleSheet, TouchableOpacity } from 'react-native';
 import { Shadow } from 'react-native-shadow-2';
 import { MoreIcons } from '@components/icons';
 import { Theme } from '@theme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function SearchTabBarButton(
   props: BottomTabBarButtonProps & { active: boolean; activeColor: string; inactiveColor: string },
 ) {
   const { onPress, active, activeColor, inactiveColor } = props;
+  const { bottom } = useSafeAreaInsets();
 
   return (
-    <TouchableOpacity onPress={onPress} style={{ position: 'absolute', alignSelf: 'center', bottom: 30 }}>
+    <TouchableOpacity
+      onPress={onPress}
+      style={{ position: 'absolute', alignSelf: 'center', bottom: Platform.OS === 'ios' ? bottom + 4 : 30 }}
+    >
       <Shadow
         style={styles.centralBtn}
         startColor={Theme.colors.darkBlue[50]}

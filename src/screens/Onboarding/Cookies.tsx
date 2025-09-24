@@ -4,7 +4,7 @@ import Divider from '@components/Divider';
 import Spacer from '@components/Spacer';
 import { Theme } from '@theme';
 import { useT } from '@transifex/react';
-import { FlatList, View, SectionList, StyleSheet, Text, ScrollView } from 'react-native';
+import { FlatList, View, SectionList, StyleSheet, Text, ScrollView, useWindowDimensions, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import CookiesExpandable from './CookiesExpandable';
 import { useCallback, useEffect, useState } from 'react';
@@ -16,6 +16,10 @@ type Cookie = { placeholder1: string; placeholder2: string; placeholder3: string
 const Cookies = () => {
   const t = useT();
   const insets = useSafeAreaInsets();
+  const { top, bottom } = insets;
+  const { height } = useWindowDimensions();
+  const extraHeight = Platform.OS === 'ios' ? top + bottom : 62;
+
   const [cookieSettingsVisible, setCookieSettingsVisible] = useState(false);
   const { setHasAcceptedCookies } = useUserStore();
 
@@ -45,52 +49,54 @@ const Cookies = () => {
   );
 
   return (
-    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-      <Spacer spacing={36} />
-      <Text style={styles.header}>
-        {t('We use cookies to ensure you have a top-notch browsing experience on our website.')}
-      </Text>
-      <Spacer spacing={16} />
-      <Text style={styles.subtitle}>
-        {t(
-          'We use cookies to personalize content and ads, provide social media features, and analyze traffic on our website. You have the option to “Reject All” non-essential cookies if you do not agree to their use, or you can set your own preferences by clicking on “Cookie Settings.” Otherwise, if you agree to the use of cookies, please select “Accept All.” For more information, please refer to our Cookie Policy.',
-        )}
-      </Text>
-      <Spacer spacing={8} />
-      {cookieSettingsVisible ? (
-        <View>
-          <Spacer spacing={12} />
-          <Divider />
-          <FlatList
-            data={[
-              {
-                id: COOKIE_TYPE.ESSENTIALS,
-                title: t('Essential'),
-                data: COOKIES[COOKIE_TYPE.ESSENTIALS],
-              },
-              {
-                id: COOKIE_TYPE.PREFERENCES,
-                title: t('Preferences'),
-                data: COOKIES[COOKIE_TYPE.PREFERENCES],
-              },
-              {
-                id: COOKIE_TYPE.STATISTICS,
-                title: t('Statistics'),
-                data: COOKIES[COOKIE_TYPE.STATISTICS],
-              },
-              {
-                id: COOKIE_TYPE.MARKETING,
-                title: t('Marketing'),
-                data: COOKIES[COOKIE_TYPE.MARKETING],
-              },
-            ]}
-            keyExtractor={(item) => item.id}
-            scrollEnabled={false}
-            renderItem={renderItem}
-          />
-        </View>
-      ) : null}
-      <View>
+    <View style={{ maxHeight: height - extraHeight }}>
+      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+        <Spacer spacing={36} />
+        <Text style={styles.header}>
+          {t('We use cookies to ensure you have a top-notch browsing experience on our website.')}
+        </Text>
+        <Spacer spacing={16} />
+        <Text style={styles.subtitle}>
+          {t(
+            'We use cookies to personalize content and ads, provide social media features, and analyze traffic on our website. You have the option to “Reject All” non-essential cookies if you do not agree to their use, or you can set your own preferences by clicking on “Cookie Settings.” Otherwise, if you agree to the use of cookies, please select “Accept All.” For more information, please refer to our Cookie Policy.',
+          )}
+        </Text>
+        <Spacer spacing={8} />
+        {cookieSettingsVisible ? (
+          <View>
+            <Spacer spacing={12} />
+            <Divider />
+            <FlatList
+              data={[
+                {
+                  id: COOKIE_TYPE.ESSENTIALS,
+                  title: t('Essential'),
+                  data: COOKIES[COOKIE_TYPE.ESSENTIALS],
+                },
+                {
+                  id: COOKIE_TYPE.PREFERENCES,
+                  title: t('Preferences'),
+                  data: COOKIES[COOKIE_TYPE.PREFERENCES],
+                },
+                {
+                  id: COOKIE_TYPE.STATISTICS,
+                  title: t('Statistics'),
+                  data: COOKIES[COOKIE_TYPE.STATISTICS],
+                },
+                {
+                  id: COOKIE_TYPE.MARKETING,
+                  title: t('Marketing'),
+                  data: COOKIES[COOKIE_TYPE.MARKETING],
+                },
+              ]}
+              keyExtractor={(item) => item.id}
+              scrollEnabled={false}
+              renderItem={renderItem}
+            />
+          </View>
+        ) : null}
+      </ScrollView>
+      <View style={styles.buttonContainer}>
         <Spacer spacing={32} />
         <PrimaryButton primaryLabel={t('Allow all')} onPress={onButtonPress} />
         <Spacer spacing={16} />
@@ -99,7 +105,7 @@ const Cookies = () => {
           onPress={cookieSettingsVisible ? onButtonPress : () => setCookieSettingsVisible(true)}
         />
       </View>
-    </ScrollView>
+    </View>
   );
 };
 
@@ -132,6 +138,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+  },
+  buttonContainer: {
+    paddingHorizontal: 16,
   },
 });
 
