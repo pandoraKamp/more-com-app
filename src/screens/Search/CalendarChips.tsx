@@ -1,8 +1,7 @@
 import dayjs, { Dayjs } from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import React, { Dispatch, SetStateAction, useCallback, useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { TouchableOpacity } from 'react-native-gesture-handler';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useController, useFormContext } from 'react-hook-form';
 
 import { Theme } from '@theme';
