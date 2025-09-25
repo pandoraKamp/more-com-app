@@ -4,10 +4,10 @@ import Divider from '@components/Divider';
 import Spacer from '@components/Spacer';
 import { Theme } from '@theme';
 import { useT } from '@transifex/react';
-import { FlatList, View, SectionList, StyleSheet, Text, ScrollView, useWindowDimensions, Platform } from 'react-native';
+import { FlatList, View, StyleSheet, Text, ScrollView, useWindowDimensions, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import CookiesExpandable from './CookiesExpandable';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { COOKIE_TYPE, COOKIES } from '../../constants/onboarding';
 import { useUserStore } from '@store';
 
@@ -18,7 +18,7 @@ const Cookies = () => {
   const insets = useSafeAreaInsets();
   const { top, bottom } = insets;
   const { height } = useWindowDimensions();
-  const extraHeight = Platform.OS === 'ios' ? top + bottom : 62;
+  const extraHeight = Platform.OS === 'ios' ? top + bottom : top + 100;
 
   const [cookieSettingsVisible, setCookieSettingsVisible] = useState(false);
   const { setHasAcceptedCookies } = useUserStore();
@@ -49,7 +49,7 @@ const Cookies = () => {
   );
 
   return (
-    <View style={{ maxHeight: height - extraHeight }}>
+    <View style={[styles.containerWrapper, { maxHeight: height - extraHeight }]}>
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
         <Spacer spacing={36} />
         <Text style={styles.header}>
@@ -110,11 +110,15 @@ const Cookies = () => {
 };
 
 const styles = StyleSheet.create({
+  containerWrapper: {
+    backgroundColor: Theme.colors.white,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+    overflow: 'hidden',
+  },
   container: {
     backgroundColor: Theme.colors.white,
     paddingHorizontal: 16,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
   },
   header: {
     fontSize: Theme.fonts.fontSize.body2,
