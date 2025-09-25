@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, memo } from 'react';
 import { FlatList, View } from 'react-native';
 
 import { useEventStore, useUserStore } from '@store';
@@ -93,4 +93,4 @@ const HomeArtsSection = (props: HomeSectionProps) => {
   );
 };
 
-export default HomeArtsSection;
+export default memo(HomeArtsSection);

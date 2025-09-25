@@ -7,7 +7,7 @@ import { MoreIcons } from '@components/icons';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import { useEventStore, useUserStore } from '@store';
 import { useNavigation } from '@react-navigation/native';
-import { useMemo } from 'react';
+import { useMemo, memo } from 'react';
 import { getEventDate } from '../../mappings/getEvents';
 
 type HomeCardProps = {
@@ -119,4 +119,4 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
 });
-export default HomeCard;
+export default memo(HomeCard);

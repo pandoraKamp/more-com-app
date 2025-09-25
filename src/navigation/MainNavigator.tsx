@@ -141,7 +141,6 @@ export default function MainNavigator() {
         component={SearchStack}
         listeners={({ navigation }) => ({
           tabPress: (e) => {
-            console.log('Search tab pressed');
             e.preventDefault();
             navigation.navigate('SearchStack', {
               screen: 'Search',
@@ -164,7 +163,7 @@ export default function MainNavigator() {
         name="ProfileStack"
         component={ProfileStack}
         options={{
-          title: t('Account'),
+          title: t('Profile'),
           tabBarIcon: ({ color }) => <ProfileBottomNavigationButton color={color} />,
         }}
         listeners={({ navigation }) => ({

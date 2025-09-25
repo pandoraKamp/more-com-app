@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, memo } from 'react';
 import { FlatList, View } from 'react-native';
 import HomeCard from './HomeCard';
 import { useEventStore, useUserStore } from '@store';
@@ -75,4 +75,4 @@ const HomeSection = (props: HomeSectionProps) => {
   );
 };
 
-export default HomeSection;
+export default memo(HomeSection);

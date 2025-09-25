@@ -99,7 +99,7 @@ const HomeScreen = () => {
           <HomeSection sectionEvents={events} onPressHeart={onHeartPress} isLoading={isLoading} />
         );
       },
-    [isLoading, recentlyAddedEvents, featuredEvents, popularEvents, favouriteEvents],
+    [onHeartPress, isLoading],
   );
 
   const SectionListFooter = useMemo(
@@ -143,6 +143,7 @@ const HomeScreen = () => {
               { id: 'music', title: t('Music'), data: [''], events: musicEvents, categoryId: 'music' },
               { id: 'cinema', title: t('Cinema'), data: [''], events: cinemaEvents, categoryId: 'cinema' },
             ]}
+            keyExtractor={(item, index) => `${item}-${index}`}
             renderItem={({ section: { events, id } }) =>
               id === 'carousel' ? renderCarousel() : id === 'banner' ? renderBanner() : renderItem({ id, events })
             }
@@ -153,6 +154,9 @@ const HomeScreen = () => {
             ListFooterComponent={SectionListFooter}
             onRefresh={refetchAllData}
             refreshing={isLoading}
+            removeClippedSubviews={true}
+            maxToRenderPerBatch={2}
+            windowSize={5}
           />
         ) : (
           <SectionList
@@ -164,6 +168,7 @@ const HomeScreen = () => {
               { id: 'events', title: t('Events'), data: [''], events: events.ids },
               { id: 'banner', title: '', data: [''] },
             ]}
+            keyExtractor={(item, index) => `${item}-${index}`}
             renderItem={({ section: { events, id } }) =>
               id === 'carousel' ? renderCarousel() : id === 'banner' ? renderBanner() : renderItem({ id, events })
             }
@@ -174,6 +179,9 @@ const HomeScreen = () => {
             ListFooterComponent={SectionListFooter}
             onRefresh={refetchAllData}
             refreshing={isLoading}
+            removeClippedSubviews={true}
+            maxToRenderPerBatch={2}
+            windowSize={5}
           />
         )}
         <CountrySelectModal ref={actionSheetRef} onDismiss={closeCountryModal} />
