@@ -42,9 +42,9 @@ type NotificationsStore = {
 export const useNotificationsStore = create<NotificationsStore>()(
   persist(
     (set) => ({
-      notificationId: '',
+      notificationId: null,
       setNotificationId: (notificationId) => set({ notificationId: notificationId }),
-      visitorNotificationId: '',
+      visitorNotificationId: null,
       setVisitorNotificationId: (visitorNotificationId: string) => set({ visitorNotificationId }),
       unreadNotifications: 0,
       setUnreadNotifications: (count) => set({ unreadNotifications: count }),
