@@ -4,7 +4,7 @@ import { Theme } from '@theme';
 import { useT } from '@transifex/react';
 import LottieView from 'lottie-react-native';
 import { useEffect, useRef, useState } from 'react';
-import { Dimensions, Image, Platform, StyleSheet, Text, View } from 'react-native';
+import { Image, Platform, StyleSheet, Text, View } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import CountrySelect from './CountrySelect';
 
@@ -13,8 +13,6 @@ const animation = require('../../../assets/animations/onboarding.json');
 const EmptyState = ({ selectedCountry }: { selectedCountry: string }) => {
   const lottieRef = useRef<LottieView>(null);
   const actionSheetRef = useRef<ActionSheetRef>(null);
-  const countryRef = useRef<ActionSheetRef>(null);
-  const { width, height } = Dimensions.get('window');
   const [mode, setMode] = useState<'main' | 'country'>('main');
 
   const t = useT();
@@ -58,6 +56,7 @@ const EmptyState = ({ selectedCountry }: { selectedCountry: string }) => {
                 <Spacer spacing={24} />
                 <PrimaryButton primaryLabel="Choose country" onPress={openCountryModal} />
               </View>
+              <Spacer spacing={32} />
             </View>
           ) : (
             <CountrySelect onDismiss={closeCountryModal} />
