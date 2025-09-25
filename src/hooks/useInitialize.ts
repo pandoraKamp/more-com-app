@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useCallback, useRef, useMemo } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 import { fetchUser } from '@api';
@@ -24,7 +24,6 @@ import {
 } from '../api/home';
 import { getUserCookie } from '../api/auth';
 import { getCount } from '../api/notifications';
-import { newGuid } from '../helpers/newGuid';
 
 import {
   CarouselResponse,
@@ -41,6 +40,25 @@ const useInitialize = () => {
   const { tokens, isAuthenticated, setAuthCookie } = useAuthStore();
   const { notificationId, visitorNotificationId, setNotificationId, setUnreadNotifications } = useNotificationsStore();
 
+  // Track which language/country combinations we've already fetched
+  const fetchedDataRef = useRef(new Set<string>());
+  const lastNotificationUserIdRef = useRef<string | null>(null);
+
+  const currentLocaleKey = useMemo(
+    () => `${selectedLanguage?.code || 'default'}-${selectedCountry || 'default'}`,
+    [selectedLanguage, selectedCountry]
+  );
+
+  const hasBeenFetched = useCallback((dataType: string) => {
+    const key = `${dataType}-${currentLocaleKey}`;
+    return fetchedDataRef.current.has(key);
+  }, [currentLocaleKey]);
+
+  const markAsFetched = useCallback((dataType: string) => {
+    const key = `${dataType}-${currentLocaleKey}`;
+    fetchedDataRef.current.add(key);
+  }, [currentLocaleKey]);
+
   const {
     setHomeVenues,
     setLoading,
@@ -51,15 +69,44 @@ const useInitialize = () => {
     setEventGroupData,
     setVenueData,
   } = useEventStore();
-  const {} = useFavourites({ autoLoad: true });
+
+  // Reset error state on initialization and before any API calls
+  useEffect(() => {
+    console.log('Resetting error state on initialization');
+    setError(false);
+  }, []);
+  // Track if we've already attempted to load favourites
+  const favouritesAttemptedRef = useRef(false);
+
+  // Only load favourites once when authenticated and not already attempted
+  const shouldLoadFavourites = isAuthenticated && !favouritesAttemptedRef.current;
+
+  const {} = useFavourites({
+    autoLoad: shouldLoadFavourites
+  });
+
+  // Mark as attempted when we try to load favourites
+  useEffect(() => {
+    if (shouldLoadFavourites) {
+      favouritesAttemptedRef.current = true;
+    }
+  }, [shouldLoadFavourites]);
+
+  // Reset tracking when user logs out
+  useEffect(() => {
+    if (!isAuthenticated) {
+      favouritesAttemptedRef.current = false;
+    }
+  }, [isAuthenticated]);
   const {} = useQuery({
     queryKey: ['user'],
     queryFn: fetchUser,
     retry: 2,
+    enabled: isAuthenticated && !appUser?.id,
     onSuccess: (data) => {
       setUser(mapUserData(data));
     },
-    onError: (err) => {
+    onError: () => {
       console.log('error fetching user');
     },
   });
@@ -75,28 +122,20 @@ const useInitialize = () => {
         subCategories: mappedSubCategories,
         tags: result.tags,
       });
-      console.log('event groups success');
+      markAsFetched('eventGroups');
     },
-    onError: (err) => {
+    onError: (error) => {
+      console.log('EventGroups API failed:', error);
       setError(true);
-    },
-  });
-  const { mutate: getCookie } = useMutation({
-    mutationFn: getUserCookie,
-    onSuccess: (result: string) => {
-      setAuthCookie(result);
-    },
-    onError: (err) => {
-      setError(true);
+      markAsFetched('eventGroups');
     },
   });
   const { mutate: getNotificationsCount } = useMutation({
     mutationFn: getCount,
-    onSuccess: (result: string) => {
+    onSuccess: (result: any) => {
       setUnreadNotifications(result?.unreadCount);
-      console.log('unread notifications success');
     },
-    onError: (err) => {},
+    onError: () => {},
   });
   const { mutate: getVenues, isLoading: venuesLoading } = useMutation({
     mutationFn: fetchVenues,
@@ -107,87 +146,133 @@ const useInitialize = () => {
         venueCities,
         venueAreas,
       });
-      console.log('venues success');
+      markAsFetched('venues');
     },
-    onError: (err) => {
+    onError: (error) => {
+      console.log('Venues API failed:', error);
       setError(true);
+      markAsFetched('venues');
     },
   });
   const { mutate: getHomeEvents, isLoading: homeEventsLoading } = useMutation({
     mutationFn: fetchHomeEvents,
     onSuccess: (result: HomeEventEntity[]) => {
       setHomeEvents(mapHomeEventData(result));
-      console.log('home events successs');
+      markAsFetched('homeEvents');
     },
-    onError: (err) => {
+    onError: (error) => {
+      console.log('HomeEvents API failed:', error);
       setError(true);
+      markAsFetched('homeEvents');
     },
   });
   const { mutate: getCarouselEvents, isLoading: carouselEventsLoading } = useMutation({
     mutationFn: fetchCarouselEvents,
     onSuccess: (result: CarouselResponse[]) => {
       setCarouselEvents(mapCarouselEventData(result));
-      console.log('carousel events successs');
+      markAsFetched('carouselEvents');
     },
-    onError: (err) => {
+    onError: (error) => {
+      console.log('CarouselEvents API failed:', error);
       setError(true);
+      markAsFetched('carouselEvents');
     },
   });
   const { mutate: getHomeKeywords, isLoading: keywordsLoading } = useMutation({
     mutationFn: fetchKeywords,
     onSuccess: (result: KeywordResponse) => {
       setKeywords(mapKeywordsData(result));
-      console.log('keywords successs');
+      markAsFetched('homeKeywords');
     },
-    onError: (err) => {
+    onError: (error) => {
+      console.log('HomeKeywords API failed:', error);
       setError(true);
+      markAsFetched('homeKeywords');
     },
   });
   const { mutate: getHomeVenues, isLoading: homeVenuesLoading } = useMutation({
     mutationFn: fetchHomeVenues,
     onSuccess: (result: HomeVenueResponse) => {
-      console.log('home venues successs');
       setHomeVenues(mapHomeVenueData(result));
+      markAsFetched('homeVenues');
     },
-    onError: (err) => {
+    onError: (error) => {
+      console.log('HomeVenues API failed:', error);
       setError(true);
+      markAsFetched('homeVenues');
     },
   });
 
   useEffect(() => {
-    getHomeVenues();
-  }, [selectedLanguage, selectedCountry]);
+    // Only fetch if we haven't already fetched for this locale
+    if (!hasBeenFetched('homeVenues')) {
+      console.log('Fetching homeVenues, resetting error first');
+      setError(false);
+      getHomeVenues();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedLanguage, selectedCountry, hasBeenFetched, currentLocaleKey]);
 
   useEffect(() => {
-    getHomeEvents();
-  }, [selectedLanguage, selectedCountry]);
+    // Only fetch if we haven't already fetched for this locale
+    if (!hasBeenFetched('homeEvents')) {
+      getHomeEvents();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedLanguage, selectedCountry, hasBeenFetched, currentLocaleKey]);
 
   useEffect(() => {
-    getCarouselEvents();
-  }, [selectedLanguage, selectedCountry]);
+    // Only fetch if we haven't already fetched for this locale
+    if (!hasBeenFetched('carouselEvents')) {
+      getCarouselEvents();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedLanguage, selectedCountry, hasBeenFetched, currentLocaleKey]);
 
   useEffect(() => {
-    getHomeKeywords();
-  }, [selectedLanguage, selectedCountry]);
+    // Only fetch if we haven't already fetched for this locale
+    if (!hasBeenFetched('homeKeywords')) {
+      getHomeKeywords();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedLanguage, selectedCountry, hasBeenFetched, currentLocaleKey]);
 
   useEffect(() => {
-    getVenues();
-  }, [selectedLanguage, selectedCountry]);
+    // Only fetch if we haven't already fetched for this locale
+    if (!hasBeenFetched('venues')) {
+      getVenues();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedLanguage, selectedCountry, hasBeenFetched, currentLocaleKey]);
 
   useEffect(() => {
-    getEventGroups();
-  }, [selectedLanguage, selectedCountry]);
+    // Only fetch if we haven't already fetched for this locale
+    if (!hasBeenFetched('eventGroups')) {
+      getEventGroups();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedLanguage, selectedCountry, hasBeenFetched, currentLocaleKey]);
+
+  const getNotificationsCountStable = useCallback((userId: string) => {
+    // Prevent multiple calls with the same userId
+    if (lastNotificationUserIdRef.current !== userId) {
+      lastNotificationUserIdRef.current = userId;
+      getNotificationsCount({ userId });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (isAuthenticated && appUser?.id && !notificationId) {
       setNotificationId(appUser?.id);
-      getNotificationsCount({ userId: appUser?.id });
+      getNotificationsCountStable(appUser?.id);
     } else if (notificationId) {
-      getNotificationsCount({ userId: notificationId });
+      getNotificationsCountStable(notificationId);
     } else if (visitorNotificationId) {
-      getNotificationsCount({ userId: visitorNotificationId });
+      getNotificationsCountStable(visitorNotificationId);
     }
-  }, [isAuthenticated, visitorNotificationId, notificationId, appUser]);
+  }, [isAuthenticated, appUser?.id, notificationId, visitorNotificationId, setNotificationId, getNotificationsCountStable]);
+
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', async (nextAppState) => {
