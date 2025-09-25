@@ -19,20 +19,23 @@ import NotificationSheet from './NotificationSheet';
 
 const Notifications = ({ route }) => {
   const t = useT();
-  const { notificationId, notifications, setNotifications, setUnreadNotifications } = useNotificationsStore();
+  const { notificationId, visitorNotificationId, notifications, setNotifications, setUnreadNotifications } = useNotificationsStore();
   const { goBackDestination } = route.params || {};
   const notificationRef = useRef<ActionSheetRef>(null);
   const [selectedNotification, setSelectedNotification] = useState(null);
   const {
-    isLoading, // true only on the very first load
-    isFetching, // true on background refetches too
+    isLoading, 
+    isFetching, 
     refetch,
   } = useQuery({
-    queryKey: ['notifications', notificationId],
-    queryFn: () => getAll({ userId: notificationId }),
-    enabled: !!notificationId,
+    queryKey: ['notifications'],
+    queryFn: () => getAll({ userId: notificationId ?? visitorNotificationId}),
+    enabled: notificationId ?? visitorNotificationId ? true : false,
     staleTime: 60_000, // avoid aggressive refetching when navigating back
     onSuccess: (data: GetAll) => setNotifications(mapNotificationData(data?.notifications)),
+    onError: (err) => {
+      console.log({ err });
+    }
   });
 
   const { mutate: getNotificationsCount } = useMutation({
@@ -47,7 +50,7 @@ const Notifications = ({ route }) => {
 
   useEffect(() => {
     //on umount get the updated notifications count in case the user opened a notification
-    return () => getNotificationsCount({ userId: notificationId });
+    return () => getNotificationsCount({ userId: notificationId ?? visitorNotificationId });
   }, []);
 
   const onDismissNotificationSheet = () => {

@@ -30,11 +30,10 @@ export const NotificationSheet = forwardRef<ActionSheetRef, NotificatyionSheetPr
   const { top, bottom } = useSafeAreaInsets();
   const { height: screenHeight, width } = Dimensions.get('window');
   const extraHeight = Platform.OS === 'ios' ? top : 32;
-  const { notificationId: userId, selectedNotification, setSelectedNotification } = useNotificationsStore();
+  const { notificationId: userId, visitorNotificationId, selectedNotification, setSelectedNotification } = useNotificationsStore();
   const { mutate: getSelectedNotification, isLoading } = useMutation({
     mutationFn: getById,
     onSuccess: (data: NotificationEntity) => {
-      console.log({ data });
       setSelectedNotification(mapSelectedNotificationData(data));
     },
     onError: (err) => {
@@ -44,9 +43,9 @@ export const NotificationSheet = forwardRef<ActionSheetRef, NotificatyionSheetPr
 
   useEffect(() => {
     if (notificationId) {
-      getSelectedNotification({ userId, notificationId });
+      getSelectedNotification({ userId: userId ?? visitorNotificationId, notificationId });
     }
-  }, [userId, notificationId]);
+  }, [userId, visitorNotificationId, notificationId]);
 
   return (
     <ActionSheet
