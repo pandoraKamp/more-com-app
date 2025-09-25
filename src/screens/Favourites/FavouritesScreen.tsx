@@ -15,7 +15,9 @@ import { Theme } from '@theme';
 import { useFavourites } from '../../hooks/useFavourites';
 import { useHeartToggle } from '../../hooks/useHeartToggle';
 
-const Footer = () => <Spacer spacing={120} />;
+const Footer = ({ tabBarHeight }: { tabBarHeight: number }) => (
+  <Spacer spacing={120 + tabBarHeight + 16} />
+);
 const Separator = () => <Spacer spacing={8} />;
 
 const skeletonItems = [
@@ -31,6 +33,7 @@ const skeletonItems = [
 const FavouritesScreen = ({ navigation }) => {
   const t = useT();
   const { top, bottom } = useSafeAreaInsets();
+  const tabBarHeight = useBottomTabBarHeight();
 
   const { favourites, setSelectedCategory } = useEventStore();
   const { selectedCountry, selectedLanguage } = useUserStore();
@@ -93,7 +96,7 @@ const FavouritesScreen = ({ navigation }) => {
         contentContainerStyle={{ paddingHorizontal: 16 }}
         showsVerticalScrollIndicator={false}
         ItemSeparatorComponent={Separator}
-        ListFooterComponent={Footer}
+        ListFooterComponent={() => <Footer tabBarHeight={tabBarHeight} />}
         initialNumToRender={20}
         maxToRenderPerBatch={20}
         windowSize={12}
