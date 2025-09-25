@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, Pressable } from 'react-native';
 
 import { Theme } from '@theme';
 
@@ -13,12 +13,12 @@ const OrderTile = (props: OrderTileProps) => {
   const { title, isSelected, onPress } = props;
 
   return (
-    <TouchableOpacity
+    <Pressable
       style={isSelected ? [styles.selectedContainer, styles.tileContainer] : styles.tileContainer}
       onPress={onPress}
     >
       <Text style={isSelected ? [styles.title, styles.selectedTitle] : styles.title}>{title}</Text>
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 
