@@ -4,7 +4,7 @@ import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useFormContext } from 'react-hook-form';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useNavigation, useIsFocused } from '@react-navigation/native';
 import Animated from 'react-native-reanimated';
 
 import { useEventStore, useUserStore } from '@store';
@@ -56,7 +56,7 @@ const MapButton = () => {
 const ExploreScreen = ({ route, navigation }: any) => {
   const t = useT();
   const redirectUrl = route?.params?.redirectUrl || false;
-
+  const isFocused = useIsFocused();
   const flatListRef = useRef<FlatList<number>>(null);
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const favsRef = useRef<ActionSheetRef>(null);
@@ -101,14 +101,14 @@ const ExploreScreen = ({ route, navigation }: any) => {
   ]);
 
   const nearbyVenueIds = useMemo(
-    () => (hasSelectedNearMe ? getNearbyVenues(venues.byId, venues.ids, userCoords, 200) : []),
-    [hasSelectedNearMe, userCoords, venues],
+    () => (isFocused && hasSelectedNearMe ? getNearbyVenues(venues.byId, venues.ids, userCoords, 200) : []),
+    [isFocused, hasSelectedNearMe, userCoords, venues],
   );
 
   const selectedCities = useMemo(
     () =>
-      selectedCity ? [...selectedAreas, ...selectedVenueIds, selectedCity] : [...selectedAreas, ...selectedVenueIds],
-    [selectedAreas, selectedVenueIds, selectedCity],
+      isFocused && selectedCity ? [...selectedAreas, ...selectedVenueIds, selectedCity] : [...selectedAreas, ...selectedVenueIds],
+    [isFocused, selectedAreas, selectedVenueIds, selectedCity],
   );
 
   const resetScreen = useCallback(() => {
@@ -116,14 +116,14 @@ const ExploreScreen = ({ route, navigation }: any) => {
     resetFilters();
   }, []);
 
-
   useEffect(() => {
     const unsubscribe = navigation.addListener('beforeRemove', resetScreen);
     return unsubscribe;
   }, [navigation]);
 
+  // Only run expensive filtering and sorting when screen is focused
   const filteredEvents = useFilteredEvents({
-    shouldFilter: formState.isSubmitted || !formState.isDirty,
+    shouldFilter: isFocused && (formState.isSubmitted || !formState.isDirty),
     events,
     venues,
     categoryId,
@@ -138,10 +138,13 @@ const ExploreScreen = ({ route, navigation }: any) => {
     hasSelectedSeats,
     tags: [...selectedTags, ...tags],
   });
-  const sortedEvents = useSortEvents({ sorting, filteredEvents, events });
+  const sortedEvents = useSortEvents({ sorting, filteredEvents: isFocused ? filteredEvents : [], events });
 
   const [page, setPage] = useState(1);
-  const paginatedEvents = useMemo(() => sortedEvents.slice(0, page * PAGE_SIZE), [sortedEvents, page]);
+  const paginatedEvents = useMemo(() =>
+    isFocused ? sortedEvents.slice(0, page * PAGE_SIZE) : [],
+    [isFocused, sortedEvents, page]
+  );
 
   const [scrollHandler, setScrollHandler] = useState<any>(null);
 
@@ -151,7 +154,11 @@ const ExploreScreen = ({ route, navigation }: any) => {
 
   const renderItem = useCallback(
     ({ item }: { item: number }) => {
+      if (!isFocused) return null;
+
       const event = events.byId[item];
+      if (!event) return null;
+
       const isFavorite = favourites.ids?.includes(item);
       const url = `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/tickets${
         event.redirectUrl
@@ -172,7 +179,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
         />
       );
     },
-    [events, favourites, selectedCountry, selectedLanguage, onHeartPress],
+    [isFocused, events, favourites, selectedCountry, selectedLanguage, onHeartPress],
   );
 
   return (
