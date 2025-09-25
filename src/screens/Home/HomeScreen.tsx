@@ -151,6 +151,8 @@ const HomeScreen = () => {
             }
             ListHeaderComponent={SectionListHeader}
             ListFooterComponent={SectionListFooter}
+            onRefresh={refetchAllData}
+            refreshing={isLoading}
           />
         ) : (
           <SectionList
@@ -170,6 +172,8 @@ const HomeScreen = () => {
             }
             ListHeaderComponent={SectionListHeader}
             ListFooterComponent={SectionListFooter}
+            onRefresh={refetchAllData}
+            refreshing={isLoading}
           />
         )}
         <CountrySelectModal ref={actionSheetRef} onDismiss={closeCountryModal} />
