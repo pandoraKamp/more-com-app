@@ -1,47 +1,34 @@
-import React, { useCallback, useRef, useMemo, useState, useEffect } from 'react';
+import React, { useCallback, useMemo, useRef, useState, useEffect } from 'react';
 import { FlatList, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useFormContext } from 'react-hook-form';
-import { useFocusEffect, useIsFocused, useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import Animated from 'react-native-reanimated';
 
 import { useEventStore, useUserStore } from '@store';
 import { useFilteredEvents } from '../../hooks/useFilterEvents';
 import { useSortEvents } from '../../hooks/useSortEvents';
 import { getNearbyVenues } from '../../helpers/locationUtils';
 
-import SearchHeader from './SearchHeader';
+import AnimatedHeader from './AnimatedHeader';
 import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
-import ExploreHeader from './ExploreHeader';
-import HomeArtCard from '@screens/Home/HomeArtsCard';
 import FiltersSheet from './FiltersSheet';
-
 import { Theme } from '@theme';
 import { FORM_FIELDS } from '../../constants/search';
 import GenericCard from '@screens/Search/GenericCard';
 import { useHeartToggle } from '../../hooks/useHeartToggle';
 import LoginPrompt from '@screens/Home/LoginPrompt';
 
-type ExploreScreenProps = {
-  navigation: any;
-  route: {
-    params: {
-      categoryId: number;
-      redirectUrl?: string;
-    };
-  };
-};
+const PAGE_SIZE = 50;
 
 const Footer = () => <Spacer spacing={120} />;
-const Separator = () => {
-  return <Spacer spacing={8} />;
-};
+const Separator = () => <Spacer spacing={8} />;
 
 const EmptyState = () => {
   const t = useT();
-
   return (
     <View>
       <Text style={[styles.title, { lineHeight: 24 }]}>{t('There are no results.')}</Text>
@@ -54,11 +41,10 @@ const MapButton = () => {
   const { bottom } = useSafeAreaInsets();
   const navigation = useNavigation();
   const t = useT();
-
   return (
     <TouchableOpacity
       style={[styles.mapButton, { bottom: Platform.OS === 'android' ? 100 : 100 - bottom }]}
-      onPress={() => navigation.navigate('MapScreen')}
+      onPress={() => navigation.navigate('MapScreen' as never)}
     >
       <MoreIcons name="location-marker" color={Theme.colors.white} size={24} />
       <Spacer spacing={2} horizontal />
@@ -67,16 +53,14 @@ const MapButton = () => {
   );
 };
 
-const ExploreScreen = (props: ExploreScreenProps) => {
+const ExploreScreen = ({ route, navigation }: any) => {
   const t = useT();
-  const isFocused = useIsFocused();
-  const PAGE_SIZE = 50;
-  const [page, setPage] = useState(1);
-  const { navigation, route } = props;
-  const redirectUrl = route.params?.redirectUrl || false;
+  const redirectUrl = route?.params?.redirectUrl || false;
+
   const flatListRef = useRef<FlatList<number>>(null);
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const favsRef = useRef<ActionSheetRef>(null);
+
   const { top, bottom } = useSafeAreaInsets();
   const { selectedLanguage, selectedCountry } = useUserStore();
   const categoryId = useEventStore((state) => state.selectedCategory);
@@ -115,9 +99,10 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     FORM_FIELDS.SORTING,
     FORM_FIELDS.SELECTED_TAGS,
   ]);
+
   const nearbyVenueIds = useMemo(
     () => (hasSelectedNearMe ? getNearbyVenues(venues.byId, venues.ids, userCoords, 200) : []),
-    [hasSelectedNearMe, userCoords],
+    [hasSelectedNearMe, userCoords, venues],
   );
 
   const selectedCities = useMemo(
@@ -131,12 +116,6 @@ const ExploreScreen = (props: ExploreScreenProps) => {
     resetFilters();
   }, []);
 
-  useFocusEffect(
-    useCallback(() => {
-      // When screen is focused
-      flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
-    }, []),
-  );
 
   useEffect(() => {
     const unsubscribe = navigation.addListener('beforeRemove', resetScreen);
@@ -161,22 +140,19 @@ const ExploreScreen = (props: ExploreScreenProps) => {
   });
   const sortedEvents = useSortEvents({ sorting, filteredEvents, events });
 
-  const paginatedEvents = useMemo(() => {
-    return sortedEvents.slice(0, page * PAGE_SIZE);
-  }, [sortedEvents, page]);
+  const [page, setPage] = useState(1);
+  const paginatedEvents = useMemo(() => sortedEvents.slice(0, page * PAGE_SIZE), [sortedEvents, page]);
 
-  const onPressFilters = () => {
-    actionSheetRef.current?.show();
-  };
+  const [scrollHandler, setScrollHandler] = useState<any>(null);
 
-  const onDismissFilters = () => {
-    actionSheetRef.current?.hide();
-  };
 
-  const renderEventItem = useCallback(
+  const onPressFilters = () => actionSheetRef.current?.show();
+  const onDismissFilters = () => actionSheetRef.current?.hide();
+
+  const renderItem = useCallback(
     ({ item }: { item: number }) => {
       const event = events.byId[item];
-      const isFavorite = favourites.ids.includes(item);
+      const isFavorite = favourites.ids?.includes(item);
       const url = `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/tickets${
         event.redirectUrl
       }`;
@@ -196,24 +172,32 @@ const ExploreScreen = (props: ExploreScreenProps) => {
         />
       );
     },
-    [events, favourites, selectedCountry, selectedLanguage],
+    [events, favourites, selectedCountry, selectedLanguage, onHeartPress],
   );
 
   return (
     <View style={[styles.container, { paddingTop: top, paddingBottom: bottom }]}>
       <View style={{ flex: 1 }}>
-        <View style={{ paddingHorizontal: 16 }}>
-          <SearchHeader onPress={() => navigation.navigate('SearchScreen')} redirectUrl={redirectUrl} />
-        </View>
-        <ExploreHeader categoryId={categoryId} isAllEvents={isAllEvents} onPressFilters={onPressFilters} />
-        <FlatList
+        <AnimatedHeader
+          navigation={navigation}
+          redirectUrl={redirectUrl}
+          categoryId={categoryId}
+          isAllEvents={isAllEvents}
+          onPressFilters={onPressFilters}
+          onScrollHandler={setScrollHandler}
+        />
+
+        <Animated.FlatList
           ref={flatListRef}
           data={paginatedEvents}
-          onEndReached={() => setPage((p) => p + 1)}
+          bounces={false}
           keyExtractor={(item) => item.toString()}
-          renderItem={renderEventItem}
+          renderItem={renderItem}
+          onEndReached={() => setPage((p) => p + 1)}
           onEndReachedThreshold={0.5}
-          contentContainerStyle={{ paddingHorizontal: 16 }}
+          contentContainerStyle={{
+            paddingHorizontal: 16
+          }}
           showsVerticalScrollIndicator={false}
           ItemSeparatorComponent={Separator}
           ListFooterComponent={Footer}
@@ -221,7 +205,10 @@ const ExploreScreen = (props: ExploreScreenProps) => {
           maxToRenderPerBatch={20}
           windowSize={12}
           ListEmptyComponent={EmptyState}
+          onScroll={scrollHandler}
+          scrollEventThrottle={32}
         />
+
         <MapButton />
       </View>
       <FiltersSheet ref={actionSheetRef} onDismiss={onDismissFilters} />
@@ -231,10 +218,7 @@ const ExploreScreen = (props: ExploreScreenProps) => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Theme.colors.grey[300],
-  },
+  container: { flex: 1, backgroundColor: Theme.colors.grey[300] },
   mapButton: {
     position: 'absolute',
     right: 16,
@@ -263,7 +247,6 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     color: Theme.colors.darkBlue[900],
   },
-  row: { flexDirection: 'row', alignItems: 'center' },
 });
 
 export default ExploreScreen;
