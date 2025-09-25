@@ -10,24 +10,31 @@ import NotificationsPremissions from './NotificationsPermissions';
 
 import { Theme } from '@theme';
 import Cookies from './Cookies';
+import Spacer from '@components/Spacer';
 
 const animation = require('../../../assets/animations/onboarding.json');
 
 const OnboardingScreen = ({ navigation }) => {
   const actionSheetRef = useRef<ActionSheetRef>(null);
-  const lottieRef = useRef<LottieView>(null); 
-  const fade = useRef(new Animated.Value(0)).current; 
+  const lottieRef = useRef<LottieView>(null);
+  const fade = useRef(new Animated.Value(0)).current;
   const { width, height } = Dimensions.get('window');
   const { hasAcceptedCookies, hasCompletedLocationStep, hasCompletedNotificationStep } = useUserStore();
 
   const FIRST_STEP = !hasAcceptedCookies;
   const SECOND_STEP = hasAcceptedCookies && !hasCompletedLocationStep;
   const THIRD_STEP = hasAcceptedCookies && hasCompletedLocationStep && !hasCompletedNotificationStep;
+  const FOURTH_STEP = hasAcceptedCookies && hasCompletedLocationStep && !hasCompletedNotificationStep;
 
   useEffect(() => {
     if (hasCompletedNotificationStep) {
+      // Pause animation and hide ActionSheet
+      lottieRef.current?.pause();
       actionSheetRef.current?.hide();
-      navigation.navigate('LoginScreen');
+      // Add delay to allow ActionSheet to fully close before navigating
+      setTimeout(() => {
+        navigation.navigate('LoginScreen');
+      }, 300);
     }
   }, [hasCompletedNotificationStep, navigation]);
 
@@ -57,6 +64,7 @@ const OnboardingScreen = ({ navigation }) => {
           {FIRST_STEP ? <Cookies /> : null}
           {SECOND_STEP ? <LocationPremissions /> : null}
           {THIRD_STEP ? <NotificationsPremissions /> : null}
+          {FIRST_STEP || SECOND_STEP || THIRD_STEP || FOURTH_STEP ? <Spacer spacing={32} /> : null}
         </ActionSheet>
       </View>
     </View>
