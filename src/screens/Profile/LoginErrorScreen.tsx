@@ -10,11 +10,12 @@ import { fetchUser } from '@api';
 import { mapUserData } from '../../mappings/getUser';
 import { PROFILE_ROUTES } from '../../constants/routes';
 import { useUserStore } from '@store';
+import { useEffect } from 'react';
 
 const errorImage = require('../../../assets/images/errorImage_3d.png');
 
 const LoginErrorScreen = ({ navigation }) => {
-  const { setUser } = useUserStore();
+  const { user, setUser } = useUserStore();
 
   const { refetch } = useQuery({
     queryKey: ['user'],
@@ -25,6 +26,10 @@ const LoginErrorScreen = ({ navigation }) => {
       navigation.navigate(PROFILE_ROUTES.PROFILE);
     },
   });
+
+  useEffect(() => {
+    if (user) navigation.navigate(PROFILE_ROUTES.PROFILE);
+  }, [user]);
 
   return (
     <Container>
