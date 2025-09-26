@@ -46,7 +46,7 @@ export const CATEGORY_TILE_TITLES = {
   dance: 'Dance',
   seminar: 'Seminars',
   happeningsescaperoom: 'Escape rooms',
-  happenings: 'Occations',
+  happenings: 'Occasions',
   museums: 'Museums',
   walk: 'Trips',
   standupcomedy: 'Stand up',
