@@ -1,6 +1,11 @@
 import { Platform } from 'react-native';
 import Reactotron from 'reactotron-react-native';
 import { NativeModules } from 'react-native';
+import reactotronZustand from 'reactotron-plugin-zustand';
+import { useAuthStore } from '../store/useAuthStore';
+import { useUserStore } from '../store/useUserStore';
+import { useNotificationsStore } from '../store/useNotificationsStore';
+import useEventStore from '../store/useEventsStore';
 
 declare global {
   interface Console {
@@ -21,22 +26,32 @@ const getReactotronHost = () => {
 };
 
 if (__DEV__) {
-  const tron = Reactotron
-    .configure({
-      name: 'More App',
-      host: getReactotronHost(),
-      port: 9090,
-    })
+  const tron = Reactotron.configure({
+    name: 'More App',
+    host: getReactotronHost(),
+    port: 9090,
+  })
     .useReactNative({
       networking: {
         ignoreContentTypes: /^(image)\/.*$/i,
         ignoreUrls: /\/(logs|symbolicate)$/,
       },
       editor: false,
-      errors: { veto: stackFrame => false },
+      errors: { veto: (stackFrame) => false },
       overlay: false,
     })
     .use(require('reactotron-react-native').networking())
+    .use(
+      reactotronZustand({
+        stores: [
+          { name: 'auth', store: useAuthStore },
+          { name: 'user', store: useUserStore },
+          { name: 'notifications', store: useNotificationsStore },
+          { name: 'events', store: useEventStore },
+        ],
+        omitFunctionKeys: true,
+      })
+    )
     .connect();
 
   // Add custom commands
@@ -53,10 +68,27 @@ if (__DEV__) {
   tron.onCustomCommand({
     command: 'logAppState',
     handler: () => {
-      console.log('Current app state logged to Reactotron');
+      // Import stores dynamically to avoid circular dependencies
+      import('../store').then(({ useEventStore, useUserStore, useAuthStore, useNotificationsStore }) => {
+        const eventState = useEventStore.getState();
+        const userState = useUserStore.getState();
+        const authState = useAuthStore.getState();
+        const notificationState = useNotificationsStore.getState();
+
+        tron.display({
+          name: 'Current App State',
+          value: {
+            events: eventState,
+            user: userState,
+            auth: authState,
+            notifications: notificationState,
+          },
+          preview: 'All store states',
+        });
+      });
     },
     title: 'Log App State',
-    description: 'Logs the current app state',
+    description: 'Logs all store states to Reactotron',
   });
 
   // Clear on app start

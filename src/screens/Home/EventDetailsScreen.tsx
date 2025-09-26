@@ -110,6 +110,7 @@ const EventDetailsScreen = ({ navigation }) => {
     if (
       currentUrl === url ||
       currentUrl.includes('order-details') ||
+      currentUrl.includes('queue.more.com') ||
       currentUrl === 'https://travel.more.com/aktoploika'
     ) {
       navigation.goBack();
