@@ -53,6 +53,23 @@ export const fetchEventGroups = async () => {
   }
 };
 
+export const fetchEventSettings = async () => {
+  const language = useUserStore.getState().selectedLanguage?.code ?? 'en';
+  const country = useUserStore.getState().selectedCountry ?? 'GR';
+
+  try {
+    const response = await axios.get<EventGroupResponse>('https://preview.more.com/_api/events/settings', {
+      params: {
+        country: country,
+        lang: language,
+      },
+    });
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
 export const fetchHomeVenues = async () => {
   const language = useUserStore.getState().selectedLanguage?.code ?? 'en';
   const country = useUserStore.getState().selectedCountry ?? 'GR';

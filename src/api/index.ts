@@ -3,6 +3,7 @@ import { otpIssue, renewPassword } from './security';
 import { fetchUser, updateUser } from './user';
 import { linkUnregistered, getOrders } from './orders';
 import { getCount, getAll, getById } from './notifications';
+import { fetchEventSettings } from './home';
 
 export {
   login,
@@ -17,5 +18,6 @@ export {
   getUserCookie,
   getCount,
   getAll,
-  getById
+  getById,
+  fetchEventSettings
 };

@@ -58,12 +58,6 @@ export const getEventDate = (dates: string[]): string => {
   return `${formatDayMonth(first)} - ${formatDayMonthYear(last)}`;
 };
 
-const getAccessibility = (event: EventEntity) => {
-  return Object.values(ACCESSIBILITY_OPTIONS)
-    .filter((option) => event?.accessibility & option.bit)
-    .map((result) => result.id);
-};
-
 export const mapHomeEventData = (events: HomeEventEntity[]): { finalEvents: Entity<HomeEventEntity> } => {
   if (!events || events.length === 0)
     return {
@@ -172,6 +166,50 @@ export const mapEventGroups = (result: EventGroupResponse): Entity<EventEntity> 
       tags: event.tags,
     };
 
+    ids.push(eventId);
+  });
+
+  return { byId, ids };
+};
+
+export const mapEventSettings = ({
+  events,
+  eventsSettings,
+}: {
+  events: Entity<EventEntity>;
+  eventsSettings: EventGroupResponse;
+}): Entity<EventEntity> => {
+  if (!eventsSettings) {
+    return events;
+  }
+
+  const byId: Record<string, EventEntity> = {};
+  const ids: string[] = [];
+
+  eventsSettings.forEach((eventSetting) => {
+    const eventId = eventSetting.eventGroupId;
+    const existingEvent = events.byId[eventId];
+
+    if (existingEvent) {
+      byId[eventId] = {
+        ...existingEvent,
+        accessibilityOptions: {
+          hasWheelchair: eventSetting.hasWheelchair,
+          hasRestroom: eventSetting.hasRestroom,
+          hasRamps: eventSetting.hasRamps,
+          hasEmergencyExits: eventSetting.hasEmergencyExits,
+          hasElevator: eventSetting.hasElevator,
+          hasParking: eventSetting.hasParking,
+          hasHearingAid: eventSetting.hasHearingAid,
+          hasVisualAid: eventSetting.hasVisualAid,
+          hasCompanion: eventSetting.hasCompanion,
+          hasServiceDogsAllowed: eventSetting.hasServiceDogsAllowed,
+          hasSubtitles: eventSetting.hasSubtitles,
+        },
+        hasParking: eventSetting.hasParking,
+        hasSeats: eventSetting.hasSeats,
+      };
+    }
     ids.push(eventId);
   });
 
