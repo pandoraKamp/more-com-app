@@ -39,8 +39,8 @@ const AnimatedHeader: React.FC<AnimatedHeaderProps> = ({
 
   const collapseProgressDV = useDerivedValue(() => {
     return withTiming(isCollapsed.value ? 1 : 0, {
-      duration: 300,
-      easing: Easing.out(Easing.quad),
+      duration: 250,
+      easing: Easing.bezier(0.25, 0.1, 0.25, 1),
     });
   });
 
@@ -48,8 +48,8 @@ const AnimatedHeader: React.FC<AnimatedHeaderProps> = ({
     const targetHeight = isCollapsed.value ? 0 : (exploreH.value > 0 ? exploreH.value : 80);
     return {
       height: withTiming(targetHeight, {
-        duration: 300,
-        easing: Easing.out(Easing.quad),
+        duration: 250,
+        easing: Easing.bezier(0.25, 0.1, 0.25, 1),
       }),
       overflow: 'hidden',
     };
@@ -61,11 +61,11 @@ const AnimatedHeader: React.FC<AnimatedHeaderProps> = ({
         const currentY = e.contentOffset.y;
         const deltaY = currentY - lastScrollY.value;
 
-        if (Math.abs(deltaY) < 3) return;
+        if (Math.abs(deltaY) < 2) return;
 
-        if (currentY > 50 && deltaY > 10 && !isCollapsed.value) {
+        if (currentY > 30 && deltaY > 5 && !isCollapsed.value) {
           isCollapsed.value = true;
-        } else if (deltaY < -10 && isCollapsed.value) {
+        } else if ((deltaY < -5 || currentY < 20) && isCollapsed.value) {
           isCollapsed.value = false;
         }
 
