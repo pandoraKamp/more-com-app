@@ -4,7 +4,7 @@ import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useFormContext } from 'react-hook-form';
-import { useNavigation, useIsFocused } from '@react-navigation/native';
+import { useNavigation, useIsFocused, useFocusEffect } from '@react-navigation/native';
 import Animated from 'react-native-reanimated';
 
 import { useEventStore, useUserStore } from '@store';
@@ -115,6 +115,13 @@ const ExploreScreen = ({ route, navigation }: any) => {
     reset();
     resetFilters();
   }, []);
+
+  // Reset scroll position when screen is focused
+  useFocusEffect(
+    useCallback(() => {
+      flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
+    }, [])
+  );
 
   useEffect(() => {
     const unsubscribe = navigation.addListener('beforeRemove', resetScreen);
