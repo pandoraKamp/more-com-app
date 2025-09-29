@@ -4,7 +4,7 @@ import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { useT } from '@transifex/react';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
-import { useAuthStore, useEventStore, useNotificationsStore } from '@store';
+import { useAuthStore, useEventStore, useNotificationsStore, useUserStore } from '@store';
 import Spacer from '@components/Spacer';
 import ButtonPair from '@components/buttons/ButtonPair';
 
@@ -18,18 +18,20 @@ type SignOutButtonProps = {
 
 const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref) => {
   const t = useT();
+  const { resetUserStore } = useUserStore();
   const { isAuthenticated, logout, setAuthCookie } = useAuthStore();
   const { resetFavourites } = useEventStore();
   const { setNotificationId } = useNotificationsStore();
   const { isLoading, onDismiss, onPress } = props;
 
   const onSignOut = async () => {
-    setNotificationId(null);
-    setAuthCookie(null);
-    resetFavourites();
     if (isAuthenticated) {
       await logout();
     }
+    resetUserStore();
+    setNotificationId('');
+    setAuthCookie('');
+    resetFavourites();
   };
 
   return isLoading ? (

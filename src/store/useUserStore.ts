@@ -57,6 +57,7 @@ type UserStore = {
   setHasCompletedQuickPinStep: (completed: boolean) => void;
   quickPin: string;
   setQuickPin: (pin: string) => void;
+  resetUserStore: () => void;
 };
 
 export const useUserStore = create<UserStore>()(
@@ -98,6 +99,13 @@ export const useUserStore = create<UserStore>()(
       setHasCompletedQuickPinStep: (completed) => set({ hasCompletedQuickPinStep: completed }),
       quickPin: '',
       setQuickPin: (pin) => set({ quickPin: pin }),
+      resetUserStore: () => set((state) => ({
+        ...state,
+        user: undefined,
+        fetchUserStatus: StatusType,
+        updateUserStatus: StatusType,
+        currentUrl: '',
+      })),
       }),
       'User Store'
     ),
