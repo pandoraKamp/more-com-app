@@ -14,14 +14,55 @@ type ResponseOrders = {
 
 const formatDate = (date: string, format: string) => dayjs(date).format(format);
 
-export const mapOrderHistory = (orders: ResponseOrders) => {
+export const mapOrderHistory = (orders: ResponseOrders, isPast: boolean = false) => {
   let entertainmentOrders = { byId: {}, allIds: [] };
   let ferryOrders = { byId: {}, allIds: [] };
-  if (orders.entertainment.length > 0) entertainmentOrders = mapEntertainmentOrders(orders.entertainment, false);
+  let seasonTickets = { byId: {}, allIds: [] };
+
+  if (orders.entertainment.length > 0) {
+    entertainmentOrders = mapEntertainmentOrders(orders.entertainment, false);
+    seasonTickets = mapEntertainmentOrders(orders.entertainment, true);
+  }
   if (orders.ferry.length > 0) ferryOrders = mapFerryOrders(orders.ferry);
+
+  const combinedById = { ...entertainmentOrders.byId, ...ferryOrders.byId };
+  const combinedIds = [...entertainmentOrders.allIds, ...ferryOrders.allIds];
+
+  // Sort all orders by event date (newest first)
+  const sortedIds = combinedIds.sort((a, b) => {
+    const orderA = combinedById[a];
+    const orderB = combinedById[b];
+
+    const dateA = new Date(orderA.eventDate);
+    const dateB = new Date(orderB.eventDate);
+
+    // For past orders: oldest first (dateA - dateB)
+    // For active orders: newest first (dateB - dateA)
+    return isPast ? dateB.getTime() - dateA.getTime() : dateA.getTime() - dateB.getTime();
+  });
+
+  // Sort season tickets by event date (same logic as regular orders)
+  const sortedSeasonIds = seasonTickets.allIds.sort((a, b) => {
+    const orderA = seasonTickets.byId[a];
+    const orderB = seasonTickets.byId[b];
+
+    const dateA = new Date(orderA.eventDate);
+    const dateB = new Date(orderB.eventDate);
+
+    // For past orders: oldest first (dateA - dateB)
+    // For active orders: newest first (dateB - dateA)
+    return isPast ? dateA.getTime() - dateB.getTime() : dateB.getTime() - dateA.getTime();
+  });
+
   return {
-    byId: { ...entertainmentOrders.byId, ...ferryOrders.byId },
-    allIds: [...entertainmentOrders.allIds, ...ferryOrders.allIds],
+    regularOrders: {
+      byId: combinedById,
+      allIds: sortedIds,
+    },
+    seasonTickets: {
+      byId: seasonTickets.byId,
+      allIds: sortedSeasonIds,
+    },
   };
 };
 
@@ -54,12 +95,19 @@ export const mapEntertainmentOrders = (
   };
 
   orders.map((order: EntertainmentOrderDTO) => {
+    // If includeSeason is true, only include season tickets
+    // If includeSeason is false, exclude season tickets
+    if (includeSeason && !order.isSeasonTicket) return;
     if (!includeSeason && order.isSeasonTicket) return;
+
+    // Create unique ID by prefixing with type to avoid conflicts
+    const uniqueId = includeSeason ? `season_${order.orderId}` : order.orderId;
+
     finalOrders.byId = {
       ...finalOrders.byId,
 
-      [order.orderId]: {
-        id: order.orderId,
+      [uniqueId]: {
+        id: uniqueId,
         type: ORDER_TYPE.ENTERTAINMENT,
         status: getOrderStatus({ status: order.orderStatus, numberOfTickets: order.numberOfTickets }),
         tickets: order.numberOfTickets,
@@ -67,12 +115,13 @@ export const mapEntertainmentOrders = (
         imageUrl: order.featuredImage,
         title: order.title,
         date: formatDate(order.eventDate, 'D MMM YYYY, HH:mm'),
+        eventDate: order.eventDate,
         venue: order.venue,
         isSeasonTicket: order.isSeasonTicket,
         orderHistoryPath: order.orderDetailsPath,
       },
     };
-    finalOrders.allIds = [...finalOrders.allIds, order.orderId];
+    finalOrders.allIds = [...finalOrders.allIds, uniqueId];
   });
   return finalOrders;
 };
@@ -106,6 +155,7 @@ export const mapFerryOrders = (orders: FerryOrderDTO[]): Entity<FerryOrder> => {
         inboundArrivalName: order.inboundArrivalName,
         outboundDepartureDate: formatDate(order.outboundDepartureDate, 'D MMM YYYY, HH:mm'),
         inboundDepartureDate: formatDate(order.inboundDepartureDate, 'D MMM YYYY, HH:mm'),
+        eventDate: order.eventDate,
         passengers: order.numberOfPassengers,
         vehicles: order.numberOfVehicles,
         outboundCompanyName: order.outboundCompanyName,

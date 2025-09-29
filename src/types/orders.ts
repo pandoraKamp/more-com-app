@@ -77,4 +77,5 @@ export type FerryOrderDTO = {
   orderHistoryPath: string;
   isCancelled: boolean;
   dateCreated: string;
+  eventDate: string;
 };

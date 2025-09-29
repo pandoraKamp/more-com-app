@@ -127,7 +127,7 @@ const OrderDetailsScreen = ({ navigation }) => {
           if (e.url.includes('GetAppleWalletPass')) {
             return;
           }
-          if (e.url.includes('travel.more.com')) {
+          if (e.url.includes('pdf')) {
             return;
           }
           setCurrentUrl(e.url);
