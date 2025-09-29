@@ -6,6 +6,7 @@ import { useAuthStore } from '../store/useAuthStore';
 import { useUserStore } from '../store/useUserStore';
 import { useNotificationsStore } from '../store/useNotificationsStore';
 import useEventStore from '../store/useEventsStore';
+import { useOrdersStore } from '../store/useOrdersStore';
 
 declare global {
   interface Console {
@@ -48,6 +49,7 @@ if (__DEV__) {
           { name: 'user', store: useUserStore },
           { name: 'notifications', store: useNotificationsStore },
           { name: 'events', store: useEventStore },
+          { name: 'orders', store: useOrdersStore },
         ],
         omitFunctionKeys: true,
       })
@@ -69,11 +71,12 @@ if (__DEV__) {
     command: 'logAppState',
     handler: () => {
       // Import stores dynamically to avoid circular dependencies
-      import('../store').then(({ useEventStore, useUserStore, useAuthStore, useNotificationsStore }) => {
+      import('../store').then(({ useEventStore, useUserStore, useAuthStore, useNotificationsStore, useOrdersStore }) => {
         const eventState = useEventStore.getState();
         const userState = useUserStore.getState();
         const authState = useAuthStore.getState();
         const notificationState = useNotificationsStore.getState();
+        const orderState = useOrdersStore.getState();
 
         tron.display({
           name: 'Current App State',
@@ -82,6 +85,7 @@ if (__DEV__) {
             user: userState,
             auth: authState,
             notifications: notificationState,
+            orders: orderState,
           },
           preview: 'All store states',
         });
