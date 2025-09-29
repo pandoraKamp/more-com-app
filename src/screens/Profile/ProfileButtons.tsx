@@ -5,6 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo'; 
 
 import { Theme } from '@theme';
+import { useUserStore } from '@store';
 
 import ProfileButton from './ProfileButton';
 import Spacer from '@components/Spacer';
@@ -18,13 +19,14 @@ type ProfileButtonsProps = {
 export default function ProfileButtons(props: ProfileButtonsProps) {
   const t = useT();
   const { isLoading } = props;
+  const { user } = useUserStore();
   const navigation = useNavigation<{ navigate: (screen: string) => void }>();
   const { width } = useWindowDimensions();
   const onSupport = () => {
     navigation.navigate(PROFILE_ROUTES.HELP_CENTER);
   };
 
-  return isLoading ? (
+  return isLoading || !user ? (
     <SkeletonContent
       containerStyle={styles.container}
       isLoading={true}

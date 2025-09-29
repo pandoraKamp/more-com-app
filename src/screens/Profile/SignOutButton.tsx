@@ -18,23 +18,21 @@ type SignOutButtonProps = {
 
 const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref) => {
   const t = useT();
-  const { resetUserStore } = useUserStore();
+  const { user, resetUserStore } = useUserStore();
   const { isAuthenticated, logout, setAuthCookie } = useAuthStore();
   const { resetFavourites } = useEventStore();
   const { setNotificationId } = useNotificationsStore();
   const { isLoading, onDismiss, onPress } = props;
 
   const onSignOut = async () => {
-    if (isAuthenticated) {
-      await logout();
-    }
+    await logout();
     resetUserStore();
-    setNotificationId('');
+    setNotificationId(undefined);
     setAuthCookie('');
     resetFavourites();
   };
 
-  return isLoading ? (
+  return isLoading || !user ? (
     <SkeletonContent
       containerStyle={{ paddingTop: 16 }}
       isLoading={true}
