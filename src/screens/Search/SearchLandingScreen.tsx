@@ -25,10 +25,11 @@ const SearchLandingScreen = () => {
   const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
   const tabBarHeight = useBottomTabBarHeight();
 
-  const menuItems = useMemo(
-    () => categories.filter((categoryId: string) => CATEGORIES.includes(categoryId)),
-    [categories],
-  );
+  const menuItems = useMemo(() => {
+    const filteredCategories = categories.filter((categoryId: string) => CATEGORIES.includes(categoryId));
+    // Sort by CATEGORIES array order
+    return filteredCategories.sort((a, b) => CATEGORIES.indexOf(a) - CATEGORIES.indexOf(b));
+  }, [categories]);
 
   const handleNavigateToVenue = useCallback((url: string) => {
     setCurrentUrl(url);
