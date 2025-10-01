@@ -101,13 +101,12 @@ export const mapEntertainmentOrders = (
     if (!includeSeason && order.isSeasonTicket) return;
 
     // Create unique ID by prefixing with type to avoid conflicts
-    const uniqueId = includeSeason ? `season_${order.orderId}` : order.orderId;
 
     finalOrders.byId = {
       ...finalOrders.byId,
 
-      [uniqueId]: {
-        id: uniqueId,
+      [order.orderId]: {
+        id: order.orderId,
         type: ORDER_TYPE.ENTERTAINMENT,
         status: getOrderStatus({ status: order.orderStatus, numberOfTickets: order.numberOfTickets }),
         tickets: order.numberOfTickets,
@@ -121,7 +120,7 @@ export const mapEntertainmentOrders = (
         orderHistoryPath: order.orderDetailsPath,
       },
     };
-    finalOrders.allIds = [...finalOrders.allIds, uniqueId];
+    finalOrders.allIds = [...finalOrders.allIds, order.orderId];
   });
   return finalOrders;
 };
