@@ -1,18 +1,22 @@
+import { useRef } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
+import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
+
+import { requestLocationPermission } from '../../helpers/permissions';
+import { useUserStore } from '@store';
 
 import { PrimaryButton } from '@components/buttons';
 import SecondaryButton from '@components/buttons/SecondaryButton';
 import Spacer from '@components/Spacer';
+import CountrySelect from './CountrySelect';
 
 import { Theme } from '@theme';
-import { requestLocationPermission } from '../../helpers/permissions';
-import { useUserStore } from '@store';
 
 const LocationPremissions = () => {
   const t = useT();
+  const actionSheetRef = useRef<ActionSheetRef>(null);
   const { setHasCompletedLocationStep } = useUserStore();
-
   const pressHandler = () => {
     setHasCompletedLocationStep(true);
   };
@@ -29,8 +33,24 @@ const LocationPremissions = () => {
         <Spacer spacing={24} />
         <PrimaryButton primaryLabel="Current location" onPress={() => requestLocationPermission(pressHandler)} />
         <Spacer spacing={16} />
-        <SecondaryButton label="Skip for now" onPress={pressHandler} />
+        <SecondaryButton label={t('Search for a location')} onPress={() => actionSheetRef.current?.show()} outline />
       </View>
+      <ActionSheet
+        ref={actionSheetRef}
+        onClose={() => actionSheetRef.current?.hide()}
+        gestureEnabled
+        indicatorStyle={styles.indicator}
+      >
+        <View style={{ paddingHorizontal: 16 }}>
+          <CountrySelect
+            onDismiss={() => actionSheetRef.current?.hide()}
+            onConfirm={() => {
+              actionSheetRef.current?.hide();
+              setHasCompletedLocationStep(true);
+            }}
+          />
+        </View>
+      </ActionSheet>
     </View>
   );
 };
@@ -38,6 +58,12 @@ const LocationPremissions = () => {
 const styles = StyleSheet.create({
   container: {
     padding: 16,
+  },
+  indicator: {
+    marginTop: 16,
+    width: 48,
+    height: 4,
+    backgroundColor: Theme.colors.darkBlue[200],
   },
   imageContainer: {
     alignItems: 'center',
