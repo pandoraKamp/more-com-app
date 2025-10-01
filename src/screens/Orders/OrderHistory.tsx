@@ -76,18 +76,18 @@ const OrderHistory = () => {
       const mappedData = mapOrderHistory(data, isPast);
 
       // Set season flags based on request mode (not current selectedMode)
-      if (isPast) {
-        setHasSeasonPast(data.pagination.seasonOrderCount > 0);
-      } else {
-        setHasSeasonActive(data.pagination.seasonOrderCount > 0);
-      }
 
       if (data.pagination.seasonOrderCount > 0) {
         if (mappedData.seasonTickets.allIds.length > 0) {
           const seasonSetter = isPast ? setPastSeasonTickets : setSeasonTickets;
           const prev = isPast ? pastSeasonTickets : seasonTickets;
+          seasonSetter(mappedData.seasonTickets);
+          if (isPast) {
+            setHasSeasonPast(mappedData.seasonTickets.allIds.length > 0 || pastSeasonTickets.allIds.length > 0);
+          } else {
+            setHasSeasonActive(mappedData.seasonTickets.allIds.length > 0 || seasonTickets.allIds.length > 0);
+          }
           if (page === 1) {
-            seasonSetter(mappedData.seasonTickets);
           } else {
             seasonSetter({
               byId: { ...prev.byId, ...mappedData.seasonTickets.byId },
