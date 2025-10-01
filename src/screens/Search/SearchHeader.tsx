@@ -36,8 +36,10 @@ const SearchHeader = ({ redirectUrl, onPress, collapseProgressSV }: SearchHeader
       navigation.navigate(redirectUrl as never);
       resetScreen();
     } else {
-      console.log('hereee')
-      navigation.goBack();
+      // Check if we can go back in the current stack
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+      }
     }
   };
 
