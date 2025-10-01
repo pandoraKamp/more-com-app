@@ -17,34 +17,34 @@ type ExploreHeaderProps = {
   isAllEvents: boolean;
   onPressFilters: () => void;
 };
-const ExploreHeader = React.memo(
-  (props: ExploreHeaderProps) => {
-    const t = useT();
-    const { categoryId, isAllEvents, onPressFilters } = props;
-    const { selectedKeyWord } = useEventStore();
+const ExploreHeader = React.memo((props: ExploreHeaderProps) => {
+  const t = useT();
+  const { categoryId, isAllEvents, onPressFilters } = props;
+  const { selectedKeyWord, categories } = useEventStore();
+  const categoryName = categories.byId[categoryId]?.name;
 
-    const {
-      formState: { isDirty },
-    } = useFormContext();
+  const {
+    formState: { isDirty },
+  } = useFormContext();
 
-    return (
-      <View key={categoryId}>
-        <View style={styles.titleContainer}>
-          <Text style={styles.title}>
-            {selectedKeyWord ? selectedKeyWord : t(CATEGORY_TILE_TITLES[categoryId])}
-          </Text>
-          <TouchableOpacity style={styles.row} onPress={onPressFilters}>
-            <Text style={styles.filterButton}>{t('Filters')}</Text>
-            <Spacer spacing={4} horizontal />
-            <MoreIcons name="filters-horizontal" color={Theme.colors.purple[500]} size={24} />
-            {isDirty ? <View style={styles.dotMarker} /> : null}
-          </TouchableOpacity>
-        </View>
-        <CategoryChips isAllEvents={isAllEvents} categoryId={categoryId} />
-        <Spacer spacing={24} />
+  return (
+    <View key={categoryId}>
+      <View style={styles.titleContainer}>
+        <Text style={styles.title}>
+          {selectedKeyWord ? selectedKeyWord : t(CATEGORY_TILE_TITLES[categoryId]) || t(categoryName)}
+        </Text>
+        <TouchableOpacity style={styles.row} onPress={onPressFilters}>
+          <Text style={styles.filterButton}>{t('Filters')}</Text>
+          <Spacer spacing={4} horizontal />
+          <MoreIcons name="filters-horizontal" color={Theme.colors.purple[500]} size={24} />
+          {isDirty ? <View style={styles.dotMarker} /> : null}
+        </TouchableOpacity>
       </View>
-    );
-  });
+      <CategoryChips isAllEvents={isAllEvents} categoryId={categoryId} />
+      <Spacer spacing={24} />
+    </View>
+  );
+});
 
 const styles = StyleSheet.create({
   title: {

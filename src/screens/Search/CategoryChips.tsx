@@ -86,7 +86,7 @@ const CategoryChips = (props) => {
 
   if (selectedKeyWord) return null;
 
-  return (
+  return orderedSubCategoryIds.length > 0 ? (
     <>
       <Spacer spacing={16} />
       <FlatList
@@ -102,7 +102,7 @@ const CategoryChips = (props) => {
         removeClippedSubviews
       />
     </>
-  );
+  ) : null;
 };
 
 const styles = StyleSheet.create({
