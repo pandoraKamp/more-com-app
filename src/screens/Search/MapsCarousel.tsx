@@ -9,6 +9,7 @@ import Spacer from '@components/Spacer';
 import { useHeartToggle } from '../../hooks/useHeartToggle';
 import LoginPrompt from '@screens/Home/LoginPrompt';
 import { ActionSheetRef } from 'react-native-actions-sheet';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type MapsCarouselProps = {
   selectedEventId: number | null;
@@ -19,14 +20,17 @@ type MapsCarouselProps = {
   setSelectedEventId: Dispatch<SetStateAction<number | null>>;
 };
 
-const SIDE_INSET = 16; // space at the very left/right of the carousel
-
 const MapsCarousel = (props: MapsCarouselProps) => {
   const { visibleEvents, selectedEventId, setSelectedEventId } = props;
   const { events, favourites } = useEventStore();
+  const { bottom } = useSafeAreaInsets();
   const SCREEN_WIDTH = Dimensions.get('window').width;
-  const PAGE_WIDTH = SCREEN_WIDTH - SIDE_INSET * 4; // page narrower than screen
+
+  // Spacing configuration
+  const EDGE_SPACING = 16; 
+  const CARD_SPACING = 8; 
   const CARD_WIDTH = SCREEN_WIDTH * 0.8;
+  const PAGE_WIDTH = CARD_WIDTH + CARD_SPACING;
   const ref = useRef(null);
   const favsRef = useRef<ActionSheetRef>(null);
   const { selectedLanguage, selectedCountry } = useUserStore();
@@ -42,9 +46,13 @@ const MapsCarousel = (props: MapsCarouselProps) => {
     const index = visibleEvents.indexOf(selectedEventId ?? -1);
     if (index !== -1) {
       ref.current?.scrollTo({ index, animated: false });
-      flatListRef.current?.scrollToIndex?.({ index, animated: false });
+      // For FlatList, scroll to the correct offset
+      flatListRef.current?.scrollToOffset?.({
+        offset: PAGE_WIDTH * index,
+        animated: false
+      });
     }
-  }, [selectedEventId, visibleEvents]);
+  }, [selectedEventId, visibleEvents, PAGE_WIDTH]);
 
   const onSnapToItem = useCallback(
     (index: number) => {
@@ -59,10 +67,10 @@ const MapsCarousel = (props: MapsCarouselProps) => {
     ({ item }: { item: number }) => {
       const event = events.byId[item];
       return (
-        <>
+        <View style={{ width: PAGE_WIDTH, paddingRight: CARD_SPACING }}>
           <GenericCard
             id={item}
-            style={{ width: SCREEN_WIDTH * 0.8 }}
+            style={{ width: CARD_WIDTH }}
             imageUrl={event.imageUrl}
             title={event.name}
             dates={event.dates}
@@ -72,11 +80,10 @@ const MapsCarousel = (props: MapsCarouselProps) => {
             url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
             onHeartPress={onHeartPress}
           />
-          <Spacer spacing={16} horizontal />
-        </>
+        </View>
       );
     },
-    [events.byId, favourites, selectedCountry, selectedLanguage?.code, SCREEN_WIDTH],
+    [events.byId, favourites, selectedCountry, selectedLanguage?.code, CARD_WIDTH, PAGE_WIDTH, CARD_SPACING],
   );
 
   const renderSingleItem = ({ item }: { item: number }) => {
@@ -118,48 +125,51 @@ const MapsCarousel = (props: MapsCarouselProps) => {
   }, []);
 
   return (
-    <View style={[styles.floatingList, { height: CAROUSEL_HEIGHT }]} pointerEvents="box-none">
+    <View style={[styles.floatingList, { height: CAROUSEL_HEIGHT, bottom: bottom + 40 }]} pointerEvents="box-none">
       {visibleEvents.length === 1 ? (
         renderSingleItem({ item: visibleEvents[0] })
       ) : visibleEvents.length === 2 ? (
-        <FlatList
-          ref={flatListRef}
-          data={visibleEvents}
-          keyExtractor={(item) => item.toString()}
-          renderItem={renderItem}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          pagingEnabled
-          snapToAlignment="center"
-          decelerationRate="fast"
-          getItemLayout={(_, index) => ({
-            length: CARD_WIDTH,
-            offset: CARD_WIDTH * index,
-            index,
-          })}
-          onMomentumScrollEnd={(e) => {
-            const index = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
-            const eventId = visibleEvents[index];
-            if (eventId !== selectedEventId) {
-              setSelectedEventId(eventId);
-            }
-          }}
-        />
+        <View style={{ paddingLeft: EDGE_SPACING }}>
+          <FlatList
+            ref={flatListRef}
+            data={visibleEvents}
+            keyExtractor={(item) => item.toString()}
+            renderItem={renderItem}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            pagingEnabled={false}
+            snapToInterval={PAGE_WIDTH}
+            decelerationRate="fast"
+            getItemLayout={(_, index) => ({
+              length: PAGE_WIDTH,
+              offset: PAGE_WIDTH * index,
+              index,
+            })}
+            onMomentumScrollEnd={(e) => {
+              const index = Math.round(e.nativeEvent.contentOffset.x / PAGE_WIDTH);
+              const eventId = visibleEvents[index];
+              if (eventId !== selectedEventId) {
+                setSelectedEventId(eventId);
+              }
+            }}
+          />
+        </View>
       ) : (
         <Carousel
           ref={ref}
-          keyExtractor={(item, index) => `${item}-${index}`}
           vertical={false}
           loop={visibleEvents.length > 2}
           autoPlay={false}
           data={visibleEvents}
           width={PAGE_WIDTH}
           height={CAROUSEL_HEIGHT}
-          style={{ width: SCREEN_WIDTH, paddingHorizontal: SIDE_INSET }}
+          style={{
+            width: SCREEN_WIDTH,
+            paddingHorizontal: EDGE_SPACING,
+          }}
           pagingEnabled={true}
           modeConfig={modeConfig}
           windowSize={2}
-          panGestureHandlerProps={{ activeOffsetX: [-10, 10] }}
           onSnapToItem={onSnapToItem}
           renderItem={renderItem}
           onProgressChange={onProgressChange}
@@ -173,7 +183,6 @@ const MapsCarousel = (props: MapsCarouselProps) => {
 const styles = StyleSheet.create({
   floatingList: {
     position: 'absolute',
-    bottom: 80,
     left: 0,
     right: 0,
     zIndex: 10,

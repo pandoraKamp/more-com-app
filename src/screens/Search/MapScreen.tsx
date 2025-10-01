@@ -16,11 +16,19 @@ const MapScreen = ({ navigation }) => {
   const mapRef = useRef(null);
   const isProgrammaticScrollRef = useRef(false);
   const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
-  const [visibleEvents, setVisibleEvents] = useState([]);
+  const [visibleEvents, setVisibleEvents] = useState<number[]>([]);
   const [showEvents, setShowEvents] = useState(false);
   const { isHuaweiDevice } = useUserStore();
   const [userLocation, setUserLocation] = useState(null);
   const { top } = useSafeAreaInsets();
+
+  // Hide carousel when selected event is out of view
+  useEffect(() => {
+    if (selectedEventId && !visibleEvents.includes(selectedEventId)) {
+      setShowEvents(false);
+      setSelectedEventId(null);
+    }
+  }, [selectedEventId, visibleEvents]);
 
   useEffect(() => {
     requestLocationPermission(getUserLocation);
@@ -40,8 +48,8 @@ const MapScreen = ({ navigation }) => {
       Geolocation.getCurrentPosition(
         (position) => {
           setUserLocation({
-            latitude: position.coords.latitude,
-            longitude: position.coords.longitude,
+            latitude: Number(position.coords.latitude),
+            longitude: Number(position.coords.longitude),
           });
           !isHuaweiDevice ? animateToUserLocation(position?.coords.latitude, position.coords.longitude) : null;
         },
@@ -64,15 +72,15 @@ const MapScreen = ({ navigation }) => {
         <CustomMap
           ref={mapRef}
           userLocation={userLocation}
-          setShowEvents={setShowEvents}
           visibleEvents={visibleEvents}
           setVisibleEvents={setVisibleEvents}
           selectedEventId={selectedEventId}
           setSelectedEventId={setSelectedEventId}
+          setShowEvents={setShowEvents}
           isProgrammaticScrollRef={isProgrammaticScrollRef}
           isHuaweiDevice={isHuaweiDevice}
         />
-        {showEvents ? (
+        {showEvents && visibleEvents.length > 0 ? (
           <MapsCarousel
             selectedEventId={selectedEventId}
             visibleEvents={visibleEvents}

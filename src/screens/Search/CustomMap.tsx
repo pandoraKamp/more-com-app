@@ -1,5 +1,4 @@
-import React from 'react';
-import { forwardRef, useCallback, useMemo, useRef } from 'react';
+import React, { forwardRef, useCallback, useMemo, useRef, useState, useEffect } from 'react';
 import { Platform, StyleSheet } from 'react-native';
 import MapView from 'react-native-map-clustering';
 import { Marker } from 'react-native-maps';
@@ -17,17 +16,17 @@ type CustomMapProps = {
   userLocation: { latitude: number; longitude: number } | null;
   visibleEvents: number[];
   isHuaweiDevice: boolean;
-  carouselRef: React.RefObject<<T>(props: React.PropsWithChildren<T>) => JSX.Element>;
+  carouselRef?: React.RefObject<<T>(props: React.PropsWithChildren<T>) => JSX.Element>;
   isProgrammaticScrollRef: React.RefObject<boolean>;
-  selectedEventId: number;
-  setShowEvents: (show: boolean) => void;
-  setSelectedEventId: (id: number) => void;
+  selectedEventId: number | null;
+  setSelectedEventId: (id: number | null) => void;
   setVisibleEvents: (events: number[]) => void;
+  setShowEvents: (show: boolean) => void;
 };
 
 const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   const { venues, events } = useEventStore();
-  const { userLocation, setShowEvents, setVisibleEvents, isHuaweiDevice, selectedEventId, setSelectedEventId } = props;
+  const { userLocation, setVisibleEvents, setShowEvents, isHuaweiDevice, selectedEventId, setSelectedEventId } = props;
   const superClusterRef = useRef(null);
 
   const points = useMemo(() => {
@@ -37,7 +36,14 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       const venueId = event.venueId;
       if (!venues.byId[venueId]) return [];
       const venue = venues.byId[venueId];
-      return { eventId, venueId, coordinates: { longitude: venue.longitude, latitude: venue.latitude } };
+      return {
+        eventId,
+        venueId,
+        coordinates: {
+          longitude: Number(venue.longitude),
+          latitude: Number(venue.latitude),
+        },
+      };
     });
   }, []);
 
@@ -93,7 +99,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
           key={`marker-${eventId}`}
           coordinate={coordinates}
           zIndex={index}
-          tracksViewChanges={false}
+          tracksViewChanges={Platform.OS === 'android'}
           eventId={eventId}
           venueId={venueId}
           tracksInfoWindowChanges={false}
@@ -105,45 +111,92 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     });
   }, [points, selectedEventId]);
 
-  const renderCluster = (cluster) => {
+  const renderCluster = useCallback((cluster) => {
     const { id, geometry, onPress, properties } = cluster;
     const pointCount = properties.point_count;
     const coordinate = {
       latitude: geometry.coordinates[1],
       longitude: geometry.coordinates[0],
     };
-    const leaves = superClusterRef?.current.getLeaves(id, Infinity);
-    const isClusterSelected = leaves.some((leaf: Leaf) => leaf.properties.eventId === selectedEventId);
+    const leaves = superClusterRef?.current?.getLeaves(id, Infinity) || [];
+
+    // Temporary debug for Android only
+    if (Platform.OS === 'android' && leaves.length > 0) {
+      console.log('🔍 Cluster Debug - selectedEventId:', selectedEventId);
+      console.log('🔍 Cluster Debug - leaves count:', leaves.length);
+      console.log('🔍 Cluster Debug - first leaf keys:', Object.keys(leaves[0]));
+      if (leaves[0].properties) {
+        console.log('🔍 Cluster Debug - first leaf properties keys:', Object.keys(leaves[0].properties));
+      }
+    }
+
+    // Try to find the selected event in the cluster using coordinate matching since eventId might not be preserved
+    const isClusterSelected = leaves.some((leaf: any) => {
+      // First check if eventId exists anywhere in the structure
+      if (leaf.properties?.eventId === selectedEventId || leaf.eventId === selectedEventId) {
+        return true;
+      }
+
+      // Fallback: match by coordinates since we know the selected event's coordinates
+      if (selectedEventId) {
+        const selectedPoint = points.find(p => p.eventId === selectedEventId);
+        if (selectedPoint) {
+          const leafCoord = leaf.geometry?.coordinates || leaf.properties?.coordinates;
+          if (leafCoord && leafCoord.length >= 2) {
+            const coordsMatch =
+              Math.abs(leafCoord[1] - selectedPoint.coordinates.latitude) < 0.0001 &&
+              Math.abs(leafCoord[0] - selectedPoint.coordinates.longitude) < 0.0001;
+
+            if (Platform.OS === 'android' && coordsMatch) {
+              console.log('🎯 Found match by coordinates for eventId:', selectedEventId);
+            }
+            return coordsMatch;
+          }
+        }
+      }
+      return false;
+    });
+
     const allSameVenue = leaves.every(
-      (leaf: Leaf) =>
-        leaf.properties.coordinate.latitude === leaves[0].properties.coordinate.latitude &&
-        leaf.properties.coordinate.longitude === leaves[0].properties.coordinate.longitude,
+      (leaf: any) =>
+        leaf.properties?.coordinate?.latitude === leaves[0]?.properties?.coordinate?.latitude &&
+        leaf.properties?.coordinate?.longitude === leaves[0]?.properties?.coordinate?.longitude,
     );
     const onClusterPress = () => {
-      if (allSameVenue) {
-        const { eventId } = leaves[0].properties;
-        onMarkerPress(eventId);
+      if (allSameVenue && leaves.length > 0) {
+        const eventId = leaves[0].properties?.eventId;
+        if (eventId) {
+          onMarkerPress(eventId);
+        }
       } else {
         onPress(cluster);
       }
     };
+
+    if (Platform.OS === 'android') {
+      console.log(`🎯 Rendering cluster ${id} with isClusterSelected: ${isClusterSelected}`);
+    }
+
     return (
       <Marker
         key={`cluster-${id}`}
         coordinate={coordinate}
         onPress={onClusterPress}
-        cluster={true}
-        tracksViewChanges={false}
+        tracksViewChanges={true}
       >
-        <ClusterMarker pointCount={pointCount} selected={isClusterSelected} />
+        <ClusterMarker
+          pointCount={pointCount}
+          selected={isClusterSelected}
+          key={`cluster-marker-${id}-${isClusterSelected}`}
+        />
       </Marker>
     );
-  };
+  }, [selectedEventId]);
 
   const onMarkerPress = useCallback((eventId: number) => {
     setSelectedEventId(eventId);
     setShowEvents(true);
-  }, []);
+  }, [setSelectedEventId, setShowEvents]);
 
   if (isHuaweiDevice) {
     return (
