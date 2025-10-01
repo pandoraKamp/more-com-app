@@ -26,4 +26,12 @@ export const useOrdersStore = create<OrdersStore>()((set) => ({
   setPastTickets: (tick) => set({ pastTickets: tick }),
   selectedOrderUrl: '',
   setSelecteOrderUrl: (url) => set({ selectedOrderUrl: url }),
+  clearUserData: () =>
+    set({
+      seasonTickets: { byId: {}, allIds: [] },
+      pastSeasonTickets: { byId: {}, allIds: [] },
+      activeTickets: { byId: {}, allIds: [] },
+      pastTickets: { byId: {}, allIds: [] },
+      selectedOrderUrl: '',
+    }),   
 }));
