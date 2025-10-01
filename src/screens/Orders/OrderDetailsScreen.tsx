@@ -17,6 +17,7 @@ const OrderDetailsScreen = ({ navigation }) => {
   const { login, tokens } = useAuthStore();
   const { selectedOrderUrl } = useOrdersStore();
   const [currentUrl, setCurrentUrl] = useState<string>(selectedOrderUrl);
+  const [canGoBack, setCanGoBack] = useState(false);
   const { selectedLanguage, selectedCountry, hasAcceptedCookies } = useUserStore();
   const selectedCode = useMemo(() => selectedLanguage.code, [selectedLanguage]);
 
@@ -63,6 +64,13 @@ const OrderDetailsScreen = ({ navigation }) => {
 
   const onOpenExternalLink = (loadRequest: ShouldStartLoadRequest) => {
     console.log('onOpenExternalLink', loadRequest.url);
+
+    // Handle phone calls and emails
+    if (loadRequest.url.startsWith('tel:') || loadRequest.url.startsWith('mailto:')) {
+      Linking.openURL(loadRequest.url);
+      return false;
+    }
+
     if (loadRequest.url === ticketsUrl) {
       navigation.goBack();
       return false;
@@ -88,9 +96,13 @@ const OrderDetailsScreen = ({ navigation }) => {
   };
 
   const onHeaderBackButtonPress = () => {
-    if (currentUrl.includes('order-history') || currentUrl.includes('order-details')) navigation.navigate('Orders');
-    else if (webViewRef.current) {
+    if (currentUrl.includes('order-history') || currentUrl.includes('order-details')) {
+      navigation.navigate('Orders');
+    } else if (canGoBack && webViewRef.current) {
       webViewRef.current.goBack();
+    } else {
+      // If webview can't go back, navigate back in the app
+      navigation.goBack();
     }
   };
 
@@ -131,6 +143,7 @@ const OrderDetailsScreen = ({ navigation }) => {
             return;
           }
           setCurrentUrl(e.url);
+          setCanGoBack(e.canGoBack);
         }}
       />
     </View>

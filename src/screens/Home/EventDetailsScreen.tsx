@@ -20,6 +20,7 @@ const EventDetailsScreen = ({ navigation }) => {
   const { selectedLanguage, selectedCountry, hasAcceptedCookies } = useUserStore();
   const selectedCode = useMemo(() => selectedLanguage.code, [selectedLanguage]);
   const [currentUrl, setCurrentUrl] = useState<string>(url);
+  const [canGoBack, setCanGoBack] = useState(false);
   const ticketsUrl = useMemo(() => {
     return `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedCode}/tickets/`;
   }, [selectedCode, selectedCountry]);
@@ -66,6 +67,11 @@ const EventDetailsScreen = ({ navigation }) => {
   }, []);
 
   const onOpenExternalLink = (loadRequest: ShouldStartLoadRequest) => {
+    // Handle phone calls and emails
+    if (loadRequest.url.startsWith('tel:') || loadRequest.url.startsWith('mailto:')) {
+      Linking.openURL(loadRequest.url);
+      return false;
+    }
 
     if (loadRequest.url === ticketsUrl) {
       // In case the user is redirected to the more app events page
@@ -117,17 +123,29 @@ const EventDetailsScreen = ({ navigation }) => {
       return true;
     }
 
-    if (webViewRef.current) {
+    if (canGoBack && webViewRef.current) {
       webViewRef.current.goBack();
       return true;
     }
-    return false;
+
+    // If webview can't go back, navigate back in the app
+    navigation.goBack();
+    return true;
   };
 
   const onContentProcessDidTerminate = () => webViewRef.current?.reload();
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+    <View
+      style={[
+        styles.container,
+        {
+          paddingTop: insets.top,
+          paddingBottom: insets.bottom,
+          backgroundColor: currentUrl.includes('order-details') ? Theme.colors.grey[300] : Theme.colors.white,
+        },
+      ]}
+    >
       <View style={styles.header}>
         <IconButton
           name="chevron-left"
@@ -155,6 +173,7 @@ const EventDetailsScreen = ({ navigation }) => {
             return;
           }
           setCurrentUrl(e.url);
+          setCanGoBack(e.canGoBack);
         }}
       />
     </View>
@@ -162,7 +181,7 @@ const EventDetailsScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Theme.colors.white },
+  container: { flex: 1 },
   header: { paddingTop: 28, paddingBottom: 16, paddingHorizontal: 16 },
 });
 export default EventDetailsScreen;
