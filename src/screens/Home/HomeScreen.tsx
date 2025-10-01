@@ -31,7 +31,7 @@ const HomeScreen = () => {
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const favsRef = useRef<ActionSheetRef>(null);
   const { selectedCountry } = useUserStore();
-  const { refetchAllData } = useInitialize();
+  const { refetchAllData, isRefetching } = useInitialize();
   const { onHeartPress } = useHeartToggle({
     onAuthRequired: () => favsRef.current?.show(),
   });
@@ -153,7 +153,7 @@ const HomeScreen = () => {
             ListHeaderComponent={SectionListHeader}
             ListFooterComponent={SectionListFooter}
             onRefresh={refetchAllData}
-            refreshing={isLoading}
+            refreshing={isRefetching}
             removeClippedSubviews={true}
             maxToRenderPerBatch={2}
             windowSize={5}
@@ -178,7 +178,7 @@ const HomeScreen = () => {
             ListHeaderComponent={SectionListHeader}
             ListFooterComponent={SectionListFooter}
             onRefresh={refetchAllData}
-            refreshing={isLoading}
+            refreshing={isRefetching}
             removeClippedSubviews={true}
             maxToRenderPerBatch={2}
             windowSize={5}
