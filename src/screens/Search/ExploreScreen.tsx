@@ -107,7 +107,9 @@ const ExploreScreen = ({ route, navigation }: any) => {
 
   const selectedCities = useMemo(
     () =>
-      isFocused && selectedCity ? [...selectedAreas, ...selectedVenueIds, selectedCity] : [...selectedAreas, ...selectedVenueIds],
+      isFocused && selectedCity
+        ? [...selectedAreas, ...selectedVenueIds, selectedCity]
+        : [...selectedAreas, ...selectedVenueIds],
     [isFocused, selectedAreas, selectedVenueIds, selectedCity],
   );
 
@@ -120,7 +122,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
   useFocusEffect(
     useCallback(() => {
       flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
-    }, [])
+    }, []),
   );
 
   useEffect(() => {
@@ -148,13 +150,9 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const sortedEvents = useSortEvents({ sorting, filteredEvents: isFocused ? filteredEvents : [], events });
 
   const [page, setPage] = useState(1);
-  const paginatedEvents = useMemo(() =>
-    isFocused ? sortedEvents.slice(0, page * PAGE_SIZE) : [],
-    [isFocused, sortedEvents, page]
-  );
+  const paginatedEvents = useMemo(() => sortedEvents.slice(0, page * PAGE_SIZE), [sortedEvents, page]);
 
   const [scrollHandler, setScrollHandler] = useState<any>(null);
-
 
   const onPressFilters = () => actionSheetRef.current?.show();
   const onDismissFilters = () => actionSheetRef.current?.hide();
@@ -210,7 +208,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
           onEndReached={() => setPage((p) => p + 1)}
           onEndReachedThreshold={0.5}
           contentContainerStyle={{
-            paddingHorizontal: 16
+            paddingHorizontal: 16,
           }}
           showsVerticalScrollIndicator={false}
           ItemSeparatorComponent={Separator}
@@ -243,7 +241,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  mapButtonText: { color: Theme.colors.white, fontFamily: Theme.fonts.fontFamily.semibold },
+  mapButtonText: { color: Theme.colors.white, fontFamily: Theme.fonts.fontFamily.semibold, includeFontPadding: false },
   subCategoryText: {
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
