@@ -16,20 +16,19 @@ import Container from '@components/Container';
 import { useQuery } from '@tanstack/react-query';
 import { fetchUser } from '@api';
 import { mapUserData } from '../../mappings/getUser';
-import { useUserStore } from '@store';
+import { useAuthStore, useUserStore } from '@store';
 
 //constants
 import { Theme } from '@theme';
 import { PROFILE_ROUTES } from '../../constants/routes';
 
 export function Profile({ navigation }) {
-  const { setUser } = useUserStore();
-  const {
-    data: user,
-    isLoading,
-  } = useQuery({
+  const { user, setUser } = useUserStore();
+  const { isAuthenticated } = useAuthStore();
+  const { isLoading } = useQuery({
     queryKey: ['user'],
     queryFn: fetchUser,
+    enabled: isAuthenticated && !user?.id,
     onSuccess: (data) => {
       setUser(mapUserData(data));
     },
@@ -39,7 +38,7 @@ export function Profile({ navigation }) {
   });
   const profilePic = user?.profilePhoto ? `data:image/png;base64,${user?.profilePhoto}` : undefined;
   const actionSheetRef = useRef<ActionSheetRef>(null);
-  
+
   const onDismiss = () => {
     actionSheetRef.current?.hide();
   };
@@ -51,7 +50,7 @@ export function Profile({ navigation }) {
   return (
     <Container>
       <ProfileHeader />
-      {isLoading ? (
+      {isLoading || !user ? (
         <SkeletonContent
           containerStyle={{ height: 180, alignItems: 'center' }}
           isLoading={true}
