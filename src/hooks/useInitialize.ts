@@ -42,26 +42,6 @@ const useInitialize = () => {
   const { user: appUser, setUser, selectedLanguage, selectedCountry } = useUserStore();
   const { tokens, isAuthenticated, setAuthCookie } = useAuthStore();
   const { notificationId, visitorNotificationId, setNotificationId, setUnreadNotifications } = useNotificationsStore();
-
-  // Track which language/country combinations we've already fetched
-  const fetchedDataRef = useRef(new Set<string>());
-  const lastNotificationUserIdRef = useRef<string | null>(null);
-
-  const currentLocaleKey = useMemo(
-    () => `${selectedLanguage?.code || 'default'}-${selectedCountry || 'default'}`,
-    [selectedLanguage, selectedCountry]
-  );
-
-  const hasBeenFetched = useCallback((dataType: string) => {
-    const key = `${dataType}-${currentLocaleKey}`;
-    return fetchedDataRef.current.has(key);
-  }, [currentLocaleKey]);
-
-  const markAsFetched = useCallback((dataType: string) => {
-    const key = `${dataType}-${currentLocaleKey}`;
-    fetchedDataRef.current.add(key);
-  }, [currentLocaleKey]);
-
   const {
     setHomeVenues,
     setLoading,
@@ -73,6 +53,42 @@ const useInitialize = () => {
     setVenueData,
     setEvents,
   } = useEventStore();
+
+  const [isRefetching, setIsRefetching] = useState(false);
+
+  // Track which language/country combinations we've already fetched
+  const fetchedDataRef = useRef(new Set<string>());
+  const lastNotificationUserIdRef = useRef<string | null>(null);
+  const prevLocaleKeyRef = useRef<string | null>(null);
+
+  const currentLocaleKey = useMemo(
+    () => `${selectedLanguage?.code || 'default'}-${selectedCountry || 'default'}`,
+    [selectedLanguage, selectedCountry],
+  );
+
+  // Clear the cache when locale changes
+  useEffect(() => {
+    if (prevLocaleKeyRef.current && prevLocaleKeyRef.current !== currentLocaleKey) {
+      fetchedDataRef.current.clear();
+    }
+    prevLocaleKeyRef.current = currentLocaleKey;
+  }, [currentLocaleKey]);
+
+  const hasBeenFetched = useCallback(
+    (dataType: string) => {
+      const key = `${dataType}-${currentLocaleKey}`;
+      return fetchedDataRef.current.has(key);
+    },
+    [currentLocaleKey],
+  );
+
+  const markAsFetched = useCallback(
+    (dataType: string) => {
+      const key = `${dataType}-${currentLocaleKey}`;
+      fetchedDataRef.current.add(key);
+    },
+    [currentLocaleKey],
+  );
 
   // Reset error state on initialization and before any API calls
   useEffect(() => {
@@ -86,7 +102,7 @@ const useInitialize = () => {
   const shouldLoadFavourites = isAuthenticated && !favouritesAttemptedRef.current;
 
   const {} = useFavourites({
-    autoLoad: shouldLoadFavourites
+    autoLoad: shouldLoadFavourites,
   });
 
   // Mark as attempted when we try to load favourites
@@ -143,7 +159,6 @@ const useInitialize = () => {
       getEventSettings();
     },
     onError: (error) => {
-      console.log('EventGroups API failed:', error);
       setError(true);
       markAsFetched('eventGroups');
     },
@@ -167,7 +182,6 @@ const useInitialize = () => {
       markAsFetched('venues');
     },
     onError: (error) => {
-      console.log('Venues API failed:', error);
       setError(true);
       markAsFetched('venues');
     },
@@ -179,7 +193,6 @@ const useInitialize = () => {
       markAsFetched('homeEvents');
     },
     onError: (error) => {
-      console.log('HomeEvents API failed:', error);
       setError(true);
       markAsFetched('homeEvents');
     },
@@ -191,7 +204,6 @@ const useInitialize = () => {
       markAsFetched('carouselEvents');
     },
     onError: (error) => {
-      console.log('CarouselEvents API failed:', error);
       setError(true);
       markAsFetched('carouselEvents');
     },
@@ -203,7 +215,6 @@ const useInitialize = () => {
       markAsFetched('homeKeywords');
     },
     onError: (error) => {
-      console.log('HomeKeywords API failed:', error);
       setError(true);
       markAsFetched('homeKeywords');
     },
@@ -215,7 +226,6 @@ const useInitialize = () => {
       markAsFetched('homeVenues');
     },
     onError: (error) => {
-      console.log('HomeVenues API failed:', error);
       setError(true);
       markAsFetched('homeVenues');
     },
@@ -289,7 +299,14 @@ const useInitialize = () => {
     } else if (visitorNotificationId) {
       getNotificationsCountStable(visitorNotificationId);
     }
-  }, [isAuthenticated, appUser?.id, notificationId, visitorNotificationId, setNotificationId, getNotificationsCountStable]);
+  }, [
+    isAuthenticated,
+    appUser?.id,
+    notificationId,
+    visitorNotificationId,
+    setNotificationId,
+    getNotificationsCountStable,
+  ]);
 
 
   useEffect(() => {
@@ -305,17 +322,32 @@ const useInitialize = () => {
   }, []);
 
   useEffect(() => {
-    setLoading(
+    const loading =
       eventGroupsLoading ||
-        homeEventsLoading ||
-        keywordsLoading ||
-        venuesLoading ||
-        homeVenuesLoading ||
-        carouselEventsLoading,
-    );
-  }, [eventGroupsLoading, homeEventsLoading, keywordsLoading, venuesLoading, homeVenuesLoading, carouselEventsLoading]);
+      homeEventsLoading ||
+      keywordsLoading ||
+      venuesLoading ||
+      homeVenuesLoading ||
+      carouselEventsLoading;
+
+    setLoading(loading);
+
+    // Update refetching status based on loading state
+    if (!loading && isRefetching) {
+      setIsRefetching(false);
+    }
+  }, [
+    eventGroupsLoading,
+    homeEventsLoading,
+    keywordsLoading,
+    venuesLoading,
+    homeVenuesLoading,
+    carouselEventsLoading,
+    isRefetching,
+  ]);
 
   const refetchAllData = () => {
+    setIsRefetching(true);
     setError(false);
     getHomeVenues();
     getHomeEvents();
@@ -334,7 +366,7 @@ const useInitialize = () => {
     }
   };
 
-  return { user: appUser, refetchAllData };
+  return { user: appUser, refetchAllData, isRefetching };
 };
 
 export default useInitialize;

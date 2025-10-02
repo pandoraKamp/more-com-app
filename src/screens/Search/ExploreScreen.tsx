@@ -1,10 +1,10 @@
 import React, { useCallback, useMemo, useRef, useState, useEffect } from 'react';
-import { FlatList, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useFormContext } from 'react-hook-form';
-import { useNavigation, useIsFocused, useFocusEffect } from '@react-navigation/native';
+import { useIsFocused, useFocusEffect } from '@react-navigation/native';
 import Animated from 'react-native-reanimated';
 
 import { useEventStore, useUserStore } from '@store';
@@ -14,13 +14,14 @@ import { getNearbyVenues } from '../../helpers/locationUtils';
 
 import AnimatedHeader from './AnimatedHeader';
 import Spacer from '@components/Spacer';
-import { MoreIcons } from '@components/icons';
 import FiltersSheet from './FiltersSheet';
 import { Theme } from '@theme';
 import { FORM_FIELDS } from '../../constants/search';
 import GenericCard from '@screens/Search/GenericCard';
 import { useHeartToggle } from '../../hooks/useHeartToggle';
 import LoginPrompt from '@screens/Home/LoginPrompt';
+import MapButton from './MapButton';
+import ExploreSkeleton from './EmploreSkeleton';
 
 const PAGE_SIZE = 50;
 
@@ -37,30 +38,14 @@ const EmptyState = () => {
   );
 };
 
-const MapButton = () => {
-  const { bottom } = useSafeAreaInsets();
-  const navigation = useNavigation();
-  const t = useT();
-  return (
-    <TouchableOpacity
-      style={[styles.mapButton, { bottom: Platform.OS === 'android' ? 100 : 100 - bottom }]}
-      onPress={() => navigation.navigate('MapScreen' as never)}
-    >
-      <MoreIcons name="location-marker" color={Theme.colors.white} size={24} />
-      <Spacer spacing={2} horizontal />
-      <Text style={[styles.subCategoryText, styles.mapButtonText]}>{t('View map')}</Text>
-    </TouchableOpacity>
-  );
-};
-
 const ExploreScreen = ({ route, navigation }: any) => {
   const t = useT();
   const redirectUrl = route?.params?.redirectUrl || false;
+  const previousCategory = route?.params?.previousCategory;
   const isFocused = useIsFocused();
   const flatListRef = useRef<FlatList<number>>(null);
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const favsRef = useRef<ActionSheetRef>(null);
-
   const { top, bottom } = useSafeAreaInsets();
   const { selectedLanguage, selectedCountry } = useUserStore();
   const categoryId = useEventStore((state) => state.selectedCategory);
@@ -113,10 +98,19 @@ const ExploreScreen = ({ route, navigation }: any) => {
     [isFocused, selectedAreas, selectedVenueIds, selectedCity],
   );
 
+  // Restore previous category when navigating back
+  useEffect(() => {
+    return () => {
+      if (previousCategory) {
+        useEventStore.getState().setSelectedCategory(previousCategory);
+      }
+    };
+  }, [previousCategory]);
+
   const resetScreen = useCallback(() => {
     reset();
     resetFilters();
-  }, []);
+  }, [reset, resetFilters]);
 
   // Reset scroll position when screen is focused
   useFocusEffect(
@@ -130,9 +124,23 @@ const ExploreScreen = ({ route, navigation }: any) => {
     return unsubscribe;
   }, [navigation]);
 
-  // Only run expensive filtering and sorting when screen is focused
+  // Defer filtering until after initial render
+  const [shouldRunFiltering, setShouldRunFiltering] = useState(false);
+
+  useEffect(() => {
+    if (isFocused) {
+      // Defer filtering to next frame to allow navigation to complete
+      requestAnimationFrame(() => {
+        setShouldRunFiltering(true);
+      });
+    } else {
+      setShouldRunFiltering(false);
+    }
+  }, [isFocused]);
+
+  // Only run expensive filtering and sorting when screen is focused AND ready
   const filteredEvents = useFilteredEvents({
-    shouldFilter: isFocused && (formState.isSubmitted || !formState.isDirty),
+    shouldFilter: shouldRunFiltering && (formState.isSubmitted || !formState.isDirty),
     events,
     venues,
     categoryId,
@@ -147,10 +155,13 @@ const ExploreScreen = ({ route, navigation }: any) => {
     hasSelectedSeats,
     tags: [...selectedTags, ...tags],
   });
-  const sortedEvents = useSortEvents({ sorting, filteredEvents: isFocused ? filteredEvents : [], events });
+  const sortedEvents = useSortEvents({ sorting, filteredEvents: shouldRunFiltering ? filteredEvents : [], events });
 
   const [page, setPage] = useState(1);
   const paginatedEvents = useMemo(() => sortedEvents.slice(0, page * PAGE_SIZE), [sortedEvents, page]);
+
+  // Show placeholder skeleton items while filtering
+  const displayData = shouldRunFiltering ? paginatedEvents : [1, 2, 3, 4, 5, 6, 7];
 
   const [scrollHandler, setScrollHandler] = useState<any>(null);
 
@@ -187,6 +198,10 @@ const ExploreScreen = ({ route, navigation }: any) => {
     [isFocused, events, favourites, selectedCountry, selectedLanguage, onHeartPress],
   );
 
+  if (!shouldRunFiltering && isFocused) {
+    return <ExploreSkeleton />;
+  }
+
   return (
     <View style={[styles.container, { paddingTop: top, paddingBottom: bottom }]}>
       <View style={{ flex: 1 }}>
@@ -201,7 +216,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
 
         <Animated.FlatList
           ref={flatListRef}
-          data={paginatedEvents}
+          data={displayData}
           bounces={false}
           keyExtractor={(item) => item.toString()}
           renderItem={renderItem}

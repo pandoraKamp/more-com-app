@@ -13,15 +13,13 @@ const CategoryChips = (props) => {
   const isFocused = useIsFocused();
   const { isAllEvents, categoryId } = props;
   const navigation = useNavigation();
-  const {
-    selectedKeyWord,
-    categories,
-    subCategories,
-    selectedSubCategoryIds,
-    addSubCategory,
-    removeSubCategory,
-    setSelectedCategory,
-  } = useEventStore();
+  const selectedKeyWord = useEventStore((state) => state.selectedKeyWord);
+  const categories = useEventStore((state) => state.categories);
+  const subCategories = useEventStore((state) => state.subCategories);
+  const selectedSubCategoryIds = useEventStore((state) => state.selectedSubCategoryIds);
+  const addSubCategory = useEventStore((state) => state.addSubCategory);
+  const removeSubCategory = useEventStore((state) => state.removeSubCategory);
+  const setSelectedCategory = useEventStore((state) => state.setSelectedCategory);
   const subCategoryIds = useMemo(() => categories.byId[categoryId]?.subCategories || [], [categoryId]);
 
   const orderedSubCategoryIds = useMemo(
@@ -31,19 +29,24 @@ const CategoryChips = (props) => {
 
   const handleAdd = useCallback((id: string) => {
     addSubCategory(id);
-  }, []);
+  }, [addSubCategory]);
 
   const handleRemove = useCallback((id: string) => {
     removeSubCategory(id);
-  }, []);
+  }, [removeSubCategory]);
 
-  const handleCategoryPress = (subCategoryId: string) => {
+  const handleCategoryPress = useCallback((subCategoryId: string) => {
+    const currentCategory = useEventStore.getState().selectedCategory;
+
+    // Update category immediately (not deferred)
     setSelectedCategory(subCategoryId);
-    navigation.navigate({
-      name: 'ExploreScreen',
-      key: `ExploreScreen-${subCategoryId}`,
+
+    // Push navigation with the previous category stored
+    (navigation as any).push('ExploreScreen', {
+      previousCategory: currentCategory,
+      newCategory: subCategoryId
     });
-  };
+  }, [setSelectedCategory, navigation]);
 
   const renderItem = useCallback(
     ({ item: subCategoryId }) => {
@@ -81,7 +84,7 @@ const CategoryChips = (props) => {
         </Pressable>
       );
     },
-    [selectedSubCategoryIds, subCategories, isAllEvents],
+    [selectedSubCategoryIds, subCategories, categories, isAllEvents, t, handleAdd, handleRemove, handleCategoryPress],
   );
 
   if (selectedKeyWord) return null;
@@ -97,8 +100,8 @@ const CategoryChips = (props) => {
         contentContainerStyle={styles.tilesContainer}
         showsHorizontalScrollIndicator={false}
         initialNumToRender={10}
-        maxToRenderPerBatch={20}
-        windowSize={5}
+        maxToRenderPerBatch={10}
+        windowSize={3}
         removeClippedSubviews
       />
     </>

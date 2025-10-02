@@ -23,6 +23,7 @@ export default function CustomTabBar(props) {
     'Home',
     'HomeStack',
     'Search',
+    'SearchStack',
     'ExploreScreen',
     'Orders',
     'OrdersStack',

@@ -45,12 +45,14 @@ const AnimatedHeader: React.FC<AnimatedHeaderProps> = ({
   });
 
   const exploreHeaderStyle = useAnimatedStyle(() => {
-    const targetHeight = isCollapsed.value ? 0 : (exploreH.value > 0 ? exploreH.value : 80);
+    const measuredHeight = exploreH.value > 0 ? exploreH.value : undefined;
+    const targetHeight = isCollapsed.value ? 0 : measuredHeight;
+
     return {
-      height: withTiming(targetHeight, {
+      height: targetHeight !== undefined ? withTiming(targetHeight, {
         duration: 250,
         easing: Easing.bezier(0.25, 0.1, 0.25, 1),
-      }),
+      }) : undefined,
       overflow: 'hidden',
     };
   });

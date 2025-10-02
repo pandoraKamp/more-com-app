@@ -33,7 +33,10 @@ type FiltersSheetProps = {};
 const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) => {
   const t = useT();
   const { onDismiss } = props;
-  const { tags, venues } = useEventStore();
+
+  // Use selectors to prevent unnecessary re-renders
+  const tags = useEventStore((state) => state.tags);
+  const venues = useEventStore((state) => state.venues);
   const { height: screenHeight } = Dimensions.get('window');
   const { top, bottom } = useSafeAreaInsets();
   const extraHeight = Platform.OS === 'ios' ? top + bottom : 16;
@@ -74,10 +77,13 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
   };
 
   const selectedDates = useMemo(() => getSelectedDates(range), [range]);
-  const selectedAreas = getSelectedAreas([...areas, ...selectedVenues], venues);
-  const formattedAreas = getFormattedAreas(selectedAreas);
-  const formattedAccessibility = getSelectedAccessibility(hasSelectedParking, hasSelectedSeats, selectedAccessibility);
-  const formattedSorting = getFormattedStorting(sorting);
+  const selectedAreas = useMemo(() => getSelectedAreas([...areas, ...selectedVenues], venues), [areas, selectedVenues, venues]);
+  const formattedAreas = useMemo(() => getFormattedAreas(selectedAreas), [selectedAreas]);
+  const formattedAccessibility = useMemo(
+    () => getSelectedAccessibility(hasSelectedParking, hasSelectedSeats, selectedAccessibility),
+    [hasSelectedParking, hasSelectedSeats, selectedAccessibility]
+  );
+  const formattedSorting = useMemo(() => getFormattedStorting(sorting), [sorting]);
 
   const onSubmit = useCallback(() => {
     onDismiss();
