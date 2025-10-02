@@ -33,11 +33,27 @@ export const getFormattedAreas = (selectedAreas: string[]) => {
 export const getSelectedAccessibility = (
   hasSelectedParking: boolean,
   hasSelectedSeats: boolean,
-  selectedAccessibility: string[],
+  selectedAccessibility: {
+    hasWheelchair: boolean;
+    hasRestroom: boolean;
+    hasRamps: boolean;
+    hasEmergencyExits: boolean;
+    hasElevator: boolean;
+    hasParking: boolean;
+    hasHearingAid: boolean;
+    hasVisualAid: boolean;
+    hasCompanion: boolean;
+    hasServiceDogsAllowed: boolean;
+    hasSubtitles: boolean;
+  },
 ) => {
-  let selected = selectedAccessibility.length;
+  // Count how many accessibility options are enabled (true)
+  const accessibilityCount = Object.values(selectedAccessibility).filter((val) => val === true).length;
+
+  let selected = accessibilityCount;
   if (hasSelectedParking) selected++;
   if (hasSelectedSeats) selected++;
+
   return selected !== 0 ? `${selected} selected` : null;
 };
 

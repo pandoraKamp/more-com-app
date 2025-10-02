@@ -2,6 +2,20 @@ import { useMemo } from 'react';
 import dayjs, { Dayjs } from 'dayjs';
 import { Entity, EventEntity, VenueEntity } from '../types/events';
 
+type AccessibilityFilters = {
+  hasWheelchair: boolean;
+  hasRestroom: boolean;
+  hasRamps: boolean;
+  hasEmergencyExits: boolean;
+  hasElevator: boolean;
+  hasParking: boolean;
+  hasHearingAid: boolean;
+  hasVisualAid: boolean;
+  hasCompanion: boolean;
+  hasServiceDogsAllowed: boolean;
+  hasSubtitles: boolean;
+};
+
 type UseFilteredEventsParams = {
   shouldFilter: boolean;
   events: Entity<EventEntity>;
@@ -13,7 +27,7 @@ type UseFilteredEventsParams = {
   range: { startDate: Dayjs; endDate: Dayjs };
   hasSelectedNearMe: boolean;
   nearbyVenues: number[];
-  selectedAccessibility: number[];
+  selectedAccessibility: AccessibilityFilters;
   hasSelectedParking: boolean;
   hasSelectedSeats: boolean;
   tags: string[];
@@ -43,7 +57,7 @@ export function useFilteredEvents({
     const end = range.endDate || start;
     const hasAreaFilter = selectedAreas.length > 0;
     const hasSubCategoryFilter = selectedSubCategoryIds.length > 0;
-    const hasAccessibilityFilter = selectedAccessibility.length > 0;
+    const hasAccessibilityFilter = Object.values(selectedAccessibility).some((val) => val === true);
     const nearbyVenueSet = new Set(nearbyVenues);
     const selectedAreaSet = new Set(selectedAreas);
     const startTs = dayjs(start).startOf('day').valueOf();
@@ -94,9 +108,19 @@ export function useFilteredEvents({
       }
 
       // 6. Filter by accessibility
-      if (hasAccessibilityFilter) {
-        const isAccessible = selectedAccessibility.some((acc: number) => event.accessibility.includes(acc));
-        if (!isAccessible) return false;
+      if (hasAccessibilityFilter && event.accessibilityOptions) {
+        // Check if event matches ALL selected accessibility requirements
+        const matchesAllRequirements = Object.keys(selectedAccessibility).every((key) => {
+          const accessKey = key as keyof AccessibilityFilters;
+          // If the filter is enabled (true), check if event has that feature
+          if (selectedAccessibility[accessKey] === true) {
+            return event.accessibilityOptions?.[accessKey] === true;
+          }
+          // If filter is not enabled, it doesn't matter what the event has
+          return true;
+        });
+
+        if (!matchesAllRequirements) return false;
       }
 
       // 7. Filter by parking

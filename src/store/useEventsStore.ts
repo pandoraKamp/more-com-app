@@ -5,6 +5,7 @@ import { MMKV } from 'react-native-mmkv';
 import {
   CarouselEventEntity,
   Entity,
+  EventEntity,
   HomeEventEntity,
   HomeVenueEntity,
   KeywordEntity,
@@ -39,6 +40,10 @@ type EventStoreState = {
     ids: string[];
   };
   events: {
+    byId: Record<number, any>;
+    ids: number[];
+  };
+  eventSettings: {
     byId: Record<number, any>;
     ids: number[];
   };
@@ -92,6 +97,7 @@ type EventStoreState = {
     subCategories: Entity<{ name: string; id: number }>;
     tags: string[];
   }) => void;
+  setEvents: ({ events }: { events: Entity<any> }) => void;
   setSelectedTags: (tags: string[]) => void;
   recentlySearchedVenues: number[];
   setRecentlySearchedVenues: (venueIds: number[]) => void;
@@ -130,6 +136,10 @@ const useEventStore = create(
         ids: [],
       },
       events: {
+        byId: {},
+        ids: [],
+      },
+      eventSettings: {
         byId: {},
         ids: [],
       },
@@ -187,6 +197,10 @@ const useEventStore = create(
           subCategories,
           tags,
         })),
+      setEvents: ({ events }) =>
+        set(() => ({
+          events,
+        })),
       setSelectedTags: (selectedTags: string[]) => set({ selectedTags }),
       setRecentlySearchedEvents: (eventIds: number[] | ((prev: number[]) => number[])) =>
         set((state) => ({
@@ -205,15 +219,20 @@ const useEventStore = create(
       setSelectedSubCategoryIds: (ids) => set({ selectedSubCategoryIds: ids }),
       addSubCategory: (id) => {
         const prev = get().selectedSubCategoryIds;
-        set({ selectedSubCategoryIds: [id, ...prev] });
+        if (!prev.includes(id)) {
+          set({ selectedSubCategoryIds: [id, ...prev] });
+        }
       },
 
       removeSubCategory: (id) => {
         const prev = get().selectedSubCategoryIds;
-        set({ selectedSubCategoryIds: prev.filter((sid) => sid !== id) });
+        const filtered = prev.filter((sid) => sid !== id);
+        if (filtered.length !== prev.length) {
+          set({ selectedSubCategoryIds: filtered });
+        }
       },
-      favourites: [],
-      setFavourites: (ids) => set({ favourites: ids }),
+      favourites: { byId: {}, ids: [] },
+      setFavourites: (favs: { byId: EventEntity; ids: number[] }) => set({ favourites: favs }),
       setLoading: (loading: boolean) => set({ loading }),
       error: false,
       setError: (error: boolean) => set({ error }),

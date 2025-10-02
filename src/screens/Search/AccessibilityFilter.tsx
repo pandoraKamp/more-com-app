@@ -9,6 +9,21 @@ import Divider from '@components/Divider';
 import { Theme } from '@theme';
 import { ACCESSIBILITY_OPTIONS } from '../../constants/search';
 
+// Map ACCESSIBILITY_OPTIONS to accessibilityOptions object keys
+const ACCESSIBILITY_KEY_MAP: Record<number, keyof typeof ACCESSIBILITY_OPTIONS> = {
+  1: 'hasWheelchair',
+  2: 'hasRestroom',
+  3: 'hasRamps',
+  4: 'hasEmergencyExits',
+  5: 'hasElevator',
+  6: 'hasParking',
+  7: 'hasHearingAid',
+  8: 'hasVisualAid',
+  9: 'hasCompanion',
+  10: 'hasServiceDogsAllowed',
+  11: 'hasSubtitles',
+};
+
 const AccessibilityFilter = () => {
   const { control } = useFormContext();
   const {
@@ -23,12 +38,11 @@ const AccessibilityFilter = () => {
     field: { value: hasSelectedSeats, onChange: onChangeSeats },
   } = useController({ name: 'hasSelectedSeats', control });
 
-  const toggleSelection = (acc: string) => {
-    onChangeAccessibility(
-      selectedAccessibility.includes(acc)
-        ? selectedAccessibility.filter((r) => r !== acc)
-        : [...selectedAccessibility, acc],
-    );
+  const toggleAccessibility = (key: string) => {
+    onChangeAccessibility({
+      ...selectedAccessibility,
+      [key]: !selectedAccessibility[key],
+    });
   };
 
   const sections = useMemo(
@@ -42,19 +56,19 @@ const AccessibilityFilter = () => {
       {
         id: 2,
         title: 'Parking',
-        data: ['Yes', 'No'].map((value) => ({
-          id: value,
-          text: value,
-        })),
+        data: [
+          { id: 1, text: 'Yes' },
+          { id: 0, text: 'No' },
+        ],
         type: 'parking',
       },
       {
         id: 3,
         title: 'Available seats',
-        data: ['Yes', 'No'].map((value) => ({
-          id: value,
-          text: value,
-        })),
+        data: [
+          { id: 1, text: 'Yes' },
+          { id: 0, text: 'No' },
+        ],
         type: 'seats',
       },
     ],
@@ -62,42 +76,43 @@ const AccessibilityFilter = () => {
   );
 
   const renderItem = useCallback(
-    ({ item, section }: { item: { id: string; text: string }; section: { type: string } }) => {
+    ({ item, section }: { item: { id: number; text: string }; section: { type: string } }) => {
       let isSelected = false;
       let onToggle = () => {};
 
       if (section.type === 'accessibility') {
-        isSelected = selectedAccessibility.includes(item.id);
-        onToggle = () => toggleSelection(item.id);
+        const accessKey = ACCESSIBILITY_KEY_MAP[item.id];
+        isSelected = selectedAccessibility[accessKey] === true;
+        onToggle = () => toggleAccessibility(accessKey);
       } else if (section.type === 'parking') {
         // Determine isSelected only if hasSelectedParking is not null
         isSelected =
           hasSelectedParking !== null &&
-          ((item.id === 'Yes' && hasSelectedParking === true) || (item.id === 'No' && hasSelectedParking === false));
+          ((item.id === 1 && hasSelectedParking === true) || (item.id === 0 && hasSelectedParking === false));
 
         onToggle = () => {
-          if (item.id === 'Yes') {
+          if (item.id === 1) {
             // Toggle Yes selection
             if (hasSelectedParking === true) {
-              onChangeParking(null); // Deselect
+              onChangeParking(null);
             } else {
-              onChangeParking(true); // Select Yes
+              onChangeParking(true);
             }
           } else {
             // Toggle No selection
             if (hasSelectedParking === false) {
-              onChangeParking(null); // Deselect
+              onChangeParking(null); 
             } else {
-              onChangeParking(false); // Select No
+              onChangeParking(false);
             }
           }
         };
       } else if (section.type === 'seats') {
         isSelected =
           hasSelectedSeats !== null &&
-          ((item.id === 'Yes' && hasSelectedSeats === true) || (item.id === 'No' && hasSelectedSeats === false));
+          ((item.id === 1 && hasSelectedSeats === true) || (item.id === 0 && hasSelectedSeats === false));
         onToggle = () => {
-          if (item.id === 'Yes') {
+          if (item.id === 1) {
             if (hasSelectedSeats === true) {
               onChangeSeats(null);
             } else {

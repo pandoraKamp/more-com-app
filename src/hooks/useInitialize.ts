@@ -1,4 +1,4 @@
-import { useEffect, useCallback, useRef, useMemo } from 'react';
+import { useEffect, useCallback, useRef, useMemo, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 import { fetchUser } from '@api';
@@ -7,6 +7,7 @@ import {
   mapCarouselEventData,
   mapCategoriesData,
   mapEventGroups,
+  mapEventSettings,
   mapHomeEventData,
   mapHomeVenueData,
   mapKeywordsData,
@@ -17,6 +18,7 @@ import { mapUserData } from '../mappings/getUser';
 import {
   fetchCarouselEvents,
   fetchEventGroups,
+  fetchEventSettings,
   fetchHomeEvents,
   fetchHomeVenues,
   fetchKeywords,
@@ -28,6 +30,7 @@ import { getCount } from '../api/notifications';
 import {
   CarouselResponse,
   EventGroupResponse,
+  EventSettingsResponse,
   HomeEventEntity,
   HomeVenueResponse,
   KeywordResponse,
@@ -68,6 +71,7 @@ const useInitialize = () => {
     setKeywords,
     setEventGroupData,
     setVenueData,
+    setEvents,
   } = useEventStore();
 
   // Reset error state on initialization and before any API calls
@@ -110,6 +114,19 @@ const useInitialize = () => {
       console.log('error fetching user');
     },
   });
+  const { mutate: getEventSettings, isLoading: eventSettingsLoading } = useMutation({
+    mutationFn: fetchEventSettings,
+    onSuccess: (result: EventSettingsResponse) => {
+      const currentEvents = useEventStore?.getState()?.events;
+      const updatedEvents = mapEventSettings({ events: currentEvents, eventsSettings: result });
+      setEvents({ events: updatedEvents });
+      markAsFetched('eventSettings');
+    },
+    onError: (error) => {
+      setError(true);
+      markAsFetched('eventSettings');
+    },
+  });
   const { mutate: getEventGroups, isLoading: eventGroupsLoading } = useMutation({
     mutationFn: fetchEventGroups,
     onSuccess: (result: EventGroupResponse) => {
@@ -123,6 +140,7 @@ const useInitialize = () => {
         tags: result.tags,
       });
       markAsFetched('eventGroups');
+      getEventSettings();
     },
     onError: (error) => {
       console.log('EventGroups API failed:', error);

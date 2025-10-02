@@ -14,6 +14,7 @@ import {
   HomeKeyword,
   CarouselEventEntity,
   CarouselResponse,
+  EventSettingsResponse,
 } from '../types/events';
 import { ACCESSIBILITY_OPTIONS } from '../constants/search';
 
@@ -177,15 +178,15 @@ export const mapEventSettings = ({
   eventsSettings,
 }: {
   events: Entity<EventEntity>;
-  eventsSettings: EventGroupResponse;
+  eventsSettings: EventSettingsResponse | null;
 }): Entity<EventEntity> => {
-  if (!eventsSettings) {
+  if (!eventsSettings || !events) {
     return events;
   }
 
-  const byId: Record<string, EventEntity> = {};
-  const ids: string[] = [];
+  const byId: Record<string, EventEntity> = { ...events.byId };
 
+  // Update only the events that have settings
   eventsSettings.forEach((eventSetting) => {
     const eventId = eventSetting.eventGroupId;
     const existingEvent = events.byId[eventId];
@@ -193,27 +194,14 @@ export const mapEventSettings = ({
     if (existingEvent) {
       byId[eventId] = {
         ...existingEvent,
-        accessibilityOptions: {
-          hasWheelchair: eventSetting.hasWheelchair,
-          hasRestroom: eventSetting.hasRestroom,
-          hasRamps: eventSetting.hasRamps,
-          hasEmergencyExits: eventSetting.hasEmergencyExits,
-          hasElevator: eventSetting.hasElevator,
-          hasParking: eventSetting.hasParking,
-          hasHearingAid: eventSetting.hasHearingAid,
-          hasVisualAid: eventSetting.hasVisualAid,
-          hasCompanion: eventSetting.hasCompanion,
-          hasServiceDogsAllowed: eventSetting.hasServiceDogsAllowed,
-          hasSubtitles: eventSetting.hasSubtitles,
-        },
+        accessibilityOptions: eventSetting.accessibilityOptions,
         hasParking: eventSetting.hasParking,
         hasSeats: eventSetting.hasSeats,
       };
     }
-    ids.push(eventId);
   });
 
-  return { byId, ids };
+  return { byId, ids: events.ids };
 };
 
 export const mapVenueData = (

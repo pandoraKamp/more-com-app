@@ -7,14 +7,34 @@ export type Entity<Type> = {
 
 export type EventEntity = {
   id: number;
+  cmsNodeId?: number;
   categoryId: string;
   subCategoryIds: string[];
   name: string;
   dates: string[];
+  dateCreated?: Dayjs;
   venueId: number;
+  venue?: string;
   imageUrl: string;
   redirectUrl: string;
+  hasAvailableSeats?: boolean;
+  popularity?: number;
   tags: string[];
+  accessibilityOptions?: {
+    hasWheelchair: boolean;
+    hasRestroom: boolean;
+    hasRamps: boolean;
+    hasEmergencyExits: boolean;
+    hasElevator: boolean;
+    hasParking: boolean;
+    hasHearingAid: boolean;
+    hasVisualAid: boolean;
+    hasCompanion: boolean;
+    hasServiceDogsAllowed: boolean;
+    hasSubtitles: boolean;
+  };
+  hasParking?: boolean;
+  hasSeats?: boolean;
 };
 
 export type HomeEventEntity = {
@@ -93,6 +113,39 @@ export type EventGroupResponse = {
   tags: string[];
   categoryRelations: CategoryRelations[];
   venues: EventGroupVenue[];
+};
+
+export type EventSettingsResponse = EventSettings[];
+
+export type EventSettings = {
+  eventId: number;
+  eventGroupId: number;
+  venueId: number;
+  eventDate: string;
+  producername: string;
+  hasSeats: boolean;
+  hasParking: boolean;
+  intermission: number;
+  durationInMinutes: number;
+  accessibilityOptions: {
+    hasWheelchair: boolean;
+    hasRestroom: boolean;
+    hasRamps: boolean;
+    hasEmergencyExits: boolean;
+    hasElevator: boolean;
+    hasParking: boolean;
+    hasHearingAid: boolean;
+    hasVisualAid: boolean;
+    hasCompanion: boolean;
+    hasServiceDogsAllowed: boolean;
+    hasSubtitles: boolean;
+  };
+  accessInfo: string;
+  supportsVenueHourExclusion: boolean;
+  isUpdateAllowed: boolean;
+  iscancellationAllowed: boolean;
+  checkInDateFrom: string;
+  saleBefore: string;
 };
 
 export type HomeVenue = {
