@@ -36,5 +36,8 @@
        <meta-data
         android:name="com.huawei.hms.client.appid" 
         android:value="DAEDAN6sTgwKhSQqolM7Pht0aUmmd3ft3KZbEuoOywPbyv5kJbU4aWraYUkFRKykKr8DO77cOYR8rC5RDjS94JVh6qmO6638Pi1TTQ==" />
+        <meta-data
+        android:name="com.google.android.geo.API_KEY"
+        android:value="AIzaSyAdWephG02069OjmUMrQErczYdG5gCeX-c" />
     </application>
 </manifest>
