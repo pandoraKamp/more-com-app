@@ -13,7 +13,6 @@ const OrderHistorySkeleton = () => {
   return (
     <View style={styles.container}>
       <SkeletonContent
-        containerStyle={{ flex: 1 }}
         isLoading={true}
         boneColor={Theme.colors.grey[600]}
         layout={[{ key: 'status', width: width - 32 - 16, height: 16, borderRadius: 4 }]}
@@ -21,7 +20,7 @@ const OrderHistorySkeleton = () => {
       <Spacer spacing={12} />
       <View style={{ flexDirection: 'row' }}>
         <SkeletonContent
-          containerStyle={{ flex: 1 }}
+          containerStyle={{ left: 0 }}
           isLoading={true}
           boneColor={Theme.colors.grey[600]}
           layout={[{ key: 'photo', width: 84, height: 84, borderRadius: 8 }]}
@@ -29,7 +28,6 @@ const OrderHistorySkeleton = () => {
         <Spacer spacing={8} horizontal />
         <>
           <SkeletonContent
-            containerStyle={{ flex: 3 }}
             isLoading={true}
             boneColor={Theme.colors.grey[600]}
             layout={[
