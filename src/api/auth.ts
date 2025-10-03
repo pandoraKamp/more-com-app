@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 import Config from 'react-native-config';
 import { prefetchConfiguration, authorize, refresh, revoke } from 'react-native-app-auth';
-import axios from 'axios';
+import httpClient from './httpClient';
 
 const config = {
   issuer: Config.AUTH_ISSUER,
@@ -73,7 +73,7 @@ export const getUserCookie = async ({
   };
 
   try {
-    const response = await axios.post('https://www.more.com/_api/onboarding/token-signin', payload, {});
+    const response = await httpClient.post('https://www.more.com/_api/onboarding/token-signin', payload, {});
     return response.data;
   } catch (error) {
     console.error('API error:', error);

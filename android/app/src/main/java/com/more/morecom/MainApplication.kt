@@ -1,7 +1,8 @@
 
 package com.more.morecom
- 
+
 import android.app.Application
+import android.util.Log
 import com.facebook.react.PackageList
 import com.facebook.react.ReactApplication
 import com.facebook.react.ReactHost
@@ -11,9 +12,18 @@ import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.load
 import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
 import com.facebook.react.defaults.DefaultReactNativeHost
 import com.facebook.react.soloader.OpenSourceMergedSoMapping
+import com.facebook.react.modules.network.OkHttpClientProvider
+import com.facebook.react.modules.network.ReactCookieJarContainer
 import com.facebook.soloader.SoLoader
 import com.intercom.reactnative.IntercomModule
 import com.huawei.hms.maps.MapsInitializer
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
+import java.security.cert.X509Certificate
+import java.util.concurrent.TimeUnit
+import javax.net.ssl.SSLContext
+import javax.net.ssl.TrustManager
+import javax.net.ssl.X509TrustManager
 
 class MainApplication : Application(), ReactApplication {
  
@@ -21,8 +31,8 @@ class MainApplication : Application(), ReactApplication {
       object : DefaultReactNativeHost(this) {
         override fun getPackages(): List<ReactPackage> =
             PackageList(this).packages.apply {
-              // Packages that cannot be autolinked yet can be added manually here, for example:
-              // add(MyReactNativePackage())
+              // Add custom HTTP module for HMS compatibility
+              add(HttpPackage())
             }
  
         override fun getJSMainModuleName(): String = "index"
@@ -36,6 +46,42 @@ class MainApplication : Application(), ReactApplication {
   override val reactHost: ReactHost
     get() = getDefaultReactHost(applicationContext, reactNativeHost)
  
+  init {
+    // Configure OkHttp BEFORE anything else - must be done in init block
+    try {
+      val loggingInterceptor = HttpLoggingInterceptor { message ->
+        Log.d("OkHttp", message)
+      }.apply {
+        level = HttpLoggingInterceptor.Level.BODY
+      }
+
+      // Create a trust manager that trusts all certificates (DEBUG ONLY)
+      val trustAllCerts = arrayOf<TrustManager>(object : X509TrustManager {
+        override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) {}
+        override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) {}
+        override fun getAcceptedIssuers(): Array<X509Certificate> = arrayOf()
+      })
+
+      val sslContext = SSLContext.getInstance("TLS")
+      sslContext.init(null, trustAllCerts, java.security.SecureRandom())
+
+      val client = OkHttpClient.Builder()
+        .addInterceptor(loggingInterceptor)
+        .sslSocketFactory(sslContext.socketFactory, trustAllCerts[0] as X509TrustManager)
+        .hostnameVerifier { _, _ -> true }
+        .cookieJar(ReactCookieJarContainer())
+        .connectTimeout(30, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .writeTimeout(30, TimeUnit.SECONDS)
+        .build()
+
+      OkHttpClientProvider.setOkHttpClientFactory { client }
+      Log.d("MainApplication", "Custom OkHttpClient configured successfully in init block")
+    } catch (e: Exception) {
+      Log.e("MainApplication", "Error configuring OkHttpClient in init block", e)
+    }
+  }
+
   override fun onCreate() {
     super.onCreate()
     SoLoader.init(this, OpenSourceMergedSoMapping)
@@ -46,9 +92,9 @@ class MainApplication : Application(), ReactApplication {
     IntercomModule.initialize(
       this,
       "android_sdk-890ac696254d2f7a8f862f7a81d0a659b2ad7a23",
-      "emurbqpt"                                           
+      "emurbqpt"
     )
-    MapsInitializer.setApiKey("DAEDAN6sTgwKhSQqolM7Pht0aUmmd3ft3KZbEuoOywPbyv5kJbU4aWraYUkFRKykKr8DO77cOYR8rC5RDjS94JVh6qmO6638Pi1TTQ=="); 
+    MapsInitializer.setApiKey("DAEDAN6sTgwKhSQqolM7Pht0aUmmd3ft3KZbEuoOywPbyv5kJbU4aWraYUkFRKykKr8DO77cOYR8rC5RDjS94JVh6qmO6638Pi1TTQ==");
     MapsInitializer.initialize(this, "DAEDAN6sTgwKhSQqolM7Pht0aUmmd3ft3KZbEuoOywPbyv5kJbU4aWraYUkFRKykKr8DO77cOYR8rC5RDjS94JVh6qmO6638Pi1TTQ==");
   }
 }

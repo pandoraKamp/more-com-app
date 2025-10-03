@@ -42,6 +42,7 @@
     "react-native-actions-sheet": "^0.9.7",
     "react-native-animated-dots-carousel": "^2.0.1",
     "react-native-app-auth": "^8.0.3",
+    "react-native-blob-util": "^0.22.2",
     "react-native-calendars": "^1.1312.0",
     "react-native-codegen": "^0.70.7",
     "react-native-config": "1.5.0",
@@ -75,6 +76,7 @@
     "react-native-toast-message": "^2.2.1",
     "react-native-vector-icons": "10.0.1",
     "react-native-webview": "^13.13.2",
+    "reactotron-plugin-zustand": "^2.0.8",
     "uuid": "^13.0.0",
     "zustand": "^4.4.1"
   },
