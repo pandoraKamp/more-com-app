@@ -120,16 +120,6 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     };
     const leaves = superClusterRef?.current?.getLeaves(id, Infinity) || [];
 
-    // Temporary debug for Android only
-    if (Platform.OS === 'android' && leaves.length > 0) {
-      console.log('🔍 Cluster Debug - selectedEventId:', selectedEventId);
-      console.log('🔍 Cluster Debug - leaves count:', leaves.length);
-      console.log('🔍 Cluster Debug - first leaf keys:', Object.keys(leaves[0]));
-      if (leaves[0].properties) {
-        console.log('🔍 Cluster Debug - first leaf properties keys:', Object.keys(leaves[0].properties));
-      }
-    }
-
     // Try to find the selected event in the cluster using coordinate matching since eventId might not be preserved
     const isClusterSelected = leaves.some((leaf: any) => {
       // First check if eventId exists anywhere in the structure
@@ -146,10 +136,6 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
             const coordsMatch =
               Math.abs(leafCoord[1] - selectedPoint.coordinates.latitude) < 0.0001 &&
               Math.abs(leafCoord[0] - selectedPoint.coordinates.longitude) < 0.0001;
-
-            if (Platform.OS === 'android' && coordsMatch) {
-              console.log('🎯 Found match by coordinates for eventId:', selectedEventId);
-            }
             return coordsMatch;
           }
         }
@@ -172,10 +158,6 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
         onPress(cluster);
       }
     };
-
-    if (Platform.OS === 'android') {
-      console.log(`🎯 Rendering cluster ${id} with isClusterSelected: ${isClusterSelected}`);
-    }
 
     return (
       <Marker
