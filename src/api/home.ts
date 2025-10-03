@@ -27,7 +27,7 @@ export const fetchCarouselEvents = async () => {
     const response = await axios.get<HomeEventEntity>('https://preview.more.com/_api/home/carousel-eventgroups', {
        params: {
         country: country,
-        lang: language,
+        language: language,
       },
     });
     return response.data;
