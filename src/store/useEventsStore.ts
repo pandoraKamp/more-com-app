@@ -254,6 +254,10 @@ const useEventStore = create(
             byId: {},
             ids: [],
           },
+          carouselEvents: {
+            byId: {},
+            ids: [],
+          },
           homeVenues: {
             byId: {},
             ids: [],
