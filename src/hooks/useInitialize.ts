@@ -40,7 +40,7 @@ import { useFavourites } from './useFavourites';
 
 const useInitialize = () => {
   const { user: appUser, setUser, selectedLanguage, selectedCountry } = useUserStore();
-  const { tokens, isAuthenticated, setAuthCookie } = useAuthStore();
+  const { tokens, isAuthenticated, authCookie, setAuthCookie } = useAuthStore();
   const { notificationId, visitorNotificationId, setNotificationId, setUnreadNotifications } = useNotificationsStore();
   const {
     setHomeVenues,
@@ -230,7 +230,19 @@ const useInitialize = () => {
       markAsFetched('homeVenues');
     },
   });
+  const { mutate: getAuthCookie, isLoading: cookieLoading } = useMutation({
+    mutationFn: getUserCookie,
+    onSuccess: (result: string) => {
+      setAuthCookie(result);
+      markAsFetched('authCookie');
+    },
+    onError: (error) => {
+      setError(true);
+      markAsFetched('authCookie');
+    },
+  });
 
+  // Single effect to handle all API calls - prevents duplicate calls
   useEffect(() => {
     // Only fetch if we haven't already fetched for this locale
     if (!hasBeenFetched('homeVenues')) {
@@ -320,6 +332,12 @@ const useInitialize = () => {
     return () => subscription.remove();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      getAuthCookie({ AccessToken: tokens?.accessToken, IdToken: tokens?.idToken, RefreshToken: tokens?.refreshToken });
+    }
+  }, [isAuthenticated, tokens]);
 
   useEffect(() => {
     const loading =

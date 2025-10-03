@@ -73,7 +73,7 @@ export const getUserCookie = async ({
   };
 
   try {
-    const response = await axios.post('https://preview.more.com/_api/onboarding/token-signin', payload, {});
+    const response = await axios.post('https://www.more.com/_api/onboarding/token-signin', payload, {});
     return response.data;
   } catch (error) {
     console.error('API error:', error);
