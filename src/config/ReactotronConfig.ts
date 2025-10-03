@@ -14,14 +14,20 @@ declare global {
   }
 }
 
-// Get local IP for Android physical devices
+// Get local IP for wireless debugging
 const getReactotronHost = () => {
-  // For iOS simulator and Android emulator, use localhost
-  if (__DEV__ && Platform.OS === 'android') {
-    // For Android emulator, use 10.0.2.2 (maps to localhost on the host machine)
-    const scriptURL = NativeModules.SourceCode?.scriptURL;
-    const scriptHostname = scriptURL?.split('://')[1]?.split(':')[0];
-    return scriptHostname || '10.0.2.2';
+  if (__DEV__) {
+    if (Platform.OS === 'android') {
+      // For Android with USB, use adb reverse
+      // Run: adb reverse tcp:9090 tcp:9090
+      console.log('Reactotron connecting to: localhost (use adb reverse tcp:9090 tcp:9090)');
+      return 'localhost';
+    } else {
+      // For iOS wireless debugging, use your Mac's local IP
+      const localIP = '192.168.2.63';
+      console.log(`Reactotron connecting to: ${localIP}`);
+      return localIP;
+    }
   }
   return 'localhost';
 };
@@ -38,7 +44,7 @@ if (__DEV__) {
         ignoreUrls: /\/(logs|symbolicate)$/,
       },
       editor: false,
-      errors: { veto: (stackFrame) => false },
+      errors: false,
       overlay: false,
     })
     .use(require('reactotron-react-native').networking())
@@ -60,7 +66,6 @@ if (__DEV__) {
   tron.onCustomCommand({
     command: 'clearAuthStore',
     handler: () => {
-      console.log('Clearing auth store...');
       // You can add logic to clear auth store if needed
     },
     title: 'Clear Auth Store',
