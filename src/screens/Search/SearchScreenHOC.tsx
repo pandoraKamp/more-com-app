@@ -1,7 +1,6 @@
 import React, { useCallback, useMemo } from 'react';
 import { Dimensions, FlatList, Platform, StyleSheet, View } from 'react-native';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
-import { useFocusEffect } from '@react-navigation/native';
 
 import useEventStore from '../../store/useEventsStore';
 
@@ -18,6 +17,7 @@ const SearchScreenHOC = () => {
   const { venues, categories, loading } = useEventStore();
 
   const hasCategories = useMemo(() => categories.ids.length > 1, [categories]);
+  const showSkeleton = loading && venues.ids.length === 0;
 
   const TileSkeleton = useMemo(
     () => () => {
@@ -35,7 +35,7 @@ const SearchScreenHOC = () => {
     [],
   );
 
-  if (venues.ids.length === 0 || loading) {
+  if (showSkeleton) {
     return (
       <Container>
         <FlatList

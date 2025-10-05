@@ -1,8 +1,9 @@
 import React, { useCallback, useMemo } from 'react';
-import { StyleSheet, Text, FlatList, Dimensions, ScrollView, Platform, Pressable } from 'react-native';
+import { StyleSheet, Text, FlatList, Dimensions, ScrollView, Platform, Pressable, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import useEventStore from '../../store/useEventsStore';
 import { useUserStore } from '@store';
@@ -14,6 +15,7 @@ import Container from '@components/Container';
 import { Theme } from '@theme';
 import { CATEGORIES } from '../../constants/search';
 import CategoryTile from './CategoryTile';
+import MapButton from './MapButton';
 
 const { width: screenWidth } = Dimensions.get('window');
 
@@ -24,6 +26,7 @@ const SearchLandingScreen = () => {
   const categories = useEventStore((state) => state.categories.ids);
   const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
   const tabBarHeight = useBottomTabBarHeight();
+  const { top, bottom } = useSafeAreaInsets();
 
   const menuItems = useMemo(() => {
     const filteredCategories = categories.filter((categoryId: string) => CATEGORIES.includes(categoryId));
@@ -96,15 +99,15 @@ const SearchLandingScreen = () => {
           >
             {venues.ids.map((venueId: string) => renderVenue(venueId))}
           </ScrollView>
-          <Spacer spacing={300} />
+          <Spacer spacing={tabBarHeight + 32} />
         </>
       );
     },
-    [navigation, venues],
+    [navigation, venues, tabBarHeight],
   );
 
   return (
-    <Container>
+    <View style={[{ paddingTop: top, paddingBottom: bottom }, styles.container]}>
       <SearchHeader onPress={() => navigation.navigate('SearchScreen')} />
       <FlatList
         data={menuItems}
@@ -116,12 +119,13 @@ const SearchLandingScreen = () => {
         showsVerticalScrollIndicator={false}
         columnWrapperStyle={{ justifyContent: 'space-between' }}
       />
-    </Container>
+      <MapButton />
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { backgroundColor: Theme.colors.grey[300], flex: 1 },
+  container: { backgroundColor: Theme.colors.grey[300], flex: 1, paddingHorizontal: 16 },
   title: {
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body2,

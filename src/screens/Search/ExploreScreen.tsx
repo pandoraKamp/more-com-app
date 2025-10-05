@@ -1,11 +1,11 @@
 import React, { useCallback, useMemo, useRef, useState, useEffect } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Animated, { useSharedValue, useAnimatedScrollHandler, useAnimatedStyle } from 'react-native-reanimated';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useFormContext } from 'react-hook-form';
 import { useIsFocused, useFocusEffect } from '@react-navigation/native';
-import Animated from 'react-native-reanimated';
 
 import { useEventStore, useUserStore } from '@store';
 import { useFilteredEvents } from '../../hooks/useFilterEvents';
@@ -25,7 +25,6 @@ import ExploreSkeleton from './EmploreSkeleton';
 
 const PAGE_SIZE = 50;
 
-const Footer = () => <Spacer spacing={120} />;
 const Separator = () => <Spacer spacing={8} />;
 
 const EmptyState = () => {
@@ -43,7 +42,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const redirectUrl = route?.params?.redirectUrl || false;
   const previousCategory = route?.params?.previousCategory;
   const isFocused = useIsFocused();
-  const flatListRef = useRef<FlatList<number>>(null);
+  const flatListRef = useRef<any>(null);
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const favsRef = useRef<ActionSheetRef>(null);
   const { top, bottom } = useSafeAreaInsets();
@@ -55,6 +54,9 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const favourites = useEventStore((state) => state.favourites);
   const selectedTags = useEventStore((state) => state.selectedTags);
   const selectedCity = useEventStore((state) => state.selectedCity);
+  const selectedKeyWord = useEventStore((state) => state.selectedKeyWord);
+  const categories = useEventStore((state) => state.categories);
+  const subCategoryIds = useMemo(() => categories.byId[categoryId]?.subCategories || [], [categoryId]);
   const resetFilters = useEventStore((state) => state.resetFilters);
   const { onHeartPress } = useHeartToggle({
     onAuthRequired: () => favsRef.current?.show(),
@@ -85,6 +87,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
     FORM_FIELDS.SELECTED_TAGS,
   ]);
 
+  const HEADER_HEIGHT = selectedKeyWord || subCategoryIds.length === 0 ? 112 : 182;
   const nearbyVenueIds = useMemo(
     () => (isFocused && hasSelectedNearMe ? getNearbyVenues(venues.byId, venues.ids, userCoords, 200) : []),
     [isFocused, hasSelectedNearMe, userCoords, venues],
@@ -97,7 +100,27 @@ const ExploreScreen = ({ route, navigation }: any) => {
         : [...selectedAreas, ...selectedVenueIds],
     [isFocused, selectedAreas, selectedVenueIds, selectedCity],
   );
+  const scrollY = useSharedValue(0);
+  const listPaddingTop = useSharedValue(HEADER_HEIGHT + top);
 
+  const scrollHandler = useAnimatedScrollHandler({
+    onScroll: (event) => {
+      scrollY.value = event.contentOffset.y;
+    },
+  });
+
+  const AnimatedSpacer = useCallback(() => {
+    const animatedStyle = useAnimatedStyle(() => {
+      'worklet';
+      return {
+        height: listPaddingTop.value,
+      };
+    });
+
+    return <Animated.View style={animatedStyle} />;
+  }, [listPaddingTop]);
+
+  const Footer = useCallback(() => <Spacer spacing={120 + bottom} />, [bottom]);
   // Restore previous category when navigating back
   useEffect(() => {
     return () => {
@@ -119,6 +142,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
     }, []),
   );
 
+  //clear screen filters on unmount
   useEffect(() => {
     const unsubscribe = navigation.addListener('beforeRemove', resetScreen);
     return unsubscribe;
@@ -161,17 +185,13 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const paginatedEvents = useMemo(() => sortedEvents.slice(0, page * PAGE_SIZE), [sortedEvents, page]);
 
   // Show placeholder skeleton items while filtering
-  const displayData = shouldRunFiltering ? paginatedEvents : [1, 2, 3, 4, 5, 6, 7];
-
-  const [scrollHandler, setScrollHandler] = useState<any>(null);
+  const displayData = shouldRunFiltering ? paginatedEvents : [];
 
   const onPressFilters = () => actionSheetRef.current?.show();
   const onDismissFilters = () => actionSheetRef.current?.hide();
 
   const renderItem = useCallback(
     ({ item }: { item: number }) => {
-      if (!isFocused) return null;
-
       const event = events.byId[item];
       if (!event) return null;
 
@@ -181,21 +201,23 @@ const ExploreScreen = ({ route, navigation }: any) => {
       }`;
 
       return (
-        <GenericCard
-          id={item}
-          imageUrl={event.imageUrl}
-          title={event.name}
-          dates={event.dates}
-          venue={event.venue}
-          isFavorite={isFavorite}
-          isLoading={false}
-          style={{ width: '100%' }}
-          url={url}
-          onHeartPress={onHeartPress}
-        />
+        <View style={{ paddingHorizontal: 16 }}>
+          <GenericCard
+            id={item}
+            imageUrl={event.imageUrl}
+            title={event.name}
+            dates={event.dates}
+            venue={event.venue}
+            isFavorite={isFavorite}
+            isLoading={false}
+            style={{ width: '100%' }}
+            url={url}
+            onHeartPress={onHeartPress}
+          />
+        </View>
       );
     },
-    [isFocused, events, favourites, selectedCountry, selectedLanguage, onHeartPress],
+    [events, favourites, selectedCountry, selectedLanguage, onHeartPress],
   );
 
   if (!shouldRunFiltering && isFocused) {
@@ -203,41 +225,39 @@ const ExploreScreen = ({ route, navigation }: any) => {
   }
 
   return (
-    <View style={[styles.container, { paddingTop: top, paddingBottom: bottom }]}>
-      <View style={{ flex: 1 }}>
-        <AnimatedHeader
-          navigation={navigation}
-          redirectUrl={redirectUrl}
-          categoryId={categoryId}
-          isAllEvents={isAllEvents}
-          onPressFilters={onPressFilters}
-          onScrollHandler={setScrollHandler}
-        />
+    <View style={[ {paddingBottom: bottom }, styles.container]}>
+      <AnimatedHeader
+        navigation={navigation}
+        redirectUrl={redirectUrl}
+        categoryId={categoryId}
+        isAllEvents={isAllEvents}
+        onPressFilters={onPressFilters}
+        scrollY={scrollY}
+        listPaddingTop={listPaddingTop}
+      />
+      <Animated.FlatList
+        ref={flatListRef}
+        data={displayData}
+        bounces={false}
+        keyExtractor={(item) => item.toString()}
+        renderItem={renderItem}
+        ListEmptyComponent={EmptyState}
+        ListHeaderComponent={AnimatedSpacer}
+        onEndReached={() => setPage((p) => p + 1)}
+        onEndReachedThreshold={0.5}
+        showsVerticalScrollIndicator={false}
+        ItemSeparatorComponent={Separator}
+        ListFooterComponent={Footer}
+        initialNumToRender={20}
+        maxToRenderPerBatch={20}
+        windowSize={12}
+        removeClippedSubviews={false}
+        keyboardShouldPersistTaps="handled"
+        onScroll={scrollHandler}
+        scrollEventThrottle={16}
+      />
 
-        <Animated.FlatList
-          ref={flatListRef}
-          data={displayData}
-          bounces={false}
-          keyExtractor={(item) => item.toString()}
-          renderItem={renderItem}
-          onEndReached={() => setPage((p) => p + 1)}
-          onEndReachedThreshold={0.5}
-          contentContainerStyle={{
-            paddingHorizontal: 16,
-          }}
-          showsVerticalScrollIndicator={false}
-          ItemSeparatorComponent={Separator}
-          ListFooterComponent={Footer}
-          initialNumToRender={20}
-          maxToRenderPerBatch={20}
-          windowSize={12}
-          ListEmptyComponent={EmptyState}
-          onScroll={scrollHandler}
-          scrollEventThrottle={32}
-        />
-
-        <MapButton />
-      </View>
+      <MapButton />
       <FiltersSheet ref={actionSheetRef} onDismiss={onDismissFilters} />
       <LoginPrompt ref={favsRef} />
     </View>
@@ -246,17 +266,6 @@ const ExploreScreen = ({ route, navigation }: any) => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Theme.colors.grey[300] },
-  mapButton: {
-    position: 'absolute',
-    right: 16,
-    backgroundColor: Theme.colors.purple[500],
-    borderRadius: 24,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  mapButtonText: { color: Theme.colors.white, fontFamily: Theme.fonts.fontFamily.semibold, includeFontPadding: false },
   subCategoryText: {
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,

@@ -1,13 +1,9 @@
-import React, { useCallback } from 'react';
-import { View } from 'react-native';
-import Animated, {
-  useAnimatedScrollHandler,
-  useAnimatedStyle,
-  useSharedValue,
-  useDerivedValue,
-  withTiming,
-  Easing,
-} from 'react-native-reanimated';
+import React, { useMemo } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming, Easing } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { useEventStore } from '@store';
 
 import SearchHeader from './SearchHeader';
 import ExploreHeader from './ExploreHeader';
@@ -19,8 +15,9 @@ interface AnimatedHeaderProps {
   redirectUrl?: boolean | string;
   categoryId: string;
   isAllEvents: boolean;
+  scrollY: Animated.SharedValue<number>;
+  listPaddingTop: Animated.SharedValue<number>;
   onPressFilters: () => void;
-  onScrollHandler?: (handler: any) => void;
 }
 
 const AnimatedHeader: React.FC<AnimatedHeaderProps> = ({
@@ -28,103 +25,118 @@ const AnimatedHeader: React.FC<AnimatedHeaderProps> = ({
   redirectUrl,
   categoryId,
   isAllEvents,
+  scrollY,
+  listPaddingTop,
   onPressFilters,
-  onScrollHandler,
 }) => {
-  const searchH = useSharedValue(0);
-  const exploreH = useSharedValue(0);
-  const isCollapsed = useSharedValue(false);
-  const scrollY = useSharedValue(0);
+  const { top: topInset } = useSafeAreaInsets();
+  const selectedKeyWord = useEventStore((state) => state.selectedKeyWord);
+  const categories = useEventStore((state) => state.categories);
+  const subCategoryIds = useMemo(() => categories.byId[categoryId]?.subCategories || [], [categoryId]);
+
+  const SEARCH_HEADER_HEIGHT = 80;
+  const EXPLORE_HEADER_HEIGHT = selectedKeyWord || subCategoryIds.length === 0 ? 30 : 92;
+
   const lastScrollY = useSharedValue(0);
+  const isExpanded = useSharedValue(true);
 
-  const collapseProgressDV = useDerivedValue(() => {
-    return withTiming(isCollapsed.value ? 1 : 0, {
-      duration: 250,
-      easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+  // Opacity for search bar only
+  const searchBarOpacity = useAnimatedStyle(() => {
+    'worklet';
+    const currentScrollY = scrollY.value;
+    const delta = currentScrollY - lastScrollY.value;
+
+    // Determine if we should expand or collapse based on scroll direction
+    if (Math.abs(delta) > 2) {
+      if (delta > 0 && currentScrollY > 50) {
+        // Scrolling down - collapse
+        isExpanded.value = false;
+      } else if (delta < 0) {
+        // Scrolling up - expand
+        isExpanded.value = true;
+      }
+      lastScrollY.value = currentScrollY;
+    }
+
+    // Always expand when at the top
+    if (currentScrollY <= 0) {
+      isExpanded.value = true;
+    }
+
+    const targetOpacity = isExpanded.value ? 1 : 0;
+    const targetPadding = isExpanded.value
+      ? SEARCH_HEADER_HEIGHT + EXPLORE_HEADER_HEIGHT + topInset + 8
+      : SEARCH_HEADER_HEIGHT + topInset + 8;
+
+    // Update list padding
+    listPaddingTop.value = withTiming(targetPadding, {
+      duration: isExpanded.value ? 350 : 250,
+      easing: isExpanded.value ? Easing.bezier(0.4, 0.0, 0.2, 1) : Easing.bezier(0.25, 0.1, 0.25, 1),
     });
-  });
-
-  const exploreHeaderStyle = useAnimatedStyle(() => {
-    const measuredHeight = exploreH.value > 0 ? exploreH.value : undefined;
-    const targetHeight = isCollapsed.value ? 0 : measuredHeight;
 
     return {
-      height: targetHeight !== undefined ? withTiming(targetHeight, {
-        duration: 250,
-        easing: Easing.bezier(0.25, 0.1, 0.25, 1),
-      }) : undefined,
-      overflow: 'hidden',
+      opacity: withTiming(targetOpacity, {
+        duration: isExpanded.value ? 350 : 250,
+        easing: isExpanded.value ? Easing.bezier(0.4, 0.0, 0.2, 1) : Easing.bezier(0.25, 0.1, 0.25, 1),
+      }),
     };
   });
 
-  const scrollHandler = useAnimatedScrollHandler(
-    {
-      onScroll: (e) => {
-        const currentY = e.contentOffset.y;
-        const deltaY = currentY - lastScrollY.value;
+  // Opacity and height for ExploreHeader
+  const exploreStyle = useAnimatedStyle(() => {
+    'worklet';
+    const targetOpacity = isExpanded.value ? 1 : 0;
+    const targetHeight = isExpanded.value ? EXPLORE_HEADER_HEIGHT : 0;
 
-        if (Math.abs(deltaY) < 2) return;
-
-        if (currentY > 30 && deltaY > 5 && !isCollapsed.value) {
-          isCollapsed.value = true;
-        } else if ((deltaY < -5 || currentY < 20) && isCollapsed.value) {
-          isCollapsed.value = false;
-        }
-
-        lastScrollY.value = currentY;
-      },
-    },
-    [],
-  );
-
-  const onSearchLayout = (e: any) => {
-    const h = e.nativeEvent.layout.height || 0;
-    searchH.value = h;
-  };
-
-  const onExploreContentLayout = (e: any) => {
-    const h = e.nativeEvent.layout.height || 0;
-    if (h > 0) {
-      exploreH.value = h;
-    }
-  };
-
-  const resetAnimationState = useCallback(() => {
-    isCollapsed.value = false;
-    scrollY.value = 0;
-    lastScrollY.value = 0;
-  }, [isCollapsed, scrollY, lastScrollY]);
-
-  React.useEffect(() => {
-    const unsub = navigation.addListener('tabPress', () => {
-      resetAnimationState();
-    });
-    return unsub;
-  }, [navigation, resetAnimationState]);
-
-  React.useEffect(() => {
-    if (onScrollHandler) {
-      onScrollHandler(scrollHandler);
-    }
-  }, [onScrollHandler]);
+    return {
+      opacity: withTiming(targetOpacity, {
+        duration: isExpanded.value ? 350 : 250, // Slower when showing
+        easing: isExpanded.value ? Easing.bezier(0.4, 0.0, 0.2, 1) : Easing.bezier(0.25, 0.1, 0.25, 1),
+      }),
+      height: withTiming(targetHeight, {
+        duration: isExpanded.value ? 350 : 250, // Slower when showing
+        easing: isExpanded.value ? Easing.bezier(0.4, 0.0, 0.2, 1) : Easing.bezier(0.25, 0.1, 0.25, 1),
+      }),
+    };
+  });
 
   return (
-    <View style={{ backgroundColor: Theme.colors.grey[300] }}>
-      <View style={{ paddingHorizontal: 16 }} onLayout={onSearchLayout} collapsable={false}>
+    <View style={[styles.header, { paddingTop: topInset }]} pointerEvents="box-none">
+      <View style={[styles.searchHeader]} pointerEvents="box-none">
         <SearchHeader
           onPress={() => navigation.navigate('SearchScreen')}
           redirectUrl={redirectUrl}
-          collapseProgressSV={collapseProgressDV}
+          opacity={searchBarOpacity}
         />
       </View>
-
-      <Animated.View style={exploreHeaderStyle}>
-        <View onLayout={onExploreContentLayout} collapsable={false}>
-          <ExploreHeader categoryId={categoryId} isAllEvents={isAllEvents} onPressFilters={onPressFilters} />
-        </View>
+      <Animated.View style={[styles.exploreHeader, exploreStyle]} pointerEvents="box-none">
+        <ExploreHeader categoryId={categoryId} isAllEvents={isAllEvents} onPressFilters={onPressFilters} />
       </Animated.View>
     </View>
   );
 };
 
 export default AnimatedHeader;
+
+const styles = StyleSheet.create({
+  header: {
+    position: 'absolute',
+    zIndex: 1000,
+    left: 0,
+    right: 0,
+    top: 0,
+    width: '100%',
+    backgroundColor: Theme.colors.grey[300],
+  },
+  searchHeader: {
+    width: '100%',
+    height: 80,
+    backgroundColor: Theme.colors.grey[300],
+    paddingHorizontal: 16,
+  },
+  exploreHeader: {
+    width: '100%',
+    backgroundColor: Theme.colors.grey[300],
+    overflow: 'hidden',
+  },
+});
