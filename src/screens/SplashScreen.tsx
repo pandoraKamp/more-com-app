@@ -1,6 +1,6 @@
 // SplashScreen.js
 import React, { useEffect } from 'react';
-import { StyleSheet, SafeAreaView, Dimensions, View } from 'react-native';
+import { StyleSheet, SafeAreaView, Dimensions, View, Platform } from 'react-native';
 import LottieView from 'lottie-react-native';
 import { Theme } from '@theme';
 
@@ -21,7 +21,8 @@ const SplashScreen = ({ onAnimationFinish }) => {
         autoPlay
         loop={false}
         onAnimationFinish={handleFinish}
-        style={{ height, width }}
+        renderMode="SOFTWARE"
+        style={[StyleSheet.absoluteFillObject, Platform.OS === 'android' ? { transform: [{ scale: 1.08 }] } : null]}
       />
     </View>
   );

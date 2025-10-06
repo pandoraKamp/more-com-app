@@ -37,7 +37,7 @@ const SignIn = () => {
         source={gradient}
         autoPlay
         loop
-        renderMode="SOFTWARE" // Android-safe
+        renderMode="SOFTWARE"
         style={[StyleSheet.absoluteFillObject, Platform.OS === 'android' ? { transform: [{ scale: 1.08 }] } : null]}
       />
       <LottieView
