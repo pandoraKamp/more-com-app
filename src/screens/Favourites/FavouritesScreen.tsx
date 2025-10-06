@@ -1,10 +1,8 @@
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
-import { useFocusEffect } from '@react-navigation/native';
 import { useT } from '@transifex/react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Platform, RefreshControl, StyleSheet, View } from 'react-native';
+import { useCallback, useRef } from 'react';
+import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import CookieManager from '@react-native-cookies/cookies';
 
 import { useEventStore, useUserStore } from '@store';
 import GenericCard from '@screens/Search/GenericCard';
