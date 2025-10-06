@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { Alert, StatusBar, StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Alert, StatusBar, StyleSheet, View, Platform, AppState } from 'react-native';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 import Config from 'react-native-config';
 import { tx } from '@transifex/native';
@@ -14,7 +14,9 @@ import { Host } from 'react-native-portalize';
 
 import MemoryCache from '@utils/MemoryCache';
 import { configureLocale } from '@utils/localizationUtils';
-import { useUserStore } from '@store';
+import { useUserStore, useAuthStore } from '@store';
+import { setupAuthInterceptors } from '@api/authInterceptor';
+import { setRefreshing, setRefreshPromise, isCurrentlyRefreshing } from '@api/tokenRefreshManager';
 
 import InitializationWrapper from './InitializationWrapper';
 import RootNavigator from '@navigation/RootNavigation';
@@ -29,6 +31,20 @@ tx.init({
 
 const queryClient = new QueryClient();
 
+// Setup axios interceptors for iOS (Android uses native HTTP client with built-in refresh handling)
+if (Platform.OS === 'ios') {
+  setupAuthInterceptors();
+}
+
+// Helper function to check if token is expired or about to expire
+const isTokenExpired = (expirationDate?: string): boolean => {
+  if (!expirationDate) return true;
+  const expiration = new Date(expirationDate).getTime();
+  const now = Date.now();
+  const bufferTime = 5 * 60 * 1000; // 5 minutes buffer
+  return expiration - now < bufferTime;
+};
+
 // Online manager for Tanstack Query
 onlineManager.setEventListener((setOnline) => {
   return NetInfo.addEventListener((state) => {
@@ -39,7 +55,67 @@ onlineManager.setEventListener((setOnline) => {
 function App(): React.JSX.Element {
   const { user, selectedLanguage, setSelectedLanguage, selectedCountry, setSelectedCountry, setIsHuaweiDevice } =
     useUserStore();
+  const { tokens, isAuthenticated, refresh } = useAuthStore();
   const projectId = Config.CLARITY_APP_ID;
+  const appState = useRef(AppState.currentState);
+
+  // Refresh token when app comes back online if token is expired
+  useEffect(() => {
+    const unsubscribe = NetInfo.addEventListener(async (state) => {
+      if (state.isConnected && isAuthenticated && tokens) {
+        // Check if token is expired or about to expire
+        if (isTokenExpired(tokens.accessTokenExpirationDate) && !isCurrentlyRefreshing()) {
+          console.log('App came online with expired token, refreshing...');
+          setRefreshing(true);
+          const refreshOperation = refresh()
+            .then(() => {
+              console.log('Token refreshed successfully after coming online');
+            })
+            .catch((error) => {
+              console.error('Failed to refresh token after coming online:', error);
+            })
+            .finally(() => {
+              setRefreshing(false);
+            });
+          setRefreshPromise(refreshOperation);
+          await refreshOperation;
+        }
+      }
+    });
+
+    return () => unsubscribe();
+  }, [isAuthenticated, tokens, refresh]);
+
+  // Refresh token when app comes to foreground if token is expired
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', async (nextAppState) => {
+      if (appState.current.match(/inactive|background/) && nextAppState === 'active') {
+        // App has come to foreground
+        if (isAuthenticated && tokens) {
+          // Check if token is expired or about to expire
+          if (isTokenExpired(tokens.accessTokenExpirationDate) && !isCurrentlyRefreshing()) {
+            console.log('App came to foreground with expired token, refreshing...');
+            setRefreshing(true);
+            const refreshOperation = refresh()
+              .then(() => {
+                console.log('Token refreshed successfully after coming to foreground');
+              })
+              .catch((error) => {
+                console.error('Failed to refresh token after coming to foreground:', error);
+              })
+              .finally(() => {
+                setRefreshing(false);
+              });
+            setRefreshPromise(refreshOperation);
+            await refreshOperation;
+          }
+        }
+      }
+      appState.current = nextAppState;
+    });
+
+    return () => subscription.remove();
+  }, [isAuthenticated, tokens, refresh]);
 
   useEffect(() => {
     //check if user has changed the language

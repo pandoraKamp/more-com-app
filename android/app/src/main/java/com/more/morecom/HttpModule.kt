@@ -5,6 +5,10 @@ import com.facebook.react.bridge.*
 import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.ResponseBody.Companion.toResponseBody
+import okio.GzipSource
+import okio.Buffer
+import okio.BufferedSource
 import org.json.JSONObject
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -45,7 +49,6 @@ class HttpModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaMo
             val original = chain.request()
             val request = original.newBuilder()
                 .header("User-Agent", "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36")
-                .header("Accept-Encoding", "gzip, deflate")
                 .build()
             chain.proceed(request)
         }
@@ -53,12 +56,35 @@ class HttpModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaMo
         // Connection pool for better performance on HMS
         val connectionPool = okhttp3.ConnectionPool(5, 5, TimeUnit.MINUTES)
 
+        // Add response decompression interceptor
+        val decompressingInterceptor = okhttp3.Interceptor { chain ->
+            val originalResponse = chain.proceed(chain.request())
+            val encoding = originalResponse.header("Content-Encoding")
+
+            if (encoding != null && encoding.equals("gzip", ignoreCase = true)) {
+                val responseBody = originalResponse.body
+                if (responseBody != null) {
+                    val gzipSource = GzipSource(responseBody.source())
+                    val buffer = Buffer()
+                    buffer.writeAll(gzipSource)
+                    val decompressedBody = buffer.readByteString()
+
+                    return@Interceptor originalResponse.newBuilder()
+                        .removeHeader("Content-Encoding")
+                        .body(decompressedBody.toResponseBody(responseBody.contentType()))
+                        .build()
+                }
+            }
+            originalResponse
+        }
+
         client = OkHttpClient.Builder()
             .sslSocketFactory(sslContext.socketFactory, trustAllCerts[0] as X509TrustManager)
             .hostnameVerifier { _, _ -> true }
             .protocols(listOf(okhttp3.Protocol.HTTP_1_1)) // Force HTTP/1.1 for HMS compatibility
             .dns(dns)
             .addInterceptor(huaweiInterceptor)
+            .addInterceptor(decompressingInterceptor)
             .connectionPool(connectionPool)
             .retryOnConnectionFailure(true)
             .followRedirects(true)

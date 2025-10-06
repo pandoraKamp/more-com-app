@@ -1,0 +1,171 @@
+import axios, { AxiosError, AxiosRequestConfig, InternalAxiosRequestConfig } from 'axios';
+import { useAuthStore } from '@store';
+import { waitForRefresh, isCurrentlyRefreshing, setRefreshing, setRefreshPromise } from './tokenRefreshManager';
+
+let failedQueue: Array<{
+  resolve: (value?: any) => void;
+  reject: (error?: any) => void;
+}> = [];
+
+const processQueue = (error: any = null) => {
+  failedQueue.forEach((promise) => {
+    if (error) {
+      promise.reject(error);
+    } else {
+      promise.resolve();
+    }
+  });
+  failedQueue = [];
+};
+
+const isTokenExpired = (expirationDate?: string): boolean => {
+  if (!expirationDate) return true;
+
+  const expiration = new Date(expirationDate).getTime();
+  const now = Date.now();
+  const bufferTime = 5 * 60 * 1000; // 5 minutes buffer
+
+  return expiration - now < bufferTime;
+};
+
+// Request interceptor to check token expiration before request
+export const setupRequestInterceptor = () => {
+  axios.interceptors.request.use(
+    async (config: InternalAxiosRequestConfig) => {
+      const { tokens, refresh } = useAuthStore.getState();
+
+      // Skip auth URLs
+      if (config.url?.includes('/token-signin') || config.url?.includes('/oauth/')) {
+        return config;
+      }
+
+      // Wait for any ongoing refresh (from App.tsx lifecycle events)
+      await waitForRefresh();
+
+      // Check if token is expired or about to expire
+      if (tokens && isTokenExpired(tokens.accessTokenExpirationDate)) {
+        if (!isCurrentlyRefreshing()) {
+          setRefreshing(true);
+
+          try {
+            const refreshOperation = refresh()
+              .then(() => {
+                processQueue();
+              })
+              .catch((error) => {
+                processQueue(error);
+                throw error;
+              })
+              .finally(() => {
+                setRefreshing(false);
+              });
+
+            setRefreshPromise(refreshOperation);
+            await refreshOperation;
+
+            // Get the new token
+            const newTokens = useAuthStore.getState().tokens;
+            if (newTokens && config.headers) {
+              config.headers.Authorization = `Bearer ${newTokens.accessToken}`;
+            }
+          } catch (error) {
+            throw error;
+          }
+        } else {
+          // Wait for the refresh to complete
+          return new Promise((resolve, reject) => {
+            failedQueue.push({ resolve, reject });
+          })
+            .then(() => {
+              const newTokens = useAuthStore.getState().tokens;
+              if (newTokens && config.headers) {
+                config.headers.Authorization = `Bearer ${newTokens.accessToken}`;
+              }
+              return config;
+            })
+            .catch((err) => {
+              return Promise.reject(err);
+            });
+        }
+      }
+
+      return config;
+    },
+    (error) => {
+      return Promise.reject(error);
+    }
+  );
+};
+
+// Response interceptor to handle 401 errors
+export const setupResponseInterceptor = () => {
+  axios.interceptors.response.use(
+    (response) => response,
+    async (error: AxiosError) => {
+      const originalRequest = error.config as AxiosRequestConfig & { _retry?: boolean };
+
+      // Handle 401 Unauthorized errors
+      if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
+        if (isCurrentlyRefreshing()) {
+          return new Promise((resolve, reject) => {
+            failedQueue.push({ resolve, reject });
+          })
+            .then(() => {
+              return axios(originalRequest);
+            })
+            .catch((err) => {
+              return Promise.reject(err);
+            });
+        }
+
+        originalRequest._retry = true;
+        setRefreshing(true);
+
+        try {
+          const { refresh, tokens } = useAuthStore.getState();
+
+          if (!tokens?.refreshToken) {
+            throw new Error('No refresh token available');
+          }
+
+          const refreshOperation = refresh()
+            .then(() => {
+              processQueue();
+            })
+            .catch((error) => {
+              processQueue(error);
+              throw error;
+            })
+            .finally(() => {
+              setRefreshing(false);
+            });
+
+          setRefreshPromise(refreshOperation);
+          await refreshOperation;
+
+          // Retry the original request with new token
+          const newTokens = useAuthStore.getState().tokens;
+          if (newTokens && originalRequest.headers) {
+            originalRequest.headers.Authorization = `Bearer ${newTokens.accessToken}`;
+          }
+
+          return axios(originalRequest);
+        } catch (refreshError) {
+          // If refresh fails, logout the user
+          const { logout } = useAuthStore.getState();
+          await logout();
+
+          return Promise.reject(refreshError);
+        }
+      }
+
+      return Promise.reject(error);
+    }
+  );
+};
+
+// Initialize both interceptors
+export const setupAuthInterceptors = () => {
+  setupRequestInterceptor();
+  setupResponseInterceptor();
+};
