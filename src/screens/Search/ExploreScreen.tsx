@@ -30,7 +30,7 @@ const Separator = () => <Spacer spacing={8} />;
 const EmptyState = () => {
   const t = useT();
   return (
-    <View>
+    <View style={{ paddingHorizontal: 16 }}>
       <Text style={[styles.title, { lineHeight: 24 }]}>{t('There are no results.')}</Text>
       <Text style={styles.subtitle}>{t('Please try again with different filters or keywords.')}</Text>
     </View>
@@ -225,7 +225,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
   }
 
   return (
-    <View style={[ {paddingBottom: bottom }, styles.container]}>
+    <View style={[{ paddingBottom: bottom }, styles.container]}>
       <AnimatedHeader
         navigation={navigation}
         redirectUrl={redirectUrl}
