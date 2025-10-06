@@ -62,7 +62,7 @@ const HomeArtsSection = (props: HomeSectionProps) => {
         </View>
       );
     },
-    [events.byId, favourites, isLoading, selectedLanguage, selectedCountry],
+    [events.byId, favourites, isLoading, selectedLanguage, selectedCountry, onPressHeart],
   );
 
   const Separator = useMemo(
@@ -93,4 +93,4 @@ const HomeArtsSection = (props: HomeSectionProps) => {
   );
 };
 
-export default memo(HomeArtsSection);
+export default HomeArtsSection;
