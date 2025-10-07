@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import type { SectionList as RNSectionList } from 'react-native';
-import { View, SectionList, StyleSheet, Platform } from 'react-native';
+import { View, SectionList, StyleSheet } from 'react-native';
 import { useT } from '@transifex/react';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -30,7 +30,7 @@ const HomeScreen = () => {
   const sectionRef = useRef<RNSectionList<any>>(null);
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const favsRef = useRef<ActionSheetRef>(null);
-  const { selectedCountry } = useUserStore();
+  const { selectedCountry, isHuaweiDevice } = useUserStore();
   const { refetchAllData, isRefetching } = useInitialize();
   const { onHeartPress } = useHeartToggle({
     onAuthRequired: () => favsRef.current?.show(),
@@ -50,7 +50,6 @@ const HomeScreen = () => {
   const theatreEvents = events.ids.filter((eventId) => events.byId[eventId].categoryId === 1);
   const musicEvents = events.ids.filter((eventId) => events.byId[eventId].categoryId === 2);
   const cinemaEvents = events.ids.filter((eventId) => events.byId[eventId].categoryId === 6);
-
   const selected = useMemo(() => {
     return countries.find((country) => country.countryCode === selectedCountry);
   }, [selectedCountry, countries]);
@@ -61,45 +60,47 @@ const HomeScreen = () => {
     }
   }, [isAuthenticated]);
 
+  const showSkeleton = isLoading && events.ids.length === 0;
+
   const SectionListHeader = useMemo(
     () => () => {
-      return <HomeHeader selectedCountry={selected} onCountryPress={openCountryModal} isLoading={isLoading} />;
+      return <HomeHeader selectedCountry={selected} onCountryPress={openCountryModal} isLoading={showSkeleton} />;
     },
-    [selected, isLoading],
+    [selected, showSkeleton],
   );
 
   const renderSectionHeader = useMemo(
     () =>
       ({ title, id, categoryId, events }: { title: string; id: string; categoryId?: number; events: string[] }) => {
         {
-          if (events?.length === 0 && !isLoading) return null;
+          if (events?.length === 0 && !showSkeleton) return null;
           return id === 'carousel' || id === 'banner' ? null : (
-            <HomeSectionHeader id={id} title={title} isLoading={isLoading} categoryId={categoryId} />
+            <HomeSectionHeader id={id} title={title} isLoading={showSkeleton} categoryId={categoryId} />
           );
         }
       },
-    [isLoading],
+    [showSkeleton],
   );
 
   const renderCarousel = useMemo(
     () => () => {
-      return <HomeCarousel campaignEvents={carouselEvents.ids} isLoading={isLoading} />;
+      return <HomeCarousel campaignEvents={carouselEvents.ids} isLoading={showSkeleton} />;
     },
-    [carouselEvents, isLoading],
+    [carouselEvents, showSkeleton],
   );
 
-  const renderBanner = () => <HomeBanner isLoading={isLoading} onCountryPress={openCountryModal} />;
+  const renderBanner = () => <HomeBanner isLoading={showSkeleton} onCountryPress={openCountryModal} />;
 
   const renderItem = useMemo(
     () =>
       ({ id, events }: { id: string; events: any }) => {
         return artSections.includes(id) ? (
-          <HomeArtsSection sectionEvents={events} onPressHeart={onHeartPress} isLoading={isLoading} />
+          <HomeArtsSection sectionEvents={events} onPressHeart={onHeartPress} isLoading={showSkeleton} />
         ) : (
-          <HomeSection sectionEvents={events} onPressHeart={onHeartPress} isLoading={isLoading} />
+          <HomeSection sectionEvents={events} onPressHeart={onHeartPress} isLoading={showSkeleton} />
         );
       },
-    [onHeartPress, isLoading],
+    [onHeartPress, showSkeleton],
   );
 
   const SectionListFooter = useMemo(
@@ -154,9 +155,20 @@ const HomeScreen = () => {
             ListFooterComponent={SectionListFooter}
             onRefresh={refetchAllData}
             refreshing={isRefetching}
-            removeClippedSubviews={true}
-            maxToRenderPerBatch={2}
-            windowSize={5}
+            removeClippedSubviews={false}
+            maxToRenderPerBatch={20}
+            windowSize={25}
+            initialNumToRender={20}
+            onContentSizeChange={() => {
+              // Force layout recalculation when content size changes
+              sectionRef.current?.flashScrollIndicators();
+            }}
+            onLayout={() => {
+              // Force re-render on Huawei after layout
+              if (isHuaweiDevice && !isLoading) {
+                setTimeout(() => sectionRef.current?.flashScrollIndicators(), 50);
+              }
+            }}
           />
         ) : (
           <SectionList
@@ -179,9 +191,20 @@ const HomeScreen = () => {
             ListFooterComponent={SectionListFooter}
             onRefresh={refetchAllData}
             refreshing={isRefetching}
-            removeClippedSubviews={true}
-            maxToRenderPerBatch={2}
-            windowSize={5}
+            removeClippedSubviews={isHuaweiDevice ? false : false}
+            maxToRenderPerBatch={isHuaweiDevice ? 10 : 2}
+            windowSize={isHuaweiDevice ? 21 : 5}
+            initialNumToRender={isHuaweiDevice ? 10 : 5}
+            onContentSizeChange={() => {
+              // Force layout recalculation when content size changes
+              sectionRef.current?.flashScrollIndicators();
+            }}
+            onLayout={() => {
+              // Force re-render on Huawei after layout
+              if (isHuaweiDevice && !isLoading) {
+                setTimeout(() => sectionRef.current?.flashScrollIndicators(), 50);
+              }
+            }}
           />
         )}
         <CountrySelectModal ref={actionSheetRef} onDismiss={closeCountryModal} />
