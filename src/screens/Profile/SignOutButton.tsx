@@ -3,6 +3,7 @@ import { TouchableOpacity, StyleSheet, Text, View } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { useT } from '@transifex/react';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
+import CookieManager from '@react-native-cookies/cookies';
 
 import { useAuthStore, useEventStore, useNotificationsStore, useOrdersStore, useUserStore } from '@store';
 import Spacer from '@components/Spacer';
@@ -25,14 +26,24 @@ const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref
   const { clearUserData } = useOrdersStore();
   const { isLoading, onDismiss, onPress } = props;
 
-  const onSignOut = async () => {
+  const onSignOut = useCallback(async () => {
+    // Dismiss the modal first
+    onDismiss();
+
+    // Clear cookies BEFORE logout to prevent accumulation
+    try {
+      await CookieManager.clearAll(true);
+    } catch (e) {
+      console.log('Error clearing cookies:', e);
+    }
+
     await logout();
     resetUserStore();
     setNotificationId(undefined);
     setAuthCookie('');
     resetFavourites();
     clearUserData();
-  };
+  }, [onDismiss, logout, resetUserStore, setNotificationId, setAuthCookie, resetFavourites, clearUserData]);
 
   return isLoading || !user ? (
     <SkeletonContent

@@ -69,7 +69,7 @@ export const useAuthStore = create<AuthStoreState>()(
             const result = await logout({ accessToken: tokens.accessToken, refreshToken: tokens.refreshToken });
 
             if (result) {
-              set({ isAuthenticated: false, isExternalAccount: false, tokens: undefined });
+              set({ isAuthenticated: false, isExternalAccount: false, tokens: undefined, authCookie: undefined });
             }
           }
         },

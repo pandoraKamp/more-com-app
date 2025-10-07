@@ -25,11 +25,11 @@ export function useFavourites({ autoLoad = true }: UseFavouritesOptions) {
   );
 
   const ensureCookie = useCallback(async () => {
-    if (!authCookie) return; // no-op if you don't have one yet
+    if (!authCookie) return;
     await CookieManager.set('https://www.more.com', {
       name: '.Auth.Cookie',
       value: authCookie,
-      domain: 'more.com',
+      domain: '.more.com',
       path: '/',
       secure: true,
       httpOnly: true,
@@ -46,9 +46,8 @@ export function useFavourites({ autoLoad = true }: UseFavouritesOptions) {
           const res = await previewApi.get<number[]>('/_api/follow');
 
           if (aliveRef.current) {
-            // map cmsNodeIds -> your event entities
             const finalEvents = { byId: {} as any, ids: [] as number[] };
-            res.data.forEach((cmsNodeId) => {
+            res?.data?.forEach((cmsNodeId) => {
               const eventId = events.ids.find((id) => events.byId[id]?.cmsNodeId === cmsNodeId);
               if (eventId != null) {
                 finalEvents.byId[eventId] = events.byId[eventId];
@@ -60,8 +59,7 @@ export function useFavourites({ autoLoad = true }: UseFavouritesOptions) {
           }
           return res.data;
         } catch (e) {
-          // if (aliveRef.current) setError(e);
-          console.log(e)
+          if (aliveRef.current) setError(e);
         } finally {
           // only clear if *this* run is the current one
           if (inFlightRef.current === run) inFlightRef.current = null;
@@ -83,8 +81,12 @@ export function useFavourites({ autoLoad = true }: UseFavouritesOptions) {
     }
   }, [fetchFavourites]);
 
+  const hasLoadedRef = useRef(false);
+
   useEffect(() => {
-    if (!autoLoad) return;
+    if (!autoLoad || hasLoadedRef.current) return;
+
+    hasLoadedRef.current = true;
     (async () => {
       setIsLoading(true);
       try {
@@ -94,6 +96,13 @@ export function useFavourites({ autoLoad = true }: UseFavouritesOptions) {
       }
     })();
   }, [autoLoad, fetchFavourites]);
+
+  // Reset the loaded flag when autoLoad changes from false to true
+  useEffect(() => {
+    if (!autoLoad) {
+      hasLoadedRef.current = false;
+    }
+  }, [autoLoad]);
 
   return { isLoading, refreshing, error, fetchFavourites, refresh };
 }

@@ -35,42 +35,44 @@ const EventDetailsScreen = ({ navigation }) => {
   }, []);
 
   useEffect(() => {
-    // In case the user logins during the flow
-    CookieManager.set(
-      currentUrl ?? 'http://www.more.com',
-      {
-        name: '.Auth.Cookie',
-        value: authCookie,
-        secure: true,
-        domain: '.more.com',
-        path: '/',
-        version: '1',
-      },
-      true,
-    );
-    // webViewRef.current?.reload();
-  }, [authCookie]);
+    const setCookies = async () => {
+      if (authCookie) {
+        await CookieManager.set(
+          'https://www.more.com',
+          {
+            name: '.Auth.Cookie',
+            value: authCookie,
+            secure: true,
+            domain: '.more.com',
+            path: '/',
+            version: '1',
+          },
+          true,
+        );
+      }
+
+      if (tokens?.accessToken) {
+        await CookieManager.set(
+          'https://www.more.com',
+          {
+            name: '.Auth.Token',
+            value: tokens?.accessToken,
+            secure: true,
+            domain: '.more.com',
+            path: '/',
+            version: '1',
+          },
+          true,
+        );
+      }
+    };
+
+    setCookies();
+  }, [authCookie, tokens?.accessToken]);
 
   useEffect(() => {
-    // In case the user logins during the flow
     CookieManager.set(
-      currentUrl ?? 'http://www.more.com',
-      {
-        name: '.Auth.Token',
-        value: tokens?.accessToken,
-        secure: true,
-        domain: '.more.com',
-        path: '/',
-        version: '1',
-      },
-      true,
-    );
-    // webViewRef.current?.reload();
-  }, [tokens?.accessToken]);
-
-  useEffect(() => {
-    CookieManager.set(
-      currentUrl ?? 'http://www.more.com',
+      'https://www.more.com',
       {
         name: 'AcceptedCookies',
         value: hasAcceptedCookies ? '1' : '0',
@@ -82,7 +84,7 @@ const EventDetailsScreen = ({ navigation }) => {
       },
       true,
     );
-  }, []);
+  }, [hasAcceptedCookies]);
 
   const onOpenExternalLink = (loadRequest: ShouldStartLoadRequest) => {
     // Handle phone calls and emails
@@ -188,6 +190,13 @@ const EventDetailsScreen = ({ navigation }) => {
         setSupportMultipleWindows={false}
         onNavigationStateChange={(e) => {
           if (e.url.includes('GetAppleWalletPass')) {
+            return;
+          }
+          if (e.url.includes('Challenge.aspx?logout=true')) {
+            return;
+          }
+          if (e.url === ticketsUrl) {
+            setCurrentUrl(url);
             return;
           }
           setCurrentUrl(e.url);
