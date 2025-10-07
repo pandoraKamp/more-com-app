@@ -7,7 +7,7 @@ const config = {
   issuer: Config.AUTH_ISSUER,
   clientId: Config.AUTH_CLIENT_ID,
   redirectUrl: Config.AUTH_REDIRECT_URL,
-  scopes: Config.AUTH_SCOPES.split(','),
+  scopes: Config.AUTH_SCOPES ? Config.AUTH_SCOPES.split(',') : ['openid', 'profile', 'email'],
   warmAndPrefetchChrome: true,
 };
 
