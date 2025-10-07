@@ -91,7 +91,6 @@ const useInitialize = () => {
 
   // Reset error state on initialization and before any API calls
   useEffect(() => {
-    console.log('Resetting error state on initialization');
     setError(false);
   }, []);
   // Track if we've already attempted to load favourites
@@ -244,54 +243,31 @@ const useInitialize = () => {
 
   // Single effect to handle all API calls - prevents duplicate calls
   useEffect(() => {
-    // Only fetch if we haven't already fetched for this locale
     if (!hasBeenFetched('homeVenues')) {
-      console.log('Fetching homeVenues, resetting error first');
-      setError(false);
       getHomeVenues();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedLanguage, selectedCountry, hasBeenFetched, currentLocaleKey]);
 
-  useEffect(() => {
-    // Only fetch if we haven't already fetched for this locale
     if (!hasBeenFetched('homeEvents')) {
       getHomeEvents();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedLanguage, selectedCountry, hasBeenFetched, currentLocaleKey]);
 
-  useEffect(() => {
-    // Only fetch if we haven't already fetched for this locale
     if (!hasBeenFetched('carouselEvents')) {
       getCarouselEvents();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedLanguage, selectedCountry, hasBeenFetched, currentLocaleKey]);
 
-  useEffect(() => {
-    // Only fetch if we haven't already fetched for this locale
     if (!hasBeenFetched('homeKeywords')) {
       getHomeKeywords();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedLanguage, selectedCountry, hasBeenFetched, currentLocaleKey]);
 
-  useEffect(() => {
-    // Only fetch if we haven't already fetched for this locale
     if (!hasBeenFetched('venues')) {
       getVenues();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedLanguage, selectedCountry, hasBeenFetched, currentLocaleKey]);
 
-  useEffect(() => {
-    // Only fetch if we haven't already fetched for this locale
     if (!hasBeenFetched('eventGroups')) {
       getEventGroups();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedLanguage, selectedCountry, hasBeenFetched, currentLocaleKey]);
+  }, [currentLocaleKey]);
 
   const getNotificationsCountStable = useCallback((userId: string) => {
     // Prevent multiple calls with the same userId
@@ -319,7 +295,6 @@ const useInitialize = () => {
     setNotificationId,
     getNotificationsCountStable,
   ]);
-
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', async (nextAppState) => {
