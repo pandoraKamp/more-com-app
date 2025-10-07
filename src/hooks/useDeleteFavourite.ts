@@ -30,10 +30,10 @@ export function useDeleteFavourite(): useDeleteFavouriteReturn {
 
   const ensureCookie = useCallback(async () => {
     // Setting again is harmless; server decides validity/expiry.
-    await CookieManager.set('https://preview.more.com', {
-      name: '.Auth.Cookie.preview',
+    await CookieManager.set('https://www.more.com', {
+      name: '.Auth.Cookie',
       value: authCookie,
-      domain: 'preview.more.com',
+      domain: '.more.com',
       path: '/',
       secure: true,
       httpOnly: true,

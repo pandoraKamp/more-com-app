@@ -10,7 +10,7 @@ type UseAddFavouriteReturn = {
 };
 
 export function useAddFavourite(): UseAddFavouriteReturn {
-  const { events, favourites, setFavourites } = useEventStore();
+  const { events } = useEventStore();
   const { authCookie } = useAuthStore();
 
   const [isLoading, setIsLoading] = useState(false);
@@ -28,10 +28,10 @@ export function useAddFavourite(): UseAddFavouriteReturn {
 
   const ensureCookie = useCallback(async () => {
     if (!authCookie) return;
-    await CookieManager.set('https://preview.more.com', {
-      name: '.Auth.Cookie.preview',
+    await CookieManager.set('https://www.more.com', {
+      name: '.Auth.Cookie',
       value: authCookie,
-      domain: 'preview.more.com',
+      domain: '.more.com',
       path: '/',
       secure: true,
       httpOnly: true,
