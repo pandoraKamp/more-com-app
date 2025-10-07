@@ -89,7 +89,6 @@ const openPhotoLibrary = async () => {
   return new Promise((resolve, reject) => {
     launchImageLibrary({ mediaType: 'photo' }, async (response) => {
       if (response.didCancel) {
-        console.log('User cancelled photo library');
         resolve(null);
       } else if (response.errorMessage) {
         Alert.alert('Error', response.errorMessage);
