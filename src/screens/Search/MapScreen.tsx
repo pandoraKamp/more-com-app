@@ -31,7 +31,7 @@ const MapScreen = ({ navigation }) => {
   }, [selectedEventId, visibleEvents]);
 
   useEffect(() => {
-    requestLocationPermission(getUserLocation);
+    requestLocationPermission(getUserLocation, undefined, true);
   }, []);
 
   const animateToUserLocation = (latitude: number, longitude: number) => {

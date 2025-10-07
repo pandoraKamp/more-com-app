@@ -2,7 +2,11 @@ import { Alert, Platform } from 'react-native';
 import { openSettings, PERMISSIONS, request, requestNotifications, RESULTS } from 'react-native-permissions';
 import messaging from '@react-native-firebase/messaging';
 
-export const requestLocationPermission = async (onPermissionsGranted: () => void) => {
+export const requestLocationPermission = async (
+  onPermissionsGranted: () => void,
+  onDeny?: () => void,
+  showSettingsAlert?: boolean
+) => {
   let permission;
 
   if (Platform.OS === 'ios') {
@@ -13,8 +17,25 @@ export const requestLocationPermission = async (onPermissionsGranted: () => void
   const result = await request(permission);
   if (result === RESULTS.GRANTED) {
     onPermissionsGranted();
+  } else if (result === RESULTS.BLOCKED) {
+    // Permission permanently blocked - show alert to open settings
+    if (showSettingsAlert) {
+      Alert.alert(
+        'Location Permission Required',
+        'Location access is blocked. Please enable it in Settings to view the map with your current location.',
+        [
+          { text: 'Cancel', style: 'cancel', onPress: () => onDeny?.() },
+          { text: 'Open Settings', onPress: () => openSettings().then(() => onDeny?.()) },
+        ]
+      );
+    } else {
+      onDeny?.();
+    }
+  } else if (result === RESULTS.DENIED || result === RESULTS.UNAVAILABLE) {
+    onDeny?.();
   } else {
     console.log('Location permission not granted:', result);
+    onDeny?.();
   }
 };
 
@@ -53,8 +74,8 @@ export const requestNotificationPermission = async (onPermissionsGranted: () => 
 
       if (status === RESULTS.BLOCKED || status === RESULTS.DENIED) {
         Alert.alert('Enable Notifications', 'Please enable notifications in settings to stay updated.', [
-          { text: 'Cancel', style: 'cancel' },
-          { text: 'Open Settings', onPress: () => openSettings() },
+          { text: 'Cancel', style: 'cancel', onPress: () => onPermissionsGranted() },
+          { text: 'Open Settings', onPress: () => openSettings().then(() => onPermissionsGranted()) },
         ]);
         return;
       }
@@ -63,30 +84,67 @@ export const requestNotificationPermission = async (onPermissionsGranted: () => 
         permissionGranted = true;
       }
     } else {
-      const result = await request(PERMISSIONS.ANDROID.POST_NOTIFICATIONS);
-      if (result === RESULTS.GRANTED) {
+      // Android 13+ requires POST_NOTIFICATIONS permission
+      if (Platform.Version >= 33) {
+        const result = await request(PERMISSIONS.ANDROID.POST_NOTIFICATIONS);
+        console.log('Android notification permission result:', result);
+
+        if (result === RESULTS.GRANTED) {
+          permissionGranted = true;
+        } else if (result === RESULTS.BLOCKED) {
+          // Permission permanently denied, show alert to open settings
+          Alert.alert(
+            'Enable Notifications',
+            'Please enable notifications in settings to receive important updates.',
+            [
+              { text: 'Cancel', style: 'cancel', onPress: () => onPermissionsGranted() },
+              { text: 'Open Settings', onPress: () => openSettings().then(() => onPermissionsGranted()) },
+            ]
+          );
+          return;
+        } else if (result === RESULTS.DENIED) {
+          // User denied, but can ask again - continue onboarding
+          console.log('Notification permission denied, continuing onboarding');
+          onPermissionsGranted();
+          return;
+        }
+      } else {
+        // Android < 13 doesn't need runtime permission for notifications
         permissionGranted = true;
       }
     }
 
     if (permissionGranted) {
-      // Request Firebase messaging permission
-      await messaging().registerDeviceForRemoteMessages();
+      try {
+        // Try Firebase messaging (works on Google Play devices)
+        await messaging().registerDeviceForRemoteMessages();
 
-      const authStatus = await messaging().requestPermission();
-      if (
-        authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
-        authStatus === messaging.AuthorizationStatus.PROVISIONAL
-      ) {
-        const fcmToken = await messaging().getToken();
-        console.log('FCM Token:', fcmToken);
-        // Send token to your backend to receive push notifications
-      } else {
-        console.log('Firebase messaging permission not granted');
+        const authStatus = await messaging().requestPermission();
+        if (
+          authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
+          authStatus === messaging.AuthorizationStatus.PROVISIONAL
+        ) {
+          const fcmToken = await messaging().getToken();
+          console.log('FCM Token obtained:', fcmToken);
+          // TODO: Send token to your backend
+        } else {
+          console.log('Firebase messaging permission not granted');
+        }
+      } catch (firebaseError) {
+        // Firebase might not be available on Huawei devices (HMS only)
+        console.warn('Firebase messaging not available (Huawei device?):', firebaseError);
+        // On Huawei devices, you would need to use HMS Push Kit here
+        // For now, we'll just log and continue
       }
+      onPermissionsGranted();
+    } else {
+      // No permission granted, still continue onboarding
+      console.log('Notification permission not granted, continuing onboarding');
       onPermissionsGranted();
     }
   } catch (error) {
     console.error('Error requesting push notification permission:', error);
+    // Always call callback to continue onboarding even if there's an error
+    onPermissionsGranted();
   }
 };

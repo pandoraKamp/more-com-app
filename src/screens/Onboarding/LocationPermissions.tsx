@@ -31,17 +31,21 @@ const LocationPremissions = () => {
       <View style={styles.imageContainer}>
         <Image source={require('../../../assets/images/location_icon.png')} style={styles.image} />
         <Spacer spacing={24} />
-        <PrimaryButton primaryLabel="Current location" onPress={() => requestLocationPermission(pressHandler)} />
+        <PrimaryButton
+          primaryLabel="Current location"
+          onPress={() => requestLocationPermission(pressHandler, () => actionSheetRef.current?.show())}
+        />
         <Spacer spacing={16} />
-        <SecondaryButton label={t('Search for a location')} onPress={() => actionSheetRef.current?.show()} outline />
+        <SecondaryButton label={t('Skip for now')} onPress={pressHandler} />
       </View>
       <ActionSheet
         ref={actionSheetRef}
         onClose={() => actionSheetRef.current?.hide()}
-        gestureEnabled
+        gestureEnabled={false}
         indicatorStyle={styles.indicator}
       >
         <View style={{ paddingHorizontal: 16 }}>
+          <Spacer spacing={16} />
           <CountrySelect
             onDismiss={() => actionSheetRef.current?.hide()}
             onConfirm={() => {
@@ -58,12 +62,6 @@ const LocationPremissions = () => {
 const styles = StyleSheet.create({
   container: {
     padding: 16,
-  },
-  indicator: {
-    marginTop: 16,
-    width: 48,
-    height: 4,
-    backgroundColor: Theme.colors.darkBlue[200],
   },
   imageContainer: {
     alignItems: 'center',
