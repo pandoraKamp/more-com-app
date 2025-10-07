@@ -6,7 +6,6 @@ import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useUserStore, useEventStore, useAuthStore } from '@store';
-import useInitialize from '../../hooks/useInitialize';
 
 import Spacer from '@components/Spacer';
 import HomeCarousel from './HomeCarousel';
@@ -31,7 +30,6 @@ const HomeScreen = () => {
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const favsRef = useRef<ActionSheetRef>(null);
   const { selectedCountry, isHuaweiDevice } = useUserStore();
-  const { refetchAllData, isRefetching } = useInitialize();
   const { onHeartPress } = useHeartToggle({
     onAuthRequired: () => favsRef.current?.show(),
   });
@@ -42,6 +40,8 @@ const HomeScreen = () => {
     events: eventGroups,
     loading: isLoading,
     error,
+    refetchAllData,
+    isRefetching,
   } = useEventStore();
   const { isAuthenticated } = useAuthStore();
   const popularEvents = events.ids.filter((eventId) => events.byId[eventId].isPopular);

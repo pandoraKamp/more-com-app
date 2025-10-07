@@ -51,6 +51,8 @@ const useInitialize = () => {
     setEventGroupData,
     setVenueData,
     setEvents,
+    setRefetchAllData,
+    setIsRefetching: setIsRefetchingStore,
   } = useEventStore();
 
   const [isRefetching, setIsRefetching] = useState(false);
@@ -59,6 +61,7 @@ const useInitialize = () => {
   const fetchedDataRef = useRef(new Set<string>());
   const lastNotificationUserIdRef = useRef<string | null>(null);
   const prevLocaleKeyRef = useRef<string | null>(null);
+  const inFlightCallsRef = useRef(new Set<string>());
 
   const currentLocaleKey = useMemo(
     () => `${selectedLanguage?.code || 'default'}-${selectedCountry || 'default'}`,
@@ -69,6 +72,7 @@ const useInitialize = () => {
   useEffect(() => {
     if (prevLocaleKeyRef.current && prevLocaleKeyRef.current !== currentLocaleKey) {
       fetchedDataRef.current.clear();
+      inFlightCallsRef.current.clear();
     }
     prevLocaleKeyRef.current = currentLocaleKey;
   }, [currentLocaleKey]);
@@ -136,10 +140,12 @@ const useInitialize = () => {
       const updatedEvents = mapEventSettings({ events: currentEvents, eventsSettings: result });
       setEvents({ events: updatedEvents });
       markAsFetched('eventSettings');
+      inFlightCallsRef.current.delete('eventSettings');
     },
     onError: (error) => {
       setError(true);
       markAsFetched('eventSettings');
+      inFlightCallsRef.current.delete('eventSettings');
     },
   });
   const { mutate: getEventGroups, isLoading: eventGroupsLoading } = useMutation({
@@ -155,11 +161,17 @@ const useInitialize = () => {
         tags: result.tags,
       });
       markAsFetched('eventGroups');
-      getEventSettings();
+      inFlightCallsRef.current.delete('eventGroups');
+
+      if (!inFlightCallsRef.current.has('eventSettings')) {
+        inFlightCallsRef.current.add('eventSettings');
+        getEventSettings();
+      }
     },
     onError: (error) => {
       setError(true);
       markAsFetched('eventGroups');
+      inFlightCallsRef.current.delete('eventGroups');
     },
   });
   const { mutate: getNotificationsCount } = useMutation({
@@ -179,10 +191,12 @@ const useInitialize = () => {
         venueAreas,
       });
       markAsFetched('venues');
+      inFlightCallsRef.current.delete('venues');
     },
     onError: (error) => {
       setError(true);
       markAsFetched('venues');
+      inFlightCallsRef.current.delete('venues');
     },
   });
   const { mutate: getHomeEvents, isLoading: homeEventsLoading } = useMutation({
@@ -190,10 +204,12 @@ const useInitialize = () => {
     onSuccess: (result: HomeEventEntity[]) => {
       setHomeEvents(mapHomeEventData(result));
       markAsFetched('homeEvents');
+      inFlightCallsRef.current.delete('homeEvents');
     },
     onError: (error) => {
       setError(true);
       markAsFetched('homeEvents');
+      inFlightCallsRef.current.delete('homeEvents');
     },
   });
   const { mutate: getCarouselEvents, isLoading: carouselEventsLoading } = useMutation({
@@ -201,10 +217,12 @@ const useInitialize = () => {
     onSuccess: (result: CarouselResponse[]) => {
       setCarouselEvents(mapCarouselEventData(result));
       markAsFetched('carouselEvents');
+      inFlightCallsRef.current.delete('carouselEvents');
     },
     onError: (error) => {
       setError(true);
       markAsFetched('carouselEvents');
+      inFlightCallsRef.current.delete('carouselEvents');
     },
   });
   const { mutate: getHomeKeywords, isLoading: keywordsLoading } = useMutation({
@@ -212,10 +230,12 @@ const useInitialize = () => {
     onSuccess: (result: KeywordResponse) => {
       setKeywords(mapKeywordsData(result));
       markAsFetched('homeKeywords');
+      inFlightCallsRef.current.delete('homeKeywords');
     },
     onError: (error) => {
       setError(true);
       markAsFetched('homeKeywords');
+      inFlightCallsRef.current.delete('homeKeywords');
     },
   });
   const { mutate: getHomeVenues, isLoading: homeVenuesLoading } = useMutation({
@@ -223,10 +243,12 @@ const useInitialize = () => {
     onSuccess: (result: HomeVenueResponse) => {
       setHomeVenues(mapHomeVenueData(result));
       markAsFetched('homeVenues');
+      inFlightCallsRef.current.delete('homeVenues');
     },
     onError: (error) => {
       setError(true);
       markAsFetched('homeVenues');
+      inFlightCallsRef.current.delete('homeVenues');
     },
   });
   const { mutate: getAuthCookie, isLoading: cookieLoading } = useMutation({
@@ -243,27 +265,33 @@ const useInitialize = () => {
 
   // Single effect to handle all API calls - prevents duplicate calls
   useEffect(() => {
-    if (!hasBeenFetched('homeVenues')) {
+    if (!hasBeenFetched('homeVenues') && !inFlightCallsRef.current.has('homeVenues')) {
+      inFlightCallsRef.current.add('homeVenues');
       getHomeVenues();
     }
 
-    if (!hasBeenFetched('homeEvents')) {
+    if (!hasBeenFetched('homeEvents') && !inFlightCallsRef.current.has('homeEvents')) {
+      inFlightCallsRef.current.add('homeEvents');
       getHomeEvents();
     }
 
-    if (!hasBeenFetched('carouselEvents')) {
+    if (!hasBeenFetched('carouselEvents') && !inFlightCallsRef.current.has('carouselEvents')) {
+      inFlightCallsRef.current.add('carouselEvents');
       getCarouselEvents();
     }
 
-    if (!hasBeenFetched('homeKeywords')) {
+    if (!hasBeenFetched('homeKeywords') && !inFlightCallsRef.current.has('homeKeywords')) {
+      inFlightCallsRef.current.add('homeKeywords');
       getHomeKeywords();
     }
 
-    if (!hasBeenFetched('venues')) {
+    if (!hasBeenFetched('venues') && !inFlightCallsRef.current.has('venues')) {
+      inFlightCallsRef.current.add('venues');
       getVenues();
     }
 
-    if (!hasBeenFetched('eventGroups')) {
+    if (!hasBeenFetched('eventGroups') && !inFlightCallsRef.current.has('eventGroups')) {
+      inFlightCallsRef.current.add('eventGroups');
       getEventGroups();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -328,6 +356,7 @@ const useInitialize = () => {
     // Update refetching status based on loading state
     if (!loading && isRefetching) {
       setIsRefetching(false);
+      setIsRefetchingStore(false);
     }
   }, [
     eventGroupsLoading,
@@ -339,8 +368,9 @@ const useInitialize = () => {
     isRefetching,
   ]);
 
-  const refetchAllData = () => {
+  const refetchAllData = useCallback(() => {
     setIsRefetching(true);
+    setIsRefetchingStore(true);
     setError(false);
     getHomeVenues();
     getHomeEvents();
@@ -357,7 +387,26 @@ const useInitialize = () => {
     } else if (visitorNotificationId) {
       getNotificationsCount({ userId: visitorNotificationId });
     }
-  };
+  }, [
+    isAuthenticated,
+    appUser?.id,
+    notificationId,
+    visitorNotificationId,
+    getHomeVenues,
+    getHomeEvents,
+    getCarouselEvents,
+    getHomeKeywords,
+    getVenues,
+    getEventGroups,
+    getNotificationsCount,
+    setNotificationId,
+    setError,
+  ]);
+
+  // Register the refetch function in the store
+  useEffect(() => {
+    setRefetchAllData(refetchAllData);
+  }, [refetchAllData, setRefetchAllData]);
 
   return { user: appUser, refetchAllData, isRefetching };
 };
