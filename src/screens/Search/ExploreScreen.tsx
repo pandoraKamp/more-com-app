@@ -7,7 +7,7 @@ import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useFormContext } from 'react-hook-form';
 import { useIsFocused, useFocusEffect } from '@react-navigation/native';
 
-import { useEventStore, useUserStore } from '@store';
+import { useAuthStore, useEventStore, useUserStore } from '@store';
 import { useFilteredEvents } from '../../hooks/useFilterEvents';
 import { useSortEvents } from '../../hooks/useSortEvents';
 import { getNearbyVenues } from '../../helpers/locationUtils';
@@ -47,6 +47,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const favsRef = useRef<ActionSheetRef>(null);
   const { top, bottom } = useSafeAreaInsets();
   const { selectedLanguage, selectedCountry } = useUserStore();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const categoryId = useEventStore((state) => state.selectedCategory);
   const selectedSubCategoryIds = useEventStore((state) => state.selectedSubCategoryIds);
   const events = useEventStore((state) => state.events);
@@ -119,6 +120,12 @@ const ExploreScreen = ({ route, navigation }: any) => {
 
     return <Animated.View style={animatedStyle} />;
   }, [listPaddingTop]);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      favsRef?.current?.hide();
+    }
+  }, [isAuthenticated]);
 
   const Footer = useCallback(() => <Spacer spacing={120 + bottom} />, [bottom]);
   // Restore previous category when navigating back
@@ -225,7 +232,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
   }
 
   return (
-    <View style={[{ paddingBottom: bottom }, styles.container]}>
+    <View style={[styles.container]}>
       <AnimatedHeader
         navigation={navigation}
         redirectUrl={redirectUrl}
