@@ -12,7 +12,7 @@ type SearchBoxProps = {
   hasBackButton?: boolean;
   setSearchPhrase: (term: string) => void;
 };
-const SearchBox = forwardRef<ElementRef, SearchBoxProps>((props, ref) => {
+const SearchBox = forwardRef<TextInput, SearchBoxProps>((props, ref) => {
   const navigation = useNavigation();
   const t = useT();
   const { searchPhrase, placeholder, hasBackButton = true, setSearchPhrase } = props;
@@ -40,18 +40,24 @@ const SearchBox = forwardRef<ElementRef, SearchBoxProps>((props, ref) => {
         <View style={styles.inputContainer}>
           <IconButton name="search" size={24} color={Theme.colors.darkBlue[900]} />
           {Platform.OS === 'ios' ? <Spacer spacing={4} horizontal /> : null}
-          <TextInput
-            ref={ref}
-            style={styles.input}
-            placeholder={t(placeholder ?? 'Search anything ')}
-            placeholderTextColor={Theme.colors.darkBlue[300]}
-            value={searchPhrase}
-            onChangeText={(term: string) => {
-              setSearchPhrase(term);
-            }}
-            underlineColorAndroid="transparent"
-            selectionColor={Theme.colors.darkBlue[900]}
-          />
+          <View style={{ flex: 1, justifyContent: 'space-between', flexDirection: 'row' }}>
+            <TextInput
+              ref={ref}
+              style={styles.input}
+              placeholder={t(placeholder ?? 'Search anything ')}
+              placeholderTextColor={Theme.colors.darkBlue[300]}
+              value={searchPhrase}
+              ellipsizeMode="tail"
+              allowFontScaling={false}
+              onChangeText={(term: string) => {
+                setSearchPhrase(term);
+              }}
+              numberOfLines={1}
+              multiline={false}
+              underlineColorAndroid="transparent"
+              selectionColor={Theme.colors.darkBlue[900]}
+            />
+          </View>
           <IconButton name="cross" size={24} color={Theme.colors.darkBlue[300]} onPress={clearInput} />
         </View>
       </View>
@@ -64,7 +70,6 @@ const styles = StyleSheet.create({
   inputContainer: {
     backgroundColor: Theme.colors.white,
     flexDirection: 'row',
-    alignItems: 'center',
     borderColor: Theme.colors.darkBlue[300],
     borderWidth: 1,
     borderRadius: 24,
