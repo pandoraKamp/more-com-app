@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
 
@@ -8,12 +8,15 @@ import Spacer from '@components/Spacer';
 import PrimaryButton from '@components/buttons/PrimaryButton';
 
 import { Theme } from '@theme';
+import { countries } from '../../constants/home';
 
 const SearchEmptyState = () => {
   const t = useT();
-  const { user } = useUserStore();
-  const country = user?.country;
-
+  const { selectedCountry } = useUserStore();
+  const selected = useMemo(() => {
+    return countries.find((country) => country.countryCode === selectedCountry);
+  }, [selectedCountry, countries]);
+  
   return (
     <View style={styles.container}>
       <Image
@@ -23,7 +26,7 @@ const SearchEmptyState = () => {
       />
       <View style={styles.content}>
         <View style={styles.textContainer}>
-          <Text style={styles.title}>{t('There are no events in {country} at the moment.', { country: country })}</Text>
+          <Text style={styles.title}>{t('There are no events in {country} at the moment.', { country: selected?.name })}</Text>
           <Text style={styles.subtitle}>{t('Select one of the available countries to find events.')}</Text>
         </View>
         <Spacer spacing={21} />
