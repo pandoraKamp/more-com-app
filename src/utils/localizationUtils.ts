@@ -4,7 +4,7 @@ import { findBestLanguageTag, getLocales } from 'react-native-localize';
 export const configureLocale = async (setSelectedLanguage: (langCode: ILanguage) => void) => {
   const locales = await tx.getLocales();
   const locale = findBestLanguageTag(locales);
-  const finalLocale = locale ? locale.languageTag.substring(0, 2) : 'en_US';
+  const finalLocale = locale ? locale.languageTag.substring(0, 2) : 'en';
   tx.setCurrentLocale(finalLocale);
   setSelectedLanguage({ code: finalLocale, name: '', localized_name: '', rtl: false });
 };
