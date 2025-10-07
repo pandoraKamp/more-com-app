@@ -44,7 +44,8 @@ const LoginPromptScreen = ({ tabName }) => {
         source={gradient}
         autoPlay
         loop
-        style={[StyleSheet.absoluteFillObject, Platform.OS === 'android' ? { transform: [{ scale: 1.08 }] } : null]}
+        renderMode="SOFTWARE"
+        style={[StyleSheet.absoluteFillObject, { transform: [{ scale: 1.2 }] }]}
       />
       {UI_MAPPER?.[tabName]?.header}
       <Spacer spacing={172} />

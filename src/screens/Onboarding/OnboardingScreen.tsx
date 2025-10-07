@@ -56,8 +56,8 @@ const OnboardingScreen = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <Animated.View style={{ opacity: fade }}>
-        <LottieView ref={lottieRef} source={animation} autoPlay={false} loop style={{ height, width }} />
+      <Animated.View style={{ opacity: fade, width: '100%', height: '100%' }}>
+        <LottieView ref={lottieRef} source={animation} autoPlay={false} loop style={styles.lottie} resizeMode="cover" />
       </Animated.View>
       <View style={{ width: '100%' }}>
         <ActionSheet ref={actionSheetRef} gestureEnabled={false} closable={false} defaultOverlayOpacity={0}>
@@ -73,38 +73,14 @@ const OnboardingScreen = ({ navigation }) => {
 
 const styles = StyleSheet.create({
   container: {
-    flexGrow: 1,
+    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: Theme.colors.purple[500],
   },
-  actionSheet: {
-    minHeight: 340,
-  },
-  content: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderColor: Theme.colors.grey[1000],
-    borderWidth: 1,
-    height: 253,
-    width: 358,
-    borderRadius: 16,
-    padding: 19,
-  },
-  textContainer: {
-    width: 258,
-    height: 120,
-    justifyContent: 'space-between',
-  },
-  title: {
-    textAlign: 'center',
-    fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.body1,
-  },
-  subtitle: {
-    textAlign: 'center',
-    fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body1,
+  lottie: {
+    width: '100%',
+    height: '100%',
   },
 });
 
