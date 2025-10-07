@@ -122,6 +122,10 @@ type EventStoreState = {
   fetchData: (params: { country: string }) => Promise<void>;
   resetStore: () => void;
   resetFavourites: () => void;
+  refetchAllData: () => void;
+  setRefetchAllData: (fn: () => void) => void;
+  isRefetching: boolean;
+  setIsRefetching: (isRefetching: boolean) => void;
 };
 
 const useEventStore = create(
@@ -236,6 +240,10 @@ const useEventStore = create(
       setLoading: (loading: boolean) => set({ loading }),
       error: false,
       setError: (error: boolean) => set({ error }),
+      refetchAllData: () => {},
+      setRefetchAllData: (fn: () => void) => set({ refetchAllData: fn }),
+      isRefetching: false,
+      setIsRefetching: (isRefetching: boolean) => set({ isRefetching }),
       resetStore: () =>
         set({
           categories: {

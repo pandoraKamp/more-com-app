@@ -31,10 +31,8 @@ tx.init({
 
 const queryClient = new QueryClient();
 
-// Setup axios interceptors for iOS (Android uses native HTTP client with built-in refresh handling)
-if (Platform.OS === 'ios') {
-  setupAuthInterceptors();
-}
+// Setup axios interceptors for both iOS and Android
+setupAuthInterceptors();
 
 // Helper function to check if token is expired or about to expire
 const isTokenExpired = (expirationDate?: string): boolean => {
