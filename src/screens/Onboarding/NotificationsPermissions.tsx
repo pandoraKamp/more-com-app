@@ -42,11 +42,14 @@ const NotificationsPremissions = () => {
   return (
     <View style={styles.container}>
       <Spacer spacing={16} />
-      <Text style={styles.title}>{t('Stay in the loop with notifications')}</Text>
+      <Text style={[styles.title, { paddingLeft: 16 }]}>{t('Stay in the loop with notifications')}</Text>
       <Spacer spacing={16} />
-      <Text style={styles.subtitle}>{t('Turn on notifications and never miss what matters to you.')}</Text>
+      <Text style={[styles.subtitle, { paddingLeft: 16 }]}>
+        {t('Turn on notifications and never miss what matters to you.')}
+      </Text>
       <Spacer spacing={16} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+        <Spacer spacing={16} horizontal />
         {NOTIFICATION_ITEMS.map((item, idx) => (
           <View key={idx} style={styles.tile}>
             <Image source={item.image} style={styles.image} />
@@ -54,8 +57,9 @@ const NotificationsPremissions = () => {
             <Text style={styles.caption}>{t(item.subtitle)}</Text>
           </View>
         ))}
+        <Spacer spacing={16} horizontal />
       </ScrollView>
-      <View style={{ paddingRight: 16 }}>
+      <View style={{ paddingHorizontal: 16 }}>
         <Spacer spacing={24} />
         <PrimaryButton primaryLabel="Allow notifications" onPress={() => requestNotificationPermission(pressHandler)} />
         <Spacer spacing={16} />
@@ -68,7 +72,6 @@ const NotificationsPremissions = () => {
 const styles = StyleSheet.create({
   container: {
     paddingTop: 16,
-    paddingLeft: 16,
   },
   imageContainer: {
     alignItems: 'center',
@@ -105,10 +108,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 24,
     shadowColor: Theme.colors.black,
-    shadowOffset: { height: 2, width: 0 },
-    shadowOpacity: 0.2,
-    shadowRadius: 2.5,
-    elevation: 4,
+    shadowOffset: { height: 1, width: 0 },
+    shadowOpacity: 0.15,
+    shadowRadius: 2,
+    elevation: 2,
     width: 260,
     alignItems: 'center',
     backgroundColor: Theme.colors.white,
