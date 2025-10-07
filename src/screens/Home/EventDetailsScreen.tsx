@@ -37,7 +37,7 @@ const EventDetailsScreen = ({ navigation }) => {
   useEffect(() => {
     // In case the user logins during the flow
     CookieManager.set(
-      (currentUrl && authCookie) ?? 'http://www.more.com',
+      currentUrl ?? 'http://www.more.com',
       {
         name: '.Auth.Cookie',
         value: authCookie,
@@ -50,6 +50,23 @@ const EventDetailsScreen = ({ navigation }) => {
     );
     // webViewRef.current?.reload();
   }, [authCookie]);
+
+  useEffect(() => {
+    // In case the user logins during the flow
+    CookieManager.set(
+      currentUrl ?? 'http://www.more.com',
+      {
+        name: '.Auth.Token',
+        value: tokens?.accessToken,
+        secure: true,
+        domain: '.more.com',
+        path: '/',
+        version: '1',
+      },
+      true,
+    );
+    // webViewRef.current?.reload();
+  }, [tokens?.accessToken]);
 
   useEffect(() => {
     CookieManager.set(

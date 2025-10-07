@@ -1,7 +1,7 @@
 import { useEffect, useCallback, useRef, useMemo, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
-import { fetchUser } from '@api';
+import { fetchUser, getUserCookie } from '@api';
 import { useAuthStore, useEventStore, useUserStore, useNotificationsStore } from '@store';
 import {
   mapCarouselEventData,
@@ -24,7 +24,6 @@ import {
   fetchKeywords,
   fetchVenues,
 } from '../api/home';
-import { getUserCookie } from '../api/auth';
 import { getCount } from '../api/notifications';
 
 import {
@@ -98,8 +97,9 @@ const useInitialize = () => {
   // Track if we've already attempted to load favourites
   const favouritesAttemptedRef = useRef(false);
 
-  // Only load favourites once when authenticated and not already attempted
-  const shouldLoadFavourites = isAuthenticated && !favouritesAttemptedRef.current;
+  // Only load favourites when authenticated, authCookie is available, and not already attempted
+  // This is crucial for Huawei devices where timing differs
+  const shouldLoadFavourites = isAuthenticated && !!authCookie && !favouritesAttemptedRef.current;
 
   const {} = useFavourites({
     autoLoad: shouldLoadFavourites,
@@ -334,7 +334,7 @@ const useInitialize = () => {
   }, []);
 
   useEffect(() => {
-    if (isAuthenticated) {
+    if (isAuthenticated && tokens?.accessToken) {
       getAuthCookie({ AccessToken: tokens?.accessToken, IdToken: tokens?.idToken, RefreshToken: tokens?.refreshToken });
     }
   }, [isAuthenticated, tokens]);
