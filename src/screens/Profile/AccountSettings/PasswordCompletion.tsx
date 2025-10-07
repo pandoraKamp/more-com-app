@@ -103,6 +103,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: Theme.fonts.fontSize.body1,
+    fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.grey[700],
     textAlign: 'center',
     width: 238,
