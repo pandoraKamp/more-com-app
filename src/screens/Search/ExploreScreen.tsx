@@ -266,7 +266,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
 
       <MapButton />
       <FiltersSheet ref={actionSheetRef} onDismiss={onDismissFilters} />
-      <LoginPrompt ref={favsRef} />
+      <LoginPrompt ref={favsRef} onDismiss={() => favsRef?.current?.hide()} />
     </View>
   );
 };

@@ -2,7 +2,7 @@ import React, { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useRe
 import { Dimensions, FlatList, Platform, StyleSheet, View } from 'react-native';
 import Carousel from 'react-native-reanimated-carousel';
 
-import { useEventStore, useUserStore } from '@store';
+import { useAuthStore, useEventStore, useUserStore } from '@store';
 
 import GenericCard from './GenericCard';
 import Spacer from '@components/Spacer';
@@ -27,8 +27,8 @@ const MapsCarousel = (props: MapsCarouselProps) => {
   const SCREEN_WIDTH = Dimensions.get('window').width;
 
   // Spacing configuration
-  const EDGE_SPACING = 16; 
-  const CARD_SPACING = 8; 
+  const EDGE_SPACING = 16;
+  const CARD_SPACING = 8;
   const CARD_WIDTH = SCREEN_WIDTH * 0.8;
   const PAGE_WIDTH = CARD_WIDTH + CARD_SPACING;
   const ref = useRef(null);
@@ -39,7 +39,14 @@ const MapsCarousel = (props: MapsCarouselProps) => {
   const { onHeartPress } = useHeartToggle({
     onAuthRequired: () => favsRef.current?.show(),
   });
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
+  useEffect(() => {
+    if (isAuthenticated) {
+      favsRef?.current?.hide();
+    }
+  }, [isAuthenticated]);
+  
   // In the effect that does programmatic scrolls:
   useEffect(() => {
     if (isUserSwipingRef.current) return; // <-- ignore while a user fling is active
@@ -49,7 +56,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
       // For FlatList, scroll to the correct offset
       flatListRef.current?.scrollToOffset?.({
         offset: PAGE_WIDTH * index,
-        animated: false
+        animated: false,
       });
     }
   }, [selectedEventId, visibleEvents, PAGE_WIDTH]);
@@ -175,7 +182,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
           onProgressChange={onProgressChange}
         />
       )}
-      <LoginPrompt ref={favsRef} />
+      <LoginPrompt ref={favsRef} onDismiss={() => favsRef?.current?.hide()} />
     </View>
   );
 };

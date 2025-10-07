@@ -13,7 +13,7 @@ import HomeArtCard from '@screens/Home/HomeArtsCard';
 import Container from '@components/Container';
 
 import { Theme } from '@theme';
-import { useUserStore } from '@store';
+import { useAuthStore, useUserStore } from '@store';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import LoginPrompt from '@screens/Home/LoginPrompt';
 
@@ -36,12 +36,20 @@ const SearchScreen = () => {
   const [filteredEvents, setFilteredEvents] = useState(events.ids);
   const [filteredVenues, setFilteredVenues] = useState(venues.ids);
   const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+
   const { onHeartPress } = useHeartToggle({
     onAuthRequired: () => favsRef.current?.show(),
   });
   const handleNavigateToEventOrVenue = useCallback(() => {
     navigation.navigate('EventDetails');
   }, []);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      favsRef?.current?.hide();
+    }
+  }, [isAuthenticated]);
 
   useEffect(() => {
     inputRef?.current?.focus();
