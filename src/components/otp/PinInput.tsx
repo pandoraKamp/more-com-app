@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { NativeSyntheticEvent, StyleSheet, Text, TextInput, TextInputKeyPressEventData, View } from 'react-native';
 import { useT } from '@transifex/react';
 
@@ -18,13 +18,24 @@ const PinInput = (props: PinInputProps) => {
   const { otp, isError, setIsError, setOtp } = props;
   const styles = useMemo(() => createStyles(isError), [isError]);
 
+  useEffect(() => {
+    if (isError) {
+      inputRefs[0]?.current?.focus();
+    }
+  }, [isError]);
+
   const inputRefs = Array(6)
     .fill()
     .map(() => useRef(null));
 
   const handleChange = (text: string, index: number) => {
+    console.log(text);
     if (!/^\d?$/.test(text)) return;
-    let newOtp = otp.split('');
+    if (text.length === 6) {
+      setOtp(text);
+      return;
+    }
+    let newOtp = (otp || '').split('');
     newOtp[index] = text;
     newOtp = newOtp.join('');
     setOtp(newOtp);
@@ -35,7 +46,7 @@ const PinInput = (props: PinInputProps) => {
 
   const handleKeyPress = (e: NativeSyntheticEvent<TextInputKeyPressEventData>, index: number) => {
     setIsError(false);
-    let newOtp = otp.split('');
+    let newOtp = (otp || '').split('');
     if (e.nativeEvent.key === 'Backspace') {
       inputRefs[index - 1]?.current?.focus();
       if (newOtp[index]) {
@@ -68,6 +79,7 @@ const PinInput = (props: PinInputProps) => {
               onChangeText={(text) => handleChange(text, index)}
               onKeyPress={(e) => handleKeyPress(e, index)}
               caretHidden={true}
+              autoComplete="sms-otp"
             />
           ))}
       </View>
@@ -95,7 +107,7 @@ const createStyles = (isError: boolean) =>
       textAlign: 'center',
       fontFamily: Theme.fonts.fontFamily.normal,
       fontSize: Theme.fonts.fontSize.body1,
-      paddingBottom: 9
+      paddingBottom: 9,
     },
     errorText: {
       color: Theme.colors.red[500],
