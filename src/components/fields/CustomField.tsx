@@ -118,6 +118,7 @@ const createStyles = (isFocused: boolean, errorText: string) =>
       zIndex: 1,
     },
     inputContainer: {
+      height: 48,
       borderWidth: 1,
       borderColor: isFocused
         ? Theme.colors.purple[500]
@@ -128,14 +129,20 @@ const createStyles = (isFocused: boolean, errorText: string) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      padding: 12,
-      textAlignVertical: 'center'
+      paddingVertical: Platform.OS === 'android' ? 2 : 12,
+      paddingHorizontal: 12,
     },
     input: {
       flex: 1,
       color: Theme.colors.darkBlue[900],
       fontFamily: Theme.fonts.fontFamily.normal,
       fontSize: Theme.fonts.fontSize.body2,
+      ...Platform.select({
+        ios: {
+          paddingTop: 0,
+          paddingBottom: 0,
+        },
+      }),
     },
     helper: {
       color: Theme.colors.red[500],
