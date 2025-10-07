@@ -15,22 +15,16 @@ const OrderStatus = (props: OrderStatusProps) => {
   const t = useT();
 
   const UI = {
-    [ORDER_STATUS.COMPLETED]: <></>,
+    [ORDER_STATUS.COMPLETED]: <View />,
     [ORDER_STATUS.PENDING]: (
-      <>
-        <View style={[styles.container, { backgroundColor: Theme.colors.orange[500] }]}>
-          <Text style={styles.title}>{t('Pending payment')}</Text>
-        </View>
-        <Spacer spacing={8} />
-      </>
+      <View style={[styles.container, { backgroundColor: Theme.colors.orange[500] }]}>
+        <Text style={styles.title}>{t('Pending payment')}</Text>
+      </View>
     ),
     [ORDER_STATUS.CANCELLED]: (
-      <>
-        <View style={[styles.container, { backgroundColor: Theme.colors.red[500] }]}>
-          <Text style={styles.title}>{t('Cancelled')}</Text>
-        </View>
-        <Spacer spacing={8} />
-      </>
+      <View style={[styles.container, { backgroundColor: Theme.colors.red[500] }]}>
+        <Text style={styles.title}>{t('Cancelled')}</Text>
+      </View>
     ),
   };
   return UI[status];

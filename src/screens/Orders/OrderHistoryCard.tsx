@@ -102,9 +102,8 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
 
   return (
     <TouchableOpacity style={styles.container} onPress={onPressHandler}>
-      <OrderStatus status={order.status} />
-      <OrderHeader id={orderId} {...orderType} />
-      <Spacer spacing={4} />
+      <OrderHeader id={orderId} status={order?.status} {...orderType}/>
+      <Spacer spacing={12} />
       <Divider />
       <Spacer spacing={12} />
       <OrderDetails {...orderType} />
@@ -120,6 +119,7 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
 
 const styles = StyleSheet.create({
   container: {
+    flex: 1,
     backgroundColor: Theme.colors.white,
     borderRadius: 8,
     padding: 8,
