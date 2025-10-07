@@ -26,10 +26,10 @@ export function useFavourites({ autoLoad = true }: UseFavouritesOptions) {
 
   const ensureCookie = useCallback(async () => {
     if (!authCookie) return; // no-op if you don't have one yet
-    await CookieManager.set('https://preview.more.com', {
-      name: '.Auth.Cookie.preview',
+    await CookieManager.set('https://www.more.com', {
+      name: '.Auth.Cookie',
       value: authCookie,
-      domain: 'preview.more.com',
+      domain: 'more.com',
       path: '/',
       secure: true,
       httpOnly: true,
@@ -60,7 +60,8 @@ export function useFavourites({ autoLoad = true }: UseFavouritesOptions) {
           }
           return res.data;
         } catch (e) {
-          if (aliveRef.current) setError(e);
+          // if (aliveRef.current) setError(e);
+          console.log(e)
         } finally {
           // only clear if *this* run is the current one
           if (inFlightRef.current === run) inFlightRef.current = null;

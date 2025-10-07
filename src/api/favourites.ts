@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 export const previewApi = axios.create({
-  baseURL: 'https://preview.more.com',
+  baseURL: 'https://www.more.com',
   withCredentials: true,
 });
 
