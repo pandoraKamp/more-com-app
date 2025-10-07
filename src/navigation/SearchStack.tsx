@@ -47,12 +47,23 @@ const SearchStack = () => {
   });
 
   useEffect(() => {
-    const unsubscribe = navigation.addListener('tabPress', () => {
+    const unsubscribe = navigation.addListener('tabPress', (e) => {
       methods.reset();
       resetFilters();
+
+      // Reset navigation to root when tab is pressed
+      const state = navigation.getState();
+      const searchRoute = state.routes.find((r) => r.name === 'SearchStack');
+
+      if (searchRoute?.state && searchRoute.state.index !== 0) {
+        navigation.reset({
+          index: 0,
+          routes: [{ name: 'SearchStack' }],
+        });
+      }
     });
     return unsubscribe;
-  }, [navigation]);
+  }, [navigation, methods, resetFilters]);
 
   return (
     <FormProvider {...methods}>
@@ -80,6 +91,7 @@ const SearchStack = () => {
           component={ExploreScreen}
           options={{
             animation: 'none',
+            gestureEnabled: false,
           }}
         />
         <Stack.Screen
