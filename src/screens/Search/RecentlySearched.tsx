@@ -17,7 +17,7 @@ const RecentlySearched = () => {
   const swipeRef = useRef();
   const {
     events,
-    homeVenues: venues,
+    venues,
     recentlySearchedEvents,
     recentlySearchedVenues,
     setRecentlySearchedVenues,
@@ -34,7 +34,7 @@ const RecentlySearched = () => {
 
   const handleNavigateToEventOrVenue = useCallback(
     (url: string) => {
-      setCurrentUrl(url);
+      setCurrentUrl(`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${url}`);
       navigation.navigate('EventDetails');
     },
     [selectedCountry, selectedLanguage],
@@ -62,9 +62,7 @@ const RecentlySearched = () => {
     () =>
       ({ item }: { item: number }) => {
         const event = events.byId[item];
-        const url = `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${
-          event?.redirectUrl
-        }`;
+        const url = event.redirectUrl;
         const venue = event?.venue;
         const date = getEventDate(event.dates);
         return (
@@ -99,7 +97,7 @@ const RecentlySearched = () => {
       ({ item }: { item: number }) => {
         const venue = venues.byId[item];
         if (!venue) return;
-        const url = venue?.redirectUrl;
+        const url = venue?.venueUrl;
         return (
           <Swipeable ref={swipeRef} renderRightActions={() => renderRightAction(item)}>
             <Pressable

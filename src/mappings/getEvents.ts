@@ -216,10 +216,10 @@ export const mapVenueData = (
   const venueAreas: Entity<{ area: string; cityIds: string[] }> = { byId: {}, ids: [] };
 
   venues.forEach((venue) => {
-    const { id, name, latitude, longitude, city, area, redirectUrl, areaId } = venue;
+    const { id, name, latitude, longitude, city, area, venueUrl, areaId } = venue;
 
     if (!venueEntities.byId[id]) {
-      venueEntities.byId[id] = { id, name, latitude, longitude, city, area, redirectUrl, areaId };
+      venueEntities.byId[id] = { id, name, latitude, longitude, city, area, venueUrl, areaId };
       venueEntities.ids.push(id);
 
       if (city) {

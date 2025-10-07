@@ -21,7 +21,7 @@ const SearchScreen = () => {
   const t = useT();
   const {
     events,
-    homeVenues: venues,
+    venues,
     favourites,
     recentlySearchedVenues,
     setRecentlySearchedVenues,
@@ -55,7 +55,11 @@ const SearchScreen = () => {
     }
     const lowercased = searchPhrase.toLowerCase();
     setFilteredEvents(events.ids.filter((id) => events.byId[id]?.name?.toLowerCase().includes(lowercased)));
-    setFilteredVenues(venues.ids.filter((id) => venues.byId[id]?.name?.toLowerCase().includes(lowercased)));
+    setFilteredVenues(
+      venues.ids.filter(
+        (id) => !!venues.byId[id]?.venueUrl && venues.byId[id]?.name?.toLowerCase().includes(lowercased),
+      ),
+    );
   }, [searchPhrase, events, venues]);
 
   const renderSectionHeader = useMemo(
@@ -107,19 +111,15 @@ const SearchScreen = () => {
     () =>
       ({ id }: { id: string }) => {
         const venue = venues.byId[id];
-        return venue.redirectUrl ? (
+        return (
           <Pressable
-            style={{
-              backgroundColor: Theme.colors.white,
-              borderRadius: 8,
-              padding: 8,
-              justifyContent: 'space-between',
-              height: 53,
-            }}
+            style={styles.venueContainer}
             onPress={() => {
               setRecentlySearchedVenues((prev) => (prev.includes(id) ? prev : [...prev, id]));
-              setCurrentUrl(venue.redirectUrl);
-              handleNavigateToEventOrVenue(venue.redirectUrl);
+              setCurrentUrl(
+                `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${venue.venueUrl}`,
+              );
+              handleNavigateToEventOrVenue(venue.venueUrl);
             }}
           >
             <Text style={styles.title}>{venue?.name}</Text>
@@ -129,7 +129,7 @@ const SearchScreen = () => {
               </Text>
             ) : null}
           </Pressable>
-        ) : null;
+        );
       },
     [venues, filteredVenues, recentlySearchedVenues],
   );
@@ -182,7 +182,7 @@ const SearchScreen = () => {
           />
         )}
       </View>
-      <LoginPrompt ref={favsRef} />
+      <LoginPrompt ref={favsRef} onDismiss={() => favsRef?.current?.hide()} />
     </Container>
   );
 };
@@ -211,6 +211,13 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.caption,
     includeFontPadding: false,
+  },
+  venueContainer: {
+    backgroundColor: Theme.colors.white,
+    borderRadius: 8,
+    padding: 8,
+    justifyContent: 'space-between',
+    height: 53,
   },
 });
 
