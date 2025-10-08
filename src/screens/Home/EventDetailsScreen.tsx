@@ -2,7 +2,7 @@ import { WebView } from 'react-native-webview';
 import CookieManager from '@react-native-cookies/cookies';
 import { useFocusEffect } from '@react-navigation/native';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { BackHandler, Linking, Platform, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, BackHandler, Linking, Platform, StyleSheet, View } from 'react-native';
 import { FileDownloadEvent, ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -21,6 +21,8 @@ const EventDetailsScreen = ({ navigation }) => {
   const selectedCode = useMemo(() => selectedLanguage.code, [selectedLanguage]);
   const [currentUrl, setCurrentUrl] = useState<string>(url);
   const [canGoBack, setCanGoBack] = useState(false);
+  const [cookiesReady, setCookiesReady] = useState(false);
+
   const ticketsUrl = useMemo(() => {
     return `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedCode}/tickets/`;
   }, [selectedCode, selectedCountry]);
@@ -34,13 +36,27 @@ const EventDetailsScreen = ({ navigation }) => {
     }
   }, []);
 
-  useEffect(() => {
-    const setCookies = async () => {
-      // Clear auth cookies first to ensure we don't have stale values
-      await CookieManager.clearByName('https://www.more.com', '.Auth.Cookie', true);
-      await CookieManager.clearByName('https://www.more.com', '.Auth.Token', true);
-
-      if (authCookie) {
+  // Update cookies whenever auth state changes
+  const setupCookies = async () => {
+    try {
+      // Get all cookies for the domain to see what we're dealing with
+      await CookieManager.clearAll(true);
+      webViewRef.current?.clearCache(true);
+      CookieManager.set(
+        'https://www.more.com',
+        {
+          name: 'AcceptedCookies',
+          value: '1',
+          httpOnly: false,
+          secure: false,
+          domain: '.more.com',
+          path: '/',
+          version: '1',
+        },
+        true,
+      );
+      // Only set new cookies if we have valid auth data
+      // if (authCookie && tokens?.accessToken) {
         await CookieManager.set(
           'https://www.more.com',
           {
@@ -53,14 +69,12 @@ const EventDetailsScreen = ({ navigation }) => {
           },
           true,
         );
-      }
 
-      if (tokens?.accessToken) {
         await CookieManager.set(
           'https://www.more.com',
           {
             name: '.Auth.Token',
-            value: tokens?.accessToken,
+            value: tokens.accessToken,
             secure: true,
             domain: '.more.com',
             path: '/',
@@ -68,27 +82,17 @@ const EventDetailsScreen = ({ navigation }) => {
           },
           true,
         );
-      }
-    };
 
-    setCookies();
-  }, [authCookie, tokens?.accessToken]);
+        console.log('EventDetails: Cookies set successfully');
+      // }
+    } finally {
+      setCookiesReady(true);
+    }
+  };
 
   useEffect(() => {
-    CookieManager.set(
-      'https://www.more.com',
-      {
-        name: 'AcceptedCookies',
-        value: hasAcceptedCookies ? '1' : '0',
-        httpOnly: false,
-        secure: false,
-        domain: '.more.com',
-        path: '/',
-        version: '1',
-      },
-      true,
-    );
-  }, [hasAcceptedCookies]);
+    setupCookies();
+  }, [authCookie, tokens?.accessToken]);
 
   const onOpenExternalLink = (loadRequest: ShouldStartLoadRequest) => {
     // Handle phone calls and emails
@@ -103,9 +107,10 @@ const EventDetailsScreen = ({ navigation }) => {
       return false;
     }
 
-    if (loadRequest.url.includes('login.more.com')) {
+    if (loadRequest.url.includes('Challenge.aspx')) {
       // In case the user wants to login, prevent login via browser
-      login();
+      webViewRef.current?.clearCache(true);
+      webViewRef.current?.reload();
       return false;
     }
 
@@ -178,35 +183,40 @@ const EventDetailsScreen = ({ navigation }) => {
           onPress={onHeaderBackButtonPress}
         />
       </View>
-      <WebView
-        ref={webViewRef}
-        source={{
-          uri: url ? url : currentUrl,
-        }}
-        javaScriptEnabled={true}
-        allowFileAccess={true}
-        sharedCookiesEnabled={true}
-        thirdPartyCookiesEnabled={true}
-        allowsBackForwardNavigationGestures={true}
-        onShouldStartLoadWithRequest={onOpenExternalLink}
-        onFileDownload={onFileDownload}
-        onContentProcessDidTerminate={onContentProcessDidTerminate}
-        setSupportMultipleWindows={false}
-        onNavigationStateChange={(e) => {
-          if (e.url.includes('GetAppleWalletPass')) {
-            return;
-          }
-          if (e.url.includes('Challenge.aspx?logout=true')) {
-            return;
-          }
-          if (e.url === ticketsUrl) {
-            setCurrentUrl(url);
-            return;
-          }
-          setCurrentUrl(e.url);
-          setCanGoBack(e.canGoBack);
-        }}
-      />
+      {cookiesReady ? (
+        <WebView
+          ref={webViewRef}
+          source={{
+            uri: url ? url : currentUrl,
+          }}
+          javaScriptEnabled={true}
+          allowFileAccess={true}
+          sharedCookiesEnabled={true}
+          thirdPartyCookiesEnabled={true}
+          allowsBackForwardNavigationGestures={true}
+          onShouldStartLoadWithRequest={onOpenExternalLink}
+          onFileDownload={onFileDownload}
+          onContentProcessDidTerminate={onContentProcessDidTerminate}
+          setSupportMultipleWindows={false}
+          onNavigationStateChange={(e) => {
+            console.log(e.url);
+            if (e.url.includes('GetAppleWalletPass')) {
+              return;
+            }
+            if (e.url.includes('Challenge.aspx?logout=true')) {
+              return;
+            }
+            if (e.url === ticketsUrl) {
+              setCurrentUrl(url);
+              return;
+            }
+            setCurrentUrl(e.url);
+            setCanGoBack(e.canGoBack);
+          }}
+        />
+      ) : (
+        <ActivityIndicator style={{ flex: 1 }} />
+      )}
     </View>
   );
 };

@@ -30,20 +30,22 @@ const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref
     // Dismiss the modal first
     onDismiss();
 
-    // Clear cookies BEFORE logout to prevent accumulation
+    // Logout FIRST to set isAuthenticated = false and prevent any queries from triggering
+    await logout();
+
+    // Clear cookies to prevent stale cookies
     try {
       await CookieManager.clearAll(true);
     } catch (e) {
       console.log('Error clearing cookies:', e);
     }
 
-    await logout();
+    // Then clear all other state
     resetUserStore();
     setNotificationId(undefined);
-    setAuthCookie('');
     resetFavourites();
     clearUserData();
-  }, [onDismiss, logout, resetUserStore, setNotificationId, setAuthCookie, resetFavourites, clearUserData]);
+  }, [onDismiss, logout, resetUserStore, setNotificationId, resetFavourites, clearUserData]);
 
   return isLoading || !user ? (
     <SkeletonContent

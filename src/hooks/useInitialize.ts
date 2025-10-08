@@ -63,6 +63,7 @@ const useInitialize = () => {
   const lastNotificationUserIdRef = useRef<string | null>(null);
   const prevLocaleKeyRef = useRef<string | null>(null);
   const inFlightCallsRef = useRef(new Set<string>());
+  const lastFetchedAccessTokenRef = useRef<string | null>(null);
 
   const currentLocaleKey = useMemo(
     () => `${selectedLanguage?.code || 'default'}-${selectedCountry || 'default'}`,
@@ -256,11 +257,9 @@ const useInitialize = () => {
     mutationFn: getUserCookie,
     onSuccess: (result: string) => {
       setAuthCookie(result);
-      markAsFetched('authCookie');
     },
     onError: (error) => {
       setError(true);
-      markAsFetched('authCookie');
     },
   });
 
@@ -340,23 +339,33 @@ const useInitialize = () => {
   useEffect(() => {
     const fetchAuthCookie = async () => {
       if (isAuthenticated && tokens?.accessToken) {
+        // Prevent duplicate fetches for the same access token
+        if (lastFetchedAccessTokenRef.current === tokens.accessToken) {
+          console.log('AuthCookie already fetched for this access token, skipping');
+          return;
+        }
+
         // Wait for any ongoing token refresh to complete before fetching the cookie
         await waitForRefresh();
 
         // Get the latest tokens after waiting (in case they were refreshed)
         const latestTokens = useAuthStore.getState().tokens;
         if (latestTokens?.accessToken) {
+          lastFetchedAccessTokenRef.current = latestTokens.accessToken;
           getAuthCookie({
             AccessToken: latestTokens.accessToken,
             IdToken: latestTokens.idToken,
             RefreshToken: latestTokens.refreshToken
           });
         }
+      } else if (!isAuthenticated) {
+        // Clear the ref when logged out so we fetch again on next login
+        lastFetchedAccessTokenRef.current = null;
       }
     };
 
     fetchAuthCookie();
-  }, [isAuthenticated, tokens]);
+  }, [isAuthenticated, tokens?.accessToken]);
 
   useEffect(() => {
     const loading =
