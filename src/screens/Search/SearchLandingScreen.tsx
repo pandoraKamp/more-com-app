@@ -107,7 +107,7 @@ const SearchLandingScreen = () => {
   );
 
   return (
-    <View style={[{ paddingTop: top, paddingBottom: bottom }, styles.container]}>
+    <View style={[{ paddingTop: top }, styles.container]}>
       <SearchHeader onPress={() => navigation.navigate('SearchScreen')} />
       <FlatList
         data={menuItems}

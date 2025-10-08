@@ -33,7 +33,6 @@ import ProfileBottomNavigationButton from '@screens/Profile/ProfileBottomNavigat
 // Constants
 import { PROFILE_ROUTES } from '../constants/routes';
 import Notifications from '@screens/Profile/Settings/NotificationsScreen';
-import CustomTabBar from './CustomTabBar';
 
 const Stack = createNativeStackNavigator();
 
