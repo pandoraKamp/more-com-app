@@ -32,7 +32,7 @@ const SignIn = () => {
   }, [tokens?.accessToken, hasCompletedOnboarding]);
 
   return (
-    <View style={[styles.container, { paddingBottom: bottom, paddingTop: top }]}>
+    <View style={[styles.container, { paddingTop: top }]}>
       <LottieView
         source={gradient}
         autoPlay

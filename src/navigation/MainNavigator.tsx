@@ -103,15 +103,13 @@ export default function MainNavigator() {
 
   return (
     <Tab.Navigator
-      tabBar={(props) => <CustomTabBar {...props} />}
       initialRouteName="Home"
       screenOptions={({ route }) => ({
         tabBarHideOnKeyboard: true,
         tabBarStyle: [styles.tabBarContainer, tabBarVisibility(route)],
         tabBarItemStyle: [styles.itemContainer, { paddingBottom: -insets.bottom }],
         tabBarActiveTintColor: Theme.colors.purple[500],
-        tabBarInactiveTintColor: Theme.colors.darkBlue[900],
-        tabBarBackground: () => <BottomBarBackground />,
+        tabBarInactiveTintColor: Theme.colors.grey[700],
         tabBarLabel: ({ color, children }) => (
           <Text style={[styles.label, { color }]} allowFontScaling>
             {children}
@@ -147,9 +145,10 @@ export default function MainNavigator() {
             });
           },
         })}
-        options={() => ({
-          tabBarButton: () => <View style={{ width: 51 }} />,
-        })}
+        options={{
+          title: t('Search'),
+          tabBarIcon: ({ color }) => <MoreIcons name="main-search" size={15} color={color} />,
+        }}
       />
       <Tab.Screen
         name="OrdersStack"
@@ -177,34 +176,20 @@ export default function MainNavigator() {
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: Theme.colors.grey[200],
-  },
   tabBarContainer: {
     borderWidth: 0,
-    shadowColor: 'transparent',
     shadowOpacity: 0,
-    borderTopColor: 'transparent',
-    height: Platform.OS === 'ios' ? 90 : 82,
+    height: 76,
     borderTopWidth: 0,
-    elevation: 0,
-    position: 'absolute',
-    backgroundColor: 'transparent',
+    backgroundColor: Theme.colors.white,
   },
   itemContainer: {
-    marginTop: 17,
+    marginTop: 8,
     height: 40,
   },
   label: {
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.caption,
     includeFontPadding: false,
-  },
-  bottomPadding: {
-    backgroundColor: 'white',
-    bottom: 0,
   },
 });

@@ -12,7 +12,7 @@ const ExploreSkeleton = () => {
   const { width } = useWindowDimensions();
 
   return (
-    <View style={[styles.container, { paddingTop: top, paddingBottom: bottom }]}>
+    <View style={[styles.container, { paddingTop: top }]}>
       <Spacer spacing={24} />
       <SkeletonContent
         isLoading={true}
