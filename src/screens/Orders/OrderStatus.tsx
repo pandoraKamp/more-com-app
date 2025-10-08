@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: Theme.colors.white,
-    fontFamily: Theme.fonts.fontFamily.regular,
+    fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.caption,
   },
 });

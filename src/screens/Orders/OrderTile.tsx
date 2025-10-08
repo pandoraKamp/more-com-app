@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
   title: {
     color: Theme.colors.darkBlue[900],
     textAlign: 'center',
-    fontFamily: Theme.fonts.fontFamily.regular,
+    fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
   },
 });

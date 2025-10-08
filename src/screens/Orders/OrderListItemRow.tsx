@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
   title: {
     color: Theme.colors.darkBlue[900],
     fontSize: Theme.fonts.fontSize.caption,
-    fontFamily: Theme.fonts.fontFamily.regular,
+    fontFamily: Theme.fonts.fontFamily.normal,
     lineHeight: 16,
     includeFontPadding: false,
   },
