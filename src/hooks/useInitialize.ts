@@ -3,6 +3,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 
 import { fetchUser, getUserCookie } from '@api';
 import { useAuthStore, useEventStore, useUserStore, useNotificationsStore } from '@store';
+import { waitForRefresh } from '../api/tokenRefreshManager';
 import {
   mapCarouselEventData,
   mapCategoriesData,
@@ -337,9 +338,24 @@ const useInitialize = () => {
   }, []);
 
   useEffect(() => {
-    if (isAuthenticated && tokens?.accessToken) {
-      getAuthCookie({ AccessToken: tokens?.accessToken, IdToken: tokens?.idToken, RefreshToken: tokens?.refreshToken });
-    }
+    const fetchAuthCookie = async () => {
+      if (isAuthenticated && tokens?.accessToken) {
+        // Wait for any ongoing token refresh to complete before fetching the cookie
+        await waitForRefresh();
+
+        // Get the latest tokens after waiting (in case they were refreshed)
+        const latestTokens = useAuthStore.getState().tokens;
+        if (latestTokens?.accessToken) {
+          getAuthCookie({
+            AccessToken: latestTokens.accessToken,
+            IdToken: latestTokens.idToken,
+            RefreshToken: latestTokens.refreshToken
+          });
+        }
+      }
+    };
+
+    fetchAuthCookie();
   }, [isAuthenticated, tokens]);
 
   useEffect(() => {

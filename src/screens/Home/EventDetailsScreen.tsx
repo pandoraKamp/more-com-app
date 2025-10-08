@@ -36,6 +36,10 @@ const EventDetailsScreen = ({ navigation }) => {
 
   useEffect(() => {
     const setCookies = async () => {
+      // Clear auth cookies first to ensure we don't have stale values
+      await CookieManager.clearByName('https://www.more.com', '.Auth.Cookie', true);
+      await CookieManager.clearByName('https://www.more.com', '.Auth.Token', true);
+
       if (authCookie) {
         await CookieManager.set(
           'https://www.more.com',

@@ -94,6 +94,8 @@ export const useAuthStore = create<AuthStoreState>()(
                   idToken: result.idToken,
                   tokenType: result.tokenType,
                 },
+                // Clear the old authCookie so a new one will be fetched with the refreshed tokens
+                authCookie: undefined,
               });
             }
           }
