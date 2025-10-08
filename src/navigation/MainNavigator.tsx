@@ -122,7 +122,7 @@ export default function MainNavigator() {
         component={HomeStack}
         options={{
           title: t('Home'),
-          tabBarIcon: ({ color }) => <MoreIcons name="home" size={15} color={color} />,
+          tabBarIcon: ({ color }) => <MoreIcons name="home" size={17} color={color} />,
         }}
       />
       <Tab.Screen
@@ -130,7 +130,7 @@ export default function MainNavigator() {
         component={FavouritesStack}
         options={{
           title: t('Favourites'),
-          tabBarIcon: ({ color }) => <MoreIcons name="heart" size={15} color={color} />,
+          tabBarIcon: ({ color }) => <MoreIcons name="heart" size={17} color={color} />,
         }}
       />
       <Tab.Screen
@@ -146,7 +146,7 @@ export default function MainNavigator() {
         })}
         options={{
           title: t('Search'),
-          tabBarIcon: ({ color }) => <MoreIcons name="main-search" size={15} color={color} />,
+          tabBarIcon: ({ color }) => <MoreIcons name="main-search" size={17} color={color} />,
         }}
       />
       <Tab.Screen
@@ -154,7 +154,7 @@ export default function MainNavigator() {
         component={OrdersStack}
         options={{
           title: t('Orders'),
-          tabBarIcon: ({ color }) => <MoreIcons name="ticket" size={15} color={color} />,
+          tabBarIcon: ({ color }) => <MoreIcons name="ticket" size={17} color={color} />,
         }}
       />
       <Tab.Screen
