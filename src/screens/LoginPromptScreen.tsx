@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, Text, StyleSheet, Image, Platform } from 'react-native';
 import { useT } from '@transifex/react';
-
+import Intercom, { Visibility } from '@intercom/intercom-react-native';
+import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import LottieView from 'lottie-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
 
 import { useAuthStore } from '@store';
 
@@ -19,7 +21,8 @@ const LoginPromptScreen = ({ tabName }) => {
   const t = useT();
   const { login } = useAuthStore();
   const { top } = useSafeAreaInsets();
-
+  const tabBarHeight = useBottomTabBarHeight();
+  const navigation = useNavigation();
   const UI_MAPPER = {
     ['Favourites']: {
       header: <Text style={styles.header}>{t('Wishlist')}</Text>,
@@ -37,6 +40,25 @@ const LoginPromptScreen = ({ tabName }) => {
       image: require('../../assets/images/profile_3d.png'),
     },
   };
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('focus', () => {
+      if (tabName === 'Profile') {
+        Intercom.setLauncherVisibility(Visibility.VISIBLE);
+        Intercom.setBottomPadding(tabBarHeight + 140);
+      }
+    });
+    return unsubscribe;
+  }, [navigation]);
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('blur', () => {
+      if (tabName === 'Profile') {
+        Intercom.setLauncherVisibility(Visibility.GONE);
+      }
+    });
+    return unsubscribe;
+  }, [navigation]);
 
   return (
     <View style={[styles.container, { paddingTop: top }]}>

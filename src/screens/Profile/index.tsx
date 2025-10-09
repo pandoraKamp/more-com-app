@@ -1,9 +1,9 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
-import { useFocusEffect } from '@react-navigation/native';
+import Intercom, { Visibility } from '@intercom/intercom-react-native';
 
 // components
 import ProfileButtons from './ProfileButtons';
@@ -38,6 +38,22 @@ export function Profile({ navigation }) {
   });
   const profilePic = user?.profilePhoto ? `data:image/png;base64,${user?.profilePhoto}` : undefined;
   const actionSheetRef = useRef<ActionSheetRef>(null);
+  const tabBarHeight = useBottomTabBarHeight();
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('focus', () => {
+      Intercom.setLauncherVisibility(Visibility.VISIBLE);
+      Intercom.setBottomPadding(tabBarHeight + 140);
+    });
+    return unsubscribe;
+  }, [navigation]);
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('blur', () => {
+      Intercom.setLauncherVisibility(Visibility.GONE);
+    });
+    return unsubscribe;
+  }, [navigation]);
 
   const onDismiss = () => {
     actionSheetRef.current?.hide();
