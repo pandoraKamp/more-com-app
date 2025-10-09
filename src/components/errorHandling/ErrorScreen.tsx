@@ -18,7 +18,7 @@ const ErrorScreen = ({ onPressTryAgain }: { onPressTryAgain: () => void }) => {
         source={gradient}
         autoPlay
         loop={true}
-        style={[StyleSheet.absoluteFillObject, Platform.OS === 'android' ? { transform: [{ scale: 1.08 }] } : null]}
+        style={[StyleSheet.absoluteFillObject, { transform: [{ scale: 1.2 }] }]}
       />
       <View style={{ alignItems: 'center', justifyContent: 'center', flex: 1 }}>
         <View style={styles.subContainer}>

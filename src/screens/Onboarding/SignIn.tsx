@@ -38,7 +38,7 @@ const SignIn = () => {
         autoPlay
         loop
         renderMode="SOFTWARE"
-        style={[StyleSheet.absoluteFillObject, Platform.OS === 'android' ? { transform: [{ scale: 1.08 }] } : null]}
+        style={[StyleSheet.absoluteFillObject, { transform: [{ scale: 1.2 }] }]}
       />
       <LottieView
         source={wordings}
