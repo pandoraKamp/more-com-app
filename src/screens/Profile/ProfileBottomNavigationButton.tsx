@@ -11,7 +11,7 @@ const ProfileBottomNavigationButton = ({ color }: { color: string }) => {
   const hasUnreadNotifications = useMemo(() => unreadNotifications > 0, [unreadNotifications]);
   return (
     <View>
-      {true ? <View style={styles.indicator} /> : null}
+      {hasUnreadNotifications ? <View style={styles.indicator} /> : null}
       <MoreIcons name="profile" size={17} color={color} />
     </View>
   );
