@@ -17,7 +17,7 @@ const SearchScreenHOC = () => {
   const { venues, categories, loading } = useEventStore();
 
   const hasCategories = useMemo(() => categories.ids.length > 1, [categories]);
-  const showSkeleton = loading && venues.ids.length === 0;
+  const showSkeleton = loading && venues.ids.length === 0 && !hasCategories;
 
   const TileSkeleton = useMemo(
     () => () => {
@@ -61,10 +61,6 @@ const SearchScreenHOC = () => {
         />
       </Container>
     );
-  }
-
-  if (!hasCategories) {
-    return <SearchEmptyState />;
   }
 
   return (
