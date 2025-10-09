@@ -1,8 +1,8 @@
 import { WebView } from 'react-native-webview';
 import CookieManager from '@react-native-cookies/cookies';
-import { useFocusEffect } from '@react-navigation/native';
+import Config from 'react-native-config';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, Linking, Platform, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, BackHandler, Linking, Platform, StyleSheet, View } from 'react-native';
 import { FileDownloadEvent, ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -22,9 +22,10 @@ const EventDetailsScreen = ({ navigation }) => {
   const [currentUrl, setCurrentUrl] = useState<string>(url);
   const [canGoBack, setCanGoBack] = useState(false);
   const [cookiesReady, setCookiesReady] = useState(false);
+  const [allowReservationNavigation, setAllowReservationNavigation] = useState(false);
 
   const ticketsUrl = useMemo(() => {
-    return `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedCode}/tickets/`;
+    return `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedCode}/tickets/`;
   }, [selectedCode, selectedCountry]);
 
   useEffect(() => {
@@ -56,35 +57,32 @@ const EventDetailsScreen = ({ navigation }) => {
         true,
       );
       // Only set new cookies if we have valid auth data
-      // if (authCookie && tokens?.accessToken) {
-        await CookieManager.set(
-          'https://www.more.com',
-          {
-            name: '.Auth.Cookie',
-            value: authCookie,
-            secure: true,
-            domain: '.more.com',
-            path: '/',
-            version: '1',
-          },
-          true,
-        );
+      await CookieManager.set(
+        'https://www.more.com',
+        {
+          name: '.Auth.Cookie',
+          value: authCookie,
+          secure: true,
+          domain: '.more.com',
+          path: '/',
+          version: '1',
+        },
+        true,
+      );
 
-        await CookieManager.set(
-          'https://www.more.com',
-          {
-            name: '.Auth.Token',
-            value: tokens.accessToken,
-            secure: true,
-            domain: '.more.com',
-            path: '/',
-            version: '1',
-          },
-          true,
-        );
+      await CookieManager.set(
+        'https://www.more.com',
+        {
+          name: '.Auth.Token',
+          value: tokens.accessToken,
+          secure: true,
+          domain: '.more.com',
+          path: '/',
+          version: '1',
+        },
+        true,
+      );
 
-        console.log('EventDetails: Cookies set successfully');
-      // }
     } finally {
       setCookiesReady(true);
     }
@@ -93,6 +91,13 @@ const EventDetailsScreen = ({ navigation }) => {
   useEffect(() => {
     setupCookies();
   }, [authCookie, tokens?.accessToken]);
+
+  // Reset allowReservationNavigation when authCookie changes (user logs in)
+  useEffect(() => {
+    if (authCookie) {
+      setAllowReservationNavigation(false);
+    }
+  }, [authCookie]);
 
   const onOpenExternalLink = (loadRequest: ShouldStartLoadRequest) => {
     // Handle phone calls and emails
@@ -107,11 +112,34 @@ const EventDetailsScreen = ({ navigation }) => {
       return false;
     }
 
-    if (loadRequest.url.includes('Challenge.aspx')) {
-      // In case the user wants to login, prevent login via browser
-      webViewRef.current?.clearCache(true);
-      webViewRef.current?.reload();
-      return false;
+    if (loadRequest.url.includes('reservation') && !authCookie && !allowReservationNavigation) {
+      // In case the user isn't logged in present the login prompt
+      Alert.alert('Please login', 'Please login to continue', [
+        {
+          text: 'Continue as guest',
+          onPress: () => {
+            // Allow navigation and navigate to the reservation page
+            setAllowReservationNavigation(true);
+            setTimeout(() => {
+              webViewRef.current?.injectJavaScript(`window.location.href = "${loadRequest.url}";`);
+            }, 100);
+          },
+        },
+        {
+          text: 'Login',
+          onPress: () => {
+            const reservationUrl = loadRequest.url;
+            login().then(() => {
+              // After successful login, wait for cookies to be set then navigate
+              // The setupCookies effect will trigger and set cookiesReady
+              setTimeout(() => {
+                webViewRef.current?.injectJavaScript(`window.location.href = "${reservationUrl}";`);
+              }, 500);
+            });
+          },
+        },
+      ]);
+      return false; // Prevent automatic navigation
     }
 
     if (loadRequest.url.includes('terms')) {
@@ -201,9 +229,6 @@ const EventDetailsScreen = ({ navigation }) => {
           onNavigationStateChange={(e) => {
             console.log(e.url);
             if (e.url.includes('GetAppleWalletPass')) {
-              return;
-            }
-            if (e.url.includes('Challenge.aspx?logout=true')) {
               return;
             }
             if (e.url === ticketsUrl) {
