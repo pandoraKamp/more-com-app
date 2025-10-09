@@ -26,7 +26,6 @@ const SearchLandingScreen = () => {
   const categories = useEventStore((state) => state.categories.ids);
   const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
   const tabBarHeight = useBottomTabBarHeight();
-  const { top, bottom } = useSafeAreaInsets();
 
   const menuItems = useMemo(() => {
     const filteredCategories = categories.filter((categoryId: string) => CATEGORIES.includes(categoryId));
@@ -107,7 +106,7 @@ const SearchLandingScreen = () => {
   );
 
   return (
-    <View style={[{ paddingTop: top }, styles.container]}>
+    <Container>
       <SearchHeader onPress={() => navigation.navigate('SearchScreen')} />
       <FlatList
         data={menuItems}
@@ -120,12 +119,11 @@ const SearchLandingScreen = () => {
         columnWrapperStyle={{ justifyContent: 'space-between' }}
       />
       <MapButton />
-    </View>
+    </Container>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { backgroundColor: Theme.colors.grey[300], flex: 1, paddingHorizontal: 16 },
   title: {
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body2,
