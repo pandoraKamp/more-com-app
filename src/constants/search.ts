@@ -22,6 +22,20 @@ export const CATEGORIES = [
   'cinema',
 ] as const;
 
+export const HEADER_CATEGORIES = [
+  'theater',
+  'music',
+  'dance',
+  'seminar',
+  'happeningsescaperoom',
+  'happenings',
+  'museums',
+  'walk',
+  'standupcomedy',
+  'sports',
+  'cinema',
+] as const;
+
 export type Category = (typeof CATEGORIES)[number];
 
 export const CATEGORY_TILE_IMAGES: Record<Category, any> = {

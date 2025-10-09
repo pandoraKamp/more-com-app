@@ -16,11 +16,10 @@ type Props = {
 };
 
 const FilterChip = (props: Props) => {
-  const { title, type, url, value, filters, isLoading } = props;
+  const { title, type, url, filters, isLoading } = props;
   const navigation = useNavigation<any>();
   const { setCurrentUrl } = useUserStore();
   const {
-    subCategories,
     setSelectedCategory,
     setSelectedSubCategoryIds,
     setSelectedKeyWord,
@@ -82,9 +81,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   title: {
-    fontFamily: Theme.fonts.fontFamily.normal,
+    fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body2,
-    color: Theme.colors.darkBlue[900],
+    color: Theme.colors.purple[500],
+   includeFontPadding: false
   },
 });
 

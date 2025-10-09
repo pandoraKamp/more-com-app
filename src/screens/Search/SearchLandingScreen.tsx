@@ -16,16 +16,18 @@ import { Theme } from '@theme';
 import { CATEGORIES } from '../../constants/search';
 import CategoryTile from './CategoryTile';
 import MapButton from './MapButton';
+import FilterChips from '@screens/Search/FilterChips';
 
 const { width: screenWidth } = Dimensions.get('window');
 
 const SearchLandingScreen = () => {
   const t = useT();
   const navigation = useNavigation();
-  const { homeVenues: venues, setSelectedCategory } = useEventStore();
+  const { homeVenues: venues, loading: isLoading, setSelectedCategory } = useEventStore();
   const categories = useEventStore((state) => state.categories.ids);
   const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
   const tabBarHeight = useBottomTabBarHeight();
+  const insets = useSafeAreaInsets();
 
   const menuItems = useMemo(() => {
     const filteredCategories = categories.filter((categoryId: string) => CATEGORIES.includes(categoryId));
@@ -55,6 +57,18 @@ const SearchLandingScreen = () => {
     () => () => {
       return (
         <>
+          <View style={{ paddingHorizontal: 16 }}>
+            <SearchHeader onPress={() => navigation.navigate('SearchScreen')} />
+          </View>
+          <Text style={styles.title}>{t('Trending now')}</Text>
+          {selectedCountry === 'GR' ? (
+            <>
+              <Spacer spacing={8} />
+              <FilterChips isLoading={isLoading} />
+            </>
+          ) : (
+            <Spacer spacing={24} />
+          )}
           <Text style={styles.title}>{t('Browse categories')}</Text>
           <Spacer spacing={8} />
         </>
@@ -106,8 +120,7 @@ const SearchLandingScreen = () => {
   );
 
   return (
-    <Container>
-      <SearchHeader onPress={() => navigation.navigate('SearchScreen')} />
+    <View style={[styles.container, { paddingTop: insets.top }]}>
       <FlatList
         data={menuItems}
         renderItem={renderCategory}
@@ -116,15 +129,17 @@ const SearchLandingScreen = () => {
         ListHeaderComponent={Header}
         ListFooterComponent={Footer}
         showsVerticalScrollIndicator={false}
-        columnWrapperStyle={{ justifyContent: 'space-between' }}
+        columnWrapperStyle={{ justifyContent: 'space-between', paddingHorizontal: 16 }}
       />
       <MapButton />
-    </Container>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: Theme.colors.grey[300] },
   title: {
+    paddingLeft: 16,
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
@@ -151,7 +166,7 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.caption,
     color: Theme.colors.purple[500],
   },
-  venueContainer: { flexWrap: 'wrap' },
+  venueContainer: { flexWrap: 'wrap', paddingLeft: 16 },
   vanueTile: {
     backgroundColor: Theme.colors.white,
     padding: 8,

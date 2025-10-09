@@ -1,16 +1,15 @@
 import { IconButton } from '@components/buttons';
 import Spacer from '@components/Spacer';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { useEventStore } from '@store';
 import { Theme } from '@theme';
 import { useT } from '@transifex/react';
-import { CATEGORY_TILE_TITLES } from '../../constants/search';
+import { CATEGORY_TILE_IMAGES, CATEGORY_TILE_TITLES, HEADER_CATEGORIES } from '../../constants/search';
 import { memo, useCallback, useMemo } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 const CategoryChips = (props) => {
   const t = useT();
-  const isFocused = useIsFocused();
   const { isAllEvents, categoryId } = props;
   const navigation = useNavigation();
   const selectedKeyWord = useEventStore((state) => state.selectedKeyWord);
@@ -27,26 +26,51 @@ const CategoryChips = (props) => {
     [selectedSubCategoryIds, subCategoryIds],
   );
 
-  const handleAdd = useCallback((id: string) => {
-    addSubCategory(id);
-  }, [addSubCategory]);
+  const menuItems = useMemo(() => {
+    const categoriesWithIcon = categories.ids.filter((categoryId: string) =>
+      (HEADER_CATEGORIES as readonly string[]).includes(categoryId),
+    );
+    const categoriesWithoutIcon = categories.ids.filter(
+      (categoryId: string) => !(HEADER_CATEGORIES as readonly string[]).includes(categoryId) && categoryId !== 'all',
+    );
+    // Sort by CATEGORIES array order
+    const orderedCategoriesWithIcon = categoriesWithIcon.sort(
+      (a, b) => HEADER_CATEGORIES.indexOf(a as any) - HEADER_CATEGORIES.indexOf(b as any),
+    );
+    //show the categories with icon image first, then the rest
+    //exclude all events category
+    return [...orderedCategoriesWithIcon, ...categoriesWithoutIcon];
+  }, [categories]);
 
-  const handleRemove = useCallback((id: string) => {
-    removeSubCategory(id);
-  }, [removeSubCategory]);
+  const handleAdd = useCallback(
+    (id: string) => {
+      addSubCategory(id);
+    },
+    [addSubCategory],
+  );
 
-  const handleCategoryPress = useCallback((subCategoryId: string) => {
-    const currentCategory = useEventStore.getState().selectedCategory;
+  const handleRemove = useCallback(
+    (id: string) => {
+      removeSubCategory(id);
+    },
+    [removeSubCategory],
+  );
 
-    // Update category immediately (not deferred)
-    setSelectedCategory(subCategoryId);
+  const handleCategoryPress = useCallback(
+    (subCategoryId: string) => {
+      const currentCategory = useEventStore.getState().selectedCategory;
 
-    // Push navigation with the previous category stored
-    (navigation as any).push('ExploreScreen', {
-      previousCategory: currentCategory,
-      newCategory: subCategoryId
-    });
-  }, [setSelectedCategory, navigation]);
+      // Update category immediately (not deferred)
+      setSelectedCategory(subCategoryId);
+
+      // Push navigation with the previous category stored
+      (navigation as any).push('ExploreScreen', {
+        previousCategory: currentCategory,
+        newCategory: subCategoryId,
+      });
+    },
+    [setSelectedCategory, navigation],
+  );
 
   const renderItem = useCallback(
     ({ item: subCategoryId }) => {
@@ -69,6 +93,7 @@ const CategoryChips = (props) => {
           </View>
         );
       }
+      const tileImage = CATEGORY_TILE_IMAGES[subCategoryId];
 
       return (
         <Pressable
@@ -78,6 +103,7 @@ const CategoryChips = (props) => {
           ]}
           onPress={isAllEvents ? () => handleCategoryPress(subCategoryId) : () => handleAdd(subCategoryId)}
         >
+          {tileImage ? <Image source={tileImage} style={styles.image} /> : null}
           <Text style={styles.subCategoryText}>
             {t(isAllEvents ? t(CATEGORY_TILE_TITLES[subCategoryId]) || categoryName : name)}
           </Text>
@@ -93,7 +119,7 @@ const CategoryChips = (props) => {
     <>
       <Spacer spacing={16} />
       <FlatList
-        data={orderedSubCategoryIds}
+        data={isAllEvents ? menuItems : orderedSubCategoryIds}
         horizontal
         keyExtractor={(item) => item.toString()}
         renderItem={renderItem}
@@ -113,10 +139,15 @@ const styles = StyleSheet.create({
   tilesContainer: { alignSelf: 'flex-start', paddingLeft: 16 },
   categoryTile: {
     backgroundColor: Theme.colors.white,
-    padding: 8,
+    paddingVertical: 4,
+    paddingLeft: 4,
+    paddingRight: 4,
     borderRadius: 8,
     marginRight: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
+  image: { width: 24, height: 24 },
   subCategoryTile: {
     borderColor: Theme.colors.darkBlue[900],
     borderWidth: 1,

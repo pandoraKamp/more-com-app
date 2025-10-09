@@ -2,10 +2,11 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useT } from '@transifex/react';
 
 import Spacer from '@components/Spacer';
-import FilterChips from './FilterChips';
+import FilterChips from '../Search/FilterChips';
 
 import { Theme } from '@theme';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
+import CategoryChips from './CategoryChips';
 
 type HomeHeaderProps = {
   selectedCountry: { name: string; dialCode: string; countryCode: string; image: string } | undefined;
@@ -20,7 +21,7 @@ const HomeHeader = (props: HomeHeaderProps) => {
   return (
     <>
       <Spacer spacing={23} />
-      <View style={styles.header}>
+      <>
         {isLoading ? (
           <SkeletonContent
             containerStyle={{ alignContent: 'flex-start' }}
@@ -35,23 +36,11 @@ const HomeHeader = (props: HomeHeaderProps) => {
         ) : (
           <>
             <Text style={styles.title}>{t('Welcome to more.com')}</Text>
-            <View style={styles.row}>
-              <Text style={styles.subtitle}>{t('Events in ')}</Text>
-              <TouchableOpacity onPress={onCountryPress}>
-                <Text style={[styles.subtitle, { textDecorationLine: 'underline' }]}>{t(selectedCountry?.name)}</Text>
-              </TouchableOpacity>
-            </View>
+            <Spacer spacing={24} />
+            <CategoryChips isLoading={isLoading} />
           </>
         )}
-      </View>
-      {selectedCountry?.countryCode === 'GR' ? (
-        <>
-          <Spacer spacing={24} />
-          <FilterChips isLoading={isLoading} />
-        </>
-      ) : (
-        <Spacer spacing={24} />
-      )}
+      </>
     </>
   );
 };
@@ -61,6 +50,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   title: {
+    paddingLeft: 16,
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.h6,
     color: Theme.colors.black,
