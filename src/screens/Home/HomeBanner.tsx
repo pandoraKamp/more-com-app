@@ -1,4 +1,4 @@
-import { Dimensions, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Dimensions, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { useNavigation } from '@react-navigation/native';
 
@@ -6,18 +6,20 @@ import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
 import { useEventStore, useUserStore } from '@store';
+import LottieView from 'lottie-react-native';
 
 type HomeBannerProps = {
   isLoading: boolean;
   onCountryPress?: () => void;
 };
 
+const gradient = require('../../../assets/animations/Banner_gradient_animation.json');
+
 const HomeBanner = (props: HomeBannerProps) => {
   const t = useT();
   const { isLoading, onCountryPress } = props;
   const { selectedCountry } = useUserStore();
   const { width: screenWidth } = Dimensions.get('window');
-  const bannerImage = require('../../../assets/images/banner.png');
   const HORIZONTAL_SPACING = 16;
   const navigation = useNavigation();
   const { setSelectedCategory } = useEventStore();
@@ -28,52 +30,50 @@ const HomeBanner = (props: HomeBannerProps) => {
   };
 
   return isLoading ? null : (
-    <View style={{ flex: 1, paddingHorizontal: HORIZONTAL_SPACING }}>
-      <Spacer spacing={24} />
-      <Image source={bannerImage} style={{ width: screenWidth - 2 * HORIZONTAL_SPACING, borderRadius: 8 }} />
-      <Text
-        style={[
-          styles.bannerTitle,
-          {
-            left: 2 * HORIZONTAL_SPACING,
-            top: 24 + HORIZONTAL_SPACING,
-          },
-        ]}
-      >
-        {t('Looking for something else?')}
-      </Text>
-      <Text
-        style={[
-          styles.bannerSubtitle,
-          {
-            top: 24 + HORIZONTAL_SPACING * 2 + 4,
-            left: 2 * HORIZONTAL_SPACING,
-            width: screenWidth - 4 * HORIZONTAL_SPACING,
-          },
-        ]}
-      >
-        {selectedCountry === 'GR'
-          ? t('Descover all kinds of categories with just one click!')
-          : t('Explore other countries and discover what’s on!')}
-      </Text>
-      <TouchableOpacity onPress={selectedCountry === 'GR' ? handleNavigation : onCountryPress} activeOpacity={0.7}>
-        <Text
-          style={[
-            styles.discoverEventsButton,
-            {
-              left: HORIZONTAL_SPACING,
-              bottom: HORIZONTAL_SPACING,
-            },
-          ]}
-        >
-          {selectedCountry === 'GR' ? t('Discover events') : t('Switch country')}
+    <View style={[styles.container, { maxWidth: screenWidth - 32 }]}>
+      <LottieView source={gradient} autoPlay loop resizeMode="cover" style={styles.animation} />
+      <View style={styles.animationContainer}>
+        <Text style={styles.bannerTitle}>{t('Looking for something else?')}</Text>
+        <Text style={styles.bannerSubtitle}>
+          {selectedCountry === 'GR'
+            ? t('Discover all kinds of categories with just one click!')
+            : t('Explore other countries and discover what’s on!')}
         </Text>
-      </TouchableOpacity>
+        <TouchableOpacity
+          onPress={selectedCountry === 'GR' ? handleNavigation : onCountryPress}
+          activeOpacity={0.7}
+          style={{ top: 100 }}
+        >
+          <Text
+            style={[
+              styles.discoverEventsButton,
+              {
+                bottom: HORIZONTAL_SPACING,
+              },
+            ]}
+          >
+            {selectedCountry === 'GR' ? t('Discover events') : t('Switch country')}
+          </Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
+  container: {
+    marginTop: 24,
+    borderRadius: 8,
+    overflow: 'hidden',
+    width: '100%',
+    height: 112,
+    left:16
+  },
+  animationContainer: { position: 'absolute', top: 16, left: 16, right: 32 },
+  animation: {
+    width: '100%',
+    height: '100%',
+  },
   discoverEventsButton: {
     flex: 1,
     fontFamily: Theme.fonts.fontFamily.semibold,
@@ -85,6 +85,7 @@ const styles = StyleSheet.create({
   },
   bannerSubtitle: {
     flex: 1,
+    top: 20,
     fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.darkBlue[900],
     fontSize: Theme.fonts.fontSize.body2,
