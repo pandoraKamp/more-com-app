@@ -7,6 +7,7 @@ import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useFormContext } from 'react-hook-form';
 import { useIsFocused, useFocusEffect } from '@react-navigation/native';
 import Config from 'react-native-config';
+import Toast from 'react-native-toast-message';
 
 import { useAuthStore, useEventStore, useUserStore } from '@store';
 import { useFilteredEvents } from '../../hooks/useFilterEvents';
@@ -23,6 +24,9 @@ import { useHeartToggle } from '../../hooks/useHeartToggle';
 import LoginPrompt from '@screens/Home/LoginPrompt';
 import MapButton from './MapButton';
 import ExploreSkeleton from './EmploreSkeleton';
+import { TOAST_TYPES } from '@components/toasts/toastTypes';
+
+import { HomeToastTypes } from '../../constants/toast';
 
 const PAGE_SIZE = 50;
 
@@ -62,6 +66,9 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const resetFilters = useEventStore((state) => state.resetFilters);
   const { onHeartPress } = useHeartToggle({
     onAuthRequired: () => favsRef.current?.show(),
+    onError: () => {
+      Toast.show(HomeToastTypes[TOAST_TYPES.ERROR]);
+    },
   });
   const isAllEvents = useMemo(() => categoryId === 'all', [categoryId]);
   const { getValues, formState, reset } = useFormContext();
@@ -88,7 +95,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
     FORM_FIELDS.SORTING,
     FORM_FIELDS.SELECTED_TAGS,
   ]);
-
+  console.log(events.byId[98379]);
   const HEADER_HEIGHT = selectedKeyWord || subCategoryIds.length === 0 ? 112 : 182;
   const nearbyVenueIds = useMemo(
     () => (isFocused && hasSelectedNearMe ? getNearbyVenues(venues.byId, venues.ids, userCoords, 200) : []),

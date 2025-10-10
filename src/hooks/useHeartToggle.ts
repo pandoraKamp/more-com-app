@@ -1,5 +1,5 @@
 // src/favourites/useHeartToggle.ts
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useAuthStore, useEventStore } from '@store';
 import { useFavourites } from './useFavourites';
 import { useAddFavourite } from './useAddFavourite';
@@ -9,14 +9,25 @@ import { optimisticAdd, optimisticRemove, rollback } from '../helpers/favourites
 type Options = {
   /** Called when user is not authenticated (open modal, sheet, etc.) */
   onAuthRequired?: () => void;
+  /** Called when an error occurs during favourite toggle */
+  onError?: () => void;
 };
 
-export function useHeartToggle({ onAuthRequired }: Options = {}) {
+export function useHeartToggle({ onAuthRequired, onError }: Options = {}) {
   const { favourites } = useEventStore();
   const { isAuthenticated } = useAuthStore();
-  const { addFavourite } = useAddFavourite();
-  const { deleteFavourite } = useDeleteFavourite();
+  const { addFavourite, isLoading: addLoading, error: addError } = useAddFavourite();
+  const { deleteFavourite, isLoading: deleteLoading, error: deleteError } = useDeleteFavourite();
   const { fetchFavourites } = useFavourites({ autoLoad: false });
+
+  const isError = addError || deleteError;
+
+  // Trigger onError callback when error occurs
+  useEffect(() => {
+    if (isError) {
+      onError?.();
+    }
+  }, [isError, onError]);
 
   // guard rapid double-taps per ID
   const inFlightByIdRef = useRef<Record<number, Promise<unknown> | null>>({});
@@ -30,7 +41,7 @@ export function useHeartToggle({ onAuthRequired }: Options = {}) {
 
       if (inFlightByIdRef.current[eventId]) return inFlightByIdRef.current[eventId]!;
 
-      const isFaved = favourites.ids?.includes(eventId);
+      const isFaved = favourites.ids?.includes(eventId) ?? false;
 
       const run = (async () => {
         const prev = isFaved ? optimisticRemove(eventId) : optimisticAdd(eventId);
@@ -41,6 +52,12 @@ export function useHeartToggle({ onAuthRequired }: Options = {}) {
             await addFavourite(eventId);
           }
           // await fetchFavourites({ force: true }); // reconcile w/ server
+        } catch (error) {
+          console.log('useHeartToggle caught error:', error);
+          // Roll back the optimistic update on error
+          rollback(prev);
+          // Trigger the error callback immediately
+          onError?.();
         } finally {
           inFlightByIdRef.current[eventId] = null;
         }
@@ -52,5 +69,6 @@ export function useHeartToggle({ onAuthRequired }: Options = {}) {
     [isAuthenticated, favourites.ids, addFavourite, deleteFavourite, fetchFavourites, onAuthRequired],
   );
 
-  return { onHeartPress };
+  const isLoading = addLoading || deleteLoading;
+  return { onHeartPress, isError, isLoading };
 }

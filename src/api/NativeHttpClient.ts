@@ -8,12 +8,28 @@ interface HttpResponse {
   headers: Record<string, string>;
 }
 
+/**
+ * Checks if the HTTP status code indicates an error and throws if so
+ */
+function throwIfErrorStatus(response: HttpResponse): void {
+  if (response.status < 200 || response.status >= 300) {
+    const error: any = new Error(`HTTP ${response.status} error`);
+    error.status = response.status;
+    error.response = {
+      status: response.status,
+      data: response.data,
+      headers: response.headers,
+    };
+    throw error;
+  }
+}
+
 export class NativeHttpClient {
   static async request(
     method: string,
     url: string,
     headers?: Record<string, string>,
-    body?: any
+    body?: any,
   ): Promise<HttpResponse> {
     if (Platform.OS !== 'android' || !HttpModule) {
       throw new Error('NativeHttpClient is only available on Android');
@@ -30,7 +46,10 @@ export class NativeHttpClient {
     }
   }
 
-  static async get<T = any>(url: string, config?: { headers?: Record<string, string>; params?: Record<string, any> }): Promise<{ data: T }> {
+  static async get<T = any>(
+    url: string,
+    config?: { headers?: Record<string, string>; params?: Record<string, any> },
+  ): Promise<{ data: T }> {
     // Add query parameters to URL
     let finalUrl = url;
     if (config?.params) {
@@ -42,6 +61,7 @@ export class NativeHttpClient {
     }
 
     const response = await this.request('GET', finalUrl, config?.headers);
+    throwIfErrorStatus(response);
 
     try {
       const data = JSON.parse(response.data) as T;
@@ -52,13 +72,18 @@ export class NativeHttpClient {
     }
   }
 
-  static async post<T = any>(url: string, body?: any, config?: { headers?: Record<string, string> }): Promise<{ data: T }> {
+  static async post<T = any>(
+    url: string,
+    body?: any,
+    config?: { headers?: Record<string, string> },
+  ): Promise<{ data: T }> {
     const headers = {
       'Content-Type': 'application/json',
       ...config?.headers,
     };
 
     const response = await this.request('POST', url, headers, body);
+    throwIfErrorStatus(response);
 
     try {
       const data = JSON.parse(response.data) as T;
@@ -68,13 +93,18 @@ export class NativeHttpClient {
     }
   }
 
-  static async put<T = any>(url: string, body?: any, config?: { headers?: Record<string, string> }): Promise<{ data: T }> {
+  static async put<T = any>(
+    url: string,
+    body?: any,
+    config?: { headers?: Record<string, string> },
+  ): Promise<{ data: T }> {
     const headers = {
       'Content-Type': 'application/json',
       ...config?.headers,
     };
 
     const response = await this.request('PUT', url, headers, body);
+    throwIfErrorStatus(response);
 
     try {
       const data = JSON.parse(response.data) as T;
@@ -86,6 +116,7 @@ export class NativeHttpClient {
 
   static async delete<T = any>(url: string, config?: { headers?: Record<string, string> }): Promise<{ data: T }> {
     const response = await this.request('DELETE', url, config?.headers);
+    throwIfErrorStatus(response);
 
     try {
       const data = JSON.parse(response.data) as T;

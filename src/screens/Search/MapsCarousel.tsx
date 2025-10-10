@@ -4,12 +4,16 @@ import React, { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useRe
 import Carousel from 'react-native-reanimated-carousel';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
 
 import { useAuthStore, useEventStore, useUserStore } from '@store';
 import { useHeartToggle } from '../../hooks/useHeartToggle';
 
 import GenericCard from './GenericCard';
 import LoginPrompt from '@screens/Home/LoginPrompt';
+import { TOAST_TYPES } from '@components/toasts/toastTypes';
+
+import { HomeToastTypes } from '../../constants/toast';
 
 type MapsCarouselProps = {
   selectedEventId: number | null;
@@ -38,6 +42,9 @@ const MapsCarousel = (props: MapsCarouselProps) => {
   const flatListRef = useRef<FlatList>(null);
   const { onHeartPress } = useHeartToggle({
     onAuthRequired: () => favsRef.current?.show(),
+    onError: () => {
+      Toast.show(HomeToastTypes[TOAST_TYPES.ERROR]);
+    },
   });
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 

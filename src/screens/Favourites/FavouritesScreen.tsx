@@ -3,16 +3,21 @@ import { useT } from '@transifex/react';
 import { useCallback, useRef } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import Config from 'react-native-config';
 
 import { useEventStore, useUserStore } from '@store';
+import { useFavourites } from '../../hooks/useFavourites';
+import { useHeartToggle } from '../../hooks/useHeartToggle';
+
 import GenericCard from '@screens/Search/GenericCard';
 import FavouritesEmptyState from './FavouritesEmptyState';
 import Header from './Header';
 import Spacer from '@components/Spacer';
+
+import { TOAST_TYPES } from '@components/toasts/toastTypes';
+import { HomeToastTypes } from '../../constants/toast';
 import { Theme } from '@theme';
-import { useFavourites } from '../../hooks/useFavourites';
-import { useHeartToggle } from '../../hooks/useHeartToggle';
-import Config from 'react-native-config';
 
 const Footer = ({ tabBarHeight }: { tabBarHeight: number }) => <Spacer spacing={120 + tabBarHeight + 16} />;
 const Separator = () => <Spacer spacing={8} />;
@@ -38,6 +43,9 @@ const FavouritesScreen = ({ navigation }) => {
   const flatListRef = useRef<FlatList<number>>(null);
   const { onHeartPress } = useHeartToggle({
     onAuthRequired: () => {},
+    onError: () => {
+      Toast.show(HomeToastTypes[TOAST_TYPES.ERROR]);
+    },
   });
   const { isLoading, refreshing, refresh } = useFavourites({ autoLoad: true });
 

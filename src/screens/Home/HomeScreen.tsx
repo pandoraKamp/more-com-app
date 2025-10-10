@@ -4,6 +4,7 @@ import { View, SectionList, StyleSheet } from 'react-native';
 import { useT } from '@transifex/react';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
 
 import { useUserStore, useEventStore, useAuthStore } from '@store';
 
@@ -17,11 +18,15 @@ import HomeHeader from './HomeHeader';
 import HomeSectionHeader from './HomeSectionHeader';
 import ErrorScreen from '@components/errorHandling/ErrorScreen';
 
-import { Theme } from '@theme';
 import { artSections, countries } from '../../constants/home';
 import LoginPrompt from './LoginPrompt';
 import { useHeartToggle } from '../../hooks/useHeartToggle';
 import EmptyState from './EmptyState';
+import { getToastConfig } from '@components/toasts/toastConfig';
+import { TOAST_TYPES } from '@components/toasts/toastTypes';
+
+import { HomeToastTypes } from '../../constants/toast';
+import { Theme } from '@theme';
 
 const HomeScreen = () => {
   const t = useT();
@@ -30,8 +35,11 @@ const HomeScreen = () => {
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const favsRef = useRef<ActionSheetRef>(null);
   const { selectedCountry, isHuaweiDevice } = useUserStore();
-  const { onHeartPress } = useHeartToggle({
+  const { onHeartPress, isError } = useHeartToggle({
     onAuthRequired: () => favsRef.current?.show(),
+    onError: () => {
+      Toast.show(HomeToastTypes[TOAST_TYPES.ERROR]);
+    },
   });
   const {
     homeEvents: events,
@@ -51,6 +59,7 @@ const HomeScreen = () => {
   const selected = useMemo(() => {
     return countries.find((country) => country.countryCode === selectedCountry);
   }, [selectedCountry, countries]);
+  const toastConfig = getToastConfig(t);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -207,6 +216,7 @@ const HomeScreen = () => {
         )}
         <CountrySelectModal ref={actionSheetRef} onDismiss={closeCountryModal} />
         <LoginPrompt ref={favsRef} onDismiss={() => favsRef?.current?.hide()} />
+        <Toast config={toastConfig} />
       </View>
     </View>
   );

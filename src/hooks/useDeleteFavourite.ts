@@ -16,7 +16,7 @@ type useDeleteFavouriteReturn = {
 export function useDeleteFavourite(): useDeleteFavouriteReturn {
   const { events } = useEventStore();
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [error, setError] = useState<unknown>(null);
+  const [error, setError] = useState<unknown>(false);
   const { authCookie } = useAuthStore();
 
   const aliveRef = useRef(true);
@@ -47,6 +47,7 @@ export function useDeleteFavourite(): useDeleteFavouriteReturn {
       if (inFlightRef.current) return inFlightRef.current;
 
       const run = (async () => {
+        setIsLoading(true);
         try {
           await ensureCookie();
           const event = events.byId[eventId];
@@ -57,26 +58,16 @@ export function useDeleteFavourite(): useDeleteFavouriteReturn {
           const headers = authCookie ? { Cookie: `.Auth.Cookie=${authCookie}` } : {};
           const res = await httpClient.delete<number[]>(`https://www.more.com/_api/follow/${cmsNodeId}`, { headers });
           if (aliveRef.current) {
-            setError(null);
+            setError(false);
           }
           return res.data;
         } catch (e) {
           const error = e as any;
-          console.error('Delete Favourite Error:', {
-            message: error?.message || 'Unknown error',
-            code: error?.code || 'No code',
-            status: error?.response?.status || 'No status',
-            statusText: error?.response?.statusText || 'No status text',
-            responseData: error?.response?.data ? JSON.stringify(error.response.data) : 'No response data',
-            url: error?.config?.url || 'No URL',
-            method: error?.config?.method || 'No method',
-          });
-          console.error('Full error object:', JSON.stringify(error, Object.getOwnPropertyNames(error)));
+          
           if (aliveRef.current) {
             setError(e);
             setIsLoading(false);
           }
-        } finally {
           inFlightRef.current = null;
         }
       })();

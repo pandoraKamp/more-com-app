@@ -111,7 +111,7 @@ type EventStoreState = {
   removeSubCategory: (id: string) => void;
   favourites: {
     byId: {};
-    ids: string[];
+    ids: number[];
   };
   setFavourites: ({ favourites }) => void;
   categoryEventMapping: Record<string, string[]>;

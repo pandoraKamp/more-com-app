@@ -3,7 +3,10 @@ import { StyleSheet, TextInput, View, SectionList, Text, Pressable } from 'react
 import { useT } from '@transifex/react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import Config from 'react-native-config';
+import Toast from 'react-native-toast-message';
+import { ActionSheetRef } from 'react-native-actions-sheet';
 
+import { useAuthStore, useUserStore } from '@store';
 import useEventStore from '../../store/useEventsStore';
 import { useHeartToggle } from '../../hooks/useHeartToggle';
 
@@ -12,11 +15,11 @@ import SearchBox from './SearchBox';
 import RecentlySearched from './RecentlySearched';
 import HomeArtCard from '@screens/Home/HomeArtsCard';
 import Container from '@components/Container';
+import LoginPrompt from '@screens/Home/LoginPrompt';
+import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
 import { Theme } from '@theme';
-import { useAuthStore, useUserStore } from '@store';
-import { ActionSheetRef } from 'react-native-actions-sheet';
-import LoginPrompt from '@screens/Home/LoginPrompt';
+import { HomeToastTypes } from '../../constants/toast';
 
 const SearchScreen = () => {
   const t = useT();
@@ -41,6 +44,9 @@ const SearchScreen = () => {
 
   const { onHeartPress } = useHeartToggle({
     onAuthRequired: () => favsRef.current?.show(),
+    onError: () => {
+      Toast.show(HomeToastTypes[TOAST_TYPES.ERROR]);
+    },
   });
   const handleNavigateToEventOrVenue = useCallback(() => {
     navigation.navigate('EventDetails');
