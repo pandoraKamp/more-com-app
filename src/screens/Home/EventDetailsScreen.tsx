@@ -44,7 +44,7 @@ const EventDetailsScreen = ({ navigation }) => {
       await CookieManager.clearAll(true);
       webViewRef.current?.clearCache(true);
       CookieManager.set(
-        'https://www.more.com',
+        'https://moreapp.more.com',
         {
           name: 'AcceptedCookies',
           value: '1',
@@ -58,7 +58,7 @@ const EventDetailsScreen = ({ navigation }) => {
       );
       // Only set new cookies if we have valid auth data
       await CookieManager.set(
-        'https://www.more.com',
+        'https://moreapp.more.com',
         {
           name: '.Auth.Cookie',
           value: authCookie,
@@ -71,7 +71,7 @@ const EventDetailsScreen = ({ navigation }) => {
       );
 
       await CookieManager.set(
-        'https://www.more.com',
+        'https://moreapp.more.com',
         {
           name: '.Auth.Token',
           value: tokens.accessToken,
@@ -82,7 +82,6 @@ const EventDetailsScreen = ({ navigation }) => {
         },
         true,
       );
-
     } finally {
       setCookiesReady(true);
     }
@@ -198,7 +197,7 @@ const EventDetailsScreen = ({ navigation }) => {
         styles.container,
         {
           paddingTop: insets.top,
-          paddingBottom: insets.bottom,
+          paddingBottom: Platform.OS === 'android' ? 16 : insets.bottom,
           backgroundColor: currentUrl.includes('order-details') ? Theme.colors.grey[300] : Theme.colors.white,
         },
       ]}
