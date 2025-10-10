@@ -16,16 +16,15 @@ const FavouritesEmptyState = (props: FavouritesEmptyStateProps) => {
   return (
     <>
       <Spacer spacing={24} />
+      <Spacer spacing={150} />
       <View style={styles.container}>
-        <MoreIcons size={44} name="heart" color={Theme.colors.grey[700]} />
+        <MoreIcons size={64} name="heart1" color={Theme.colors.grey[700]} />
         <Spacer spacing={8} />
-        <Text style={styles.title}>{t('There are no favourites at the moment.')}</Text>
+        <Text style={styles.title}>{t('No favourites yet? Let’s change that!')}</Text>
         <Spacer spacing={8} />
-        <Text style={styles.subtitle}>
-          {t('Redirect to search or click the button to explore and save events to your favourites.')}
-        </Text>
+        <Text style={styles.subtitle}>{t('Εxplore events and save the ones you love.')}</Text>
         <Spacer spacing={24} />
-        <PrimaryButton primaryLabel={t('Explore events')} onPress={onPress} />
+        <PrimaryButton primaryLabel={t('Explore events')} onPress={onPress} fitContent />
       </View>
     </>
   );
@@ -34,7 +33,6 @@ const FavouritesEmptyState = (props: FavouritesEmptyStateProps) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Theme.colors.white,
     padding: 24,
     borderRadius: 8,
     alignItems: 'center',

@@ -2,30 +2,30 @@ import { MoreIcons } from '@components/icons';
 import Spacer from '@components/Spacer';
 import { Theme } from '@theme';
 import { useT } from '@transifex/react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-type OrdersEmptyStateProps = {
-  selected: string;
-};
-const OrdersEmptyState = (props: OrdersEmptyStateProps) => {
-  const { selected } = props;
+
+const OrdersEmptyState = () => {
   const t = useT();
 
   return (
-    <View style={styles.container}>
-      <Image source={require('../../../assets/images/empty-orders.png')} style={styles.image} />
-      <Spacer spacing={8} />
-      <Text style={styles.title}>{t('There are no {selected} orders at the moment.', { selected: selected })}</Text>
-      <Spacer spacing={8} />
-      <Text style={styles.subtitle}>{t('Use the search function or browse to place your own orders.')}</Text>
-    </View>
+    <>
+      <Spacer spacing={24} />
+      <Spacer spacing={150} />
+      <View style={styles.container}>
+        <MoreIcons size={64} name="ticket" color={Theme.colors.grey[700]} />
+        <Spacer spacing={8} />
+        <Text style={styles.title}>{t('Looks like you haven’t attended any events yet.')}</Text>
+        <Spacer spacing={8} />
+        <Text style={styles.subtitle}>{t('Check back after your next event!')}</Text>
+      </View>
+    </>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flax: 1,
-    backgroundColor: Theme.colors.white,
     borderRadius: 8,
     padding: 24,
     alignItems: 'center',
@@ -35,13 +35,13 @@ const styles = StyleSheet.create({
   title: {
     textAlign: 'center',
     fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.body1,
+    fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
   },
   subtitle: {
     textAlign: 'center',
     fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body1,
+    fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.grey[700],
   },
 });
