@@ -52,12 +52,11 @@ const SelectLanguage = () => {
     }
   }, [changedLanguage]);
 
-  const handleCloseToast = () => Toast.hide();
 
   const handleOnLanguagePress = (item: ILanguage) => {
     tx.setCurrentLocale(item.code);
     setSelectedLanguage(item);
-    setTimeout(() => setChangedLanguage(true), 1000);
+    setChangedLanguage(true);
     resetStore();
   };
 
@@ -106,7 +105,7 @@ const SelectLanguage = () => {
           renderItem={LanguageItem}
         />
       )}
-      <Toast config={toastConfig} onPress={handleCloseToast} />
+      <Toast config={toastConfig} />
     </Container>
   );
 };

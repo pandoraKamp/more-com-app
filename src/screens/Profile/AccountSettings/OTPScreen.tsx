@@ -42,8 +42,6 @@ const OTPScreen = ({ navigation }) => {
     },
   });
 
-  const handleCloseToast = () => Toast.hide();
-
   const handleResend = () => {
     sendNewOtp();
   };
@@ -59,7 +57,7 @@ const OTPScreen = ({ navigation }) => {
     <Container>
       <Header title={t('Verification required')} canGoBack={true} />
       <OTP otp={otp} setOtp={setOtp} onPress={handleResend} isError={isError} setIsError={setIsError} />
-      <Toast config={toastConfig} onPress={handleCloseToast}/>
+      <Toast config={toastConfig}/>
     </Container>
   );
 };

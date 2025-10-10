@@ -99,8 +99,6 @@ const MyProfile = ({ route }) => {
 
   const isDisabled = isLoading || (!isDirty && !wantsToChangePhoto && !wantsToClearPhoto) || isError;
 
-  const handleCloseToast = () => Toast.hide();
-
   useEffect(() => {
     setWantsToChangePhoto(!!base64);
     setLocalProfileImage(base64);
@@ -232,7 +230,7 @@ const MyProfile = ({ route }) => {
         profilePhoto={user?.profilePhoto}
         setWantsToClearPhoto={setWantsToClearPhoto}
       />
-      <Toast config={toastConfig} onPress={handleCloseToast}/>
+      <Toast config={toastConfig}/>
     </Container>
   );
 };

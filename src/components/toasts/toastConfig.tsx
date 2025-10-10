@@ -6,7 +6,7 @@ import { Theme } from '@theme';
 import { IconButton } from '@components/buttons';
 
 export const getToastConfig = (t) => ({
-  success: ({ text1, onPress, props }) => (
+  success: ({ text1 }) => (
     <View
       style={[
         styles.container,
@@ -16,11 +16,9 @@ export const getToastConfig = (t) => ({
       ]}
     >
       <Text style={styles.title}>{t(text1)}</Text>
-      <Spacer horizontal spacing={8} />
-      <IconButton name="cross" size={24} color={Theme.colors.white} onPress={onPress} />
     </View>
   ),
-  error: ({ text1, onPress, props }) => (
+  error: ({ text1 }) => (
     <View
       style={[
         styles.container,
@@ -30,17 +28,15 @@ export const getToastConfig = (t) => ({
       ]}
     >
       <Text style={styles.title}>{t(text1)}</Text>
-      <Spacer horizontal spacing={8} />
-      <IconButton name="cross" size={24} color={Theme.colors.white} onPress={onPress} />
     </View>
   ),
-  info: ({ text1, props }) => (
+  info: ({ text1 }) => (
     <View
       style={[
         styles.container,
         {
           backgroundColor: Theme.colors.darkBlue[600],
-          padding: 16
+          padding: 16,
         },
       ]}
     >
@@ -52,12 +48,11 @@ export const getToastConfig = (t) => ({
 const styles = StyleSheet.create({
   container: {
     paddingVertical: 4,
-    paddingRight: 8,
-    paddingLeft: 16,
+    paddingHorizontal: 16,
     borderRadius: 8,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between'
+    justifyContent: 'space-between',
   },
   title: {
     fontFamily: Theme.fonts.fontFamily.normal,
