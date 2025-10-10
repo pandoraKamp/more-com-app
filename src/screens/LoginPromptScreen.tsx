@@ -32,6 +32,22 @@ const LoginPromptScreen = ({ tabName }) => {
     },
   };
 
+  if (tabName === 'Profile') {
+    return (
+      <View style={[styles.container, { paddingTop: top }]}>
+        <ProfileHeader />
+        <Spacer spacing={150} />
+        <View style={styles.innerContainer}>
+          <Image source={require('../../assets/images/profile_3d.png')} style={styles.image} resizeMode="contain" />
+          <Spacer spacing={8} />
+          <Text style={styles.subtitle}>{t('Sign in to manage your profile and preferences!')}</Text>
+          <Spacer spacing={24} />
+          <PrimaryButton primaryLabel={t('Login')} onPress={() => login()} fitContent containerStyle={{ alignSelf: 'center' }} />
+          <View />
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.container, { paddingTop: top }]}>
@@ -48,7 +64,7 @@ const LoginPromptScreen = ({ tabName }) => {
         <Spacer spacing={8} />
         <Text style={styles.subtitle}>{UI_MAPPER?.[tabName]?.title}</Text>
         <Spacer spacing={24} />
-        <PrimaryButton primaryLabel={t('Login')} onPress={() => login()} />
+        <PrimaryButton primaryLabel={t('Login')} onPress={() => login()} fitContent containerStyle={{ alignSelf: 'center' }} />
       </View>
       <View />
     </View>

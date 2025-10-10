@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ColorSchemeName, StyleSheet, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
+import { ColorSchemeName, StyleSheet, Text, TouchableOpacity, useColorScheme, View, ViewStyle } from 'react-native';
 import { useT } from '@transifex/react';
 import { Theme } from '@theme';
 
@@ -10,25 +10,31 @@ type Props = {
   primaryLabel: string;
   isLoading?: boolean;
   isDisabled?: boolean;
+  containerStyle?: ViewStyle;
   onPress: () => void;
+  fitContent?: boolean;
 };
 
 const PrimaryButton = (props: Props) => {
-  const { primaryLabel, isDisabled = false, isLoading = false, onPress } = props;
+  const { primaryLabel, containerStyle = {}, isDisabled = false, isLoading = false, onPress, fitContent = false } = props;
   const t = useT();
   const mode = useColorScheme();
   const styles = useMemo(() => createStyles(mode, isDisabled), [mode, isDisabled]);
 
+  const buttonStyle = fitContent ? [styles.container, { width: undefined }, containerStyle] : [styles.container, containerStyle];
+  const rowStyle = fitContent ? styles.rowFitContent : styles.row;
+
   return (
-    <TouchableOpacity style={styles.container} disabled={isDisabled} onPress={onPress}>
-      <View style={styles.row}>
-      <Text style={styles.label}>{t(primaryLabel)}</Text>
-      {isLoading ? (
-        <View style={{ height: 18 }}>
-          <Spacer spacing={8} horizontal />
-          <AnimatedSpinner/>
-        </View>
-      ) : null}</View>
+    <TouchableOpacity style={buttonStyle} disabled={isDisabled} onPress={onPress}>
+      <View style={rowStyle}>
+        <Text style={styles.label}>{t(primaryLabel)}</Text>
+        {isLoading ? (
+          <View style={{ height: 18 }}>
+            <Spacer spacing={8} horizontal />
+            <AnimatedSpinner />
+          </View>
+        ) : null}
+      </View>
     </TouchableOpacity>
   );
 };
@@ -40,10 +46,10 @@ const createStyles = (mode: ColorSchemeName, isDisabled: boolean) =>
       paddingVertical: 8,
       paddingHorizontal: 24,
       borderRadius: 24,
-      width: '100%',
       flexDirection: 'row',
       justifyContent: 'center',
-      height: 40
+      height: 40,
+      width: '100%',
     },
     label: {
       textAlign: 'center',
@@ -54,7 +60,8 @@ const createStyles = (mode: ColorSchemeName, isDisabled: boolean) =>
       includeFontPadding: false,
       alignSelf: 'center',
     },
-    row: {flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center'}
+    row: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+    rowFitContent: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   });
 
 export default PrimaryButton;
