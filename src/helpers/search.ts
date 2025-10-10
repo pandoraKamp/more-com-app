@@ -58,7 +58,7 @@ export const getSelectedAccessibility = (
 };
 
 export const getFormattedStorting = (sorting: string) => {
-  if (!sorting) return null;
-  if (sorting === SORTING_VALUES.DEFAULT) return null;
+  if (!sorting) return 'Default';
+  if (sorting === SORTING_VALUES.DEFAULT) return 'Default';
   else return sorting;
 };

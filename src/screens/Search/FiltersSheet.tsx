@@ -124,7 +124,7 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
                   <AccessibilityFilter />
                 </FiltersExpandable>
                 <Spacer spacing={8} />
-                <FiltersExpandable label={t('Sorting')} selectedValue={formattedSorting} defaultValue={'Default'}>
+                <FiltersExpandable label={t('Sorting')} selectedValue={t(formattedSorting)} defaultValue={'Default'}>
                   <SortingFilter />
                 </FiltersExpandable>
               </ScrollView>
