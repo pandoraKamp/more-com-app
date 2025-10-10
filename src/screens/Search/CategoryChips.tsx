@@ -4,7 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useEventStore } from '@store';
 import { Theme } from '@theme';
 import { useT } from '@transifex/react';
-import { CATEGORY_TILE_IMAGES, CATEGORY_TILE_TITLES, HEADER_CATEGORIES } from '../../constants/search';
+import { CATEGORIES, CATEGORY_TILE_IMAGES, CATEGORY_TILE_TITLES } from '../../constants/search';
 import { memo, useCallback, useMemo } from 'react';
 import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -27,15 +27,15 @@ const CategoryChips = (props) => {
   );
 
   const menuItems = useMemo(() => {
-    const categoriesWithIcon = categories.ids.filter((categoryId: string) =>
-      (HEADER_CATEGORIES as readonly string[]).includes(categoryId),
+    const categoriesWithIcon = categories.ids.filter(
+      (categoryId: string) => (CATEGORIES as readonly string[]).includes(categoryId) && categoryId !== 'all',
     );
     const categoriesWithoutIcon = categories.ids.filter(
-      (categoryId: string) => !(HEADER_CATEGORIES as readonly string[]).includes(categoryId) && categoryId !== 'all',
+      (categoryId: string) => !(CATEGORIES as readonly string[]).includes(categoryId),
     );
     // Sort by CATEGORIES array order
     const orderedCategoriesWithIcon = categoriesWithIcon.sort(
-      (a, b) => HEADER_CATEGORIES.indexOf(a as any) - HEADER_CATEGORIES.indexOf(b as any),
+      (a, b) => CATEGORIES.indexOf(a as any) - CATEGORIES.indexOf(b as any),
     );
     //show the categories with icon image first, then the rest
     //exclude all events category
