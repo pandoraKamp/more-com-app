@@ -36,23 +36,23 @@ const FilterChip = (props: Props) => {
       setSelectedKeyWord(title);
       setSelectedTags(filters.tags);
       setSelectedCategory('all');
-      navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { redirectUrl: 'HomeStack' } });
+      navigation.navigate('ExploreScreen');
     }
     if ((filters && filters.subCategoryIds.length > 0) || filters.areaId) {
-      navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { redirectUrl: 'HomeStack' } });
+      navigation.navigate('ExploreScreen');
       setSelectedKeyWord(title);
       setSelectedCategory('all');
       setSelectedSubCategoryIds(filters.subCategoryIds);
       setSelectedCity(filters.areaId);
     }
     if (filters && filters.areaId) {
-      navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { redirectUrl: 'HomeStack' } });
+      navigation.navigate('ExploreScreen');
       setSelectedKeyWord(title);
       setSelectedCategory('all');
       setSelectedCity(filters.areaId);
     }
     if (filters && filters.categoryId && filters.subCategoryIds.length === 0) {
-      navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { redirectUrl: 'HomeStack' } });
+      navigation.navigate('ExploreScreen');
       setSelectedKeyWord(title);
       setSelectedCategory(filters.categoryId);
     }
