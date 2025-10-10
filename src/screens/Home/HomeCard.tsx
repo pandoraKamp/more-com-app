@@ -24,7 +24,7 @@ type HomeCardProps = {
 
 const HomeCard = (props: HomeCardProps) => {
   const { id, imageUrl, title, dates, venue, isFavorite, isLoading, url, onPressHeart } = props;
-  const { venues, favourites, setFavourites } = useEventStore();
+  const { venues } = useEventStore();
   const navigation = useNavigation();
   const { setCurrentUrl } = useUserStore();
   const placeholderImage = require('../../../assets/images/placeholder.png');
