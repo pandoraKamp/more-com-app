@@ -21,22 +21,21 @@ const HomeHeader = (props: HomeHeaderProps) => {
       <>
         {isLoading ? (
           <SkeletonContent
-            containerStyle={{ alignContent: 'flex-start' }}
+            containerStyle={{ alignContent: 'flex-start', paddingLeft: 16 }}
             boneColor={Theme.colors.grey[600]}
             isLoading={true}
             layout={[
               { key: 'welcome', width: 261, height: 24, borderRadius: 4 },
-              { key: 'spacer', width: 0, height: 4 },
-              { key: 'country', width: 261, height: 16, borderRadius: 4 },
+              { key: 'spacer', width: 0, height: 24 },
             ]}
           />
         ) : (
           <>
             <Text style={styles.title}>{t('Welcome to more.com')}</Text>
             <Spacer spacing={24} />
-            <CategoryChips isLoading={isLoading} />
           </>
         )}
+        <CategoryChips isLoading={isLoading} />
       </>
     </>
   );

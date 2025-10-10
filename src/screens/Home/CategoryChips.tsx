@@ -49,6 +49,11 @@ const CategoryChips = (props: CategoryChipsProps) => {
       {isLoading ? (
         <View style={styles.skeletonContainer}>
           <Separator />
+          <CategoryChip isLoading={isLoading} />
+          <CategoryChip isLoading={isLoading} />
+          <CategoryChip isLoading={isLoading} />
+          <CategoryChip isLoading={isLoading} />
+          <CategoryChip isLoading={isLoading} />
         </View>
       ) : null}
       {!isLoading && keyWords.ids.length > 0 ? (

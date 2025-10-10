@@ -34,10 +34,8 @@ const HomeScreen = () => {
     onAuthRequired: () => favsRef.current?.show(),
   });
   const {
-    favourites: favouriteEvents,
     homeEvents: events,
     carouselEvents,
-    events: eventGroups,
     loading: isLoading,
     error,
     refetchAllData,
@@ -100,7 +98,7 @@ const HomeScreen = () => {
           <HomeSection sectionEvents={events} onPressHeart={onHeartPress} isLoading={showSkeleton} />
         );
       },
-    [onHeartPress, showSkeleton],
+    [onHeartPress, showSkeleton, isAuthenticated],
   );
 
   const SectionListFooter = useMemo(
