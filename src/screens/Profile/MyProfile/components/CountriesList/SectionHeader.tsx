@@ -8,7 +8,7 @@ export default function SectionHeader({ section }: { section: { title: string } 
 
 const styles = StyleSheet.create({
   title: {
-    fontSize: Theme.fonts.fontSize.caption,
+    fontSize: Theme.fonts.fontSize.body2,
     lineHeight: 24,
     fontFamily: 'AvertaPE-Regular',
     color: Theme.colors.darkBlue[900],
