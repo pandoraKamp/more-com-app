@@ -2,20 +2,17 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useT } from '@transifex/react';
 
 import Spacer from '@components/Spacer';
-import FilterChips from '../Search/FilterChips';
 
 import { Theme } from '@theme';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import CategoryChips from './CategoryChips';
 
 type HomeHeaderProps = {
-  selectedCountry: { name: string; dialCode: string; countryCode: string; image: string } | undefined;
-  onCountryPress: () => void;
   isLoading: boolean;
 };
 
 const HomeHeader = (props: HomeHeaderProps) => {
-  const { selectedCountry, onCountryPress, isLoading } = props;
+  const { isLoading } = props;
   const t = useT();
 
   return (

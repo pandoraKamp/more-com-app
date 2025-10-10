@@ -64,7 +64,7 @@ const HomeScreen = () => {
 
   const SectionListHeader = useMemo(
     () => () => {
-      return <HomeHeader selectedCountry={selected} onCountryPress={openCountryModal} isLoading={showSkeleton} />;
+      return <HomeHeader isLoading={showSkeleton} />;
     },
     [selected, showSkeleton],
   );
