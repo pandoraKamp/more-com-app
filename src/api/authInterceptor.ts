@@ -32,10 +32,20 @@ const isTokenExpired = (expirationDate?: string): boolean => {
 export const setupRequestInterceptor = () => {
   axios.interceptors.request.use(
     async (config: InternalAxiosRequestConfig) => {
+      // Skip if this instance has the skipAuthInterceptor flag
+      if ((config as any).skipAuthInterceptor) {
+        return config;
+      }
+
       const { tokens, refresh } = useAuthStore.getState();
 
-      // Skip auth URLs
-      if (config.url?.includes('/token-signin') || config.url?.includes('/oauth/')) {
+      // Skip auth URLs and cookie-based APIs (like /_api/follow)
+      if (
+        config.url?.includes('/token-signin') ||
+        config.url?.includes('/oauth/') ||
+        config.url?.includes('/_api/follow') ||
+        config.baseURL?.includes('www.more.com')
+      ) {
         return config;
       }
 

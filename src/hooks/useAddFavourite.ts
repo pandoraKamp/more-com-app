@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import CookieManager from '@react-native-cookies/cookies';
-import { previewApi } from '../api/favourites';
+import httpClient from '../api/httpClient';
 import { useAuthStore, useEventStore } from '@store';
 
 type UseAddFavouriteReturn = {
@@ -50,12 +50,25 @@ export function useAddFavourite(): UseAddFavouriteReturn {
           const cmsNodeId = event?.cmsNodeId;
           if (!cmsNodeId) throw new Error('Event not found');
 
-          const res = await previewApi.post<number[]>(`/_api/follow/${cmsNodeId}`);
+          // Pass auth cookie in headers for better Android compatibility
+          const headers = authCookie ? { Cookie: `.Auth.Cookie=${authCookie}` } : {};
+          const res = await httpClient.post<number[]>(`https://www.more.com/_api/follow/${cmsNodeId}`, {}, { headers });
           if (aliveRef.current) {
             setError(null);
           }
           return res.data;
         } catch (e) {
+          const error = e as any;
+          console.error('Add Favourite Error:', {
+            message: error?.message || 'Unknown error',
+            code: error?.code || 'No code',
+            status: error?.response?.status || 'No status',
+            statusText: error?.response?.statusText || 'No status text',
+            responseData: error?.response?.data ? JSON.stringify(error.response.data) : 'No response data',
+            url: error?.config?.url || 'No URL',
+            method: error?.config?.method || 'No method',
+          });
+          console.error('Full error object:', JSON.stringify(error, Object.getOwnPropertyNames(error)));
           if (aliveRef.current) setError(e);
         } finally {
           if (aliveRef.current) setIsLoading(false);
@@ -66,7 +79,7 @@ export function useAddFavourite(): UseAddFavouriteReturn {
       inFlightRef.current = run;
       return run;
     },
-    [ensureCookie, events],
+    [ensureCookie, events, authCookie],
   );
 
   return { isLoading, error, addFavourite };

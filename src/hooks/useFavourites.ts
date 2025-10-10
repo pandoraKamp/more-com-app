@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import CookieManager from '@react-native-cookies/cookies';
-import { previewApi } from '../api/favourites';
+import httpClient from '../api/httpClient';
 import { useAuthStore, useEventStore } from '@store';
 
 type UseFavouritesOptions = { autoLoad?: boolean };
@@ -43,7 +43,10 @@ export function useFavourites({ autoLoad = true }: UseFavouritesOptions) {
       const run = (async () => {
         try {
           await ensureCookie();
-          const res = await previewApi.get<number[]>('/_api/follow');
+
+          // Pass auth cookie in headers for better Android compatibility
+          const headers = authCookie ? { Cookie: `.Auth.Cookie=${authCookie}` } : {};
+          const res = await httpClient.get<number[]>('https://www.more.com/_api/follow', { headers });
 
           if (aliveRef.current) {
             const finalEvents = { byId: {} as any, ids: [] as number[] };
@@ -59,6 +62,17 @@ export function useFavourites({ autoLoad = true }: UseFavouritesOptions) {
           }
           return res.data;
         } catch (e) {
+          const error = e as any;
+          console.error('Fetch Favourites Error:', {
+            message: error?.message || 'Unknown error',
+            code: error?.code || 'No code',
+            status: error?.response?.status || 'No status',
+            statusText: error?.response?.statusText || 'No status text',
+            responseData: error?.response?.data ? JSON.stringify(error.response.data) : 'No response data',
+            url: error?.config?.url || 'No URL',
+            method: error?.config?.method || 'No method',
+          });
+          console.error('Full error object:', JSON.stringify(error, Object.getOwnPropertyNames(error)));
           if (aliveRef.current) setError(e);
         } finally {
           // only clear if *this* run is the current one
@@ -69,7 +83,7 @@ export function useFavourites({ autoLoad = true }: UseFavouritesOptions) {
       inFlightRef.current = run;
       return run;
     },
-    [ensureCookie, events, setFavourites],
+    [ensureCookie, events, setFavourites, authCookie],
   );
 
   const refresh = useCallback(async () => {
