@@ -36,7 +36,7 @@ const EmptyState = ({ selectedCountry }: { selectedCountry: string }) => {
         source={animation}
         autoPlay={false}
         loop
-        style={[StyleSheet.absoluteFillObject, Platform.OS === 'android' ? { transform: [{ scale: 1.08 }] } : null]}
+        style={[StyleSheet.absoluteFillObject, { transform: [{ scale: 1.2 }] }]}
       />
       <View style={{ width: '100%' }}>
         <ActionSheet ref={actionSheetRef} gestureEnabled={false} defaultOverlayOpacity={0}>
