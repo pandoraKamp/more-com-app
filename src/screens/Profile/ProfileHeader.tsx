@@ -1,9 +1,9 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { IconButton } from '@components/buttons';
 import { useNavigation } from '@react-navigation/native';
 
-import { useAuthStore, useNotificationsStore } from '@store';
+import { useNotificationsStore } from '@store';
 
 import Spacer from '../../components/Spacer';
 
@@ -13,19 +13,16 @@ import { PROFILE_ROUTES } from '../../constants/routes';
 export default function ProfileHeader() {
   const navigation = useNavigation();
   const { unreadNotifications } = useNotificationsStore();
-  const { tokens } = useAuthStore();
 
   const navigateToGeneralSettings = () => navigation.navigate(PROFILE_ROUTES.GENERAL_SETTINGS);
   const navigateToNotifications = () => navigation.navigate(PROFILE_ROUTES.NOTIFICATIONS);
-
-  const isUserLoggedIn = useMemo(() => !!tokens?.accessToken, [tokens]);
 
   return (
     <View style={styles.iconButtonsContainer}>
       <IconButton
         name="profile-gear"
         size={32}
-        color={isUserLoggedIn ? Theme.colors.purple[500] : Theme.colors.white}
+        color={Theme.colors.purple[500]}
         onPress={navigateToGeneralSettings}
       />
       <Spacer spacing={16} horizontal />
@@ -37,7 +34,7 @@ export default function ProfileHeader() {
       <IconButton
         name="profile-notification-bell"
         size={32}
-        color={isUserLoggedIn ? Theme.colors.purple[500] : Theme.colors.white}
+        color={Theme.colors.purple[500]}
         onPress={navigateToNotifications}
       />
     </View>
