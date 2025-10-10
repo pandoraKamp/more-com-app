@@ -1,5 +1,6 @@
-import { useCallback, useMemo, memo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { FlatList, View } from 'react-native';
+import Config from 'react-native-config';
 
 import { useEventStore, useUserStore } from '@store';
 
@@ -52,7 +53,7 @@ const HomeArtsSection = (props: HomeSectionProps) => {
                   isFavorite={favourites.ids?.includes(eventId)}
                   onPressHeart={onPressHeart}
                   isLoading={isLoading}
-                  url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${
+                  url={`${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${
                     event?.redirectUrl
                   }`}
                 />

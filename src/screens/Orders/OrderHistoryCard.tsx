@@ -2,8 +2,8 @@ import React, { useMemo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
+import Config from 'react-native-config';
 
-import OrderStatus from './OrderStatus';
 import Spacer from '@components/Spacer';
 import Divider from '@components/Divider';
 import OrderDetails from './OrderDetails';
@@ -95,14 +95,14 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
   const orderType = orderDetails[order.type];
 
   const onPressHandler = () => {
-    const baseUrl = order.type === ORDER_TYPE.ENTERTAINMENT ? 'https://www.more.com/' : 'https://travel.more.com/';
-    setSelecteOrderUrl(`${baseUrl}${selectedCode}${order.orderHistoryPath}`);
+    const baseUrl = order.type === ORDER_TYPE.ENTERTAINMENT ? Config.MINI_SITE_URL : 'https://travel.more.com/';
+    setSelecteOrderUrl(`${baseUrl}/${selectedCode}${order.orderHistoryPath}`);
     navigation.navigate('OrderDetails');
   };
 
   return (
     <TouchableOpacity style={styles.container} onPress={onPressHandler}>
-      <OrderHeader id={orderId} status={order?.status} {...orderType}/>
+      <OrderHeader id={orderId} status={order?.status} {...orderType} />
       <Spacer spacing={12} />
       <Divider />
       <Spacer spacing={12} />

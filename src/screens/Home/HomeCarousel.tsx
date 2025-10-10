@@ -3,6 +3,7 @@ import { Dimensions, StyleSheet, View } from 'react-native';
 import Carousel from 'react-native-reanimated-carousel';
 import AnimatedDotsCarousel from 'react-native-animated-dots-carousel';
 import { useIsFocused } from '@react-navigation/native';
+import Config from 'react-native-config';
 
 import { useEventStore, useUserStore } from '@store';
 
@@ -36,7 +37,7 @@ const HomeCarousel = (props: Props) => {
     ({ item }: { item: string }) => {
       const event = events.byId[item];
       const uri = event?.imageUrl;
-      const url = `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${
+      const url = `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${
         event?.redirectUrl
       }`;
 

@@ -258,13 +258,18 @@ export const mapHomeVenueData = (homeVenues: HomeVenueResponse): Entity<HomeVenu
   if (!homeVenues || homeVenues.length === 0) return finalVenues;
 
   homeVenues.forEach((homeVenue) => {
-    finalVenues.byId[homeVenue.venueName] = {
-      name: homeVenue.venueName,
-      redirectUrl: homeVenue.venueUrl,
-    };
-    finalVenues.ids.push(homeVenue.venueName);
-  });
+    const venueName = homeVenue.venueName.trim();
 
+    // Remove the fixed domain prefix
+    const redirectUrl = homeVenue.venueUrl.replace('https://www.more.com/gr-el/', '/');
+
+    finalVenues.byId[venueName] = {
+      name: venueName,
+      redirectUrl,
+    };
+
+    finalVenues.ids.push(venueName);
+  });
   return finalVenues;
 };
 
@@ -365,7 +370,11 @@ export const mapKeywordsData = (keyWords: KeywordResponse): Entity<KeywordEntity
   if (!keyWords || keyWords.length === 0) return finalKeywords;
 
   keyWords.forEach((keyword: HomeKeyword) => {
-    if (!finalKeywords.byId[keyword.id] && keyword.mobileLinkUrl !== '') {
+    if (
+      !finalKeywords.byId[keyword.id] &&
+      keyword?.mobileLinkUrl !== 'https://travel.more.com' &&
+      keyword?.mobileLinkUrl !== ''
+    ) {
       const params = parseQueryParams(keyword.mobileLinkUrl);
       const categoryId = params['cat'] || null;
       const subCategoryIds = params['subcat'] ? params['subcat'].split(',') : [];

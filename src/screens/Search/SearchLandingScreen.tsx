@@ -1,9 +1,10 @@
 import React, { useCallback, useMemo } from 'react';
 import { StyleSheet, Text, FlatList, Dimensions, ScrollView, Platform, Pressable, View } from 'react-native';
 import { useT } from '@transifex/react';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Config from 'react-native-config';
 
 import useEventStore from '../../store/useEventsStore';
 import { useUserStore } from '@store';
@@ -84,7 +85,11 @@ const SearchLandingScreen = () => {
         <Pressable
           style={({ pressed }) => [styles.vanueTile, pressed && { opacity: 0.5 }]}
           key={item}
-          onPress={() => handleNavigateToVenue(venue.redirectUrl)}
+          onPress={() =>
+            handleNavigateToVenue(
+              `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${venue.redirectUrl}`,
+            )
+          }
         >
           <Text
             style={{ fontFamily: Theme.fonts.fontFamily.normal, color: Theme.colors.darkBlue[900] }}

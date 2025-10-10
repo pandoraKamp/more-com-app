@@ -4,13 +4,15 @@ import { useT } from '@transifex/react';
 import FastImage from 'react-native-fast-image';
 import { Swipeable } from 'react-native-gesture-handler';
 import { useNavigation } from '@react-navigation/native';
+import Config from 'react-native-config';
 
 import { useEventStore, useUserStore } from '@store';
-
-import { MoreIcons } from '@components/icons';
-import Spacer from '@components/Spacer';
-import { Theme } from '@theme';
 import { getEventDate } from '../../mappings/getEvents';
+
+import Spacer from '@components/Spacer';
+import { MoreIcons } from '@components/icons';
+
+import { Theme } from '@theme';
 
 const RecentlySearched = () => {
   const t = useT();
@@ -34,7 +36,7 @@ const RecentlySearched = () => {
 
   const handleNavigateToEventOrVenue = useCallback(
     (url: string) => {
-      setCurrentUrl(`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${url}`);
+      setCurrentUrl(`${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${url}`);
       navigation.navigate('EventDetails');
     },
     [selectedCountry, selectedLanguage],

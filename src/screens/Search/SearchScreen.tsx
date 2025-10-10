@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { StyleSheet, TextInput, View, SectionList, Text, Pressable } from 'react-native';
 import { useT } from '@transifex/react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
+import Config from 'react-native-config';
 
 import useEventStore from '../../store/useEventsStore';
 import { useHeartToggle } from '../../hooks/useHeartToggle';
@@ -104,7 +105,9 @@ const SearchScreen = () => {
             onPress={() => {
               setRecentlySearchedEvents((prev) => (prev.includes(id) ? prev : [id, ...prev]));
               setCurrentUrl(
-                `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`,
+                `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${
+                  event.redirectUrl
+                }`,
               );
               handleNavigateToEventOrVenue();
             }}
@@ -125,7 +128,7 @@ const SearchScreen = () => {
             onPress={() => {
               setRecentlySearchedVenues((prev) => (prev.includes(id) ? prev : [...prev, id]));
               setCurrentUrl(
-                `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${venue.venueUrl}`,
+                `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${venue.venueUrl}`,
               );
               handleNavigateToEventOrVenue(venue.venueUrl);
             }}

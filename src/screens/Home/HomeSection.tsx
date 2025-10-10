@@ -1,7 +1,10 @@
 import { useMemo, memo } from 'react';
 import { FlatList, View } from 'react-native';
-import HomeCard from './HomeCard';
+import Config from 'react-native-config';
+
 import { useEventStore, useUserStore } from '@store';
+
+import HomeCard from './HomeCard';
 import Spacer from '@components/Spacer';
 
 type HomeSectionProps = {
@@ -32,7 +35,7 @@ const HomeSection = (props: HomeSectionProps) => {
             isFavorite={favourites.ids?.includes(item)}
             isLoading={false}
             onPressHeart={onPressHeart}
-            url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
+            url={`${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
           />
         );
       },

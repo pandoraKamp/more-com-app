@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useFormContext } from 'react-hook-form';
 import { useIsFocused, useFocusEffect } from '@react-navigation/native';
+import Config from 'react-native-config';
 
 import { useAuthStore, useEventStore, useUserStore } from '@store';
 import { useFilteredEvents } from '../../hooks/useFilterEvents';
@@ -203,7 +204,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
       if (!event) return null;
 
       const isFavorite = favourites.ids?.includes(item);
-      const url = `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/tickets${
+      const url = `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/tickets${
         event.redirectUrl
       }`;
 

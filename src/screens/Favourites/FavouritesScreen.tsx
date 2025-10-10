@@ -12,10 +12,9 @@ import Spacer from '@components/Spacer';
 import { Theme } from '@theme';
 import { useFavourites } from '../../hooks/useFavourites';
 import { useHeartToggle } from '../../hooks/useHeartToggle';
+import Config from 'react-native-config';
 
-const Footer = ({ tabBarHeight }: { tabBarHeight: number }) => (
-  <Spacer spacing={120 + tabBarHeight + 16} />
-);
+const Footer = ({ tabBarHeight }: { tabBarHeight: number }) => <Spacer spacing={120 + tabBarHeight + 16} />;
 const Separator = () => <Spacer spacing={8} />;
 
 const skeletonItems = [
@@ -57,7 +56,9 @@ const FavouritesScreen = ({ navigation }) => {
       const event = favourites.byId[item];
 
       const url = event
-        ? `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/tickets${event.redirectUrl}`
+        ? `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}/tickets${
+            event.redirectUrl
+          }`
         : undefined;
 
       return (
@@ -88,7 +89,7 @@ const FavouritesScreen = ({ navigation }) => {
       <FlatList
         ref={flatListRef}
         data={data}
-        keyExtractor={(item) => item.toString()}
+        keyExtractor={(item) => item?.toString()}
         renderItem={renderEventItem}
         onEndReachedThreshold={0.5}
         contentContainerStyle={{ paddingHorizontal: 16 }}
