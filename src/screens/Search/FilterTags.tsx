@@ -4,7 +4,6 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useController, useFormContext } from 'react-hook-form';
 
 import { useEventStore } from '@store';
-import { getColorPairForTag } from '../../helpers/search';
 
 import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
@@ -45,7 +44,6 @@ const FilterTags = () => {
       <View style={styles.container}>
         {orderedTags.map((tag: string) => {
           const isSelected = selectedTags.includes(tag);
-          const { light, dark } = getColorPairForTag(tag);
 
           return (
             <React.Fragment key={tag}>
@@ -53,9 +51,9 @@ const FilterTags = () => {
                 style={[
                   styles.tagTile,
                   {
-                    backgroundColor: light,
+                    backgroundColor: Theme.colors.purple[50],
                     borderWidth: 1,
-                    borderColor: isSelected ? dark : 'transparent',
+                    borderColor: isSelected ? Theme.colors.darkBlue[900] : 'transparent',
                   },
                 ]}
                 key={tag}
@@ -100,7 +98,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: 24,
     marginBottom: 8,
-    marginRight: 8
+    marginRight: 8,
   },
 });
 

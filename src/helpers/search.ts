@@ -62,12 +62,3 @@ export const getFormattedStorting = (sorting: string) => {
   if (sorting === SORTING_VALUES.DEFAULT) return null;
   else return sorting;
 };
-
-export const getColorPairForTag = (tag: string) => {
-  let hash = 0;
-  for (let i = 0; i < tag.length; i++) {
-    hash = tag.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const index = Math.abs(hash) % TAG_COLOR_PAIRS.length;
-  return TAG_COLOR_PAIRS[index];
-};
