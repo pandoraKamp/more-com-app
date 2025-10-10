@@ -1,15 +1,15 @@
-import React, { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Config from 'react-native-config';
 import { Dimensions, FlatList, Platform, StyleSheet, View } from 'react-native';
+import React, { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useRef } from 'react';
 import Carousel from 'react-native-reanimated-carousel';
-
-import { useAuthStore, useEventStore, useUserStore } from '@store';
-
-import GenericCard from './GenericCard';
-import Spacer from '@components/Spacer';
-import { useHeartToggle } from '../../hooks/useHeartToggle';
-import LoginPrompt from '@screens/Home/LoginPrompt';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { useAuthStore, useEventStore, useUserStore } from '@store';
+import { useHeartToggle } from '../../hooks/useHeartToggle';
+
+import GenericCard from './GenericCard';
+import LoginPrompt from '@screens/Home/LoginPrompt';
 
 type MapsCarouselProps = {
   selectedEventId: number | null;
@@ -84,7 +84,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
             venue={event.venue}
             isFavorite={favourites.ids?.includes(item)}
             isLoading={false}
-            url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
+            url={`${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
             onHeartPress={onHeartPress}
           />
         </View>
@@ -104,7 +104,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
         isFavorite={favourites.ids?.includes(item)}
         isLoading={false}
         style={[{ width: SCREEN_WIDTH - 32 }, { marginHorizontal: 16 }]}
-        url={`https://www.more.com/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
+        url={`${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
         onHeartPress={onHeartPress}
       />
     );
