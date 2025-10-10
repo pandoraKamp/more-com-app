@@ -167,5 +167,6 @@ export default memo(
     prev.dates === next.dates &&
     prev.venue === next.venue &&
     prev.isFavorite === next.isFavorite &&
+    prev.onHeartPress === next.onHeartPress &&
     prev.url === next.url,
 );
