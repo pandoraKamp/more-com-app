@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.caption,
+    fontSize: Theme.fonts.fontSize.overline,
     includeFontPadding: false,
   },
 });
