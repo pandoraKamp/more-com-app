@@ -21,7 +21,7 @@ const PrimaryButton = (props: Props) => {
   const mode = useColorScheme();
   const styles = useMemo(() => createStyles(mode, isDisabled), [mode, isDisabled]);
 
-  const buttonStyle = fitContent ? [styles.container, { width: undefined }, containerStyle] : [styles.container, containerStyle];
+  const buttonStyle = fitContent ? [styles.containerFitContent, containerStyle] : [styles.container, containerStyle];
   const rowStyle = fitContent ? styles.rowFitContent : styles.row;
 
   return (
@@ -50,6 +50,15 @@ const createStyles = (mode: ColorSchemeName, isDisabled: boolean) =>
       justifyContent: 'center',
       height: 40,
       width: '100%',
+    },
+    containerFitContent: {
+      backgroundColor: isDisabled ? Theme.colors.darkBlue[50] : Theme.colors.purple[500],
+      paddingVertical: 8,
+      paddingHorizontal: 24,
+      borderRadius: 24,
+      flexDirection: 'row',
+      justifyContent: 'center',
+      height: 40,
     },
     label: {
       textAlign: 'center',

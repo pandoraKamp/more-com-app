@@ -42,7 +42,7 @@ const LoginPromptScreen = ({ tabName }) => {
           <Spacer spacing={8} />
           <Text style={styles.subtitle}>{t('Sign in to manage your profile and preferences!')}</Text>
           <Spacer spacing={24} />
-          <PrimaryButton primaryLabel={t('Login')} onPress={() => login()} fitContent containerStyle={{ alignSelf: 'center' }} />
+          <PrimaryButton primaryLabel={t('Login')} onPress={() => login()} />
           <View />
         </View>
       </View>
@@ -64,7 +64,7 @@ const LoginPromptScreen = ({ tabName }) => {
         <Spacer spacing={8} />
         <Text style={styles.subtitle}>{UI_MAPPER?.[tabName]?.title}</Text>
         <Spacer spacing={24} />
-        <PrimaryButton primaryLabel={t('Login')} onPress={() => login()} fitContent containerStyle={{ alignSelf: 'center' }} />
+        <PrimaryButton primaryLabel={t('Login')} onPress={() => login()} />
       </View>
       <View />
     </View>
