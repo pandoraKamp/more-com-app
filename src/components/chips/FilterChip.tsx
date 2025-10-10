@@ -60,7 +60,7 @@ const FilterChip = (props: Props) => {
 
   return isLoading ? (
     <SkeletonContent
-      containerStyle={{ paddingLeft: 8, paddingBottom: 24 }}
+      containerStyle={{ paddingLeft: 8, paddingBottom: 8 }}
       boneColor={Theme.colors.grey[600]}
       isLoading={true}
       layout={[{ key: 'chip', width: 77, height: 24, borderRadius: 4 }]}

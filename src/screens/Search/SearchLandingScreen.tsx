@@ -24,7 +24,7 @@ const { width: screenWidth } = Dimensions.get('window');
 const SearchLandingScreen = () => {
   const t = useT();
   const navigation = useNavigation();
-  const { homeVenues: venues, loading: isLoading, setSelectedCategory } = useEventStore();
+  const { homeVenues: venues, setSelectedCategory } = useEventStore();
   const categories = useEventStore((state) => state.categories.ids);
   const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
   const tabBarHeight = useBottomTabBarHeight();
@@ -65,7 +65,7 @@ const SearchLandingScreen = () => {
           {selectedCountry === 'GR' ? (
             <>
               <Spacer spacing={8} />
-              <FilterChips isLoading={isLoading} />
+              <FilterChips />
             </>
           ) : (
             <Spacer spacing={24} />

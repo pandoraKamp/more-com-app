@@ -1,66 +1,21 @@
-import React, { useCallback, useMemo } from 'react';
-import { Dimensions, FlatList, Platform, StyleSheet, View } from 'react-native';
-import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
+import React, { useMemo } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import useEventStore from '../../store/useEventsStore';
-
-import SearchEmptyState from './EmptyState';
 import SearchLandingScreen from './SearchLandingScreen';
-import SkeletonContent from 'react-native-skeleton-content-nonexpo';
-import Container from '@components/Container';
+import SearchSkeleton from './SearchSkeleton';
 
 import { Theme } from '@theme';
 
 const SearchScreenHOC = () => {
-  const tabBarHeight = useBottomTabBarHeight();
-  const { width: screenWidth } = Dimensions.get('window');
   const { venues, categories, loading } = useEventStore();
-
+  const { top } = useSafeAreaInsets();
   const hasCategories = useMemo(() => categories.ids.length > 1, [categories]);
   const showSkeleton = loading && venues.ids.length === 0 && !hasCategories;
 
-  const TileSkeleton = useMemo(
-    () => () => {
-      return (
-        <View style={[styles.tile, { maxWidth: screenWidth / 2 - 16 - 4, height: 66 }]}>
-          <SkeletonContent
-            containerStyle={{ flex: 1 }}
-            boneColor={Theme.colors.grey[600]}
-            isLoading={true}
-            layout={[{ key: 'title', width: 73, height: 18, borderRadius: 4 }]}
-          />
-        </View>
-      );
-    },
-    [],
-  );
-
   if (showSkeleton) {
-    return (
-      <Container>
-        <FlatList
-          data={Array.from({ length: 12 }).map((_, i) => i.toString())}
-          keyExtractor={(item) => item}
-          numColumns={2}
-          renderItem={() => <TileSkeleton />}
-          columnWrapperStyle={{ justifyContent: 'space-between' }}
-          ListHeaderComponent={() => (
-            <SkeletonContent
-              containerStyle={{ flex: 1 }}
-              boneColor={Theme.colors.grey[600]}
-              isLoading={true}
-              layout={[
-                { key: 'spacer_1', width: 0, height: 32, borderRadius: 4 },
-                { key: 'title', width: screenWidth - 32, height: 32, borderRadius: 4 },
-                { key: 'spacer_2', width: 0, height: 24, borderRadius: 4 },
-                { key: 'subtitle', width: 134, height: 20, borderRadius: 4 },
-                { key: 'spacer_3', width: 0, height: 24, borderRadius: 4 },
-              ]}
-            />
-          )}
-        />
-      </Container>
-    );
+    return <SearchSkeleton topInset={top} />;
   }
 
   return (
@@ -74,19 +29,6 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     backgroundColor: Theme.colors.grey[300],
-  },
-  centered: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: Theme.colors.grey[300],
-  },
-  tile: {
-    flex: 1,
-    backgroundColor: Theme.colors.white,
-    borderRadius: 8,
-    padding: 8,
-    marginBottom: 8,
   },
 });
 

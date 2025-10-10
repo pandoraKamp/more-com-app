@@ -4,12 +4,7 @@ import { useEventStore } from '@store';
 import { useMemo } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
-type FilterChipsProps = {
-  isLoading: boolean;
-};
-
-const FilterChips = (props: FilterChipsProps) => {
-  const { isLoading } = props;
+const FilterChips = () => {
   const { keyWords } = useEventStore();
 
   const renderItem = useMemo(
@@ -39,17 +34,7 @@ const FilterChips = (props: FilterChipsProps) => {
 
   return (
     <View>
-      {isLoading ? (
-        <View style={styles.skeletonContainer}>
-          <Separator />
-          <FilterChip isLoading={isLoading} />
-          <FilterChip isLoading={isLoading} />
-          <FilterChip isLoading={isLoading} />
-          <FilterChip isLoading={isLoading} />
-          <FilterChip isLoading={isLoading} />
-        </View>
-      ) : null}
-      {!isLoading && keyWords.ids.length > 0 ? (
+      {keyWords.ids.length > 0 ? (
         <FlatList
           keyExtractor={(item) => item}
           contentContainerStyle={{ paddingLeft: 16 }}
@@ -64,9 +49,5 @@ const FilterChips = (props: FilterChipsProps) => {
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  skeletonContainer: { flexDirection: 'row' },
-});
 
 export default FilterChips;
