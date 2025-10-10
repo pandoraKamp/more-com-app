@@ -12,15 +12,15 @@ const ProfileBottomNavigationButton = ({ color }: { color: string }) => {
   return (
     <View>
       {hasUnreadNotifications ? <View style={styles.indicator} /> : null}
-      <MoreIcons name="profile" size={17} color={color} />
+      <MoreIcons name="profile" size={32} color={color} />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   indicator: {
-    top: -4,
-    right: -4,
+    top: 2,
+    right: 1,
     backgroundColor: Theme.colors.purple[500],
     height: 4,
     width: 4,

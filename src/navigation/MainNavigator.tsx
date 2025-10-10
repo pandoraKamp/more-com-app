@@ -124,7 +124,7 @@ export default function MainNavigator() {
         component={HomeStack}
         options={{
           title: t('Home'),
-          tabBarIcon: ({ color }) => <MoreIcons name="home" size={17} color={color} />,
+          tabBarIcon: ({ color }) => <MoreIcons name="home" size={32} color={color} />,
         }}
       />
       <Tab.Screen
@@ -132,7 +132,7 @@ export default function MainNavigator() {
         component={FavouritesStack}
         options={{
           title: t('Favourites'),
-          tabBarIcon: ({ color }) => <MoreIcons name="heart" size={17} color={color} />,
+          tabBarIcon: ({ color }) => <MoreIcons name="heart1" size={32} color={color} />,
         }}
       />
       <Tab.Screen
@@ -148,7 +148,7 @@ export default function MainNavigator() {
         })}
         options={{
           title: t('Search'),
-          tabBarIcon: ({ color }) => <MoreIcons name="main-search" size={17} color={color} />,
+          tabBarIcon: ({ color }) => <MoreIcons name="main-search" size={32} color={color} />,
         }}
       />
       <Tab.Screen
@@ -156,7 +156,7 @@ export default function MainNavigator() {
         component={OrdersStack}
         options={{
           title: t('Orders'),
-          tabBarIcon: ({ color }) => <MoreIcons name="ticket" size={17} color={color} />,
+          tabBarIcon: ({ color }) => <MoreIcons name="ticket" size={32} color={color} />,
         }}
       />
       <Tab.Screen
@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
   },
   itemContainer: {
     marginTop: 8,
-    height: 40,
+    height: 44,
   },
   label: {
     fontFamily: Theme.fonts.fontFamily.semibold,
