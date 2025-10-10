@@ -212,6 +212,7 @@ const EventDetailsScreen = ({ navigation }) => {
       </View>
       {cookiesReady ? (
         <WebView
+          bounces={false}
           ref={webViewRef}
           source={{
             uri: url ? url : currentUrl,

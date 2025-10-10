@@ -116,6 +116,7 @@ const OrderDetailsScreen = ({ navigation }) => {
     <View style={[styles.container, { paddingTop: top, paddingBottom: bottom }]}>
       <OrderDetailsHeader onPress={onHeaderBackButtonPress} />
       <WebView
+        bounces={false}
         ref={webViewRef}
         source={{
           uri: currentUrl,
