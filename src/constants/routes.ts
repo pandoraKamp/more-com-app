@@ -9,6 +9,7 @@ export const PROFILE_ROUTES = {
   HELP_CENTER: 'HelpCenter',
   GENERAL_SETTINGS: 'GeneralSettings',
   SELECT_LANGUAGE: 'SelectLanguage',
+  SELECT_COUNTRY: 'SelectCountry',
   NOTIFICATION_SETTINGS: 'NotificationSettings',
   TERMS: 'Terms',
   PRIVACY_NOTICE: 'PrivacyNotice',

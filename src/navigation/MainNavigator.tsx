@@ -1,18 +1,14 @@
 /* eslint-disable react/no-unstable-nested-components */
 import React from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BottomTabBarButtonProps, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { getFocusedRouteNameFromRoute, NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { useT } from '@transifex/react';
 import { MoreIcons } from '@components/icons';
 import { Theme } from '@theme';
-
-// Components
-import BottomBarBackground from './BottomBarBackground';
-import SearchTabBarButton from './SearchTabBarButton';
 
 // Screens
 import LoginPromptScreen from '@screens/LoginPromptScreen';
@@ -26,13 +22,14 @@ import NotificationSettings from '@screens/Profile/Settings/NotificationSettings
 import Terms from '@screens/Profile/Settings/Terms';
 import PrivacyNotice from '@screens/Profile/Settings/PrivacyNotice';
 import HomeStack from './HomeStack';
+import Notifications from '@screens/Profile/Settings/NotificationsScreen';
+import SelectCountry from '@screens/Profile/Settings/SelectCountry';
 
 //Components
 import ProfileBottomNavigationButton from '@screens/Profile/ProfileBottomNavigationButton';
 
 // Constants
 import { PROFILE_ROUTES } from '../constants/routes';
-import Notifications from '@screens/Profile/Settings/NotificationsScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -56,6 +53,11 @@ export const AuthenticatedNavigator = ({ isAuthenticated, children, tabName }) =
           <Stack.Screen
             name={PROFILE_ROUTES.SELECT_LANGUAGE}
             component={SelectLanguage}
+            options={{ animation: 'none' }}
+          />
+          <Stack.Screen
+            name={PROFILE_ROUTES.SELECT_COUNTRY}
+            component={SelectCountry}
             options={{ animation: 'none' }}
           />
           <Stack.Screen

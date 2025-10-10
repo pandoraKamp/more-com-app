@@ -22,9 +22,6 @@ export default function ProfileButtons(props: ProfileButtonsProps) {
   const { user } = useUserStore();
   const navigation = useNavigation<{ navigate: (screen: string) => void }>();
   const { width } = useWindowDimensions();
-  const onSupport = () => {
-    navigation.navigate(PROFILE_ROUTES.HELP_CENTER);
-  };
 
   return isLoading || !user ? (
     <SkeletonContent
@@ -67,7 +64,6 @@ export default function ProfileButtons(props: ProfileButtonsProps) {
         }}
         style={styles.buttonContainer}
       />
-      <Spacer spacing={24} />
       {/* <ProfileButton
         title={t('Ticket holder profiles')}
         onPress={() => console.log('Ticket holder profiles')}
@@ -90,16 +86,6 @@ export default function ProfileButtons(props: ProfileButtonsProps) {
         style={styles.buttonContainer}
       />
       <Spacer spacing={24} /> */}
-      <ProfileButton
-        title={t('Support')}
-        onPress={onSupport}
-        leftIconProps={{
-          name: 'profile-support',
-          color: Theme.colors.darkBlue[900],
-          size: 24,
-        }}
-        style={styles.buttonContainer}
-      />
     </View>
   );
 }
