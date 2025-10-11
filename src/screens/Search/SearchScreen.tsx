@@ -9,6 +9,7 @@ import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useAuthStore, useUserStore } from '@store';
 import useEventStore from '../../store/useEventsStore';
 import { useHeartToggle } from '../../hooks/useHeartToggle';
+import { normalizeString, toEnglish, toGreek } from '@utils/searchUtils';
 
 import Spacer from '@components/Spacer';
 import SearchBox from './SearchBox';
@@ -68,11 +69,27 @@ const SearchScreen = () => {
       setFilteredVenues(venues.ids);
       return;
     }
-    const lowercased = searchPhrase.toLowerCase();
-    setFilteredEvents(events.ids.filter((id) => events.byId[id]?.name?.toLowerCase().includes(lowercased)));
+    const normalizedPhrase = normalizeString(searchPhrase);
+    const translatedPhrase = normalizeString(toGreek(searchPhrase));
+    const englishPhrase = normalizeString(toEnglish(searchPhrase));
+
+    setFilteredEvents(
+      events.ids.filter(
+        (id) =>
+          normalizeString(events.byId[id]?.name).includes(normalizedPhrase) ||
+          normalizeString(events.byId[id]?.name).includes(translatedPhrase) ||
+          normalizeString(events.byId[id]?.name).includes(englishPhrase),
+      ),
+    );
     setFilteredVenues(
       venues.ids.filter(
-        (id) => !!venues.byId[id]?.venueUrl && venues.byId[id]?.name?.toLowerCase().includes(lowercased),
+        (id) =>
+          normalizeString(venues.byId[id]?.venueUrl && venues.byId[id]?.name)?.includes(normalizedPhrase) ||
+          normalizeString(venues.byId[id]?.venueUrl && venues.byId[id]?.name)?.includes(translatedPhrase) ||
+          normalizeString(venues.byId[id]?.venueUrl && venues.byId[id]?.name)?.includes(englishPhrase)||
+          normalizeString(venues.byId[id]?.venueUrl && venues.byId[id]?.city)?.includes(normalizedPhrase) ||
+          normalizeString(venues.byId[id]?.venueUrl && venues.byId[id]?.city)?.includes(translatedPhrase) ||
+          normalizeString(venues.byId[id]?.venueUrl && venues.byId[id]?.city)?.includes(englishPhrase),
       ),
     );
   }, [searchPhrase, events, venues]);
