@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo } from 'react';
-import { StyleSheet, Text, FlatList, Dimensions, ScrollView, Platform, Pressable, View } from 'react-native';
+import { StyleSheet, Text, FlatList, Pressable, View, ScrollView } from 'react-native';
 import { useT } from '@transifex/react';
 import { useNavigation } from '@react-navigation/native';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
@@ -11,15 +11,12 @@ import { useUserStore } from '@store';
 
 import Spacer from '@components/Spacer';
 import SearchHeader from './SearchHeader';
-import Container from '@components/Container';
 
 import { Theme } from '@theme';
 import { CATEGORIES } from '../../constants/search';
 import CategoryTile from './CategoryTile';
 import MapButton from './MapButton';
 import FilterChips from '@screens/Search/FilterChips';
-
-const { width: screenWidth } = Dimensions.get('window');
 
 const SearchLandingScreen = () => {
   const t = useT();
@@ -61,30 +58,38 @@ const SearchLandingScreen = () => {
           <View style={{ paddingHorizontal: 16 }}>
             <SearchHeader onPress={() => navigation.navigate('SearchScreen')} />
           </View>
-          <Text style={styles.title}>{t('Trending now')}</Text>
-          {selectedCountry === 'GR' ? (
+          {selectedCountry === 'GR' && (
             <>
+              <Text style={styles.title}>{t('Trending now')}</Text>
               <Spacer spacing={8} />
               <FilterChips />
             </>
-          ) : (
-            <Spacer spacing={24} />
           )}
+          <Spacer spacing={selectedCountry === 'GR' ? 24 : 0} />
           <Text style={styles.title}>{t('Browse categories')}</Text>
           <Spacer spacing={8} />
         </>
       );
     },
-    [navigation],
+    [navigation, selectedCountry, t],
   );
 
+  const venueRows = useMemo(() => {
+    const rows: string[][] = [[], [], []]; // 3 rows
+    venues.ids.forEach((venueId: string, index: number) => {
+      const rowIndex = index % 3;
+      rows[rowIndex].push(venueId);
+    });
+    return rows;
+  }, [venues.ids]);
+
   const renderVenue = useCallback(
-    (item: string) => {
-      const venue = venues.byId[item];
+    (venueId: string) => {
+      const venue = venues.byId[venueId];
       return venue.redirectUrl ? (
         <Pressable
           style={({ pressed }) => [styles.vanueTile, pressed && { opacity: 0.5 }]}
-          key={item}
+          key={venueId}
           onPress={() =>
             handleNavigateToVenue(
               `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${venue.redirectUrl}`,
@@ -100,7 +105,7 @@ const SearchLandingScreen = () => {
         </Pressable>
       ) : null;
     },
-    [venues, selectedCountry, selectedLanguage],
+    [venues.byId, selectedCountry, selectedLanguage, handleNavigateToVenue],
   );
 
   const Footer = useMemo(
@@ -111,23 +116,31 @@ const SearchLandingScreen = () => {
           <Text style={styles.title}>{t('Browse venues')}</Text>
           <Spacer spacing={8} />
           <ScrollView
-            showsHorizontalScrollIndicator={false}
             horizontal
-            contentContainerStyle={[{ maxWidth: screenWidth - 32 }, styles.venueContainer]}
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.venuesScrollContent}
+            bounces={false}
           >
-            {venues.ids.map((venueId: string) => renderVenue(venueId))}
+            <View style={styles.venuesContainer}>
+              {venueRows.map((row, rowIndex) => (
+                <View key={rowIndex} style={styles.venueRow}>
+                  {row.map((venueId) => renderVenue(venueId))}
+                </View>
+              ))}
+            </View>
           </ScrollView>
           <Spacer spacing={tabBarHeight + 32} />
         </>
       );
     },
-    [navigation, venues, tabBarHeight],
+    [venueRows, renderVenue, t, tabBarHeight],
   );
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <FlatList
         data={menuItems}
+        bounces={false}
         renderItem={renderCategory}
         keyExtractor={(item) => item}
         numColumns={2}
@@ -171,13 +184,21 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.caption,
     color: Theme.colors.purple[500],
   },
-  venueContainer: { flexWrap: 'wrap', paddingLeft: 16 },
+  venuesScrollContent: {
+    paddingHorizontal: 16,
+  },
+  venuesContainer: {
+    flexDirection: 'column',
+  },
+  venueRow: {
+    flexDirection: 'row',
+    marginBottom: 8,
+  },
   vanueTile: {
     backgroundColor: Theme.colors.white,
     padding: 8,
     borderRadius: 8,
     marginRight: 8,
-    marginBottom: 8,
   },
 });
 
