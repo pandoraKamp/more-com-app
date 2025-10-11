@@ -67,6 +67,7 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
 
   const initialValuesRef = useRef(getValues());
   const [isSeaching, setIsSearching] = useState(false);
+  const [expandedFilter, setExpandedFilter] = useState<string | null>(null);
 
   const handleCancel = () => {
     //In case the user dismisses the sheet undo all the changes made
@@ -103,7 +104,13 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
               <BottomSheetHeader title={t('Filters')} onClose={handleCancel} />
               <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1 }}>
                 {tags.length > 0 ? <FilterTags /> : null}
-                <FiltersExpandable label={t('When')} selectedValue={selectedDates} defaultValue={'Anytime'}>
+                <FiltersExpandable
+                  label={t('When')}
+                  selectedValue={selectedDates}
+                  defaultValue={'Anytime'}
+                  expanded={expandedFilter === 'when'}
+                  onToggle={() => setExpandedFilter(expandedFilter === 'when' ? null : 'when')}
+                >
                   <FilterCalendar />
                 </FiltersExpandable>
                 <Spacer spacing={8} />
@@ -111,6 +118,8 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
                   label={t('Where')}
                   selectedValue={hasSelectedNearMe ? t('Near me') : formattedAreas}
                   defaultValue={'Anywhere'}
+                  expanded={expandedFilter === 'where'}
+                  onToggle={() => setExpandedFilter(expandedFilter === 'where' ? null : 'where')}
                 >
                   <LocationFilter onPress={() => setIsSearching(true)} />
                 </FiltersExpandable>
@@ -119,11 +128,19 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
                   label={t('Facilities')}
                   selectedValue={formattedAccessibility}
                   defaultValue={formattedAccessibility ?? 'Any'}
+                  expanded={expandedFilter === 'facilities'}
+                  onToggle={() => setExpandedFilter(expandedFilter === 'facilities' ? null : 'facilities')}
                 >
                   <AccessibilityFilter />
                 </FiltersExpandable>
                 <Spacer spacing={8} />
-                <FiltersExpandable label={t('Sorting')} selectedValue={t(formattedSorting)} defaultValue={'Default'}>
+                <FiltersExpandable
+                  label={t('Sorting')}
+                  selectedValue={t(formattedSorting)}
+                  defaultValue={'Default'}
+                  expanded={expandedFilter === 'sorting'}
+                  onToggle={() => setExpandedFilter(expandedFilter === 'sorting' ? null : 'sorting')}
+                >
                   <SortingFilter />
                 </FiltersExpandable>
               </ScrollView>

@@ -9,16 +9,25 @@ type FiltersExpandableProps = {
   selectedValue: string | Date | null;
   defaultValue: string;
   children?: ReactNode;
+  expanded?: boolean;
+  onToggle?: () => void;
 };
 
 const FiltersExpandable = (props: FiltersExpandableProps) => {
   const t = useT();
-  const { label, selectedValue, children, defaultValue } = props;
-  const [expanded, setExpanded] = useState(false);
+  const { label, selectedValue, children, defaultValue, expanded: controlledExpanded, onToggle } = props;
+  const [internalExpanded, setInternalExpanded] = useState(false);
+
+  const isControlled = controlledExpanded !== undefined;
+  const expanded = isControlled ? controlledExpanded : internalExpanded;
 
   const toggleExpand = () => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    setExpanded(!expanded);
+    if (onToggle) {
+      onToggle();
+    } else {
+      setInternalExpanded(!internalExpanded);
+    }
   };
 
   return (
