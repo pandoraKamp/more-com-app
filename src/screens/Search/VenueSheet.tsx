@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useMemo } from 'react';
-import { Dimensions, Platform, SectionList, StyleSheet, Text, View } from 'react-native';
+import { SectionList, StyleSheet, Text, View } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -21,9 +21,7 @@ type VenueSheetProps = {
 export const VenueSheet = forwardRef<ActionSheetRef, VenueSheetProps>((props, ref) => {
   const t = useT();
   const { onDismiss } = props;
-  const { height: screenHeight } = Dimensions.get('window');
-  const { top } = useSafeAreaInsets();
-  const extraHeight = Platform.OS === 'ios' ? top : 16;
+  const insets = useSafeAreaInsets();
   const { venues } = useEventStore();
   const { control } = useFormContext();
   const {
@@ -89,8 +87,9 @@ export const VenueSheet = forwardRef<ActionSheetRef, VenueSheetProps>((props, re
       indicatorStyle={styles.indicator}
       closable={false}
       keyboardHandlerEnabled={false}
+      safeAreaInsets={{ top: insets?.top, left: 0, right: 0, bottom: 0 }}
     >
-      <View style={[{ height: screenHeight - extraHeight, paddingHorizontal: 16 }]}>
+      <View style={[{ paddingHorizontal: 16, height: '100%' }]}>
         <BottomSheetHeader title={t('Choose venue')} hasBackButton={true} onClose={onDismiss} onDone={onDismiss} />
         <SectionList
           sections={sections}

@@ -3,6 +3,7 @@ import { Animated, Dimensions, Easing, Platform, StyleSheet, View } from 'react-
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import LocationPremissions from './LocationPermissions';
 import LottieView from 'lottie-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useUserStore } from '@store';
 
@@ -18,7 +19,7 @@ const OnboardingScreen = ({ navigation }) => {
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const lottieRef = useRef<LottieView>(null);
   const fade = useRef(new Animated.Value(0)).current;
-  const { width, height } = Dimensions.get('window');
+  const { top } = useSafeAreaInsets();
   const { hasAcceptedCookies, hasCompletedLocationStep, hasCompletedNotificationStep } = useUserStore();
 
   const FIRST_STEP = !hasAcceptedCookies;
@@ -60,7 +61,13 @@ const OnboardingScreen = ({ navigation }) => {
         <LottieView ref={lottieRef} source={animation} autoPlay={false} loop style={styles.lottie} resizeMode="cover" />
       </Animated.View>
       <View style={{ width: '100%' }}>
-        <ActionSheet ref={actionSheetRef} gestureEnabled={false} closable={false} defaultOverlayOpacity={0}>
+        <ActionSheet
+          ref={actionSheetRef}
+          gestureEnabled={false}
+          closable={false}
+          defaultOverlayOpacity={0}
+          safeAreaInsets={{ top, bottom: 0, left: 0, right: 0 }}
+        >
           {FIRST_STEP ? <Cookies /> : null}
           {SECOND_STEP ? <LocationPremissions /> : null}
           {THIRD_STEP ? <NotificationsPremissions /> : null}

@@ -1,3 +1,4 @@
+import { useCallback, useState } from 'react';
 import { PrimaryButton } from '@components/buttons';
 import SecondaryButton from '@components/buttons/SecondaryButton';
 import Divider from '@components/Divider';
@@ -6,8 +7,8 @@ import { Theme } from '@theme';
 import { useT } from '@transifex/react';
 import { FlatList, View, StyleSheet, Text, ScrollView, useWindowDimensions, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 import CookiesExpandable from './CookiesExpandable';
-import { useCallback, useState } from 'react';
 import { COOKIE_TYPE, COOKIES } from '../../constants/onboarding';
 import { useUserStore } from '@store';
 
@@ -18,7 +19,6 @@ const Cookies = () => {
   const insets = useSafeAreaInsets();
   const { top, bottom } = insets;
   const { height } = useWindowDimensions();
-  const extraHeight = Platform.OS === 'ios' ? top + bottom : top + 100;
 
   const [cookieSettingsVisible, setCookieSettingsVisible] = useState(false);
   const { setHasAcceptedCookies } = useUserStore();
@@ -49,7 +49,7 @@ const Cookies = () => {
   );
 
   return (
-    <View style={[styles.containerWrapper, { maxHeight: height - extraHeight }]}>
+    <View style={[styles.containerWrapper, { maxHeight: height }]}>
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
         <Spacer spacing={36} />
         <Text style={styles.header}>

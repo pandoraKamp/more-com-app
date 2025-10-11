@@ -1,5 +1,5 @@
 import { forwardRef, useCallback, useMemo, useState } from 'react';
-import { Dimensions, Platform, SectionList, StyleSheet, Text, View } from 'react-native';
+import { SectionList, StyleSheet, Text, View } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,9 +22,7 @@ type RegionSheetProps = {
 export const RegionSheet = forwardRef<ActionSheetRef, RegionSheetProps>((props, ref) => {
   const t = useT();
   const { region = null, onDismiss } = props;
-  const { height: screenHeight } = Dimensions.get('window');
-  const { top, bottom } = useSafeAreaInsets();
-  const extraHeight = Platform.OS === 'ios' ? top : 32;
+  const insets = useSafeAreaInsets();
   const { venueAreas } = useEventStore();
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
   const { control } = useFormContext();
@@ -97,8 +95,9 @@ export const RegionSheet = forwardRef<ActionSheetRef, RegionSheetProps>((props, 
       indicatorStyle={styles.indicator}
       closable={false}
       keyboardHandlerEnabled={false}
+      safeAreaInsets={{ top: insets?.top, left: 0, right: 0, bottom: 0 }}
     >
-      <View style={[{ height: screenHeight - extraHeight, paddingHorizontal: 16 }]}>
+      <View style={[{ paddingHorizontal: 16, height: '100%' }]}>
         <BottomSheetHeader
           title={currentRegion ? currentRegion : t('Choose regions')}
           hasBackButton={true}

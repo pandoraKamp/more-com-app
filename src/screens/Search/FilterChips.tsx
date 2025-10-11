@@ -37,6 +37,7 @@ const FilterChips = () => {
       {keyWords.ids.length > 0 ? (
         <FlatList
           keyExtractor={(item) => item}
+          bounces={false}
           contentContainerStyle={{ paddingLeft: 16 }}
           style={{ paddingBottom: 24 }}
           data={keyWords.ids}

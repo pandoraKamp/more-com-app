@@ -27,10 +27,15 @@ const placeholderImage = require('../../../../assets/images/placeholder.png');
 export const NotificationSheet = forwardRef<ActionSheetRef, NotificatyionSheetProps>((props, ref) => {
   const { notificationId, onDismiss } = props;
   const t = useT();
-  const { top, bottom } = useSafeAreaInsets();
+  const insets = useSafeAreaInsets();
   const { height: screenHeight, width } = Dimensions.get('window');
-  const extraHeight = Platform.OS === 'ios' ? top : 32;
-  const { notificationId: userId, visitorNotificationId, selectedNotification, setSelectedNotification } = useNotificationsStore();
+  // const extraHeight = Platform.OS === 'ios' ? top + bottom : 16;
+  const {
+    notificationId: userId,
+    visitorNotificationId,
+    selectedNotification,
+    setSelectedNotification,
+  } = useNotificationsStore();
   const { mutate: getSelectedNotification, isLoading } = useMutation({
     mutationFn: getById,
     onSuccess: (data: NotificationEntity) => {
@@ -54,8 +59,9 @@ export const NotificationSheet = forwardRef<ActionSheetRef, NotificatyionSheetPr
       indicatorStyle={styles.indicator}
       closable={false}
       keyboardHandlerEnabled={false}
+      safeAreaInsets={{ top: insets?.top, left: 0, right: 0, bottom: 0 }}
     >
-      <View style={[{ height: screenHeight - extraHeight, paddingHorizontal: 16 }]}>
+      <View style={[{ paddingHorizontal: 16, height: '100%' }]}>
         <BottomSheetHeader title={t('Notification')} hasBackButton={false} onClose={onDismiss} />
         {isLoading ? (
           <SkeletonContent
@@ -116,7 +122,7 @@ const styles = StyleSheet.create({
   indicator: {
     backgroundColor: 'white',
   },
-  container: { flex: 1, justifyContent: 'space-between' },
+  container: { flexGrow: 1, justifyContent: 'space-between' },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

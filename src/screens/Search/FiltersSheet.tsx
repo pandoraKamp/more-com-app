@@ -2,7 +2,7 @@ import React, { forwardRef, useCallback, useMemo, useRef, useState } from 'react
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
-import { Dimensions, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useFormContext } from 'react-hook-form';
 
 import { useEventStore } from '@store';
@@ -37,9 +37,7 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
   // Use selectors to prevent unnecessary re-renders
   const tags = useEventStore((state) => state.tags);
   const venues = useEventStore((state) => state.venues);
-  const { height: screenHeight } = Dimensions.get('window');
-  const { top, bottom } = useSafeAreaInsets();
-  const extraHeight = Platform.OS === 'ios' ? top + bottom : 16;
+  const insets = useSafeAreaInsets();
   const {
     handleSubmit,
     reset,
@@ -97,12 +95,13 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
         indicatorStyle={styles.indicator}
         closable={false}
         keyboardHandlerEnabled={false}
+        safeAreaInsets={{ top: insets?.top, left: 0, right: 0, bottom: 0 }}
       >
         {!isSeaching ? (
           <>
-            <View style={[{ height: screenHeight - extraHeight, paddingHorizontal: 16 }]}>
+            <View style={[{ paddingHorizontal: 16, height: '100%' }]}>
               <BottomSheetHeader title={t('Filters')} onClose={handleCancel} />
-              <ScrollView showsVerticalScrollIndicator={false}>
+              <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1 }}>
                 {tags.length > 0 ? <FilterTags /> : null}
                 <FiltersExpandable label={t('When')} selectedValue={selectedDates} defaultValue={'Anytime'}>
                   <FilterCalendar />
@@ -130,7 +129,6 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
               </ScrollView>
               <View style={styles.buttonContainer}>
                 <PrimaryButton primaryLabel={'Search'} onPress={handleSubmit(onSubmit)} isDisabled={!isDirty} />
-                <Spacer spacing={32} />
               </View>
             </View>
           </>
@@ -149,6 +147,7 @@ const styles = StyleSheet.create({
   buttonContainer: {
     paddingTop: 24,
     alignSelf: 'flex-end',
+    marginBottom: 32,
   },
 });
 

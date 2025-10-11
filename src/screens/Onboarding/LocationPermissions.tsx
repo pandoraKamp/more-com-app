@@ -61,7 +61,8 @@ const LocationPremissions = () => {
 
 const styles = StyleSheet.create({
   container: {
-    padding: 16,
+    paddingHorizontal: 16,
+    paddingTop: 16,
   },
   imageContainer: {
     alignItems: 'center',
