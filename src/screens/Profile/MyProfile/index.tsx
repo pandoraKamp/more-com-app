@@ -151,7 +151,7 @@ const MyProfile = ({ route }) => {
   ];
 
   return (
-    <Container>
+    <Container hasPaddingBottom>
       <Header title={t('My account')} />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         <View>
@@ -230,7 +230,7 @@ const MyProfile = ({ route }) => {
         profilePhoto={user?.profilePhoto}
         setWantsToClearPhoto={setWantsToClearPhoto}
       />
-      <Toast config={toastConfig}/>
+      <Toast config={toastConfig} />
     </Container>
   );
 };
