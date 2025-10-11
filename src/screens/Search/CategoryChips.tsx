@@ -103,7 +103,7 @@ const CategoryChips = (props) => {
           ]}
           onPress={isAllEvents ? () => handleCategoryPress(subCategoryId) : () => handleAdd(subCategoryId)}
         >
-          {tileImage ? <Image source={tileImage} style={styles.image} /> : null}
+          {isAllEvents && tileImage ? <Image source={tileImage} style={styles.image} /> : null}
           <Text style={styles.subCategoryText}>
             {t(isAllEvents ? t(CATEGORY_TILE_TITLES[subCategoryId]) || categoryName : name)}
           </Text>
@@ -156,6 +156,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     marginTop: 8,
     marginRight: 8,
+    height: 24
   },
   subCategoryText: {
     fontFamily: Theme.fonts.fontFamily.normal,
