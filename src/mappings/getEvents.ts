@@ -173,35 +173,29 @@ export const mapEventGroups = (result: EventGroupResponse): Entity<EventEntity> 
   return { byId, ids };
 };
 
-export const mapEventSettings = ({
-  events,
-  eventsSettings,
-}: {
-  events: Entity<EventEntity>;
-  eventsSettings: EventSettingsResponse | null;
-}): Entity<EventEntity> => {
-  if (!eventsSettings || !events) {
-    return events;
+export const mapEventSettings = (eventsSettings: EventSettingsResponse): Entity<EventEntity> => {
+  if (eventsSettings.length === 0) {
+    return { byId: {}, ids: [] };
   }
 
-  const byId: Record<string, EventEntity> = { ...events.byId };
+  let finalSettings = {
+    byId: {},
+    ids: [],
+  };
 
-  // Update only the events that have settings
-  eventsSettings.forEach((eventSetting) => {
+  eventsSettings.map((eventSetting) => {
     const eventId = eventSetting.eventGroupId;
-    const existingEvent = events.byId[eventId];
-
-    if (existingEvent) {
-      byId[eventId] = {
-        ...existingEvent,
+    finalSettings.byId = {
+      ...finalSettings.byId,
+      [eventId]: {
         accessibilityOptions: eventSetting.accessibilityOptions,
         hasParking: eventSetting.hasParking,
         hasSeats: eventSetting.hasSeats,
-      };
-    }
+      },
+    };
+    finalSettings.ids = [...finalSettings.ids, eventId];
   });
-
-  return { byId, ids: events.ids };
+  return finalSettings;
 };
 
 export const mapVenueData = (

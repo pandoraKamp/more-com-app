@@ -63,6 +63,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const selectedKeyWord = useEventStore((state) => state.selectedKeyWord);
   const categories = useEventStore((state) => state.categories);
   const subCategoryIds = useMemo(() => categories.byId[categoryId]?.subCategories || [], [categoryId]);
+  const eventSettings = useEventStore((state) => state.eventSettings);
   const resetFilters = useEventStore((state) => state.resetFilters);
   const { onHeartPress } = useHeartToggle({
     onAuthRequired: () => favsRef.current?.show(),
@@ -95,7 +96,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
     FORM_FIELDS.SORTING,
     FORM_FIELDS.SELECTED_TAGS,
   ]);
-  console.log(events.byId[98379]);
+
   const HEADER_HEIGHT = selectedKeyWord || subCategoryIds.length === 0 ? 112 : 182;
   const nearbyVenueIds = useMemo(
     () => (isFocused && hasSelectedNearMe ? getNearbyVenues(venues.byId, venues.ids, userCoords, 200) : []),
@@ -192,6 +193,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
     selectedAccessibility,
     hasSelectedParking,
     hasSelectedSeats,
+    eventSettings,
     tags: [...selectedTags, ...tags],
   });
   const sortedEvents = useSortEvents({ sorting, filteredEvents: shouldRunFiltering ? filteredEvents : [], events });

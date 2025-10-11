@@ -51,7 +51,7 @@ const useInitialize = () => {
     setKeywords,
     setEventGroupData,
     setVenueData,
-    setEvents,
+    setEventSettings,
     setRefetchAllData,
     setIsRefetching: setIsRefetchingStore,
   } = useEventStore();
@@ -138,9 +138,8 @@ const useInitialize = () => {
   const { mutate: getEventSettings, isLoading: eventSettingsLoading } = useMutation({
     mutationFn: fetchEventSettings,
     onSuccess: (result: EventSettingsResponse) => {
-      const currentEvents = useEventStore?.getState()?.events;
-      const updatedEvents = mapEventSettings({ events: currentEvents, eventsSettings: result });
-      setEvents({ events: updatedEvents });
+      const eventSettings = mapEventSettings(result);
+      setEventSettings({ eventSettings });
       markAsFetched('eventSettings');
       inFlightCallsRef.current.delete('eventSettings');
     },
@@ -164,11 +163,6 @@ const useInitialize = () => {
       });
       markAsFetched('eventGroups');
       inFlightCallsRef.current.delete('eventGroups');
-
-      if (!inFlightCallsRef.current.has('eventSettings')) {
-        inFlightCallsRef.current.add('eventSettings');
-        getEventSettings();
-      }
     },
     onError: (error) => {
       setError(true);
@@ -294,6 +288,11 @@ const useInitialize = () => {
       inFlightCallsRef.current.add('eventGroups');
       getEventGroups();
     }
+
+    if (!hasBeenFetched('eventSettings') && !inFlightCallsRef.current.has('eventSettings')) {
+      inFlightCallsRef.current.add('eventSettings');
+      getEventSettings();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentLocaleKey]);
 
@@ -355,7 +354,7 @@ const useInitialize = () => {
           getAuthCookie({
             AccessToken: latestTokens.accessToken,
             IdToken: latestTokens.idToken,
-            RefreshToken: latestTokens.refreshToken
+            RefreshToken: latestTokens.refreshToken,
           });
         }
       } else if (!isAuthenticated) {
@@ -374,7 +373,8 @@ const useInitialize = () => {
       keywordsLoading ||
       venuesLoading ||
       homeVenuesLoading ||
-      carouselEventsLoading;
+      carouselEventsLoading ||
+      eventSettingsLoading;
 
     setLoading(loading);
 
@@ -391,6 +391,7 @@ const useInitialize = () => {
     homeVenuesLoading,
     carouselEventsLoading,
     isRefetching,
+    eventSettingsLoading,
   ]);
 
   const refetchAllData = useCallback(() => {
@@ -403,6 +404,7 @@ const useInitialize = () => {
     getHomeKeywords();
     getVenues();
     getEventGroups();
+    getEventSettings();
 
     if (isAuthenticated && appUser?.id && !notificationId) {
       setNotificationId(appUser?.id);

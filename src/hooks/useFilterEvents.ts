@@ -31,6 +31,7 @@ type UseFilteredEventsParams = {
   hasSelectedParking: boolean;
   hasSelectedSeats: boolean;
   tags: string[];
+  eventSettings: Entity<any>;
 };
 
 export function useFilteredEvents({
@@ -48,6 +49,7 @@ export function useFilteredEvents({
   hasSelectedParking,
   hasSelectedSeats,
   tags,
+  eventSettings,
 }: UseFilteredEventsParams): number[] {
   return useMemo(() => {
     if (!shouldFilter) return events.ids;
@@ -108,13 +110,13 @@ export function useFilteredEvents({
       }
 
       // 6. Filter by accessibility
-      if (hasAccessibilityFilter && event.accessibilityOptions) {
+      if (hasAccessibilityFilter) {
         // Check if event matches ALL selected accessibility requirements
         const matchesAllRequirements = Object.keys(selectedAccessibility).every((key) => {
           const accessKey = key as keyof AccessibilityFilters;
           // If the filter is enabled (true), check if event has that feature
           if (selectedAccessibility[accessKey] === true) {
-            return event.accessibilityOptions?.[accessKey] === true;
+            return eventSettings.byId?.[id] && eventSettings.byId?.[id]?.accessibilityOptions?.[accessKey] === true;
           }
           // If filter is not enabled, it doesn't matter what the event has
           return true;
@@ -124,7 +126,7 @@ export function useFilteredEvents({
       }
 
       // 7. Filter by parking
-      if (hasSelectedParking && !event.hasParking) return false;
+      if (hasSelectedParking && eventSettings.byId?.[id] && eventSettings.byId?.[id]?.hasParking) return false;
 
       // 8. Filter by seat availability
       if (hasSelectedSeats && !event.hasAvailableSeats) return false;
