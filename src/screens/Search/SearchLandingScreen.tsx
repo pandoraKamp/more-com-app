@@ -65,7 +65,6 @@ const SearchLandingScreen = () => {
               <FilterChips />
             </>
           )}
-          <Spacer spacing={selectedCountry === 'GR' ? 24 : 0} />
           <Text style={styles.title}>{t('Browse categories')}</Text>
           <Spacer spacing={8} />
         </>
