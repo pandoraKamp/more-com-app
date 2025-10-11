@@ -14,6 +14,7 @@ import Spacer from '@components/Spacer';
 import OrdersEmptyState from './OrdersEmptyState';
 import OrderHistoryCard from './OrderHistoryCard';
 import OrderHistorySkeleton from './OrderHistorySkeleton';
+import Error from '@components/errorHandling/Error';
 
 import { ORDER_TYPES } from '../../constants/orders';
 import { Theme } from '@theme';
@@ -193,6 +194,20 @@ const OrderHistory = () => {
     }
   };
 
+  const sections = useMemo(() => {
+    const seasonData =
+      selectedMode === ORDER_TYPES.ACTIVE ? seasonTickets?.allIds ?? [] : pastSeasonTickets?.allIds ?? [];
+    const ticketsData = orders?.allIds ?? [];
+
+    const seasonSection = seasonData.length ? [{ id: 'season', title: t('Season tickets'), data: seasonData }] : [];
+
+    const ticketsSection = [{ id: 'tickets', title: t('Tickets'), data: ticketsData }];
+
+    return [...seasonSection, ...ticketsSection];
+  }, [selectedMode, seasonTickets, pastSeasonTickets, orders, t]);
+
+  const totalItems = sections.reduce((sum, s) => sum + (s.data?.length ?? 0), 0);
+
   if (!mobile || isError || ordersError) {
     return (
       <Container>
@@ -203,45 +218,32 @@ const OrderHistory = () => {
           onActivePress={() => onSwitchPress(ORDER_TYPES.ACTIVE)}
           isLoading={false}
         />
-        <Spacer spacing={16} />
-        <EmptyState />
+        <Error label={'Reload your orders'} onPressTryAgain={onRefresh} />
       </Container>
     );
   }
+
   return (
     <Container>
-      <Header title={t('Orders')} canGoBack={false} isLoading={orders.allIds.length === 0} />
+      <Header title={t('Orders')} canGoBack={false} isLoading={isLoading && orders.allIds.length === 0} />
       <OrdersSwitch
         selectedMode={selectedMode}
         onPastPress={() => onSwitchPress(ORDER_TYPES.PAST)}
         onActivePress={() => onSwitchPress(ORDER_TYPES.ACTIVE)}
-        isLoading={orders.allIds.length === 0}
+        isLoading={isLoading && orders.allIds.length === 0}
       />
       <Spacer spacing={16} />
       {isLoading ? (
         <Loader />
+      ) : totalItems === 0 ? (
+        <OrdersEmptyState selected={selectedMode.toLowerCase()} />
       ) : (
         <SectionList
-          keyExtractor={(item) => item}
+          key={`orders-${selectedMode}-${totalItems}`} // forces remount when switching modes or counts change
           style={{ flexGrow: 1 }}
           showsVerticalScrollIndicator={false}
           stickySectionHeadersEnabled={false}
-          sections={[
-            ...((selectedMode === ORDER_TYPES.ACTIVE ? hasSeasonActive : hasSeasonPast)
-              ? [
-                  {
-                    id: 1,
-                    title: t('Season tickets'),
-                    length: response?.pagination.seasonOrderCount,
-                    data:
-                      selectedMode === ORDER_TYPES.ACTIVE
-                        ? seasonTickets?.allIds || []
-                        : pastSeasonTickets?.allIds || [],
-                  },
-                ]
-              : []),
-            { id: 2, title: t('Tickets'), length: orders?.allIds?.length, data: orders?.allIds || [] },
-          ]}
+          sections={sections}
           renderItem={({ item, section }) => (section.id === 1 ? renderSeasonItem({ item }) : renderItem({ item }))}
           renderSectionFooter={Separator}
           renderSectionHeader={({ section: { title, length } }) => renderSectionHeader({ title, length })}
