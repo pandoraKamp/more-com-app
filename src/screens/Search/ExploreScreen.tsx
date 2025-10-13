@@ -206,7 +206,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
     selectedAccessibility,
     hasSelectedParking,
     hasSelectedSeats,
-    // eventSettings,
+    eventSettings,
     tags: [...selectedTags, ...tags],
   });
   const sortedEvents = useSortEvents({
