@@ -24,6 +24,7 @@ const LocationFilter = ({ onPress }) => {
   const { venues } = useEventStore();
   const areas = watch('selectedAreas');
   const selectedVenueIds = watch('selectedVenueIds');
+  const selectedNearMe = watch('selectedNearMe');
   const selectedAreas = useMemo(() => getSelectedAreas(areas, venues), [areas, venues]);
 
   const onDismissRegionSheet = () => {
@@ -108,11 +109,24 @@ const LocationFilter = ({ onPress }) => {
           onPress={onVenuePress}
           selectedValue={selectedVenueIds.length > 0 && `${selectedVenueIds.length} selected`}
         />
-        {selectedAreas.length > 0 || selectedVenueIds.length > 0 ? (
+        {selectedAreas.length > 0 || selectedVenueIds.length > 0 || selectedNearMe ? (
           <View>
             <Spacer spacing={16} />
             <Spacer spacing={8} />
             <View style={styles.chipsContainer}>
+              {selectedNearMe ? (
+                <View style={styles.filterChip}>
+                  <Text style={styles.label} numberOfLines={1}>{t('Near me')}</Text>
+                  <IconButton
+                    name="cross"
+                    size={16}
+                    onPress={() => {
+                      setValue('selectedNearMe', false, { shouldDirty: true });
+                      setValue('userCoords', null, { shouldDirty: true });
+                    }}
+                  />
+                </View>
+              ) : null}
               {selectedAreas.map((area: string) => (
                 <LocationChip area={area} field={'selectedAreas'} />
               ))}
