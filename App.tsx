@@ -123,7 +123,7 @@ function App(): React.JSX.Element {
 
   useEffect(() => {
     //check if user has changed the language
-    if (selectedLanguage.code !== '') {
+    if (selectedLanguage.code && selectedLanguage.code !== '') {
       tx.setCurrentLocale(selectedLanguage.code);
     } else {
       //if not, set the language based on the device locale

@@ -255,6 +255,11 @@ const useInitialize = () => {
 
   // Single effect to handle all API calls - prevents duplicate calls
   useEffect(() => {
+    // Wait for language to be set - check if code is falsy (undefined, null, or empty string)
+    if (!selectedLanguage?.code) {
+      return;
+    }
+
     if (!hasBeenFetched('homeVenues') && !inFlightCallsRef.current.has('homeVenues')) {
       inFlightCallsRef.current.add('homeVenues');
       getHomeVenues();
@@ -290,7 +295,7 @@ const useInitialize = () => {
       getEventSettings();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentLocaleKey]);
+  }, [currentLocaleKey, selectedLanguage?.code]);
 
   const getNotificationsCountStable = useCallback((userId: string) => {
     // Prevent multiple calls with the same userId
