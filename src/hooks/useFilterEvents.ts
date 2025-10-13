@@ -51,33 +51,43 @@ export function useFilteredEvents({
   tags,
   eventSettings,
 }: UseFilteredEventsParams): number[] {
+  // Memoize expensive Set creations
+  const nearbyVenueSet = useMemo(() => new Set(nearbyVenues), [nearbyVenues]);
+  const selectedAreaSet = useMemo(() => new Set(selectedAreas), [selectedAreas]);
+  const selectedSubCategorySet = useMemo(() => new Set(selectedSubCategoryIds), [selectedSubCategoryIds]);
+  const tagsSet = useMemo(() => new Set(tags), [tags]);
+
   return useMemo(() => {
     if (!shouldFilter) return events.ids;
-    console.log('filterrrrr');
+
+    // Compute filter flags inside useMemo so they update correctly
     const hasDateFilter = !!range.startDate || !!range.endDate;
-    const start = range.startDate;
-    const end = range.endDate || start;
     const hasAreaFilter = selectedAreas.length > 0;
     const hasSubCategoryFilter = selectedSubCategoryIds.length > 0;
     const hasAccessibilityFilter = Object.values(selectedAccessibility).some((val) => val === true);
-    const nearbyVenueSet = new Set(nearbyVenues);
-    const selectedAreaSet = new Set(selectedAreas);
-    const startTs = dayjs(start).startOf('day').valueOf();
-    const endTs = dayjs(end).endOf('day').valueOf();
+    const hasTagsFilter = tags.length > 0;
 
     return events.ids.filter((id) => {
       const event = events.byId[id];
       if (!event) return false;
 
       // 1. Filter by date range
-      if (hasDateFilter && start && end) {
-        const dates = event.dates ?? [];
-        const matches = dates.some((d: string) => {
-          const ts = Date.parse(d);
-          return ts >= startTs && ts <= endTs;
-        });
+      if (hasDateFilter) {
+        const start = range.startDate;
+        const end = range.endDate || start;
 
-        if (!matches) return false;
+        if (start && end) {
+          const startTs = dayjs(start).startOf('day').valueOf();
+          const endTs = dayjs(end).endOf('day').valueOf();
+
+          const dates = event.dates ?? [];
+          const matches = dates.some((d: string) => {
+            const ts = Date.parse(d);
+            return ts >= startTs && ts <= endTs;
+          });
+
+          if (!matches) return false;
+        }
       }
 
       // 2. Filter by selected areas
@@ -96,10 +106,10 @@ export function useFilteredEvents({
       // 3. Filter by category
       if (!isAllEvents && event.categoryId !== categoryId) return false;
 
-      // 4. Filter by subcategories
+      // 4. Filter by subcategories (optimized with Set lookup)
       if (hasSubCategoryFilter) {
         const eventSubIds = event.subCategoryIds || [];
-        const hasMatch = selectedSubCategoryIds.some((sid) => eventSubIds.includes(sid));
+        const hasMatch = eventSubIds.some((sid) => selectedSubCategorySet.has(sid));
         if (!hasMatch) return false;
       }
 
@@ -131,30 +141,34 @@ export function useFilteredEvents({
       // 8. Filter by seat availability
       if (hasSelectedSeats && !event.hasAvailableSeats) return false;
 
-      // 10. Filter by selected tags
-      if (tags.length > 0) {
+      // 10. Filter by selected tags (optimized with Set lookup)
+      if (hasTagsFilter) {
         const eventTags = event.tags || [];
-        const hasMatch = eventTags.some((tag: string) => tags.includes(tag));
+        const hasMatch = eventTags.some((tag: string) => tagsSet.has(tag));
         if (!hasMatch) return false;
       }
 
       return true;
     });
   }, [
+    shouldFilter,
     events.ids,
     events.byId,
     venues.byId,
     categoryId,
     isAllEvents,
-    selectedSubCategoryIds,
+    selectedSubCategorySet,
+    selectedAreaSet,
     selectedAreas,
+    selectedSubCategoryIds,
     range.startDate,
     range.endDate,
     hasSelectedNearMe,
-    nearbyVenues,
+    nearbyVenueSet,
     selectedAccessibility,
     hasSelectedParking,
     hasSelectedSeats,
     tags,
+    tagsSet,
   ]);
 }
