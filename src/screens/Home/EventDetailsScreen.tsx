@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 
 import { useAuthStore, useUserStore } from '@store';
+import { useFavourites } from '../../hooks/useFavourites';
 
 import { IconButton } from '@components/buttons';
 import LoginPrompt from '@screens/Search/LoginPrompt';
@@ -30,6 +31,12 @@ const EventDetailsScreen = ({ navigation }) => {
   const [blockChallengeNavigation, setBlockChallengeNavigation] = useState(false);
   const [webViewKey, setWebViewKey] = useState(0);
   const previousAuthCookie = useRef<string | undefined>(authCookie);
+  const { fetchFavourites } = useFavourites({ autoLoad: false });
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('beforeRemove', fetchFavourites);
+    return unsubscribe;
+  }, [navigation]);
 
   const ticketsUrl = useMemo(() => {
     return `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedCode}/tickets/`;
@@ -149,17 +156,16 @@ const EventDetailsScreen = ({ navigation }) => {
       setCookiesReady(false);
 
       // Clear cookies and cache
-      CookieManager.clearAll(true)
-        .then(() => {
-          webViewRef.current?.clearCache(true);
-          // Force WebView to remount by changing its key
-          // This is critical on iOS where cookies can persist in the WebView data store
-          setWebViewKey((prevKey) => {
-            const newKey = prevKey + 1;
-            return newKey;
-          });
-          setupCookies(true);
+      CookieManager.clearAll(true).then(() => {
+        webViewRef.current?.clearCache(true);
+        // Force WebView to remount by changing its key
+        // This is critical on iOS where cookies can persist in the WebView data store
+        setWebViewKey((prevKey) => {
+          const newKey = prevKey + 1;
+          return newKey;
         });
+        setupCookies(true);
+      });
     } else if (cookiesReady) {
       // Normal auth change (login or token refresh)
       if (!authCookie && !tokens?.accessToken) {

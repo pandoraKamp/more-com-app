@@ -48,18 +48,24 @@ export function useFavourites({ autoLoad = true }: UseFavouritesOptions) {
           const headers = authCookie ? { Cookie: `.Auth.Cookie=${authCookie}` } : {};
           const res = await httpClient.get<number[]>('https://www.more.com/_api/follow', { headers });
 
-          if (aliveRef.current) {
-            const finalEvents = { byId: {} as any, ids: [] as number[] };
-            res?.data?.forEach((cmsNodeId) => {
+          const finalEvents = { byId: {} as any, ids: [] as number[] };
+          const seenEventIds = new Set<number>();
+
+          // Check if response data exists and is an array
+          if (res?.data && Array.isArray(res.data)) {
+            res.data.forEach((cmsNodeId) => {
               const eventId = events.ids.find((id) => events.byId[id]?.cmsNodeId === cmsNodeId);
-              if (eventId != null) {
+              if (eventId != null && !seenEventIds.has(eventId)) {
+                seenEventIds.add(eventId);
                 finalEvents.byId[eventId] = events.byId[eventId];
                 finalEvents.ids.push(eventId);
               }
             });
-            setFavourites(finalEvents);
-            setError(null);
+          } else {
+            console.warn('Favourites API returned invalid data:', res?.data);
           }
+          setFavourites(finalEvents);
+          setError(null);
           return res.data;
         } catch (e) {
           const error = e as any;
