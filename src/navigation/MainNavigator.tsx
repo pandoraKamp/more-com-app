@@ -24,6 +24,7 @@ import PrivacyNotice from '@screens/Profile/Settings/PrivacyNotice';
 import HomeStack from './HomeStack';
 import Notifications from '@screens/Profile/Settings/NotificationsScreen';
 import SelectCountry from '@screens/Profile/Settings/SelectCountry';
+import HelpCenter from '@screens/Profile/Support/HelpCenter';
 
 //Components
 import ProfileBottomNavigationButton from '@screens/Profile/ProfileBottomNavigationButton';
@@ -72,6 +73,7 @@ export const AuthenticatedNavigator = ({ isAuthenticated, children, tabName }) =
             options={{ animation: 'none' }}
           />
           <Stack.Screen name={PROFILE_ROUTES.NOTIFICATIONS} component={Notifications} options={{ animation: 'none' }} />
+          <Stack.Screen name={PROFILE_ROUTES.HELP_CENTER} component={HelpCenter} options={{ animation: 'none' }} />
         </>
       )}
     </Stack.Navigator>
