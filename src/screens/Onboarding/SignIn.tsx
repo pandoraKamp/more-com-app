@@ -12,14 +12,15 @@ import { useEffect } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const gradient = require('../../../assets/animations/onboarding.json');
-const wordings = require('../../../assets/animations/Text.json');
+const english_wordings = require('../../../assets/animations/tagline_en.json');
+const greek_wordings = require('../../../assets/animations/tagline_gr.json');
 
 const SignIn = () => {
   const t = useT();
   const { top, bottom } = useSafeAreaInsets();
   const { login } = useAuthStore();
   const { tokens } = useAuthStore();
-  const { hasCompletedOnboarding, setHasCompletedOnboarding } = useUserStore();
+  const { hasCompletedOnboarding, setHasCompletedOnboarding, selectedLanguage } = useUserStore();
 
   const finishOnboarding = async () => {
     setTimeout(() => setHasCompletedOnboarding(true), 200);
@@ -41,7 +42,7 @@ const SignIn = () => {
         style={[StyleSheet.absoluteFillObject, { transform: [{ scale: 1.2 }] }]}
       />
       <LottieView
-        source={wordings}
+        source={selectedLanguage?.code === 'el' ? greek_wordings : english_wordings}
         autoPlay
         loop
         renderMode="SOFTWARE"
