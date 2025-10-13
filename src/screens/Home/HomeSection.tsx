@@ -1,4 +1,4 @@
-import { useMemo, memo } from 'react';
+import { useMemo, useCallback } from 'react';
 import { FlatList, View } from 'react-native';
 import Config from 'react-native-config';
 
@@ -15,31 +15,29 @@ type HomeSectionProps = {
 
 const HomeSection = (props: HomeSectionProps) => {
   const { sectionEvents, onPressHeart, isLoading } = props;
-  const { homeEvents: events, favourites } = useEventStore((state) => ({
-    homeEvents: state.homeEvents,
-    favourites: state.favourites,
-  }));
   const { selectedLanguage, selectedCountry } = useUserStore();
+  const { homeEvents, favourites } = useEventStore.getState();
 
-  const renderItem = useMemo(
-    () =>
-      ({ item }: { item: number }) => {
-        const event = events.byId[item];
-        return (
-          <HomeCard
-            id={item}
-            imageUrl={event.imageUrl}
-            title={event.name}
-            dates={event.dates}
-            venue={event.venue}
-            isFavorite={favourites.ids?.includes(item)}
-            isLoading={false}
-            onPressHeart={onPressHeart}
-            url={`${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
-          />
-        );
-      },
-    [sectionEvents, isLoading],
+  const renderItem = useCallback(
+    ({ item }: { item: string }) => {
+      // Get fresh state inside render to avoid stale closures
+      const event = homeEvents.byId[item];
+      const isFav = favourites.ids?.some((id: number) => id?.toString() === item);
+      return (
+        <HomeCard
+          id={item}
+          imageUrl={event.imageUrl}
+          title={event.name}
+          dates={event.dates}
+          venue={event.venue}
+          isFavorite={isFav}
+          isLoading={false}
+          onPressHeart={onPressHeart}
+          url={`${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
+        />
+      );
+    },
+    [onPressHeart, selectedCountry, selectedLanguage, favourites],
   );
 
   const Separator = useMemo(
@@ -69,6 +67,7 @@ const HomeSection = (props: HomeSectionProps) => {
     <FlatList
       data={sectionEvents}
       renderItem={renderItem}
+      keyExtractor={(item) => `event-${item}`}
       horizontal
       showsHorizontalScrollIndicator={false}
       ItemSeparatorComponent={Separator}
@@ -78,4 +77,4 @@ const HomeSection = (props: HomeSectionProps) => {
   );
 };
 
-export default memo(HomeSection);
+export default HomeSection;

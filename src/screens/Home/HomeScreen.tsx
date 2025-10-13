@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 
 import { useUserStore, useEventStore, useAuthStore } from '@store';
+import { useFavourites } from '../../hooks/useFavourites';
 
 import Spacer from '@components/Spacer';
 import HomeCarousel from './HomeCarousel';
@@ -61,6 +62,7 @@ const HomeScreen = () => {
     return countries.find((country) => country.countryCode === selectedCountry);
   }, [selectedCountry, countries]);
   const toastConfig = getToastConfig(t);
+  const {} = useFavourites({ autoLoad: true });
 
   useEffect(() => {
     if (isAuthenticated) {

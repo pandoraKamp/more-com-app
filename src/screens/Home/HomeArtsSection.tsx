@@ -15,11 +15,8 @@ type HomeSectionProps = {
 
 const HomeArtsSection = (props: HomeSectionProps) => {
   const { sectionEvents, onPressHeart, isLoading } = props;
-  const { homeEvents: events, favourites } = useEventStore((state) => ({
-    homeEvents: state.homeEvents,
-    favourites: state.favourites,
-  }));
   const { selectedLanguage, selectedCountry } = useUserStore();
+  const { homeEvents, favourites } = useEventStore.getState();
 
   const columns = useMemo(() => {
     const chunkSize = 3;
@@ -39,7 +36,9 @@ const HomeArtsSection = (props: HomeSectionProps) => {
       return (
         <View>
           {item.map((eventId, index) => {
-            const event = events.byId[eventId];
+            // Get fresh state inside render to avoid stale closures
+            const event = homeEvents.byId[eventId];
+            const isFav = favourites.ids?.some((id: number) => id?.toString() === eventId.toString());
             const isFirst = index === 0;
             const isLast = index === item.length - 1;
             return (
@@ -50,7 +49,7 @@ const HomeArtsSection = (props: HomeSectionProps) => {
                   title={event?.name}
                   dates={event?.dates}
                   venue={event?.venue}
-                  isFavorite={favourites.ids?.includes(eventId)}
+                  isFavorite={isFav}
                   onPressHeart={onPressHeart}
                   isLoading={isLoading}
                   url={`${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${
@@ -63,7 +62,7 @@ const HomeArtsSection = (props: HomeSectionProps) => {
         </View>
       );
     },
-    [events.byId, favourites, isLoading, selectedLanguage, selectedCountry, onPressHeart],
+    [onPressHeart, isLoading, selectedCountry, selectedLanguage, favourites],
   );
 
   const Separator = useMemo(

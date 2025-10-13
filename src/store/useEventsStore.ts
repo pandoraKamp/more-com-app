@@ -114,7 +114,7 @@ type EventStoreState = {
     byId: {};
     ids: number[];
   };
-  setFavourites: ({ favourites }) => void;
+  setFavourites: (favourites: { byId: any; ids: number[] }) => void;
   categoryEventMapping: Record<string, string[]>;
   loading: boolean;
   setLoading: (loading: boolean) => void;
@@ -241,7 +241,10 @@ const useEventStore = create(
         }
       },
       favourites: { byId: {}, ids: [] },
-      setFavourites: (favs: { byId: EventEntity; ids: number[] }) => set({ favourites: favs }),
+      setFavourites: (favs: { byId: EventEntity; ids: number[] }) => {
+        console.log('setFavourites called with ids:', favs.ids, 'timestamp:', Date.now());
+        set({ favourites: favs });
+      },
       setLoading: (loading: boolean) => set({ loading }),
       error: false,
       setError: (error: boolean) => set({ error }),
