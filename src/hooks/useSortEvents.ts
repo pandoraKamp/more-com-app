@@ -13,36 +13,51 @@ export const useSortEvents = ({ sorting, filteredEvents, events }: useSortEvents
   return useMemo(() => {
     if (sorting === SORTING_VALUES.DEFAULT) return filteredEvents;
 
-    // Precompute earliest date timestamp for each event
-    const itemsWithEarliestDate = filteredEvents.map(id => {
-      const event = events.byId[id];
-      let earliestTs = Infinity;
-      if (event.dates && event.dates.length > 0) {
-        for (const dateStr of event.dates) {
-          const ts = Date.parse(dateStr);
-          if (ts < earliestTs) earliestTs = ts;
-        }
-      }
-      return { event, earliestTs };
-    });
+    // Skip sorting if no events to sort
+    if (filteredEvents.length === 0) return filteredEvents;
 
-    itemsWithEarliestDate.sort((a, b) => {
+    // Create a shallow copy to avoid mutating original array
+    const sortedIds = [...filteredEvents];
+
+    // Sort based on criteria without mapping first
+    sortedIds.sort((idA, idB) => {
+      const eventA = events.byId[idA];
+      const eventB = events.byId[idB];
+
       switch (sorting) {
         case SORTING_VALUES.POPULARITY:
-          return a.event.popularity - b.event.popularity;
+          return eventA.popularity - eventB.popularity;
 
         case SORTING_VALUES.NEW:
-          return b.event.dateCreated.valueOf() - a.event.dateCreated.valueOf();
+          return eventB.dateCreated.valueOf() - eventA.dateCreated.valueOf();
 
-        case SORTING_VALUES.DATE:
-          return a.earliestTs - b.earliestTs;
+        case SORTING_VALUES.DATE: {
+          // Only compute earliest date when needed for comparison
+          let earliestA = Infinity;
+          if (eventA.dates && eventA.dates.length > 0) {
+            for (const dateStr of eventA.dates) {
+              const ts = Date.parse(dateStr);
+              if (ts < earliestA) earliestA = ts;
+            }
+          }
+
+          let earliestB = Infinity;
+          if (eventB.dates && eventB.dates.length > 0) {
+            for (const dateStr of eventB.dates) {
+              const ts = Date.parse(dateStr);
+              if (ts < earliestB) earliestB = ts;
+            }
+          }
+
+          return earliestA - earliestB;
+        }
 
         default:
           return 0;
       }
     });
 
-    return itemsWithEarliestDate.map(({ event }) => event.id);
-  }, [sorting, filteredEvents, events]);
+    return sortedIds;
+  }, [sorting, filteredEvents, events.byId]);
 };
 
