@@ -145,8 +145,8 @@ const RecentlySearched = () => {
     () => () =>
       (
         <>
-          <Text style={[styles.title, { lineHeight: 24 }]}>{t('Nothing here yet.')}</Text>
-          <Text style={styles.subtitle}>{t('Try searching an event or a venue.')}</Text>
+          <Text style={[styles.title, { lineHeight: 24 }]}>{t('Your search history is empty.')}</Text>
+          <Text style={styles.subtitle}>{t('Ready to explore? Start searching for events or venues.')}</Text>
         </>
       ),
     [],
