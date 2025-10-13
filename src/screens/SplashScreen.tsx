@@ -1,12 +1,11 @@
 // SplashScreen.js
-import React, { useEffect } from 'react';
-import { StyleSheet, SafeAreaView, Dimensions, View, Platform } from 'react-native';
+import React from 'react';
+import { StyleSheet, View, Platform } from 'react-native';
 import LottieView from 'lottie-react-native';
 import { Theme } from '@theme';
 
 const SplashScreen = ({ onAnimationFinish }) => {
   const animationRef = React.useRef(null);
-  const { width, height } = Dimensions.get('window');
 
   const handleFinish = (isCancelled?: boolean) => {
     if (isCancelled) return;
