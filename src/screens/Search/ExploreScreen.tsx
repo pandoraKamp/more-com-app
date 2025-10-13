@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef, useState, useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, InteractionManager } from 'react-native';
 import Animated, { useSharedValue, useAnimatedScrollHandler, useAnimatedStyle } from 'react-native-reanimated';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -51,6 +51,11 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const favsRef = useRef<ActionSheetRef>(null);
   const { top, bottom } = useSafeAreaInsets();
+
+  // Defer filtering until after initial render
+  const [shouldRunFiltering, setShouldRunFiltering] = useState(false);
+
+  // Only subscribe to necessary store values after component is ready
   const { selectedLanguage, selectedCountry } = useUserStore();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const categoryId = useEventStore((state) => state.selectedCategory);
@@ -62,7 +67,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const selectedCity = useEventStore((state) => state.selectedCity);
   const selectedKeyWord = useEventStore((state) => state.selectedKeyWord);
   const categories = useEventStore((state) => state.categories);
-  const subCategoryIds = useMemo(() => categories.byId[categoryId]?.subCategories || [], [categoryId]);
+  const subCategoryIds = useMemo(() => categories.byId[categoryId]?.subCategories || [], [categoryId, categories.byId]);
   const eventSettings = useEventStore((state) => state.eventSettings);
   const resetFilters = useEventStore((state) => state.resetFilters);
   const { onHeartPress } = useHeartToggle({
@@ -72,6 +77,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
     },
   });
   const isAllEvents = useMemo(() => categoryId === 'all', [categoryId]);
+
   const { getValues, formState, reset } = useFormContext();
   const [
     range,
@@ -99,16 +105,19 @@ const ExploreScreen = ({ route, navigation }: any) => {
 
   const HEADER_HEIGHT = selectedKeyWord || subCategoryIds.length === 0 ? 112 : 182;
   const nearbyVenueIds = useMemo(
-    () => (isFocused && hasSelectedNearMe ? getNearbyVenues(venues.byId, venues.ids, userCoords, 200) : []),
-    [isFocused, hasSelectedNearMe, userCoords, venues],
+    () =>
+      shouldRunFiltering && hasSelectedNearMe
+        ? getNearbyVenues(venues.byId, venues.ids, userCoords, 200)
+        : [],
+    [shouldRunFiltering, hasSelectedNearMe, userCoords, venues],
   );
 
   const selectedCities = useMemo(
     () =>
-      isFocused && selectedCity
+      shouldRunFiltering && selectedCity
         ? [...selectedAreas, ...selectedVenueIds, selectedCity]
         : [...selectedAreas, ...selectedVenueIds],
-    [isFocused, selectedAreas, selectedVenueIds, selectedCity],
+    [shouldRunFiltering, selectedAreas, selectedVenueIds, selectedCity],
   );
   const scrollY = useSharedValue(0);
   const listPaddingTop = useSharedValue(HEADER_HEIGHT + top);
@@ -151,11 +160,13 @@ const ExploreScreen = ({ route, navigation }: any) => {
     resetFilters();
   }, [reset, resetFilters]);
 
-  // Reset scroll position when screen is focused
+  // Reset scroll position and header state when screen is focused
   useFocusEffect(
     useCallback(() => {
       flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
-    }, []),
+      // Reset the scroll shared value to 0 to expand the header
+      scrollY.value = 0;
+    }, [scrollY]),
   );
 
   //clear screen filters on unmount
@@ -164,15 +175,17 @@ const ExploreScreen = ({ route, navigation }: any) => {
     return unsubscribe;
   }, [navigation]);
 
-  // Defer filtering until after initial render
-  const [shouldRunFiltering, setShouldRunFiltering] = useState(false);
-
   useEffect(() => {
     if (isFocused) {
-      // Defer filtering to next frame to allow navigation to complete
-      requestAnimationFrame(() => {
-        setShouldRunFiltering(true);
+      // Wait for all interactions (including navigation animations) to complete
+      const task = InteractionManager.runAfterInteractions(() => {
+        // Add a small delay to ensure smooth cross-stack navigation
+        setTimeout(() => {
+          setShouldRunFiltering(true);
+        }, 50);
       });
+
+      return () => task.cancel();
     } else {
       setShouldRunFiltering(false);
     }
@@ -193,10 +206,14 @@ const ExploreScreen = ({ route, navigation }: any) => {
     selectedAccessibility,
     hasSelectedParking,
     hasSelectedSeats,
-    eventSettings,
+    // eventSettings,
     tags: [...selectedTags, ...tags],
   });
-  const sortedEvents = useSortEvents({ sorting, filteredEvents: shouldRunFiltering ? filteredEvents : [], events });
+  const sortedEvents = useSortEvents({
+    sorting,
+    filteredEvents: shouldRunFiltering ? filteredEvents : [],
+    events
+  });
 
   const [page, setPage] = useState(1);
   const paginatedEvents = useMemo(() => sortedEvents.slice(0, page * PAGE_SIZE), [sortedEvents, page]);
@@ -206,6 +223,22 @@ const ExploreScreen = ({ route, navigation }: any) => {
 
   const onPressFilters = () => actionSheetRef.current?.show();
   const onDismissFilters = () => actionSheetRef.current?.hide();
+
+  const keyExtractor = useCallback((item: number) => item.toString(), []);
+
+  // Optimize FlatList with getItemLayout (card height + separator)
+  const CARD_HEIGHT = 88; // GenericCard approximate height
+  const SEPARATOR_HEIGHT = 8;
+  const ITEM_HEIGHT = CARD_HEIGHT + SEPARATOR_HEIGHT;
+
+  const getItemLayout = useCallback(
+    (_: any, index: number) => ({
+      length: ITEM_HEIGHT,
+      offset: ITEM_HEIGHT * index,
+      index,
+    }),
+    [],
+  );
 
   const renderItem = useCallback(
     ({ item }: { item: number }) => {
@@ -234,7 +267,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
         </View>
       );
     },
-    [events, favourites, selectedCountry, selectedLanguage, onHeartPress],
+    [events.byId, favourites.ids, selectedCountry, selectedLanguage, onHeartPress],
   );
 
   if (!shouldRunFiltering && isFocused) {
@@ -256,8 +289,9 @@ const ExploreScreen = ({ route, navigation }: any) => {
         ref={flatListRef}
         data={displayData}
         bounces={false}
-        keyExtractor={(item) => item.toString()}
+        keyExtractor={keyExtractor}
         renderItem={renderItem}
+        getItemLayout={getItemLayout}
         ListEmptyComponent={EmptyState}
         ListHeaderComponent={AnimatedSpacer}
         onEndReached={() => setPage((p) => p + 1)}
@@ -265,10 +299,11 @@ const ExploreScreen = ({ route, navigation }: any) => {
         showsVerticalScrollIndicator={false}
         ItemSeparatorComponent={Separator}
         ListFooterComponent={Footer}
-        initialNumToRender={20}
-        maxToRenderPerBatch={20}
-        windowSize={12}
-        removeClippedSubviews={false}
+        initialNumToRender={15}
+        maxToRenderPerBatch={10}
+        windowSize={10}
+        removeClippedSubviews={true}
+        updateCellsBatchingPeriod={50}
         keyboardShouldPersistTaps="handled"
         onScroll={scrollHandler}
         scrollEventThrottle={16}
