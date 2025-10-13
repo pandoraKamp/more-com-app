@@ -59,69 +59,68 @@ export const getEventDate = (dates: string[]): string => {
   return `${formatDayMonth(first)} - ${formatDayMonthYear(last)}`;
 };
 
-export const mapHomeEventData = (events: HomeEventEntity[]): { finalEvents: Entity<HomeEventEntity> } => {
-  if (!events || events.length === 0)
+export const mapHomeEventData = (events: HomeEventEntity[]): Entity<any> => {
+  if (!events || events.length === 0) {
     return {
       byId: {},
       ids: [],
     };
+  }
 
-  let finalEvents = {
-    byId: {},
-    ids: [],
-  };
+  const byId: Record<number, any> = {};
+  const ids: string[] = [];
 
-  events.map((event: HomeEventEntity) => {
-    if (!finalEvents.byId[event.eventGroupId]) {
-      finalEvents.byId = {
-        ...finalEvents.byId,
+  for (let i = 0; i < events.length; i++) {
+    const event = events[i];
+    const eventId = event.eventGroupId;
 
-        [event.eventGroupId]: {
-          id: event.eventGroupId,
-          categoryId: event.categoryId,
-          name: event.name,
-          dates: [event.nextEventDate, event.lastEventDate],
-          venue: event.venueName,
-          imageUrl: `https://www.more.com${event.imageUrl}`,
-          isCarousel: event.isCarousel,
-          isPopular: event.isPopular,
-          isFeatured: event.isFeatured,
-          isRecentlyAdded: event.isRecentlyAdded,
-          redirectUrl: event.redirectUrl,
-        },
+    if (!byId[eventId]) {
+      byId[eventId] = {
+        id: eventId,
+        categoryId: event.categoryId,
+        name: event.name,
+        dates: [event.nextEventDate, event.lastEventDate],
+        venue: event.venueName,
+        imageUrl: `https://www.more.com${event.imageUrl}`,
+        isCarousel: event.isCarousel,
+        isPopular: event.isPopular,
+        isFeatured: event.isFeatured,
+        isRecentlyAdded: event.isRecentlyAdded,
+        redirectUrl: event.redirectUrl,
       };
-      finalEvents.ids = [...finalEvents.ids, event.eventGroupId];
+      ids.push(String(eventId));
     }
-  });
-  return finalEvents;
+  }
+
+  return { byId, ids };
 };
 
-export const mapCarouselEventData = (events: CarouselResponse): { finalEvents: Entity<CarouselEventEntity> } => {
-  if (!events || events.length === 0)
+export const mapCarouselEventData = (events: CarouselResponse): Entity<any> => {
+  if (!events || events.length === 0) {
     return {
       byId: {},
       ids: [],
     };
+  }
 
-  let finalEvents = {
-    byId: {},
-    ids: [],
-  };
-  events.map((event: CarouselEventEntity) => {
-    if (!finalEvents.byId[event.eventGroupId]) {
-      finalEvents.byId = {
-        ...finalEvents.byId,
+  const byId: Record<number, any> = {};
+  const ids: string[] = [];
 
-        [event.eventGroupId]: {
-          id: event.eventGroupId,
-          imageUrl: `https://www.more.com${event.imageUrl}`,
-          redirectUrl: event.redirectUrl,
-        },
+  for (let i = 0; i < events.length; i++) {
+    const event = events[i];
+    const eventId = event.eventGroupId;
+
+    if (!byId[eventId]) {
+      byId[eventId] = {
+        id: eventId,
+        imageUrl: `https://www.more.com${event.imageUrl}`,
+        redirectUrl: event.redirectUrl,
       };
-      finalEvents.ids = [...finalEvents.ids, event.eventGroupId];
+      ids.push(String(eventId));
     }
-  });
-  return finalEvents;
+  }
+
+  return { byId, ids };
 };
 
 export const mapEventGroups = (result: EventGroupResponse): Entity<EventEntity> => {
@@ -173,29 +172,27 @@ export const mapEventGroups = (result: EventGroupResponse): Entity<EventEntity> 
   return { byId, ids };
 };
 
-export const mapEventSettings = (eventsSettings: EventSettingsResponse): Entity<EventEntity> => {
+export const mapEventSettings = (eventsSettings: EventSettingsResponse): Entity<any> => {
   if (eventsSettings.length === 0) {
     return { byId: {}, ids: [] };
   }
 
-  let finalSettings = {
-    byId: {},
-    ids: [],
-  };
+  const byId: Record<number, any> = {};
+  const ids: string[] = [];
 
-  eventsSettings.map((eventSetting) => {
+  for (let i = 0; i < eventsSettings.length; i++) {
+    const eventSetting = eventsSettings[i];
     const eventId = eventSetting.eventGroupId;
-    finalSettings.byId = {
-      ...finalSettings.byId,
-      [eventId]: {
-        accessibilityOptions: eventSetting.accessibilityOptions,
-        hasParking: eventSetting.hasParking,
-        hasSeats: eventSetting.hasSeats,
-      },
+
+    byId[eventId] = {
+      accessibilityOptions: eventSetting.accessibilityOptions,
+      hasParking: eventSetting.hasParking,
+      hasSeats: eventSetting.hasSeats,
     };
-    finalSettings.ids = [...finalSettings.ids, eventId];
-  });
-  return finalSettings;
+    ids.push(String(eventId));
+  }
+
+  return { byId, ids };
 };
 
 export const mapVenueData = (
@@ -208,9 +205,10 @@ export const mapVenueData = (
   const venueEntities: Entity<VenueEntity> = { byId: {}, ids: [] };
   const venueCities: Entity<{ city: string; venueIds: number[]; area: string }> = { byId: {}, ids: [] };
   const venueAreas: Entity<{ area: string; cityIds: string[] }> = { byId: {}, ids: [] };
+  const citySet = new Set<string>();
 
-  venues.forEach((venue) => {
-    const { id, name, latitude, longitude, city, area, venueUrl, areaId } = venue;
+  for (let i = 0; i < venues.length; i++) {
+    const { id, name, latitude, longitude, city, area, venueUrl, areaId } = venues[i];
 
     if (!venueEntities.byId[id]) {
       venueEntities.byId[id] = { id, name, latitude, longitude, city, area, venueUrl, areaId };
@@ -228,13 +226,16 @@ export const mapVenueData = (
         if (!venueAreas.byId[area]) {
           venueAreas.byId[area] = { area, cityIds: [] };
           venueAreas.ids.push(area);
+          citySet.clear();
         }
-        if (city && !venueAreas.byId[area].cityIds.includes(city)) {
+        // Use Set to track cities instead of includes() which is O(n)
+        if (city && !citySet.has(city)) {
           venueAreas.byId[area].cityIds.push(city);
+          citySet.add(city);
         }
       }
     }
-  });
+  }
 
   return {
     venues: venueEntities,
@@ -251,11 +252,14 @@ export const mapHomeVenueData = (homeVenues: HomeVenueResponse): Entity<HomeVenu
 
   if (!homeVenues || homeVenues.length === 0) return finalVenues;
 
-  homeVenues.forEach((homeVenue) => {
-    const venueName = homeVenue.venueName.trim();
+  for (let i = 0; i < homeVenues.length; i++) {
+    const venueName = homeVenues[i].venueName.trim();
 
-    // Remove the fixed domain prefix
-    const redirectUrl = homeVenue.venueUrl.replace('https://www.more.com/gr-el/', '/');
+    // Remove the fixed domain prefix - use slice for better performance
+    const venueUrl = homeVenues[i].venueUrl;
+    const redirectUrl = venueUrl.startsWith('https://www.more.com/gr-el/')
+      ? venueUrl.slice(26)
+      : venueUrl.replace('https://www.more.com/gr-el/', '/');
 
     finalVenues.byId[venueName] = {
       name: venueName,
@@ -263,7 +267,8 @@ export const mapHomeVenueData = (homeVenues: HomeVenueResponse): Entity<HomeVenu
     };
 
     finalVenues.ids.push(venueName);
-  });
+  }
+
   return finalVenues;
 };
 
@@ -276,31 +281,40 @@ export const mapCategoriesData = (
     ids: [],
   };
 
-  const validCategories = categories.filter((category) => /^[a-zA-Z]+$/.test(category));
+  // Pre-compile regex for better performance
+  const alphaRegex = /^[a-zA-Z]+$/;
   const relationMap = new Map<string, CategoryRelations>();
-
-  categoryRelations.forEach((rel) => {
-    relationMap.set(rel.mainCategory.toLowerCase(), rel);
-  });
-
   const uniqueCategoryIds = new Set<string>();
 
-  validCategories.forEach((category) => {
+  // Build relation map
+  for (let i = 0; i < categoryRelations.length; i++) {
+    relationMap.set(categoryRelations[i].mainCategory.toLowerCase(), categoryRelations[i]);
+  }
+
+  // Process categories
+  for (let i = 0; i < categories.length; i++) {
+    const category = categories[i];
+    if (!alphaRegex.test(category)) continue;
+
     const key = category.toLowerCase();
     const relation = relationMap.get(key);
-    const subCategorySet = new Set<string>();
+    let subCategories: string[] = [];
 
-    relation?.subCategories?.forEach((sub) => subCategorySet.add(sub));
+    if (relation?.subCategories) {
+      // Use Set for deduplication, then convert to array
+      const subCategorySet = new Set(relation.subCategories);
+      subCategories = Array.from(subCategorySet);
+    }
 
     finalCategories.byId[key] = {
       id: key,
       name: key,
-      subCategories: Array.from(subCategorySet),
+      subCategories,
     };
 
     finalCategories.ids.push(key);
     uniqueCategoryIds.add(key);
-  });
+  }
 
   // Add "all" category
   finalCategories.byId['all'] = {
@@ -320,13 +334,15 @@ export const mapSubCategoriesData = (categoryRelations: CategoryRelations[]): En
     ids: [],
   };
 
-  categoryRelations.forEach((relation) => {
-    const { subCategories, subCategoryNames } = relation;
+  for (let i = 0; i < categoryRelations.length; i++) {
+    const { subCategories, subCategoryNames } = categoryRelations[i];
 
-    if (!Array.isArray(subCategories) || !Array.isArray(subCategoryNames)) return;
+    if (!Array.isArray(subCategories) || !Array.isArray(subCategoryNames)) continue;
 
-    subCategories.forEach((subCatId, index) => {
-      const subCatName = subCategoryNames[index];
+    const len = Math.min(subCategories.length, subCategoryNames.length);
+    for (let j = 0; j < len; j++) {
+      const subCatId = subCategories[j];
+      const subCatName = subCategoryNames[j];
 
       // Avoid duplicates and ensure name exists
       if (!finalSubCategories.byId[subCatId] && subCatName) {
@@ -336,23 +352,30 @@ export const mapSubCategoriesData = (categoryRelations: CategoryRelations[]): En
         };
         finalSubCategories.ids.push(subCatId);
       }
-    });
-  });
+    }
+  }
 
   return finalSubCategories;
 };
 
 const parseQueryParams = (url: string): Record<string, string> => {
-  const query = url.split('?')[1];
-  if (!query) return {};
+  const queryIndex = url.indexOf('?');
+  if (queryIndex === -1) return {};
 
-  return query
-    .split('&')
-    .map((pair) => pair.split('='))
-    .reduce((acc, [key, value]) => {
-      acc[decodeURIComponent(key)] = decodeURIComponent(value || '');
-      return acc;
-    }, {} as Record<string, string>);
+  const query = url.slice(queryIndex + 1);
+  const params: Record<string, string> = {};
+  const pairs = query.split('&');
+
+  for (let i = 0; i < pairs.length; i++) {
+    const eqIndex = pairs[i].indexOf('=');
+    if (eqIndex === -1) continue;
+
+    const key = decodeURIComponent(pairs[i].slice(0, eqIndex));
+    const value = decodeURIComponent(pairs[i].slice(eqIndex + 1) || '');
+    params[key] = value;
+  }
+
+  return params;
 };
 
 export const mapKeywordsData = (keyWords: KeywordResponse): Entity<KeywordEntity> => {
@@ -363,35 +386,38 @@ export const mapKeywordsData = (keyWords: KeywordResponse): Entity<KeywordEntity
 
   if (!keyWords || keyWords.length === 0) return finalKeywords;
 
-  keyWords.forEach((keyword: HomeKeyword) => {
+  for (let i = 0; i < keyWords.length; i++) {
+    const keyword = keyWords[i];
+    const mobileLinkUrl = keyword.mobileLinkUrl;
+
     if (
       !finalKeywords.byId[keyword.id] &&
-      keyword?.mobileLinkUrl !== 'https://travel.more.com' &&
-      keyword?.mobileLinkUrl !== ''
+      mobileLinkUrl !== 'https://travel.more.com' &&
+      mobileLinkUrl !== ''
     ) {
-      const params = parseQueryParams(keyword.mobileLinkUrl);
+      const params = parseQueryParams(mobileLinkUrl);
       const categoryId = params['cat'] || null;
-      const subCategoryIds = params['subcat'] ? params['subcat'].split(',') : [];
-      const tags = params['tags'] ? params['tags'].split(',') : [];
-      const areaId = params['areaId'] ? parseInt(params['areaId'], 10) : null;
+      const subcatParam = params['subcat'];
+      const tagsParam = params['tags'];
+      const areaIdParam = params['areaId'];
 
       finalKeywords.byId[keyword.id] = {
         id: keyword.id,
         title: `# ${keyword.title}`,
         type: keyword.type,
-        mobileLinkUrl: keyword.mobileLinkUrl,
+        mobileLinkUrl,
         url: keyword.url,
         filters: {
-          tags,
-          areaId,
+          tags: tagsParam ? tagsParam.split(',') : [],
+          areaId: areaIdParam ? parseInt(areaIdParam, 10) : null,
           categoryId,
-          subCategoryIds,
+          subCategoryIds: subcatParam ? subcatParam.split(',') : [],
         },
       };
 
       finalKeywords.ids.push(keyword.id);
     }
-  });
+  }
 
   return finalKeywords;
 };
