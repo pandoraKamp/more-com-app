@@ -4,6 +4,46 @@ import NativeHttpClient from './NativeHttpClient';
 import { useAuthStore } from '@store';
 import { waitForRefresh, isCurrentlyRefreshing, setRefreshing, setRefreshPromise } from './tokenRefreshManager';
 
+// Helper to log native HTTP calls to Reactotron
+const logNativeRequest = (method: string, url: string, data?: any) => {
+  if (__DEV__ && console.tron) {
+    console.tron.log(`📤 Native HTTP Request: ${method} ${url}`);
+    if (data) {
+      console.tron.display({
+        name: `Native Request Body: ${method} ${url}`,
+        value: data,
+        preview: JSON.stringify(data).substring(0, 50),
+      });
+    }
+  }
+};
+
+const logNativeResponse = (method: string, url: string, response: any) => {
+  if (__DEV__ && console.tron) {
+    console.tron.log(`✅ Native HTTP Response: ${method} ${url}`);
+    if (response?.data) {
+      console.tron.display({
+        name: `Native Response: ${method} ${url}`,
+        value: response.data,
+        preview: JSON.stringify(response.data).substring(0, 50),
+      });
+    }
+  }
+};
+
+const logNativeError = (method: string, url: string, error: any) => {
+  if (__DEV__ && console.tron) {
+    console.tron.error(`❌ Native HTTP Error: ${method} ${url} - ${error?.status || 'Network Error'}`);
+    if (error?.data) {
+      console.tron.display({
+        name: `Native Error Response: ${method} ${url}`,
+        value: error.data,
+        preview: JSON.stringify(error.data).substring(0, 50),
+      });
+    }
+  }
+};
+
 /**
  * HTTP client that uses native OkHttp on Android (for HMS compatibility) and axios on iOS
  * Falls back to axios if native module is not available
@@ -147,11 +187,15 @@ export const httpClient = {
 
     if (isAndroid) {
       try {
-        return await NativeHttpClient.get<T>(url, {
+        logNativeRequest('GET', url);
+        const response = await NativeHttpClient.get<T>(url, {
           headers: config?.headers as Record<string, string>,
           params: config?.params as Record<string, any>,
         });
+        logNativeResponse('GET', url, response);
+        return response;
       } catch (error: any) {
+        logNativeError('GET', url, error);
         // Try to handle 401 and retry with native client
         return handle401Error(error, () =>
           NativeHttpClient.get<T>(url, {
@@ -172,10 +216,14 @@ export const httpClient = {
 
     if (isAndroid) {
       try {
-        return await NativeHttpClient.post<T>(url, data, {
+        logNativeRequest('POST', url, data);
+        const response = await NativeHttpClient.post<T>(url, data, {
           headers: config?.headers as Record<string, string>,
         });
+        logNativeResponse('POST', url, response);
+        return response;
       } catch (error: any) {
+        logNativeError('POST', url, error);
         return handle401Error(error, () =>
           NativeHttpClient.post<T>(url, data, {
             headers: config?.headers as Record<string, string>,
@@ -194,10 +242,14 @@ export const httpClient = {
 
     if (isAndroid) {
       try {
-        return await NativeHttpClient.put<T>(url, data, {
+        logNativeRequest('PUT', url, data);
+        const response = await NativeHttpClient.put<T>(url, data, {
           headers: config?.headers as Record<string, string>,
         });
+        logNativeResponse('PUT', url, response);
+        return response;
       } catch (error: any) {
+        logNativeError('PUT', url, error);
         return handle401Error(error, () =>
           NativeHttpClient.put<T>(url, data, {
             headers: config?.headers as Record<string, string>,
@@ -216,10 +268,14 @@ export const httpClient = {
 
     if (isAndroid) {
       try {
-        return await NativeHttpClient.delete<T>(url, {
+        logNativeRequest('DELETE', url);
+        const response = await NativeHttpClient.delete<T>(url, {
           headers: config?.headers as Record<string, string>,
         });
+        logNativeResponse('DELETE', url, response);
+        return response;
       } catch (error: any) {
+        logNativeError('DELETE', url, error);
         return handle401Error(error, () =>
           NativeHttpClient.delete<T>(url, {
             headers: config?.headers as Record<string, string>,
