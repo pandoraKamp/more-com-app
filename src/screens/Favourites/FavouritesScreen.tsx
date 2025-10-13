@@ -87,7 +87,7 @@ const FavouritesScreen = ({ navigation }) => {
     [favourites, selectedCountry, selectedLanguage, isLoading],
   );
 
-  const data = isLoading ? skeletonItems : favourites.ids;
+  const data = isLoading && favourites.ids.length === 0 ? skeletonItems : favourites.ids;
 
   return (
     <View style={[styles.screen, { paddingTop: top, paddingBottom: bottom }]}>
