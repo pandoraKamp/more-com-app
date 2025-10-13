@@ -43,7 +43,7 @@ const LoginPromptScreen = ({ tabName }) => {
           <Text style={styles.subtitle}>{t('Sign in or create an account to customize your profile and preferences!')}</Text>
           <Spacer spacing={24} />
           <PrimaryButton
-            primaryLabel={t('Login')}
+            primaryLabel={t('Sign up')}
             onPress={() => login()}
             fitContent
           />
