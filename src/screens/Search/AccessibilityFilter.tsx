@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { SectionList, StyleSheet, Text, View } from 'react-native';
 import { useController, useFormContext } from 'react-hook-form';
+import { useT } from '@transifex/react';
 
 import SheetItem from './SheetItem';
 import Spacer from '@components/Spacer';
@@ -25,6 +26,7 @@ const ACCESSIBILITY_KEY_MAP: Record<number, keyof typeof ACCESSIBILITY_OPTIONS> 
 };
 
 const AccessibilityFilter = () => {
+  const t = useT();
   const { control } = useFormContext();
   const {
     field: { value: selectedAccessibility, onChange: onChangeAccessibility },
@@ -148,7 +150,7 @@ const AccessibilityFilter = () => {
           <View key={section.title}>
             {section.id === 1 ? null : <SectionSeparator />}
             <Text style={styles.title} key={section.title}>
-              {section.title}
+              {t(section.title)}
             </Text>
             <Spacer spacing={12} />
           </View>

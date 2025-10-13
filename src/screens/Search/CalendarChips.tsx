@@ -3,6 +3,7 @@ import isoWeek from 'dayjs/plugin/isoWeek';
 import React, { Dispatch, SetStateAction, useCallback, useMemo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useController, useFormContext } from 'react-hook-form';
+import { useT } from '@transifex/react';
 
 import { Theme } from '@theme';
 
@@ -18,6 +19,7 @@ const CalendarChips = (props: CalendarChipsProps) => {
   const {
     field: { value, onChange },
   } = useController({ name: 'selectedChipId', control });
+  const t = useT();
 
   const date_chips = useMemo(
     () => [
@@ -79,7 +81,7 @@ const CalendarChips = (props: CalendarChipsProps) => {
             onPressChip(item, isSelected);
           }}
         >
-          <Text style={styles.label}>{item.label}</Text>
+          <Text style={styles.label}>{t(item.label)}</Text>
         </TouchableOpacity>
       );
     },
