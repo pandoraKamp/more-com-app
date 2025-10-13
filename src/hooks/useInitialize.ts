@@ -144,7 +144,6 @@ const useInitialize = () => {
       inFlightCallsRef.current.delete('eventSettings');
     },
     onError: (error) => {
-      setError(true);
       markAsFetched('eventSettings');
       inFlightCallsRef.current.delete('eventSettings');
     },
@@ -216,7 +215,6 @@ const useInitialize = () => {
       inFlightCallsRef.current.delete('carouselEvents');
     },
     onError: (error) => {
-      setError(true);
       markAsFetched('carouselEvents');
       inFlightCallsRef.current.delete('carouselEvents');
     },
@@ -229,7 +227,6 @@ const useInitialize = () => {
       inFlightCallsRef.current.delete('homeKeywords');
     },
     onError: (error) => {
-      setError(true);
       markAsFetched('homeKeywords');
       inFlightCallsRef.current.delete('homeKeywords');
     },
@@ -242,7 +239,6 @@ const useInitialize = () => {
       inFlightCallsRef.current.delete('homeVenues');
     },
     onError: (error) => {
-      setError(true);
       markAsFetched('homeVenues');
       inFlightCallsRef.current.delete('homeVenues');
     },
