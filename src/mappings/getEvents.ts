@@ -205,7 +205,7 @@ export const mapVenueData = (
   const venueEntities: Entity<VenueEntity> = { byId: {}, ids: [] };
   const venueCities: Entity<{ city: string; venueIds: number[]; area: string }> = { byId: {}, ids: [] };
   const venueAreas: Entity<{ area: string; cityIds: string[] }> = { byId: {}, ids: [] };
-  const citySet = new Set<string>();
+  const areaCitySets = new Map<string, Set<string>>();
 
   for (let i = 0; i < venues.length; i++) {
     const { id, name, latitude, longitude, city, area, venueUrl, areaId } = venues[i];
@@ -226,10 +226,11 @@ export const mapVenueData = (
         if (!venueAreas.byId[area]) {
           venueAreas.byId[area] = { area, cityIds: [] };
           venueAreas.ids.push(area);
-          citySet.clear();
+          areaCitySets.set(area, new Set<string>());
         }
         // Use Set to track cities instead of includes() which is O(n)
-        if (city && !citySet.has(city)) {
+        const citySet = areaCitySets.get(area);
+        if (city && citySet && !citySet.has(city)) {
           venueAreas.byId[area].cityIds.push(city);
           citySet.add(city);
         }

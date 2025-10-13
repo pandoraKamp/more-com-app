@@ -128,10 +128,10 @@ const LocationFilter = ({ onPress }) => {
                 </View>
               ) : null}
               {selectedAreas.map((area: string) => (
-                <LocationChip area={area} field={'selectedAreas'} />
+                <LocationChip key={area} area={area} field={'selectedAreas'} />
               ))}
               {selectedVenueIds.map((area: string) => (
-                <LocationChip id={area} area={venues.byId[area]?.name} field={'selectedVenueIds'} />
+                <LocationChip key={area} id={area} area={venues.byId[area]?.name} field={'selectedVenueIds'} />
               ))}
             </View>
           </View>
