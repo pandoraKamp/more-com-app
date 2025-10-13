@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body1,
     color: Theme.colors.darkBlue[900],
-    maxWidth: 90,
+    maxWidth: 96,
   },
   tileSubtitle: {
     fontFamily: Theme.fonts.fontFamily.normal,

@@ -26,7 +26,7 @@ const LoginPrompt = forwardRef<ActionSheetRef, LoginPromptProps>((props, ref) =>
           <Spacer spacing={24} />
           <Image source={require('../../../assets/images/favs_3d.png')} resizeMode="contain" style={styles.image} />
           <Spacer spacing={8} />
-          <Text style={styles.subtitle}>{t('Sign in or create an account to add to your wishlist.')}</Text>
+          <Text style={styles.subtitle}>{t('Sign in or create an account to add to your favourites.')}</Text>
           <Spacer spacing={24} />
           <PrimaryButton primaryLabel={t('Login')} onPress={() => login()} />
         </View>

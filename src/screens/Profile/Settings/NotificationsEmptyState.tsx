@@ -13,7 +13,7 @@ const NotificationsEmptyState = () => {
       <View style={styles.container}>
         <Image source={imagePath} style={styles.image} />
         <Spacer spacing={8} />
-        <Text style={styles.title}>{t('You do not have any notifications at the moment.')}</Text>
+        <Text style={styles.title}>{t('No notifications yet. Stay tuned!')}</Text>
       </View>
     </>
   );

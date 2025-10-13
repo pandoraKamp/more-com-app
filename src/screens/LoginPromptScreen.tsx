@@ -21,13 +21,13 @@ const LoginPromptScreen = ({ tabName }) => {
 
   const UI_MAPPER = {
     ['Favourites']: {
-      header: <Text style={styles.header}>{t('Wishlist')}</Text>,
-      title: t('Sign in and never lose track of your wishlist!'),
+      header: <Text style={styles.header}>{t('Favourites')}</Text>,
+      title: t('Sign in or create an account to keep all your favourites in one place!'),
       image: require('../../assets/images/favs_3d.png'),
     },
     ['Orders']: {
       header: <Text style={styles.header}>{t('Orders')}</Text>,
-      title: t('Sign in to check your order history and status!'),
+      title: t('Sign in or create an account to manage all your orders easily!'),
       image: require('../../assets/images/orders_3d.png'),
     },
   };
@@ -40,7 +40,7 @@ const LoginPromptScreen = ({ tabName }) => {
         <View style={styles.innerContainer}>
           <Image source={require('../../assets/images/profile_3d.png')} style={styles.image} resizeMode="contain" />
           <Spacer spacing={8} />
-          <Text style={styles.subtitle}>{t('Sign in to manage your profile and preferences!')}</Text>
+          <Text style={styles.subtitle}>{t('Sign in or create an account to customize your profile and preferences!')}</Text>
           <Spacer spacing={24} />
           <PrimaryButton
             primaryLabel={t('Login')}
@@ -68,7 +68,7 @@ const LoginPromptScreen = ({ tabName }) => {
         <Spacer spacing={8} />
         <Text style={styles.subtitle}>{UI_MAPPER?.[tabName]?.title}</Text>
         <Spacer spacing={24} />
-        <PrimaryButton primaryLabel={t('Login')} onPress={() => login()} />
+        <PrimaryButton primaryLabel={t('Sign up')} onPress={() => login()} />
       </View>
       <View />
     </View>
