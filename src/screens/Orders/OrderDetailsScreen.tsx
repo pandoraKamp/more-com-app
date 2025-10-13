@@ -23,11 +23,8 @@ const OrderDetailsScreen = ({ navigation }) => {
 
   useEffect(() => {
     const setCookies = async () => {
-      // Clear auth cookie first to ensure we don't have stale values
-      await CookieManager.clearByName('https://www.more.com', '.Auth.Cookie', true);
-
       await CookieManager.set(
-        'https://www.more.com',
+        'https://moreapp.more.com',
         {
           name: 'AcceptedCookies',
           value: hasAcceptedCookies ? '1' : '0',
@@ -40,27 +37,33 @@ const OrderDetailsScreen = ({ navigation }) => {
         true,
       );
 
-      if (authCookie) {
-        await CookieManager.set(
-          'https://www.more.com',
-          {
-            name: '.Auth.Cookie',
-            value: authCookie,
-            secure: true,
-            domain: '.more.com',
-            path: '/',
-            version: '1',
-          },
-          true,
-        );
+      if (!authCookie) {
+        // Clear auth cookie if we don't have a valid one
+        await CookieManager.clearByName('https://moreapp.more.com', '.Auth.Cookie', true);
+        return;
       }
+
+      // Clear and set fresh auth cookie
+      await CookieManager.clearByName('https://moreapp.more.com', '.Auth.Cookie', true);
+      await CookieManager.set(
+        'https://moreapp.more.com',
+        {
+          name: '.Auth.Cookie',
+          value: authCookie,
+          secure: true,
+          domain: '.more.com',
+          path: '/',
+          version: '1',
+        },
+        true,
+      );
     };
 
     setCookies();
   }, [authCookie, hasAcceptedCookies]);
 
   const ticketsUrl = useMemo(() => {
-    return `https://www.more.com/${selectedCountry.toLowerCase()}-${selectedCode}/tickets/`;
+    return `https://moreapp.more.com/${selectedCountry.toLowerCase()}-${selectedCode}/tickets/`;
   }, [selectedCode, selectedCountry]);
 
   const onOpenExternalLink = (loadRequest: ShouldStartLoadRequest) => {
@@ -77,12 +80,6 @@ const OrderDetailsScreen = ({ navigation }) => {
       return false;
     }
 
-    if (loadRequest.url.includes('login.more.com')) {
-      // In case the user want to login, prevent login via browser
-      login();
-      return false;
-    }
-
     if (
       loadRequest.url.includes('accounts.google.com') ||
       loadRequest.url.includes('receipt.aspx') ||
@@ -93,7 +90,15 @@ const OrderDetailsScreen = ({ navigation }) => {
       return false;
     }
 
-    return true;
+    // Allow all more.com domain links to load within the WebView
+    // This ensures event pages and other internal pages stay in the app
+    if (loadRequest.url.includes('more.com')) {
+      return true;
+    }
+
+    // For external links, open in external browser
+    Linking.openURL(loadRequest.url);
+    return false;
   };
 
   const onHeaderBackButtonPress = () => {
@@ -127,17 +132,10 @@ const OrderDetailsScreen = ({ navigation }) => {
         javaScriptEnabled
         sharedCookiesEnabled={true}
         thirdPartyCookiesEnabled={true}
+        setSupportMultipleWindows={false}
         onFileDownload={onFileDownload}
         onShouldStartLoadWithRequest={onOpenExternalLink}
         onNavigationStateChange={(e) => {
-          if (e.url.includes('terms')) {
-            setCurrentUrl(selectedOrderUrl);
-            navigation.navigate('ProfileStack', {
-              screen: 'Terms',
-              params: { goBackDestination: 'OrderDetails' },
-            });
-            return;
-          }
           if (e.url.includes('GetAppleWalletPass')) {
             return;
           }
