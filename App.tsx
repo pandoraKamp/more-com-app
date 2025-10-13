@@ -17,6 +17,7 @@ import { configureLocale } from '@utils/localizationUtils';
 import { useUserStore, useAuthStore } from '@store';
 import { setupAuthInterceptors } from '@api/authInterceptor';
 import { setRefreshing, setRefreshPromise, isCurrentlyRefreshing } from '@api/tokenRefreshManager';
+import { setupReactotronAxiosTracking } from './src/config/ReactotronConfig';
 
 import InitializationWrapper from './InitializationWrapper';
 import RootNavigator from '@navigation/RootNavigation';
@@ -33,6 +34,11 @@ const queryClient = new QueryClient();
 
 // Setup axios interceptors for both iOS and Android
 setupAuthInterceptors();
+
+// Setup Reactotron axios tracking AFTER auth interceptors
+if (__DEV__) {
+  setupReactotronAxiosTracking();
+}
 
 // Helper function to check if token is expired or about to expire
 const isTokenExpired = (expirationDate?: string): boolean => {
