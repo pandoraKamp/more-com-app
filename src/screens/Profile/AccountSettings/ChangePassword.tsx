@@ -85,7 +85,7 @@ const ChangePassword = ({ navigation }) => {
             isDisabled={!isValid || isLoading}
             isLoading={isLoading}
           />
-          {Platform.OS === 'android' ? <Spacer spacing={32} /> : null}
+          <Spacer spacing={32} />
         </View>
       </View>
       <Toast config={toastConfig} />
