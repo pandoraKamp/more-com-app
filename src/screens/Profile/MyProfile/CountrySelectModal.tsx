@@ -16,7 +16,7 @@ const CountrySelectModal = ({
   onClose: () => void;
 }) => {
   const t = useT();
-  
+
   return (
     <Modal
       visible={isVisible}
@@ -27,7 +27,10 @@ const CountrySelectModal = ({
       onRequestClose={onClose}
     >
       <View style={styles.container}>
-        <BottomSheetHeader onClose={onClose} title={t('Choose your country code')}/>
+        <BottomSheetHeader
+          onClose={onClose}
+          title={hasAreaCodes ? t('Choose your country code') : t('Choose your country')}
+        />
         <View>
           <CountriesList
             onSelectCountry={(country) => setSelected(country)}
@@ -38,7 +41,7 @@ const CountrySelectModal = ({
       </View>
     </Modal>
   );
-}
+};
 
 const styles = StyleSheet.create({
   container: {
@@ -47,6 +50,5 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 });
-
 
 export default CountrySelectModal;
