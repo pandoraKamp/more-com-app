@@ -35,7 +35,7 @@ const HomeScreen = () => {
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const favsRef = useRef<ActionSheetRef>(null);
   const { selectedCountry, isHuaweiDevice } = useUserStore();
-  const { onHeartPress, isError } = useHeartToggle({
+  const { onHeartPress } = useHeartToggle({
     onAuthRequired: () => favsRef.current?.show(),
     onError: () => {
       Toast.show(HomeToastTypes[TOAST_TYPES.ERROR]);
@@ -43,6 +43,7 @@ const HomeScreen = () => {
   });
   const {
     homeEvents: events,
+    events: eventGroups,
     carouselEvents,
     loading: isLoading,
     error,
@@ -67,7 +68,7 @@ const HomeScreen = () => {
     }
   }, [isAuthenticated]);
 
-  const showSkeleton = isLoading && events.ids.length === 0;
+  const showSkeleton = isLoading && (events.ids.length === 0 || eventGroups.ids.length === 0);
 
   const SectionListHeader = useMemo(
     () => () => {
