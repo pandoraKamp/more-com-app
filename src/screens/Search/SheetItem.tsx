@@ -4,6 +4,7 @@ import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
+import { useT } from '@transifex/react';
 
 type SheetItemProps = {
   item: string;
@@ -15,6 +16,8 @@ type SheetItemProps = {
 
 const SheetItem = (props: SheetItemProps) => {
   const { item, isSelected, hasButton = true, onToggle, onPress } = props;
+  const t = useT();
+
   return (
     <View style={styles.row} key={item}>
       <Pressable style={styles.row} key={item} onPress={onToggle}>
@@ -24,7 +27,7 @@ const SheetItem = (props: SheetItemProps) => {
           color={isSelected ? Theme.colors.purple[500] : Theme.colors.grey[600]}
         />
         <Spacer spacing={13} horizontal />
-        <Text style={styles.label}>{item}</Text>
+        <Text style={styles.label}>{t(item)}</Text>
       </Pressable>
       <View style={{ flex: 1, alignItems: 'flex-end' }}>
         {hasButton ? (

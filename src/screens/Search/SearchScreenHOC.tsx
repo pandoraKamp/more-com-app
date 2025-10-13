@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,10 +9,9 @@ import SearchSkeleton from './SearchSkeleton';
 import { Theme } from '@theme';
 
 const SearchScreenHOC = () => {
-  const { venues, categories, loading } = useEventStore();
+  const { venues, categories, loading, events } = useEventStore();
   const { top } = useSafeAreaInsets();
-  const hasCategories = useMemo(() => categories.ids.length > 1, [categories]);
-  const showSkeleton = loading && venues.ids.length === 0 && !hasCategories;
+  const showSkeleton = loading && venues.ids.length === 0 && events.ids.length === 0 && categories.ids.length === 0;
 
   if (showSkeleton) {
     return <SearchSkeleton topInset={top} />;
