@@ -1,6 +1,6 @@
 /* eslint-disable react/no-unstable-nested-components */
 import React from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { Platform, StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
@@ -109,8 +109,8 @@ export default function MainNavigator() {
       initialRouteName="Home"
       screenOptions={({ route }) => ({
         tabBarHideOnKeyboard: true,
-        tabBarStyle: [styles.tabBarContainer, tabBarVisibility(route)],
-        tabBarItemStyle: [styles.itemContainer, { paddingBottom: -insets.bottom }],
+        tabBarStyle: [styles.tabBarContainer, tabBarVisibility(route), { height: Platform.OS === 'ios' ? 88 : 76 }],
+        tabBarItemStyle: styles.itemContainer,
         tabBarActiveTintColor: Theme.colors.purple[500],
         tabBarInactiveTintColor: Theme.colors.grey[700],
         tabBarLabel: ({ color, children }) => (
@@ -182,7 +182,6 @@ const styles = StyleSheet.create({
   tabBarContainer: {
     borderWidth: 0,
     shadowOpacity: 0,
-    height: 76,
     borderTopWidth: 1,
     borderColor: Theme.colors.grey[500],
     backgroundColor: Theme.colors.white,
