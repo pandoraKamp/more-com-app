@@ -78,7 +78,10 @@ const SearchScreen = () => {
         (id) =>
           normalizeString(events.byId[id]?.name).includes(normalizedPhrase) ||
           normalizeString(events.byId[id]?.name).includes(translatedPhrase) ||
-          normalizeString(events.byId[id]?.name).includes(englishPhrase),
+          normalizeString(events.byId[id]?.name).includes(englishPhrase) ||
+          normalizeString(events.byId[id]?.venue).includes(normalizedPhrase) ||
+          normalizeString(events.byId[id]?.venue).includes(translatedPhrase) ||
+          normalizeString(events.byId[id]?.venue).includes(englishPhrase),
       ),
     );
     setFilteredVenues(
@@ -86,7 +89,7 @@ const SearchScreen = () => {
         (id) =>
           normalizeString(venues.byId[id]?.venueUrl && venues.byId[id]?.name)?.includes(normalizedPhrase) ||
           normalizeString(venues.byId[id]?.venueUrl && venues.byId[id]?.name)?.includes(translatedPhrase) ||
-          normalizeString(venues.byId[id]?.venueUrl && venues.byId[id]?.name)?.includes(englishPhrase)||
+          normalizeString(venues.byId[id]?.venueUrl && venues.byId[id]?.name)?.includes(englishPhrase) ||
           normalizeString(venues.byId[id]?.venueUrl && venues.byId[id]?.city)?.includes(normalizedPhrase) ||
           normalizeString(venues.byId[id]?.venueUrl && venues.byId[id]?.city)?.includes(translatedPhrase) ||
           normalizeString(venues.byId[id]?.venueUrl && venues.byId[id]?.city)?.includes(englishPhrase),
