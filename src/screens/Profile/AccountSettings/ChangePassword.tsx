@@ -1,8 +1,9 @@
-import { Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Controller, useFormContext } from 'react-hook-form';
 import { useMutation } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 import { useT } from '@transifex/react';
+import { useState } from 'react';
 
 import { otpIssue } from '@api';
 
@@ -24,9 +25,11 @@ const ChangePassword = ({ navigation }) => {
     trigger,
     handleSubmit,
     formState: { isValid, errors },
-  } = useFormContext({ mode: 'onBlur' });
+  } = useFormContext();
   const t = useT();
   const toastConfig = getToastConfig(t);
+  const [passwordLength, setPasswordLength] = useState(0);
+
   const { mutate, isLoading } = useMutation(otpIssue, {
     onSuccess: () => {
       navigation.navigate(PROFILE_ROUTES.OTP);
@@ -35,11 +38,6 @@ const ChangePassword = ({ navigation }) => {
       Toast.show(ProfileToastTypes[TOAST_TYPES.ERROR]);
     },
   });
-
-  const handleOnBlur = (name: string, onBlur: () => void) => {
-    onBlur();
-    trigger(name);
-  };
 
   const onSubmit = () => {
     mutate();
@@ -67,22 +65,24 @@ const ChangePassword = ({ navigation }) => {
           render={({ field: { name, onBlur, onChange, value } }) => (
             <CustomField
               value={value}
-              onBlur={() => handleOnBlur(name, onBlur)}
-              onChangeText={(text) => onChange(text)}
+              onChangeText={(text) => {
+                onChange(text);
+                setPasswordLength(text.length);
+              }}
               label={t('New password')}
               placeholder={t('New password')}
               status="default"
               keyboardType="default"
               secureTextEntry={true}
-              helperText={errors[name]?.message}
+              helperText={errors[name]?.message as string}
             />
           )}
         />
         <View>
           <PrimaryButton
             primaryLabel={t('Done')}
-            onPress={handleSubmit(onSubmit)}
-            isDisabled={!isValid || isLoading}
+            onPress={passwordLength < 8 ? trigger() : handleSubmit(onSubmit)}
+            isDisabled={passwordLength < 8}
             isLoading={isLoading}
           />
           <Spacer spacing={32} />
