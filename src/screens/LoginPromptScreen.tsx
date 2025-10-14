@@ -21,12 +21,10 @@ const LoginPromptScreen = ({ tabName }) => {
 
   const UI_MAPPER = {
     ['Favourites']: {
-      header: <Text style={styles.header}>{t('Favourites')}</Text>,
       title: t('Sign in or create an account to keep all your favourites in one place!'),
       image: require('../../assets/images/favs_3d.png'),
     },
     ['Orders']: {
-      header: <Text style={styles.header}>{t('Orders')}</Text>,
       title: t('Sign in or create an account to manage all your orders easily!'),
       image: require('../../assets/images/orders_3d.png'),
     },
@@ -92,15 +90,9 @@ const styles = StyleSheet.create({
     height: 84,
     width: 84,
   },
-  header: {
-    fontSize: Theme.fonts.fontSize.body2,
-    fontFamily: Theme.fonts.fontFamily.normal,
-    paddingVertical: 24,
-    color: Theme.colors.white,
-  },
   subtitle: {
     fontSize: Theme.fonts.fontSize.body2,
-    fontFamily: Theme.fonts.fontFamily.normal,
+    fontFamily: Theme.fonts.fontFamily.semibold,
     color: Theme.colors.darkBlue[900],
     textAlign: 'center',
   },

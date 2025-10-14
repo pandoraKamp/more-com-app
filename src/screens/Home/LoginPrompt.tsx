@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: Theme.fonts.fontSize.body2,
-    fontFamily: Theme.fonts.fontFamily.normal,
+    fontFamily: Theme.fonts.fontFamily.semibold,
     color: Theme.colors.darkBlue[900],
     textAlign: 'center',
   },
