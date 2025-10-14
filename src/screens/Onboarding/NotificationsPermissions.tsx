@@ -28,14 +28,14 @@ const NotificationsPremissions = () => {
       subtitle: 'Know right away if anything changes with your plans.',
     },
     {
-      image: require('../../../assets/images/event_reminders.png'),
-      title: 'Event reminders',
-      subtitle: 'Keep on track with helpful reminders for your events.',
-    },
-    {
       image: require('../../../assets/images/orders_3d.png'),
       title: 'Ticket availability',
       subtitle: 'Be the first to know when tickets go on sale or are back in stock.',
+    },
+    {
+      image: require('../../../assets/images/event_reminders.png'),
+      title: 'Event reminders',
+      subtitle: 'Keep on track with helpful reminders for your events.',
     },
   ];
 
