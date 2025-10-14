@@ -19,6 +19,7 @@ export const greeklishToGreekMap = [
   {find: '(Ks|KS)', replace: 'Ξ'},
   {find: '(ks|kS)', replace: 'ξ'},
   {find: '(VR)', replace: 'ΒΡ'},
+  {find: '(x|X)', replace: 'ξ'},
   {find: '(vr|vR)', replace: 'βρ'},
   {find: '(Vr)', replace: 'Βρ'},
   {find: '8a', replace: 'θα'},
