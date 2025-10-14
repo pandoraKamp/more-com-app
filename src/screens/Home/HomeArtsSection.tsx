@@ -20,7 +20,7 @@ const HomeArtsSection = (props: HomeSectionProps) => {
 
   const columns = useMemo(() => {
     const chunkSize = 3;
-    const numChunks = Math.ceil(sectionEvents.length / chunkSize);
+    const numChunks = Math.ceil(sectionEvents.slice(0,9).length / chunkSize);
 
     return Array.from({ length: numChunks }, (_, i) => sectionEvents.slice(i * chunkSize, i * chunkSize + chunkSize));
   }, [sectionEvents]);
