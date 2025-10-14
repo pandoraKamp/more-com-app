@@ -31,7 +31,7 @@ const HomeHeader = (props: HomeHeaderProps) => {
           />
         ) : (
           <>
-            <Text style={styles.title}>{t('Welcome to more.com')}</Text>
+            <Text style={styles.title}>{t('Welcome!')}</Text>
             <Spacer spacing={24} />
           </>
         )}
