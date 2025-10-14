@@ -46,7 +46,7 @@ const SignIn = () => {
         autoPlay
         loop
         renderMode="SOFTWARE"
-        style={{ position: 'absolute', width: 214, height: 240, top: 88, left: 16 }}
+        style={{ position: 'absolute', width: 240, height: 300, top: 88, left: 16 }}
       />
       <View style={[styles.actions, { paddingBottom: bottom + 32 }]}>
         <PrimaryButton primaryLabel={t('Sign in')} onPress={login} />
