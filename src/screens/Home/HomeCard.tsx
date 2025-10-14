@@ -72,7 +72,7 @@ const HomeCard = (props: HomeCardProps) => {
       <View style={{ flexGrow: 1 }} />
       <Text style={[styles.caption, { color: Theme.colors.purple[500] }]}>{date}</Text>
       <Spacer spacing={2} />
-      <Text style={[styles.caption, { color: Theme.colors.grey[900] }]}>
+      <Text style={[styles.caption, { color: Theme.colors.grey[900] }]} numberOfLines={1}>
         {venue ? venue : venues.byId?.[venue]?.name}
       </Text>
     </Pressable>
