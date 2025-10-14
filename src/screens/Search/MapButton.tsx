@@ -7,17 +7,15 @@ import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MapButton = () => {
   const t = useT();
   const navigation = useNavigation();
   const tabBarHeight = useBottomTabBarHeight();
-  const { bottom } = useSafeAreaInsets();
 
   return (
     <TouchableOpacity
-      style={[{ bottom: 18 }, styles.mapButton]}
+      style={[{ bottom: tabBarHeight + 18 }, styles.mapButton]}
       onPress={() => navigation.navigate('MapScreen' as never)}
     >
       <MoreIcons name="location-marker" color={Theme.colors.white} size={24} />
