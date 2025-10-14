@@ -21,7 +21,7 @@ const EventDetailsScreen = ({ navigation }) => {
   const { login, tokens, authCookie } = useAuthStore();
   const webViewRef = useRef<WebView>(null);
   const loginRef = useRef<ActionSheetRef>(null);
-  const { selectedLanguage, selectedCountry, hasAcceptedCookies } = useUserStore();
+  const { selectedLanguage, selectedCountry } = useUserStore();
   const selectedCode = useMemo(() => selectedLanguage.code, [selectedLanguage]);
   const [currentUrl, setCurrentUrl] = useState<string>(url);
   const [canGoBack, setCanGoBack] = useState(false);
@@ -242,6 +242,27 @@ const EventDetailsScreen = ({ navigation }) => {
       return false;
     }
 
+    // Handle app deep links (social media, messaging apps, etc.)
+    if (
+      loadRequest.url.startsWith('fb://') ||
+      loadRequest.url.startsWith('fb-messenger://') ||
+      loadRequest.url.startsWith('whatsapp://') ||
+      loadRequest.url.startsWith('viber://') ||
+      loadRequest.url.startsWith('messenger://') ||
+      loadRequest.url.startsWith('instagram://') ||
+      loadRequest.url.startsWith('twitter://') ||
+      loadRequest.url.startsWith('tg://') || // Telegram
+      loadRequest.url.startsWith('intent://') ||// Android intents
+      loadRequest.url.includes('facebook.com/Sharer') // Android intents
+    ) {
+      console.log('faceboook')
+      Linking.openURL(loadRequest.url).catch((error) => {
+        // If app is not installed, silently fail
+        console.log('Could not open app:', loadRequest.url, error);
+      });
+      return false;
+    }
+
     if (loadRequest.url === ticketsUrl) {
       // In case the user is redirected to the more app events page
       navigation.goBack();
@@ -253,15 +274,6 @@ const EventDetailsScreen = ({ navigation }) => {
       setReservationUrl(loadRequest.url);
       loginRef.current?.show();
       return false; // Prevent automatic navigation
-    }
-
-    if (loadRequest.url.includes('terms')) {
-      // In case the user wants to proceed to native terms screen
-      navigation.navigate('ProfileStack', {
-        screen: 'Terms',
-        params: { goBackDestination: 'EventDetails' },
-      });
-      return false;
     }
 
     if (
@@ -362,7 +374,6 @@ const EventDetailsScreen = ({ navigation }) => {
           onShouldStartLoadWithRequest={onOpenExternalLink}
           onFileDownload={onFileDownload}
           onContentProcessDidTerminate={onContentProcessDidTerminate}
-          setSupportMultipleWindows={false}
           onNavigationStateChange={(e) => {
             console.log(e.url);
             if (e.url.includes('GetAppleWalletPass')) {
