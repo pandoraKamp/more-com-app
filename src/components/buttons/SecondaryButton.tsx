@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ColorSchemeName, StyleSheet, Text, TouchableOpacity, useColorScheme } from 'react-native';
+import { ColorSchemeName, StyleSheet, Text, Pressable, useColorScheme } from 'react-native';
 import { useT } from '@transifex/react';
 import { Theme } from '@theme';
 
@@ -17,13 +17,17 @@ const SecondaryButton = (props: Props) => {
   const styles = useMemo(() => createStyles(isDisabled), [isDisabled]);
 
   return (
-    <TouchableOpacity
-      style={[styles.container, outline ? { borderWidth: 1 } : {}]}
+    <Pressable
+      style={({ pressed }) => [
+        styles.container,
+        outline ? { borderWidth: 1 } : {},
+        { borderColor: pressed ? Theme.colors.purple[900] : Theme.colors.purple[500] },
+      ]}
       disabled={isDisabled}
       onPress={onPress}
     >
-      <Text style={styles.label}>{t(label)}</Text>
-    </TouchableOpacity>
+      {({ pressed }) => <Text style={[styles.label, pressed && styles.labelPressed]}>{t(label)}</Text>}
+    </Pressable>
   );
 };
 
@@ -33,16 +37,20 @@ const createStyles = (isDisabled: boolean) =>
       paddingVertical: 8,
       paddingHorizontal: 16,
       borderRadius: 24,
-      borderColor: Theme.colors.purple[500],
       width: '100%',
-      height: 40
+      height: 40,
+      justifyContent: 'center',
+      alignItems: 'center',
     },
     label: {
       color: isDisabled ? Theme.colors.darkBlue[50] : Theme.colors.purple[500],
       fontSize: Theme.fonts.fontSize.body2,
       fontFamily: Theme.fonts.fontFamily.semibold,
       includeFontPadding: false,
-      alignSelf: 'center',
+      textAlignVertical: 'center',
+    },
+    labelPressed: {
+      color: Theme.colors.purple[900],
     },
   });
 

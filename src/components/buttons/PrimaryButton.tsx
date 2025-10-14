@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ColorSchemeName, StyleSheet, Text, TouchableOpacity, useColorScheme, View, ViewStyle } from 'react-native';
+import { ColorSchemeName, StyleSheet, Text, Pressable, useColorScheme, View, ViewStyle } from 'react-native';
 import { useT } from '@transifex/react';
 import { Theme } from '@theme';
 
@@ -16,7 +16,14 @@ type Props = {
 };
 
 const PrimaryButton = (props: Props) => {
-  const { primaryLabel, containerStyle = {}, isDisabled = false, isLoading = false, onPress, fitContent = false } = props;
+  const {
+    primaryLabel,
+    containerStyle = {},
+    isDisabled = false,
+    isLoading = false,
+    onPress,
+    fitContent = false,
+  } = props;
   const t = useT();
   const mode = useColorScheme();
   const styles = useMemo(() => createStyles(mode, isDisabled), [mode, isDisabled]);
@@ -25,7 +32,14 @@ const PrimaryButton = (props: Props) => {
   const rowStyle = fitContent ? styles.rowFitContent : styles.row;
 
   return (
-    <TouchableOpacity style={buttonStyle} disabled={isDisabled} onPress={onPress}>
+    <Pressable
+      style={({ pressed }) => [
+        buttonStyle,
+        { backgroundColor: pressed ? Theme.colors.purple[900] : isDisabled ? Theme.colors.darkBlue[50] : Theme.colors.purple[500] },
+      ]}
+      disabled={isDisabled}
+      onPress={onPress}
+    >
       <View style={rowStyle}>
         <Text style={styles.label}>{t(primaryLabel)}</Text>
         {isLoading ? (
@@ -35,14 +49,13 @@ const PrimaryButton = (props: Props) => {
           </View>
         ) : null}
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 
 const createStyles = (mode: ColorSchemeName, isDisabled: boolean) =>
   StyleSheet.create({
     container: {
-      backgroundColor: isDisabled ? Theme.colors.darkBlue[50] : Theme.colors.purple[500],
       paddingVertical: 8,
       paddingHorizontal: 24,
       borderRadius: 24,
