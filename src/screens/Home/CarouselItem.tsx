@@ -1,5 +1,5 @@
-import { memo, useEffect, useRef } from 'react';
-import { Animated, StyleSheet, View, Pressable } from 'react-native';
+import { memo } from 'react';
+import { StyleSheet, View, Pressable } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 
@@ -20,19 +20,8 @@ const CarouselItem = memo(
     isCarouselDragging: boolean;
     onLoad: () => void;
   }) => {
-    const opacity = useRef(new Animated.Value(0)).current;
     const navigation = useNavigation();
     const { setCurrentUrl } = useUserStore();
-
-    useEffect(() => {
-      if (isImageLoaded) {
-        Animated.timing(opacity, {
-          toValue: 1,
-          duration: 300,
-          useNativeDriver: true,
-        }).start();
-      }
-    }, [isImageLoaded]);
 
     const handleOnPress = () => {
       if (isCarouselDragging) return;
@@ -44,14 +33,12 @@ const CarouselItem = memo(
       <Pressable style={{ paddingHorizontal: 16 }} onPress={handleOnPress}>
         <View>
           {!isImageLoaded && <CarouselItemSkeleton />}
-          <Animated.View style={[StyleSheet.absoluteFillObject, { opacity }]}>
-            <FastImage
-              source={{ uri, cache: FastImage.cacheControl.immutable }}
-              style={styles.image}
-              onLoadEnd={onLoad}
-              resizeMode={FastImage.resizeMode.cover}
-            />
-          </Animated.View>
+          <FastImage
+            source={{ uri, cache: FastImage.cacheControl.immutable }}
+            style={styles.image}
+            onLoadEnd={onLoad}
+            resizeMode={FastImage.resizeMode.cover}
+          />
         </View>
       </Pressable>
     );
