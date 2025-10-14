@@ -34,17 +34,14 @@ const LoginPromptScreen = ({ tabName }) => {
     return (
       <View style={[styles.container, { paddingTop: top }]}>
         <ProfileHeader />
-        <Spacer spacing={150} />
-        <View style={styles.innerContainer}>
+        <View style={styles.profileContainer}>
           <Image source={require('../../assets/images/profile_3d.png')} style={styles.image} resizeMode="contain" />
           <Spacer spacing={8} />
-          <Text style={styles.subtitle}>{t('Sign in or create an account to customize your profile and preferences!')}</Text>
+          <Text style={styles.subtitle}>
+            {t('Sign in or create an account to customize your profile and preferences!')}
+          </Text>
           <Spacer spacing={24} />
-          <PrimaryButton
-            primaryLabel={t('Sign up')}
-            onPress={() => login()}
-            fitContent
-          />
+          <PrimaryButton primaryLabel={t('Sign up')} onPress={() => login()} fitContent />
           <View />
         </View>
       </View>
@@ -52,7 +49,7 @@ const LoginPromptScreen = ({ tabName }) => {
   }
 
   return (
-    <View style={[styles.container, { paddingTop: top }]}>
+    <View style={[styles.container, { paddingTop: top, justifyContent: 'center' }]}>
       <LottieView
         source={gradient}
         autoPlay
@@ -60,7 +57,6 @@ const LoginPromptScreen = ({ tabName }) => {
         renderMode="SOFTWARE"
         style={[StyleSheet.absoluteFillObject, { transform: [{ scale: 1.2 }] }]}
       />
-      <Spacer spacing={172} />
       <View style={[styles.innerContainer, { backgroundColor: Theme.colors.white }]}>
         <Image source={UI_MAPPER?.[tabName]?.image} style={styles.image} resizeMode="contain" />
         <Spacer spacing={8} />
@@ -79,6 +75,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
   },
+  profileContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   innerContainer: {
     alignItems: 'center',
     paddingHorizontal: 24,
