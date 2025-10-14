@@ -47,7 +47,7 @@ const FavouritesScreen = ({ navigation }) => {
       Toast.show(HomeToastTypes[TOAST_TYPES.ERROR]);
     },
   });
-  const { isLoading, refreshing, refresh } = useFavourites({ autoLoad: true });
+  const { isLoading } = useFavourites({ autoLoad: true });
 
   const handleNavigation = useCallback(() => {
     setSelectedCategory('all');
@@ -108,7 +108,6 @@ const FavouritesScreen = ({ navigation }) => {
         maxToRenderPerBatch={20}
         windowSize={12}
         ListEmptyComponent={!isLoading ? EmptyState : undefined}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
       />
     </View>
   );

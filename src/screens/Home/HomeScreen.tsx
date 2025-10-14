@@ -49,7 +49,6 @@ const HomeScreen = () => {
     loading: isLoading,
     error,
     refetchAllData,
-    isRefetching,
   } = useEventStore();
   const { isAuthenticated } = useAuthStore();
   const popularEvents = events.ids.filter((eventId) => events.byId[eventId].isPopular);
@@ -163,8 +162,6 @@ const HomeScreen = () => {
             }
             ListHeaderComponent={SectionListHeader}
             ListFooterComponent={SectionListFooter}
-            onRefresh={refetchAllData}
-            refreshing={isRefetching}
             removeClippedSubviews={false}
             maxToRenderPerBatch={20}
             windowSize={25}
@@ -199,8 +196,6 @@ const HomeScreen = () => {
             }
             ListHeaderComponent={SectionListHeader}
             ListFooterComponent={SectionListFooter}
-            onRefresh={refetchAllData}
-            refreshing={isRefetching}
             removeClippedSubviews={isHuaweiDevice ? false : false}
             maxToRenderPerBatch={isHuaweiDevice ? 10 : 2}
             windowSize={isHuaweiDevice ? 21 : 5}
