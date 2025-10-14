@@ -59,11 +59,13 @@ const HomeCard = (props: HomeCardProps) => {
         hitSlop={{ top: 22, bottom: 22, left: 22, right: 22 }}
         onPress={() => onPressHeart(id)}
       >
-        <MoreIcons
-          name={isFavorite ? 'filled_heart' : 'heart'}
-          size={13}
-          color={isFavorite ? Theme.colors.purple[500] : Theme.colors.darkBlue[900]}
-        />
+        <View style={styles.heart}>
+          <MoreIcons
+            name={isFavorite ? 'filled_heart' : 'heart'}
+            size={12}
+            color={isFavorite ? Theme.colors.purple[500] : Theme.colors.darkBlue[900]}
+          />
+        </View>
       </TouchableOpacity>
       <Spacer spacing={8} />
       <Text style={styles.title} numberOfLines={2}>
@@ -100,8 +102,8 @@ const styles = StyleSheet.create({
     right: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingLeft: 1,
   },
+  heart: { paddingHorizontal: 5, paddingVertical: 6 },
   image: {
     borderRadius: 8,
     width: 223,

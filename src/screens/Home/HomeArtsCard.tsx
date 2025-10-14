@@ -100,7 +100,7 @@ const HomeArtCard = (props: HomeCardProps) => {
       >
         <MoreIcons
           name={isFavorite ? 'filled_heart' : 'heart'}
-          size={13}
+          size={12}
           color={isFavorite ? Theme.colors.purple[500] : Theme.colors.darkBlue[900]}
         />
       </TouchableOpacity>
