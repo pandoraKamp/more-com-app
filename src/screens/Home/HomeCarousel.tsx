@@ -33,6 +33,11 @@ const HomeCarousel = (props: Props) => {
   const [isDragging, setIsDragging] = useState(false);
   const isFocused = useIsFocused();
 
+  const handleProgressChange = useCallback((_offset: number, absoluteProgress: number) => {
+    const index = Math.round(absoluteProgress);
+    setCurrentIndex((prev) => (prev !== index ? index : prev));
+  }, []);
+
   const renderItem = useCallback(
     ({ item }: { item: string }) => {
       const event = events.byId[item];
@@ -82,11 +87,7 @@ const HomeCarousel = (props: Props) => {
         containerStyle={{ maxHeight: 204 }}
         onScrollStart={() => setIsDragging(true)}
         onScrollEnd={() => setIsDragging(false)}
-        onSnapToItem={(index) => setCurrentIndex(index)}
-        // onProgressChange={(_o, _p) => {
-        //   const current = carouselRef.current?.getCurrentIndex() || 0;
-        //   setCurrentIndex((prev) => (current !== prev ? current : prev));
-        // }}
+        onProgressChange={handleProgressChange}
       />
       <Spacer spacing={8} />
       {events.ids.length !== 0 ? (
