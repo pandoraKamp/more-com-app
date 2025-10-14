@@ -5,6 +5,7 @@ import { useT } from '@transifex/react';
 
 import { Theme } from '@theme';
 import { CATEGORY_TILE_IMAGES, CATEGORY_TILE_TITLES, Category } from '../../constants/search';
+import Spacer from '@components/Spacer';
 
 type Props = {
   categoryId: Category;
@@ -29,6 +30,7 @@ const CategoryChip = (props: Props) => {
   ) : (
     <Pressable style={styles.container} onPress={handlePress}>
       <Image source={tileImage} style={{ width: 24, height: 24 }} />
+      <Spacer spacing={4} horizontal />
       <Text style={styles.title}>{t(CATEGORY_TILE_TITLES[categoryId])}</Text>
     </Pressable>
   );
