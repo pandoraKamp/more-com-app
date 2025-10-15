@@ -23,7 +23,7 @@ const FavouritesEmptyState = (props: FavouritesEmptyStateProps) => {
         <Text style={styles.title}>{t('No favourites yet? Let’s change that!')}</Text>
         <Spacer spacing={8} />
         <Text style={styles.subtitle}>{t('Εxplore events and save the ones you love.')}</Text>
-        <Spacer spacing={24} />
+        <Spacer spacing={16} />
         <PrimaryButton primaryLabel={t('Explore events')} onPress={onPress} fitContent />
       </View>
     </>
