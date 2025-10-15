@@ -21,51 +21,49 @@ const LoginPromptScreen = ({ tabName }) => {
 
   const UI_MAPPER = {
     ['Favourites']: {
-      title: t('Sign in or create an account to keep all your favourites in one place!'),
+      title: (
+        <Text style={styles.subtitle}>
+          {t('Sign in or create an account to keep all your favourites in one place!')}
+        </Text>
+      ),
       image: require('../../assets/images/favs_3d.png'),
     },
     ['Orders']: {
-      title: t('Sign in or create an account to manage all your orders easily!'),
+      title: <Text style={styles.subtitle}>{t('Sign in or create an account to manage all your orders easily!')}</Text>,
       image: require('../../assets/images/orders_3d.png'),
+    },
+    ['Profile']: {
+      header: <ProfileHeader />,
+      title: (
+        <Text style={styles.subtitle}>
+          {t('Sign in or create an account to customize your profile and preferences!')}
+        </Text>
+      ),
+      image: require('../../assets/images/profile_3d.png'),
     },
   };
 
-  if (tabName === 'Profile') {
-    return (
-      <View style={[styles.container, { paddingTop: top }]}>
-        <ProfileHeader />
-        <View style={styles.profileContainer}>
-          <Image source={require('../../assets/images/profile_3d.png')} style={styles.image} resizeMode="contain" />
+  return (
+    <>
+      <View style={[styles.container, { paddingTop: top, justifyContent: 'space-between' }]}>
+        <LottieView
+          source={gradient}
+          autoPlay
+          loop
+          renderMode="SOFTWARE"
+          style={[StyleSheet.absoluteFillObject, { transform: [{ scale: 1.2 }] }]}
+        />
+        <View style={{ alignSelf: 'flex-end' }}>{UI_MAPPER?.[tabName]?.header}</View>
+        <View style={styles.innerContainer}>
+          <Image source={UI_MAPPER?.[tabName]?.image} style={styles.image} resizeMode="contain" />
           <Spacer spacing={8} />
-          <Text style={styles.subtitle}>
-            {t('Sign in or create an account to customize your profile and preferences!')}
-          </Text>
+          {UI_MAPPER?.[tabName]?.title}
           <Spacer spacing={24} />
           <PrimaryButton primaryLabel={t('Sign up')} onPress={() => login()} fitContent />
-          <View />
         </View>
+        <View />
       </View>
-    );
-  }
-
-  return (
-    <View style={[styles.container, { paddingTop: top, justifyContent: 'center' }]}>
-      <LottieView
-        source={gradient}
-        autoPlay
-        loop
-        renderMode="SOFTWARE"
-        style={[StyleSheet.absoluteFillObject, { transform: [{ scale: 1.2 }] }]}
-      />
-      <View style={[styles.innerContainer, { backgroundColor: Theme.colors.white }]}>
-        <Image source={UI_MAPPER?.[tabName]?.image} style={styles.image} resizeMode="contain" />
-        <Spacer spacing={8} />
-        <Text style={styles.subtitle}>{UI_MAPPER?.[tabName]?.title}</Text>
-        <Spacer spacing={24} />
-        <PrimaryButton primaryLabel={t('Sign up')} onPress={() => login()} />
-      </View>
-      <View />
-    </View>
+    </>
   );
 };
 
