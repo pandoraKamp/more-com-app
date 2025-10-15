@@ -31,7 +31,7 @@ const SortingFilter = () => {
       <Spacer spacing={8} />
       <View style={styles.row}>
         <FilterOption
-          label={t('Random')}
+          label={t('Default')}
           selected={sortingValue === SORTING_VALUES.DEFAULT}
           onPress={() => onChange(SORTING_VALUES.DEFAULT)}
         />
