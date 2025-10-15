@@ -1,9 +1,10 @@
-import { StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 import { MoreIcons } from '@components/icons';
 import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
+import { Pressable } from 'react-native-gesture-handler';
 
 type ImagePickerOptionProps = {
   iconName: string;
@@ -14,11 +15,11 @@ type ImagePickerOptionProps = {
 const ImagePickerOption = (props: ImagePickerOptionProps) => {
   const { iconName, title, onPress } = props;
   return (
-    <TouchableOpacity style={styles.container} onPress={onPress}>
+    <Pressable style={styles.container} onPress={onPress}>
       <MoreIcons name={iconName} size={24} color={Theme.colors.black}/>
       <Spacer spacing={8} horizontal />
       <Text style={styles.title}>{title}</Text>
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 
