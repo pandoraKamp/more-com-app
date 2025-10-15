@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { SectionList, Text, StyleSheet, Platform } from 'react-native';
+import React, { useCallback, useMemo, useState } from 'react';
+import { SectionList, Text, StyleSheet } from 'react-native';
 import { useT } from '@transifex/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
@@ -18,8 +18,9 @@ import Error from '@components/errorHandling/Error';
 
 import { ORDER_TYPES } from '../../constants/orders';
 import { Theme } from '@theme';
+import { PROFILE_ROUTES } from '../../constants/routes';
 
-const OrderHistory = () => {
+const OrderHistory = ({ navigation }) => {
   const t = useT();
   const { setUser, user } = useUserStore();
   const [selectedMode, setSelectedMode] = useState(ORDER_TYPES.ACTIVE);
@@ -208,7 +209,7 @@ const OrderHistory = () => {
 
   const totalItems = sections.reduce((sum, s) => sum + (s.data?.length ?? 0), 0);
 
-  if (!mobile || isError || ordersError) {
+  if (!mobile) {
     return (
       <Container>
         <Header title="Orders" canGoBack={false} isLoading={false} />
@@ -218,7 +219,27 @@ const OrderHistory = () => {
           onActivePress={() => onSwitchPress(ORDER_TYPES.ACTIVE)}
           isLoading={false}
         />
-        <Error label={'Reload your orders'} onPressTryAgain={onRefresh} />
+        <Error
+          title={t('Mobile number missing')}
+          subtitle={t('To view your orders, add to your profile the mobile number used to book your tickets.')}
+          label={t('Go to profile')}
+          onPressTryAgain={() => navigation.navigate('ProfileStack', { screen: PROFILE_ROUTES.MY_PROFILE })}
+        />
+      </Container>
+    );
+  }
+
+  if (isError || ordersError) {
+    return (
+      <Container>
+        <Header title="Orders" canGoBack={false} isLoading={false} />
+        <OrdersSwitch
+          selectedMode={selectedMode}
+          onPastPress={() => onSwitchPress(ORDER_TYPES.PAST)}
+          onActivePress={() => onSwitchPress(ORDER_TYPES.ACTIVE)}
+          isLoading={false}
+        />
+        <Error title={t('Something went wrong.')} label={t('Reload your orders')} onPressTryAgain={onRefresh} />
       </Container>
     );
   }
