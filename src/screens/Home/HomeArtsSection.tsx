@@ -5,7 +5,7 @@ import Config from 'react-native-config';
 import { useEventStore, useUserStore } from '@store';
 
 import Spacer from '@components/Spacer';
-import HomeArtCard from './HomeArtsCard';
+import GenericCard from '@screens/Search/GenericCard';
 
 type HomeSectionProps = {
   sectionEvents: number[];
@@ -43,14 +43,14 @@ const HomeArtsSection = (props: HomeSectionProps) => {
             const isLast = index === item.length - 1;
             return (
               <View key={eventId} style={{ marginTop: isFirst ? 0 : 4, marginBottom: isLast ? 0 : 4 }}>
-                <HomeArtCard
+                <GenericCard
                   id={eventId}
                   imageUrl={event?.imageUrl}
                   title={event?.name}
                   dates={event?.dates}
                   venue={event?.venue}
                   isFavorite={isFav}
-                  onPressHeart={onPressHeart}
+                  onHeartPress={onPressHeart}
                   isLoading={isLoading}
                   url={`${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${
                     event?.redirectUrl
