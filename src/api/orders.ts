@@ -43,6 +43,7 @@ export const getOrders = async ({ isPast, page }: { isPast?: boolean; page?: num
         pageNumber: page,
         past: isPast,
         pageSize: 20,
+        expand: true,
       },
     });
     return response.data;
