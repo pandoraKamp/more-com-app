@@ -7,10 +7,12 @@ import Container from '@components/Container';
 import CustomSwitch from '@components/switch/CustomSwitch';
 
 import { Theme } from '@theme';
+import { useUserStore } from '@store';
 
 const NotificationSettings = () => {
   const t = useT();
-  const [isOn, setIsOn] = useState(false);
+  const { hasAcceptedNotifications } = useUserStore();
+  const [isOn, setIsOn] = useState(hasAcceptedNotifications);
   const onToggle = () => {
     setIsOn(!isOn);
   };

@@ -44,6 +44,8 @@ type UserStore = {
   hasAcceptedCookies: boolean;
   setHasAcceptedCookies: (accepted: boolean) => void;
   hasCompletedOnboarding: boolean;
+  setHasAcceptedNotifications: (accepted: boolean) => void;
+  hasAcceptedNotifications: boolean;
   setHasCompletedOnboarding: (completed: boolean) => void;
   hasCompletedLocationStep: boolean;
   setHasCompletedLocationStep: (completed: boolean) => void;
@@ -85,6 +87,8 @@ export const useUserStore = create<UserStore>()(
       setCurrentUrl: (url) => set({ currentUrl: url }),
       hasAcceptedCookies: false,
       setHasAcceptedCookies: (accepted) => set({ hasAcceptedCookies: accepted }),
+      hasAcceptedNotifications: false,
+      setHasAcceptedNotifications: (accepted) => set({ hasAcceptedNotifications: accepted }),
       hasCompletedOnboarding: false,
       setHasCompletedOnboarding: (completed) => set({ hasCompletedOnboarding: completed }),
       hasCompletedLocationStep: false,
@@ -132,6 +136,7 @@ export const useUserStore = create<UserStore>()(
         hasCompletedSignInStep,
         hasCompletedBiometricsStep,
         hasCompletedQuickPinStep,
+        hasAcceptedNotifications,
         quickPin,
       }) => ({
         selectedLanguage,
@@ -143,6 +148,7 @@ export const useUserStore = create<UserStore>()(
         hasCompletedSignInStep,
         hasCompletedBiometricsStep,
         hasCompletedQuickPinStep,
+        hasAcceptedNotifications,
         quickPin,
       }),
     },

@@ -13,10 +13,11 @@ import { useNotificationsStore, useUserStore } from '@store';
 
 const NotificationsPremissions = () => {
   const t = useT();
-  const { setHasCompletedNotificationStep } = useUserStore();
+  const { setHasCompletedNotificationStep, setHasAcceptedNotifications } = useUserStore();
   const { setVisitorNotificationId } = useNotificationsStore();
 
-  const pressHandler = () => {
+  const handleSkip = () => {
+    setHasAcceptedNotifications(false);
     setHasCompletedNotificationStep(true);
     setVisitorNotificationId(newGuid());
   };
@@ -38,6 +39,21 @@ const NotificationsPremissions = () => {
       subtitle: 'Keep on track with helpful reminders for your events.',
     },
   ];
+
+  const handleNotificationsPress = () => {
+    requestNotificationPermission(
+      () => {
+        setHasAcceptedNotifications(true);
+        setHasCompletedNotificationStep(true);
+        setVisitorNotificationId(newGuid());
+      },
+      () => {
+        setHasAcceptedNotifications(false);
+        setHasCompletedNotificationStep(true);
+        setVisitorNotificationId(newGuid());
+      },
+    );
+  };
 
   return (
     <View style={styles.container}>
@@ -61,9 +77,9 @@ const NotificationsPremissions = () => {
       </ScrollView>
       <View style={{ paddingHorizontal: 16 }}>
         <Spacer spacing={24} />
-        <PrimaryButton primaryLabel="Allow notifications" onPress={() => requestNotificationPermission(pressHandler)} />
+        <PrimaryButton primaryLabel="Allow notifications" onPress={handleNotificationsPress} />
         <Spacer spacing={16} />
-        <SecondaryButton label="Skip for now" onPress={pressHandler} />
+        <SecondaryButton label="Skip for now" onPress={handleSkip} />
       </View>
     </View>
   );
