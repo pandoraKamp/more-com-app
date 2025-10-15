@@ -81,7 +81,6 @@ const OrderDetailsScreen = ({ navigation }) => {
     }
 
     if (
-      loadRequest.url.includes('accounts.google.com') ||
       loadRequest.url.includes('receipt.aspx') ||
       loadRequest.url.includes('invoiceDownload.ashx')
     ) {
@@ -137,6 +136,9 @@ const OrderDetailsScreen = ({ navigation }) => {
         onShouldStartLoadWithRequest={onOpenExternalLink}
         onNavigationStateChange={(e) => {
           if (e.url.includes('GetAppleWalletPass')) {
+            return;
+          }
+          if (e.url.includes('pay.google.com')) {
             return;
           }
           if (e.url.includes('pdf')) {

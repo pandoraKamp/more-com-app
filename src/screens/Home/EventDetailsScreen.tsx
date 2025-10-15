@@ -277,7 +277,6 @@ const EventDetailsScreen = ({ navigation }) => {
     }
 
     if (
-      loadRequest.url.includes('accounts.google.com') ||
       loadRequest.url.includes('receipt.aspx') ||
       loadRequest.url.includes('invoiceDownload.ashx')
     ) {
@@ -379,16 +378,15 @@ const EventDetailsScreen = ({ navigation }) => {
             if (e.url.includes('GetAppleWalletPass')) {
               return;
             }
+            if (e.url.includes('pay.google.com')) {
+              return;
+            }
             if (e.url === ticketsUrl) {
               setCurrentUrl(url);
               return;
             }
             // If Challenge page is loading, stop it and trigger login
-            if (
-              e.url.includes('Challenge') ||
-              e.url.includes('Login') ||
-              (e.url.includes('authorize') && !authCookie)
-            ) {
+            if (e.url.includes('Challenge') && !authCookie) {
               webViewRef.current?.stopLoading();
               if (!blockChallengeNavigation) {
                 // Trigger login flow
