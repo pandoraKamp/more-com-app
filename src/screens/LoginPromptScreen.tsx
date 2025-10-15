@@ -54,7 +54,7 @@ const LoginPromptScreen = ({ tabName }) => {
           style={[StyleSheet.absoluteFillObject, { transform: [{ scale: 1.2 }] }]}
         />
         <View style={{ alignSelf: 'flex-end' }}>{UI_MAPPER?.[tabName]?.header}</View>
-        <View style={styles.innerContainer}>
+        <View style={[styles.innerContainer, tabName === 'Profile' ? { top: -40 } : {}]}>
           <Image source={UI_MAPPER?.[tabName]?.image} style={styles.image} resizeMode="contain" />
           <Spacer spacing={8} />
           {UI_MAPPER?.[tabName]?.title}
