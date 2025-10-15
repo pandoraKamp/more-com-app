@@ -56,7 +56,7 @@ const SearchLandingScreen = () => {
       return (
         <>
           <View style={{ paddingHorizontal: 16 }}>
-            <SearchHeader onPress={() => navigation.navigate('SearchScreen')} />
+            <SearchHeader onPress={() => navigation.navigate('SearchScreen')} hasBackButton={false} />
           </View>
           {selectedCountry === 'GR' && (
             <>

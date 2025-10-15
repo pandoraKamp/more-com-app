@@ -13,11 +13,12 @@ import { Theme } from '@theme';
 
 type SearchHeaderProps = {
   redirectUrl?: string | boolean;
-  onPress: () => void;
   opacity?: any;
+  hasBackButton?: boolean;
+  onPress: () => void;
 };
 
-const SearchHeader = ({ redirectUrl, onPress, opacity }: SearchHeaderProps) => {
+const SearchHeader = ({ redirectUrl, hasBackButton = true, onPress, opacity }: SearchHeaderProps) => {
   const navigation = useNavigation();
   const t = useT();
   const { resetFilters } = useEventStore();
@@ -44,14 +45,18 @@ const SearchHeader = ({ redirectUrl, onPress, opacity }: SearchHeaderProps) => {
     <View style={{ backgroundColor: Theme.colors.grey[300] }}>
       <Spacer spacing={24} />
       <View style={styles.header}>
-        <IconButton
-          size={24}
-          name="chevron-left"
-          color={Theme.colors.darkBlue[900]}
-          onPress={handleBack}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        />
-        <Spacer spacing={12} horizontal />
+        {hasBackButton ? (
+          <>
+            <IconButton
+              size={24}
+              name="chevron-left"
+              color={Theme.colors.darkBlue[900]}
+              onPress={handleBack}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            />
+            <Spacer spacing={12} horizontal />
+          </>
+        ) : null}
         <Animated.View style={[styles.inputWrap, opacity]}>
           <TouchableOpacity style={styles.inputContainer} onPress={onPress}>
             <MoreIcons name="search" size={24} color={Theme.colors.darkBlue[900]} />
@@ -98,7 +103,5 @@ const styles = StyleSheet.create({
 export default memo(
   SearchHeader,
   (prev, next) =>
-    prev.onPress === next.onPress &&
-    prev.redirectUrl === next.redirectUrl &&
-    prev.opacity === next.opacity,
+    prev.onPress === next.onPress && prev.redirectUrl === next.redirectUrl && prev.opacity === next.opacity,
 );
