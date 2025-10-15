@@ -114,7 +114,7 @@ const HomeScreen = () => {
 
   const SectionListFooter = useMemo(
     () => () => {
-      return <Spacer spacing={112} />;
+      return <Spacer spacing={74} />;
     },
     [],
   );

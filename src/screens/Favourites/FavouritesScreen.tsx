@@ -19,7 +19,7 @@ import { TOAST_TYPES } from '@components/toasts/toastTypes';
 import { HomeToastTypes } from '../../constants/toast';
 import { Theme } from '@theme';
 
-const Footer = ({ tabBarHeight }: { tabBarHeight: number }) => <Spacer spacing={120 + tabBarHeight + 16} />;
+const Footer = () => <Spacer spacing={74} />;
 const Separator = () => <Spacer spacing={8} />;
 
 const skeletonItems = [
@@ -103,7 +103,7 @@ const FavouritesScreen = ({ navigation }) => {
         contentContainerStyle={{ paddingHorizontal: 16 }}
         showsVerticalScrollIndicator={false}
         ItemSeparatorComponent={Separator}
-        ListFooterComponent={() => <Footer tabBarHeight={tabBarHeight} />}
+        ListFooterComponent={Footer}
         initialNumToRender={20}
         maxToRenderPerBatch={20}
         windowSize={12}

@@ -157,7 +157,7 @@ const OrderHistory = () => {
   );
 
   const Separator = useMemo(() => () => <Spacer spacing={16} />, []);
-  const Footer = useMemo(() => () => <Spacer spacing={82} />, []);
+  const Footer = useMemo(() => () => <Spacer spacing={74} />, []);
 
   const renderSectionHeader = useMemo(
     () =>

@@ -145,7 +145,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
     }
   }, [isAuthenticated]);
 
-  const Footer = useCallback(() => <Spacer spacing={120 + bottom} />, [bottom]);
+  const Footer = useCallback(() => <Spacer spacing={74} />, []);
   // Restore previous category when navigating back
   useEffect(() => {
     return () => {
@@ -270,49 +270,52 @@ const ExploreScreen = ({ route, navigation }: any) => {
     [events.byId, favourites.ids, selectedCountry, selectedLanguage, onHeartPress],
   );
 
-  if (!shouldRunFiltering && isFocused) {
-    return <ExploreSkeleton />;
-  }
-
   return (
-    <View style={[styles.container]}>
-      <AnimatedHeader
-        navigation={navigation}
-        redirectUrl={redirectUrl}
-        categoryId={categoryId}
-        isAllEvents={isAllEvents}
-        onPressFilters={onPressFilters}
-        scrollY={scrollY}
-        listPaddingTop={listPaddingTop}
-      />
-      <Animated.FlatList
-        ref={flatListRef}
-        data={displayData}
-        bounces={false}
-        keyExtractor={keyExtractor}
-        renderItem={renderItem}
-        getItemLayout={getItemLayout}
-        ListEmptyComponent={EmptyState}
-        ListHeaderComponent={AnimatedSpacer}
-        onEndReached={() => setPage((p) => p + 1)}
-        onEndReachedThreshold={0.5}
-        showsVerticalScrollIndicator={false}
-        ItemSeparatorComponent={Separator}
-        ListFooterComponent={Footer}
-        initialNumToRender={15}
-        maxToRenderPerBatch={10}
-        windowSize={10}
-        removeClippedSubviews={true}
-        updateCellsBatchingPeriod={50}
-        keyboardShouldPersistTaps="handled"
-        onScroll={scrollHandler}
-        scrollEventThrottle={16}
-      />
-
+    <>
+      <View style={[styles.container]}>
+        {!shouldRunFiltering && isFocused ? (
+          <ExploreSkeleton />
+        ) : (
+          <>
+            <AnimatedHeader
+              navigation={navigation}
+              redirectUrl={redirectUrl}
+              categoryId={categoryId}
+              isAllEvents={isAllEvents}
+              onPressFilters={onPressFilters}
+              scrollY={scrollY}
+              listPaddingTop={listPaddingTop}
+            />
+            <Animated.FlatList
+              ref={flatListRef}
+              data={displayData}
+              bounces={false}
+              keyExtractor={keyExtractor}
+              renderItem={renderItem}
+              getItemLayout={getItemLayout}
+              ListEmptyComponent={EmptyState}
+              ListHeaderComponent={AnimatedSpacer}
+              onEndReached={() => setPage((p) => p + 1)}
+              onEndReachedThreshold={0.5}
+              showsVerticalScrollIndicator={false}
+              ItemSeparatorComponent={Separator}
+              ListFooterComponent={Footer}
+              initialNumToRender={15}
+              maxToRenderPerBatch={10}
+              windowSize={10}
+              removeClippedSubviews={false}
+              updateCellsBatchingPeriod={50}
+              keyboardShouldPersistTaps="handled"
+              onScroll={scrollHandler}
+              scrollEventThrottle={16}
+            />
+          </>
+        )}
+        <FiltersSheet ref={actionSheetRef} onDismiss={onDismissFilters} />
+        <LoginPrompt ref={favsRef} onDismiss={() => favsRef?.current?.hide()} />
+      </View>
       <MapButton />
-      <FiltersSheet ref={actionSheetRef} onDismiss={onDismissFilters} />
-      <LoginPrompt ref={favsRef} onDismiss={() => favsRef?.current?.hide()} />
-    </View>
+    </>
   );
 };
 
