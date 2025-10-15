@@ -6,9 +6,32 @@ import Spacer from '@components/Spacer';
 import OrderStatus from './OrderStatus';
 
 import { Theme } from '@theme';
+import { ORDER_STATUS } from '../../constants/orders';
 
 const OrderHeader = ({ id, status, tickets, icon, hasExtraIcon, extraInfo, extraIcon }) => {
   const t = useT();
+
+  const Ticket = (
+    <View style={styles.simpleRow}>
+      {tickets > 0 && (
+        <>
+          <Text style={[styles.text, styles.label]}>{tickets}</Text>
+          <Spacer spacing={2} horizontal />
+          <MoreIcons name={icon} size={24} color={Theme.colors.purple[500]} />
+        </>
+      )}
+      {hasExtraIcon ? (
+        <>
+          <Spacer spacing={8} horizontal />
+          <View style={styles.row}>
+            <Text style={[styles.text, styles.label]}>{extraInfo}</Text>
+            <Spacer spacing={2} horizontal />
+            <MoreIcons name={extraIcon} size={24} color={Theme.colors.purple[500]} />
+          </View>
+        </>
+      ) : null}
+    </View>
+  );
 
   return (
     <>
@@ -16,28 +39,10 @@ const OrderHeader = ({ id, status, tickets, icon, hasExtraIcon, extraInfo, extra
         <Text style={styles.text}>
           {t('Order No:')} {id}
         </Text>
-        <OrderStatus status={status} />
+        {status === ORDER_STATUS.COMPLETED ? Ticket : <OrderStatus status={status} />}
       </View>
       <Spacer spacing={4} />
-      <View style={styles.simpleRow}>
-        {tickets > 0 && (
-          <>
-            <Text style={[styles.text, styles.label]}>{tickets}</Text>
-            <Spacer spacing={2} horizontal />
-            <MoreIcons name={icon} size={24} color={Theme.colors.purple[500]} />
-          </>
-        )}
-        {hasExtraIcon ? (
-          <>
-            <Spacer spacing={8} horizontal />
-            <View style={styles.row}>
-              <Text style={[styles.text, styles.label]}>{extraInfo}</Text>
-              <Spacer spacing={2} horizontal />
-              <MoreIcons name={extraIcon} size={24} color={Theme.colors.purple[500]} />
-            </View>
-          </>
-        ) : null}
-      </View>
+      <View style={styles.simpleRow}>{status === ORDER_STATUS.PENDING ? Ticket : null}</View>
     </>
   );
 };
