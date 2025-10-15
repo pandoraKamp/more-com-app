@@ -212,7 +212,7 @@ const OrderHistory = ({ navigation }) => {
 
   const totalItems = sections.reduce((sum, s) => sum + (s.data?.length ?? 0), 0);
 
-  if (!mobile) {
+  if (!isLoading && !mobile) {
     return (
       <Container>
         <Header title="Orders" canGoBack={false} isLoading={false} />

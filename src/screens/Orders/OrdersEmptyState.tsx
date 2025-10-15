@@ -1,17 +1,44 @@
+import { PrimaryButton } from '@components/buttons';
 import { MoreIcons } from '@components/icons';
 import Spacer from '@components/Spacer';
+import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
+import { useNavigation } from '@react-navigation/native';
+import { useEventStore } from '@store';
 import { Theme } from '@theme';
 import { useT } from '@transifex/react';
+import { useCallback } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-
-const OrdersEmptyState = () => {
+const OrdersEmptyState = ({ selected, onPress }: { selected: string; onPress: () => void }) => {
   const t = useT();
+  const tabBarHeight = useBottomTabBarHeight();
+  const navigation = useNavigation();
+  const { setSelectedCategory } = useEventStore();
 
-  return (
-    <>
+  const handleNavigation = useCallback(() => {
+    setSelectedCategory('all');
+    navigation.navigate('SearchStack', {
+      screen: 'ExploreScreen',
+      params: { redirectUrl: 'FavouritesStack' },
+    });
+  }, [navigation, setSelectedCategory]);
+
+  return selected === 'active' ? (
+    <View style={{ flex: 1, justifyContent: 'center', alignContent: 'center', paddingBottom: tabBarHeight + 16 }}>
       <Spacer spacing={24} />
-      <Spacer spacing={150} />
+      <View style={styles.container}>
+        <MoreIcons size={64} name="ticket" color={Theme.colors.grey[700]} />
+        <Spacer spacing={8} />
+        <Text style={styles.title}>{t('Nothing planned?')}</Text>
+        <Spacer spacing={8} />
+        <Text style={styles.subtitle}>{t('Time to book tickets for your next event.')}</Text>
+        <Spacer spacing={16} />
+        <PrimaryButton primaryLabel={t('Explore events')} onPress={handleNavigation} fitContent />
+      </View>
+    </View>
+  ) : (
+    <View style={{ flex: 1, justifyContent: 'center', alignContent: 'center', paddingBottom: tabBarHeight + 16 }}>
+      <Spacer spacing={24} />
       <View style={styles.container}>
         <MoreIcons size={64} name="ticket" color={Theme.colors.grey[700]} />
         <Spacer spacing={8} />
@@ -19,13 +46,13 @@ const OrdersEmptyState = () => {
         <Spacer spacing={8} />
         <Text style={styles.subtitle}>{t('Check back after your next event!')}</Text>
       </View>
-    </>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    flax: 1,
+    flex: 1,
     borderRadius: 8,
     padding: 24,
     alignItems: 'center',
