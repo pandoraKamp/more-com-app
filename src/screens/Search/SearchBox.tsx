@@ -59,7 +59,9 @@ const SearchBox = forwardRef<TextInput, SearchBoxProps>((props, ref) => {
               autoFocus={true}
             />
           </View>
-          <IconButton name="cross" size={24} color={Theme.colors.darkBlue[300]} onPress={clearInput} />
+          {searchPhrase?.length > 0 ? (
+            <IconButton name="cross" size={24} color={Theme.colors.darkBlue[300]} onPress={clearInput} />
+          ) : null}
         </View>
       </View>
     </>
