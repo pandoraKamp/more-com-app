@@ -1,10 +1,12 @@
 import React, { useMemo } from 'react';
-import { ColorSchemeName, StyleSheet, Text, Pressable, useColorScheme, View, ViewStyle } from 'react-native';
+import { ColorSchemeName, StyleSheet, Text, useColorScheme, View, ViewStyle } from 'react-native';
 import { useT } from '@transifex/react';
-import { Theme } from '@theme';
+import { Pressable } from 'react-native-gesture-handler';
 
 import Spacer from '@components/Spacer';
 import AnimatedSpinner from '@components/spinners/AnimatedSpinner';
+
+import { Theme } from '@theme';
 
 type Props = {
   primaryLabel: string;
