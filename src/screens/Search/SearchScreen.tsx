@@ -60,7 +60,13 @@ const SearchScreen = () => {
   }, [isAuthenticated]);
 
   useEffect(() => {
-    inputRef?.current?.focus();
+    if (isFocused) {
+      // Add delay on Android to ensure screen transition is complete
+      const timeout = setTimeout(() => {
+        inputRef.current?.focus();
+      }, 100);
+      return () => clearTimeout(timeout);
+    }
   }, [isFocused]);
 
   useEffect(() => {
