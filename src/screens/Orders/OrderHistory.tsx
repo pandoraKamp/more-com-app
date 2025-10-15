@@ -19,6 +19,7 @@ import Error from '@components/errorHandling/Error';
 import { ORDER_TYPES } from '../../constants/orders';
 import { Theme } from '@theme';
 import { PROFILE_ROUTES } from '../../constants/routes';
+import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 
 const OrderHistory = ({ navigation }) => {
   const t = useT();
@@ -38,6 +39,7 @@ const OrderHistory = ({ navigation }) => {
   const [hasSeasonPast, setHasSeasonPast] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
+  const tabBarHeight = useBottomTabBarHeight();
 
   const orders = useMemo(() => {
     return selectedMode === ORDER_TYPES.ACTIVE ? activeTickets : pastTickets;
@@ -158,11 +160,12 @@ const OrderHistory = ({ navigation }) => {
   );
 
   const Separator = useMemo(() => () => <Spacer spacing={16} />, []);
-  const Footer = useMemo(() => () => <Spacer spacing={74} />, []);
+  const Footer = useMemo(() => () => <Spacer spacing={tabBarHeight + 74} />, [tabBarHeight]);
 
   const renderSectionHeader = useMemo(
     () =>
       ({ title }: { title: string }) => {
+        if (selectedMode === ORDER_TYPES.PAST) return;
         const currentHasSeason = selectedMode === ORDER_TYPES.ACTIVE ? hasSeasonActive : hasSeasonPast;
         return currentHasSeason ? (
           <>
@@ -264,7 +267,27 @@ const OrderHistory = ({ navigation }) => {
           style={{ flexGrow: 1 }}
           showsVerticalScrollIndicator={false}
           stickySectionHeadersEnabled={false}
-          sections={sections}
+          sections={[
+            ...((selectedMode === ORDER_TYPES.ACTIVE ? hasSeasonActive : false)
+              ? [
+                  {
+                    id: 1,
+                    title: t('Season tickets'),
+                    length: response?.pagination.seasonOrderCount,
+                    data:
+                      selectedMode === ORDER_TYPES.ACTIVE
+                        ? seasonTickets?.allIds || []
+                        : pastSeasonTickets?.allIds || [],
+                  },
+                ]
+              : []),
+            {
+              id: 2,
+              title: t('Tickets'),
+              length: orders?.allIds?.length,
+              data: orders?.allIds || [],
+            },
+          ]}
           renderItem={({ item, section }) => (section.id === 1 ? renderSeasonItem({ item }) : renderItem({ item }))}
           renderSectionFooter={Separator}
           renderSectionHeader={({ section: { title, length } }) => renderSectionHeader({ title, length })}

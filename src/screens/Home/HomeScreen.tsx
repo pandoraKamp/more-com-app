@@ -28,6 +28,7 @@ import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
 import { HomeToastTypes } from '../../constants/toast';
 import { Theme } from '@theme';
+import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 
 const HomeScreen = () => {
   const t = useT();
@@ -62,6 +63,7 @@ const HomeScreen = () => {
   }, [selectedCountry, countries]);
   const toastConfig = getToastConfig(t);
   const {} = useFavourites({ autoLoad: true });
+  const tabBarHeight = useBottomTabBarHeight();
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -114,9 +116,9 @@ const HomeScreen = () => {
 
   const SectionListFooter = useMemo(
     () => () => {
-      return <Spacer spacing={74} />;
+      return <Spacer spacing={tabBarHeight + 74} />;
     },
-    [],
+    [tabBarHeight],
   );
 
   const closeCountryModal = () => {

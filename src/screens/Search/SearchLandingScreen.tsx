@@ -128,7 +128,7 @@ const SearchLandingScreen = () => {
               ))}
             </View>
           </ScrollView>
-          <Spacer spacing={74} />
+          <Spacer spacing={tabBarHeight + 74} />
         </>
       );
     },

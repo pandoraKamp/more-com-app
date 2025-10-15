@@ -19,7 +19,6 @@ import { TOAST_TYPES } from '@components/toasts/toastTypes';
 import { HomeToastTypes } from '../../constants/toast';
 import { Theme } from '@theme';
 
-const Footer = () => <Spacer spacing={74} />;
 const Separator = () => <Spacer spacing={8} />;
 
 const skeletonItems = [
@@ -36,6 +35,8 @@ const FavouritesScreen = ({ navigation }) => {
   const t = useT();
   const { top, bottom } = useSafeAreaInsets();
   const tabBarHeight = useBottomTabBarHeight();
+  
+  const Footer = () => <Spacer spacing={tabBarHeight + 74} />;
 
   const { favourites, setSelectedCategory } = useEventStore();
   const { selectedCountry, selectedLanguage } = useUserStore();

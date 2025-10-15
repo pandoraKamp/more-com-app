@@ -180,6 +180,7 @@ export default function MainNavigator() {
 
 const styles = StyleSheet.create({
   tabBarContainer: {
+    position: 'absolute',
     borderWidth: 0,
     shadowOpacity: 0,
     borderTopWidth: 1,

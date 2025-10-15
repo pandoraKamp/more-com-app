@@ -8,6 +8,7 @@ import { useFormContext } from 'react-hook-form';
 import { useIsFocused, useFocusEffect } from '@react-navigation/native';
 import Config from 'react-native-config';
 import Toast from 'react-native-toast-message';
+import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 
 import { useAuthStore, useEventStore, useUserStore } from '@store';
 import { useFilteredEvents } from '../../hooks/useFilterEvents';
@@ -50,8 +51,8 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const flatListRef = useRef<any>(null);
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const favsRef = useRef<ActionSheetRef>(null);
-  const { top, bottom } = useSafeAreaInsets();
-
+  const { top } = useSafeAreaInsets();
+  const tabBarHeight = useBottomTabBarHeight();
   // Defer filtering until after initial render
   const [shouldRunFiltering, setShouldRunFiltering] = useState(false);
 
@@ -105,10 +106,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
 
   const HEADER_HEIGHT = selectedKeyWord || subCategoryIds.length === 0 ? 112 : 182;
   const nearbyVenueIds = useMemo(
-    () =>
-      shouldRunFiltering && hasSelectedNearMe
-        ? getNearbyVenues(venues.byId, venues.ids, userCoords, 200)
-        : [],
+    () => (shouldRunFiltering && hasSelectedNearMe ? getNearbyVenues(venues.byId, venues.ids, userCoords, 200) : []),
     [shouldRunFiltering, hasSelectedNearMe, userCoords, venues],
   );
 
@@ -212,7 +210,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const sortedEvents = useSortEvents({
     sorting,
     filteredEvents: shouldRunFiltering ? filteredEvents : [],
-    events
+    events,
   });
 
   const [page, setPage] = useState(1);
@@ -314,7 +312,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
         <FiltersSheet ref={actionSheetRef} onDismiss={onDismissFilters} />
         <LoginPrompt ref={favsRef} onDismiss={() => favsRef?.current?.hide()} />
       </View>
-      <MapButton />
+        <MapButton />
     </>
   );
 };
