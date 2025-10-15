@@ -56,6 +56,7 @@ const SearchBox = forwardRef<TextInput, SearchBoxProps>((props, ref) => {
               multiline={false}
               underlineColorAndroid="transparent"
               selectionColor={Theme.colors.darkBlue[900]}
+              autoFocus={true}
             />
           </View>
           <IconButton name="cross" size={24} color={Theme.colors.darkBlue[300]} onPress={clearInput} />
