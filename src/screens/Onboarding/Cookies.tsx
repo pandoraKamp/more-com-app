@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   header: {
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.body1,
     fontFamily: Theme.fonts.fontFamily.semibold,
     color: Theme.colors.darkBlue[900],
   },

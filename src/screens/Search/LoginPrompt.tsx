@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
     width: 84,
   },
   title: {
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.body1,
     fontFamily: Theme.fonts.fontFamily.semibold,
     color: Theme.colors.darkBlue[900],
     textAlign: 'center',

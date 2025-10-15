@@ -58,7 +58,7 @@ const NotificationsPremissions = () => {
   return (
     <View style={styles.container}>
       <Spacer spacing={16} />
-      <Text style={[styles.title, { paddingLeft: 16 }]}>{t('Stay in the loop with notifications')}</Text>
+      <Text style={[styles.header, { paddingLeft: 16 }]}>{t('Stay in the loop with notifications')}</Text>
       <Spacer spacing={16} />
       <Text style={[styles.subtitle, { paddingLeft: 16 }]}>
         {t('Turn on notifications and never miss what matters to you.')}
@@ -95,6 +95,13 @@ const styles = StyleSheet.create({
   image: {
     width: 64,
     height: 65,
+  },
+  header: {
+    color: Theme.colors.darkBlue[500],
+    fontSize: Theme.fonts.fontSize.body1,
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    includeFontPadding: false,
+    lineHeight: 18,
   },
   title: {
     color: Theme.colors.darkBlue[500],

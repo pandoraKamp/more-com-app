@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.body1,
   },
   subtitle: {
     fontFamily: Theme.fonts.fontFamily.normal,
