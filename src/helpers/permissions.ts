@@ -65,7 +65,10 @@ export const requestBiometricsPermissions = async (onPermissionsGranted: () => v
   }
 };
 
-export const requestNotificationPermission = async (onPermissionsGranted: () => void) => {
+export const requestNotificationPermission = async (
+  onPermissionsGranted: () => void,
+  onDeny?: () => void,
+) => {
   try {
     let permissionGranted = false;
 
@@ -73,10 +76,7 @@ export const requestNotificationPermission = async (onPermissionsGranted: () => 
       const { status } = await requestNotifications(['alert', 'sound', 'badge']);
 
       if (status === RESULTS.BLOCKED || status === RESULTS.DENIED) {
-        Alert.alert('Enable Notifications', 'Please enable notifications in settings to stay updated.', [
-          { text: 'Cancel', style: 'cancel', onPress: () => onPermissionsGranted() },
-          { text: 'Open Settings', onPress: () => openSettings().then(() => onPermissionsGranted()) },
-        ]);
+        onDeny?.();
         return;
       }
 
@@ -93,19 +93,15 @@ export const requestNotificationPermission = async (onPermissionsGranted: () => 
           permissionGranted = true;
         } else if (result === RESULTS.BLOCKED) {
           // Permission permanently denied, show alert to open settings
-          Alert.alert(
-            'Enable Notifications',
-            'Please enable notifications in settings to receive important updates.',
-            [
-              { text: 'Cancel', style: 'cancel', onPress: () => onPermissionsGranted() },
-              { text: 'Open Settings', onPress: () => openSettings().then(() => onPermissionsGranted()) },
-            ]
-          );
+          Alert.alert('Enable Notifications', 'Please enable notifications in settings to receive important updates.', [
+            { text: 'Cancel', style: 'cancel', onPress: () => onDeny?.() },
+            { text: 'Open Settings', onPress: () => openSettings().then(() => onDeny?.()) },
+          ]);
           return;
         } else if (result === RESULTS.DENIED) {
           // User denied, but can ask again - continue onboarding
           console.log('Notification permission denied, continuing onboarding');
-          onPermissionsGranted();
+          onDeny?.();
           return;
         }
       } else {
@@ -140,11 +136,11 @@ export const requestNotificationPermission = async (onPermissionsGranted: () => 
     } else {
       // No permission granted, still continue onboarding
       console.log('Notification permission not granted, continuing onboarding');
-      onPermissionsGranted();
+      onDeny?.();
     }
   } catch (error) {
     console.error('Error requesting push notification permission:', error);
-    // Always call callback to continue onboarding even if there's an error
-    onPermissionsGranted();
+    // Call onDeny when there's an error since permission wasn't granted
+    onDeny?.();
   }
 };
