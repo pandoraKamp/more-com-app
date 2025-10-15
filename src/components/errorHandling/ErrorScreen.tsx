@@ -7,7 +7,7 @@ import LottieView from 'lottie-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const errorImage = require('../../../assets/images/errorImage_3d.png');
-const gradient = require('../../../assets/animations/onboarding.json');
+const gradient = require('../../../assets/animations/onboarding_gradient.json');
 
 const ErrorScreen = ({ onPressTryAgain }: { onPressTryAgain: () => void }) => {
   const { top } = useSafeAreaInsets();

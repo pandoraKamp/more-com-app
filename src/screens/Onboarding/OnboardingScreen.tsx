@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Animated, Dimensions, Easing, Platform, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import LocationPremissions from './LocationPermissions';
 import LottieView from 'lottie-react-native';
@@ -13,7 +13,7 @@ import { Theme } from '@theme';
 import Cookies from './Cookies';
 import Spacer from '@components/Spacer';
 
-const animation = require('../../../assets/animations/onboarding.json');
+const animation = require('../../../assets/animations/onboarding_gradient.json');
 
 const OnboardingScreen = ({ navigation }) => {
   const actionSheetRef = useRef<ActionSheetRef>(null);

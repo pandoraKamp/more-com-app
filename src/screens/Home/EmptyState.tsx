@@ -8,7 +8,7 @@ import { Image, Platform, StyleSheet, Text, View } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import CountrySelect from './CountrySelect';
 
-const animation = require('../../../assets/animations/onboarding.json');
+const animation = require('../../../assets/animations/onboarding_gradient.json');
 
 const EmptyState = ({ selectedCountry }: { selectedCountry: string }) => {
   const lottieRef = useRef<LottieView>(null);

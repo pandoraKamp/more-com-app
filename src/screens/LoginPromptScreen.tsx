@@ -12,7 +12,7 @@ import ProfileHeader from './Profile/ProfileHeader';
 
 import { Theme } from '@theme';
 
-const gradient = require('../../assets/animations/onboarding.json');
+const gradient = require('../../assets/animations/in_app_gradient.json');
 
 const LoginPromptScreen = ({ tabName }) => {
   const t = useT();

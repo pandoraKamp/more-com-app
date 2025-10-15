@@ -11,7 +11,7 @@ import LottieView from 'lottie-react-native';
 import { useEffect } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const gradient = require('../../../assets/animations/onboarding.json');
+const gradient = require('../../../assets/animations/onboarding_gradient.json');
 const english_wordings = require('../../../assets/animations/tagline_en.json');
 const greek_wordings = require('../../../assets/animations/tagline_gr.json');
 
