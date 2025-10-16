@@ -41,11 +41,11 @@ const styles = StyleSheet.create({
     color: Theme.colors.black,
     textAlign: 'center',
     fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.body1,
     lineHeight: 24,
   },
   subtitle: {
-    color: Theme.colors.grey[700],
+    color: Theme.colors.grey[900],
     textAlign: 'center',
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,

@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
     color: Theme.colors.darkBlue[900],
     textAlign: 'center',
     fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.body1,
     lineHeight: 18,
   },
   titleContainer: {
