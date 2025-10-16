@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useT } from '@transifex/react';
+import { getVersion } from 'react-native-device-info';
 
 import Header from '../Header';
 import ProfileButton from '../ProfileButton';
@@ -46,7 +47,7 @@ const GeneralSettings = () => {
 
   return (
     <Container>
-      <Header title={t('App information')} canGoBack={true} />
+      <Header title={t('Settings')} canGoBack={true} />
       <Text style={styles.sectionTitle}>{t('App Settings')}</Text>
       <Spacer spacing={8} />
       <View style={styles.subContainer}>
@@ -72,6 +73,12 @@ const GeneralSettings = () => {
         <Spacer spacing={24} />
         <ProfileButton title={t('Privacy Settings')} onPress={onPrivacyPress} />
       </View>
+      <Spacer spacing={24} />
+      <Text style={styles.caption}>
+        {t('Mobile app version')}
+        {` ${getVersion()}`}
+      </Text>
+      <Text style={styles.caption}>{t('Copyright: © 2025 more.com')}</Text>
     </Container>
   );
 };
@@ -83,7 +90,19 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.darkBlue[900],
   },
-  subContainer: { backgroundColor: Theme.colors.white, padding: 16, borderRadius: 8 },
+  subContainer: {
+    backgroundColor: Theme.colors.white,
+    paddingLeft: 12,
+    paddingRight: 8,
+    paddingVertical: 16,
+    borderRadius: 8,
+  },
+  caption: {
+    lineHeight: 18,
+    fontSize: Theme.fonts.fontSize.caption,
+    fontFamily: Theme.fonts.fontFamily.normal,
+    color: Theme.colors.darkBlue[900],
+  },
 });
 
 export default GeneralSettings;
