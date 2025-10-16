@@ -73,7 +73,6 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
   const handleCancel = () => {
     //In case the user dismisses the sheet undo all the changes made
     isDirty && reset(initialValuesRef.current);
-    onDismiss();
   };
 
   const selectedDates = useMemo(() => getSelectedDates(range), [range]);
