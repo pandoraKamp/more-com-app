@@ -63,7 +63,16 @@ const SelectLanguage = () => {
   const LanguageItem = useMemo(
     () =>
       ({ item }: { item: ILanguage }) =>
-        (
+        isLoading ? (
+          <View style={styles.sectionContainer}>
+            <SkeletonContent
+              containerStyle={styles.skeletonText}
+              isLoading={true}
+              boneColor={Theme.colors.grey[600]}
+              layout={[{ key: 'line', width: 200, height: 18, borderRadius: 4 }]}
+            />
+          </View>
+        ) : (
           <TouchableOpacity style={styles.sectionContainer} onPress={() => handleOnLanguagePress(item)}>
             <Text style={styles.sectionTitle}>{t(item.name)}</Text>
             {selectedLanguage.code === item.code ? (
@@ -71,40 +80,32 @@ const SelectLanguage = () => {
             ) : null}
           </TouchableOpacity>
         ),
-    [selectedLanguage, t],
+    [selectedLanguage, t, isLoading],
   );
 
-  const LanguageSkeleton = () => (
-    <View>
-      {Array.from({ length: 6 }).map((_, i) => (
-        <React.Fragment key={i}>
-          <SkeletonContent
-            containerStyle={styles.skeletonText}
-            isLoading={true}
-            boneColor={Theme.colors.grey[600]}
-            layout={[{ key: 'line', width: 200, height: 18, borderRadius: 4 }]}
-          />
+  const Separator = useMemo(
+    () => () => {
+      return (
+        <>
           <Spacer spacing={16} />
           <Divider />
           <Spacer spacing={16} />
-        </React.Fragment>
-      ))}
-    </View>
+        </>
+      );
+    },
+    [],
   );
 
   return (
     <Container>
       <Header title={t('Language')} canGoBack={true} />
-      {isLoading ? (
-        <LanguageSkeleton />
-      ) : (
-        <FlatList
-          data={languages}
-          keyExtractor={(item) => item.code}
-          ItemSeparatorComponent={Divider}
-          renderItem={LanguageItem}
-        />
-      )}
+      <FlatList
+        data={languages}
+        keyExtractor={(item) => item.code}
+        ItemSeparatorComponent={Separator}
+        ListFooterComponent={Separator}
+        renderItem={LanguageItem}
+      />
       <Toast config={toastConfig} />
     </Container>
   );
@@ -112,7 +113,6 @@ const SelectLanguage = () => {
 
 const styles = StyleSheet.create({
   sectionContainer: {
-    paddingVertical: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
