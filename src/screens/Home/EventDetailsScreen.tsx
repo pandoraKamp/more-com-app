@@ -343,7 +343,6 @@ const EventDetailsScreen = ({ navigation }) => {
           source={{
             uri: url ? url : currentUrl,
           }}
-          pullToRefreshEnabled
           originWhitelist={['*']}
           javaScriptEnabled={true}
           allowFileAccess={true}
@@ -407,6 +406,12 @@ const EventDetailsScreen = ({ navigation }) => {
               }
               return;
             }
+
+            // Reset allowReservationNavigation when navigating away from reservation page
+            if (!e.url.includes('reservation') && allowReservationNavigation) {
+              setAllowReservationNavigation(false);
+            }
+
             setCurrentUrl(e.url);
             setCanGoBack(e.canGoBack);
           }}
