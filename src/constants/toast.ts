@@ -6,12 +6,14 @@ export const ProfileToastTypes = {
     text1: 'Your changes were successfully saved!',
     position: TOAST_POSITIONS.TOP,
     topOffset: 26,
+    visibilityTime: 3000,
   },
   [TOAST_TYPES.ERROR]: {
     type: TOAST_TYPES.ERROR,
     text1: 'Something went wrong. Please try again.',
     position: TOAST_POSITIONS.TOP,
     topOffset: 26,
+    visibilityTime: 3000,
   },
 };
 export const SettingsToastTypes = {
@@ -20,12 +22,14 @@ export const SettingsToastTypes = {
     text1: 'Language has been changed successfully!',
     position: TOAST_POSITIONS.TOP,
     topOffset: 26,
+    visibilityTime: 3000,
   },
   [TOAST_TYPES.ERROR]: {
     type: TOAST_TYPES.ERROR,
     text1: 'Something went wrong. Please try again.',
     position: TOAST_POSITIONS.TOP,
     topOffset: 26,
+    visibilityTime: 3000,
   },
 };
 
@@ -35,5 +39,6 @@ export const HomeToastTypes = {
     text1: 'Something went wrong. Please try again.',
     position: TOAST_POSITIONS.TOP,
     topOffset: 60,
+    visibilityTime: 3000,
   },
 };
