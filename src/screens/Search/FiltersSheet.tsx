@@ -25,6 +25,7 @@ import LocationSearchScreen from './LocationSearchScreen';
 import AccessibilityFilter from './AccessibilityFilter';
 import SortingFilter from './SortingFilter';
 import FilterTags from './FilterTags';
+import ButtonPair from '@components/buttons/ButtonPair';
 
 import { FORM_FIELDS } from '../../constants/search';
 
@@ -76,17 +77,16 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
   };
 
   const selectedDates = useMemo(() => getSelectedDates(range), [range]);
-  const selectedAreas = useMemo(() => getSelectedAreas([...areas, ...selectedVenues], venues), [areas, selectedVenues, venues]);
+  const selectedAreas = useMemo(
+    () => getSelectedAreas([...areas, ...selectedVenues], venues),
+    [areas, selectedVenues, venues],
+  );
   const formattedAreas = useMemo(() => getFormattedAreas(selectedAreas), [selectedAreas]);
   const formattedAccessibility = useMemo(
     () => getSelectedAccessibility(hasSelectedParking, hasSelectedSeats, selectedAccessibility),
-    [hasSelectedParking, hasSelectedSeats, selectedAccessibility]
+    [hasSelectedParking, hasSelectedSeats, selectedAccessibility],
   );
   const formattedSorting = useMemo(() => getFormattedStorting(sorting), [sorting]);
-
-  const onSubmit = useCallback(() => {
-    onDismiss();
-  }, [range]);
 
   return (
     <View style={{ width: '100%' }}>
@@ -101,7 +101,7 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
         {!isSeaching ? (
           <>
             <View style={[{ paddingHorizontal: 16, height: '100%' }]}>
-              <BottomSheetHeader title={t('Filters')} onClose={handleCancel} />
+              <BottomSheetHeader title={t('Filters')} onClose={onDismiss} />
               <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1 }}>
                 {tags.length > 0 ? <FilterTags /> : null}
                 <FiltersExpandable
@@ -145,7 +145,15 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
                 </FiltersExpandable>
               </ScrollView>
               <View style={styles.buttonContainer}>
-                <PrimaryButton primaryLabel={'Search'} onPress={handleSubmit(onSubmit)} isDisabled={!isDirty} />
+                <ButtonPair
+                  horizontal
+                  outline={false}
+                  secondaryLabel={t('Clear all')}
+                  primaryLabel={t('Search')}
+                  onSecondaryPress={handleCancel}
+                  onPrimaryPress={handleSubmit(onDismiss)}
+                  isSecondaryDisabled={!isDirty}
+                />
               </View>
             </View>
           </>
@@ -163,8 +171,7 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     paddingTop: 24,
-    alignSelf: 'flex-end',
-    marginBottom: 32,
+    marginBottom: 48,
   },
 });
 
