@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import Config from 'react-native-config';
 import { prefetchConfiguration, authorize, refresh, revoke } from 'react-native-app-auth';
 import httpClient from './httpClient';
+import { useUserStore } from '@store';
 
 const config = {
   issuer: Config.AUTH_ISSUER,
@@ -28,10 +29,11 @@ export async function refreshUserToken({ refreshToken }: { refreshToken: string 
 }
 
 export async function login() {
+  const language = useUserStore.getState().selectedLanguage?.code || 'en';
   try {
     const response = await authorize({
       ...config,
-      additionalParameters: { prompt: 'login' },
+      additionalParameters: { prompt: 'login', culture: language },
       iosPrefersEphemeralSession: true,
     });
     return response;
