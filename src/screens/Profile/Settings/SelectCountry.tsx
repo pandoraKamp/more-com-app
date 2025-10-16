@@ -81,6 +81,7 @@ const SelectCountry = ({ navigation }) => {
         ListHeaderComponent={ListHeader}
         renderItem={renderItem}
         ItemSeparatorComponent={Separator}
+        ListFooterComponent={Separator}
       />
     </Container>
   );
