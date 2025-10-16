@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import LocationPremissions from './LocationPermissions';
 import LottieView from 'lottie-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useIsFocused } from '@react-navigation/native';
 
 import { useUserStore } from '@store';
 
@@ -21,23 +22,30 @@ const OnboardingScreen = ({ navigation }) => {
   const fade = useRef(new Animated.Value(0)).current;
   const { top } = useSafeAreaInsets();
   const { hasAcceptedCookies, hasCompletedLocationStep, hasCompletedNotificationStep } = useUserStore();
+  const isFocused = useIsFocused();
 
   const FIRST_STEP = !hasAcceptedCookies;
   const SECOND_STEP = hasAcceptedCookies && !hasCompletedLocationStep;
   const THIRD_STEP = hasAcceptedCookies && hasCompletedLocationStep && !hasCompletedNotificationStep;
-  const FOURTH_STEP = hasAcceptedCookies && hasCompletedLocationStep && !hasCompletedNotificationStep;
+
+  // Hide ActionSheet when screen loses focus (user navigates away)
+  useEffect(() => {
+    if (!isFocused) {
+      actionSheetRef.current?.hide();
+    }
+  }, [isFocused]);
 
   useEffect(() => {
     if (hasCompletedNotificationStep) {
-      // Pause animation and hide ActionSheet
-      lottieRef.current?.pause();
+      // Mark that we want to navigate once the sheet is fully closed
       actionSheetRef.current?.hide();
-      // Add delay to allow ActionSheet to fully close before navigating
-      setTimeout(() => {
-        navigation.navigate('LoginScreen');
-      }, 300);
     }
-  }, [hasCompletedNotificationStep, navigation]);
+  }, [hasCompletedNotificationStep, actionSheetRef]);
+
+  // ActionSheet onClose will run after it's fully closed
+  const handleActionSheetClose = () => {
+      navigation.navigate('LoginScreen');
+  };
 
   useEffect(() => {
     const id = setTimeout(() => {
@@ -60,20 +68,23 @@ const OnboardingScreen = ({ navigation }) => {
       <Animated.View style={{ opacity: fade, width: '100%', height: '100%' }}>
         <LottieView ref={lottieRef} source={animation} autoPlay={false} loop style={styles.lottie} resizeMode="cover" />
       </Animated.View>
-      <View style={{ width: '100%' }}>
-        <ActionSheet
-          ref={actionSheetRef}
-          gestureEnabled={false}
-          closable={false}
-          defaultOverlayOpacity={0}
-          safeAreaInsets={{ top, bottom: 0, left: 0, right: 0 }}
-        >
-          {FIRST_STEP ? <Cookies /> : null}
-          {SECOND_STEP ? <LocationPremissions /> : null}
-          {THIRD_STEP ? <NotificationsPremissions /> : null}
-          {FIRST_STEP || SECOND_STEP || THIRD_STEP || FOURTH_STEP ? <Spacer spacing={32} /> : null}
-        </ActionSheet>
-      </View>
+      {isFocused && (
+        <View style={{ width: '100%' }}>
+          <ActionSheet
+            ref={actionSheetRef}
+            gestureEnabled={false}
+            closable={false}
+            defaultOverlayOpacity={0}
+            safeAreaInsets={{ top, bottom: 0, left: 0, right: 0 }}
+            onClose={handleActionSheetClose}
+          >
+            {FIRST_STEP ? <Cookies /> : null}
+            {SECOND_STEP ? <LocationPremissions /> : null}
+            {THIRD_STEP ? <NotificationsPremissions /> : null}
+            <Spacer spacing={32} />
+          </ActionSheet>
+        </View>
+      )}
     </View>
   );
 };
