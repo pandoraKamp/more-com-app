@@ -21,7 +21,7 @@ const LoginPrompt = forwardRef<ActionSheetRef, LoginPromptProps>((props, ref) =>
 
   return (
     <View style={{ width: '100%' }}>
-      <ActionSheet ref={ref} gestureEnabled indicatorStyle={styles.indicator} onClose={onDismiss}>
+      <ActionSheet ref={ref} gestureEnabled={false} indicatorStyle={styles.indicator} onClose={onDismiss}>
         <View style={styles.container}>
           <Spacer spacing={24} />
           <Image source={require('../../../assets/images/profile_3d.png')} resizeMode="contain" style={styles.image} />
@@ -33,7 +33,7 @@ const LoginPrompt = forwardRef<ActionSheetRef, LoginPromptProps>((props, ref) =>
           <Spacer spacing={24} />
           <PrimaryButton primaryLabel={t('Sign up')} onPress={onPrimaryPress} />
           <Spacer spacing={16} />
-          <SecondaryButton label={t('Continue as a guest')} onPress={onSecondaryPress} outline/>
+          <SecondaryButton label={t('Continue as a guest')} onPress={onSecondaryPress} outline />
         </View>
         <Spacer spacing={32} />
       </ActionSheet>
