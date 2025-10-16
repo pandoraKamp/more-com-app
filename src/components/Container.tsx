@@ -15,7 +15,7 @@ const Container = (props: ContainerProps) => {
 
   return (
     <View
-      style={[styles.container, { paddingTop: insets.top }, hasPaddingBottom ? { paddingBottom: insets.bottom } : {}]}
+      style={[styles.container, { paddingTop: insets.top }, hasPaddingBottom ? { paddingBottom: 48 } : {}]}
     >
       <View style={{ flex: 1, paddingHorizontal: 16 }}>{children}</View>
     </View>

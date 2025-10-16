@@ -109,7 +109,7 @@ export const NotificationSheet = forwardRef<ActionSheetRef, NotificatyionSheetPr
             </View>
             <View>
               <PrimaryButton primaryLabel={selectedNotification?.content?.buttonText} onPress={() => {}} />
-              <Spacer spacing={32} />
+              <Spacer spacing={48} />
             </View>
           </ScrollView>
         )}

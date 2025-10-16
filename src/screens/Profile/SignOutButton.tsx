@@ -80,7 +80,7 @@ const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref
           onPrimaryPress={onSignOut}
           horizontal
         />
-        <Spacer spacing={32} />
+        <Spacer spacing={48} />
       </ActionSheet>
     </View>
   );
