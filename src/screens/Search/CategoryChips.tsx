@@ -5,11 +5,12 @@ import { useEventStore } from '@store';
 import { Theme } from '@theme';
 import { useT } from '@transifex/react';
 import { CATEGORIES, CATEGORY_TILE_IMAGES, CATEGORY_TILE_TITLES } from '../../constants/search';
-import { memo, useCallback, useMemo } from 'react';
+import { memo, useCallback, useMemo, useRef } from 'react';
 import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 const CategoryChips = (props) => {
   const t = useT();
+  const flatlistRef = useRef();
   const { isAllEvents, categoryId } = props;
   const navigation = useNavigation();
   const selectedKeyWord = useEventStore((state) => state.selectedKeyWord);
@@ -45,6 +46,7 @@ const CategoryChips = (props) => {
   const handleAdd = useCallback(
     (id: string) => {
       addSubCategory(id);
+       flatlistRef.current?.scrollToOffset({ offset: 0, animated: true });
     },
     [addSubCategory],
   );
@@ -119,6 +121,7 @@ const CategoryChips = (props) => {
     <>
       <Spacer spacing={16} />
       <FlatList
+        ref={flatlistRef}
         data={isAllEvents ? menuItems : orderedSubCategoryIds}
         horizontal
         keyExtractor={(item) => item.toString()}
@@ -156,7 +159,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     marginTop: 8,
     marginRight: 8,
-    height: 26
+    height: 26,
   },
   subCategoryText: {
     fontFamily: Theme.fonts.fontFamily.normal,
