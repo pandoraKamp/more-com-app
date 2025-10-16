@@ -33,7 +33,7 @@ export default function ProfileButton(props: ProfileButtonProps) {
           <Text style={styles.buttonText}>{title}</Text>
         </View>
         <MoreIcons
-          name={rightIconProps?.name ?? 'chevron-right'}
+          name={rightIconProps?.name ?? 'chevron-bold'}
           size={rightIconProps?.size ?? 24}
           color={rightIconProps?.color ?? Theme.colors.darkBlue[900]}
         />
