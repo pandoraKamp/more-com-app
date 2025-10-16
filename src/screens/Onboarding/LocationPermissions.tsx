@@ -32,6 +32,8 @@ const LocationPremissions = () => {
         <Image source={require('../../../assets/images/location_icon.png')} style={styles.image} />
         <Spacer spacing={24} />
         <PrimaryButton
+          iconName={'geolocation'}
+          iconSize={16}
           primaryLabel="Current location"
           onPress={() => requestLocationPermission(pressHandler, () => actionSheetRef.current?.show())}
         />
