@@ -5,6 +5,7 @@ import { Pressable } from 'react-native-gesture-handler';
 
 import Spacer from '@components/Spacer';
 import AnimatedSpinner from '@components/spinners/AnimatedSpinner';
+import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
 
@@ -13,6 +14,8 @@ type Props = {
   isLoading?: boolean;
   isDisabled?: boolean;
   containerStyle?: ViewStyle;
+  iconName?: string;
+  iconSize?: number;
   onPress: () => void;
   fitContent?: boolean;
 };
@@ -23,6 +26,8 @@ const PrimaryButton = (props: Props) => {
     containerStyle = {},
     isDisabled = false,
     isLoading = false,
+    iconName = null,
+    iconSize = null,
     onPress,
     fitContent = false,
   } = props;
@@ -37,12 +42,24 @@ const PrimaryButton = (props: Props) => {
     <Pressable
       style={({ pressed }) => [
         buttonStyle,
-        { backgroundColor: pressed ? Theme.colors.purple[900] : isDisabled ? Theme.colors.darkBlue[50] : Theme.colors.purple[500] },
+        {
+          backgroundColor: pressed
+            ? Theme.colors.purple[900]
+            : isDisabled
+            ? Theme.colors.darkBlue[50]
+            : Theme.colors.purple[500],
+        },
       ]}
       disabled={isDisabled}
       onPress={onPress}
     >
       <View style={rowStyle}>
+        {iconName ? (
+          <>
+            <MoreIcons name={iconName} size={iconSize} color={Theme.colors.white} />
+            <Spacer spacing={8} horizontal/>
+          </>
+        ) : null}
         <Text style={styles.label}>{t(primaryLabel)}</Text>
         {isLoading ? (
           <View style={{ height: 18 }}>
