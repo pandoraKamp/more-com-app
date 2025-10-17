@@ -2,12 +2,12 @@ import React, { useCallback, useMemo } from 'react';
 import { StyleSheet, Text, FlatList, Pressable, View, ScrollView } from 'react-native';
 import { useT } from '@transifex/react';
 import { useNavigation } from '@react-navigation/native';
-import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Config from 'react-native-config';
 
 import useEventStore from '../../store/useEventsStore';
 import { useUserStore } from '@store';
+import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
 
 import Spacer from '@components/Spacer';
 import SearchHeader from './SearchHeader';

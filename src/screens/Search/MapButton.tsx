@@ -2,7 +2,8 @@ import Spacer from '@components/Spacer';
 import { useNavigation } from '@react-navigation/native';
 import { useT } from '@transifex/react';
 import { StyleSheet, Text, Pressable } from 'react-native';
-import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
+
+import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
 
 import { MoreIcons } from '@components/icons';
 

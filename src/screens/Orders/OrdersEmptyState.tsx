@@ -1,13 +1,16 @@
-import { PrimaryButton } from '@components/buttons';
-import { MoreIcons } from '@components/icons';
-import Spacer from '@components/Spacer';
-import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
-import { useNavigation } from '@react-navigation/native';
-import { useEventStore } from '@store';
-import { Theme } from '@theme';
 import { useT } from '@transifex/react';
 import { useCallback } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+
+import { useEventStore } from '@store';
+import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
+
+import { PrimaryButton } from '@components/buttons';
+import { MoreIcons } from '@components/icons';
+import Spacer from '@components/Spacer';
+
+import { Theme } from '@theme';
 
 const OrdersEmptyState = ({ selected, onPress }: { selected: string; onPress: () => void }) => {
   const t = useT();

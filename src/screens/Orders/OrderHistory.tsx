@@ -6,6 +6,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useOrdersStore, useUserStore } from '@store';
 import { fetchUser, getOrders, linkUnregistered } from '@api';
 import { mapOrderHistory } from '../../mappings/getOrderHistory';
+import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
 
 import Header from './Header';
 import Container from '@components/Container';
@@ -16,10 +17,9 @@ import OrderHistoryCard from './OrderHistoryCard';
 import OrderHistorySkeleton from './OrderHistorySkeleton';
 import Error from '@components/errorHandling/Error';
 
-import { ORDER_TYPES } from '../../constants/orders';
 import { Theme } from '@theme';
+import { ORDER_TYPES } from '../../constants/orders';
 import { PROFILE_ROUTES } from '../../constants/routes';
-import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 
 const OrderHistory = ({ navigation }) => {
   const t = useT();

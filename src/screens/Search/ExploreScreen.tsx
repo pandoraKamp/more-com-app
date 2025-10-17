@@ -8,18 +8,16 @@ import { useFormContext } from 'react-hook-form';
 import { useIsFocused, useFocusEffect } from '@react-navigation/native';
 import Config from 'react-native-config';
 import Toast from 'react-native-toast-message';
-import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 
 import { useAuthStore, useEventStore, useUserStore } from '@store';
 import { useFilteredEvents } from '../../hooks/useFilterEvents';
 import { useSortEvents } from '../../hooks/useSortEvents';
 import { getNearbyVenues } from '../../helpers/locationUtils';
+import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
 
 import AnimatedHeader from './AnimatedHeader';
 import Spacer from '@components/Spacer';
 import FiltersSheet from './FiltersSheet';
-import { Theme } from '@theme';
-import { FORM_FIELDS } from '../../constants/search';
 import GenericCard from '@screens/Search/GenericCard';
 import { useHeartToggle } from '../../hooks/useHeartToggle';
 import LoginPrompt from '@screens/Home/LoginPrompt';
@@ -27,6 +25,8 @@ import MapButton from './MapButton';
 import ExploreSkeleton from './EmploreSkeleton';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
+import { Theme } from '@theme';
+import { FORM_FIELDS } from '../../constants/search';
 import { HomeToastTypes } from '../../constants/toast';
 
 const PAGE_SIZE = 50;

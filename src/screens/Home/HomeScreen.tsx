@@ -8,6 +8,7 @@ import Toast from 'react-native-toast-message';
 
 import { useUserStore, useEventStore, useAuthStore } from '@store';
 import { useFavourites } from '../../hooks/useFavourites';
+import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
 
 import Spacer from '@components/Spacer';
 import HomeCarousel from './HomeCarousel';
@@ -28,7 +29,6 @@ import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
 import { HomeToastTypes } from '../../constants/toast';
 import { Theme } from '@theme';
-import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 
 const HomeScreen = () => {
   const t = useT();

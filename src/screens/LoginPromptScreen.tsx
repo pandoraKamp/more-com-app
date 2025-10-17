@@ -5,13 +5,13 @@ import LottieView from 'lottie-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuthStore } from '@store';
+import { useBottomTabBarHeight } from '../hooks/useBottomTabBarHeight';
 
 import { PrimaryButton } from '@components/buttons';
 import Spacer from '@components/Spacer';
 import ProfileHeader from './Profile/ProfileHeader';
 
 import { Theme } from '@theme';
-import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 
 const gradient = require('../../assets/animations/in_app_gradient.json');
 

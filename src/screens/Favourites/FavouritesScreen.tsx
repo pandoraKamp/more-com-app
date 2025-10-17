@@ -1,4 +1,3 @@
-import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useT } from '@transifex/react';
 import { useCallback, useRef } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
@@ -9,13 +8,14 @@ import Config from 'react-native-config';
 import { useEventStore, useUserStore } from '@store';
 import { useFavourites } from '../../hooks/useFavourites';
 import { useHeartToggle } from '../../hooks/useHeartToggle';
+import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
 
 import GenericCard from '@screens/Search/GenericCard';
 import FavouritesEmptyState from './FavouritesEmptyState';
 import Header from './Header';
 import Spacer from '@components/Spacer';
-
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
+
 import { HomeToastTypes } from '../../constants/toast';
 import { Theme } from '@theme';
 
