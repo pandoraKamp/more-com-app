@@ -1,7 +1,7 @@
 import Spacer from '@components/Spacer';
 import { useNavigation } from '@react-navigation/native';
 import { useT } from '@transifex/react';
-import { StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, Pressable } from 'react-native';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 
 import { MoreIcons } from '@components/icons';
@@ -14,14 +14,17 @@ const MapButton = () => {
   const tabBarHeight = useBottomTabBarHeight();
 
   return (
-    <TouchableOpacity
-      style={[{ bottom: tabBarHeight + 18 }, styles.mapButton]}
+    <Pressable
+      style={({ pressed }) => [
+        { bottom: tabBarHeight + 18, backgroundColor: pressed ? Theme.colors.purple[900] : Theme.colors.purple[500] },
+        styles.mapButton,
+      ]}
       onPress={() => navigation.navigate('MapScreen' as never)}
     >
       <MoreIcons name="location-marker" color={Theme.colors.white} size={24} />
       <Spacer spacing={2} horizontal />
       <Text style={[styles.subCategoryText, styles.mapButtonText]}>{t('View map')}</Text>
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 
@@ -29,7 +32,6 @@ const styles = StyleSheet.create({
   mapButton: {
     position: 'absolute',
     right: 16,
-    backgroundColor: Theme.colors.purple[500],
     borderRadius: 24,
     paddingVertical: 8,
     paddingHorizontal: 12,
