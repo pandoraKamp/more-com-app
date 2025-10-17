@@ -30,7 +30,7 @@ const FormField = (props: FormFieldProps) => {
             trigger(name);
           }}
           value={value}
-          style={styles.input}
+          style={[styles.input, { color: props?.editable ? Theme.colors.darkBlue[900] : Theme.colors.darkBlue[300] }]}
           placeholderTextColor={Theme.colors.darkBlue[100]}
           cursorColor={Theme.colors.purple[500]}
           selectionColor={Theme.colors.purple[300]}

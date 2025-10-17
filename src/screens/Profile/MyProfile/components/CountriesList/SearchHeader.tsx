@@ -26,11 +26,14 @@ export default function SearchHeader(props: TextInputProps) {
           placeholderTextColor={Theme.colors.darkBlue[300]}
           style={styles.input}
           {...props}
+          cursorColor={Theme.colors.purple[500]}
         />
       </View>
-      <View style={styles.clearIconContainer}>
-        <IconButton name="cross" size={20} color="black" onPress={clearInput} />
-      </View>
+      {props.value?.length > 0 ? (
+        <View style={styles.clearIconContainer}>
+          <IconButton name="cross" size={20} color="black" onPress={clearInput} />
+        </View>
+      ) : null}
     </View>
   );
 }

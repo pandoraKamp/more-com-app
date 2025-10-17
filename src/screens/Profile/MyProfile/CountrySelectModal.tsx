@@ -30,6 +30,7 @@ const CountrySelectModal = ({
         <BottomSheetHeader
           onClose={onClose}
           title={hasAreaCodes ? t('Choose your country code') : t('Choose your country')}
+          onDone={onClose}
         />
         <View>
           <CountriesList

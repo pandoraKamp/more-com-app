@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
   },
   container: {
     paddingHorizontal: 16,
-    paddingBottom: 24,
+    paddingBottom: 48,
   },
   title: {
     fontFamily: Theme.fonts.fontFamily.semibold,

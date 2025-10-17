@@ -34,7 +34,7 @@ const CountryField = (props: CountryFieldProps) => {
                 style={{ flexDirection: 'row', alignItems: 'center' }}
               >
                 <Text style={styles.placeholder}>{selectedCountry?.name}</Text>
-                <MoreIcons name={'chevron-right'} size={24} color={Theme.colors.darkBlue[900]} />
+                <MoreIcons name={'chevron-bold'} size={24} color={Theme.colors.darkBlue[900]} />
               </Pressable>
             </Label>
             <CountrySelectModal
