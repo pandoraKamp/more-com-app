@@ -11,6 +11,7 @@ import Spacer from '@components/Spacer';
 import ProfileHeader from './Profile/ProfileHeader';
 
 import { Theme } from '@theme';
+import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 
 const gradient = require('../../assets/animations/in_app_gradient.json');
 
@@ -18,6 +19,7 @@ const LoginPromptScreen = ({ tabName }) => {
   const t = useT();
   const { login } = useAuthStore();
   const { top } = useSafeAreaInsets();
+  const tabBarHeight = useBottomTabBarHeight();
 
   const UI_MAPPER = {
     ['Favourites']: {
@@ -45,7 +47,9 @@ const LoginPromptScreen = ({ tabName }) => {
 
   return (
     <>
-      <View style={[styles.container, { paddingTop: top, justifyContent: 'space-between' }]}>
+      <View
+        style={[styles.container, { paddingTop: top, paddingBottom: tabBarHeight, justifyContent: 'space-between' }]}
+      >
         <LottieView
           source={gradient}
           autoPlay
