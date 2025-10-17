@@ -83,7 +83,7 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
           onFocus={onFocus}
           secureTextEntry={isSecure}
         />
-        {secureTextEntry && value ? (
+        {secureTextEntry ? (
           <IconButton name={isSecure ? 'eyeOff' : 'eyeOn'} size={22} onPress={handlePressEye} />
         ) : null}
       </View>
@@ -109,11 +109,7 @@ const createStyles = (isFocused: boolean, errorText: string) =>
       backgroundColor: Theme.colors.grey[300],
       paddingHorizontal: 2,
       fontSize: 12,
-      color: isFocused
-      ? Theme.colors.purple[500]
-      : errorText
-      ? Theme.colors.red[500]
-      : Theme.colors.darkBlue[300],
+      color: isFocused ? Theme.colors.purple[500] : errorText ? Theme.colors.red[500] : Theme.colors.darkBlue[300],
       fontFamily: Theme.fonts.fontFamily.normal,
       zIndex: 1,
     },
