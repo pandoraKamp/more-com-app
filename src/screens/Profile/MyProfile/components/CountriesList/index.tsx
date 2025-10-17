@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { SectionList, SectionListRenderItem, StyleSheet } from 'react-native';
 import Animated, {
+  cancelAnimation,
   Easing,
   ReduceMotion,
   SharedValue,
@@ -44,11 +45,20 @@ export default function CountriesList({
 
   const scrollHandler = useAnimatedScrollHandler({
     onScroll: (event) => {
-      if (lastContentOffset.value > event.contentOffset.y) {
+      const diff = event.contentOffset.y - lastContentOffset.value;
+      const threshold = 5; // Minimum scroll distance to trigger animation
+
+      if (diff < -threshold && !visible.value) {
+        // Scrolling up - show header
+        cancelAnimation(translateY);
+        cancelAnimation(top);
         translateY.value = 0;
         top.value = 50;
         visible.value = true;
-      } else if (lastContentOffset.value < event.contentOffset.y) {
+      } else if (diff > threshold && visible.value) {
+        // Scrolling down - hide header
+        cancelAnimation(translateY);
+        cancelAnimation(top);
         translateY.value = -50;
         top.value = -16;
         visible.value = false;
