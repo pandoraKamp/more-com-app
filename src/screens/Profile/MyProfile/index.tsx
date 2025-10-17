@@ -5,6 +5,7 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import Toast from 'react-native-toast-message';
 import { useT } from '@transifex/react';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 import { fetchUser, updateUser } from '@api';
 import { formatDate, parseDate } from '../helpers/formUtils';
@@ -154,7 +155,16 @@ const MyProfile = ({ route }) => {
     <>
       <Container hasPaddingBottom>
         <Header title={t('My account')} />
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
+        <KeyboardAwareScrollView
+          style={{ flex: 1 }}
+          contentContainerStyle={styles.container}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          enableOnAndroid={true}
+          enableAutomaticScroll
+          extraHeight={Platform.OS === 'android' ? 120 : 0}
+          extraScrollHeight={Platform.OS === 'android' ? 120 : 0}
+        >
           <View>
             <Avatar
               initials={`${user?.firstName?.[0]}${user?.lastName?.[0]}`}
@@ -214,7 +224,7 @@ const MyProfile = ({ route }) => {
             isDisabled={isDisabled}
             isLoading={updateUserStatus === StatusType.LOADING}
           />
-        </ScrollView>
+        </KeyboardAwareScrollView>
         <ImagePicker
           ref={actionSheetRef}
           onDismiss={() => actionSheetRef.current?.hide()}
@@ -237,7 +247,10 @@ const MyProfile = ({ route }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'space-between' },
+  container: {
+    flexGrow: 1,
+    justifyContent: 'space-between',
+  },
 });
 
 export default MyProfile;
