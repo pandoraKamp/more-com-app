@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
   },
   image: {
-    height: 195,
+    height: 100,
     borderRadius: 8,
   },
   title: {
