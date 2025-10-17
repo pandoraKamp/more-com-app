@@ -143,7 +143,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
     }
   }, [isAuthenticated]);
 
-  const Footer = useCallback(() => <Spacer spacing={74} />, []);
+  const Footer = useCallback(() => <Spacer spacing={74 + tabBarHeight} />, [tabBarHeight]);
   // Restore previous category when navigating back
   useEffect(() => {
     return () => {
@@ -312,7 +312,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
         <FiltersSheet ref={actionSheetRef} onDismiss={onDismissFilters} />
         <LoginPrompt ref={favsRef} onDismiss={() => favsRef?.current?.hide()} />
       </View>
-        <MapButton />
+      <MapButton />
     </>
   );
 };

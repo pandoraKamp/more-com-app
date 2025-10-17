@@ -222,6 +222,7 @@ const SearchScreen = () => {
             }
             ItemSeparatorComponent={Separator}
             ListFooterComponent={Footer}
+            keyboardDismissMode='on-drag'
           />
         )}
       </View>
