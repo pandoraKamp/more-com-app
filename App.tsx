@@ -21,6 +21,7 @@ import { setupReactotronAxiosTracking } from './src/config/ReactotronConfig';
 
 import InitializationWrapper from './InitializationWrapper';
 import RootNavigator from '@navigation/RootNavigation';
+import NoInternetScreen from '@screens/NoInternetScreen';
 
 import { Theme } from '@theme';
 import { countries } from './src/constants/home';
@@ -62,6 +63,16 @@ function App(): React.JSX.Element {
   const { tokens, isAuthenticated, refresh } = useAuthStore();
   const projectId = Config.CLARITY_APP_ID;
   const appState = useRef(AppState.currentState);
+  const [isConnected, setIsConnected] = useState<boolean | null>(true);
+
+  // Monitor network connection
+  useEffect(() => {
+    const unsubscribe = NetInfo.addEventListener((state) => {
+      setIsConnected(state.isConnected);
+    });
+
+    return () => unsubscribe();
+  }, []);
 
   // Refresh token when app comes back online if token is expired
   useEffect(() => {
@@ -178,7 +189,11 @@ function App(): React.JSX.Element {
             <InitializationWrapper>
               <View style={styles.container}>
                 <StatusBar barStyle="dark-content" backgroundColor={Theme.colors.grey[200]} />
-                <RootNavigator />
+                {!isConnected ? (
+                  <NoInternetScreen />
+                ) : (
+                  <RootNavigator />
+                )}
               </View>
             </InitializationWrapper>
           </Host>
