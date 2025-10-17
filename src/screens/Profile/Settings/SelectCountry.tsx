@@ -9,15 +9,15 @@ import Divider from '@components/Divider';
 import Container from '@components/Container';
 import Item from '../MyProfile/components/CountriesList/Item';
 import Spacer from '@components/Spacer';
-import SelectedItem from '../MyProfile/components/CountriesList/SelectedItem';
 
 import { Country } from '@types';
-import { countries } from '../../../constants/home';
+import { getCountries } from '../../../constants/home';
 
 const SelectCountry = ({ navigation }) => {
   const t = useT();
   const { selectedCountry, setSelectedCountry } = useUserStore();
   const { resetStore } = useEventStore();
+  const countries = useMemo(() => getCountries(t), [t]);
 
   const onPressItem = (item: string) => {
     setSelectedCountry(item);

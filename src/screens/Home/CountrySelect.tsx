@@ -6,7 +6,7 @@ import { useT } from '@transifex/react';
 import SelectedItem from '@screens/Profile/MyProfile/components/CountriesList/SelectedItem';
 import BottomSheetHeader from '@screens/Profile/MyProfile/components/BottomSheetHeader';
 
-import { countries } from '../../constants/home';
+import { getCountries } from '../../constants/home';
 import Item from '@screens/Profile/MyProfile/components/CountriesList/Item';
 import { useEventStore, useUserStore } from '@store';
 import { Country } from '@types';
@@ -27,14 +27,15 @@ const CountrySelect = (props: CountrySelectProps) => {
   const { selectedCountry, setSelectedCountry } = useUserStore();
   const [selectedCountryLocal, setSelectedCountryLocal] = useState<Country>(selectedCountry);
   const { resetStore } = useEventStore();
+  const countries = useMemo(() => getCountries(t), [t]);
 
   const selected = useMemo(() => {
     return countries.find((country) => country.countryCode === selectedCountry);
-  }, [countries]);
+  }, [countries, selectedCountry]);
 
   const countryList = useMemo(() => {
     return countries.filter((country) => country.countryCode !== selectedCountry);
-  }, [countries]);
+  }, [countries, selectedCountry]);
 
   const onPressItem = (item: string) => {
     setSelectedCountryLocal(item);

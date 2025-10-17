@@ -10,7 +10,7 @@ import Spacer from '@components/Spacer';
 import Divider from '@components/Divider';
 
 import { Theme } from '@theme';
-import { countries } from '../../constants/home';
+import { getCountries } from '../../constants/home';
 import { PrimaryButton } from '@components/buttons';
 import { AvailableCountries } from '../../store/useUserStore';
 
@@ -23,6 +23,7 @@ const CountrySelect = (props: CountrySelectProps) => {
   const { onConfirm } = props;
   const { selectedCountry, setSelectedCountry } = useUserStore();
   const [selectedCountryLocal, setSelectedCountryLocal] = useState<AvailableCountries>(selectedCountry);
+  const countries = useMemo(() => getCountries(t), [t]);
 
   const onPressItem = (item: AvailableCountries) => {
     setSelectedCountryLocal(item);

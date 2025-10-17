@@ -8,11 +8,12 @@ import Spacer from '@components/Spacer';
 import PrimaryButton from '@components/buttons/PrimaryButton';
 
 import { Theme } from '@theme';
-import { countries } from '../../constants/home';
+import { getCountries } from '../../constants/home';
 
 const SearchEmptyState = () => {
   const t = useT();
   const { selectedCountry } = useUserStore();
+  const countries = useMemo(() => getCountries(t), [t]);
   const selected = useMemo(() => {
     return countries.find((country) => country.countryCode === selectedCountry);
   }, [selectedCountry, countries]);

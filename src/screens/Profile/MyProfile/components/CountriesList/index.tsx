@@ -13,12 +13,11 @@ import SearchHeader from './SearchHeader';
 import SectionHeader from './SectionHeader';
 import Separator from '../../Separator';
 import SelectedItem from './SelectedItem';
-import { getSectionedCountries } from './dataUtil';
+import { getCountries, getSectionedCountries } from './dataUtil';
 import Item from './Item';
 import Spacer from '@components/Spacer';
 import { Country } from '@types';
-
-const countries = getSectionedCountries();
+import { useT } from '@transifex/react';
 
 const AnimatedSectionList = Animated.createAnimatedComponent(SectionList);
 
@@ -33,12 +32,15 @@ export default function CountriesList({
   onSelectCountry?: (country: Country) => void;
   hasAreaCodes: boolean;
 }) {
+  const t = useT();
   const [searchText, setSearchText] = useState<string>();
   const visible = useSharedValue(true);
   const translateY = useSharedValue(0);
   const top = useSharedValue(50);
   const lastContentOffset = useSharedValue(0);
   const initialCountry = useMemo(() => selected, []);
+  const translatedCountries = useMemo(() => getCountries(t), [t]);
+  const countries = useMemo(() => getSectionedCountries(translatedCountries), [translatedCountries]);
 
   const scrollHandler = useAnimatedScrollHandler({
     onScroll: (event) => {
@@ -91,14 +93,14 @@ export default function CountriesList({
       filteredCountries.push(
         ...filteredByTitle.map((d) => ({
           ...d,
-          data: d.data.filter((a) => a.name.includes(searchText)),
+          data: d.data.filter((a) => a.name.toLowerCase().includes(searchText.toLowerCase())),
         })),
       );
       return filteredCountries;
     }
 
     return countries;
-  }, [searchText]);
+  }, [searchText, countries]);
 
   const onPressItem = useCallback(
     (item: Country) => {
@@ -122,7 +124,7 @@ export default function CountriesList({
   return (
     <>
       <Animated.View style={[styles.headerContainer, animatedSearchStyles]}>
-        <SearchHeader onChangeText={(txt) => setSearchText(txt)} />
+        <SearchHeader onChangeText={(txt) => setSearchText(txt)} value={searchText} />
       </Animated.View>
       <Animated.View style={animatedListStyles} />
       {initialCountry && (

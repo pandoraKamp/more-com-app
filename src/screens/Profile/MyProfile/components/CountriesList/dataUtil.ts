@@ -1,15 +1,19 @@
 import { Country } from "@types";
+import { getCountriesData } from "./countriesData";
 
-const countriesFile = require('./countries.json') as Country[];
+export const getCountries = (t: (key: string) => string): Country[] => {
+  return getCountriesData(t);
+};
 
-export const getSectionedCountries = () => {
-  const countriesMap = countriesFile.reduce((accumulator, current) => {
-    const isSet = accumulator.has(current.name[0]);
+export const getSectionedCountries = (countries: Country[]) => {
+  const countriesMap = countries.reduce((accumulator, current) => {
+    const firstLetter = current.name[0];
+    const isSet = accumulator.has(firstLetter);
 
     if (isSet) {
-      accumulator.get(current.name[0])?.push(current);
+      accumulator.get(firstLetter)?.push(current);
     } else {
-      accumulator.set(current.name[0], [current]);
+      accumulator.set(firstLetter, [current]);
     }
 
     return accumulator;

@@ -19,7 +19,7 @@ import HomeHeader from './HomeHeader';
 import HomeSectionHeader from './HomeSectionHeader';
 import ErrorScreen from '@components/errorHandling/ErrorScreen';
 
-import { artSections, countries } from '../../constants/home';
+import { artSections, getCountries } from '../../constants/home';
 import LoginPrompt from './LoginPrompt';
 import { useHeartToggle } from '../../hooks/useHeartToggle';
 import EmptyState from './EmptyState';
@@ -37,6 +37,7 @@ const HomeScreen = () => {
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const favsRef = useRef<ActionSheetRef>(null);
   const { selectedCountry, isHuaweiDevice } = useUserStore();
+  const countries = useMemo(() => getCountries(t), [t]);
   const { onHeartPress } = useHeartToggle({
     onAuthRequired: () => favsRef.current?.show(),
     onError: () => {
