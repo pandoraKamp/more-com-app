@@ -11,7 +11,7 @@ import { Theme } from '@theme';
 const SearchScreenHOC = () => {
   const { venues, categories, loading, events } = useEventStore();
   const { top } = useSafeAreaInsets();
-  const showSkeleton = loading && venues.ids.length === 0 && events.ids.length === 0 && categories.ids.length === 0;
+  const showSkeleton = loading && (venues.ids.length === 0 || events.ids.length === 0 || categories.ids.length === 0);
 
   if (showSkeleton) {
     return <SearchSkeleton topInset={top} />;
