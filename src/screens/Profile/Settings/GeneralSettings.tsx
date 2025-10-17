@@ -71,7 +71,7 @@ const GeneralSettings = () => {
       <View style={styles.subContainer}>
         <ProfileButton title={t('Terms of use')} onPress={onTermsPress} />
         <Spacer spacing={24} />
-        <ProfileButton title={t('Privacy Settings')} onPress={onPrivacyPress} />
+        <ProfileButton title={t('Privacy Policy')} onPress={onPrivacyPress} />
       </View>
       <Spacer spacing={24} />
       <Text style={styles.caption}>
