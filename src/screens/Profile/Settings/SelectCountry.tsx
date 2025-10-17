@@ -19,14 +19,6 @@ const SelectCountry = ({ navigation }) => {
   const { selectedCountry, setSelectedCountry } = useUserStore();
   const { resetStore } = useEventStore();
 
-  const selected = useMemo(() => {
-    return countries.find((country) => country.countryCode === selectedCountry);
-  }, [countries]);
-
-  const countryList = useMemo(() => {
-    return countries.filter((country) => country.countryCode !== selectedCountry);
-  }, [countries]);
-
   const onPressItem = (item: string) => {
     setSelectedCountry(item);
     resetStore();
@@ -60,25 +52,12 @@ const SelectCountry = ({ navigation }) => {
     [],
   );
 
-  const ListHeader = useMemo(
-    () => () => {
-      if (!selected) return null;
-      return (
-        <View style={{ marginTop: -16 }}>
-          <SelectedItem item={selected} selected={selected.countryCode === selectedCountry} title={t('Selected')} />
-          <Spacer spacing={16} />
-        </View>
-      );
-    },
-    [selectedCountry],
-  );
 
   return (
     <Container>
       <Header title={t('Choose country')} canGoBack={true} />
       <FlatList
-        data={countryList}
-        ListHeaderComponent={ListHeader}
+        data={countries}
         renderItem={renderItem}
         ItemSeparatorComponent={Separator}
         ListFooterComponent={Separator}
