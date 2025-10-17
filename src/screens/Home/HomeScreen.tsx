@@ -138,7 +138,7 @@ const HomeScreen = () => {
   }
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <View style={styles.container}>
       <View style={{ flex: 1 }}>
         {selectedCountry === 'GR' ? (
           <SectionList
