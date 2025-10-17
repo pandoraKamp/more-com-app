@@ -60,7 +60,7 @@ export default function ProfileStack() {
         <Stack.Screen
           name={PROFILE_ROUTES.ACCOUNT_SETTINGS}
           component={SettingsLandingScreen}
-          options={{ animation: 'none' }}
+          options={{ animation: 'fade' }}
         />
         <Stack.Screen
           name={PROFILE_ROUTES.CHANGE_PASSWORD}
@@ -87,7 +87,7 @@ export default function ProfileStack() {
         <Stack.Screen
           name={PROFILE_ROUTES.NOTIFICATION_SETTINGS}
           component={NotificationSettings}
-          options={{ animation: 'none' }}
+          options={{ animation: 'fade' }}
         />
         <Stack.Screen name={PROFILE_ROUTES.TERMS} component={Terms} options={{ animation: 'none' }} />
         <Stack.Screen name={PROFILE_ROUTES.PRIVACY_NOTICE} component={PrivacyNotice} options={{ animation: 'none' }} />

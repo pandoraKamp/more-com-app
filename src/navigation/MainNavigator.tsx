@@ -49,7 +49,7 @@ export const AuthenticatedNavigator = ({ isAuthenticated, children, tabName }) =
           <Stack.Screen
             name={PROFILE_ROUTES.GENERAL_SETTINGS}
             component={GeneralSettings}
-            options={{ animation: 'none' }}
+            options={{ animation: 'fade' }}
           />
           <Stack.Screen
             name={PROFILE_ROUTES.SELECT_LANGUAGE}
@@ -72,7 +72,7 @@ export const AuthenticatedNavigator = ({ isAuthenticated, children, tabName }) =
             component={PrivacyNotice}
             options={{ animation: 'none' }}
           />
-          <Stack.Screen name={PROFILE_ROUTES.NOTIFICATIONS} component={Notifications} options={{ animation: 'none' }} />
+          <Stack.Screen name={PROFILE_ROUTES.NOTIFICATIONS} component={Notifications} options={{ animation: 'fade' }} />
           <Stack.Screen name={PROFILE_ROUTES.HELP_CENTER} component={HelpCenter} options={{ animation: 'none' }} />
         </>
       )}
