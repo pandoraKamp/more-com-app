@@ -14,7 +14,7 @@ import { normalizeString, toEnglish, toGreek } from '@utils/searchUtils';
 import Spacer from '@components/Spacer';
 import SearchBox from './SearchBox';
 import RecentlySearched from './RecentlySearched';
-import HomeArtCard from '@screens/Home/HomeArtsCard';
+import GenericCard from './GenericCard';
 import Container from '@components/Container';
 import LoginPrompt from '@screens/Home/LoginPrompt';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
@@ -125,7 +125,7 @@ const SearchScreen = () => {
       ({ id }: { id: string }) => {
         const event = events.byId[id];
         return (
-          <HomeArtCard
+          <GenericCard
             id={id}
             imageUrl={event.imageUrl}
             title={event.name}
