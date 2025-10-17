@@ -28,11 +28,8 @@ const CountryField = (props: CountryFieldProps) => {
       render={({ field: { onChange } }) => {
         return (
           <>
-            <Label label={t("Country")}>
-              <Pressable
-                onPress={() => setIsCountryVisible(true)}
-                style={{ flexDirection: 'row', alignItems: 'center' }}
-              >
+            <Label label={t('Country')}>
+              <Pressable onPress={() => setIsCountryVisible(true)} style={styles.pressable}>
                 <Text style={styles.placeholder}>{selectedCountry?.name}</Text>
                 <MoreIcons name={'chevron-bold'} size={24} color={Theme.colors.darkBlue[900]} />
               </Pressable>
@@ -45,8 +42,8 @@ const CountryField = (props: CountryFieldProps) => {
               }}
               selected={selectedCountry}
               setSelected={(newCountry) => {
-                setSelectedCountry(newCountry); 
-                onChange(newCountry.countryCode); 
+                setSelectedCountry(newCountry);
+                onChange(newCountry.countryCode);
               }}
             />
           </>
@@ -59,9 +56,10 @@ const CountryField = (props: CountryFieldProps) => {
 export default CountryField;
 
 const styles = StyleSheet.create({
+  pressable: { flexDirection: 'row', alignItems: 'center', flex: 1, justifyContent: 'flex-end' },
   placeholder: {
     fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.normal,
-    color: Theme.colors.darkBlue[900]
+    color: Theme.colors.darkBlue[900],
   },
 });
