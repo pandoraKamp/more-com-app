@@ -83,7 +83,7 @@ const SearchStack = () => {
           name="SearchScreen"
           component={SearchScreen}
           options={{
-            animation: 'fade',
+            animation: 'none',
           }}
         />
         <Stack.Screen
