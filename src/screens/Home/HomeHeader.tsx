@@ -1,22 +1,31 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, Platform, StyleSheet, Text } from 'react-native';
 import { useT } from '@transifex/react';
+
+import { useUserStore } from '@store';
 
 import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import CategoryChips from './CategoryChips';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type HomeHeaderProps = {
   isLoading: boolean;
 };
 
+const homepage_gradient = require('../../../assets/images/Gradients_homepage.png');
+
 const HomeHeader = (props: HomeHeaderProps) => {
   const { isLoading } = props;
   const t = useT();
+  const { user } = useUserStore();
+  const { top } = useSafeAreaInsets();
 
   return (
     <>
+      <Spacer spacing={top} />
+      <Image source={homepage_gradient} style={styles.image} resizeMode="contain" />
       <Spacer spacing={23} />
       <>
         {isLoading ? (
@@ -31,7 +40,7 @@ const HomeHeader = (props: HomeHeaderProps) => {
           />
         ) : (
           <>
-            <Text style={styles.title}>{t('Welcome!')}</Text>
+            <Text style={styles.title}>{user?.firstName ? t(`Welcome ${user?.firstName}!`) : t('Welcome!')}</Text>
             <Spacer spacing={24} />
           </>
         )}
@@ -60,6 +69,13 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  image: {
+    width: 1215,
+    height: 1079,
+    top: Platform.OS === 'android' ? -750 : -700,
+    left: -550,
+    position: 'absolute',
   },
 });
 
