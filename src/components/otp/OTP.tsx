@@ -30,7 +30,7 @@ const OTP = (props: OTPProps) => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>{t('To continue, please enter the code you have received on your email')}</Text>
+      <Text style={styles.title}>{t('To continue, please enter the code you have received on your email.')}</Text>
       <Spacer spacing={20} />
       <PinInput otp={otp} setOtp={setOtp} isError={isError} setIsError={setIsError} />
       <Spacer spacing={80} />
@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
-    lineHeight: 24,
+    lineHeight: 18,
   },
   caption: {
     fontFamily: Theme.fonts.fontFamily.normal,

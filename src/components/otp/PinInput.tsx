@@ -124,7 +124,7 @@ const PinInput = (props: PinInputProps) => {
       {isError ? (
         <>
           <Spacer spacing={16} />
-          <Text style={styles.errorText}>{t('Please enter a valid code.')}</Text>
+          <Text style={styles.errorText}>{t('Please a valid code. Two more attempts left.')}</Text>
         </>
       ) : null}
     </>
