@@ -1,7 +1,6 @@
 import { MoreIcons } from '@components/icons';
 import Spacer from '@components/Spacer';
 import { Theme } from '@theme';
-import { useT } from '@transifex/react';
 import { Country } from '@types';
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -17,15 +16,12 @@ export default function Item({
   selected: boolean;
   hasAreaCodes: boolean;
 }) {
-
-  const t = useT();
-  
   return (
     <Pressable style={styles.itemContainer} onPress={() => onPress(item)}>
       <View style={styles.imageContainer}>
         <Image source={{ uri: item?.image }} style={styles.image} />
         <Spacer spacing={8} horizontal />
-        <Text style={styles.country}>{`${t(item.name)} ${hasAreaCodes ? `(+${item.dialCode})` : ''}`}</Text>
+        <Text style={styles.country}>{`${item.name} ${hasAreaCodes ? `(+${item.dialCode})` : ''}`}</Text>
       </View>
       {selected ? <MoreIcons name="check" size={24} color={Theme.colors.purple[500]} /> : null}
     </Pressable>
