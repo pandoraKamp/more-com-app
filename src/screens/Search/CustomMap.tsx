@@ -11,6 +11,7 @@ import EventMarker from './EventMarker';
 import ClusterMarker from './ClusterMarker';
 
 import { GREECE_COORDS } from '../../constants/search';
+import { customMapStyle } from '../../constants/mapStyles';
 
 type CustomMapProps = {
   userLocation: { latitude: number; longitude: number } | null;
@@ -192,14 +193,6 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     );
   }
 
-  const mapStyle = [
-    {
-      featureType: 'poi',
-      elementType: 'all',
-      stylers: [{ visibility: 'off' }],
-    },
-  ];
-
   return (
     <MapView
       ref={ref}
@@ -215,7 +208,8 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       superClusterRef={superClusterRef}
       showsBuildings={false}
       moveOnMarkerPress={false}
-      customMapStyle={Platform.OS === 'android' ? mapStyle : []}
+      customMapStyle={customMapStyle}
+      mapType="standard"
     >
       {renderMarkers}
       {renderUserMarker}
