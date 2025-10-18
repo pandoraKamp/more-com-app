@@ -4,6 +4,7 @@ import { useT } from '@transifex/react';
 import { MoreIcons } from '@components/icons';
 import Spacer from '@components/Spacer';
 import OrderStatus from './OrderStatus';
+import Divider from '@components/Divider';
 
 import { Theme } from '@theme';
 import { ORDER_STATUS } from '../../constants/orders';
@@ -41,8 +42,11 @@ const OrderHeader = ({ id, status, tickets, icon, hasExtraIcon, extraInfo, extra
         </Text>
         {status === ORDER_STATUS.COMPLETED ? Ticket : <OrderStatus status={status} />}
       </View>
-      <Spacer spacing={4} />
+      {status === ORDER_STATUS.COMPLETED ? null : <Spacer spacing={4} />}
       <View style={styles.simpleRow}>{status === ORDER_STATUS.PENDING ? Ticket : null}</View>
+      {status === ORDER_STATUS.COMPLETED ? <Spacer spacing={6} /> : <Spacer spacing={12} />}
+      <Divider />
+      <Spacer spacing={12} />
     </>
   );
 };

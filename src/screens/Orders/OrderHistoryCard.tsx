@@ -103,9 +103,6 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
   return (
     <TouchableOpacity style={styles.container} onPress={onPressHandler}>
       <OrderHeader id={orderId} status={order?.status} {...orderType} />
-      <Spacer spacing={12} />
-      <Divider />
-      <Spacer spacing={12} />
       <OrderDetails {...orderType} />
       {order.type === ORDER_TYPE.FERRY && orderType.secondary ? (
         <>
