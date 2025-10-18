@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body1,
+    fontSize: Theme.fonts.fontSize.body2,
     lineHeight: 18,
     color: Theme.colors.grey[900],
   },
