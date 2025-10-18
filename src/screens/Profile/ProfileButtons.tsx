@@ -94,7 +94,8 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: 'white',
     borderRadius: 16,
-    padding: 16,
+    paddingVertical: 16,
+    paddingHorizontal: 8,
   },
   buttonContainer: {
     flexDirection: 'row',

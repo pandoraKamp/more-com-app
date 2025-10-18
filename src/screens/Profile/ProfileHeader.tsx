@@ -28,7 +28,7 @@ export default function ProfileHeader() {
         color={isUserLoggedIn ? Theme.colors.purple[500] : Theme.colors.white}
         onPress={navigateToGeneralSettings}
       />
-      <Spacer spacing={16} horizontal />
+      <Spacer spacing={8} horizontal />
       {unreadNotifications > 0 ? (
         <View style={[styles.badge, { backgroundColor: Theme.colors.purple[500] }]}>
           <Text style={styles.badgeText}>{unreadNotifications}</Text>

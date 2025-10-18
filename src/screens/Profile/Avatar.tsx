@@ -27,7 +27,7 @@ const Avatar = ({ profileImg, name, initials, editable, onPress }: AvatarProps) 
           <IconButton name="edit" size={22} color={Theme.colors.purple[500]} onPress={onPress} />
         </View>
       ) : null}
-      <Spacer spacing={16} />
+      <Spacer spacing={12} />
       {name && <Text style={styles.name}>{name}</Text>}
     </View>
   );
