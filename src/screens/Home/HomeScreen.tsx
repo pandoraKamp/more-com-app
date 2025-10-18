@@ -9,6 +9,7 @@ import Toast from 'react-native-toast-message';
 import { useUserStore, useEventStore, useAuthStore } from '@store';
 import { useFavourites } from '../../hooks/useFavourites';
 import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
+import { useHeartToggle } from '../../hooks/useHeartToggle';
 
 import Spacer from '@components/Spacer';
 import HomeCarousel from './HomeCarousel';
@@ -19,13 +20,12 @@ import CountrySelectModal from './CountrySelectModal';
 import HomeHeader from './HomeHeader';
 import HomeSectionHeader from './HomeSectionHeader';
 import ErrorScreen from '@components/errorHandling/ErrorScreen';
-
-import { artSections, getCountries } from '../../constants/home';
-import LoginPrompt from './LoginPrompt';
-import { useHeartToggle } from '../../hooks/useHeartToggle';
 import EmptyState from './EmptyState';
 import { getToastConfig } from '@components/toasts/toastConfig';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
+import LoginPrompt from './LoginPrompt';
+
+import { artSections, getCountries } from '../../constants/home';
 
 import { HomeToastTypes } from '../../constants/toast';
 import { Theme } from '@theme';
