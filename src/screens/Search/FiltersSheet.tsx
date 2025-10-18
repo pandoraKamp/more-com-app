@@ -17,7 +17,6 @@ import {
 import Spacer from '@components/Spacer';
 import BottomSheetHeader from '@screens/Profile/MyProfile/components/BottomSheetHeader';
 import FiltersExpandable from './FiltersExpandable';
-import { PrimaryButton } from '@components/buttons';
 
 import FilterCalendar from './FilterCalendar';
 import LocationFilter from './LocationFilter';
