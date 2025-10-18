@@ -189,6 +189,17 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     [setSelectedEventId, setShowEvents],
   );
 
+  // Calculate initial visible events when map loads
+  useEffect(() => {
+    const initialRegion = userLocation || GREECE_COORDS;
+    handleRegionChangeGeneric(
+      initialRegion.latitude,
+      initialRegion.longitude,
+      initialRegion.latitudeDelta,
+      initialRegion.longitudeDelta,
+    );
+  }, []);
+
   if (isHuaweiDevice) {
     return (
       <HuaweiMap

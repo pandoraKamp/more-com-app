@@ -22,13 +22,22 @@ const MapScreen = ({ navigation }) => {
   const [userLocation, setUserLocation] = useState(null);
   const { top } = useSafeAreaInsets();
 
-  // Hide carousel when selected event is out of view
+  // Auto-select first event when visible events change
   useEffect(() => {
-    if (selectedEventId && !visibleEvents.includes(selectedEventId)) {
-      setShowEvents(false);
-      setSelectedEventId(null);
+    if (visibleEvents.length > 0) {
+      // If no event is selected or current selection is not visible, select the first visible event
+      if (!selectedEventId || !visibleEvents.includes(selectedEventId)) {
+        setSelectedEventId(visibleEvents[0]);
+        setShowEvents(true);
+      }
+    } else {
+      // No visible events, clear selection
+      if (selectedEventId) {
+        setSelectedEventId(null);
+        setShowEvents(false);
+      }
     }
-  }, [selectedEventId, visibleEvents]);
+  }, [visibleEvents]);
 
   useEffect(() => {
     requestLocationPermission(getUserLocation, undefined, true);
