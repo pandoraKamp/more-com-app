@@ -194,14 +194,20 @@ const SearchScreen = () => {
 
   const EmptyState = useMemo(
     () => () => {
-      return <Text style={styles.sectionHeader}>{t(`No matches for '${searchPhrase}'`)}</Text>;
+      return (
+        <View style={{ paddingHorizontal: 16 }}>
+          <Text style={styles.sectionHeader}>{t(`No matches for '${searchPhrase}'`)}</Text>
+        </View>
+      );
     },
     [searchPhrase],
   );
 
   return (
-    <Container>
-      <SearchBox searchPhrase={searchPhrase} setSearchPhrase={setSearchPhrase} ref={inputRef} />
+    <Container hasHorizontalPadding={false}>
+      <View style={{ paddingHorizontal: 16 }}>
+        <SearchBox searchPhrase={searchPhrase} setSearchPhrase={setSearchPhrase} ref={inputRef} />
+      </View>
       <Spacer spacing={24} />
       <View style={{ flex: 1 }}>
         {!searchPhrase ? (
@@ -210,6 +216,7 @@ const SearchScreen = () => {
           <EmptyState />
         ) : (
           <SectionList
+            contentContainerStyle={{ paddingHorizontal: 16 }}
             sections={[
               { id: 'events', title: t('Events'), data: filteredEvents },
               { id: 'venues', title: t('Venues'), data: filteredVenues },
