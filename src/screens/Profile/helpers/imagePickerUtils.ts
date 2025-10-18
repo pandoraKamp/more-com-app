@@ -63,7 +63,8 @@ const openCamera = async () => {
       {
         mediaType: 'photo',
         saveToPhotos: true,
-        cameraType: 'back'
+        cameraType: 'back',
+        presentationStyle: 'fullScreen'
       },
       async (response) => {
         if (response.didCancel) {
