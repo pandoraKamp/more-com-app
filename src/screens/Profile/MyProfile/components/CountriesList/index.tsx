@@ -1,24 +1,19 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { SectionList, SectionListRenderItem, StyleSheet } from 'react-native';
-import Animated, {
-  cancelAnimation,
-  Easing,
-  ReduceMotion,
-  SharedValue,
-  useAnimatedScrollHandler,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import { SectionList, SectionListRenderItem, StyleSheet, View } from 'react-native';
+import Animated, { SharedValue, useSharedValue } from 'react-native-reanimated';
+import { useT } from '@transifex/react';
+
+import { getCountries, getSectionedCountries } from './dataUtil';
+
 import SearchHeader from './SearchHeader';
 import SectionHeader from './SectionHeader';
 import Separator from '../../Separator';
 import SelectedItem from './SelectedItem';
-import { getCountries, getSectionedCountries } from './dataUtil';
-import Item from './Item';
 import Spacer from '@components/Spacer';
+import Item from './Item';
+
 import { Country } from '@types';
-import { useT } from '@transifex/react';
+import { Theme } from '@theme';
 
 const AnimatedSectionList = Animated.createAnimatedComponent(SectionList);
 
@@ -42,54 +37,6 @@ export default function CountriesList({
   const initialCountry = useMemo(() => selected, []);
   const translatedCountries = useMemo(() => getCountries(t), [t]);
   const countries = useMemo(() => getSectionedCountries(translatedCountries), [translatedCountries]);
-
-  const scrollHandler = useAnimatedScrollHandler({
-    onScroll: (event) => {
-      const diff = event.contentOffset.y - lastContentOffset.value;
-      const threshold = 5; // Minimum scroll distance to trigger animation
-
-      if (diff < -threshold && !visible.value) {
-        // Scrolling up - show header
-        cancelAnimation(translateY);
-        cancelAnimation(top);
-        translateY.value = 0;
-        top.value = 50;
-        visible.value = true;
-      } else if (diff > threshold && visible.value) {
-        // Scrolling down - hide header
-        cancelAnimation(translateY);
-        cancelAnimation(top);
-        translateY.value = -50;
-        top.value = -16;
-        visible.value = false;
-      }
-      lastContentOffset.value = event.contentOffset.y;
-    },
-  });
-
-  const animatedSearchStyles = useAnimatedStyle(() => {
-    return {
-      transform: [
-        {
-          translateY: withTiming(translateY.value, {
-            duration: 500,
-            easing: Easing.inOut(Easing.quad),
-            reduceMotion: ReduceMotion.System,
-          }),
-        },
-      ],
-    };
-  });
-
-  const animatedListStyles = useAnimatedStyle(() => {
-    return {
-      marginTop: withTiming(top.value, {
-        duration: 500,
-        easing: Easing.inOut(Easing.quad),
-        reduceMotion: ReduceMotion.System,
-      }),
-    };
-  });
 
   const countriesData = useMemo(() => {
     const filteredCountries: {
@@ -131,34 +78,39 @@ export default function CountriesList({
       hasAreaCodes={hasAreaCodes}
     />
   );
+
+  const Header = useCallback(() => {
+    return initialCountry ? (
+      <SelectedItem
+        item={initialCountry}
+        selected={initialCountry?.dialCode === selected?.dialCode}
+        hasAreaCodes={hasAreaCodes}
+      />
+    ) : null;
+  }, [initialCountry]);
+
   return (
     <>
-      <Animated.View style={[styles.headerContainer, animatedSearchStyles]}>
+      <View style={[styles.headerContainer]}>
         <SearchHeader onChangeText={(txt) => setSearchText(txt)} value={searchText} />
-      </Animated.View>
-      <Animated.View style={animatedListStyles} />
-      {initialCountry && (
-        <SelectedItem
-          item={initialCountry}
-          selected={initialCountry?.dialCode === selected?.dialCode}
-          hasAreaCodes={hasAreaCodes}
-        />
-      )}
+        <Spacer spacing={16} />
+      </View>
       <AnimatedSectionList
         sections={countriesData}
         renderItem={renderItem}
         // @ts-expect-error
         renderSectionHeader={SectionHeader}
+        ListHeaderComponent={Header}
         ItemSeparatorComponent={ItemSeparatorComponent}
         // @ts-expect-error
         keyExtractor={(item) => item.name}
         initialNumToRender={1}
-        onScroll={scrollHandler}
         scrollEventThrottle={15}
         bounces={false}
         stickySectionHeadersEnabled={false}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="always"
+        contentContainerStyle={{ top: 48 }}
       />
       <Spacer spacing={32} />
     </>
@@ -167,8 +119,9 @@ export default function CountriesList({
 
 const styles = StyleSheet.create({
   headerContainer: {
-    paddingVertical: 8,
     position: 'absolute',
     width: '100%',
+    backgroundColor: Theme.colors.white,
+    zIndex: 100,
   },
 });
