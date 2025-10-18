@@ -32,6 +32,13 @@ const FilterChips = () => {
     [keyWords],
   );
 
+  const Footer = useMemo(
+    () => () => {
+      return <Spacer spacing={16} horizontal />;
+    },
+    [],
+  );
+
   return (
     <View>
       {keyWords.ids.length > 0 ? (
@@ -44,6 +51,7 @@ const FilterChips = () => {
           horizontal={true}
           renderItem={renderItem}
           ItemSeparatorComponent={Separator}
+          ListFooterComponent={Footer}
           showsHorizontalScrollIndicator={false}
         />
       ) : null}
