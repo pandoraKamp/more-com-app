@@ -6,18 +6,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type ContainerProps = {
   hasPaddingBottom?: boolean;
+  hasHorizontalPadding?: boolean;
   children: ReactElement<any, any>;
 };
 
 const Container = (props: ContainerProps) => {
-  const { hasPaddingBottom, children } = props;
+  const { hasPaddingBottom, hasHorizontalPadding = true, children } = props;
   const insets = useSafeAreaInsets();
 
   return (
-    <View
-      style={[styles.container, { paddingTop: insets.top }, hasPaddingBottom ? { paddingBottom: 48 } : {}]}
-    >
-      <View style={{ flex: 1, paddingHorizontal: 16 }}>{children}</View>
+    <View style={[styles.container, { paddingTop: insets.top }, hasPaddingBottom ? { paddingBottom: 48 } : {}]}>
+      <View style={{ flex: 1, paddingHorizontal: hasHorizontalPadding ? 16 : 0 }}>{children}</View>
     </View>
   );
 };

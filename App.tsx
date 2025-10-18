@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, StatusBar, StyleSheet, View, Platform, AppState } from 'react-native';
+import { StatusBar, StyleSheet, View, AppState } from 'react-native';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 import Config from 'react-native-config';
 import { tx } from '@transifex/native';
@@ -188,12 +188,8 @@ function App(): React.JSX.Element {
           <Host>
             <InitializationWrapper>
               <View style={styles.container}>
-                <StatusBar barStyle="dark-content" backgroundColor={Theme.colors.grey[200]} />
-                {!isConnected ? (
-                  <NoInternetScreen />
-                ) : (
-                  <RootNavigator />
-                )}
+                <StatusBar barStyle="dark-content" backgroundColor={'transparent'} translucent />
+                {!isConnected ? <NoInternetScreen /> : <RootNavigator />}
               </View>
             </InitializationWrapper>
           </Host>

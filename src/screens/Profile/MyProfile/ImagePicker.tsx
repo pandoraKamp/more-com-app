@@ -119,6 +119,7 @@ const ImagePicker = forwardRef<
               onPrimaryPress={clearPhotoVerification}
               horizontal
             />
+            <Spacer spacing={48}/>
           </View>
         ) : (
           <View style={styles.container}>
@@ -134,7 +135,7 @@ const ImagePicker = forwardRef<
                 <ImagePickerOption iconName="xmark-circle" title={t('Remove photo')} onPress={handleClearPhoto} />
               </>
             ) : null}
-            <Spacer spacing={16} />
+            <Spacer spacing={24}/>
           </View>
         )}
       </ActionSheet>
@@ -151,7 +152,6 @@ const styles = StyleSheet.create({
   },
   container: {
     paddingHorizontal: 16,
-    paddingBottom: 48,
   },
   title: {
     fontFamily: Theme.fonts.fontFamily.semibold,
