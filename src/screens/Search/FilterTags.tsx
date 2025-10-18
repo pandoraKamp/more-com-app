@@ -57,17 +57,10 @@ const FilterTags = () => {
                   },
                 ]}
                 key={tag}
-                onPress={() => !isSelected && handleSelectTag(tag)}
+                onPress={() => (!isSelected ? handleSelectTag(tag) : handleDeselectTag(tag))}
               >
                 <Text style={styles.label}>{tag}</Text>
-                {isSelected ? (
-                  <IconButton
-                    name="cross"
-                    size={16}
-                    color={Theme.colors.darkBlue[900]}
-                    onPress={() => handleDeselectTag(tag)}
-                  />
-                ) : null}
+                {isSelected ? <MoreIcons name="cross" size={16} color={Theme.colors.darkBlue[900]} /> : null}
               </Pressable>
             </React.Fragment>
           );

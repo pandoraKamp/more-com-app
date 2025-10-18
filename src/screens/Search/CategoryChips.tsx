@@ -7,6 +7,7 @@ import { useT } from '@transifex/react';
 import { CATEGORIES, CATEGORY_TILE_IMAGES, CATEGORY_TILE_TITLES } from '../../constants/search';
 import { memo, useCallback, useMemo, useRef } from 'react';
 import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { MoreIcons } from '@components/icons';
 
 const CategoryChips = (props) => {
   const t = useT();
@@ -82,17 +83,11 @@ const CategoryChips = (props) => {
 
       if (isSelected) {
         return (
-          <View style={[styles.subCategoryTile, styles.selectedTile]}>
+          <Pressable style={[styles.subCategoryTile, styles.selectedTile]} onPress={() => handleRemove(subCategoryId)}>
             <Text style={styles.subCategoryText}>{t(name)}</Text>
             <Spacer spacing={4} horizontal />
-            <IconButton
-              name="cross"
-              size={16}
-              color={Theme.colors.darkBlue[900]}
-              onPress={() => handleRemove(subCategoryId)}
-              hitSlop={{ top: 10, left: 10, right: 10, bottom: 10 }}
-            />
-          </View>
+            <MoreIcons name="cross" size={16} color={Theme.colors.darkBlue[900]} />
+          </Pressable>
         );
       }
       const tileImage = CATEGORY_TILE_IMAGES[subCategoryId];
