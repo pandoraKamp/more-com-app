@@ -46,7 +46,7 @@ const CategoryChips = (props) => {
   const handleAdd = useCallback(
     (id: string) => {
       addSubCategory(id);
-       flatlistRef.current?.scrollToOffset({ offset: 0, animated: true });
+      flatlistRef.current?.scrollToOffset({ offset: 0, animated: true });
     },
     [addSubCategory],
   );
@@ -105,8 +105,13 @@ const CategoryChips = (props) => {
           ]}
           onPress={isAllEvents ? () => handleCategoryPress(subCategoryId) : () => handleAdd(subCategoryId)}
         >
-          {isAllEvents && tileImage ? <Image source={tileImage} style={styles.image} /> : null}
-          <Text style={styles.subCategoryText}>
+          {isAllEvents && tileImage ? (
+            <>
+              <Image source={tileImage} style={styles.image} />
+              <Spacer spacing={4} horizontal />
+            </>
+          ) : null}
+          <Text style={isAllEvents ? styles.categoryText : styles.subCategoryText}>
             {t(isAllEvents ? t(CATEGORY_TILE_TITLES[subCategoryId]) || categoryName : name)}
           </Text>
         </Pressable>
@@ -160,6 +165,12 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginRight: 8,
     height: 26,
+  },
+  categoryText: {
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontSize: Theme.fonts.fontSize.body2,
+    color: Theme.colors.darkBlue[900],
+    lineHeight: 16,
   },
   subCategoryText: {
     fontFamily: Theme.fonts.fontFamily.normal,
