@@ -1,8 +1,9 @@
-import { useCallback, useMemo, useRef } from 'react';
-import { Dimensions, FlatList, Image, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useCallback, useMemo } from 'react';
+import { Dimensions, FlatList, Image, Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
 import FastImage from 'react-native-fast-image';
-import { Swipeable } from 'react-native-gesture-handler';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useNavigation } from '@react-navigation/native';
 import Config from 'react-native-config';
 
@@ -15,9 +16,80 @@ import SecondaryButton from '@components/buttons/SecondaryButton';
 
 import { Theme } from '@theme';
 
+const SWIPE_THRESHOLD = -80;
+const SCREEN_WIDTH = Dimensions.get('window').width;
+
+const SwipeableItem = ({ children, onDelete }: { children: React.ReactNode; onDelete: () => void }) => {
+  const translateX = useSharedValue(0);
+  const itemHeight = useSharedValue(56);
+  const opacity = useSharedValue(1);
+  const isDeleting = useSharedValue(false);
+
+  const handleDelete = useCallback(() => {
+    onDelete();
+  }, [onDelete]);
+
+  const panGesture = Gesture.Pan()
+    .activeOffsetX([-10, 10000])
+    .failOffsetY([-10, 10])
+    .onStart(() => {
+      isDeleting.value = false;
+    })
+    .onUpdate((event) => {
+      // Only allow left swipe
+      if (event.translationX < 0) {
+        translateX.value = event.translationX;
+      }
+    })
+    .onEnd((event) => {
+      if (event.translationX < SWIPE_THRESHOLD || event.velocityX < -500) {
+        // Swipe past threshold or fast swipe - slide off and delete
+        isDeleting.value = true;
+        translateX.value = withTiming(-SCREEN_WIDTH, { duration: 250 });
+        itemHeight.value = withTiming(0, { duration: 250 });
+        opacity.value = withTiming(0, { duration: 250 }, (finished) => {
+          if (finished) {
+            runOnJS(handleDelete)();
+          }
+        });
+      } else {
+        // Snap back
+        translateX.value = withSpring(0, { damping: 20, stiffness: 200 });
+      }
+    });
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: translateX.value }],
+    backgroundColor: Theme.colors.grey[300],
+  }));
+
+  const containerStyle = useAnimatedStyle(() => ({
+    height: itemHeight.value,
+    opacity: opacity.value,
+  }));
+
+  const deleteBackgroundStyle = useAnimatedStyle(() => ({
+    opacity: translateX.value < 0 ? Math.min(-translateX.value / 80, 1) : 0,
+  }));
+
+  return (
+    <Animated.View style={containerStyle} style={{ overflow: 'hidden' }}>
+      <View style={{ position: 'relative', overflow: 'hidden' }}>
+        <Animated.View style={[styles.deleteBackground, deleteBackgroundStyle]}>
+          <View style={styles.deleteButton}>
+            <MoreIcons name={'bin'} color={Theme.colors.white} size={24} />
+          </View>
+        </Animated.View>
+        <GestureDetector gesture={panGesture}>
+          <Animated.View style={animatedStyle}>{children}</Animated.View>
+        </GestureDetector>
+      </View>
+    </Animated.View>
+  );
+};
+
 const RecentlySearched = () => {
   const t = useT();
-  const swipeRef = useRef();
   const {
     events,
     venues,
@@ -43,101 +115,100 @@ const RecentlySearched = () => {
     [selectedCountry, selectedLanguage],
   );
 
-  const renderRightAction = useMemo(
-    () => (item: number) =>
-      (
-        <TouchableOpacity
-          style={styles.deleteButton}
-          onPress={() => {
-            swipeRef?.current?.close();
-            recentlySearchedEvents.includes(item)
-              ? setRecentlySearchedEvents((prev) => prev.filter((eventId) => eventId !== item))
-              : setRecentlySearchedVenues((prev) => prev.filter((venueId) => venueId !== item));
+  const handleDelete = useCallback(
+    (item: number) => {
+      recentlySearchedEvents.includes(item)
+        ? setRecentlySearchedEvents((prev) => prev.filter((eventId) => eventId !== item))
+        : setRecentlySearchedVenues((prev) => prev.filter((venueId) => venueId !== item));
+    },
+    [recentlySearchedEvents, setRecentlySearchedEvents, setRecentlySearchedVenues],
+  );
+
+  const renderEventItem = useCallback(
+    ({ item }: { item: number }) => {
+      const event = events.byId[item];
+      const url = event.redirectUrl;
+      const venue = event?.venue;
+      const date = getEventDate(event.dates);
+      return (
+        <SwipeableItem
+          onDelete={() => {
+            Keyboard.dismiss();
+            handleDelete(item);
           }}
         >
-          <MoreIcons name={'bin'} color={Theme.colors.white} size={24} />
-        </TouchableOpacity>
-      ),
-    [recentlySearchedEvents],
-  );
-
-  const renderEventItem = useMemo(
-    () =>
-      ({ item }: { item: number }) => {
-        const event = events.byId[item];
-        const url = event.redirectUrl;
-        const venue = event?.venue;
-        const date = getEventDate(event.dates);
-        return (
-          <Swipeable ref={swipeRef} renderRightActions={() => renderRightAction(item)}>
-            <Pressable style={styles.swipeableCard} onPress={() => handleNavigateToEventOrVenue(url)}>
-              <FastImage source={{ uri: event?.imageUrl }} style={styles.image} defaultSource={placeholderImage} />
-              <Spacer spacing={8} horizontal />
-              <View>
-                <View style={{ flex: 1, width: screenWidth - 32 - 40 - 8, paddingRight: 8 }}>
-                  <Text style={styles.title} numberOfLines={2}>
-                    {event?.name}
+          <Pressable style={styles.swipeableCard} onPress={() => handleNavigateToEventOrVenue(url)}>
+            <FastImage source={{ uri: event?.imageUrl }} style={styles.image} defaultSource={placeholderImage} />
+            <Spacer spacing={8} horizontal />
+            <View>
+              <View style={{ flex: 1, width: screenWidth - 32 - 40 - 8, paddingRight: 8 }}>
+                <Text style={styles.title} numberOfLines={2}>
+                  {event?.name}
+                </Text>
+                <View style={{ flexGrow: 1 }} />
+                <View style={styles.row}>
+                  <Text style={[styles.caption, styles.date]}>{date}</Text>
+                  <Spacer spacing={4} horizontal />
+                  <Text style={[styles.caption, styles.venue]} numberOfLines={1}>
+                    {venue ? venue : venues.byId?.[venue]?.name}
                   </Text>
-                  <View style={{ flexGrow: 1 }} />
-                  <View style={styles.row}>
-                    <Text style={[styles.caption, styles.date]}>{date}</Text>
-                    <Spacer spacing={4} horizontal />
-                    <Text style={[styles.caption, styles.venue]} numberOfLines={1}>
-                      {venue ? venue : venues.byId?.[venue]?.name}
-                    </Text>
-                  </View>
                 </View>
               </View>
-            </Pressable>
-          </Swipeable>
-        );
-      },
-    [events],
+            </View>
+          </Pressable>
+        </SwipeableItem>
+      );
+    },
+    [events, handleDelete, handleNavigateToEventOrVenue, placeholderImage, screenWidth, venues],
   );
 
-  const renderVenueItem = useMemo(
-    () =>
-      ({ item }: { item: number }) => {
-        const venue = venues.byId[item];
-        if (!venue) return;
-        const url = venue?.venueUrl;
-        return (
-          <Swipeable ref={swipeRef} renderRightActions={() => renderRightAction(item)}>
-            <Pressable
-              style={styles.swipeableCard}
-              onPress={() => {
-                handleNavigateToEventOrVenue(url);
-              }}
-            >
-              <Image style={styles.image} source={placeholderImage} />
-              <Spacer spacing={8} horizontal />
-              <View>
-                <View style={{ flex: 1, width: screenWidth - 32 - 40 - 8, paddingRight: 8 }}>
-                  <Text style={styles.title} numberOfLines={2}>
-                    {venue?.name}
+  const renderVenueItem = useCallback(
+    ({ item }: { item: number }) => {
+      const venue = venues.byId[item];
+      if (!venue) return null;
+      const url = venue?.venueUrl;
+      return (
+        <SwipeableItem
+          onDelete={() => {
+            Keyboard.dismiss();
+            handleDelete(item);
+          }}
+        >
+          <Pressable
+            style={styles.swipeableCard}
+            onPress={() => {
+              handleNavigateToEventOrVenue(url);
+            }}
+          >
+            <Image style={styles.image} source={placeholderImage} />
+            <Spacer spacing={8} horizontal />
+            <View>
+              <View style={{ flex: 1, width: screenWidth - 32 - 40 - 8, paddingRight: 8 }}>
+                <Text style={styles.title} numberOfLines={2}>
+                  {venue?.name}
+                </Text>
+                <View style={{ flexGrow: 1 }} />
+                {venue?.city ? (
+                  <Text style={[styles.caption, styles.venue]} numberOfLines={1}>
+                    {venue?.city}, {venue?.area}
                   </Text>
-                  <View style={{ flexGrow: 1 }} />
-                  {venue?.city ? (
-                    <Text style={[styles.caption, styles.venue]} numberOfLines={1}>
-                      {venue?.city}, {venue?.area}
-                    </Text>
-                  ) : null}
-                </View>
+                ) : null}
               </View>
-            </Pressable>
-          </Swipeable>
-        );
-      },
-    [venues],
+            </View>
+          </Pressable>
+        </SwipeableItem>
+      );
+    },
+    [venues, handleDelete, handleNavigateToEventOrVenue, placeholderImage, screenWidth],
   );
 
   const Title = useMemo(
     () => () =>
       (
-        <>
+        <View style={{ paddingHorizontal: 16 }}>
           <Text style={styles.sectionHeader}>{t('Recent searches')}</Text>
           <Spacer spacing={8} />
-        </>
+        </View>
       ),
     [],
   );
@@ -145,10 +216,10 @@ const RecentlySearched = () => {
   const EmptyState = useMemo(
     () => () =>
       (
-        <>
+        <View style={{ paddingHorizontal: 16 }}>
           <Text style={[styles.title, { lineHeight: 24 }]}>{t('Your search history is empty.')}</Text>
           <Text style={styles.subtitle}>{t('Ready to explore? Start searching for events or venues.')}</Text>
-        </>
+        </View>
       ),
     [],
   );
@@ -175,6 +246,15 @@ const RecentlySearched = () => {
       ),
     [recentlySearchedEvents],
   );
+
+  const handleScrollBeginDrag = useCallback(() => {
+    Keyboard.dismiss();
+  }, []);
+
+  const handleTouchStart = useCallback(() => {
+    Keyboard.dismiss();
+  }, []);
+
   return (
     <FlatList
       style={{ flex: 1 }}
@@ -189,6 +269,9 @@ const RecentlySearched = () => {
       ItemSeparatorComponent={Separator}
       ListFooterComponent={Footer}
       keyboardShouldPersistTaps={'handled'}
+      keyboardDismissMode="on-drag"
+      onScrollBeginDrag={handleScrollBeginDrag}
+      onTouchStart={handleTouchStart}
     />
   );
 };
@@ -233,7 +316,17 @@ const styles = StyleSheet.create({
     height: 40,
     width: 40,
   },
-  swipeableCard: { flexDirection: 'row', backgroundColor: Theme.colors.grey[300] },
+  deleteBackground: {
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    bottom: 0,
+    width: 100,
+    justifyContent: 'center',
+    alignItems: 'flex-end',
+    paddingRight: 16,
+  },
+  swipeableCard: { flexDirection: 'row', backgroundColor: Theme.colors.grey[300], paddingHorizontal: 16 },
 });
 
 export default RecentlySearched;
