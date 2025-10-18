@@ -74,18 +74,20 @@ const LocationFilter = ({ onPress }) => {
   };
 
   const LocationChip = ({ id, area, field }) => (
-    <View style={styles.filterChip} key={area}>
-      <Text style={styles.label} numberOfLines={1}>{area}</Text>
-      <IconButton
-        name="cross"
-        size={16}
-        onPress={() => {
-          const value = field === 'selectedAreas' ? selectedAreas : selectedVenueIds;
-          const newValue = value.filter((v) => (field === 'selectedAreas' ? v !== area : v !== id));
-          setValue(field, newValue, { shouldDirty: true });
-        }}
-      />
-    </View>
+    <Pressable
+      style={styles.filterChip}
+      key={area}
+      onPress={() => {
+        const value = field === 'selectedAreas' ? selectedAreas : selectedVenueIds;
+        const newValue = value.filter((v) => (field === 'selectedAreas' ? v !== area : v !== id));
+        setValue(field, newValue, { shouldDirty: true });
+      }}
+    >
+      <Text style={styles.label} numberOfLines={1}>
+        {area}
+      </Text>
+      <MoreIcons name="cross" size={16} />
+    </Pressable>
   );
 
   return (
@@ -115,17 +117,18 @@ const LocationFilter = ({ onPress }) => {
             <Spacer spacing={8} />
             <View style={styles.chipsContainer}>
               {selectedNearMe ? (
-                <View style={styles.filterChip}>
-                  <Text style={styles.label} numberOfLines={1}>{t('Near me')}</Text>
-                  <IconButton
-                    name="cross"
-                    size={16}
-                    onPress={() => {
-                      setValue('selectedNearMe', false, { shouldDirty: true });
-                      setValue('userCoords', null, { shouldDirty: true });
-                    }}
-                  />
-                </View>
+                <Pressable
+                  style={styles.filterChip}
+                  onPress={() => {
+                    setValue('selectedNearMe', false, { shouldDirty: true });
+                    setValue('userCoords', null, { shouldDirty: true });
+                  }}
+                >
+                  <Text style={styles.label} numberOfLines={1}>
+                    {t('Near me')}
+                  </Text>
+                  <MoreIcons name="cross" size={16} />
+                </Pressable>
               ) : null}
               {selectedAreas.map((area: string) => (
                 <LocationChip key={area} area={area} field={'selectedAreas'} />
@@ -169,6 +172,7 @@ const styles = StyleSheet.create({
   },
   chipsContainer: { flexDirection: 'row', flexWrap: 'wrap' },
   filterChip: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: Theme.colors.purple[50],
@@ -182,12 +186,12 @@ const styles = StyleSheet.create({
     height: 25,
   },
   label: {
+    flex: 1,
     fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.darkBlue[900],
     fontSize: Theme.fonts.fontSize.body2,
     includeFontPadding: false,
     lineHeight: 16,
-    maxWidth: 326
   },
   row: { flexDirection: 'row', alignItems: 'center' },
 });
