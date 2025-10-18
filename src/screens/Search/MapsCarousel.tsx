@@ -9,7 +9,7 @@ import Toast from 'react-native-toast-message';
 import { useAuthStore, useEventStore, useUserStore } from '@store';
 import { useHeartToggle } from '../../hooks/useHeartToggle';
 
-import GenericCard from './GenericCard';
+import MapCard from './MapCard';
 import LoginPrompt from '@screens/Home/LoginPrompt';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
@@ -31,14 +31,13 @@ const MapsCarousel = (props: MapsCarouselProps) => {
   const SCREEN_WIDTH = Dimensions.get('window').width;
 
   // Spacing configuration
-  const EDGE_SPACING = 16;
   const CARD_SPACING = 8;
   const CARD_WIDTH = SCREEN_WIDTH * 0.8;
   const PAGE_WIDTH = CARD_WIDTH + CARD_SPACING;
   const ref = useRef(null);
   const favsRef = useRef<ActionSheetRef>(null);
   const { selectedLanguage, selectedCountry } = useUserStore();
-  const CAROUSEL_HEIGHT = useMemo(() => (Platform.OS === 'android' ? 120 : 88), [Platform]);
+  const CAROUSEL_HEIGHT = useMemo(() => (Platform.OS === 'android' ? 120 : 110), [Platform]);
   const flatListRef = useRef<FlatList>(null);
   const { onHeartPress } = useHeartToggle({
     onAuthRequired: () => favsRef.current?.show(),
@@ -78,11 +77,11 @@ const MapsCarousel = (props: MapsCarouselProps) => {
   );
 
   const renderItem = useCallback(
-    ({ item }: { item: number }) => {
+    ({ item, index }: { item: number; index: number }) => {
       const event = events.byId[item];
       return (
-        <View style={{ width: PAGE_WIDTH, paddingRight: CARD_SPACING }}>
-          <GenericCard
+        <View style={{ width: PAGE_WIDTH, paddingRight: CARD_SPACING, paddingLeft: CARD_SPACING }}>
+          <MapCard
             id={item}
             style={{ width: CARD_WIDTH }}
             imageUrl={event.imageUrl}
@@ -103,7 +102,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
   const renderSingleItem = ({ item }: { item: number }) => {
     const event = events.byId[item];
     return (
-      <GenericCard
+      <MapCard
         imageUrl={event.imageUrl}
         title={event.name}
         dates={event.dates}
@@ -143,7 +142,6 @@ const MapsCarousel = (props: MapsCarouselProps) => {
       {visibleEvents.length === 1 ? (
         renderSingleItem({ item: visibleEvents[0] })
       ) : visibleEvents.length === 2 ? (
-        <View style={{ paddingLeft: EDGE_SPACING }}>
           <FlatList
             ref={flatListRef}
             data={visibleEvents}
@@ -167,7 +165,6 @@ const MapsCarousel = (props: MapsCarouselProps) => {
               }
             }}
           />
-        </View>
       ) : (
         <Carousel
           ref={ref}
@@ -179,7 +176,6 @@ const MapsCarousel = (props: MapsCarouselProps) => {
           height={CAROUSEL_HEIGHT}
           style={{
             width: SCREEN_WIDTH,
-            paddingHorizontal: EDGE_SPACING,
           }}
           pagingEnabled={true}
           modeConfig={modeConfig}
@@ -202,7 +198,7 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   cardItem: {
-    height: 88,
+    height: 110,
     marginHorizontal: 8,
   },
 });

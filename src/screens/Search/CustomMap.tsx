@@ -105,6 +105,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
           venueId={venueId}
           tracksInfoWindowChanges={false}
           onPress={() => onMarkerPress(eventId)}
+          hitSlop={{ top: 10, left: 10, right: 10, bottom: 10 }}
         >
           <EventMarker selected={isSelected} />
         </Marker>
@@ -162,7 +163,13 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       };
 
       return (
-        <Marker key={`cluster-${id}`} coordinate={coordinate} onPress={onClusterPress} tracksViewChanges={true}>
+        <Marker
+          key={`cluster-${id}`}
+          coordinate={coordinate}
+          onPress={onClusterPress}
+          tracksViewChanges={true}
+          hitSlop={{ top: 10, left: 10, right: 10, bottom: 10 }}
+        >
           <ClusterMarker
             pointCount={pointCount}
             selected={isClusterSelected}

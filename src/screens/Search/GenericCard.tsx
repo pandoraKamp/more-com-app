@@ -24,14 +24,17 @@ type GenericCardProps = {
   url?: string;
   onPress?: () => void;
   onHeartPress: (id: number) => void;
+  imageSize?: number;
+  containerHeight?: number;
 };
 const placeholderImage = require('../../../assets/images/placeholder.png');
 
 const GenericCard = (props: GenericCardProps) => {
-  const { id, imageUrl, title, dates, venue, isFavorite, isLoading, style, url, onPress, onHeartPress } = props;
-  const { venues, favourites, setFavourites } = useEventStore();
+  const { id, imageUrl, title, dates, venue, isFavorite, isLoading, style, url, onPress, onHeartPress, imageSize = 72, containerHeight = 88 } = props;
+  const { venues } = useEventStore();
   const { width: screenWidth } = Dimensions.get('window');
-  const IMAGE_SIZE = 72;
+  const IMAGE_SIZE = imageSize;
+  const CONTAINER_HEIGHT = containerHeight;
   const PADDING_HORIZONTAL = 16;
   const INNER_PADDING_HORIZONTAL = 8;
   const IMAGE_TITLE_HORIZONTAL_SPACING = 8;
@@ -51,12 +54,12 @@ const GenericCard = (props: GenericCardProps) => {
   };
 
   return isLoading ? (
-    <View style={styles.container}>
+    <View style={[styles.container, { height: CONTAINER_HEIGHT }]}>
       <SkeletonContent
-        containerStyle={{ width: 72 }}
+        containerStyle={{ width: IMAGE_SIZE }}
         isLoading={true}
         boneColor={Theme.colors.grey[600]}
-        layout={[{ key: 'image', width: 72, height: 72, borderRadius: 4 }]}
+        layout={[{ key: 'image', width: IMAGE_SIZE, height: IMAGE_SIZE, borderRadius: 4 }]}
       />
       <Spacer spacing={8} horizontal />
       <SkeletonContent
@@ -88,8 +91,13 @@ const GenericCard = (props: GenericCardProps) => {
       />
     </View>
   ) : (
-    <Pressable style={[styles.container, { width: 0.8 * screenWidth }, style]} onPress={handleCardPress}>
-      <FastImage key={imageUrl} source={{ uri: imageUrl }} style={styles.image} defaultSource={placeholderImage} />
+    <Pressable style={[styles.container, { width: 0.8 * screenWidth, height: CONTAINER_HEIGHT }, style]} onPress={handleCardPress}>
+      <FastImage
+        key={imageUrl}
+        source={{ uri: imageUrl }}
+        style={[styles.image, { width: IMAGE_SIZE, height: IMAGE_SIZE }]}
+        defaultSource={placeholderImage}
+      />
       <Spacer spacing={8} horizontal />
       <View style={styles.innerContainer}>
         <View>
@@ -122,7 +130,6 @@ const GenericCard = (props: GenericCardProps) => {
 
 const styles = StyleSheet.create({
   container: {
-    height: 88,
     borderRadius: 8,
     padding: 8,
     backgroundColor: Theme.colors.white,
@@ -137,11 +144,10 @@ const styles = StyleSheet.create({
     zIndex: 10,
     alignItems: 'center',
     justifyContent: 'center',
+    padding: 4,
   },
   image: {
     borderRadius: 4,
-    width: 72,
-    height: 72,
   },
   title: {
     width: '90%',

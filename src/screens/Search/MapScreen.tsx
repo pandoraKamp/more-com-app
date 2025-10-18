@@ -17,7 +17,7 @@ const MapScreen = ({ navigation }) => {
   const isProgrammaticScrollRef = useRef(false);
   const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
   const [visibleEvents, setVisibleEvents] = useState<number[]>([]);
-  const [showEvents, setShowEvents] = useState(false);
+  const [showEvents, setShowEvents] = useState(true);
   const { isHuaweiDevice } = useUserStore();
   const [userLocation, setUserLocation] = useState(null);
   const { top } = useSafeAreaInsets();
