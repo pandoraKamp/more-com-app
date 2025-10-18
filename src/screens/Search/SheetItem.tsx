@@ -27,12 +27,14 @@ const SheetItem = (props: SheetItemProps) => {
           color={isSelected ? Theme.colors.purple[500] : Theme.colors.grey[600]}
         />
         <Spacer spacing={13} horizontal />
-        <Text style={styles.label}>{t(item)}</Text>
+        <Text style={styles.label} numberOfLines={2}>
+          {t(item)}
+        </Text>
       </Pressable>
       <View style={{ flex: 1, alignItems: 'flex-end' }}>
         {hasButton ? (
           <Pressable hitSlop={{ left: 16, right: 16 }} onPress={onPress}>
-            <MoreIcons name={'chevron-right'} size={24} color={Theme.colors.darkBlue[900]} />
+            <MoreIcons name={'chevron-bold'} size={24} color={Theme.colors.darkBlue[900]} />
           </Pressable>
         ) : null}
       </View>
@@ -47,6 +49,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   label: {
+    maxWidth: '90%',
     color: Theme.colors.darkBlue[900],
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
