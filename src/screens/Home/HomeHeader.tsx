@@ -14,7 +14,6 @@ type HomeHeaderProps = {
   isLoading: boolean;
 };
 
-const homepage_gradient = require('../../../assets/images/Gradients_homepage.png');
 
 const HomeHeader = (props: HomeHeaderProps) => {
   const { isLoading } = props;
@@ -25,7 +24,6 @@ const HomeHeader = (props: HomeHeaderProps) => {
   return (
     <>
       <Spacer spacing={top} />
-      <Image source={homepage_gradient} style={styles.image} resizeMode="contain" />
       <Spacer spacing={23} />
       <>
         {isLoading ? (
@@ -70,13 +68,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  image: {
-    width: 1215,
-    height: 1079,
-    top: Platform.OS === 'android' ? -750 : -700,
-    left: -550,
-    position: 'absolute',
-  },
+
 });
 
 export default HomeHeader;

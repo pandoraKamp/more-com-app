@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import type { SectionList as RNSectionList } from 'react-native';
-import { View, SectionList, StyleSheet } from 'react-native';
+import { View, SectionList, StyleSheet, Image, Platform } from 'react-native';
 import { useT } from '@transifex/react';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -29,6 +29,8 @@ import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
 import { HomeToastTypes } from '../../constants/toast';
 import { Theme } from '@theme';
+
+const homepage_gradient = require('../../../assets/images/Gradients_homepage.png');
 
 const HomeScreen = () => {
   const t = useT();
@@ -140,6 +142,7 @@ const HomeScreen = () => {
 
   return (
     <View style={styles.container}>
+      <Image source={homepage_gradient} style={styles.image} resizeMode="contain" />
       <View style={{ flex: 1 }}>
         {selectedCountry === 'GR' ? (
           <SectionList
@@ -225,6 +228,13 @@ const HomeScreen = () => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Theme.colors.grey[300] },
+  image: {
+    width: 1215,
+    height: 1079,
+    top: Platform.OS === 'android' ? -750 : -700,
+    left: -550,
+    position: 'absolute',
+  },
 });
 
 export default HomeScreen;
