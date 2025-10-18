@@ -11,6 +11,7 @@ import { getEventDate } from '../../mappings/getEvents';
 
 import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
+import SecondaryButton from '@components/buttons/SecondaryButton';
 
 import { Theme } from '@theme';
 
@@ -160,15 +161,15 @@ const RecentlySearched = () => {
         <>
           <Spacer spacing={24} />
           {recentlySearchedEvents?.length > 1 ? (
-            <TouchableOpacity
-              style={styles.clearAllContainer}
+            <SecondaryButton
               onPress={() => {
                 setRecentlySearchedEvents([]);
                 setRecentlySearchedVenues([]);
               }}
-            >
-              <Text style={styles.clearAllText}>{t('Clear all')}</Text>
-            </TouchableOpacity>
+              label={t('Clear all')}
+              outline
+              fitContent
+            />
           ) : null}
         </>
       ),
@@ -222,22 +223,6 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.caption,
     includeFontPadding: false,
-  },
-  clearAllContainer: {
-    borderWidth: 1,
-    borderRadius: 24,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderColor: Theme.colors.purple[500],
-    alignSelf: 'center',
-  },
-  clearAllText: {
-    fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body2,
-    lineHeight: 16,
-    color: Theme.colors.purple[500],
   },
   deleteButton: {
     padding: 8,

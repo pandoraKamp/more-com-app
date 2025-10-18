@@ -8,19 +8,21 @@ type Props = {
   label: string;
   outline?: boolean;
   isDisabled?: boolean;
+  fitContent?: boolean;
   onPress: () => void;
 };
 
 const SecondaryButton = (props: Props) => {
-  const { outline = false, label, isDisabled = false, onPress } = props;
+  const { outline = false, label, isDisabled = false, fitContent = false, onPress } = props;
   const t = useT();
   const mode = useColorScheme();
   const styles = useMemo(() => createStyles(isDisabled), [isDisabled]);
+  const buttonStyle = fitContent ? styles.containerFitContent : styles.container;
 
   return (
     <Pressable
       style={({ pressed }) => [
-        styles.container,
+        buttonStyle,
         outline ? { borderWidth: 1 } : {},
         { borderColor: pressed ? Theme.colors.purple[900] : Theme.colors.purple[500] },
       ]}
@@ -42,6 +44,15 @@ const createStyles = (isDisabled: boolean) =>
       height: 40,
       justifyContent: 'center',
       alignItems: 'center',
+    },
+    containerFitContent: {
+      paddingVertical: 8,
+      paddingHorizontal: 16,
+      borderRadius: 24,
+      height: 40,
+      justifyContent: 'center',
+      alignItems: 'center',
+      alignSelf: 'center',
     },
     label: {
       color: isDisabled ? Theme.colors.darkBlue[50] : Theme.colors.purple[500],
