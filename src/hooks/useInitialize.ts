@@ -14,6 +14,7 @@ import {
   mapKeywordsData,
   mapSubCategoriesData,
   mapVenueData,
+  filterTagsWithEvents,
 } from '../mappings/getEvents';
 import { mapUserData } from '../mappings/getUser';
 import {
@@ -152,13 +153,14 @@ const useInitialize = () => {
     mutationFn: fetchEventGroups,
     onSuccess: (result: EventGroupResponse) => {
       const mappedEvents = mapEventGroups(result);
-      const mappedCategories = mapCategoriesData(result.categories, result.categoryRelations);
+      const mappedCategories = mapCategoriesData(result.categories, result.categoryRelations, result.groups);
       const mappedSubCategories = mapSubCategoriesData(result.categoryRelations);
+      const filteredTags = filterTagsWithEvents(result.tags, result.groups);
       setEventGroupData({
         events: mappedEvents,
         categories: mappedCategories,
         subCategories: mappedSubCategories,
-        tags: result.tags,
+        tags: filteredTags,
       });
       markAsFetched('eventGroups');
       inFlightCallsRef.current.delete('eventGroups');

@@ -1,4 +1,4 @@
-import dayjs, { Dayjs } from 'dayjs';
+import dayjs from 'dayjs';
 
 import {
   CategoryRelations,
@@ -11,12 +11,9 @@ import {
   HomeVenueEntity,
   KeywordEntity,
   KeywordResponse,
-  HomeKeyword,
-  CarouselEventEntity,
   CarouselResponse,
   EventSettingsResponse,
 } from '../types/events';
-import { ACCESSIBILITY_OPTIONS } from '../constants/search';
 
 export const getEventDate = (dates: string[]): string => {
   if (!dates || dates.length === 0) return '';
@@ -276,6 +273,7 @@ export const mapHomeVenueData = (homeVenues: HomeVenueResponse): Entity<HomeVenu
 export const mapCategoriesData = (
   categories: string[],
   categoryRelations: CategoryRelations[],
+  eventGroups?: EventGroupResponse['groups'],
 ): Entity<{ id: string; name: string; subCategories: string[] }> => {
   const finalCategories: Entity<{ id: string; name: string; subCategories: string[] }> = {
     byId: {},
@@ -286,6 +284,19 @@ export const mapCategoriesData = (
   const alphaRegex = /^[a-zA-Z]+$/;
   const relationMap = new Map<string, CategoryRelations>();
   const uniqueCategoryIds = new Set<string>();
+
+  // Build a Set of subcategories that have events for efficient filtering
+  const subCategoriesWithEvents = new Set<string>();
+  if (eventGroups) {
+    for (let i = 0; i < eventGroups.length; i++) {
+      const event = eventGroups[i];
+      if (event.subCategories && event.subCategories[0] !== 'empty') {
+        for (let j = 0; j < event.subCategories.length; j++) {
+          subCategoriesWithEvents.add(event.subCategories[j]);
+        }
+      }
+    }
+  }
 
   // Build relation map
   for (let i = 0; i < categoryRelations.length; i++) {
@@ -304,7 +315,14 @@ export const mapCategoriesData = (
     if (relation?.subCategories) {
       // Use Set for deduplication, then convert to array
       const subCategorySet = new Set(relation.subCategories);
-      subCategories = Array.from(subCategorySet);
+      const allSubCategories = Array.from(subCategorySet);
+
+      // Filter out subcategories that don't have events (only if we have event data)
+      if (eventGroups && subCategoriesWithEvents.size > 0) {
+        subCategories = allSubCategories.filter(subCat => subCategoriesWithEvents.has(subCat));
+      } else {
+        subCategories = allSubCategories;
+      }
     }
 
     finalCategories.byId[key] = {
@@ -421,4 +439,24 @@ export const mapKeywordsData = (keyWords: KeywordResponse): Entity<KeywordEntity
   }
 
   return finalKeywords;
+};
+
+export const filterTagsWithEvents = (tags: string[], eventGroups?: EventGroupResponse['groups']): string[] => {
+  if (!eventGroups || eventGroups.length === 0) {
+    return tags;
+  }
+
+  // Build a Set of tags that have events for efficient filtering
+  const tagsWithEvents = new Set<string>();
+  for (let i = 0; i < eventGroups.length; i++) {
+    const event = eventGroups[i];
+    if (event.tags && event.tags.length > 0) {
+      for (let j = 0; j < event.tags.length; j++) {
+        tagsWithEvents.add(event.tags[j]);
+      }
+    }
+  }
+
+  // Filter tags to only include those that have events
+  return tags.filter(tag => tagsWithEvents.has(tag));
 };
