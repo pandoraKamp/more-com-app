@@ -166,6 +166,7 @@ const SearchScreen = () => {
             }}
           >
             <Text style={styles.title}>{venue?.name}</Text>
+            <Spacer spacing={4} />
             {venue?.city ? (
               <Text style={[styles.caption, styles.venue]} numberOfLines={1}>
                 {venue?.city}, {venue?.area}
@@ -222,7 +223,7 @@ const SearchScreen = () => {
             }
             ItemSeparatorComponent={Separator}
             ListFooterComponent={Footer}
-            keyboardDismissMode='on-drag'
+            keyboardDismissMode="on-drag"
           />
         )}
       </View>
@@ -255,13 +256,13 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.caption,
     includeFontPadding: false,
+    lineHeight: 16,
   },
   venueContainer: {
     backgroundColor: Theme.colors.white,
     borderRadius: 8,
     padding: 8,
     justifyContent: 'space-between',
-    height: 53,
   },
 });
 
