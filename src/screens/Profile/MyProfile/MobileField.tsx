@@ -34,7 +34,30 @@ const MobileField: React.FC<MobileFieldProps> = ({
       name="phonenumber"
       rules={{
         validate: (value) => {
-          if (value.length === 3 || (value.length >= 8 && value.length <= 18)) {
+          // Allow empty/undefined phone numbers (optional field)
+          if (!value) {
+            return true;
+          }
+          const trimmedValue = value.trim();
+          if (trimmedValue.length === 0) {
+            return true;
+          }
+
+          // Check if it's just a dial code without a number (e.g., "30 ", "30", "1 ")
+          // Split by space and check if there's no actual phone number after the dial code
+          const parts = value.split(' ');
+
+          // If there's no space, it's just the dial code alone (e.g., "30")
+          // If there's a space but nothing after it, it's also just the dial code (e.g., "30 ")
+          const hasNumber = parts.length > 1 && parts[1]?.trim().length > 0;
+
+          if (!hasNumber) {
+            // Only dial code, no actual phone number - treat as empty
+            return true;
+          }
+
+          // Validate length only if value exists and has actual phone number
+          if (value.length >= 8 && value.length <= 18) {
             return true;
           }
           return false;
