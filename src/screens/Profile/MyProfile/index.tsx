@@ -106,8 +106,10 @@ const MyProfile = ({ route }) => {
   }, [base64]);
 
   const profileImage =
-    localProfileImage ??
-    (wantsToClearPhoto ? undefined : user?.profilePhoto ? `data:image/png;base64,${user?.profilePhoto}` : undefined);
+    wantsToClearPhoto || localProfileImage === ''
+      ? undefined
+      : localProfileImage ||
+        (user?.profilePhoto ? `data:image/png;base64,${user?.profilePhoto}` : undefined);
 
   const onSubmit = (formData: FormData) => {
     const updatedUser = {
@@ -115,7 +117,13 @@ const MyProfile = ({ route }) => {
       update_profilePhoto: true,
       profilePhoto: profileImage,
     };
-    setLocalProfileImage(base64 || undefined); // Keep the new image locally
+
+    // If clearing photo, set local image to empty string immediately to prevent flash
+    if (wantsToClearPhoto) {
+      setLocalProfileImage('');
+    } else if (wantsToChangePhoto) {
+      setLocalProfileImage(base64 || undefined);
+    }
 
     mutate(updatedUser);
     setWantsToChangePhoto(false);
