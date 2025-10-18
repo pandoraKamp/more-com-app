@@ -53,11 +53,6 @@ export default function ProfileStack() {
         <Stack.Screen name={PROFILE_ROUTES.LOGIN_ERROR} component={LoginErrorScreen} options={{ animation: 'none' }} />
         <Stack.Screen name={PROFILE_ROUTES.MY_PROFILE} component={MyProfile} options={{ animation: 'none' }} />
         <Stack.Screen
-          name={PROFILE_ROUTES.IMAGE_VERIFICATION}
-          component={ImageVerification}
-          options={{ animation: 'none' }}
-        />
-        <Stack.Screen
           name={PROFILE_ROUTES.ACCOUNT_SETTINGS}
           component={SettingsLandingScreen}
           options={{ animation: 'fade' }}

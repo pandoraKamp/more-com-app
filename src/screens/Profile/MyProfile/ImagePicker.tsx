@@ -45,7 +45,7 @@ const ImagePicker = forwardRef<
 
   const handleSuccess = useCallback(
     (base64Image: string, mode: typeof ImagePickerMode) => {
-      navigation.navigate(PROFILE_ROUTES.IMAGE_VERIFICATION, { base64Image, mode });
+      navigation.navigate(PROFILE_ROUTES.MY_PROFILE, { base64Image })
     },
     [navigation],
   );
