@@ -103,7 +103,7 @@ const AccessibilityFilter = () => {
           } else {
             // Toggle No selection
             if (hasSelectedParking === false) {
-              onChangeParking(null); 
+              onChangeParking(null);
             } else {
               onChangeParking(false);
             }
@@ -161,9 +161,10 @@ const AccessibilityFilter = () => {
   const renderSeparator = useMemo(() => () => <Spacer spacing={8} />, []);
 
   return (
-    <View>
+    <View style={{ flex: 1 }}>
       <Spacer spacing={16} />
       <SectionList
+        contentContainerStyle={{ flex: 1 }}
         scrollEnabled={false}
         sections={sections}
         initialNumToRender={100}
@@ -184,6 +185,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
   },
   row: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',

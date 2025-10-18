@@ -31,25 +31,26 @@ const SheetItem = (props: SheetItemProps) => {
           {t(item)}
         </Text>
       </Pressable>
-      <View style={{ flex: 1, alignItems: 'flex-end' }}>
-        {hasButton ? (
+      {hasButton ? (
+        <View style={{ flex: 1, alignItems: 'flex-end' }}>
           <Pressable hitSlop={{ left: 16, right: 16 }} onPress={onPress}>
             <MoreIcons name={'chevron-bold'} size={24} color={Theme.colors.darkBlue[900]} />
           </Pressable>
-        ) : null}
-      </View>
+        </View>
+      ) : null}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   row: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
   label: {
-    maxWidth: '90%',
+    flex: 1,
     color: Theme.colors.darkBlue[900],
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
