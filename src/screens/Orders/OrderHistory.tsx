@@ -25,22 +25,13 @@ const OrderHistory = ({ navigation }) => {
   const t = useT();
   const { setUser, user } = useUserStore();
   const [selectedMode, setSelectedMode] = useState(ORDER_TYPES.ACTIVE);
-  const {
-    activeTickets,
-    setActiveTickets,
-    pastTickets,
-    setPastTickets,
-    seasonTickets,
-    setSeasonTickets,
-  } = useOrdersStore();
+  const { activeTickets, setActiveTickets, pastTickets, setPastTickets, seasonTickets, setSeasonTickets } =
+    useOrdersStore();
   const [hasSeasonActive, setHasSeasonActive] = useState(false);
   const [activePage, setActivePage] = useState(1);
   const [pastPage, setPastPage] = useState(1);
   const [activeHasMore, setActiveHasMore] = useState(false);
   const [pastHasMore, setPastHasMore] = useState(false);
-  const [activeHasLoaded, setActiveHasLoaded] = useState(false);
-  const [pastHasLoaded, setPastHasLoaded] = useState(false);
-  const [hasEverLoaded, setHasEverLoaded] = useState(false); // Track if ANY tab has ever loaded
   const tabBarHeight = useBottomTabBarHeight();
 
   const currentPage = selectedMode === ORDER_TYPES.ACTIVE ? activePage : pastPage;
@@ -50,8 +41,6 @@ const OrderHistory = ({ navigation }) => {
     return selectedMode === ORDER_TYPES.ACTIVE ? activeTickets : pastTickets;
   }, [selectedMode, activeTickets, pastTickets]);
 
-  // Loading state for showing card skeletons when switching to unloaded tab
-  const [isLoadingTab, setIsLoadingTab] = useState(false);
   // pull-to-refresh flag
   const [refreshing, setRefreshing] = useState(false);
   const [prefix, mobile] = user?.phonenumber?.split(' ') ?? [];
@@ -61,12 +50,16 @@ const OrderHistory = ({ navigation }) => {
     retry: 2,
     enabled: !user?.id,
   });
-  const { isError } = useQuery({
+  const {
+    isError,
+    isLoading: linkLoading,
+    isInitialLoading: linkingInitialLoading,
+  } = useQuery({
     queryFn: linkUnregistered,
     retry: 2,
     enabled: !!user?.phonenumber,
     onSuccess: () => {
-      fetchOrders({ isPast: selectedMode === ORDER_TYPES.PAST, page: currentPage, requestMode: selectedMode });
+      fetchOrders({ isPast: false, page: 1 });
     },
     onError: (err) => {
       console.log({ err });
@@ -79,11 +72,13 @@ const OrderHistory = ({ navigation }) => {
     data: response,
     isError: ordersError,
     isLoading: ordersLoading,
+    isIdle: ordersIdle,
   } = useMutation(({ isPast, page }: { isPast: boolean; page: number }) => getOrders({ isPast, page }), {
     onSuccess: (data, variables) => {
       const page = variables.page;
       const isPast = variables.isPast;
       const mappedData = mapOrderHistory(data, isPast);
+      setHasSeasonActive(data?.pagination?.seasonOrderCount > 0);
 
       const prev = isPast ? pastTickets : activeTickets;
 
@@ -110,29 +105,40 @@ const OrderHistory = ({ navigation }) => {
               allIds: [...new Set([...seasonTickets.allIds, ...mappedData.seasonTickets.allIds])],
             } as any);
           }
-          setHasSeasonActive(true);
         }
       }
 
-      setIsLoadingTab(false);
-      setHasEverLoaded(true);
-
-      // Update pagination state and loaded flag for the correct tab
+      // Update pagination state for the correct tab
       if (isPast) {
         setPastHasMore(page < data.pagination.maxNumberOfPages);
         setPastPage(page);
-        setPastHasLoaded(true);
       } else {
         setActiveHasMore(page < data.pagination.maxNumberOfPages);
         setActivePage(page);
-        setActiveHasLoaded(true);
+      }
+      if (!isPast && page == 1) {
+        fetchOrders({ isPast: true, page: 1 });
       }
     },
-    onError: (err) => {
-      console.log({ err });
-      setIsLoadingTab(false);
+    onError: (_, variables) => {
+      const page = variables.page;
+      const isPast = variables.isPast;
+      if (!isPast && page == 1) {
+        fetchOrders({ isPast: true, page: 1 });
+      }
     },
   });
+  const isInitialLoading =
+    (linkLoading || linkingInitialLoading || ordersLoading || ordersIdle) &&
+    orders.allIds.length === 0 &&
+    seasonTickets.allIds.length === 0;
+  const noData =
+    selectedMode === ORDER_TYPES.ACTIVE
+      ? hasSeasonActive
+        ? seasonTickets.allIds.length === 0 && activeTickets.allIds.length === 0
+        : activeTickets.allIds.length === 0
+      : pastTickets.allIds.length === 0;
+  const tabLoading = linkLoading || (ordersLoading && noData);
 
   const fetchMoreOrders = () => {
     if (!hasMore || ordersLoading || refreshing) return;
@@ -165,7 +171,9 @@ const OrderHistory = ({ navigation }) => {
   );
 
   const renderSeasonItem = useCallback(
-    ({ item }: { item: string }) => <OrderHistoryCard orderId={item} orders={seasonTickets || { byId: {}, allIds: [] }} />,
+    ({ item }: { item: string }) => (
+      <OrderHistoryCard orderId={item} orders={seasonTickets || { byId: {}, allIds: [] }} />
+    ),
     [seasonTickets],
   );
 
@@ -198,32 +206,8 @@ const OrderHistory = ({ navigation }) => {
   );
 
   const onSwitchPress = (orderType: string) => {
-    const hasData = orderType === ORDER_TYPES.ACTIVE ? activeTickets.allIds.length > 0 : pastTickets.allIds.length > 0;
-
-    // Only set loading if we need to fetch data
-    if (!hasData) {
-      setIsLoadingTab(true);
-      fetchOrders({ isPast: orderType === ORDER_TYPES.PAST, page: 1 });
-    } else {
-      setIsLoadingTab(false); // Ensure loading is false when switching to loaded tab
-    }
-
     setSelectedMode(orderType);
   };
-
-  const sections = useMemo(() => {
-    // Only show season section for ACTIVE mode
-    const seasonData = selectedMode === ORDER_TYPES.ACTIVE ? seasonTickets?.allIds ?? [] : [];
-    const ticketsData = orders?.allIds ?? [];
-
-    const seasonSection = seasonData.length ? [{ id: 'season', title: t('Season tickets'), data: seasonData }] : [];
-
-    const ticketsSection = [{ id: 'tickets', title: t('Tickets'), data: ticketsData }];
-
-    return [...seasonSection, ...ticketsSection];
-  }, [selectedMode, seasonTickets, orders, t]);
-
-  const totalItems = sections.reduce((sum, s) => sum + (s.data?.length ?? 0), 0);
 
   if (user && !mobile) {
     return (
@@ -262,18 +246,18 @@ const OrderHistory = ({ navigation }) => {
 
   return (
     <Container>
-      <Header title={t('Orders')} canGoBack={false} isLoading={!hasEverLoaded && isLoadingTab} />
+      <Header title={t('Orders')} canGoBack={false} isLoading={isInitialLoading} />
       <OrdersSwitch
         selectedMode={selectedMode}
         onPastPress={() => onSwitchPress(ORDER_TYPES.PAST)}
         onActivePress={() => onSwitchPress(ORDER_TYPES.ACTIVE)}
-        isLoading={!hasEverLoaded && isLoadingTab}
+        isLoading={isInitialLoading}
       />
       <Spacer spacing={16} />
-      {isLoadingTab && orders.allIds.length === 0 ? (
+      {tabLoading ? (
         <Loader />
-      ) : totalItems === 0 ? (
-        <OrdersEmptyState selected={selectedMode.toLowerCase()} />
+      ) : noData && !ordersLoading ? (
+        <OrdersEmptyState selected={selectedMode.toLowerCase()} onPress={onRefresh} />
       ) : (
         <SectionList
           key={`orders-${selectedMode}`} // only remount when switching modes, not on pagination
@@ -303,7 +287,7 @@ const OrderHistory = ({ navigation }) => {
           renderSectionHeader={({ section: { title, length } }) => renderSectionHeader({ title, length })}
           ListEmptyComponent={EmptyState}
           ItemSeparatorComponent={Separator}
-          ListFooterComponent={(hasMore || ordersLoading) ? Loader : Footer}
+          ListFooterComponent={hasMore && ordersLoading ? Loader : Footer}
           onEndReached={fetchMoreOrders}
           onEndReachedThreshold={0.5}
           // Pull-to-refresh
