@@ -32,20 +32,26 @@ const OrderHistory = ({ navigation }) => {
     setPastTickets,
     seasonTickets,
     setSeasonTickets,
-    pastSeasonTickets,
-    setPastSeasonTickets,
   } = useOrdersStore();
   const [hasSeasonActive, setHasSeasonActive] = useState(false);
-  const [hasSeasonPast, setHasSeasonPast] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [hasMore, setHasMore] = useState(false);
+  const [activePage, setActivePage] = useState(1);
+  const [pastPage, setPastPage] = useState(1);
+  const [activeHasMore, setActiveHasMore] = useState(false);
+  const [pastHasMore, setPastHasMore] = useState(false);
+  const [activeHasLoaded, setActiveHasLoaded] = useState(false);
+  const [pastHasLoaded, setPastHasLoaded] = useState(false);
+  const [hasEverLoaded, setHasEverLoaded] = useState(false); // Track if ANY tab has ever loaded
   const tabBarHeight = useBottomTabBarHeight();
+
+  const currentPage = selectedMode === ORDER_TYPES.ACTIVE ? activePage : pastPage;
+  const hasMore = selectedMode === ORDER_TYPES.ACTIVE ? activeHasMore : pastHasMore;
 
   const orders = useMemo(() => {
     return selectedMode === ORDER_TYPES.ACTIVE ? activeTickets : pastTickets;
   }, [selectedMode, activeTickets, pastTickets]);
-  // main loading state (skeleton)
-  const [isLoading, setIsLoading] = useState(orders.allIds.length === 0);
+
+  // Loading state for showing card skeletons when switching to unloaded tab
+  const [isLoadingTab, setIsLoadingTab] = useState(false);
   // pull-to-refresh flag
   const [refreshing, setRefreshing] = useState(false);
   const [prefix, mobile] = user?.phonenumber?.split(' ') ?? [];
@@ -79,49 +85,57 @@ const OrderHistory = ({ navigation }) => {
       const isPast = variables.isPast;
       const mappedData = mapOrderHistory(data, isPast);
 
-      // Set season flags based on request mode (not current selectedMode)
+      const prev = isPast ? pastTickets : activeTickets;
 
-      if (data.pagination.seasonOrderCount > 0) {
+      // Merge regular orders with pagination support
+      const merged = {
+        byId: { ...prev.byId, ...mappedData.regularOrders.byId },
+        allIds: [...new Set([...prev.allIds, ...mappedData.regularOrders.allIds])],
+      };
+
+      if (isPast) {
+        // For past orders: regularOrders already contains ALL tickets (season + regular)
+        setPastTickets(merged as any);
+      } else {
+        // For active orders: set regular tickets and season tickets separately
+        setActiveTickets(merged as any);
+
+        // Handle season tickets separately for active orders
         if (mappedData.seasonTickets.allIds.length > 0) {
-          const seasonSetter = isPast ? setPastSeasonTickets : setSeasonTickets;
-          const prev = isPast ? pastSeasonTickets : seasonTickets;
-          seasonSetter(mappedData.seasonTickets);
-          if (isPast) {
-            setHasSeasonPast(mappedData.seasonTickets.allIds.length > 0 || pastSeasonTickets.allIds.length > 0);
-          } else {
-            setHasSeasonActive(mappedData.seasonTickets.allIds.length > 0 || seasonTickets.allIds.length > 0);
-          }
           if (page === 1) {
+            setSeasonTickets(mappedData.seasonTickets as any);
           } else {
-            seasonSetter({
-              byId: { ...prev.byId, ...mappedData.seasonTickets.byId },
-              allIds: [...new Set([...prev.allIds, ...mappedData.seasonTickets.allIds])],
-            });
+            setSeasonTickets({
+              byId: { ...seasonTickets.byId, ...mappedData.seasonTickets.byId },
+              allIds: [...new Set([...seasonTickets.allIds, ...mappedData.seasonTickets.allIds])],
+            } as any);
           }
+          setHasSeasonActive(true);
         }
       }
 
-      const prev = isPast ? pastTickets : activeTickets;
-      // merge old and new orders
-      const merged = {
-        byId: { ...prev.byId, ...mappedData.regularOrders.byId },
-        allIds: [...new Set([...prev.allIds, ...mappedData.regularOrders.allIds])], // remove duplicates
-      };
-      if (isPast) setPastTickets(merged);
-      else setActiveTickets(merged);
+      setIsLoadingTab(false);
+      setHasEverLoaded(true);
 
-      setIsLoading(false);
-      setHasMore(page < data.pagination.maxNumberOfPages);
-      setCurrentPage(page);
+      // Update pagination state and loaded flag for the correct tab
+      if (isPast) {
+        setPastHasMore(page < data.pagination.maxNumberOfPages);
+        setPastPage(page);
+        setPastHasLoaded(true);
+      } else {
+        setActiveHasMore(page < data.pagination.maxNumberOfPages);
+        setActivePage(page);
+        setActiveHasLoaded(true);
+      }
     },
     onError: (err) => {
       console.log({ err });
-      setIsLoading(false);
+      setIsLoadingTab(false);
     },
   });
 
   const fetchMoreOrders = () => {
-    if (!hasMore || isLoading || refreshing) return;
+    if (!hasMore || ordersLoading || refreshing) return;
     const nextPage = currentPage + 1;
     fetchOrders({
       isPast: selectedMode === ORDER_TYPES.PAST,
@@ -133,8 +147,8 @@ const OrderHistory = ({ navigation }) => {
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
-      setCurrentPage(1);
-      await fetchOrdersAsync({ isPast: selectedMode === ORDER_TYPES.PAST, page: 1 });
+      const isPast = selectedMode === ORDER_TYPES.PAST;
+      await fetchOrdersAsync({ isPast, page: 1 });
       // keep skeleton off; we just refresh the list in place
     } catch (e) {
       // swallow; errors already logged in onError
@@ -150,13 +164,9 @@ const OrderHistory = ({ navigation }) => {
     [orders],
   );
 
-  const renderSeasonItem = useMemo(
-    () =>
-      ({ item }: { item: string }) => {
-        const seasonOrders = selectedMode === ORDER_TYPES.ACTIVE ? seasonTickets : pastSeasonTickets;
-        return <OrderHistoryCard orderId={item} orders={seasonOrders || { byId: {}, allIds: [] }} />;
-      },
-    [seasonTickets, pastSeasonTickets, selectedMode],
+  const renderSeasonItem = useCallback(
+    ({ item }: { item: string }) => <OrderHistoryCard orderId={item} orders={seasonTickets || { byId: {}, allIds: [] }} />,
+    [seasonTickets],
   );
 
   const Separator = useMemo(() => () => <Spacer spacing={16} />, []);
@@ -165,16 +175,16 @@ const OrderHistory = ({ navigation }) => {
   const renderSectionHeader = useMemo(
     () =>
       ({ title }: { title: string }) => {
-        if (selectedMode === ORDER_TYPES.PAST) return;
-        const currentHasSeason = selectedMode === ORDER_TYPES.ACTIVE ? hasSeasonActive : hasSeasonPast;
-        return currentHasSeason ? (
+        // Only show section headers for ACTIVE mode when there are season tickets
+        if (selectedMode === ORDER_TYPES.PAST) return null;
+        return hasSeasonActive ? (
           <>
             <Text style={styles.sectionHeader}>{title}</Text>
             <Spacer spacing={8} />
           </>
         ) : null;
       },
-    [selectedMode, hasSeasonActive, hasSeasonPast],
+    [selectedMode, hasSeasonActive],
   );
 
   const Loader = () => (
@@ -188,19 +198,22 @@ const OrderHistory = ({ navigation }) => {
   );
 
   const onSwitchPress = (orderType: string) => {
-    // if (ordersLoading) return;
-    setSelectedMode(orderType);
-
     const hasData = orderType === ORDER_TYPES.ACTIVE ? activeTickets.allIds.length > 0 : pastTickets.allIds.length > 0;
+
+    // Only set loading if we need to fetch data
     if (!hasData) {
-      setIsLoading(true);
+      setIsLoadingTab(true);
       fetchOrders({ isPast: orderType === ORDER_TYPES.PAST, page: 1 });
+    } else {
+      setIsLoadingTab(false); // Ensure loading is false when switching to loaded tab
     }
+
+    setSelectedMode(orderType);
   };
 
   const sections = useMemo(() => {
-    const seasonData =
-      selectedMode === ORDER_TYPES.ACTIVE ? seasonTickets?.allIds ?? [] : pastSeasonTickets?.allIds ?? [];
+    // Only show season section for ACTIVE mode
+    const seasonData = selectedMode === ORDER_TYPES.ACTIVE ? seasonTickets?.allIds ?? [] : [];
     const ticketsData = orders?.allIds ?? [];
 
     const seasonSection = seasonData.length ? [{ id: 'season', title: t('Season tickets'), data: seasonData }] : [];
@@ -208,7 +221,7 @@ const OrderHistory = ({ navigation }) => {
     const ticketsSection = [{ id: 'tickets', title: t('Tickets'), data: ticketsData }];
 
     return [...seasonSection, ...ticketsSection];
-  }, [selectedMode, seasonTickets, pastSeasonTickets, orders, t]);
+  }, [selectedMode, seasonTickets, orders, t]);
 
   const totalItems = sections.reduce((sum, s) => sum + (s.data?.length ?? 0), 0);
 
@@ -249,35 +262,32 @@ const OrderHistory = ({ navigation }) => {
 
   return (
     <Container>
-      <Header title={t('Orders')} canGoBack={false} isLoading={isLoading && orders.allIds.length === 0} />
+      <Header title={t('Orders')} canGoBack={false} isLoading={!hasEverLoaded && isLoadingTab} />
       <OrdersSwitch
         selectedMode={selectedMode}
         onPastPress={() => onSwitchPress(ORDER_TYPES.PAST)}
         onActivePress={() => onSwitchPress(ORDER_TYPES.ACTIVE)}
-        isLoading={isLoading && orders.allIds.length === 0}
+        isLoading={!hasEverLoaded && isLoadingTab}
       />
       <Spacer spacing={16} />
-      {isLoading ? (
+      {isLoadingTab && orders.allIds.length === 0 ? (
         <Loader />
       ) : totalItems === 0 ? (
         <OrdersEmptyState selected={selectedMode.toLowerCase()} />
       ) : (
         <SectionList
-          key={`orders-${selectedMode}-${totalItems}`} // forces remount when switching modes or counts change
+          key={`orders-${selectedMode}`} // only remount when switching modes, not on pagination
           style={{ flexGrow: 1 }}
           showsVerticalScrollIndicator={false}
           stickySectionHeadersEnabled={false}
           sections={[
-            ...((selectedMode === ORDER_TYPES.ACTIVE ? hasSeasonActive : false)
+            ...(selectedMode === ORDER_TYPES.ACTIVE && hasSeasonActive
               ? [
                   {
                     id: 1,
                     title: t('Season tickets'),
                     length: response?.pagination.seasonOrderCount,
-                    data:
-                      selectedMode === ORDER_TYPES.ACTIVE
-                        ? seasonTickets?.allIds || []
-                        : pastSeasonTickets?.allIds || [],
+                    data: seasonTickets?.allIds || [],
                   },
                 ]
               : []),
@@ -293,7 +303,7 @@ const OrderHistory = ({ navigation }) => {
           renderSectionHeader={({ section: { title, length } }) => renderSectionHeader({ title, length })}
           ListEmptyComponent={EmptyState}
           ItemSeparatorComponent={Separator}
-          ListFooterComponent={hasMore ? Loader : Footer}
+          ListFooterComponent={(hasMore || ordersLoading) ? Loader : Footer}
           onEndReached={fetchMoreOrders}
           onEndReachedThreshold={0.5}
           // Pull-to-refresh

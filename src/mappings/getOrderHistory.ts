@@ -20,15 +20,21 @@ export const mapOrderHistory = (orders: ResponseOrders, isPast: boolean = false)
   let seasonTickets = { byId: {}, allIds: [] };
 
   if (orders.entertainment.length > 0) {
-    entertainmentOrders = mapEntertainmentOrders(orders.entertainment, false);
-    seasonTickets = mapEntertainmentOrders(orders.entertainment, true);
+    if (isPast) {
+      // For past orders: map ALL entertainment orders together (no separation)
+      entertainmentOrders = mapEntertainmentOrders(orders.entertainment, null);
+    } else {
+      // For active orders: separate regular and season tickets
+      entertainmentOrders = mapEntertainmentOrders(orders.entertainment, false);
+      seasonTickets = mapEntertainmentOrders(orders.entertainment, true);
+    }
   }
   if (orders.ferry.length > 0) ferryOrders = mapFerryOrders(orders.ferry);
 
   const combinedById = { ...entertainmentOrders.byId, ...ferryOrders.byId };
   const combinedIds = [...entertainmentOrders.allIds, ...ferryOrders.allIds];
 
-  // Sort all orders by event date (newest first)
+  // Sort all orders by event date
   const sortedIds = combinedIds.sort((a, b) => {
     const orderA = combinedById[a];
     const orderB = combinedById[b];
@@ -41,7 +47,7 @@ export const mapOrderHistory = (orders: ResponseOrders, isPast: boolean = false)
     return isPast ? dateB.getTime() - dateA.getTime() : dateA.getTime() - dateB.getTime();
   });
 
-  // Sort season tickets by event date (same logic as regular orders)
+  // Sort season tickets by event date (only for active orders)
   const sortedSeasonIds = seasonTickets.allIds.sort((a, b) => {
     const orderA = seasonTickets.byId[a];
     const orderB = seasonTickets.byId[b];
@@ -81,7 +87,7 @@ const getOrderStatus = ({
 
 export const mapEntertainmentOrders = (
   orders: EntertainmentOrderDTO[],
-  includeSeason: boolean,
+  includeSeason: boolean | null,
 ): Entity<EntertainmentOrder> => {
   if (orders.length === 0)
     return {
@@ -95,10 +101,13 @@ export const mapEntertainmentOrders = (
   };
 
   orders.map((order: EntertainmentOrderDTO) => {
+    // If includeSeason is null, include ALL orders
     // If includeSeason is true, only include season tickets
     // If includeSeason is false, exclude season tickets
-    if (includeSeason && !order.isSeasonTicket) return;
-    if (!includeSeason && order.isSeasonTicket) return;
+    if (includeSeason !== null) {
+      if (includeSeason && !order.isSeasonTicket) return;
+      if (!includeSeason && order.isSeasonTicket) return;
+    }
 
     // Create unique ID by prefixing with type to avoid conflicts
 
