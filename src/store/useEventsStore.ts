@@ -242,8 +242,17 @@ const useEventStore = create(
       },
       favourites: { byId: {}, ids: [] },
       setFavourites: (favs: { byId: EventEntity; ids: number[] }) => {
-        console.log('setFavourites called with ids:', favs.ids, 'timestamp:', Date.now());
-        set({ favourites: favs });
+        // Normalize IDs to ensure they're always numbers (handle mixed string/number types)
+        const normalizedIds = favs.ids.map((id) => (typeof id === 'string' ? parseInt(id, 10) : id));
+        // Remove duplicates using Set
+        const uniqueIds = Array.from(new Set(normalizedIds));
+
+        const normalizedFavs = {
+          byId: favs.byId,
+          ids: uniqueIds,
+        };
+
+        set({ favourites: normalizedFavs });
       },
       setLoading: (loading: boolean) => set({ loading }),
       error: false,
