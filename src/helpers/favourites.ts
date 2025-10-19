@@ -2,10 +2,16 @@ import { useEventStore } from '@store';
 
 export function optimisticAdd(eventId: number) {
   const { events, favourites, setFavourites } = useEventStore.getState();
-  if (favourites.ids?.includes(eventId)) return favourites; // no-op
+
+  // Ensure we're comparing numbers to numbers (handle mixed string/number types)
+  const normalizedEventId = typeof eventId === 'string' ? parseInt(eventId, 10) : eventId;
+  const normalizedIds = favourites.ids.map((id) => (typeof id === 'string' ? parseInt(id, 10) : id));
+
+  if (normalizedIds.includes(normalizedEventId)) return favourites; // no-op
+
   const next = {
-    byId: { ...favourites.byId, [eventId]: events.byId[eventId] },
-    ids: [eventId, ...favourites.ids],
+    byId: { ...favourites.byId, [normalizedEventId]: events.byId[normalizedEventId] },
+    ids: [normalizedEventId, ...normalizedIds],
   };
   setFavourites(next);
   return favourites;
@@ -13,12 +19,18 @@ export function optimisticAdd(eventId: number) {
 
 export function optimisticRemove(eventId: number) {
   const { favourites, setFavourites } = useEventStore.getState();
-  if (!favourites.ids?.includes(eventId)) return favourites; // no-op
+
+  // Ensure we're comparing numbers to numbers (handle mixed string/number types)
+  const normalizedEventId = typeof eventId === 'string' ? parseInt(eventId, 10) : eventId;
+  const normalizedIds = favourites.ids.map((id) => (typeof id === 'string' ? parseInt(id, 10) : id));
+
+  if (!normalizedIds.includes(normalizedEventId)) return favourites; // no-op
+
   const next = {
     byId: { ...favourites.byId },
-    ids: favourites.ids.filter((id) => id !== eventId),
+    ids: normalizedIds.filter((id) => id !== normalizedEventId),
   };
-  delete next.byId[eventId];
+  delete next.byId[normalizedEventId];
   setFavourites(next);
   return favourites;
 }

@@ -55,10 +55,14 @@ export function useFavourites({ autoLoad = true }: UseFavouritesOptions) {
           if (res?.data && Array.isArray(res.data)) {
             res.data.forEach((cmsNodeId) => {
               const eventId = events.ids.find((id) => events.byId[id]?.cmsNodeId === cmsNodeId);
-              if (eventId != null && !seenEventIds.has(eventId)) {
-                seenEventIds.add(eventId);
-                finalEvents.byId[eventId] = events.byId[eventId];
-                finalEvents.ids.push(eventId);
+              if (eventId != null) {
+                // Ensure eventId is always a number (normalize string IDs to numbers)
+                const normalizedEventId = typeof eventId === 'string' ? parseInt(eventId, 10) : eventId;
+                if (!seenEventIds.has(normalizedEventId)) {
+                  seenEventIds.add(normalizedEventId);
+                  finalEvents.byId[normalizedEventId] = events.byId[eventId];
+                  finalEvents.ids.push(normalizedEventId);
+                }
               }
             });
           } else {

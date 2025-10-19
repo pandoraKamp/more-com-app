@@ -44,9 +44,11 @@ export function useDeleteFavourite(): useDeleteFavouriteReturn {
   const deleteFavourite = useCallback(
     async (eventId: number) => {
       // De-dup concurrent calls
-      if (inFlightRef.current) return inFlightRef.current;
+      if (inFlightRef.current) {
+        return inFlightRef.current;
+      }
 
-      const run = (async () => {
+      const run = async () => {
         setIsLoading(true);
         try {
           await ensureCookie();
@@ -62,18 +64,21 @@ export function useDeleteFavourite(): useDeleteFavouriteReturn {
           }
           return res.data;
         } catch (e) {
-          const error = e as any;
-          
           if (aliveRef.current) {
             setError(e);
+          }
+          throw e; // Re-throw so useHeartToggle can handle rollback
+        } finally {
+          if (aliveRef.current) {
             setIsLoading(false);
           }
           inFlightRef.current = null;
         }
-      })();
+      };
 
-      inFlightRef.current = run;
-      return run;
+      const promise = run();
+      inFlightRef.current = promise;
+      return promise;
     },
     [ensureCookie, events, authCookie],
   );

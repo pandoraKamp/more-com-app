@@ -41,9 +41,17 @@ export function useHeartToggle({ onAuthRequired, onError }: Options = {}) {
 
       if (inFlightByIdRef.current[eventId]) return inFlightByIdRef.current[eventId]!;
 
-      const isFaved = favourites.ids?.includes(eventId) ?? false;
-
       const run = (async () => {
+        // Get fresh state from store at execution time to avoid stale closures
+        const { favourites: currentFavourites } = useEventStore.getState();
+
+        // Normalize eventId and favourites to handle mixed string/number types
+        const normalizedEventId = typeof eventId === 'string' ? parseInt(eventId, 10) : eventId;
+        const normalizedFavIds = currentFavourites.ids.map((id) =>
+          typeof id === 'string' ? parseInt(id, 10) : id
+        );
+        const isFaved = normalizedFavIds.includes(normalizedEventId);
+
         const prev = isFaved ? optimisticRemove(eventId) : optimisticAdd(eventId);
         try {
           if (isFaved) {
@@ -66,7 +74,7 @@ export function useHeartToggle({ onAuthRequired, onError }: Options = {}) {
       inFlightByIdRef.current[eventId] = run;
       return run;
     },
-    [isAuthenticated, favourites.ids, addFavourite, deleteFavourite, fetchFavourites, onAuthRequired],
+    [isAuthenticated, addFavourite, deleteFavourite, fetchFavourites, onAuthRequired, onError],
   );
 
   const isLoading = addLoading || deleteLoading;
