@@ -4,11 +4,12 @@ import { useT } from '@transifex/react';
 import { PrimaryButton } from '@components/buttons';
 import SecondaryButton from '@components/buttons/SecondaryButton';
 import Spacer from '@components/Spacer';
+import LoaderOverlay from '@components/LoaderOverlay';
 
 import { useAuthStore, useUserStore } from '@store';
 
 import LottieView from 'lottie-react-native';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const gradient = require('../../../assets/animations/onboarding_gradient.json');
@@ -21,9 +22,19 @@ const SignIn = () => {
   const { login } = useAuthStore();
   const { tokens } = useAuthStore();
   const { hasCompletedOnboarding, setHasCompletedOnboarding, selectedLanguage } = useUserStore();
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   const finishOnboarding = async () => {
     setTimeout(() => setHasCompletedOnboarding(true), 200);
+  };
+
+  const handleLogin = async () => {
+    setIsLoggingIn(true);
+    try {
+      await login();
+    } finally {
+      setIsLoggingIn(false);
+    }
   };
 
   useEffect(() => {
@@ -49,10 +60,11 @@ const SignIn = () => {
         style={{ position: 'absolute', width: 240, height: 300, top: 88, left: 16 }}
       />
       <View style={[styles.actions, { paddingBottom: 48 }]}>
-        <PrimaryButton primaryLabel={t('Sign in')} onPress={login} />
+        <PrimaryButton primaryLabel={t('Sign in')} onPress={handleLogin} />
         <Spacer spacing={16} />
         <SecondaryButton label={t('Continue as guest')} onPress={finishOnboarding} outline />
       </View>
+      <LoaderOverlay visible={isLoggingIn} />
     </View>
   );
 };

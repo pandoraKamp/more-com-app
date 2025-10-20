@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, StyleSheet, Image } from 'react-native';
 import { useT } from '@transifex/react';
 import LottieView from 'lottie-react-native';
@@ -10,6 +10,7 @@ import { useBottomTabBarHeight } from '../hooks/useBottomTabBarHeight';
 import { PrimaryButton } from '@components/buttons';
 import Spacer from '@components/Spacer';
 import ProfileHeader from './Profile/ProfileHeader';
+import LoaderOverlay from '@components/LoaderOverlay';
 
 import { Theme } from '@theme';
 
@@ -20,6 +21,16 @@ const LoginPromptScreen = ({ tabName }) => {
   const { login } = useAuthStore();
   const { top } = useSafeAreaInsets();
   const tabBarHeight = useBottomTabBarHeight();
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+
+  const handleLogin = async () => {
+    setIsLoggingIn(true);
+    try {
+      await login();
+    } finally {
+      setIsLoggingIn(false);
+    }
+  };
 
   const UI_MAPPER = {
     ['Favourites']: {
@@ -63,10 +74,11 @@ const LoginPromptScreen = ({ tabName }) => {
           <Spacer spacing={8} />
           {UI_MAPPER?.[tabName]?.title}
           <Spacer spacing={24} />
-          <PrimaryButton primaryLabel={t('Sign up')} onPress={() => login()} fitContent />
+          <PrimaryButton primaryLabel={t('Sign up')} onPress={handleLogin} fitContent />
         </View>
         <View />
       </View>
+      <LoaderOverlay visible={isLoggingIn} />
     </>
   );
 };

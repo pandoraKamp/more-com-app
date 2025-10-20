@@ -14,12 +14,7 @@ const LoaderOverlay: React.FC<LoaderOverlayProps> = ({ visible = true }) => {
     <>
       <View style={styles.background} />
       <View style={styles.overlay}>
-        <LottieView
-          source={require('../../assets/animations/loader.json')}
-          autoPlay
-          loop
-          style={styles.lottie}
-        />
+        <LottieView source={require('../../assets/animations/loader.json')} autoPlay loop style={styles.lottie} />
       </View>
     </>
   );
@@ -34,6 +29,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     backgroundColor: Theme.colors.darkBlue[900],
     opacity: 0.8,
+    zIndex: 100,
   },
   overlay: {
     position: 'absolute',
