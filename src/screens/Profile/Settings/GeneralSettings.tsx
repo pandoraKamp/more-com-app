@@ -54,8 +54,8 @@ const GeneralSettings = () => {
         <ProfileButton title={t('Language')} onPress={onLaguagePress} />
         <Spacer spacing={24} />
         <ProfileButton title={t('Choose country')} onPress={onCountryPress} />
-        <Spacer spacing={24} />
-        <ProfileButton title={t('Notification Settings')} onPress={onNotificationsPress} />
+        {/* <Spacer spacing={24} />
+        <ProfileButton title={t('Notification Settings')} onPress={onNotificationsPress} /> */}
       </View>
       <Spacer spacing={24} />
       <Text style={styles.sectionTitle}>{t('Help')}</Text>
