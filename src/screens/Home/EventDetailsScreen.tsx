@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { BackHandler, Platform, StyleSheet, View } from 'react-native';
+import { Animated, BackHandler, Platform, StyleSheet, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import CookieManager from '@react-native-cookies/cookies';
@@ -26,6 +26,19 @@ import {
   navigateToUrl,
 } from './helpers';
 
+const SCROLL_TRACKING_SCRIPT = `
+  (function() {
+    let lastScrollY = window.pageYOffset || document.documentElement.scrollTop;
+
+    window.addEventListener('scroll', function() {
+      const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
+      window.ReactNativeWebView.postMessage(currentScrollY.toString());
+      lastScrollY = currentScrollY;
+    }, { passive: true });
+  })();
+  true;
+`;
+
 const EventDetailsScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
   const { currentUrl: url } = useUserStore();
@@ -45,6 +58,8 @@ const EventDetailsScreen = ({ navigation }) => {
   const [webViewKey, setWebViewKey] = useState(0);
   const previousAuthCookie = useRef<string | undefined>(authCookie);
   const { fetchFavourites } = useFavourites({ autoLoad: false });
+  const scrollY = useRef(0);
+  const buttonTranslateY = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     const unsubscribe = navigation.addListener('beforeRemove', fetchFavourites);
@@ -153,6 +168,12 @@ const EventDetailsScreen = ({ navigation }) => {
     }
   }, [authCookie]);
 
+  // Reset button position when URL changes
+  useEffect(() => {
+    buttonTranslateY.setValue(0);
+    scrollY.current = 0;
+  }, [currentUrl]);
+
   const handlePressLogin = () => {
     loginRef.current?.hide();
 
@@ -220,6 +241,19 @@ const EventDetailsScreen = ({ navigation }) => {
     return true;
   };
 
+  const handleScroll = (event: any) => {
+    const currentScrollY = Number(event.nativeEvent.data);
+    if (isNaN(currentScrollY)) return;
+
+    // Set translateY to opposite of scroll position (no animation)
+    buttonTranslateY.setValue(-currentScrollY);
+    scrollY.current = currentScrollY;
+  };
+
+  const backgroundColor = currentUrl.includes('order-details')
+    ? Theme.colors.grey[300]
+    : Theme.colors.white;
+
   return (
     <View
       style={[
@@ -227,18 +261,35 @@ const EventDetailsScreen = ({ navigation }) => {
         {
           paddingTop: insets.top,
           paddingBottom: Platform.OS === 'android' ? 16 : insets.bottom,
-          backgroundColor: currentUrl.includes('order-details') ? Theme.colors.grey[300] : Theme.colors.white,
+          backgroundColor,
         },
       ]}
     >
-      <View style={styles.header}>
+      <Animated.View
+        style={[
+          styles.backButton,
+          {
+            top: insets.top + 18,
+            transform: [{ translateY: buttonTranslateY }],
+          },
+        ]}
+      >
         <IconButton
           name="chevron-left"
           size={24}
           color={Theme.colors.darkBlue[900]}
           onPress={onHeaderBackButtonPress}
         />
-      </View>
+      </Animated.View>
+      <View
+        style={[
+          styles.safeAreaCover,
+          {
+            height: insets.top,
+            backgroundColor,
+          },
+        ]}
+      />
       {cookiesReady && (
         <WebView
           key={webViewKey}
@@ -250,6 +301,7 @@ const EventDetailsScreen = ({ navigation }) => {
           originWhitelist={['*']}
           javaScriptEnabled={true}
           allowFileAccess={true}
+          onMessage={handleScroll}
           sharedCookiesEnabled={Platform.OS === 'android'}
           thirdPartyCookiesEnabled={true}
           allowsBackForwardNavigationGestures={true}
@@ -261,6 +313,7 @@ const EventDetailsScreen = ({ navigation }) => {
           onShouldStartLoadWithRequest={onOpenExternalLink}
           onFileDownload={handleFileDownload}
           onContentProcessDidTerminate={() => handleContentProcessDidTerminate(webViewRef)}
+          injectedJavaScript={SCROLL_TRACKING_SCRIPT}
           onNavigationStateChange={(e) => {
             console.log(e.url);
 
@@ -321,5 +374,23 @@ const EventDetailsScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   header: { paddingTop: 28, paddingBottom: 16, paddingHorizontal: 16 },
+  backButton: {
+    left: 16,
+    position: 'absolute',
+    zIndex: 1,
+    height: 32,
+    width: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'white',
+  },
+  safeAreaCover: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 2,
+  },
 });
 export default EventDetailsScreen;
