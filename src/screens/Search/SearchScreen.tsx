@@ -143,7 +143,7 @@ const SearchScreen = () => {
               );
               handleNavigateToEventOrVenue();
             }}
-            onPressHeart={onHeartPress}
+            onHeartPress={onHeartPress}
           />
         );
       },
