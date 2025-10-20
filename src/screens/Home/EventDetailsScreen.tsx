@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, Platform, StyleSheet, View } from 'react-native';
+import { BackHandler, Platform, StyleSheet, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import CookieManager from '@react-native-cookies/cookies';
@@ -12,6 +12,7 @@ import { useFavourites } from '../../hooks/useFavourites';
 
 import { IconButton } from '@components/buttons';
 import LoginPrompt from '@screens/Search/LoginPrompt';
+import LoaderOverlay from '@components/LoaderOverlay';
 
 import { Theme } from '@theme';
 import {
@@ -36,6 +37,8 @@ const EventDetailsScreen = ({ navigation }) => {
   const [currentUrl, setCurrentUrl] = useState<string>(url);
   const [canGoBack, setCanGoBack] = useState(false);
   const [cookiesReady, setCookiesReady] = useState(false);
+  const [webViewLoading, setWebViewLoading] = useState(true);
+  const [showLoader, setShowLoader] = useState(true);
   const [allowReservationNavigation, setAllowReservationNavigation] = useState(false);
   const [reservationUrl, setReservationUrl] = useState<string | null>(null);
   const [blockChallengeNavigation, setBlockChallengeNavigation] = useState(false);
@@ -47,6 +50,17 @@ const EventDetailsScreen = ({ navigation }) => {
     const unsubscribe = navigation.addListener('beforeRemove', fetchFavourites);
     return unsubscribe;
   }, [navigation]);
+
+  // Manage loader visibility 
+  useEffect(() => {
+    const shouldShowLoader = !cookiesReady || webViewLoading;
+
+    if (shouldShowLoader) {
+      setShowLoader(true);
+    } else {
+      setShowLoader(false);
+    }
+  }, [cookiesReady, webViewLoading]);
 
   const ticketsUrl = useMemo(() => {
     return `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedCode}/tickets/`;
@@ -225,7 +239,7 @@ const EventDetailsScreen = ({ navigation }) => {
           onPress={onHeaderBackButtonPress}
         />
       </View>
-      {cookiesReady ? (
+      {cookiesReady && (
         <WebView
           key={webViewKey}
           bounces={false}
@@ -242,6 +256,8 @@ const EventDetailsScreen = ({ navigation }) => {
           showsVerticalScrollIndicator={false}
           showsHorizontalScrollIndicator={false}
           injectedJavaScriptBeforeContentLoaded={generateCookieInjectionScript(authCookie, tokens?.accessToken)}
+          onLoadStart={() => setWebViewLoading(true)}
+          onLoadEnd={() => setWebViewLoading(false)}
           onShouldStartLoadWithRequest={onOpenExternalLink}
           onFileDownload={handleFileDownload}
           onContentProcessDidTerminate={() => handleContentProcessDidTerminate(webViewRef)}
@@ -290,9 +306,8 @@ const EventDetailsScreen = ({ navigation }) => {
             setCanGoBack(e.canGoBack);
           }}
         />
-      ) : (
-        <ActivityIndicator style={{ flex: 1 }} />
       )}
+      <LoaderOverlay visible={showLoader} />
       <LoginPrompt
         ref={loginRef}
         onPrimaryPress={handlePressLogin}

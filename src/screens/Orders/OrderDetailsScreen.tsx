@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import CookieManager from '@react-native-cookies/cookies';
@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuthStore, useOrdersStore, useUserStore } from '@store';
 
 import OrderDetailsHeader from './OrderDetailsHeader';
+import LoaderOverlay from '@components/LoaderOverlay';
 
 import { Theme } from '@theme';
 import {
@@ -27,6 +28,8 @@ const OrderDetailsScreen = ({ navigation }) => {
   const [currentUrl, setCurrentUrl] = useState<string>(selectedOrderUrl);
   const [canGoBack, setCanGoBack] = useState(false);
   const [cookiesReady, setCookiesReady] = useState(false);
+  const [webViewLoading, setWebViewLoading] = useState(true);
+  const [showLoader, setShowLoader] = useState(true);
   const [webViewKey, setWebViewKey] = useState(0);
   const previousAuthCookie = useRef<string | undefined>(authCookie);
   const { selectedLanguage, selectedCountry } = useUserStore();
@@ -59,6 +62,17 @@ const OrderDetailsScreen = ({ navigation }) => {
       setupCookiesWithCache(true);
     });
   }, []);
+
+  // Manage loader visibility
+  useEffect(() => {
+    const shouldShowLoader = !cookiesReady || webViewLoading;
+
+    if (shouldShowLoader) {
+      setShowLoader(true);
+    } else {
+      setShowLoader(false);
+    }
+  }, [cookiesReady, webViewLoading]);
 
   useEffect(() => {
     // Detect logout: user had auth cookie before, but doesn't have it now
@@ -146,7 +160,7 @@ const OrderDetailsScreen = ({ navigation }) => {
   return (
     <View style={[styles.container, { paddingTop: top, paddingBottom: bottom }]}>
       <OrderDetailsHeader onPress={onHeaderBackButtonPress} />
-      {cookiesReady ? (
+      {cookiesReady && (
         <WebView
           key={webViewKey}
           bounces={false}
@@ -162,6 +176,8 @@ const OrderDetailsScreen = ({ navigation }) => {
           thirdPartyCookiesEnabled={true}
           setSupportMultipleWindows={false}
           injectedJavaScriptBeforeContentLoaded={generateCookieInjectionScript(authCookie, tokens?.accessToken)}
+          onLoadStart={() => setWebViewLoading(true)}
+          onLoadEnd={() => setWebViewLoading(false)}
           onFileDownload={handleFileDownload}
           onShouldStartLoadWithRequest={onOpenExternalLink}
           onContentProcessDidTerminate={() => handleContentProcessDidTerminate(webViewRef)}
@@ -175,9 +191,8 @@ const OrderDetailsScreen = ({ navigation }) => {
             setCanGoBack(e.canGoBack);
           }}
         />
-      ) : (
-        <ActivityIndicator style={{ flex: 1 }} />
       )}
+      <LoaderOverlay visible={showLoader} />
     </View>
   );
 };
