@@ -23,22 +23,32 @@ const HomeHeader = (props: HomeHeaderProps) => {
   const { user } = useUserStore();
   const { top } = useSafeAreaInsets();
 
-  const welcomeMessages = [
-    t("Let's go somewhere fun, {name}"),
-    t('Where to, {name}?'),
-    t('Time for new experiences, {name}'),
-    t("Let's live it up, {name}"),
-    t('Off to events, {name}'),
-  ];
-
   const welcomeMessage = useMemo(() => {
-    const randomIndex = Math.floor(Math.random() * welcomeMessages.length);
-    const message = welcomeMessages[randomIndex];
-    return user?.firstName
-      ? message.replace('{name}', user.firstName)
-      : message.replace(', {name}', '').replace(' {name}', '');
-  }, [user?.firstName]);
+    const messages = [
+      "Let's go somewhere fun, {name}",
+      'Where to, {name}?',
+      'Time for new experiences, {name}',
+      "Let's live it up, {name}",
+      'Off to events, {name}',
+    ];
 
+    const randomIndex = Math.floor(Math.random() * messages.length);
+    const messageKey = messages[randomIndex];
+
+    if (user?.firstName) {
+      return t(messageKey, { name: user.firstName });
+    } else {
+      // For messages without a name, use alternative versions
+      const messagesWithoutName = [
+        "Let's go somewhere fun",
+        'Where to?',
+        'Time for new experiences',
+        "Let's live it up",
+        'Off to events',
+      ];
+      return t(messagesWithoutName[randomIndex]);
+    }
+  }, [user?.firstName, t]);
   return (
     <>
       <Spacer spacing={top} />
@@ -57,7 +67,7 @@ const HomeHeader = (props: HomeHeaderProps) => {
           />
         ) : (
           <>
-            <Text style={styles.title}>{t(welcomeMessage)}</Text>
+            <Text style={styles.title}>{welcomeMessage}</Text>
             <Spacer spacing={24} />
           </>
         )}
