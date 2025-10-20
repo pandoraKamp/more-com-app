@@ -66,7 +66,7 @@ const FilterTags = () => {
           );
         })}
       </View>
-      <Spacer spacing={32} />
+      <Spacer spacing={24} />
     </View>
   );
 };
