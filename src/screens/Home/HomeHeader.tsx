@@ -1,5 +1,6 @@
 import { Image, Platform, StyleSheet, Text } from 'react-native';
 import { useT } from '@transifex/react';
+import { useMemo } from 'react';
 
 import { useUserStore } from '@store';
 
@@ -22,6 +23,22 @@ const HomeHeader = (props: HomeHeaderProps) => {
   const { user } = useUserStore();
   const { top } = useSafeAreaInsets();
 
+  const welcomeMessages = [
+    t("Let's go somewhere fun, {name}"),
+    t('Where to, {name}?'),
+    t('Time for new experiences, {name}'),
+    t("Let's live it up, {name}"),
+    t('Off to events, {name}'),
+  ];
+
+  const welcomeMessage = useMemo(() => {
+    const randomIndex = Math.floor(Math.random() * welcomeMessages.length);
+    const message = welcomeMessages[randomIndex];
+    return user?.firstName
+      ? message.replace('{name}', user.firstName)
+      : message.replace(', {name}', '').replace(' {name}', '');
+  }, [user?.firstName]);
+
   return (
     <>
       <Spacer spacing={top} />
@@ -40,7 +57,7 @@ const HomeHeader = (props: HomeHeaderProps) => {
           />
         ) : (
           <>
-            <Text style={styles.title}>{user?.firstName ? t(`Welcome ${user?.firstName}!`) : t('Welcome!')}</Text>
+            <Text style={styles.title}>{t(welcomeMessage)}</Text>
             <Spacer spacing={24} />
           </>
         )}
