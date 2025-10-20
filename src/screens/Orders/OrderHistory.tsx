@@ -2,6 +2,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { SectionList, Text, StyleSheet } from 'react-native';
 import { useT } from '@transifex/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { useFocusEffect } from '@react-navigation/native';
 
 import { useOrdersStore, useUserStore } from '@store';
 import { fetchUser, getOrders, linkUnregistered } from '@api';
@@ -83,10 +84,14 @@ const OrderHistory = ({ navigation }) => {
       const prev = isPast ? pastTickets : activeTickets;
 
       // Merge regular orders with pagination support
-      const merged = {
-        byId: { ...prev.byId, ...mappedData.regularOrders.byId },
-        allIds: [...new Set([...prev.allIds, ...mappedData.regularOrders.allIds])],
-      };
+      // Reset on page 1 (e.g., during pull-to-refresh), otherwise merge with existing
+      const merged =
+        page === 1
+          ? mappedData.regularOrders
+          : {
+              byId: { ...prev.byId, ...mappedData.regularOrders.byId },
+              allIds: [...new Set([...prev.allIds, ...mappedData.regularOrders.allIds])],
+            };
 
       if (isPast) {
         // For past orders: regularOrders already contains ALL tickets (season + regular)
@@ -116,6 +121,7 @@ const OrderHistory = ({ navigation }) => {
         setActiveHasMore(page < data.pagination.maxNumberOfPages);
         setActivePage(page);
       }
+      // After fetching the first active orders, pre-fetch the irst past orders
       if (!isPast && page == 1) {
         fetchOrders({ isPast: true, page: 1 });
       }
@@ -123,11 +129,23 @@ const OrderHistory = ({ navigation }) => {
     onError: (_, variables) => {
       const page = variables.page;
       const isPast = variables.isPast;
+      // After fetching the first active orders, pre-fetch the irst past orders
       if (!isPast && page == 1) {
         fetchOrders({ isPast: true, page: 1 });
       }
     },
   });
+
+  // Reset orders every time the tab is focused
+  useFocusEffect(
+    useCallback(() => {
+      if (user?.phonenumber) {
+        // Reset and fetch fresh data when tab becomes active
+        fetchOrders({ isPast: false, page: 1 });
+      }
+    }, [user?.phonenumber, fetchOrders]),
+  );
+
   const isInitialLoading =
     (linkLoading || linkingInitialLoading || ordersLoading || ordersIdle) &&
     orders.allIds.length === 0 &&

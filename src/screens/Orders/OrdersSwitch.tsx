@@ -42,7 +42,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: 8,
     padding: 2,
-    height: 32,
   },
 });
 
