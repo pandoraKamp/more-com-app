@@ -349,6 +349,8 @@ const EventDetailsScreen = ({ navigation }) => {
           sharedCookiesEnabled={Platform.OS === 'android'}
           thirdPartyCookiesEnabled={true}
           allowsBackForwardNavigationGestures={true}
+          showsVerticalScrollIndicator={false}
+          showsHorizontalScrollIndicator={false}
           injectedJavaScriptBeforeContentLoaded={
             Platform.OS === 'ios'
               ? `
