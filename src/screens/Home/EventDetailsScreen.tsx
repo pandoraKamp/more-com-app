@@ -1,9 +1,9 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, BackHandler, Platform, StyleSheet, View } from 'react-native';
 import { WebView } from 'react-native-webview';
+import { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import CookieManager from '@react-native-cookies/cookies';
 import Config from 'react-native-config';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, BackHandler, Linking, Platform, StyleSheet, View } from 'react-native';
-import { FileDownloadEvent, ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 
@@ -14,6 +14,16 @@ import { IconButton } from '@components/buttons';
 import LoginPrompt from '@screens/Search/LoginPrompt';
 
 import { Theme } from '@theme';
+import {
+  setupCookies,
+  clearAuthCookies,
+  generateCookieInjectionScript,
+  handleExternalLink,
+  handleFileDownload,
+  handleContentProcessDidTerminate,
+  shouldSkipNavigationUpdate,
+  navigateToUrl,
+} from './helpers';
 
 const EventDetailsScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
@@ -27,7 +37,7 @@ const EventDetailsScreen = ({ navigation }) => {
   const [canGoBack, setCanGoBack] = useState(false);
   const [cookiesReady, setCookiesReady] = useState(false);
   const [allowReservationNavigation, setAllowReservationNavigation] = useState(false);
-  const [reservationUrl, setReservationUrl] = useState(null);
+  const [reservationUrl, setReservationUrl] = useState<string | null>(null);
   const [blockChallengeNavigation, setBlockChallengeNavigation] = useState(false);
   const [webViewKey, setWebViewKey] = useState(0);
   const previousAuthCookie = useRef<string | undefined>(authCookie);
@@ -52,78 +62,12 @@ const EventDetailsScreen = ({ navigation }) => {
   }, []);
 
   // Update cookies whenever auth state changes
-  const setupCookies = async (clearAllFirst = false) => {
+  const setupCookiesWithCache = async (clearAllFirst = false) => {
     try {
-      // Only clear all cookies on initial setup, not on every auth change
       if (clearAllFirst) {
         webViewRef.current?.clearCache(true);
-        await CookieManager.clearAll(true);
       }
-
-      // Always set the AcceptedCookies cookie
-      await CookieManager.set(
-        'https://moreapp.more.com',
-        {
-          name: 'AcceptedCookies',
-          value: '1',
-          httpOnly: false,
-          secure: false,
-          domain: '.more.com',
-          path: '/',
-          version: '1',
-        },
-        true,
-      );
-
-      if (!authCookie || !tokens?.accessToken) {
-        // Explicitly clear auth cookies if we don't have valid auth data
-        // This is especially important for iOS emulators
-        // Note: clearByName is not supported on Android, so we skip it on that platform
-        if (Platform.OS === 'ios') {
-          await CookieManager.clearByName('https://moreapp.more.com', '.Auth.Cookie', true);
-          await CookieManager.clearByName('https://moreapp.more.com', '.Auth.Token', true);
-        }
-
-        // On Android, flush to ensure cookies are synced
-        if (Platform.OS === 'android') {
-          await CookieManager.flush();
-        }
-
-        setCookiesReady(true);
-        return;
-      }
-
-      // Only set new cookies if we have valid auth data
-      await CookieManager.set(
-        'https://moreapp.more.com',
-        {
-          name: '.Auth.Cookie',
-          value: authCookie,
-          secure: true,
-          domain: '.more.com',
-          path: '/',
-          version: '1',
-        },
-        true,
-      );
-
-      await CookieManager.set(
-        'https://moreapp.more.com',
-        {
-          name: '.Auth.Token',
-          value: tokens.accessToken,
-          secure: true,
-          domain: '.more.com',
-          path: '/',
-          version: '1',
-        },
-        true,
-      );
-
-      // On Android, flush cookies to ensure they're written to disk
-      if (Platform.OS === 'android') {
-        await CookieManager.flush();
-      }
+      await setupCookies(authCookie, tokens?.accessToken, clearAllFirst);
       setCookiesReady(true);
     } catch (error) {
       setCookiesReady(true);
@@ -141,7 +85,7 @@ const EventDetailsScreen = ({ navigation }) => {
       if (Platform.OS === 'ios') {
         setWebViewKey((prevKey) => prevKey + 1);
       }
-      setupCookies(true);
+      setupCookiesWithCache(true);
     });
   }, []);
 
@@ -164,14 +108,14 @@ const EventDetailsScreen = ({ navigation }) => {
           const newKey = prevKey + 1;
           return newKey;
         });
-        setupCookies(true);
+        setupCookiesWithCache(true);
       });
     } else if (cookiesReady) {
       // Normal auth change (login or token refresh)
       if (!authCookie && !tokens?.accessToken) {
         // No auth at all - clear cookies
         setCookiesReady(false);
-        setupCookies(true);
+        setupCookiesWithCache(true);
       } else {
         // User logged in or token refreshed - update cookies and reload WebView
         const userJustLoggedIn = !wasLoggedIn && isLoggedIn;
@@ -180,7 +124,7 @@ const EventDetailsScreen = ({ navigation }) => {
           setWebViewKey((prevKey) => prevKey + 1);
         }
 
-        setupCookies(false);
+        setupCookiesWithCache(false);
       }
     }
 
@@ -204,9 +148,9 @@ const EventDetailsScreen = ({ navigation }) => {
       login().then(() => {
         // After successful login, wait for cookies to be set then navigate
         // The setupCookies effect will trigger and set cookiesReady
-        setTimeout(() => {
-          webViewRef.current?.injectJavaScript(`window.location.href = "${reservationUrl}";`);
-        }, 500);
+        if (reservationUrl) {
+          navigateToUrl(webViewRef, reservationUrl, 500);
+        }
       });
     }, 500);
   };
@@ -218,79 +162,27 @@ const EventDetailsScreen = ({ navigation }) => {
 
     // Explicitly clear auth cookies before navigating as guest
     // This is critical for iOS emulators where cookies can persist
-    // Note: clearByName is not supported on Android, so we skip it on that platform
-    try {
-      if (Platform.OS === 'ios') {
-        await CookieManager.clearByName('https://moreapp.more.com', '.Auth.Cookie', true);
-        await CookieManager.clearByName('https://moreapp.more.com', '.Auth.Token', true);
-      }
-      webViewRef.current?.clearCache(true);
-    } catch (error) {
-      console.error('Error clearing cookies:', error);
-    }
+    await clearAuthCookies();
+    webViewRef.current?.clearCache(true);
 
     // Wait for cookies to be cleared before navigating
-    setTimeout(() => {
-      webViewRef.current?.injectJavaScript(`window.location.href = "${reservationUrl}";`);
-    }, 300);
+    if (reservationUrl) {
+      navigateToUrl(webViewRef, reservationUrl, 300);
+    }
   };
 
   const onOpenExternalLink = (loadRequest: ShouldStartLoadRequest) => {
-    // Handle phone calls and emails
-    if (loadRequest.url.startsWith('tel:') || loadRequest.url.startsWith('mailto:')) {
-      Linking.openURL(loadRequest.url);
-      return false;
-    }
-
-    // Handle app deep links (social media, messaging apps, etc.)
-    if (
-      loadRequest.url.startsWith('fb://') ||
-      loadRequest.url.startsWith('fb-messenger://') ||
-      loadRequest.url.startsWith('whatsapp://') ||
-      loadRequest.url.startsWith('viber://') ||
-      loadRequest.url.startsWith('messenger://') ||
-      loadRequest.url.startsWith('instagram://') ||
-      loadRequest.url.startsWith('twitter://') ||
-      loadRequest.url.startsWith('tg://') || // Telegram
-      loadRequest.url.startsWith('intent://') ||// Android intents
-      loadRequest.url.includes('facebook.com/Sharer') // Android intents
-    ) {
-      console.log('faceboook')
-      Linking.openURL(loadRequest.url).catch((error) => {
-        // If app is not installed, silently fail
-        console.log('Could not open app:', loadRequest.url, error);
-      });
-      return false;
-    }
-
-    if (loadRequest.url === ticketsUrl) {
-      // In case the user is redirected to the more app events page
-      navigation.goBack();
-      return false;
-    }
-
-    if (loadRequest.url.includes('reservation') && !authCookie && !allowReservationNavigation) {
-      // In case the user isn't logged in present the login prompt
-      setReservationUrl(loadRequest.url);
-      loginRef.current?.show();
-      return false; // Prevent automatic navigation
-    }
-
-    if (
-      loadRequest.url.includes('receipt.aspx') ||
-      loadRequest.url.includes('invoiceDownload.ashx')
-    ) {
-      // If the link fails to load we reload the WebView to avoid endless loading in the WebView
-      Linking.openURL(loadRequest.url).catch(() => webViewRef.current?.reload());
-      return false;
-    }
-
-    return true;
-  };
-
-  const onFileDownload = (event: FileDownloadEvent) => {
-    const { downloadUrl } = event.nativeEvent;
-    Linking.openURL(downloadUrl);
+    return handleExternalLink(loadRequest, {
+      ticketsUrl,
+      authCookie,
+      allowReservationNavigation,
+      webViewRef,
+      onNavigateToTickets: () => navigation.goBack(),
+      onReservationWithoutAuth: (url) => {
+        setReservationUrl(url);
+        loginRef.current?.show();
+      },
+    });
   };
 
   const onHeaderBackButtonPress = () => {
@@ -313,8 +205,6 @@ const EventDetailsScreen = ({ navigation }) => {
     navigation.goBack();
     return true;
   };
-
-  const onContentProcessDidTerminate = () => webViewRef.current?.reload();
 
   return (
     <View
@@ -351,41 +241,23 @@ const EventDetailsScreen = ({ navigation }) => {
           allowsBackForwardNavigationGestures={true}
           showsVerticalScrollIndicator={false}
           showsHorizontalScrollIndicator={false}
-          injectedJavaScriptBeforeContentLoaded={
-            Platform.OS === 'ios'
-              ? `
-                // Set cookies via JavaScript for iOS since sharedCookiesEnabled is false
-                (function() {
-                  document.cookie = "AcceptedCookies=1; domain=.more.com; path=/";
-                  ${
-                    authCookie && tokens?.accessToken
-                      ? `
-                  document.cookie = ".Auth.Cookie=${authCookie}; domain=.more.com; path=/; secure=true";
-                  document.cookie = ".Auth.Token=${tokens.accessToken}; domain=.more.com; path=/; secure=true";
-                  `
-                      : 'console.log("No auth cookies to set");'
-                  }
-                  console.log('Cookies set:', document.cookie);
-                })();
-                true;
-              `
-              : undefined
-          }
+          injectedJavaScriptBeforeContentLoaded={generateCookieInjectionScript(authCookie, tokens?.accessToken)}
           onShouldStartLoadWithRequest={onOpenExternalLink}
-          onFileDownload={onFileDownload}
-          onContentProcessDidTerminate={onContentProcessDidTerminate}
+          onFileDownload={handleFileDownload}
+          onContentProcessDidTerminate={() => handleContentProcessDidTerminate(webViewRef)}
           onNavigationStateChange={(e) => {
             console.log(e.url);
-            if (e.url.includes('GetAppleWalletPass')) {
+
+            // Skip navigation updates for certain URLs
+            if (shouldSkipNavigationUpdate(e.url)) {
               return;
             }
-            if (e.url.includes('pay.google.com')) {
-              return;
-            }
+
             if (e.url === ticketsUrl) {
               setCurrentUrl(url);
               return;
             }
+
             // If Challenge page is loading, stop it and trigger login
             if (e.url.includes('Challenge') && !authCookie) {
               webViewRef.current?.stopLoading();
@@ -394,7 +266,7 @@ const EventDetailsScreen = ({ navigation }) => {
                 setBlockChallengeNavigation(true);
                 login()
                   .then(() => {
-                    setupCookies(false).then(() => {
+                    setupCookiesWithCache(false).then(() => {
                       setTimeout(() => {
                         setBlockChallengeNavigation(false);
                         // Use platform-specific navigation after login

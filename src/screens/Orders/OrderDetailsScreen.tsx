@@ -1,66 +1,107 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
-import WebView from 'react-native-webview';
+import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
+import { WebView } from 'react-native-webview';
+import { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import CookieManager from '@react-native-cookies/cookies';
-import { FileDownloadEvent, ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuthStore, useOrdersStore, useUserStore } from '@store';
 
 import OrderDetailsHeader from './OrderDetailsHeader';
 
 import { Theme } from '@theme';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  setupCookies,
+  generateCookieInjectionScript,
+  handleExternalLink,
+  handleFileDownload,
+  handleContentProcessDidTerminate,
+  shouldSkipNavigationUpdate,
+} from '../Home/helpers';
 
 const OrderDetailsScreen = ({ navigation }) => {
   const webViewRef = useRef<WebView>(null);
   const { top, bottom } = useSafeAreaInsets();
-  const { login, authCookie } = useAuthStore();
+  const { authCookie, tokens } = useAuthStore();
   const { selectedOrderUrl } = useOrdersStore();
   const [currentUrl, setCurrentUrl] = useState<string>(selectedOrderUrl);
   const [canGoBack, setCanGoBack] = useState(false);
-  const { selectedLanguage, selectedCountry, hasAcceptedCookies } = useUserStore();
+  const [cookiesReady, setCookiesReady] = useState(false);
+  const [webViewKey, setWebViewKey] = useState(0);
+  const previousAuthCookie = useRef<string | undefined>(authCookie);
+  const { selectedLanguage, selectedCountry } = useUserStore();
   const selectedCode = useMemo(() => selectedLanguage.code, [selectedLanguage]);
 
-  useEffect(() => {
-    const setCookies = async () => {
-      await CookieManager.set(
-        'https://moreapp.more.com',
-        {
-          name: 'AcceptedCookies',
-          value: hasAcceptedCookies ? '1' : '0',
-          httpOnly: false,
-          secure: false,
-          domain: '.more.com',
-          path: '/',
-          version: '1',
-        },
-        true,
-      );
-
-      if (!authCookie) {
-        // Clear auth cookie if we don't have a valid one
-        await CookieManager.clearByName('https://moreapp.more.com', '.Auth.Cookie', true);
-        return;
+  // Update cookies whenever auth state changes
+  const setupCookiesWithCache = async (clearAllFirst = false) => {
+    try {
+      if (clearAllFirst) {
+        webViewRef.current?.clearCache(true);
       }
+      await setupCookies(authCookie, tokens?.accessToken, clearAllFirst);
+      setCookiesReady(true);
+    } catch (error) {
+      setCookiesReady(true);
+    }
+  };
 
-      // Clear and set fresh auth cookie
-      await CookieManager.clearByName('https://moreapp.more.com', '.Auth.Cookie', true);
-      await CookieManager.set(
-        'https://moreapp.more.com',
-        {
-          name: '.Auth.Cookie',
-          value: authCookie,
-          secure: true,
-          domain: '.more.com',
-          path: '/',
-          version: '1',
-        },
-        true,
-      );
-    };
+  useEffect(() => {
+    // Always clear and setup cookies on initial mount
+    // This ensures that if user logged out elsewhere, cookies are refreshed
+    setCookiesReady(false);
 
-    setCookies();
-  }, [authCookie, hasAcceptedCookies]);
+    // Always clear all cookies on mount to ensure no stale auth data
+    CookieManager.clearAll(true).then(() => {
+      // Increment WebView key to force fresh instance
+      if (Platform.OS === 'ios') {
+        setWebViewKey((prevKey) => prevKey + 1);
+      }
+      setupCookiesWithCache(true);
+    });
+  }, []);
+
+  useEffect(() => {
+    // Detect logout: user had auth cookie before, but doesn't have it now
+    const wasLoggedIn = previousAuthCookie.current;
+    const isLoggedIn = authCookie;
+    const userLoggedOut = wasLoggedIn && !isLoggedIn;
+
+    if (userLoggedOut) {
+      // User just logged out - aggressively clear everything
+      setCookiesReady(false);
+
+      // Clear cookies and cache
+      CookieManager.clearAll(true).then(() => {
+        webViewRef.current?.clearCache(true);
+        // Force WebView to remount by changing its key
+        // This is critical on iOS where cookies can persist in the WebView data store
+        setWebViewKey((prevKey) => {
+          const newKey = prevKey + 1;
+          return newKey;
+        });
+        setupCookiesWithCache(true);
+      });
+    } else if (cookiesReady) {
+      // Normal auth change (login or token refresh)
+      if (!authCookie && !tokens?.accessToken) {
+        // No auth at all - clear cookies
+        setCookiesReady(false);
+        setupCookiesWithCache(true);
+      } else {
+        // User logged in or token refreshed - update cookies and reload WebView
+        const userJustLoggedIn = !wasLoggedIn && isLoggedIn;
+        if (userJustLoggedIn && Platform.OS === 'ios') {
+          // On iOS, increment WebView key to apply new cookies via injection
+          setWebViewKey((prevKey) => prevKey + 1);
+        }
+
+        setupCookiesWithCache(false);
+      }
+    }
+
+    // Update the ref to track current auth state
+    previousAuthCookie.current = authCookie;
+  }, [authCookie, tokens?.accessToken]);
 
   const ticketsUrl = useMemo(() => {
     return `https://moreapp.more.com/${selectedCountry.toLowerCase()}-${selectedCode}/tickets/`;
@@ -69,34 +110,25 @@ const OrderDetailsScreen = ({ navigation }) => {
   const onOpenExternalLink = (loadRequest: ShouldStartLoadRequest) => {
     console.log('onOpenExternalLink', loadRequest.url);
 
-    // Handle phone calls and emails
-    if (loadRequest.url.startsWith('tel:') || loadRequest.url.startsWith('mailto:')) {
-      Linking.openURL(loadRequest.url);
-      return false;
-    }
+    const result = handleExternalLink(loadRequest, {
+      ticketsUrl,
+      authCookie,
+      allowReservationNavigation: false,
+      webViewRef,
+      onNavigateToTickets: () => navigation.goBack(),
+    });
 
-    if (loadRequest.url === ticketsUrl) {
-      navigation.goBack();
-      return false;
-    }
-
-    if (
-      loadRequest.url.includes('receipt.aspx') ||
-      loadRequest.url.includes('invoiceDownload.ashx')
-    ) {
-      // If the link fails to load we reload the WebView to avoid endless loading in the WebView
-      Linking.openURL(loadRequest.url).catch(() => webViewRef.current?.reload());
-      return false;
-    }
-
-    // Allow all more.com domain links to load within the WebView
-    // This ensures event pages and other internal pages stay in the app
-    if (loadRequest.url.includes('more.com')) {
+    // If handleExternalLink returned true, check if it's a more.com link
+    if (result && loadRequest.url.includes('more.com')) {
       return true;
     }
 
-    // For external links, open in external browser
-    Linking.openURL(loadRequest.url);
+    // If handleExternalLink returned false, return false
+    if (!result) {
+      return false;
+    }
+
+    // For any other external links, open in external browser
     return false;
   };
 
@@ -111,43 +143,41 @@ const OrderDetailsScreen = ({ navigation }) => {
     }
   };
 
-  const onFileDownload = (event: FileDownloadEvent) => {
-    const { downloadUrl } = event.nativeEvent;
-    Linking.openURL(downloadUrl);
-  };
-
   return (
     <View style={[styles.container, { paddingTop: top, paddingBottom: bottom }]}>
       <OrderDetailsHeader onPress={onHeaderBackButtonPress} />
-      <WebView
-        bounces={false}
-        ref={webViewRef}
-        source={{
-          uri: currentUrl,
-        }}
-        scalesPageToFit
-        allowsBackForwardNavigationGestures
-        allowFileAccess
-        javaScriptEnabled
-        sharedCookiesEnabled={true}
-        thirdPartyCookiesEnabled={true}
-        setSupportMultipleWindows={false}
-        onFileDownload={onFileDownload}
-        onShouldStartLoadWithRequest={onOpenExternalLink}
-        onNavigationStateChange={(e) => {
-          if (e.url.includes('GetAppleWalletPass')) {
-            return;
-          }
-          if (e.url.includes('pay.google.com')) {
-            return;
-          }
-          if (e.url.includes('pdf')) {
-            return;
-          }
-          setCurrentUrl(e.url);
-          setCanGoBack(e.canGoBack);
-        }}
-      />
+      {cookiesReady ? (
+        <WebView
+          key={webViewKey}
+          bounces={false}
+          ref={webViewRef}
+          source={{
+            uri: currentUrl,
+          }}
+          scalesPageToFit
+          allowsBackForwardNavigationGestures
+          allowFileAccess
+          javaScriptEnabled
+          sharedCookiesEnabled={Platform.OS === 'android'}
+          thirdPartyCookiesEnabled={true}
+          setSupportMultipleWindows={false}
+          injectedJavaScriptBeforeContentLoaded={generateCookieInjectionScript(authCookie, tokens?.accessToken)}
+          onFileDownload={handleFileDownload}
+          onShouldStartLoadWithRequest={onOpenExternalLink}
+          onContentProcessDidTerminate={() => handleContentProcessDidTerminate(webViewRef)}
+          onNavigationStateChange={(e) => {
+            // Skip navigation updates for certain URLs
+            if (shouldSkipNavigationUpdate(e.url)) {
+              return;
+            }
+
+            setCurrentUrl(e.url);
+            setCanGoBack(e.canGoBack);
+          }}
+        />
+      ) : (
+        <ActivityIndicator style={{ flex: 1 }} />
+      )}
     </View>
   );
 };

@@ -1,0 +1,125 @@
+import { Linking } from 'react-native';
+import { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
+import { WebView } from 'react-native-webview';
+
+/**
+ * Checks if a URL is a phone call or email link
+ */
+export const isPhoneOrEmailLink = (url: string): boolean => {
+  return url.startsWith('tel:') || url.startsWith('mailto:');
+};
+
+/**
+ * Checks if a URL is an app deep link (social media, messaging apps, etc.)
+ */
+export const isAppDeepLink = (url: string): boolean => {
+  return (
+    url.startsWith('fb://') ||
+    url.startsWith('fb-messenger://') ||
+    url.startsWith('whatsapp://') ||
+    url.startsWith('viber://') ||
+    url.startsWith('messenger://') ||
+    url.startsWith('instagram://') ||
+    url.startsWith('twitter://') ||
+    url.startsWith('tg://') || // Telegram
+    url.startsWith('intent://') || // Android intents
+    url.includes('facebook.com/Sharer')
+  );
+};
+
+/**
+ * Checks if a URL is a receipt or invoice download link
+ */
+export const isReceiptOrInvoiceLink = (url: string): boolean => {
+  return url.includes('receipt.aspx') || url.includes('invoiceDownload.ashx');
+};
+
+/**
+ * Opens an app deep link URL, silently failing if the app is not installed
+ */
+export const openAppDeepLink = (url: string): void => {
+  Linking.openURL(url).catch((error) => {
+    console.log('Could not open app:', url, error);
+  });
+};
+
+/**
+ * Opens a receipt or invoice link, reloading the WebView if the link fails to load
+ */
+export const openReceiptOrInvoice = (url: string, webViewRef: React.RefObject<WebView>): void => {
+  Linking.openURL(url).catch(() => webViewRef.current?.reload());
+};
+
+/**
+ * Handles phone and email links
+ */
+export const handlePhoneOrEmailLink = (url: string): void => {
+  Linking.openURL(url);
+};
+
+/**
+ * Common handler for external links in WebView
+ * @param loadRequest - The load request from WebView
+ * @param ticketsUrl - The tickets URL to check against
+ * @param authCookie - The authentication cookie
+ * @param allowReservationNavigation - Whether to allow reservation navigation without auth
+ * @param webViewRef - Reference to the WebView
+ * @param onNavigateToTickets - Callback when navigating to tickets URL
+ * @param onReservationWithoutAuth - Callback when trying to access reservation without auth
+ * @returns Whether the navigation should continue
+ */
+export const handleExternalLink = (
+  loadRequest: ShouldStartLoadRequest,
+  options: {
+    ticketsUrl: string;
+    authCookie: string | undefined;
+    allowReservationNavigation: boolean;
+    webViewRef: React.RefObject<WebView>;
+    onNavigateToTickets?: () => void;
+    onReservationWithoutAuth?: (url: string) => void;
+  },
+): boolean => {
+  const { url } = loadRequest;
+  const {
+    ticketsUrl,
+    authCookie,
+    allowReservationNavigation,
+    webViewRef,
+    onNavigateToTickets,
+    onReservationWithoutAuth,
+  } = options;
+
+  // Handle phone calls and emails
+  if (isPhoneOrEmailLink(url)) {
+    handlePhoneOrEmailLink(url);
+    return false;
+  }
+
+  // Handle app deep links
+  if (isAppDeepLink(url)) {
+    openAppDeepLink(url);
+    return false;
+  }
+
+  // Handle tickets URL navigation
+  if (url === ticketsUrl && onNavigateToTickets) {
+    onNavigateToTickets();
+    return false;
+  }
+
+  // Handle reservation pages without auth
+  if (url.includes('reservation') && !authCookie && !allowReservationNavigation) {
+    if (onReservationWithoutAuth) {
+      onReservationWithoutAuth(url);
+    }
+    return false;
+  }
+
+  // Handle receipt/invoice downloads
+  if (isReceiptOrInvoiceLink(url)) {
+    openReceiptOrInvoice(url, webViewRef);
+    return false;
+  }
+
+  return true;
+};
