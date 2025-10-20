@@ -159,7 +159,6 @@ const styles = StyleSheet.create({
     height: 32,
   },
   input: {
-    flex: 1,
     color: Theme.colors.darkBlue[300],
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
@@ -172,7 +171,6 @@ const styles = StyleSheet.create({
   },
   chipsContainer: { flexDirection: 'row', flexWrap: 'wrap' },
   filterChip: {
-    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: Theme.colors.purple[50],
@@ -184,14 +182,16 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginRight: 8,
     height: 25,
+    maxWidth: '100%',
   },
   label: {
-    flex: 1,
+    flexShrink: 1,
     fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.darkBlue[900],
     fontSize: Theme.fonts.fontSize.body2,
     includeFontPadding: false,
     lineHeight: 16,
+    marginRight: 4,
   },
   row: { flexDirection: 'row', alignItems: 'center' },
 });
