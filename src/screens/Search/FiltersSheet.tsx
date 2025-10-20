@@ -85,6 +85,11 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
     [hasSelectedParking, hasSelectedSeats, selectedAccessibility],
   );
   const formattedSorting = useMemo(() => getFormattedStorting(sorting), [sorting]);
+  
+  const handleDismiss = useCallback(() => {
+    onDismiss && onDismiss();
+    setExpandedFilter(null);
+  }, [onDismiss]);
 
   return (
     <View style={{ width: '100%' }}>
@@ -99,7 +104,7 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
         {!isSeaching ? (
           <>
             <View style={[{ paddingHorizontal: 16, height: '100%' }]}>
-              <BottomSheetHeader title={t('Filters')} onClose={onDismiss} />
+              <BottomSheetHeader title={t('Filters')} onClose={handleDismiss} />
               <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1 }}>
                 {tags.length > 0 ? <FilterTags /> : null}
                 <FiltersExpandable
@@ -149,7 +154,7 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
                   secondaryLabel={t('Clear all')}
                   primaryLabel={t('Search')}
                   onSecondaryPress={handleCancel}
-                  onPrimaryPress={handleSubmit(onDismiss)}
+                  onPrimaryPress={handleSubmit(handleDismiss)}
                   isSecondaryDisabled={!isDirty}
                 />
               </View>
