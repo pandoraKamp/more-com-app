@@ -23,7 +23,7 @@ export const RegionSheet = forwardRef<ActionSheetRef, RegionSheetProps>((props, 
   const t = useT();
   const { region = null, onDismiss } = props;
   const insets = useSafeAreaInsets();
-  const { venueAreas } = useEventStore();
+  const { venueAreas, venueCities, venues, events } = useEventStore();
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
   const { control } = useFormContext();
   const {
@@ -31,25 +31,63 @@ export const RegionSheet = forwardRef<ActionSheetRef, RegionSheetProps>((props, 
   } = useController({ name: 'selectedAreas', control });
   const currentRegion = region ?? selectedRegion;
 
+  // Build a Set of venue IDs that have active events
+  const venuesWithEvents = useMemo(() => {
+    const venueIds = new Set<number>();
+    events.ids.forEach((eventId) => {
+      const event = events.byId[eventId];
+      if (event?.venueId) {
+        venueIds.add(event.venueId);
+      }
+    });
+    return venueIds;
+  }, [events]);
+
+  // Build a Set of cities and areas that have venues with active events
+  const citiesWithEvents = useMemo(() => new Set<string>(), []);
+  const areasWithEvents = useMemo(() => new Set<string>(), []);
+
+  useMemo(() => {
+    citiesWithEvents.clear();
+    areasWithEvents.clear();
+
+    venues.ids.forEach((venueId) => {
+      if (venuesWithEvents.has(venueId)) {
+        const venue = venues.byId[venueId];
+        if (venue?.city) {
+          citiesWithEvents.add(venue.city);
+        }
+        if (venue?.area) {
+          areasWithEvents.add(venue.area);
+        }
+      }
+    });
+  }, [venues, venuesWithEvents, citiesWithEvents, areasWithEvents]);
+
   const regionList = useMemo(() => {
     return venueAreas.ids
+      .filter((id) => areasWithEvents.has(id)) // Only show areas with active events
       .map((id) => {
         const area = venueAreas.byId[id];
         if (!area) return null;
         return { id, name: area.area };
       })
       .filter(Boolean);
-  }, [venueAreas]);
+  }, [venueAreas, areasWithEvents]);
 
   const sections = useMemo(() => {
     if (currentRegion && venueAreas.byId[currentRegion]?.cityIds) {
-      const cities = venueAreas.byId[currentRegion].cityIds.map((id) => ({ id, name: id })).filter(Boolean);
+      // Filter cities to only show those with active events
+      const cities = venueAreas.byId[currentRegion].cityIds
+        .filter((cityId) => citiesWithEvents.has(cityId))
+        .map((id) => ({ id, name: id }))
+        .filter(Boolean);
 
       return groupByFirstLetter(cities);
     }
 
     return groupByFirstLetter(regionList);
-  }, [currentRegion, venueAreas]);
+  }, [currentRegion, venueAreas, regionList, citiesWithEvents]);
 
   const toggleSelection = (region: string) => {
     onChange(areas.includes(region) ? areas.filter((r) => r !== region) : [...areas, region]);

@@ -22,20 +22,33 @@ export const VenueSheet = forwardRef<ActionSheetRef, VenueSheetProps>((props, re
   const t = useT();
   const { onDismiss } = props;
   const insets = useSafeAreaInsets();
-  const { venues } = useEventStore();
+  const { venues, events } = useEventStore();
   const { control } = useFormContext();
   const {
     field: { value: selectedVenues, onChange },
   } = useController({ name: 'selectedVenueIds', control });
 
+  // Build a Set of venue IDs that have active events
+  const venuesWithEvents = useMemo(() => {
+    const venueIds = new Set<number>();
+    events.ids.forEach((eventId) => {
+      const event = events.byId[eventId];
+      if (event?.venueId) {
+        venueIds.add(event.venueId);
+      }
+    });
+    return venueIds;
+  }, [events]);
+
   const venuesList = useMemo(() => {
     return venues.ids
+      .filter((id) => venuesWithEvents.has(id)) // Only show venues with active events
       .map((id) => {
-    const venue = venues.byId[id];
+        const venue = venues.byId[id];
         return venue.name ? { id, name: venue.name } : null;
       })
       .filter(Boolean);
-  }, [venues]);
+  }, [venues, venuesWithEvents]);
 
   const sections = useMemo(() => groupByFirstLetter(venuesList), [venuesList]);
 
