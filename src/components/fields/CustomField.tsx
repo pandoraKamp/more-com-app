@@ -70,7 +70,7 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
 
   return (
     <View style={styles.container}>
-      {(label && (isFocused || value)) || errorText ? <Text style={styles.floatingLabel}>{label}</Text> : null}
+      {(label && (isFocused || value)) || errorText ? <Text style={[styles.floatingLabel, {}]}>{label}</Text> : null}
       <View style={styles.inputContainer}>
         <TextInput
           {...otherTextInputProps}
@@ -109,17 +109,17 @@ const createStyles = (isFocused: boolean, errorText: string) =>
       backgroundColor: Theme.colors.grey[300],
       paddingHorizontal: 2,
       fontSize: 12,
-      color: isFocused ? Theme.colors.purple[500] : errorText ? Theme.colors.red[500] : Theme.colors.darkBlue[300],
+      color: errorText ? Theme.colors.red[500] : isFocused ? Theme.colors.purple[500] : Theme.colors.darkBlue[300],
       fontFamily: Theme.fonts.fontFamily.normal,
       zIndex: 1,
     },
     inputContainer: {
       height: 48,
       borderWidth: 1,
-      borderColor: isFocused
-        ? Theme.colors.purple[500]
-        : errorText
+      borderColor: errorText
         ? Theme.colors.red[500]
+        : isFocused
+        ? Theme.colors.purple[500]
         : Theme.colors.darkBlue[300],
       borderRadius: 8,
       flexDirection: 'row',
