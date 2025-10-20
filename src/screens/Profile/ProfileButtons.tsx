@@ -93,7 +93,7 @@ export default function ProfileButtons(props: ProfileButtonsProps) {
 const styles = StyleSheet.create({
   container: {
     backgroundColor: 'white',
-    borderRadius: 16,
+    borderRadius: 8,
     paddingVertical: 16,
     paddingHorizontal: 8,
   },
