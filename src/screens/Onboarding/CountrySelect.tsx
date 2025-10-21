@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { StyleSheet, FlatList, Text } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet, FlatList, Text, Platform } from 'react-native';
 import { useT } from '@transifex/react';
 
 import Item from '@screens/Profile/MyProfile/components/CountriesList/Item';
@@ -70,7 +69,7 @@ const CountrySelect = (props: CountrySelectProps) => {
           <Divider />
           <Spacer spacing={24} />
           <PrimaryButton primaryLabel={t('Save')} onPress={() => onConfirmCountryModal(selectedCountryLocal)} />
-          <Spacer spacing={48} />
+          <Spacer spacing={Platform.OS === 'ios' ? 48 : 32} />
         </>
       );
     },

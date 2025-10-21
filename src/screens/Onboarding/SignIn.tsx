@@ -59,7 +59,7 @@ const SignIn = () => {
         renderMode="SOFTWARE"
         style={{ position: 'absolute', width: 240, height: 300, top: 88, left: 16 }}
       />
-      <View style={[styles.actions, { paddingBottom: 48 }]}>
+      <View style={[styles.actions, { paddingBottom: Platform.OS === 'ios' ? 48 : 32 }]}>
         <PrimaryButton primaryLabel={t('Sign in')} onPress={handleLogin} />
         <Spacer spacing={16} />
         <SecondaryButton label={t('Continue as guest')} onPress={finishOnboarding} outline />

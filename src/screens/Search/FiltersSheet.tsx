@@ -2,7 +2,7 @@ import React, { forwardRef, useCallback, useMemo, useRef, useState } from 'react
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useFormContext } from 'react-hook-form';
 
 import { useEventStore } from '@store';
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     paddingTop: 24,
-    marginBottom: 48,
+    marginBottom: Platform.OS === 'ios' ? 48 : 32,
   },
 });
 

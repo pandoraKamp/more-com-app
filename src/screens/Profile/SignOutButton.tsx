@@ -1,5 +1,5 @@
 import React, { forwardRef, useCallback } from 'react';
-import { TouchableOpacity, StyleSheet, Text, View } from 'react-native';
+import { TouchableOpacity, StyleSheet, Text, View, Platform } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { useT } from '@transifex/react';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
@@ -20,7 +20,7 @@ type SignOutButtonProps = {
 const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref) => {
   const t = useT();
   const { user, resetUserStore } = useUserStore();
-  const { isAuthenticated, logout, setAuthCookie } = useAuthStore();
+  const { logout } = useAuthStore();
   const { resetFavourites } = useEventStore();
   const { setNotificationId } = useNotificationsStore();
   const { clearUserData } = useOrdersStore();
@@ -80,7 +80,7 @@ const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref
           onPrimaryPress={onSignOut}
           horizontal
         />
-        <Spacer spacing={48} />
+        <Spacer spacing={Platform.OS === 'android' ? 32 : 48} />
       </ActionSheet>
     </View>
   );

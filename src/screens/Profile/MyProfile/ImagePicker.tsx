@@ -1,5 +1,5 @@
 import React, { forwardRef, useCallback, useState } from 'react';
-import { View, Text, Alert, StyleSheet } from 'react-native';
+import { View, Text, Alert, StyleSheet, Platform } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { openSettings, RESULTS } from 'react-native-permissions';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -45,7 +45,7 @@ const ImagePicker = forwardRef<
 
   const handleSuccess = useCallback(
     (base64Image: string, mode: typeof ImagePickerMode) => {
-      navigation.navigate(PROFILE_ROUTES.MY_PROFILE, { base64Image })
+      navigation.navigate(PROFILE_ROUTES.MY_PROFILE, { base64Image });
     },
     [navigation],
   );
@@ -119,7 +119,7 @@ const ImagePicker = forwardRef<
               onPrimaryPress={clearPhotoVerification}
               horizontal
             />
-            <Spacer spacing={48}/>
+            <Spacer spacing={Platform.OS === 'ios' ? 48 : 32} />
           </View>
         ) : (
           <View style={styles.container}>
@@ -135,7 +135,7 @@ const ImagePicker = forwardRef<
                 <ImagePickerOption iconName="xmark-circle" title={t('Remove photo')} onPress={handleClearPhoto} />
               </>
             ) : null}
-            <Spacer spacing={24}/>
+            <Spacer spacing={24} />
           </View>
         )}
       </ActionSheet>

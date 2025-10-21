@@ -81,7 +81,7 @@ const OnboardingScreen = ({ navigation }) => {
             {FIRST_STEP ? <Cookies /> : null}
             {SECOND_STEP ? <LocationPremissions /> : null}
             {THIRD_STEP ? <NotificationsPremissions /> : null}
-            <Spacer spacing={48} />
+            <Spacer spacing={Platform.OS === 'ios' ? 48 : 32} />
           </ActionSheet>
         </View>
       )}
