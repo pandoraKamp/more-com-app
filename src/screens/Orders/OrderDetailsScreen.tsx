@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Animated, Platform, StyleSheet, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import CookieManager from '@react-native-cookies/cookies';
@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuthStore, useOrdersStore, useUserStore } from '@store';
 
-import OrderDetailsHeader from './OrderDetailsHeader';
+import EventDetailsHeader from '../Home/components/EventDetailsHeader';
 import LoaderOverlay from '@components/LoaderOverlay';
 
 import { Theme } from '@theme';
@@ -19,6 +19,19 @@ import {
   handleContentProcessDidTerminate,
   shouldSkipNavigationUpdate,
 } from '../Home/helpers';
+
+const SCROLL_TRACKING_SCRIPT = `
+  (function() {
+    let lastScrollY = window.pageYOffset || document.documentElement.scrollTop;
+
+    window.addEventListener('scroll', function() {
+      const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
+      window.ReactNativeWebView.postMessage(currentScrollY.toString());
+      lastScrollY = currentScrollY;
+    }, { passive: true });
+  })();
+  true;
+`;
 
 const OrderDetailsScreen = ({ navigation }) => {
   const webViewRef = useRef<WebView>(null);
@@ -34,7 +47,8 @@ const OrderDetailsScreen = ({ navigation }) => {
   const previousAuthCookie = useRef<string | undefined>(authCookie);
   const { selectedLanguage, selectedCountry } = useUserStore();
   const selectedCode = useMemo(() => selectedLanguage.code, [selectedLanguage]);
-
+  const scrollY = useRef(0);
+  const buttonTranslateY = useRef(new Animated.Value(0)).current;
   // Update cookies whenever auth state changes
   const setupCookiesWithCache = async (clearAllFirst = false) => {
     try {
@@ -156,10 +170,27 @@ const OrderDetailsScreen = ({ navigation }) => {
       navigation.goBack();
     }
   };
+  const handleScroll = (event: any) => {
+    const currentScrollY = Number(event.nativeEvent.data);
+    if (isNaN(currentScrollY)) return;
+
+    // Set translateY to opposite of scroll position (no animation)
+    buttonTranslateY.setValue(-currentScrollY);
+    scrollY.current = currentScrollY;
+  };
+
+  const backgroundColor = currentUrl.includes('order-details') ? '#F5F5F5' : Theme.colors.white;
+
+  const topOffset = currentUrl.includes('order-details') ? -16 : currentUrl.includes('reservation') ? -8 : 0;
 
   return (
-    <View style={[styles.container, { paddingTop: top, paddingBottom: bottom }]}>
-      <OrderDetailsHeader onPress={onHeaderBackButtonPress} />
+    <View style={[styles.container, { paddingTop: top, paddingBottom: Platform.OS === 'android' ? 16 : bottom }]}>
+      <EventDetailsHeader
+        currentUrl={currentUrl}
+        backgroundColor={backgroundColor}
+        buttonTranslateY={buttonTranslateY}
+        onBackPress={onHeaderBackButtonPress}
+      />
       {cookiesReady && (
         <WebView
           key={webViewKey}
@@ -168,6 +199,7 @@ const OrderDetailsScreen = ({ navigation }) => {
           source={{
             uri: currentUrl,
           }}
+          style={[styles.webview, { top: topOffset, backgroundColor: backgroundColor }]}
           scalesPageToFit
           allowsBackForwardNavigationGestures
           allowFileAccess
@@ -175,6 +207,8 @@ const OrderDetailsScreen = ({ navigation }) => {
           sharedCookiesEnabled={Platform.OS === 'android'}
           thirdPartyCookiesEnabled={true}
           setSupportMultipleWindows={false}
+          onMessage={handleScroll}
+          injectedJavaScript={SCROLL_TRACKING_SCRIPT}
           injectedJavaScriptBeforeContentLoaded={generateCookieInjectionScript(authCookie, tokens?.accessToken)}
           onLoadStart={() => setWebViewLoading(true)}
           onLoadEnd={() => setWebViewLoading(false)}
@@ -198,7 +232,8 @@ const OrderDetailsScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Theme.colors.grey[300] },
+  container: { flex: 1 },
+  webview: { flex: 1 },
 });
 
 export default OrderDetailsScreen;

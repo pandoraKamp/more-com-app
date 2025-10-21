@@ -10,9 +10,9 @@ import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useAuthStore, useUserStore } from '@store';
 import { useFavourites } from '../../hooks/useFavourites';
 
-import { IconButton } from '@components/buttons';
 import LoginPrompt from '@screens/Search/LoginPrompt';
 import LoaderOverlay from '@components/LoaderOverlay';
+import EventDetailsHeader from './components/EventDetailsHeader';
 
 import { Theme } from '@theme';
 import {
@@ -66,7 +66,7 @@ const EventDetailsScreen = ({ navigation }) => {
     return unsubscribe;
   }, [navigation]);
 
-  // Manage loader visibility 
+  // Manage loader visibility
   useEffect(() => {
     const shouldShowLoader = !cookiesReady || webViewLoading;
 
@@ -250,9 +250,9 @@ const EventDetailsScreen = ({ navigation }) => {
     scrollY.current = currentScrollY;
   };
 
-  const backgroundColor = currentUrl.includes('order-details')
-    ? Theme.colors.grey[300]
-    : Theme.colors.white;
+  const backgroundColor = currentUrl.includes('order-details') ? '#F5F5F5' : Theme.colors.white;
+
+  const topOffset = currentUrl.includes('order-details') ? -16 : currentUrl.includes('reservation') ? -8 : 0;
 
   return (
     <View
@@ -265,30 +265,11 @@ const EventDetailsScreen = ({ navigation }) => {
         },
       ]}
     >
-      <Animated.View
-        style={[
-          styles.backButton,
-          {
-            top: insets.top + 18,
-            transform: [{ translateY: buttonTranslateY }],
-          },
-        ]}
-      >
-        <IconButton
-          name="chevron-left"
-          size={24}
-          color={Theme.colors.darkBlue[900]}
-          onPress={onHeaderBackButtonPress}
-        />
-      </Animated.View>
-      <View
-        style={[
-          styles.safeAreaCover,
-          {
-            height: insets.top,
-            backgroundColor,
-          },
-        ]}
+      <EventDetailsHeader
+        currentUrl={currentUrl}
+        backgroundColor={backgroundColor}
+        buttonTranslateY={buttonTranslateY}
+        onBackPress={onHeaderBackButtonPress}
       />
       {cookiesReady && (
         <WebView
@@ -314,6 +295,7 @@ const EventDetailsScreen = ({ navigation }) => {
           onFileDownload={handleFileDownload}
           onContentProcessDidTerminate={() => handleContentProcessDidTerminate(webViewRef)}
           injectedJavaScript={SCROLL_TRACKING_SCRIPT}
+          style={[styles.container, { top: topOffset, backgroundColor: backgroundColor }]}
           onNavigationStateChange={(e) => {
             console.log(e.url);
 
@@ -373,24 +355,5 @@ const EventDetailsScreen = ({ navigation }) => {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: { paddingTop: 28, paddingBottom: 16, paddingHorizontal: 16 },
-  backButton: {
-    left: 16,
-    position: 'absolute',
-    zIndex: 1,
-    height: 32,
-    width: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'white',
-  },
-  safeAreaCover: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: 2,
-  },
 });
 export default EventDetailsScreen;
