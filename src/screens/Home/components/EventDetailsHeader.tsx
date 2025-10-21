@@ -46,7 +46,7 @@ const EventDetailsHeader: React.FC<EventDetailsHeaderProps> = ({
           style={[
             styles.backButton,
             {
-              top: insets.top + 18,
+              top: insets.top + 16,
               transform: [{ translateY: buttonTranslateY }],
             },
           ]}
