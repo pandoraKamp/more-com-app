@@ -43,6 +43,7 @@ const styles = StyleSheet.create({
   lottie: {
     width: 40,
     height: 40,
+    zIndex: 101,
   },
 });
 

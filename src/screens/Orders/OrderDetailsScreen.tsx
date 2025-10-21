@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Platform, StyleSheet, View } from 'react-native';
+import { Animated, AppState, AppStateStatus, Linking, Platform, StyleSheet, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import CookieManager from '@react-native-cookies/cookies';
@@ -49,6 +49,22 @@ const OrderDetailsScreen = ({ navigation }) => {
   const selectedCode = useMemo(() => selectedLanguage.code, [selectedLanguage]);
   const scrollY = useRef(0);
   const buttonTranslateY = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+  const handleAppStateChange = (nextAppState: AppStateStatus) => {
+    if (nextAppState === 'active') {
+      // Reset WebView loading state when returning to app
+      setWebViewLoading(false);
+    }
+  };
+
+  const subscription = AppState.addEventListener('change', handleAppStateChange);
+
+  return () => {
+    subscription.remove();
+  };
+}, []);
+
   // Update cookies whenever auth state changes
   const setupCookiesWithCache = async (clearAllFirst = false) => {
     try {
@@ -146,17 +162,17 @@ const OrderDetailsScreen = ({ navigation }) => {
       onNavigateToTickets: () => navigation.goBack(),
     });
 
-    // If handleExternalLink returned true, check if it's a more.com link
-    if (result && loadRequest.url.includes('more.com')) {
-      return true;
-    }
-
-    // If handleExternalLink returned false, return false
-    if (!result) {
+    if (result) {
+      // Allow internal more.com links to load in WebView
+      if (loadRequest.url.includes('more.com')) {
+        return true;
+      }
+      // Open all other links externally
+      Linking.openURL(loadRequest.url);
       return false;
     }
 
-    // For any other external links, open in external browser
+    // Already handled by handleExternalLink
     return false;
   };
 
