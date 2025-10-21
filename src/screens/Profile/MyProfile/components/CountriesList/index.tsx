@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { SectionList, SectionListRenderItem, StyleSheet, View } from 'react-native';
-import Animated, { SharedValue, useSharedValue } from 'react-native-reanimated';
+import { SectionList, SectionListRenderItem, StyleSheet, Text, View } from 'react-native';
+import Animated, { SharedValue } from 'react-native-reanimated';
 import { useT } from '@transifex/react';
 
 import { getCountries, getSectionedCountries } from './dataUtil';
@@ -30,10 +30,6 @@ export default function CountriesList({
 }) {
   const t = useT();
   const [searchText, setSearchText] = useState<string>();
-  const visible = useSharedValue(true);
-  const translateY = useSharedValue(0);
-  const top = useSharedValue(50);
-  const lastContentOffset = useSharedValue(0);
   const initialCountry = useMemo(() => selected, []);
   const translatedCountries = useMemo(() => getCountries(t), [t]);
   const countries = useMemo(() => getSectionedCountries(translatedCountries), [translatedCountries]);
@@ -89,20 +85,32 @@ export default function CountriesList({
     ) : null;
   }, [initialCountry]);
 
+  const EmptyState = useCallback(() => {
+    return (
+      <View style={{ height: 100 }}>
+        <Text style={styles.sectionHeader}>{t(`No matches for '${searchText}'`)}</Text>
+      </View>
+    );
+  }, [searchText, t, initialCountry]);
+
+  const sectionsWithData = useMemo(() => {
+    // ensure we treat "no results" as [] so ListEmptyComponent shows
+    const totalItems = countriesData.reduce((sum, sec) => sum + (sec.data?.length ?? 0), 0);
+    return totalItems === 0 ? [] : countriesData;
+  }, [countriesData]);
+
   return (
     <>
       <View style={[styles.headerContainer]}>
         <SearchHeader onChangeText={(txt) => setSearchText(txt)} value={searchText} />
         <Spacer spacing={16} />
       </View>
-      <AnimatedSectionList
-        sections={countriesData}
+      <SectionList
+        sections={sectionsWithData}
         renderItem={renderItem}
-        // @ts-expect-error
         renderSectionHeader={SectionHeader}
-        ListHeaderComponent={Header}
+        ListHeaderComponent={sectionsWithData.length > 0 ? Header : undefined}
         ItemSeparatorComponent={ItemSeparatorComponent}
-        // @ts-expect-error
         keyExtractor={(item) => item.name}
         initialNumToRender={1}
         scrollEventThrottle={15}
@@ -111,6 +119,7 @@ export default function CountriesList({
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="always"
         contentContainerStyle={{ top: 48 }}
+        ListEmptyComponent={EmptyState}
       />
       <Spacer spacing={32} />
     </>
@@ -123,5 +132,11 @@ const styles = StyleSheet.create({
     width: '100%',
     backgroundColor: Theme.colors.white,
     zIndex: 100,
+  },
+  sectionHeader: {
+    fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.body2,
+    lineHeight: 24,
+    color: Theme.colors.darkBlue[900],
   },
 });
