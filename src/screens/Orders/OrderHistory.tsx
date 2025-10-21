@@ -58,7 +58,7 @@ const OrderHistory = ({ navigation }) => {
   } = useQuery({
     queryFn: linkUnregistered,
     retry: 2,
-    enabled: !!user?.phonenumber,
+    enabled: !!mobile,
     onSuccess: () => {
       fetchOrders({ isPast: false, page: 1 });
     },
@@ -139,11 +139,11 @@ const OrderHistory = ({ navigation }) => {
   // Reset orders every time the tab is focused
   useFocusEffect(
     useCallback(() => {
-      if (user?.phonenumber) {
+      if (mobile) {
         // Reset and fetch fresh data when tab becomes active
         fetchOrders({ isPast: false, page: 1 });
       }
-    }, [user?.phonenumber, fetchOrders]),
+    }, [mobile, fetchOrders]),
   );
 
   const isInitialLoading =
