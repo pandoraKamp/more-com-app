@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import Config from 'react-native-config';
@@ -95,9 +95,12 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
   const orderType = orderDetails[order.type];
 
   const onPressHandler = () => {
-    const baseUrl = order.type === ORDER_TYPE.ENTERTAINMENT ? Config.MINI_SITE_URL : 'https://travel.more.com/';
-    setSelecteOrderUrl(`${baseUrl}/${selectedCode}${order.orderHistoryPath}`);
-    navigation.navigate('OrderDetails');
+    if (order.type === ORDER_TYPE.ENTERTAINMENT) {
+      setSelecteOrderUrl(`${Config.MINI_SITE_URL}/${selectedCode}${order.orderHistoryPath}`);
+      navigation.navigate('OrderDetails');
+    } else if (order.type === ORDER_TYPE.FERRY) {
+      Linking.openURL(`${'https://travel.more.com/'}/${selectedCode}/${order.orderHistoryPath}`);
+    }
   };
 
   return (
