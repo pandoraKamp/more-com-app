@@ -27,7 +27,7 @@ const SortingFilter = () => {
   };
 
   return (
-    <>
+    <View>
       <Spacer spacing={8} />
       <View style={styles.row}>
         <FilterOption
@@ -51,12 +51,14 @@ const SortingFilter = () => {
           onPress={() => onChange(SORTING_VALUES.DATE)}
         />
       </View>
-    </>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   row: {
+    flex: 1,
+    flexWrap: 'wrap',
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -72,6 +74,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     paddingHorizontal: 8,
     marginRight: 8,
+    marginBottom: 8,
   },
   selectedTile: {
     borderColor: Theme.colors.purple[500],

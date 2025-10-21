@@ -49,6 +49,7 @@ const styles = StyleSheet.create({
   indicator: {
     backgroundColor: Theme.colors.darkBlue[200],
     marginTop: 16,
+    height: 4,
   },
   image: {
     height: 84,

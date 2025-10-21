@@ -77,7 +77,7 @@ const NotificationsPremissions = () => {
       </ScrollView>
       <View style={{ paddingHorizontal: 16 }}>
         <Spacer spacing={24} />
-        <PrimaryButton primaryLabel="Allow notifications" onPress={handleNotificationsPress} />
+        <PrimaryButton primaryLabel={t('Allow notifications')} onPress={handleNotificationsPress} />
         <Spacer spacing={16} />
         <SecondaryButton label="Skip for now" onPress={handleSkip} />
       </View>
@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.normal,
     includeFontPadding: false,
-    lineHeight: 18,
+    lineHeight: 15,
   },
   caption: {
     color: Theme.colors.darkBlue[500],

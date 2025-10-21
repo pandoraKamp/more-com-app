@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { SectionList, Text, StyleSheet } from 'react-native';
+import { SectionList, Text, StyleSheet, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useFocusEffect } from '@react-navigation/native';
@@ -195,7 +195,8 @@ const OrderHistory = ({ navigation }) => {
     [seasonTickets],
   );
 
-  const Separator = useMemo(() => () => <Spacer spacing={16} />, []);
+  const Separator = useCallback(() => <Spacer spacing={16} />, []);
+  const SectionSeparator = useCallback(() => <Spacer spacing={8} />, []);
   const Footer = useMemo(() => () => <Spacer spacing={tabBarHeight + 74} />, [tabBarHeight]);
 
   const renderSectionHeader = useMemo(
@@ -214,13 +215,13 @@ const OrderHistory = ({ navigation }) => {
   );
 
   const Loader = () => (
-    <>
+    <View>
       <OrderHistorySkeleton />
       <Spacer spacing={16} />
       <OrderHistorySkeleton />
       <Spacer spacing={16} />
       <OrderHistorySkeleton />
-    </>
+    </View>
   );
 
   const onSwitchPress = (orderType: string) => {
@@ -301,7 +302,7 @@ const OrderHistory = ({ navigation }) => {
             },
           ]}
           renderItem={({ item, section }) => (section.id === 1 ? renderSeasonItem({ item }) : renderItem({ item }))}
-          renderSectionFooter={Separator}
+          renderSectionFooter={hasMore && ordersLoading ? SectionSeparator : Separator}
           renderSectionHeader={({ section: { title, length } }) => renderSectionHeader({ title, length })}
           ListEmptyComponent={EmptyState}
           ItemSeparatorComponent={Separator}

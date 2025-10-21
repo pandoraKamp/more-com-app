@@ -34,7 +34,7 @@ const LocationPremissions = () => {
         <PrimaryButton
           iconName={'geolocation'}
           iconSize={16}
-          primaryLabel="Current location"
+          primaryLabel={t("Current location")}
           onPress={() => requestLocationPermission(pressHandler, () => actionSheetRef.current?.show())}
         />
         <Spacer spacing={16} />

@@ -246,6 +246,7 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     lineHeight: 24,
     color: Theme.colors.darkBlue[900],
+    marginBottom: 8,
   },
   title: {
     fontFamily: Theme.fonts.fontFamily.semibold,
