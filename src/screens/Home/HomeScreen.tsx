@@ -151,7 +151,7 @@ const HomeScreen = () => {
               { id: 'carousel', title: '', data: [''] },
               { id: 'popular', title: t('Popular'), data: [''], events: popularEvents },
               { id: 'featured', title: t('Featured'), data: [''], events: featuredEvents },
-              { id: 'recently_added', title: t('Recently Added'), data: [''], events: recentlyAddedEvents },
+              { id: 'recently_added', title: t('Recently added'), data: [''], events: recentlyAddedEvents },
               { id: 'banner', title: '', data: [''] },
               { id: 'theatre', title: t('Theatre'), data: [''], events: theatreEvents, categoryId: 'theater' },
               { id: 'music', title: t('Music'), data: [''], events: musicEvents, categoryId: 'music' },
