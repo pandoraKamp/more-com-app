@@ -31,7 +31,6 @@ export const HEADER_CATEGORIES = [
   'dance',
   'museums',
   'standupcomedy',
-  'walk',
 ] as const;
 
 export type Category = (typeof CATEGORIES)[number];

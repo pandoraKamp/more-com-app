@@ -63,7 +63,8 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
   },
-  selected: { fontFamily: Theme.fonts.fontFamily.normal, width: '70%', textAlign: 'right' },
+    
+  selected: { fontFamily: Theme.fonts.fontFamily.normal, textAlign: 'right' },
 });
 
 export default FiltersExpandable;

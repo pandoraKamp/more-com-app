@@ -41,6 +41,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
+    includeFontPadding: false,                        
   },
 });
 

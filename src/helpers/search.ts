@@ -1,22 +1,23 @@
 import dayjs from 'dayjs';
 import { Entity, VenueEntity } from '../types/events';
 import { SORTING_VALUES, TAG_COLOR_PAIRS } from '../constants/search';
+import { t } from '@transifex/native';
 
 export const getSelectedDates = (range) => {
   if (!range) return null;
   if (!range.startDate) return null;
 
   const start = dayjs(range.startDate);
-  if (!range.endDate) return `${start.format('D MMM YYYY')}`;
+  if (!range.endDate) return "${start.format('D MMM YYYY')}";
 
   const end = dayjs(range.endDate);
   const sameMonth = start.month() === end.month() && start.year() === end.year();
 
   if (sameMonth) {
-    return `${start.format('D')} - ${end.format('D MMM YYYY')}`;
+    return "${start.format('D')} - ${end.format('D MMM YYYY')}";
   } else {
-    if (start.format('D') === '1') return `${start.format('MMM')} - ${end.format('D MMM YYYY')}`;
-    return `${start.format('D MMM')} - ${end.format('D MMM YYYY')}`;
+    if (start.format('D') === '1') return "${start.format('MMM')} - ${end.format('D MMM YYYY')}";
+    return "${start.format('D MMM')} - ${end.format('D MMM YYYY')}";
   }
 };
 
@@ -27,7 +28,9 @@ export const getSelectedAreas = (selectedAreas: string[], venues: Entity<VenueEn
 
 export const getFormattedAreas = (selectedAreas: string[]) => {
   if (!selectedAreas || selectedAreas.length === 0) return null;
-  return selectedAreas.map((area) => area.replace(/_/g, ' ')).join(', ');
+  return selectedAreas.length === 1
+    ? t('{selected} selected_single', { selected: selectedAreas.length })
+    : t('{selected} selected_multiple', { selected: selectedAreas.length });
 };
 
 export const getSelectedAccessibility = (
@@ -53,8 +56,10 @@ export const getSelectedAccessibility = (
   let selected = accessibilityCount;
   if (hasSelectedParking) selected++;
   if (hasSelectedSeats) selected++;
-
-  return selected !== 0 ? `${selected} selected` : null;
+  if (selected === 0) return null;
+  return selected === 1
+    ? t('{selected} selected_single', { selected: selected })
+    : t('{selected} selected_multiple', { selected: selected });
 };
 
 export const getFormattedStorting = (sorting: string) => {

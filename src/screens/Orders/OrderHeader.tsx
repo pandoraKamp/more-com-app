@@ -15,21 +15,20 @@ const OrderHeader = ({ id, status, tickets, icon, hasExtraIcon, extraInfo, extra
   const Ticket = (
     <View style={styles.simpleRow}>
       {tickets > 0 && (
-        <>
+        <View style={styles.simpleRow}>
           <Text style={[styles.text, styles.label]}>{tickets}</Text>
           <Spacer spacing={2} horizontal />
           <MoreIcons name={icon} size={24} color={Theme.colors.purple[500]} />
-        </>
+        </View>
       )}
       {hasExtraIcon ? (
-        <>
-          <Spacer spacing={8} horizontal />
+        <View style={{marginLeft: 8}}>
           <View style={styles.row}>
             <Text style={[styles.text, styles.label]}>{extraInfo}</Text>
             <Spacer spacing={2} horizontal />
             <MoreIcons name={extraIcon} size={24} color={Theme.colors.purple[500]} />
           </View>
-        </>
+        </View>
       ) : null}
     </View>
   );
