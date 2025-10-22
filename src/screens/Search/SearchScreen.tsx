@@ -5,11 +5,12 @@ import { useIsFocused, useNavigation } from '@react-navigation/native';
 import Config from 'react-native-config';
 import Toast from 'react-native-toast-message';
 import { ActionSheetRef } from 'react-native-actions-sheet';
+import { useMutation } from '@tanstack/react-query';
 
 import { useAuthStore, useUserStore } from '@store';
 import useEventStore from '../../store/useEventsStore';
 import { useHeartToggle } from '../../hooks/useHeartToggle';
-import { normalizeString, toEnglish, toGreek } from '@utils/searchUtils';
+import { fetchSearchResults } from '@api';
 
 import Spacer from '@components/Spacer';
 import SearchBox from './SearchBox';
@@ -17,10 +18,13 @@ import RecentlySearched from './RecentlySearched';
 import GenericCard from './GenericCard';
 import Container from '@components/Container';
 import LoginPrompt from '@screens/Home/LoginPrompt';
+import SearchScreenSkeleton from './SearchScreenSkeleton';
+import { getToastConfig } from '@components/toasts/toastConfig';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
 import { Theme } from '@theme';
-import { HomeToastTypes } from '../../constants/toast';
+import { HomeToastTypes, SearchToastTypes } from '../../constants/toast';
+import { Result, SearchResponse } from '../../types/events';
 
 const SearchScreen = () => {
   const t = useT();
@@ -42,6 +46,58 @@ const SearchScreen = () => {
   const [filteredVenues, setFilteredVenues] = useState(venues.ids);
   const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const toastConfig = getToastConfig(t);
+
+  const {
+    mutate: search,
+    isLoading,
+    isIdle,
+  } = useMutation({
+    mutationFn: fetchSearchResults,
+    onSuccess: (result: SearchResponse) => {
+      console.log({ result });
+      setFilteredEvents(result.results?.events?.map((event: Result) => event.resultId) ?? []);
+      setFilteredVenues(result.results?.venues?.map((venue: Result) => venue.resultId) ?? []);
+    },
+    onError: (error) => {
+      Toast.show(SearchToastTypes[TOAST_TYPES.ERROR]);
+      setSearchPhrase('');
+      setFilteredEvents([]);
+      setFilteredVenues([]);
+    },
+  });
+
+  // Debounce search: run when user stops typing
+  const debounceRef = useRef<NodeJS.Timeout | null>(null);
+  useEffect(() => {
+    if (!searchPhrase || searchPhrase.trim().length === 0) {
+      // clear pending timers
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+        debounceRef.current = null;
+      }
+      setFilteredEvents([]);
+      setFilteredVenues([]);
+      return;
+    }
+
+    // Clear previous timer
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+
+    // Set new timer
+    debounceRef.current = setTimeout(() => {
+      search(searchPhrase);
+      debounceRef.current = null;
+    }, 500); // 500ms debounce
+
+    // cleanup
+    return () => {
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+        debounceRef.current = null;
+      }
+    };
+  }, [searchPhrase, search]);
 
   const { onHeartPress } = useHeartToggle({
     onAuthRequired: () => favsRef.current?.show(),
@@ -68,40 +124,6 @@ const SearchScreen = () => {
       return () => clearTimeout(timeout);
     }
   }, [isFocused]);
-
-  useEffect(() => {
-    if (!searchPhrase || searchPhrase.trim() === '') {
-      setFilteredEvents(events.ids);
-      setFilteredVenues(venues.ids);
-      return;
-    }
-    const normalizedPhrase = normalizeString(searchPhrase);
-    const translatedPhrase = normalizeString(toGreek(searchPhrase));
-    const englishPhrase = normalizeString(toEnglish(searchPhrase));
-
-    setFilteredEvents(
-      events.ids.filter(
-        (id) =>
-          normalizeString(events.byId[id]?.name).includes(normalizedPhrase) ||
-          normalizeString(events.byId[id]?.name).includes(translatedPhrase) ||
-          normalizeString(events.byId[id]?.name).includes(englishPhrase) ||
-          normalizeString(events.byId[id]?.venue).includes(normalizedPhrase) ||
-          normalizeString(events.byId[id]?.venue).includes(translatedPhrase) ||
-          normalizeString(events.byId[id]?.venue).includes(englishPhrase),
-      ),
-    );
-    setFilteredVenues(
-      venues.ids.filter(
-        (id) =>
-          normalizeString(venues.byId[id]?.venueUrl && venues.byId[id]?.name)?.includes(normalizedPhrase) ||
-          normalizeString(venues.byId[id]?.venueUrl && venues.byId[id]?.name)?.includes(translatedPhrase) ||
-          normalizeString(venues.byId[id]?.venueUrl && venues.byId[id]?.name)?.includes(englishPhrase) ||
-          normalizeString(venues.byId[id]?.venueUrl && venues.byId[id]?.city)?.includes(normalizedPhrase) ||
-          normalizeString(venues.byId[id]?.venueUrl && venues.byId[id]?.city)?.includes(translatedPhrase) ||
-          normalizeString(venues.byId[id]?.venueUrl && venues.byId[id]?.city)?.includes(englishPhrase),
-      ),
-    );
-  }, [searchPhrase, events, venues]);
 
   const renderSectionHeader = useMemo(
     () =>
@@ -212,8 +234,10 @@ const SearchScreen = () => {
       <View style={{ flex: 1 }}>
         {!searchPhrase ? (
           <RecentlySearched />
-        ) : filteredEvents.length === 0 && filteredVenues.length === 0 ? (
+        ) : !isLoading && !isIdle && filteredEvents.length === 0 && filteredVenues.length === 0 ? (
           <EmptyState />
+        ) : searchPhrase && (isLoading || isIdle) ? (
+          <SearchScreenSkeleton />
         ) : (
           <SectionList
             contentContainerStyle={{ paddingHorizontal: 16 }}
@@ -235,6 +259,7 @@ const SearchScreen = () => {
         )}
       </View>
       <LoginPrompt ref={favsRef} onDismiss={() => favsRef?.current?.hide()} />
+      <Toast config={toastConfig} />
     </Container>
   );
 };

@@ -42,3 +42,13 @@ export const HomeToastTypes = {
     visibilityTime: 3000,
   },
 };
+
+export const SearchToastTypes = {
+  [TOAST_TYPES.ERROR]: {
+    type: TOAST_TYPES.ERROR,
+    text1: 'Something went wrong. Please try again.',
+    position: TOAST_POSITIONS.TOP,
+    topOffset: 24,
+    visibilityTime: 3000,
+  },
+};

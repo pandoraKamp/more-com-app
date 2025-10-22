@@ -4,6 +4,7 @@ import { fetchUser, updateUser } from './user';
 import { linkUnregistered, getOrders } from './orders';
 import { getCount, getAll, getById } from './notifications';
 import { fetchEventSettings } from './home';
+import { fetchSearchResults } from './search';
 
 export {
   login,
@@ -19,5 +20,6 @@ export {
   getCount,
   getAll,
   getById,
-  fetchEventSettings
+  fetchEventSettings,
+  fetchSearchResults
 };

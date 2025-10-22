@@ -200,3 +200,21 @@ export type KeywordEntity = {
   mobileLinkUrl: string;
   filters: { areaId?: number; categoryId?: string; subCategoryId?: string[]; tags?: string[] };
 };
+
+export type SearchResponse = {
+  term: string;
+  results: {
+    events: Result[];
+    venues: Result[];
+    artists: Result[];
+  };
+};
+
+export type Result = {
+  description: string;
+  resultId: number;
+  title: string;
+  type: string;
+  url: string;
+  code: string;
+};
