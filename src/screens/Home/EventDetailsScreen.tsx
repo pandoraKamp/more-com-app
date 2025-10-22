@@ -1,30 +1,30 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, BackHandler, Platform, StyleSheet, View } from 'react-native';
 import { WebView } from 'react-native-webview';
-import { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import CookieManager from '@react-native-cookies/cookies';
 import Config from 'react-native-config';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, BackHandler, Platform, StyleSheet, View } from 'react-native';
+import { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 
 import { useAuthStore, useUserStore } from '@store';
 import { useFavourites } from '../../hooks/useFavourites';
+import {
+  clearAuthCookies,
+  generateCookieInjectionScript,
+  handleContentProcessDidTerminate,
+  handleExternalLink,
+  handleFileDownload,
+  navigateToUrl,
+  setupCookies,
+  shouldSkipNavigationUpdate,
+} from './helpers';
 
 import LoginPrompt from '@screens/Search/LoginPrompt';
 import LoaderOverlay from '@components/LoaderOverlay';
 import EventDetailsHeader from './components/EventDetailsHeader';
 
 import { Theme } from '@theme';
-import {
-  setupCookies,
-  clearAuthCookies,
-  generateCookieInjectionScript,
-  handleExternalLink,
-  handleFileDownload,
-  handleContentProcessDidTerminate,
-  shouldSkipNavigationUpdate,
-  navigateToUrl,
-} from './helpers';
 
 const SCROLL_TRACKING_SCRIPT = `
   (function() {
@@ -295,7 +295,7 @@ const EventDetailsScreen = ({ navigation }) => {
           onFileDownload={handleFileDownload}
           onContentProcessDidTerminate={() => handleContentProcessDidTerminate(webViewRef)}
           injectedJavaScript={SCROLL_TRACKING_SCRIPT}
-          style={[styles.container, { top: topOffset, backgroundColor: backgroundColor }]}
+          containerStyle={[styles.container, { top: topOffset, backgroundColor: backgroundColor }]}
           onNavigationStateChange={(e) => {
             console.log(e.url);
 
