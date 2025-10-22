@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
     borderWidth: 0,
     shadowOpacity: 0,
     borderTopWidth: 1,
-    borderColor: Theme.colors.grey[500],
+    borderColor: Theme.colors.grey[300],
     backgroundColor: Theme.colors.white,
   },
   itemContainer: {
