@@ -215,7 +215,7 @@ const OrderDetailsScreen = ({ navigation }) => {
           source={{
             uri: currentUrl,
           }}
-          style={[styles.webview, { top: topOffset, backgroundColor: backgroundColor }]}
+          containerStyle={[styles.webview, { top: topOffset, backgroundColor: backgroundColor }]}
           scalesPageToFit
           allowsBackForwardNavigationGestures
           allowFileAccess
