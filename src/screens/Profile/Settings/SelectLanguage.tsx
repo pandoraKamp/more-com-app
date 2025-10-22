@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { ILanguage, tx } from '@transifex/native';
 import { useT } from '@transifex/react';
@@ -17,6 +17,7 @@ import { SettingsToastTypes } from '../../../constants/toast';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import Spacer from '@components/Spacer';
+import { useFocusEffect } from '@react-navigation/native';
 
 const SelectLanguage = ({ navigation }) => {
   const t = useT();
@@ -27,6 +28,16 @@ const SelectLanguage = ({ navigation }) => {
   const [selectedLanguageLocal, setSelectedLanguageLocal] = useState(selectedLanguage);
   const { resetStore } = useEventStore();
   const toastConfig = getToastConfig(t);
+
+  useFocusEffect(
+    useCallback(() => {
+      // This runs when screen is focused
+      return () => {
+        // This runs when screen is unfocused (blur)
+        changedLanguage && setSelectedLanguage(selectedLanguageLocal);
+      };
+    }, [selectedLanguageLocal]),
+  );
 
   useEffect(() => {
     let mounted = true;
@@ -59,13 +70,6 @@ const SelectLanguage = ({ navigation }) => {
     setChangedLanguage(true);
   };
 
-  useEffect(() => {
-    const unsubscribe = navigation.addListener('beforeRemove', () => {
-      setSelectedLanguage(selectedLanguageLocal);
-    });
-    return unsubscribe;
-  }, [navigation]);
-
   const LanguageItem = useMemo(
     () =>
       ({ item }: { item: ILanguage }) =>
@@ -86,7 +90,7 @@ const SelectLanguage = ({ navigation }) => {
             ) : null}
           </TouchableOpacity>
         ),
-    [selectedLanguage, t, isLoading],
+    [selectedLanguageLocal, t, isLoading],
   );
 
   const Separator = useMemo(
