@@ -18,12 +18,13 @@ import { TOAST_TYPES } from '@components/toasts/toastTypes';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import Spacer from '@components/Spacer';
 
-const SelectLanguage = () => {
+const SelectLanguage = ({ navigation }) => {
   const t = useT();
   const [languages, setLanguages] = useState<ILanguage[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [changedLanguage, setChangedLanguage] = useState(false);
   const { selectedLanguage, setSelectedLanguage } = useUserStore();
+  const [selectedLanguageLocal, setSelectedLanguageLocal] = useState(selectedLanguage);
   const { resetStore } = useEventStore();
   const toastConfig = getToastConfig(t);
 
@@ -52,13 +53,18 @@ const SelectLanguage = () => {
     }
   }, [changedLanguage]);
 
-
   const handleOnLanguagePress = (item: ILanguage) => {
     tx.setCurrentLocale(item.code);
-    setSelectedLanguage(item);
+    setSelectedLanguageLocal(item);
     setChangedLanguage(true);
-    resetStore();
   };
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('beforeRemove', () => {
+      setSelectedLanguage(selectedLanguageLocal);
+    });
+    return unsubscribe;
+  }, [navigation]);
 
   const LanguageItem = useMemo(
     () =>
@@ -75,7 +81,7 @@ const SelectLanguage = () => {
         ) : (
           <TouchableOpacity style={styles.sectionContainer} onPress={() => handleOnLanguagePress(item)}>
             <Text style={styles.sectionTitle}>{t(item.name)}</Text>
-            {selectedLanguage.code === item.code ? (
+            {selectedLanguageLocal.code === item.code ? (
               <MoreIcons name="check" size={24} color={Theme.colors.purple[500]} />
             ) : null}
           </TouchableOpacity>
