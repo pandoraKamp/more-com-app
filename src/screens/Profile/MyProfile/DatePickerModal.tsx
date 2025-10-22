@@ -76,7 +76,7 @@ export default function DatePickerModal({
           style={{ alignSelf: 'center' }}
           maximumDate={new Date()}
           minimumDate={new Date('1900-02-01')}
-          textColor="#000000"
+           theme={'light'}
         />
       </BottomSheetModal>
     </BottomSheetModalProvider>
