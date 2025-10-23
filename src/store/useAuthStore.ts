@@ -38,7 +38,7 @@ export type AuthStoreState = {
   tokens?: AuthorizeResult;
   authCookie?: string;
   setAuthCookie: (authCookie: string) => void;
-  login: () => Promise<void>;
+  login: () => Promise<AuthorizeResult | false>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
 };
@@ -60,6 +60,8 @@ export const useAuthStore = create<AuthStoreState>()(
             set({ isExternalAccount: claims?.idp !== 'local' });
             set({ isAuthenticated: true, tokens: result });
           }
+
+          return result;
         },
         logout: async () => {
           const isAuthenticated = get().isAuthenticated;
