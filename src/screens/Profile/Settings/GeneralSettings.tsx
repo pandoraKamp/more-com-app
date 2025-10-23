@@ -1,8 +1,11 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useT } from '@transifex/react';
 import { getVersion } from 'react-native-device-info';
+import Intercom from '@intercom/intercom-react-native';
+
+import { useUserStore } from '@store';
 
 import Header from '../Header';
 import ProfileButton from '../ProfileButton';
@@ -11,11 +14,11 @@ import Container from '@components/Container';
 
 import { Theme } from '@theme';
 import { PROFILE_ROUTES } from '../../../constants/routes';
-import Intercom from '@intercom/intercom-react-native';
 
 const GeneralSettings = () => {
   const navigation = useNavigation();
   const t = useT();
+  const { selectedLanguage } = useUserStore();
 
   const onSupport = () => {
     navigation.navigate(PROFILE_ROUTES.HELP_CENTER);
@@ -38,11 +41,11 @@ const GeneralSettings = () => {
   };
 
   const onTermsPress = () => {
-    navigation.navigate(PROFILE_ROUTES.TERMS);
+    Linking.openURL(`https://www.more.com/gr-${selectedLanguage?.code}/security-and-data-protection-policy/`);
   };
 
   const onPrivacyPress = () => {
-    navigation.navigate(PROFILE_ROUTES.PRIVACY_NOTICE);
+    Linking.openURL(`https://www.more.com/gr-${selectedLanguage?.code}/terms`);
   };
 
   return (

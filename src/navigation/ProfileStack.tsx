@@ -78,8 +78,6 @@ export default function ProfileStack() {
           component={NotificationSettings}
           options={{ animation: 'fade' }}
         />
-        <Stack.Screen name={PROFILE_ROUTES.TERMS} component={Terms} options={{ animation: 'none' }} />
-        <Stack.Screen name={PROFILE_ROUTES.PRIVACY_NOTICE} component={PrivacyNotice} options={{ animation: 'none' }} />
         <Stack.Screen name={PROFILE_ROUTES.NOTIFICATIONS} component={Notifications} options={{ animation: 'none' }} />
         <Stack.Screen name={PROFILE_ROUTES.SELECT_COUNTRY} component={SelectCountry} options={{ animation: 'none' }} />
       </AuthenticatedNavigator>

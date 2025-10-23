@@ -11,8 +11,8 @@ import { useUserStore } from '@store';
 import NotificationsPremissions from './NotificationsPermissions';
 
 import { Theme } from '@theme';
-import Cookies from './Cookies';
 import Spacer from '@components/Spacer';
+import Terms from './Terms';
 
 const animation = require('../../../assets/animations/onboarding_gradient.json');
 
@@ -21,12 +21,12 @@ const OnboardingScreen = ({ navigation }) => {
   const lottieRef = useRef<LottieView>(null);
   const fade = useRef(new Animated.Value(0)).current;
   const { top } = useSafeAreaInsets();
-  const { hasAcceptedCookies, hasCompletedLocationStep, hasCompletedNotificationStep } = useUserStore();
+  const { hasAcceptedTerms, hasCompletedLocationStep, hasCompletedNotificationStep } = useUserStore();
   const isFocused = useIsFocused();
 
-  const FIRST_STEP = !hasAcceptedCookies;
-  const SECOND_STEP = hasAcceptedCookies && !hasCompletedLocationStep;
-  const THIRD_STEP = hasAcceptedCookies && hasCompletedLocationStep && !hasCompletedNotificationStep;
+  const FIRST_STEP = !hasAcceptedTerms;
+  const SECOND_STEP = hasAcceptedTerms && !hasCompletedLocationStep;
+  const THIRD_STEP = hasAcceptedTerms && hasCompletedLocationStep && !hasCompletedNotificationStep;
 
   // Hide ActionSheet when screen loses focus (user navigates away)
   useEffect(() => {
@@ -44,7 +44,7 @@ const OnboardingScreen = ({ navigation }) => {
 
   // ActionSheet onClose will run after it's fully closed
   const handleActionSheetClose = () => {
-      navigation.navigate('LoginScreen');
+    navigation.navigate('LoginScreen');
   };
 
   useEffect(() => {
@@ -69,7 +69,7 @@ const OnboardingScreen = ({ navigation }) => {
         <LottieView ref={lottieRef} source={animation} autoPlay={false} loop style={styles.lottie} resizeMode="cover" />
       </Animated.View>
       {isFocused && (
-        <View style={{ width: '100%' }}>
+        <View style={{ width: '100%', flex: 1 }}>
           <ActionSheet
             ref={actionSheetRef}
             gestureEnabled={false}
@@ -78,7 +78,7 @@ const OnboardingScreen = ({ navigation }) => {
             safeAreaInsets={{ top, bottom: 0, left: 0, right: 0 }}
             onClose={handleActionSheetClose}
           >
-            {FIRST_STEP ? <Cookies /> : null}
+            {FIRST_STEP ? <Terms /> : null}
             {SECOND_STEP ? <LocationPremissions /> : null}
             {THIRD_STEP ? <NotificationsPremissions /> : null}
             <Spacer spacing={Platform.OS === 'ios' ? 48 : 32} />

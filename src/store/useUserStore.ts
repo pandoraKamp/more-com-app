@@ -41,8 +41,8 @@ type UserStore = {
   setIsHuaweiDevice: (isHuawei: boolean) => void;
   currentUrl: string;
   setCurrentUrl: (url: string) => void;
-  hasAcceptedCookies: boolean;
-  setHasAcceptedCookies: (accepted: boolean) => void;
+  hasAcceptedTerms: boolean;
+  setHasAcceptedTerms: (accepted: boolean) => void;
   hasCompletedOnboarding: boolean;
   setHasAcceptedNotifications: (accepted: boolean) => void;
   hasAcceptedNotifications: boolean;
@@ -85,8 +85,8 @@ export const useUserStore = create<UserStore>()(
       setIsHuaweiDevice: (isHuawei) => set({ isHuaweiDevice: isHuawei }),
       currentUrl: '',
       setCurrentUrl: (url) => set({ currentUrl: url }),
-      hasAcceptedCookies: false,
-      setHasAcceptedCookies: (accepted) => set({ hasAcceptedCookies: accepted }),
+      hasAcceptedTerms: false,
+      setHasAcceptedTerms: (accepted) => set({ hasAcceptedTerms: accepted }),
       hasAcceptedNotifications: false,
       setHasAcceptedNotifications: (accepted) => set({ hasAcceptedNotifications: accepted }),
       hasCompletedOnboarding: false,
@@ -130,7 +130,7 @@ export const useUserStore = create<UserStore>()(
         selectedLanguage,
         selectedCountry,
         hasCompletedOnboarding,
-        hasAcceptedCookies,
+        hasAcceptedTerms,
         hasCompletedLocationStep,
         hasCompletedNotificationStep,
         hasCompletedSignInStep,
@@ -142,7 +142,7 @@ export const useUserStore = create<UserStore>()(
         selectedLanguage,
         selectedCountry,
         hasCompletedOnboarding,
-        hasAcceptedCookies,
+        hasAcceptedTerms,
         hasCompletedLocationStep,
         hasCompletedNotificationStep,
         hasCompletedSignInStep,
