@@ -1,17 +1,14 @@
 import { useCallback, useState } from 'react';
-import { PrimaryButton } from '@components/buttons';
-import SecondaryButton from '@components/buttons/SecondaryButton';
-import Divider from '@components/Divider';
-import Spacer from '@components/Spacer';
-import { Theme } from '@theme';
 import { useT } from '@transifex/react';
-import { FlatList, View, StyleSheet, Text, useWindowDimensions, Pressable, Linking } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View, StyleSheet, Text, useWindowDimensions, Pressable, Linking } from 'react-native';
 
 import { useUserStore } from '@store';
+
+import { PrimaryButton } from '@components/buttons';
+import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
 
-type Cookie = { placeholder1: string; placeholder2: string; placeholder3: string };
+import { Theme } from '@theme';
 
 const Terms = () => {
   const t = useT();
@@ -58,7 +55,7 @@ const Terms = () => {
             <Text style={styles.link} onPress={handlePrivacyPolicyPress}>
               {t('Privacy Policy')}
             </Text>
-            {t('.')}
+            {'.'}
           </Text>
         </Pressable>
       </View>
