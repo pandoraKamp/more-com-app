@@ -47,8 +47,8 @@ const MapScreen = ({ navigation }) => {
     mapRef.current?.animateToRegion({
       latitude,
       longitude,
-      latitudeDelta: 0.15,
-      longitudeDelta: 0.15,
+      latitudeDelta: 0.025,
+      longitudeDelta: 0.025,
     });
   };
 
