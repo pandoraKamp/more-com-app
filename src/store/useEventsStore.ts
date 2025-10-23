@@ -9,6 +9,7 @@ import {
   HomeEventEntity,
   HomeVenueEntity,
   KeywordEntity,
+  Result,
   VenueEntity,
 } from '../types/events';
 
@@ -65,6 +66,7 @@ type EventStoreState = {
   tags: string[];
   selectedTags: string[];
   recentlySearchedEvents: number[];
+  recentlySearchedVenues: Result[];
   selectedCategory: string;
   keyWords: {
     byId: {};
@@ -100,8 +102,7 @@ type EventStoreState = {
   setEvents: ({ events }: { events: Entity<any> }) => void;
   setEventSettings: ({ eventSettings }: { eventSettings: Entity<any> }) => void;
   setSelectedTags: (tags: string[]) => void;
-  recentlySearchedVenues: number[];
-  setRecentlySearchedVenues: (venueIds: number[]) => void;
+  setRecentlySearchedVenues: (venues: Result[] | ((prev: Result[]) => Result[])) => void;
   selectedCity: string;
   setSelectedCity: (city: number) => void;
   selectedKeyWord: string;
@@ -216,9 +217,9 @@ const useEventStore = create(
           recentlySearchedEvents: typeof eventIds === 'function' ? eventIds(state.recentlySearchedEvents) : eventIds,
         })),
       recentlySearchedVenues: [],
-      setRecentlySearchedVenues: (venueIds: number[] | ((prev: number[]) => number[])) =>
+      setRecentlySearchedVenues: (venues: Result[] | ((prev: Result[]) => Result[])) =>
         set((state) => ({
-          recentlySearchedVenues: typeof venueIds === 'function' ? venueIds(state.recentlySearchedVenues) : venueIds,
+          recentlySearchedVenues: typeof venues === 'function' ? venues(state.recentlySearchedVenues) : venues,
         })),
       selectedKeyWord: null,
       setSelectedKeyWord: (title) => set({ selectedKeyWord: title }),

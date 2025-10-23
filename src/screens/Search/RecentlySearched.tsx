@@ -116,10 +116,11 @@ const RecentlySearched = () => {
   );
 
   const handleDelete = useCallback(
-    (item: number) => {
-      recentlySearchedEvents.includes(item)
-        ? setRecentlySearchedEvents((prev) => prev.filter((eventId) => eventId !== item))
-        : setRecentlySearchedVenues((prev) => prev.filter((venueId) => venueId !== item));
+    (item: number | { resultId: number }) => {
+      const itemId = typeof item === 'number' ? item : item.resultId;
+      recentlySearchedEvents.includes(itemId)
+        ? setRecentlySearchedEvents((prev) => prev.filter((eventId) => eventId !== itemId))
+        : setRecentlySearchedVenues((prev) => prev.filter((venue) => venue.resultId !== itemId));
     },
     [recentlySearchedEvents, setRecentlySearchedEvents, setRecentlySearchedVenues],
   );
@@ -163,10 +164,16 @@ const RecentlySearched = () => {
   );
 
   const renderVenueItem = useCallback(
-    ({ item }: { item: number }) => {
-      const venue = venues.byId[item];
+    ({ item }: { item: any }) => {
+      // item is now a Result object with { title, description, url, resultId, type, code }
+      const venue = typeof item === 'number' ? venues.byId[item] : item;
       if (!venue) return null;
-      const url = venue?.venueUrl;
+      const url = typeof item === 'number' ? venue?.venueUrl : venue.url;
+      const venueName = typeof item === 'number' ? venue?.name : venue.title;
+      const venueDescription = typeof item === 'number'
+        ? (venue?.city ? `${venue?.city}, ${venue?.area}` : null)
+        : venue.description;
+
       return (
         <SwipeableItem
           onDelete={() => {
@@ -185,12 +192,12 @@ const RecentlySearched = () => {
             <View>
               <View style={{ flex: 1, width: screenWidth - 32 - 40 - 8, paddingRight: 8 }}>
                 <Text style={styles.title} numberOfLines={2}>
-                  {venue?.name}
+                  {venueName}
                 </Text>
                 <View style={{ flexGrow: 1 }} />
-                {venue?.city ? (
+                {venueDescription ? (
                   <Text style={[styles.caption, styles.venue]} numberOfLines={1}>
-                    {venue?.city}, {venue?.area}
+                    {venueDescription}
                   </Text>
                 ) : null}
               </View>
@@ -258,11 +265,11 @@ const RecentlySearched = () => {
   return (
     <FlatList
       style={{ flex: 1 }}
-      keyExtractor={(item) => item?.toString()}
+      keyExtractor={(item) => (typeof item === 'number' ? item?.toString() : item?.resultId?.toString())}
       showsVerticalScrollIndicator={false}
       data={[...filteredEvents, ...recentlySearchedVenues].slice(0, 30)}
       renderItem={({ item }) =>
-        recentlySearchedEvents.includes(item) ? renderEventItem({ item }) : renderVenueItem({ item })
+        typeof item === 'number' ? renderEventItem({ item }) : renderVenueItem({ item })
       }
       ListEmptyComponent={EmptyState}
       ListHeaderComponent={Title}

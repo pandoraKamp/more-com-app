@@ -43,7 +43,7 @@ const SearchScreen = () => {
   const favsRef = useRef<ActionSheetRef>(null);
   const [searchPhrase, setSearchPhrase] = useState<string>(null);
   const [filteredEvents, setFilteredEvents] = useState(events.ids);
-  const [filteredVenues, setFilteredVenues] = useState(venues.ids);
+  const [filteredVenues, setFilteredVenues] = useState<Result>(venues.ids);
   const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const toastConfig = getToastConfig(t);
@@ -57,7 +57,7 @@ const SearchScreen = () => {
     onSuccess: (result: SearchResponse) => {
       console.log({ result });
       setFilteredEvents(result.results?.events?.map((event: Result) => event.resultId) ?? []);
-      setFilteredVenues(result.results?.venues?.map((venue: Result) => venue.resultId) ?? []);
+      setFilteredVenues(result.results?.venues ?? []);
     },
     onError: (error) => {
       Toast.show(SearchToastTypes[TOAST_TYPES.ERROR]);
@@ -174,30 +174,30 @@ const SearchScreen = () => {
 
   const renderVenueItem = useMemo(
     () =>
-      ({ id }: { id: string }) => {
-        const venue = venues.byId[id];
+      ({ result }: { result: Result }) => {
+        console.log({result})
         return (
           <Pressable
             style={styles.venueContainer}
             onPress={() => {
-              setRecentlySearchedVenues((prev) => (prev.includes(id) ? prev : [...prev, id]));
-              setCurrentUrl(
-                `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${venue.venueUrl}`,
+              setRecentlySearchedVenues((prev) =>
+                prev.some(v => v.resultId === result?.resultId) ? prev : [result, ...prev]
               );
-              handleNavigateToEventOrVenue(venue.venueUrl);
+              setCurrentUrl(`${Config.MINI_SITE_URL}${result.url}`);
+              handleNavigateToEventOrVenue();
             }}
           >
-            <Text style={styles.title}>{venue?.name}</Text>
+            <Text style={styles.title}>{result?.title}</Text>
             <Spacer spacing={4} />
-            {venue?.city ? (
+            {result?.description ? (
               <Text style={[styles.caption, styles.venue]} numberOfLines={1}>
-                {venue?.city}, {venue?.area}
+                {result?.description}
               </Text>
             ) : null}
           </Pressable>
         );
       },
-    [venues, filteredVenues, recentlySearchedVenues],
+    [filteredVenues, recentlySearchedVenues],
   );
 
   const Separator = useMemo(
@@ -250,7 +250,7 @@ const SearchScreen = () => {
             showsVerticalScrollIndicator={false}
             renderSectionHeader={({ section }) => renderSectionHeader({ section })}
             renderItem={({ item, section }) =>
-              section.id === 'events' ? renderEventItem({ id: item }) : renderVenueItem({ id: item })
+              section.id === 'events' ? renderEventItem({ id: item }) : renderVenueItem({ result: item })
             }
             ItemSeparatorComponent={Separator}
             ListFooterComponent={Footer}

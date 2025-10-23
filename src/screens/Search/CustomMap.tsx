@@ -216,7 +216,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     <MapView
       ref={ref}
       style={StyleSheet.absoluteFillObject}
-      initialRegion={userLocation || GREECE_COORDS}
+      initialRegion={GREECE_COORDS}
       showsUserLocation={false}
       renderCluster={renderCluster}
       showsPointsOfInterest={false}
