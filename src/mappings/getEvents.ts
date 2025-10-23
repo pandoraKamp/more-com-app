@@ -4,6 +4,7 @@ import {
   CategoryRelations,
   Entity,
   EventEntity,
+  EventGroup,
   EventGroupResponse,
   HomeEventEntity,
   VenueEntity,
@@ -14,6 +15,51 @@ import {
   CarouselResponse,
   EventSettingsResponse,
 } from '../types/events';
+
+/**
+ * Helper function to build a map of items to their minimum event popularity
+ * @param eventGroups - Array of event groups
+ * @param getItemsFromEvent - Function to extract items (tags/subcategories) from an event
+ * @returns Map of item -> minimum popularity value
+ */
+const buildItemMinPopularityMap = (
+  eventGroups: EventGroupResponse['groups'],
+  getItemsFromEvent: (event: EventGroup) => string[] | undefined,
+): Map<string, number> => {
+  const itemMinPopularity = new Map<string, number>();
+
+  for (let i = 0; i < eventGroups.length; i++) {
+    const event = eventGroups[i];
+    const eventPopularity = event.popularity || Number.MAX_SAFE_INTEGER;
+    const items = getItemsFromEvent(event);
+
+    if (items && items.length > 0 && items[0] !== 'empty') {
+      for (let j = 0; j < items.length; j++) {
+        const item = items[j];
+        const currentMin = itemMinPopularity.get(item) || Number.MAX_SAFE_INTEGER;
+        if (eventPopularity < currentMin) {
+          itemMinPopularity.set(item, eventPopularity);
+        }
+      }
+    }
+  }
+
+  return itemMinPopularity;
+};
+
+/**
+ * Helper function to sort items by their minimum event popularity (ascending)
+ * @param items - Array of items to sort
+ * @param popularityMap - Map of item -> minimum popularity
+ * @returns Sorted array (least popular first)
+ */
+const sortByMinPopularity = (items: string[], popularityMap: Map<string, number>): string[] => {
+  return items.sort((a, b) => {
+    const popularityA = popularityMap.get(a) || Number.MAX_SAFE_INTEGER;
+    const popularityB = popularityMap.get(b) || Number.MAX_SAFE_INTEGER;
+    return popularityA - popularityB;
+  });
+};
 
 export const getEventDate = (dates: string[]): string => {
   if (!dates || dates.length === 0) return '';
@@ -287,6 +333,11 @@ export const mapCategoriesData = (
 
   // Build a Set of subcategories that have events for efficient filtering
   const subCategoriesWithEvents = new Set<string>();
+  // Build popularity map using helper
+  const subCategoryMinPopularity = eventGroups
+    ? buildItemMinPopularityMap(eventGroups, (event) => event.subCategories)
+    : new Map<string, number>();
+
   if (eventGroups) {
     for (let i = 0; i < eventGroups.length; i++) {
       const event = eventGroups[i];
@@ -319,7 +370,9 @@ export const mapCategoriesData = (
 
       // Filter out subcategories that don't have events (only if we have event data)
       if (eventGroups && subCategoriesWithEvents.size > 0) {
-        subCategories = allSubCategories.filter(subCat => subCategoriesWithEvents.has(subCat));
+        subCategories = allSubCategories.filter((subCat) => subCategoriesWithEvents.has(subCat));
+        // Sort by minimum popularity using helper
+        sortByMinPopularity(subCategories, subCategoryMinPopularity);
       } else {
         subCategories = allSubCategories;
       }
@@ -409,11 +462,7 @@ export const mapKeywordsData = (keyWords: KeywordResponse): Entity<KeywordEntity
     const keyword = keyWords[i];
     const mobileLinkUrl = keyword.mobileLinkUrl;
 
-    if (
-      !finalKeywords.byId[keyword.id] &&
-      mobileLinkUrl !== 'https://travel.more.com' &&
-      mobileLinkUrl !== ''
-    ) {
+    if (!finalKeywords.byId[keyword.id] && mobileLinkUrl !== 'https://travel.more.com' && mobileLinkUrl !== '') {
       const params = parseQueryParams(mobileLinkUrl);
       const categoryId = params['cat'] || null;
       const subcatParam = params['subcat'];
@@ -448,6 +497,9 @@ export const filterTagsWithEvents = (tags: string[], eventGroups?: EventGroupRes
 
   // Build a Set of tags that have events for efficient filtering
   const tagsWithEvents = new Set<string>();
+  // Build popularity map using helper
+  const tagMinPopularity = buildItemMinPopularityMap(eventGroups, (event) => event.tags);
+
   for (let i = 0; i < eventGroups.length; i++) {
     const event = eventGroups[i];
     if (event.tags && event.tags.length > 0) {
@@ -458,5 +510,10 @@ export const filterTagsWithEvents = (tags: string[], eventGroups?: EventGroupRes
   }
 
   // Filter tags to only include those that have events
-  return tags.filter(tag => tagsWithEvents.has(tag));
+  const filteredTags = tags.filter((tag) => tagsWithEvents.has(tag));
+
+  // Sort by minimum popularity using helper
+  sortByMinPopularity(filteredTags, tagMinPopularity);
+
+  return filteredTags;
 };

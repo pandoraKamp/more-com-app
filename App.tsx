@@ -162,16 +162,6 @@ function App(): React.JSX.Element {
   }, [DeviceInfo]);
 
   useEffect(() => {
-    const fcmToken = messaging().getToken();
-    console.log({ fcmToken });
-    const unsubscribe = messaging().onMessage(async (remoteMessage) => {
-      Alert.alert('A new FCM message arrived!', JSON.stringify(remoteMessage));
-    });
-
-    return unsubscribe;
-  }, []);
-
-  useEffect(() => {
     const clarityConfig = {
       logLevel: Clarity.LogLevel.Verbose,
     };
