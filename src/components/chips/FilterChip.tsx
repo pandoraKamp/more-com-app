@@ -20,7 +20,9 @@ const FilterChip = (props: Props) => {
   const navigation = useNavigation<any>();
   const { setCurrentUrl } = useUserStore();
   const {
+    categories,
     setSelectedCategory,
+    setIsCategoryOptional,
     setSelectedSubCategoryIds,
     setSelectedKeyWord,
     setSelectedCity,
@@ -28,33 +30,34 @@ const FilterChip = (props: Props) => {
   } = useEventStore();
 
   const handlePress = () => {
+    const { categoryId, subCategoryIds, tags, areaId } = filters || {};
     if (type === 'event' || type === 'link') {
       navigation.navigate('EventDetails');
       setCurrentUrl(url);
     }
-    if (filters && filters.tags.length > 0) {
+    if (tags.length > 0) {
       setSelectedKeyWord(title);
-      setSelectedTags(filters.tags);
+      setSelectedTags(tags);
       setSelectedCategory('all');
       navigation.navigate('ExploreScreen');
     }
-    if ((filters && filters.subCategoryIds.length > 0) || filters.areaId) {
+    if (categoryId) {
+      navigation.navigate('ExploreScreen');
+      setSelectedKeyWord(title);
+      // Ensure selected category is valid given subcategories
+      if (
+        !categories.byId[categoryId]?.subCategories.some((subCatId) => subCategoryIds.includes(subCatId.toString()))
+      ) {
+        setSelectedCategory(categoryId);
+      }
+      setSelectedSubCategoryIds(subCategoryIds);
+      setIsCategoryOptional(true);
+    }
+    if (areaId) {
       navigation.navigate('ExploreScreen');
       setSelectedKeyWord(title);
       setSelectedCategory('all');
-      setSelectedSubCategoryIds(filters.subCategoryIds);
-      setSelectedCity(filters.areaId);
-    }
-    if (filters && filters.areaId) {
-      navigation.navigate('ExploreScreen');
-      setSelectedKeyWord(title);
-      setSelectedCategory('all');
-      setSelectedCity(filters.areaId);
-    }
-    if (filters && filters.categoryId && filters.subCategoryIds.length === 0) {
-      navigation.navigate('ExploreScreen');
-      setSelectedKeyWord(title);
-      setSelectedCategory(filters.categoryId);
+      setSelectedCity(areaId);
     }
   };
 
@@ -84,7 +87,7 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.purple[500],
-   includeFontPadding: false
+    includeFontPadding: false,
   },
 });
 

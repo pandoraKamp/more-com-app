@@ -70,6 +70,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const categories = useEventStore((state) => state.categories);
   const subCategoryIds = useMemo(() => categories.byId[categoryId]?.subCategories || [], [categoryId, categories.byId]);
   const eventSettings = useEventStore((state) => state.eventSettings);
+  const isCategoryOptional = useEventStore((state) => state.isCategoryOptional);
   const resetFilters = useEventStore((state) => state.resetFilters);
   const { onHeartPress } = useHeartToggle({
     onAuthRequired: () => favsRef.current?.show(),
@@ -205,6 +206,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
     hasSelectedParking,
     hasSelectedSeats,
     eventSettings,
+    isOptional: isCategoryOptional,
     tags: [...selectedTags, ...tags],
   });
   const sortedEvents = useSortEvents({

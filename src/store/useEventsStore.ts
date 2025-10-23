@@ -109,6 +109,8 @@ type EventStoreState = {
   setSelectedKeyWord: (title: string) => void;
   selectedSubCategoryIds: string[];
   setSelectedSubCategoryIds: (ids: string[]) => void;
+  isCategoryOptional: boolean;
+  setIsCategoryOptional: (isOptional: boolean) => void;
   addSubCategory: (id: string) => void;
   removeSubCategory: (id: string) => void;
   favourites: {
@@ -184,6 +186,7 @@ const useEventStore = create(
           selectedTags: [],
           selectedCity: null,
           selectedSubCategoryIds: [],
+          isCategoryOptional: false,
         }),
       setKeywords: (keywords) => set({ keyWords: keywords }),
       setSelectedCategory: (categoryId: string) => set({ selectedCategory: categoryId }),
@@ -227,6 +230,8 @@ const useEventStore = create(
       setSelectedCity: (city) => set({ selectedCity: city }),
       selectedSubCategoryIds: [],
       setSelectedSubCategoryIds: (ids) => set({ selectedSubCategoryIds: ids }),
+      isCategoryOptional: false,
+      setIsCategoryOptional: (isOptional) => set({ isCategoryOptional: isOptional }),
       addSubCategory: (id) => {
         const prev = get().selectedSubCategoryIds;
         if (!prev.includes(id)) {
