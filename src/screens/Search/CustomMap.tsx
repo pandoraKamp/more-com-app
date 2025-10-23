@@ -229,6 +229,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       moveOnMarkerPress={false}
       customMapStyle={Platform.OS === 'android' ? customMapStyle : []}
       mapType={Platform.OS === 'ios' ? appleMapType : 'standard'}
+      userInterfaceStyle="light" 
     >
       {renderMarkers}
       {renderUserMarker}
