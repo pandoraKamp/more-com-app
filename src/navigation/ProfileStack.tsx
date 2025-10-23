@@ -10,7 +10,6 @@ import { useAuthStore } from '@store';
 // screens
 import { Profile } from '@screens/Profile';
 import MyProfile from '@screens/Profile/MyProfile';
-import ImageVerification from '@screens/Profile/MyProfile/ImageVerification';
 import SettingsLandingScreen from '@screens/Profile/AccountSettings/SettingsLandingScreen';
 import ChangePassword from '@screens/Profile/AccountSettings/ChangePassword';
 import OTPScreen from '@screens/Profile/AccountSettings/OTPScreen';
@@ -63,11 +62,6 @@ export default function ProfileStack() {
           options={{ animation: 'none' }}
         />
         <Stack.Screen name={PROFILE_ROUTES.OTP} component={OTPScreen} options={{ animation: 'none' }} />
-        <Stack.Screen
-          name={PROFILE_ROUTES.PASSWORD_COMPLETION}
-          component={PasswordCompletion}
-          options={{ animation: 'none' }}
-        />
         <Stack.Screen name={PROFILE_ROUTES.HELP_CENTER} component={HelpCenter} options={{ animation: 'none' }} />
         <Stack.Screen
           name={PROFILE_ROUTES.GENERAL_SETTINGS}

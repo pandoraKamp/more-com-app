@@ -8,17 +8,14 @@ import { otpIssue, renewPassword } from '@api';
 
 import Header from '../Header';
 import OTP from '@components/otp/OTP';
-import { getToastConfig } from '@components/toasts/toastConfig';
 import Container from '@components/Container';
 
 import { StatusType } from '@types';
-import { ProfileToastTypes } from '../../../constants/toast';
 import { PROFILE_ROUTES } from '../../../constants/routes';
 import LoaderOverlay from '@components/LoaderOverlay';
 
 const OTPScreen = ({ navigation }) => {
   const t = useT();
-  const toastConfig = getToastConfig(t);
   const [otp, setOtp] = useState('');
   const [isError, setIsError] = useState(false);
   const { getValues, setValue } = useFormContext();
@@ -28,21 +25,21 @@ const OTPScreen = ({ navigation }) => {
     {
       retry: 2,
       onSuccess: () => {
-        navigation.navigate(PROFILE_ROUTES.PASSWORD_COMPLETION, { status: StatusType.SUCCESS });
+        navigation.navigate(PROFILE_ROUTES.ACCOUNT_SETTINGS, { status: StatusType.SUCCESS });
       },
       onError: (error) => {
         if (error?.response?.data === 'Invalid') {
           setIsError(true);
           setOtp('');
         } else {
-          navigation.navigate(PROFILE_ROUTES.PASSWORD_COMPLETION, { status: StatusType.ERROR });
+          navigation.navigate(PROFILE_ROUTES.ACCOUNT_SETTINGS, { status: StatusType.ERROR });
         }
       },
     },
   );
   const { mutate: sendNewOtp } = useMutation(otpIssue, {
     onError: () => {
-      Toast.show(ProfileToastTypes[StatusType.ERROR]);
+      navigation.navigate(PROFILE_ROUTES.ACCOUNT_SETTINGS, { status: StatusType.ERROR });
     },
   });
 
@@ -61,7 +58,6 @@ const OTPScreen = ({ navigation }) => {
     <Container>
       <Header title={t('Verification required')} canGoBack={true} />
       <OTP otp={otp} setOtp={setOtp} onPress={handleResend} isError={isError} setIsError={setIsError} />
-      <Toast config={toastConfig} />
       <LoaderOverlay visible={isLoading} />
     </Container>
   );

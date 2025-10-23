@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useT } from '@transifex/react';
-import { useFocusEffect } from '@react-navigation/native';
+import Toast from 'react-native-toast-message';
 
 import { useAuthStore } from '@store';
 
@@ -11,15 +11,30 @@ import Spacer from '@components/Spacer';
 import ProfileButton from '../ProfileButton';
 import DeleteAccount from './DeleteAccount';
 import Container from '@components/Container';
+import { getToastConfig } from '@components/toasts/toastConfig';
 
 import { Theme } from '@theme';
 import { PROFILE_ROUTES } from '../../../constants/routes';
+import { ProfileToastTypes } from '../../../constants/toast';
+import { StatusType } from '@types';
 
-const SettingsLandingScreen = ({ navigation }) => {
+const SettingsLandingScreen = ({ navigation, route }) => {
   const t = useT();
+  const { status } = route.params || {};
   const { isExternalAccount } = useAuthStore();
   const actionSheetRef = useRef<ActionSheetRef>(null);
-  
+  const toastConfig = getToastConfig(t);
+
+  useEffect(() => {
+    if (status) {
+      if (status === StatusType.SUCCESS) {
+        Toast.show(ProfileToastTypes[StatusType.SUCCESS]);
+      } else if (status === StatusType.ERROR) {
+        Toast.show(ProfileToastTypes[StatusType.ERROR]);
+      }
+    }
+  }, [status]);
+
   const onDismiss = () => {
     actionSheetRef.current?.hide();
   };
@@ -43,6 +58,7 @@ const SettingsLandingScreen = ({ navigation }) => {
         <ProfileButton title={t('Delete account')} onPress={onDeleteAccount} />
       </View>
       <DeleteAccount ref={actionSheetRef} onDismiss={onDismiss} />
+      <Toast config={toastConfig} />
     </Container>
   );
 };
