@@ -197,10 +197,10 @@ const OrderDetailsScreen = ({ navigation }) => {
 
   const backgroundColor = currentUrl.includes('order-details') ? '#F5F5F5' : Theme.colors.white;
 
-  const topOffset = currentUrl.includes('order-details') ? -16 : currentUrl.includes('reservation') ? -8 : 0;
+  const topOffset = currentUrl.includes('reservation') ? -8 : 0;
 
   return (
-    <View style={[styles.container, { paddingTop: top, paddingBottom: Platform.OS === 'android' ? 16 : bottom }]}>
+    <View style={[styles.container, { paddingTop: top, paddingBottom: Platform.OS === 'android' ? 16 : bottom , zIndex: 2000}]}>
       <EventDetailsHeader
         currentUrl={currentUrl}
         backgroundColor={backgroundColor}
