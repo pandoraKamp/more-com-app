@@ -87,7 +87,7 @@ export default function CountriesList({
 
   const EmptyState = useCallback(() => {
     return (
-      <View style={{ height: 100 }}>
+      <View style={{ flex: 1 }}>
         <Text style={styles.sectionHeader}>{t(`No matches for '${searchText}'`)}</Text>
       </View>
     );
@@ -100,7 +100,7 @@ export default function CountriesList({
   }, [countriesData]);
 
   return (
-    <>
+    <View style={{ height: '100%'}}>
       <View style={[styles.headerContainer]}>
         <SearchHeader onChangeText={(txt) => setSearchText(txt)} value={searchText} />
         <Spacer spacing={16} />
@@ -122,7 +122,7 @@ export default function CountriesList({
         ListEmptyComponent={EmptyState}
       />
       <Spacer spacing={32} />
-    </>
+    </View>
   );
 }
 

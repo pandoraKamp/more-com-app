@@ -77,7 +77,7 @@ const LocationSearchScreen = ({ onClose }) => {
 
     const venueSection = {
       id: 3,
-      title: t('Venue'),
+      title: t('Venues'),
       data: venueMatches,
     };
 
@@ -135,7 +135,7 @@ const LocationSearchScreen = ({ onClose }) => {
       .filter((section) => section.data.length > 0),
     {
       id: 3,
-      title: t('Venue'),
+      title: t('Venues'),
       data: venues.ids.map((venueId) => ({
         id: venueId,
         name: venues.byId[venueId]?.name || '',

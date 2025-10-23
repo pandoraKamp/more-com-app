@@ -30,7 +30,7 @@ const CountryField = (props: CountryFieldProps) => {
           <>
             <Label label={t('Country')}>
               <Pressable onPress={() => setIsCountryVisible(true)} style={styles.pressable}>
-                <Text style={styles.placeholder}>{selectedCountry?.name}</Text>
+                <Text style={styles.placeholder}>{t(selectedCountry?.name)}</Text>
                 <MoreIcons name={'chevron-bold'} size={24} color={Theme.colors.darkBlue[900]} />
               </Pressable>
             </Label>

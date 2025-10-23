@@ -14,17 +14,24 @@ export default function SelectedItem({
   selected,
   hasAreaCodes = false,
 }: {
-  item: Country,
+  item: Country;
   selected: boolean;
   title?: string;
   hasAreaCodes?: boolean;
 }) {
   const t = useT();
 
+  const translatedItem = {
+    name: t(item.name),
+    countryCode: item.countryCode,
+    dialCode: item.dialCode,
+    image: item.image,
+  };
+  
   return (
     <View style={styles.selectedContainer}>
-      <SectionHeader section={{ title: title?? t('Current') }} />
-      <Item item={item} onPress={()=>{}} selected={selected} hasAreaCodes={hasAreaCodes}/>
+      <SectionHeader section={{ title: title ?? t('Current') }} />
+      <Item item={translatedItem} onPress={() => {}} selected={selected} hasAreaCodes={hasAreaCodes} />
     </View>
   );
 }
@@ -57,6 +64,6 @@ const styles = StyleSheet.create({
   },
   selectedContainer: {
     paddingBottom: 16,
-    marginTop: 16
+    marginTop: 16,
   },
 });
