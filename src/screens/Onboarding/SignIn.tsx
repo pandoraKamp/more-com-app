@@ -20,8 +20,8 @@ const SignIn = () => {
   const t = useT();
   const { top, bottom } = useSafeAreaInsets();
   const { login } = useAuthStore();
-  const { tokens } = useAuthStore();
-  const { hasCompletedOnboarding, setHasCompletedOnboarding, selectedLanguage } = useUserStore();
+  const { isAuthenticated } = useAuthStore();
+  const { setHasCompletedOnboarding, selectedLanguage } = useUserStore();
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   const finishOnboarding = async () => {
@@ -30,18 +30,21 @@ const SignIn = () => {
 
   const handleLogin = async () => {
     setIsLoggingIn(true);
-    try {
-      await login();
-    } finally {
+    const result = await login();
+
+    // If login failed (user dismissed), hide the loader
+    if (!result) {
       setIsLoggingIn(false);
     }
+    // If login succeeded, keep loader visible - useEffect will handle navigation
   };
 
   useEffect(() => {
-    if (tokens?.accessToken) {
+    if (isAuthenticated) {
+      // Keep loader visible during onboarding completion
       finishOnboarding();
     }
-  }, [tokens?.accessToken, hasCompletedOnboarding]);
+  }, [isAuthenticated]);
 
   return (
     <View style={[styles.container, { paddingTop: top }]}>
@@ -55,7 +58,7 @@ const SignIn = () => {
       <LottieView
         source={selectedLanguage?.code === 'el' ? greek_wordings : english_wordings}
         autoPlay
-        loop
+        loop={false}
         renderMode="SOFTWARE"
         style={{ position: 'absolute', width: 240, height: 300, top: 88, left: 16 }}
       />
@@ -80,7 +83,6 @@ const styles = StyleSheet.create({
     bottom: 0,
     alignItems: 'center',
     backgroundColor: 'transparent',
-    zIndex: 1000,
   },
 });
 

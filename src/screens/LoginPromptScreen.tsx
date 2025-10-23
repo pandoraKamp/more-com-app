@@ -25,11 +25,13 @@ const LoginPromptScreen = ({ tabName }) => {
 
   const handleLogin = async () => {
     setIsLoggingIn(true);
-    try {
-      await login();
-    } finally {
+    const result = await login();
+
+    // If login failed (user dismissed), hide the loader
+    if (!result) {
       setIsLoggingIn(false);
     }
+    // If login succeeded, keep loader visible until navigation happens
   };
 
   const UI_MAPPER = {
