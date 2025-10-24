@@ -19,6 +19,7 @@ import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import Spacer from '@components/Spacer';
 import { useFocusEffect } from '@react-navigation/native';
 
+
 const SelectLanguage = ({ navigation }) => {
   const t = useT();
   const [languages, setLanguages] = useState<ILanguage[]>([]);
@@ -27,16 +28,17 @@ const SelectLanguage = ({ navigation }) => {
   const { selectedLanguage, setSelectedLanguage } = useUserStore();
   const [selectedLanguageLocal, setSelectedLanguageLocal] = useState(selectedLanguage);
   const { resetStore } = useEventStore();
-  const toastConfig = getToastConfig(t);
+
+  // recreate toastConfig when t changes so it picks up current translations
+  const toastConfig = useMemo(() => getToastConfig(t), [t]);
 
   useFocusEffect(
     useCallback(() => {
-      // This runs when screen is focused
       return () => {
-        // This runs when screen is unfocused (blur)
+        // when leaving screen, persist selection (if changed)
         changedLanguage && setSelectedLanguage(selectedLanguageLocal);
       };
-    }, [selectedLanguageLocal]),
+    }, []),
   );
 
   useEffect(() => {
@@ -47,7 +49,6 @@ const SelectLanguage = ({ navigation }) => {
         const lang = await tx.getLanguages();
         if (mounted) setLanguages(lang);
       } finally {
-        // small delay prevents blink when load is very fast
         setTimeout(() => mounted && setIsLoading(false), 150);
       }
     };
@@ -59,13 +60,28 @@ const SelectLanguage = ({ navigation }) => {
 
   useEffect(() => {
     if (changedLanguage) {
+      // Make sure toast text uses the latest t (SettingsToastTypes must be built with current t)
       Toast.show(SettingsToastTypes[TOAST_TYPES.SUCCESS]);
       setChangedLanguage(false);
     }
   }, [changedLanguage]);
 
-  const handleOnLanguagePress = (item: ILanguage) => {
-    tx.setCurrentLocale(item.code);
+  // When user taps a language:
+  const handleOnLanguagePress = async (item: ILanguage) => {
+    // set locale first
+    // tx.setCurrentLocale might be async — await if it returns a promise
+    await tx.setCurrentLocale(item.code);
+
+    // Immediately re-fetch language list so names are in the new locale
+    try {
+      const newLangs = await tx.getLanguages();
+      setLanguages(newLangs);
+    } catch (e) {
+      // ignore or log
+      console.warn('Failed to reload languages after locale change', e);
+    }
+
+    // update local selection and trigger toast
     setSelectedLanguageLocal(item);
     setChangedLanguage(true);
   };
@@ -115,6 +131,8 @@ const SelectLanguage = ({ navigation }) => {
         ItemSeparatorComponent={Separator}
         ListFooterComponent={Separator}
         renderItem={LanguageItem}
+        // ensure FlatList re-renders items when selected language (or locale) changes
+        extraData={selectedLanguageLocal.code}
       />
       <Toast config={toastConfig} />
     </Container>
