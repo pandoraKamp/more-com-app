@@ -60,7 +60,11 @@ const FilterTags = () => {
                 onPress={() => (!isSelected ? handleSelectTag(tag) : handleDeselectTag(tag))}
               >
                 <Text style={styles.label}>{tag}</Text>
-                {isSelected ? <MoreIcons name="cross" size={16} color={Theme.colors.darkBlue[900]} /> : null}
+                {isSelected ? (
+                  <MoreIcons name="cross" size={16} color={Theme.colors.darkBlue[900]} />
+                ) : (
+                  <Spacer spacing={4} horizontal />
+                )}
               </Pressable>
             </React.Fragment>
           );
@@ -85,7 +89,8 @@ const styles = StyleSheet.create({
     textAlignVertical: 'center',
   },
   tagTile: {
-    paddingHorizontal: 8,
+    paddingLeft: 12,
+    paddingRight: 8,
     borderRadius: 4,
     flexDirection: 'row',
     alignItems: 'center',

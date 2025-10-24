@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
     backgroundColor: Theme.colors.white,
     paddingVertical: 4,
     paddingLeft: 4,
-    paddingRight: 4,
+    paddingRight: 8,
     borderRadius: 8,
     marginRight: 8,
     flexDirection: 'row',

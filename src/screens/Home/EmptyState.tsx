@@ -47,7 +47,7 @@ const EmptyState = ({ selectedCountry }: { selectedCountry: string }) => {
               <Spacer spacing={16} />
               <Text style={styles.subtitle}>
                 {t(
-                  `There are no events in ${selectedCountry} at the moment! Switch countries to discover what's happening elsewhere.`,
+                  'There are no events in {country} at the moment.',{ country: selectedCountry }
                 )}
               </Text>
               <Spacer spacing={16} />

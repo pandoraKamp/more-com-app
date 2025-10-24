@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Modal } from 'react-native';
 import LottieView from 'lottie-react-native';
 import { Theme } from '@theme';
 
@@ -8,15 +8,13 @@ interface LoaderOverlayProps {
 }
 
 const LoaderOverlay: React.FC<LoaderOverlayProps> = ({ visible = true }) => {
-  if (!visible) return null;
-
   return (
-    <>
+    <Modal visible={visible} transparent animationType="fade" statusBarTranslucent>
       <View style={styles.background} />
       <View style={styles.overlay}>
         <LottieView source={require('../../assets/animations/loader.json')} autoPlay loop style={styles.lottie} />
       </View>
-    </>
+    </Modal>
   );
 };
 
@@ -29,21 +27,15 @@ const styles = StyleSheet.create({
     bottom: 0,
     backgroundColor: Theme.colors.darkBlue[900],
     opacity: 0.8,
-    zIndex: 100,
   },
   overlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
+    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
   lottie: {
     width: 40,
     height: 40,
-    zIndex: 101,
   },
 });
 
