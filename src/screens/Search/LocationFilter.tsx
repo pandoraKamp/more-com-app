@@ -102,14 +102,26 @@ const LocationFilter = ({ onPress }) => {
         <PressableSection
           title={t('Regions')}
           onPress={onRegionPress}
-          selectedValue={areas.length > 0 && `${areas.length} selected`}
+          selectedValue={
+            areas.length > 0
+              ? selectedAreas.length === 1
+                ? t('{selected} selected_single', { selected: selectedAreas.length })
+                : t('{selected} selected_multiple', { selected: selectedAreas.length })
+              : null
+          }
         />
         <Spacer spacing={16} />
         <Divider />
         <PressableSection
           title={t('Venues')}
           onPress={onVenuePress}
-          selectedValue={selectedVenueIds.length > 0 && `${selectedVenueIds.length} selected`}
+          selectedValue={
+            selectedVenueIds.length > 0
+              ? selectedVenueIds.length === 1
+                ? t('{selected} selected_single', { selected: selectedVenueIds.length })
+                : t('{selected} selected_multiple', { selected: selectedVenueIds.length })
+              : null
+          }
         />
         {selectedAreas.length > 0 || selectedVenueIds.length > 0 || selectedNearMe ? (
           <View>
