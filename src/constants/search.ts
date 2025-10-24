@@ -144,7 +144,7 @@ export const FORM_FIELDS = {
 
 export const SORTING_VALUES = {
   DEFAULT: 'default',
-  NEW: 'New',
+  // NEW: 'New',
   POPULARITY: 'Popularity',
   DATE: 'Date',
 };

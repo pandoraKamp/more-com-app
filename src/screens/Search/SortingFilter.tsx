@@ -35,11 +35,11 @@ const SortingFilter = () => {
           selected={sortingValue === SORTING_VALUES.DEFAULT}
           onPress={() => onChange(SORTING_VALUES.DEFAULT)}
         />
-        <FilterOption
+        {/* <FilterOption
           label={t('New')}
           selected={sortingValue === SORTING_VALUES.NEW}
           onPress={() => onChange(SORTING_VALUES.NEW)}
-        />
+        /> */}
         <FilterOption
           label={t('Popularity')}
           selected={sortingValue === SORTING_VALUES.POPULARITY}
