@@ -4,14 +4,13 @@ import FastImage from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import Config from 'react-native-config';
 
+import { useOrdersStore, useUserStore } from '@store';
+
 import Spacer from '@components/Spacer';
-import Divider from '@components/Divider';
 import OrderDetails from './OrderDetails';
 import OrderHeader from './OrderHeader';
 import TitleRow from './TitleRow';
 import CompanyLogo from './CompanyLogo';
-
-import { useOrdersStore, useUserStore } from '@store';
 
 import { Theme } from '@theme';
 import { ORDER_TYPE } from '../../constants/orders';
@@ -70,7 +69,7 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
       tickets: order.tickets,
       icon: order.tickets > 1 ? 'multiple-tickets' : 'profile-ticket',
       hasExtraIcon: hasProducts,
-      extraIcon: 'product',
+      extraIcon: 'product1',
       extraInfo: order.products,
       title: (
         <Text style={styles.title} numberOfLines={2}>
