@@ -19,8 +19,10 @@ export const getSectionedCountries = (countries: Country[]) => {
     return accumulator;
   }, new Map<string, { name: string; dialCode: string; countryCode: string }[]>());
 
-  return Array.from(countriesMap.keys()).map((key) => ({
-    title: key,
-    data: countriesMap.get(key) ?? [],
-  }));
+  return Array.from(countriesMap.keys())
+    .sort((a, b) => a.localeCompare(b))
+    .map((key) => ({
+      title: key,
+      data: countriesMap.get(key) ?? [],
+    }));
 };

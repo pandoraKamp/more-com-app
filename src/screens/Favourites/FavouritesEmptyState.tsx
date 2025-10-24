@@ -21,7 +21,6 @@ const FavouritesEmptyState = (props: FavouritesEmptyStateProps) => {
         <MoreIcons size={64} name="heart1" color={Theme.colors.grey[700]} />
         <Spacer spacing={8} />
         <Text style={styles.title}>{t('No favourites yet? Let’s change that!')}</Text>
-        <Spacer spacing={8} />
         <Text style={styles.subtitle}>{t('Εxplore events and save the ones you love.')}</Text>
         <Spacer spacing={16} />
         <PrimaryButton primaryLabel={t('Explore events')} onPress={onPress} fitContent />

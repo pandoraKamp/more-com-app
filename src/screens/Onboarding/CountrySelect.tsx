@@ -103,7 +103,7 @@ const CountrySelect = (props: CountrySelectProps) => {
 const styles = StyleSheet.create({
   title: {
     color: Theme.colors.darkBlue[500],
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.body1,
     fontFamily: Theme.fonts.fontFamily.semibold,
     includeFontPadding: false,
     lineHeight: 18,

@@ -41,7 +41,6 @@ const OrderHeader = ({ id, status, tickets, icon, hasExtraIcon, extraInfo, extra
         </Text>
         {status === ORDER_STATUS.COMPLETED ? Ticket : <OrderStatus status={status} />}
       </View>
-      {status === ORDER_STATUS.COMPLETED ? null : <Spacer spacing={4} />}
       <View style={styles.simpleRow}>{status === ORDER_STATUS.PENDING ? Ticket : null}</View>
       {status === ORDER_STATUS.COMPLETED ? <Spacer spacing={6} /> : <Spacer spacing={12} />}
       <Divider />
