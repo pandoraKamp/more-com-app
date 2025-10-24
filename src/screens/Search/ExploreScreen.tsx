@@ -45,7 +45,7 @@ const EmptyState = () => {
 
 const ExploreScreen = ({ route, navigation }: any) => {
   const t = useT();
-  const redirectUrl = route?.params?.redirectUrl || false;
+  const redirectUrl = route?.params?.redirectUrl || 'Search';
   const previousCategory = route?.params?.previousCategory;
   const isFocused = useIsFocused();
   const flatListRef = useRef<any>(null);
