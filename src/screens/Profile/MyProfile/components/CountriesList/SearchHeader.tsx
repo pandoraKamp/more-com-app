@@ -27,6 +27,7 @@ export default function SearchHeader(props: TextInputProps) {
           style={styles.input}
           {...props}
           cursorColor={Theme.colors.purple[500]}
+          selectionColor={Theme.colors.purple[500]}
         />
       </View>
       {props.value?.length > 0 ? (
