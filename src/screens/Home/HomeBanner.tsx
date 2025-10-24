@@ -62,7 +62,6 @@ const HomeBanner = (props: HomeBannerProps) => {
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 24,
     borderRadius: 8,
     overflow: 'hidden',
     width: '100%',
