@@ -9,6 +9,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useT } from '@transifex/react';
 import { MoreIcons } from '@components/icons';
 import { Theme } from '@theme';
+import { navigationEvents, NAVIGATION_EVENTS } from './navigationEvents';
 
 // Screens
 import LoginPromptScreen from '@screens/LoginPromptScreen';
@@ -19,8 +20,6 @@ import SearchStack from './SearchStack';
 import GeneralSettings from '@screens/Profile/Settings/GeneralSettings';
 import SelectLanguage from '@screens/Profile/Settings/SelectLanguage';
 import NotificationSettings from '@screens/Profile/Settings/NotificationSettings';
-import Terms from '@screens/Profile/Settings/Terms';
-import PrivacyNotice from '@screens/Profile/Settings/PrivacyNotice';
 import HomeStack from './HomeStack';
 import Notifications from '@screens/Profile/Settings/NotificationsScreen';
 import SelectCountry from '@screens/Profile/Settings/SelectCountry';
@@ -100,6 +99,7 @@ export default function MainNavigator() {
 
   return (
     <Tab.Navigator
+      id="MainTabs"
       initialRouteName="Home"
       screenOptions={({ route }) => ({
         tabBarHideOnKeyboard: true,
@@ -122,6 +122,12 @@ export default function MainNavigator() {
           title: t('Home'),
           tabBarIcon: ({ color }) => <MoreIcons name="home" size={32} color={color} />,
         }}
+        listeners={({ navigation, route }: any) => ({
+          tabPress: (e: any) => {
+            // Emit custom event
+            navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: route.name });
+          },
+        })}
       />
       <Tab.Screen
         name="FavouritesStack"
@@ -130,16 +136,24 @@ export default function MainNavigator() {
           title: t('Favourites'),
           tabBarIcon: ({ color }) => <MoreIcons name="heart1" size={32} color={color} />,
         }}
+        listeners={({ navigation, route }: any) => ({
+          tabPress: (e: any) => {
+            // Emit custom event
+            navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: route.name });
+          },
+        })}
       />
       <Tab.Screen
         name="SearchStack"
         component={SearchStack}
-        listeners={({ navigation }) => ({
+        listeners={({ navigation, route }) => ({
           tabPress: (e) => {
             e.preventDefault();
             navigation.navigate('SearchStack', {
               screen: 'Search',
             });
+            // Emit custom event
+            navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: route.name });
           },
         })}
         options={{
@@ -154,6 +168,14 @@ export default function MainNavigator() {
           title: t('Orders'),
           tabBarIcon: ({ color }) => <MoreIcons name="ticket" size={32} color={color} />,
         }}
+        listeners={({ navigation, route }: any) => ({
+          tabPress: (e: any) => {
+            // Emit custom event
+            console.log('[MainNavigator] OrdersStack tab pressed');
+            console.log('[MainNavigator] Emitting globalTabPress for OrdersStack');
+            navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: route.name });
+          },
+        })}
       />
       <Tab.Screen
         name="ProfileStack"
@@ -162,9 +184,12 @@ export default function MainNavigator() {
           title: t('Profile'),
           tabBarIcon: ({ color }) => <ProfileBottomNavigationButton color={color} />,
         }}
-        listeners={({ navigation }) => ({
+        listeners={({ navigation, route }: any) => ({
           tabPress: () => {
+            console.log('[MainNavigator] ProfileStack tab pressed');
             navigation.navigate('ProfileStack', { screen: PROFILE_ROUTES.PROFILE });
+            console.log('[MainNavigator] Emitting globalTabPress for ProfileStack');
+            navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: route.name });
           },
         })}
       />
@@ -178,7 +203,7 @@ const styles = StyleSheet.create({
     borderWidth: 0,
     shadowOpacity: 0,
     borderTopWidth: 1,
-    borderColor: Theme.colors.grey[300],
+    borderTopColor: Theme.colors.grey[300],
     backgroundColor: Theme.colors.white,
   },
   itemContainer: {

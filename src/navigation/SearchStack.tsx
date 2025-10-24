@@ -1,5 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { FormProvider, useForm } from 'react-hook-form';
+import { useEffect } from 'react';
+import { useNavigation } from '@react-navigation/native';
 
 import SearchScreen from '@screens/Search/SearchScreen';
 import ExploreScreen from '@screens/Search/ExploreScreen';
@@ -8,15 +10,14 @@ import EventDetailsScreen from '@screens/Home/EventDetailsScreen';
 import SearchScreenHOC from '@screens/Search/SearchScreenHOC';
 
 import { SORTING_VALUES } from '../constants/search';
-import { useEffect } from 'react';
-import { useNavigation } from '@react-navigation/native';
 import { useEventStore } from '@store';
+import { navigationEvents, NAVIGATION_EVENTS } from './navigationEvents';
 
 const Stack = createNativeStackNavigator();
 
 const SearchStack = () => {
   const navigation = useNavigation();
-  const { resetFilters } = useEventStore();
+  const resetFilters = useEventStore((state) => state.resetFilters);
 
   const methods = useForm({
     defaultValues: {
@@ -46,24 +47,35 @@ const SearchStack = () => {
     },
   });
 
+  // Listen for global tab press events
   useEffect(() => {
-    const unsubscribe = navigation.addListener('tabPress', (e) => {
+    const handleGlobalTabPress = (data: any) => {
+      // Reset filters on ANY tab press
       methods.reset();
+
+      // Get fresh reference from store
       resetFilters();
 
-      // Reset navigation to root when tab is pressed
-      const state = navigation.getState();
-      const searchRoute = state.routes.find((r) => r.name === 'SearchStack');
+      // Only reset navigation to root when SearchStack tab is pressed
+      if (data?.routeName === 'SearchStack') {
+        const state = navigation.getState();
+        const searchRoute = state.routes.find((r: any) => r.name === 'SearchStack');
 
-      if (searchRoute?.state && searchRoute.state.index !== 0) {
-        navigation.reset({
-          index: 0,
-          routes: [{ name: 'SearchStack' }],
-        });
+        if (searchRoute?.state && searchRoute.state.index !== 0) {
+          navigation.reset({
+            index: 0,
+            routes: [{ name: 'SearchStack' as never }],
+          });
+        }
       }
-    });
-    return unsubscribe;
-  }, [navigation, methods, resetFilters]);
+    };
+
+    const unsubscribe = navigationEvents.on(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, handleGlobalTabPress);
+
+    return () => {
+      unsubscribe();
+    };
+  }, [navigation, methods]);
 
   return (
     <FormProvider {...methods}>
