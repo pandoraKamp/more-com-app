@@ -134,7 +134,10 @@ const GenericCard = (props: GenericCardProps) => {
       <TouchableOpacity
         style={styles.favoriteButton}
         hitSlop={{ top: 22, bottom: 22, left: 22, right: 22 }}
-        onPress={() => onHeartPress(id)}
+        onPress={(e) => {
+          e?.stopPropagation?.();
+          onHeartPress(id);
+        }}
       >
         <MoreIcons
           name={isFavorite ? 'filled_heart' : 'heart'}
