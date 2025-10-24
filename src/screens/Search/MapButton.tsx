@@ -8,13 +8,15 @@ import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
 import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
+import { useUserStore } from '@store';
 
 const MapButton = () => {
   const t = useT();
   const navigation = useNavigation();
   const tabBarHeight = useBottomTabBarHeight();
+  const { isHuaweiDevice } = useUserStore();
 
-  return (
+  return !isHuaweiDevice ? (
     <Pressable
       style={({ pressed }) => [
         { bottom: tabBarHeight + 18, backgroundColor: pressed ? Theme.colors.purple[900] : Theme.colors.purple[500] },
@@ -26,7 +28,7 @@ const MapButton = () => {
       <Spacer spacing={2} horizontal />
       <Text style={[styles.subCategoryText, styles.mapButtonText]}>{t('View map')}</Text>
     </Pressable>
-  );
+  ) : null;
 };
 
 const styles = StyleSheet.create({
