@@ -145,6 +145,7 @@ const HomeScreen = () => {
         {selectedCountry === 'GR' ? (
           <SectionList
             ref={sectionRef}
+            bounces={false}
             stickySectionHeadersEnabled={false}
             showsVerticalScrollIndicator={false}
             sections={[
@@ -184,6 +185,7 @@ const HomeScreen = () => {
         ) : (
           <SectionList
             ref={sectionRef}
+            bounces={false}
             stickySectionHeadersEnabled={false}
             showsVerticalScrollIndicator={false}
             sections={[

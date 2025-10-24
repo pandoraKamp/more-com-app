@@ -90,6 +90,10 @@ const FavouritesScreen = ({ navigation }) => {
 
   const data = isLoading && favourites.ids.length === 0 ? skeletonItems : favourites.ids;
 
+  if (!isLoading && favourites.ids.length === 0) {
+    return <EmptyState/>;
+  }
+
   return (
     <View style={[styles.screen, { paddingTop: top, paddingBottom: bottom }]}>
       <Spacer spacing={24} />
@@ -108,7 +112,6 @@ const FavouritesScreen = ({ navigation }) => {
         initialNumToRender={20}
         maxToRenderPerBatch={20}
         windowSize={12}
-        ListEmptyComponent={!isLoading ? EmptyState : undefined}
       />
     </View>
   );

@@ -25,19 +25,33 @@ const EventMarker = React.memo(
     return (
       <Animated.View
         collapsable={false}
-        style={[styles.customMarker, selected && styles.selectedMarker, animatedStyle]}
-      />
+        style={[styles.markerWrapper, selected && styles.selectedWrapper, animatedStyle]}
+      >
+        <Animated.View style={[styles.customMarker, selected && styles.selectedMarker]} />
+      </Animated.View>
     );
   },
   (prev, next) => prev.selected === next.selected,
 );
 
 const styles = StyleSheet.create({
+  markerWrapper: {
+    height: 16,
+    width: 16,
+    alignSelf: 'center',
+  },
+  selectedWrapper: {
+    height: 24,
+    width: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'center',
+  },
   customMarker: {
-    height: 15,
-    width: 15,
+    height: 16,
+    width: 16,
     backgroundColor: Theme.colors.purple[500],
-    borderRadius: 7.5,
+    borderRadius: 12,
   },
   selectedMarker: {
     height: 24,

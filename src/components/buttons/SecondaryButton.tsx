@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { StyleSheet, Text, useColorScheme } from 'react-native';
+import { StyleSheet, Text, useColorScheme, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { Theme } from '@theme';
 import { Pressable } from 'react-native-gesture-handler';
@@ -21,15 +21,23 @@ const SecondaryButton = (props: Props) => {
 
   return (
     <Pressable
-      style={({ pressed }) => [
-        buttonStyle,
-        outline ? { borderWidth: 1 } : {},
-        { borderColor: pressed ? Theme.colors.purple[900] : Theme.colors.purple[500] },
-      ]}
+      style={buttonStyle}
       disabled={isDisabled}
       onPress={onPress}
     >
-      {({ pressed }) => <Text style={[styles.label, pressed && styles.labelPressed]}>{t(label)}</Text>}
+      {({ pressed }) => (
+        <View
+          style={[
+            styles.innerContainer,
+            outline && {
+              borderWidth: 1,
+              borderColor: pressed ? Theme.colors.purple[900] : Theme.colors.purple[500],
+            },
+          ]}
+        >
+          <Text style={[styles.label, pressed && styles.labelPressed]}>{t(label)}</Text>
+        </View>
+      )}
     </Pressable>
   );
 };
@@ -37,22 +45,19 @@ const SecondaryButton = (props: Props) => {
 const createStyles = (isDisabled: boolean) =>
   StyleSheet.create({
     container: {
-      paddingVertical: 8,
-      paddingHorizontal: 16,
-      borderRadius: 24,
       width: '100%',
-      height: 40,
-      justifyContent: 'center',
-      alignItems: 'center',
     },
     containerFitContent: {
+      alignSelf: 'center',
+    },
+    innerContainer: {
       paddingVertical: 8,
       paddingHorizontal: 16,
       borderRadius: 24,
       height: 40,
       justifyContent: 'center',
       alignItems: 'center',
-      alignSelf: 'center',
+      backgroundColor: 'transparent',
     },
     label: {
       color: isDisabled ? Theme.colors.darkBlue[200] : Theme.colors.purple[500],

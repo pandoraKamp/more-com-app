@@ -14,10 +14,10 @@ export const getSelectedDates = (range) => {
   const sameMonth = start.month() === end.month() && start.year() === end.year();
 
   if (sameMonth) {
-    return "${start.format('D')} - ${end.format('D MMM YYYY')}";
+    return `${start.format('D')} - ${end.format('D MMM YYYY')}`;
   } else {
-    if (start.format('D') === '1') return "${start.format('MMM')} - ${end.format('D MMM YYYY')}";
-    return "${start.format('D MMM')} - ${end.format('D MMM YYYY')}";
+    if (start.format('D') === '1') return `${start.format('MMM')} - ${end.format('D MMM YYYY')}`;
+    return `${start.format('D MMM')} - ${end.format('D MMM YYYY')}`;
   }
 };
 

@@ -146,7 +146,7 @@ const RecentlySearched = () => {
                 <Text style={styles.title} numberOfLines={2}>
                   {event?.name}
                 </Text>
-                <View style={{ flexGrow: 1 }} />
+                <Spacer spacing={4} />
                 <View style={styles.row}>
                   <Text style={[styles.caption, styles.date]}>{date}</Text>
                   <Spacer spacing={4} horizontal />
@@ -170,9 +170,8 @@ const RecentlySearched = () => {
       if (!venue) return null;
       const url = typeof item === 'number' ? venue?.venueUrl : venue.url;
       const venueName = typeof item === 'number' ? venue?.name : venue.title;
-      const venueDescription = typeof item === 'number'
-        ? (venue?.city ? `${venue?.city}, ${venue?.area}` : null)
-        : venue.description;
+      const venueDescription =
+        typeof item === 'number' ? (venue?.city ? `${venue?.city}, ${venue?.area}` : null) : venue.description;
 
       return (
         <SwipeableItem
@@ -268,9 +267,7 @@ const RecentlySearched = () => {
       keyExtractor={(item) => (typeof item === 'number' ? item?.toString() : item?.resultId?.toString())}
       showsVerticalScrollIndicator={false}
       data={[...filteredEvents, ...recentlySearchedVenues].slice(0, 30)}
-      renderItem={({ item }) =>
-        typeof item === 'number' ? renderEventItem({ item }) : renderVenueItem({ item })
-      }
+      renderItem={({ item }) => (typeof item === 'number' ? renderEventItem({ item }) : renderVenueItem({ item }))}
       ListEmptyComponent={EmptyState}
       ListHeaderComponent={Title}
       ItemSeparatorComponent={Separator}
@@ -294,12 +291,14 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
+    includeFontPadding: false,
   },
   subtitle: {
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
     lineHeight: 18,
     color: Theme.colors.darkBlue[900],
+    includeFontPadding: false,
   },
   image: {
     height: 40,
@@ -333,7 +332,12 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     paddingRight: 16,
   },
-  swipeableCard: { flexDirection: 'row', backgroundColor: Theme.colors.grey[300], paddingHorizontal: 16 },
+  swipeableCard: {
+    flexDirection: 'row',
+    backgroundColor: Theme.colors.grey[300],
+    paddingHorizontal: 16,
+    alignItems: 'center',
+  },
 });
 
 export default RecentlySearched;

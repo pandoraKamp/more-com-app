@@ -1,16 +1,17 @@
 import { useT } from '@transifex/react';
 import { useCallback } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
 import { useEventStore } from '@store';
 import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
 
 import { PrimaryButton } from '@components/buttons';
-import { MoreIcons } from '@components/icons';
 import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
+
+const emptyStateImage = require('../../../assets/images/ticket_empty_state.png');
 
 const OrdersEmptyState = ({ selected, onPress }: { selected: string; onPress: () => void }) => {
   const t = useT();
@@ -27,37 +28,33 @@ const OrdersEmptyState = ({ selected, onPress }: { selected: string; onPress: ()
   }, [navigation, setSelectedCategory]);
 
   return selected === 'active' ? (
-    <View style={{ flex: 1, justifyContent: 'center', alignContent: 'center', paddingBottom: tabBarHeight + 16 }}>
-      <Spacer spacing={24} />
-      <View style={styles.container}>
-        <MoreIcons size={64} name="ticket" color={Theme.colors.grey[700]} />
-        <Spacer spacing={8} />
-        <Text style={styles.title}>{t('Nothing planned?')}</Text>
-        <Spacer spacing={8} />
-        <Text style={styles.subtitle}>{t('Time to book tickets for your next event.')}</Text>
-        <Spacer spacing={16} />
-        <PrimaryButton primaryLabel={t('Explore events')} onPress={handleNavigation} fitContent />
-      </View>
+    <View style={[styles.wrapper, { marginBottom: tabBarHeight + 32 }]}>
+      <Image source={emptyStateImage} style={styles.image} resizeMode="contain" />
+      <Spacer spacing={8} />
+      <Text style={styles.title}>{t('Nothing planned?')}</Text>
+      <Text style={styles.subtitle}>{t('Time to book tickets for your next event.')}</Text>
+      <Spacer spacing={16} />
+      <PrimaryButton primaryLabel={t('Explore events')} onPress={handleNavigation} fitContent />
     </View>
   ) : (
-    <View style={{ flex: 1, justifyContent: 'center', alignContent: 'center', paddingBottom: tabBarHeight + 16 }}>
-      <Spacer spacing={24} />
-      <View style={styles.container}>
-        <MoreIcons size={64} name="ticket" color={Theme.colors.grey[700]} />
-        <Spacer spacing={8} />
-        <Text style={styles.title}>{t('Looks like you haven’t attended any events yet.')}</Text>
-        <Spacer spacing={8} />
-        <Text style={styles.subtitle}>{t('Check back after your next event!')}</Text>
-      </View>
+    <View style={[styles.wrapper, { paddingBottom: tabBarHeight + 16 }]}>
+      <Image source={emptyStateImage} style={styles.image} resizeMode="contain" />
+      <Spacer spacing={8} />
+      <Text style={styles.title}>{t("Looks like you haven't attended any events yet.")}</Text>
+      <Spacer spacing={8} />
+      <Text style={styles.subtitle}>{t('Check back after your next event!')}</Text>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
+  wrapper: {
     flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  container: {
     borderRadius: 8,
-    padding: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -197,8 +197,6 @@ const OrderDetailsScreen = ({ navigation }) => {
 
   const backgroundColor = currentUrl.includes('order-details') ? '#F5F5F5' : Theme.colors.white;
 
-  const topOffset = currentUrl.includes('reservation') ? -8 : 0;
-
   return (
     <View style={[styles.container, { paddingTop: top, paddingBottom: Platform.OS === 'android' ? 16 : bottom , zIndex: 2000}]}>
       <EventDetailsHeader
@@ -215,7 +213,7 @@ const OrderDetailsScreen = ({ navigation }) => {
           source={{
             uri: currentUrl,
           }}
-          containerStyle={[styles.webview, { top: topOffset, backgroundColor: backgroundColor }]}
+          containerStyle={[styles.webview, { backgroundColor: backgroundColor }]}
           scalesPageToFit
           allowsBackForwardNavigationGestures
           allowFileAccess

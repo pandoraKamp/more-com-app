@@ -1,33 +1,40 @@
-import { Image, Platform, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { Theme } from '@theme';
 import Spacer from '@components/Spacer';
 import { PrimaryButton } from '@components/buttons';
 import LottieView from 'lottie-react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const errorImage = require('../../../assets/images/errorImage_3d.png');
-const gradient = require('../../../assets/animations/onboarding_gradient.json');
+const gradient = require('../../../assets/animations/in_app_gradient.json');
 
-const ErrorScreen = ({ onPressTryAgain }: { onPressTryAgain: () => void }) => {
-  const { top } = useSafeAreaInsets();
-
+const Error = ({
+  title,
+  subtitle,
+  label,
+  onPressTryAgain,
+}: {
+  label: string;
+  title: string;
+  subtitle: string;
+  onPressTryAgain?: () => void;
+}) => {
   return (
-    <View style={[styles.container, { paddingTop: top }]}>
+    <View style={{ alignItems: 'center', justifyContent: 'center', flex: 1 }}>
       <LottieView
         source={gradient}
         autoPlay
-        loop={true}
+        loop
+        renderMode="SOFTWARE"
         style={[StyleSheet.absoluteFillObject, { transform: [{ scale: 1.2 }] }]}
       />
-      <View style={{ alignItems: 'center', justifyContent: 'center', flex: 1 }}>
-        <View style={styles.subContainer}>
-          <Image source={errorImage} style={styles.image} resizeMode="contain" />
-          <Spacer spacing={8} />
-          <Text style={styles.title}>{'Something went wrong. '}</Text>
-          <Spacer spacing={24} />
-          <PrimaryButton primaryLabel="Try again" onPress={onPressTryAgain} />
-        </View>
+      <View style={styles.subContainer}>
+        <Image source={errorImage} style={styles.image} resizeMode="contain" />
+        <Spacer spacing={8} />
+        <Text style={styles.title}>{title}</Text>
+        {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+        <Spacer spacing={24} />
+        {onPressTryAgain ? <PrimaryButton primaryLabel={label} onPress={onPressTryAgain} fitContent /> : null}
       </View>
     </View>
   );
@@ -39,8 +46,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   subContainer: {
-    width: '100%',
-    backgroundColor: Theme.colors.white,
+    width: 358,
     borderRadius: 8,
     paddingHorizontal: 24,
     paddingBottom: 24,
@@ -53,13 +59,13 @@ const styles = StyleSheet.create({
   },
   title: {
     color: Theme.colors.darkBlue[900],
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.body1,
     fontFamily: Theme.fonts.fontFamily.semibold,
     includeFontPadding: false,
     textAlign: 'center',
   },
   subtitle: {
-    color: Theme.colors.darkBlue[900],
+    color: Theme.colors.grey[900],
     fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.normal,
     includeFontPadding: false,
@@ -67,4 +73,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default ErrorScreen;
+export default Error;

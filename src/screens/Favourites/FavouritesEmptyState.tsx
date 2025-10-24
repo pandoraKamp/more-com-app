@@ -1,31 +1,33 @@
-import { PrimaryButton } from '@components/buttons';
-import { MoreIcons } from '@components/icons';
-import Spacer from '@components/Spacer';
-import { Theme } from '@theme';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
-import { StyleSheet, Text, View } from 'react-native';
+
+import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
+
+import { PrimaryButton } from '@components/buttons';
+import Spacer from '@components/Spacer';
+
+import { Theme } from '@theme';
 
 type FavouritesEmptyStateProps = {
   onPress: () => void;
 };
 
+const emptyStateImage = require('../../../assets/images/favourites_empty_state.png');
+
 const FavouritesEmptyState = (props: FavouritesEmptyStateProps) => {
   const t = useT();
   const { onPress } = props;
+  const tabBarHeight = useBottomTabBarHeight();
 
   return (
-    <>
-      <Spacer spacing={24} />
-      <Spacer spacing={150} />
-      <View style={styles.container}>
-        <MoreIcons size={64} name="heart1" color={Theme.colors.grey[700]} />
-        <Spacer spacing={8} />
-        <Text style={styles.title}>{t('No favourites yet? Let’s change that!')}</Text>
-        <Text style={styles.subtitle}>{t('Εxplore events and save the ones you love.')}</Text>
-        <Spacer spacing={16} />
-        <PrimaryButton primaryLabel={t('Explore events')} onPress={onPress} fitContent />
-      </View>
-    </>
+    <View style={[styles.container, { marginBottom: tabBarHeight }]}>
+      <Image source={emptyStateImage} style={styles.image} resizeMode="contain" />
+      <Spacer spacing={8} />
+      <Text style={styles.title}>{t("No favourites yet? Let's change that!")}</Text>
+      <Text style={styles.subtitle}>{t('Εxplore events and save the ones you love.')}</Text>
+      <Spacer spacing={16} />
+      <PrimaryButton primaryLabel={t('Explore events')} onPress={onPress} fitContent />
+    </View>
   );
 };
 
@@ -35,6 +37,11 @@ const styles = StyleSheet.create({
     padding: 24,
     borderRadius: 8,
     alignItems: 'center',
+    justifyContent: 'center',
+  },
+  image: {
+    width: 64,
+    height: 64,
   },
   title: {
     color: Theme.colors.black,

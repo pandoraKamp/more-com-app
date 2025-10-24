@@ -19,23 +19,20 @@ import NotificationSheet from './NotificationSheet';
 
 const Notifications = ({ route }) => {
   const t = useT();
-  const { notificationId, visitorNotificationId, notifications, setNotifications, setUnreadNotifications } = useNotificationsStore();
+  const { notificationId, visitorNotificationId, notifications, setNotifications, setUnreadNotifications } =
+    useNotificationsStore();
   const { goBackDestination } = route.params || {};
   const notificationRef = useRef<ActionSheetRef>(null);
   const [selectedNotification, setSelectedNotification] = useState(null);
-  const {
-    isLoading, 
-    isFetching, 
-    refetch,
-  } = useQuery({
+  const { isLoading, isFetching, refetch } = useQuery({
     queryKey: ['notifications'],
-    queryFn: () => getAll({ userId: notificationId ?? visitorNotificationId}),
+    queryFn: () => getAll({ userId: notificationId ?? visitorNotificationId }),
     enabled: notificationId ?? visitorNotificationId ? true : false,
     staleTime: 60_000, // avoid aggressive refetching when navigating back
     onSuccess: (data: GetAll) => setNotifications(mapNotificationData(data?.notifications)),
     onError: (err) => {
       console.log({ err });
-    }
+    },
   });
 
   const { mutate: getNotificationsCount } = useMutation({
@@ -104,6 +101,10 @@ const Notifications = ({ route }) => {
   const hasData = !!notifications?.ids?.length;
   const showSkeleton = isLoading && !hasData;
 
+  if (notifications?.ids?.length === 0) {
+    return <NotificationsEmptyState />;
+  }
+
   return (
     <Container>
       <Header title={t('Notifications')} canGoBack={true} goBackDestination={goBackDestination} />
@@ -116,7 +117,6 @@ const Notifications = ({ route }) => {
           data={notifications?.ids}
           renderItem={renderItem}
           ItemSeparatorComponent={Separator}
-          ListEmptyComponent={EmptyState}
           refreshControl={<RefreshControl refreshing={isFetching && hasData} onRefresh={refetch} />}
         />
       )}
