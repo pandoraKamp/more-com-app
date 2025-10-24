@@ -40,11 +40,11 @@ const GeneralSettings = () => {
     Intercom.present();
   };
 
-  const onTermsPress = () => {
+  const onPrivacyPress  = () => {
     Linking.openURL(`https://www.more.com/gr-${selectedLanguage?.code}/security-and-data-protection-policy/`);
   };
 
-  const onPrivacyPress = () => {
+  const onTermsPress = () => {
     Linking.openURL(`https://www.more.com/gr-${selectedLanguage?.code}/terms`);
   };
 
