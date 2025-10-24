@@ -90,6 +90,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingBottom: 12,
     backgroundColor: Theme.colors.white,
+    shadowColor: Theme.colors.grey[900],
+    shadowOffset: { height: 1, width: 0 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 2,
   },
   favoriteButton: {
     height: 24,

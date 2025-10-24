@@ -89,6 +89,7 @@ const HomeArtsSection = (props: HomeSectionProps) => {
       ItemSeparatorComponent={Separator}
       ListFooterComponent={HeaderFooter}
       ListHeaderComponent={HeaderFooter}
+      contentContainerStyle={{ marginBottom: 24 }}
     />
   );
 };

@@ -30,8 +30,6 @@ import { artSections, getCountries } from '../../constants/home';
 import { HomeToastTypes } from '../../constants/toast';
 import { Theme } from '@theme';
 
-const homepage_gradient = require('../../../assets/images/Gradients_homepage.png');
-
 const HomeScreen = () => {
   const t = useT();
   const sectionRef = useRef<RNSectionList<any>>(null);

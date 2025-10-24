@@ -37,7 +37,6 @@ const HomeSectionHeader = (props: HomeSectionHeaderProps) => {
     </View>
   ) : (
     <>
-      <Spacer spacing={24} />
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>{t(title)}</Text>
         {artSections.includes(id) ? (

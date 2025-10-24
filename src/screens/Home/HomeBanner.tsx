@@ -68,6 +68,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 112,
     left: 16,
+    marginBottom: 24,
   },
   animationContainer: { position: 'absolute', top: 16, left: 16, right: 32 },
   animation: {
