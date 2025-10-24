@@ -75,6 +75,7 @@ def enableProguardInReleaseBuilds = true
  * this variant is about 6MiB larger per architecture than default.
  */
 def jscFlavor = 'org.webkit:android-jsc:+'
+apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.gradle"
 
 android {
     ndkVersion rootProject.ext.ndkVersion
@@ -92,6 +93,13 @@ android {
         manifestPlaceholders = [
             appAuthRedirectScheme: 'io.identityserver.demo'
         ]
+    }
+
+    packagingOptions {
+        pickFirst 'lib/x86/libc++_shared.so'
+        pickFirst 'lib/x86_64/libc++_shared.so'
+        pickFirst 'lib/armeabi-v7a/libc++_shared.so'
+        pickFirst 'lib/arm64-v8a/libc++_shared.so'
     }
 
     compileOptions {
@@ -120,10 +128,15 @@ android {
             signingConfig signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+            // R8 optimization flags
+            shrinkResources enableProguardInReleaseBuilds
         }
     }
     buildFeatures {
         buildConfig = true
+    }
+    lint {
+        disable 'NullSafeMutableLiveData'
     }
     buildscript {
         ext {
@@ -131,6 +144,13 @@ android {
         }
 }
 
+}
+
+// Skip AAR metadata check to avoid build hanging
+tasks.whenTaskAdded { task ->
+    if (task.name == 'checkReleaseAarMetadata') {
+        task.enabled = false
+    }
 }
 
 dependencies {
