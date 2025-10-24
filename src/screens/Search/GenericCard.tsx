@@ -1,7 +1,8 @@
-import { Dimensions, Pressable, StyleSheet, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
+import { Dimensions, StyleSheet, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import { useNavigation } from '@react-navigation/native';
+import { Pressable } from 'react-native-gesture-handler';
 
 import { useEventStore, useUserStore } from '@store';
 
@@ -30,7 +31,21 @@ type GenericCardProps = {
 const placeholderImage = require('../../../assets/images/placeholder.png');
 
 const GenericCard = (props: GenericCardProps) => {
-  const { id, imageUrl, title, dates, venue, isFavorite, isLoading, style, url, onPress, onHeartPress, imageSize = 72, containerHeight = 88 } = props;
+  const {
+    id,
+    imageUrl,
+    title,
+    dates,
+    venue,
+    isFavorite,
+    isLoading,
+    style,
+    url,
+    onPress,
+    onHeartPress,
+    imageSize = 72,
+    containerHeight = 88,
+  } = props;
   const { venues } = useEventStore();
   const { width: screenWidth } = Dimensions.get('window');
   const IMAGE_SIZE = imageSize;
@@ -91,7 +106,10 @@ const GenericCard = (props: GenericCardProps) => {
       />
     </View>
   ) : (
-    <Pressable style={[styles.container, { width: 0.8 * screenWidth, height: CONTAINER_HEIGHT }, style]} onPress={handleCardPress}>
+    <Pressable
+      style={[styles.container, { width: 0.8 * screenWidth, height: CONTAINER_HEIGHT }, style]}
+      onPress={handleCardPress}
+    >
       <FastImage
         key={imageUrl}
         source={{ uri: imageUrl }}
@@ -134,6 +152,11 @@ const styles = StyleSheet.create({
     padding: 8,
     backgroundColor: Theme.colors.white,
     flexDirection: 'row',
+    shadowColor: Theme.colors.grey[900],
+    shadowOffset: { height: 1, width: 0 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 2,
   },
   innerContainer: { flex: 1, justifyContent: 'space-between' },
   row: { flexDirection: 'row', alignItems: 'center' },
