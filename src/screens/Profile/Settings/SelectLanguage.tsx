@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { ILanguage, tx } from '@transifex/native';
 import { useT } from '@transifex/react';
@@ -29,16 +29,32 @@ const SelectLanguage = ({ navigation }) => {
   const [selectedLanguageLocal, setSelectedLanguageLocal] = useState(selectedLanguage);
   const { resetStore } = useEventStore();
 
+  // Use refs to store current values without triggering callback re-creation
+  const changedLanguageRef = useRef(changedLanguage);
+  const selectedLanguageLocalRef = useRef(selectedLanguageLocal);
+
+  // Keep refs in sync with state
+  useEffect(() => {
+    changedLanguageRef.current = changedLanguage;
+  }, [changedLanguage]);
+
+  useEffect(() => {
+    selectedLanguageLocalRef.current = selectedLanguageLocal;
+  }, [selectedLanguageLocal]);
+
   // recreate toastConfig when t changes so it picks up current translations
   const toastConfig = useMemo(() => getToastConfig(t), [t]);
 
   useFocusEffect(
     useCallback(() => {
+      // Reset the flag when entering the screen
+      setChangedLanguage(false);
+
       return () => {
         // when leaving screen, persist selection (if changed)
-        changedLanguage && setSelectedLanguage(selectedLanguageLocal);
+        changedLanguageRef.current && setSelectedLanguage(selectedLanguageLocalRef.current);
       };
-    }, []),
+    }, [setSelectedLanguage]),
   );
 
   useEffect(() => {
@@ -62,7 +78,7 @@ const SelectLanguage = ({ navigation }) => {
     if (changedLanguage) {
       // Make sure toast text uses the latest t (SettingsToastTypes must be built with current t)
       Toast.show(SettingsToastTypes[TOAST_TYPES.SUCCESS]);
-      setChangedLanguage(false);
+      // Don't reset changedLanguage here - we need it to persist the selection when leaving the screen
     }
   }, [changedLanguage]);
 
