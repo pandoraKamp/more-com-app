@@ -1,4 +1,4 @@
-import { Dimensions, StyleSheet, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
+import { Dimensions, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import { useNavigation } from '@react-navigation/native';
@@ -131,20 +131,17 @@ const GenericCard = (props: GenericCardProps) => {
           </Text>
         </View>
       </View>
-      <TouchableOpacity
+      <Pressable
         style={styles.favoriteButton}
         hitSlop={{ top: 22, bottom: 22, left: 22, right: 22 }}
-        onPress={(e) => {
-          e?.stopPropagation?.();
-          onHeartPress(id);
-        }}
+        onPress={() => onHeartPress(id)}
       >
         <MoreIcons
           name={isFavorite ? 'filled_heart' : 'heart'}
           size={12}
           color={isFavorite ? Theme.colors.purple[500] : Theme.colors.darkBlue[900]}
         />
-      </TouchableOpacity>
+      </Pressable>
     </Pressable>
   );
 };
