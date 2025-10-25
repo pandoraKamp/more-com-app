@@ -8,7 +8,7 @@ type FetchOpts = { force?: boolean };
 
 export function useFavourites({ autoLoad = true }: UseFavouritesOptions) {
   const { events, setFavourites } = useEventStore();
-  const { authCookie } = useAuthStore();
+  const { authCookie, isAuthenticated } = useAuthStore();
 
   const [isLoading, setIsLoading] = useState<boolean>(!!autoLoad);
   const [refreshing, setRefreshing] = useState(false);
@@ -42,6 +42,7 @@ export function useFavourites({ autoLoad = true }: UseFavouritesOptions) {
 
       const run = (async () => {
         try {
+          if (!isAuthenticated) return;
           await ensureCookie();
 
           // Pass auth cookie in headers for better Android compatibility
