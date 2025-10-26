@@ -3,7 +3,8 @@ plugins {
   id("org.jetbrains.kotlin.android")
   id("com.facebook.react")
   id("com.google.gms.google-services")
-  id("com.huawei.agconnect")
+  // Temporarily disabled to test Firebase - re-enable for Huawei builds
+  // id("com.huawei.agconnect")
 }
 
 /**
@@ -154,16 +155,22 @@ tasks.whenTaskAdded { task ->
 }
 
 dependencies {
+    // Firebase BOM - manages versions for all Firebase libs
+    implementation platform('com.google.firebase:firebase-bom:34.4.0')
+    implementation 'com.google.firebase:firebase-messaging'
+    implementation 'com.google.firebase:firebase-analytics'
+
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
     implementation project(':react-native-image-picker')
-    implementation 'com.huawei.agconnect:agconnect-core:1.5.2.300'
+    // Temporarily disabled to test Firebase - re-enable for Huawei builds
+    // implementation 'com.huawei.agconnect:agconnect-core:1.5.2.300'
     implementation 'com.huawei.hms:maps:6.11.0.301'
     implementation(project(':react-native-geolocation-service')) {
         // Exclude any Google Play Services version it brings in
         exclude group: 'com.google.android.gms', module: 'play-services-location'
     }
-    
+
     // Explicitly add a compatible version
     implementation 'com.google.android.gms:play-services-location:20.0.0'
 

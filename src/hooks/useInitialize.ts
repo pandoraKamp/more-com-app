@@ -26,7 +26,7 @@ import {
   fetchKeywords,
   fetchVenues,
 } from '../api/home';
-import { getCount } from '../api/notifications';
+import { getCount, sendFcmToken } from '../api/notifications';
 
 import {
   CarouselResponse,
@@ -42,7 +42,8 @@ import { useFavourites } from './useFavourites';
 const useInitialize = () => {
   const { user: appUser, setUser, selectedLanguage, selectedCountry } = useUserStore();
   const { tokens, isAuthenticated, authCookie, setAuthCookie } = useAuthStore();
-  const { notificationId, visitorNotificationId, setNotificationId, setUnreadNotifications } = useNotificationsStore();
+  const { notificationId, visitorNotificationId, fcmToken, setNotificationId, setUnreadNotifications } =
+    useNotificationsStore();
   const {
     setHomeVenues,
     setLoading,
@@ -178,6 +179,13 @@ const useInitialize = () => {
     },
     onError: () => {},
   });
+  const { mutate: sendNotificationToken } = useMutation({
+    mutationFn: sendFcmToken,
+    onSuccess: (result: any) => {
+      console.log('FCM token sent successfully', result);
+    },
+    onError: () => {},
+  });
   const { mutate: getVenues, isLoading: venuesLoading } = useMutation({
     mutationFn: fetchVenues,
     onSuccess: (result) => {
@@ -299,32 +307,30 @@ const useInitialize = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentLocaleKey, selectedLanguage?.code]);
 
-  const getNotificationsCountStable = useCallback((userId: string) => {
-    // Prevent multiple calls with the same userId
-    if (lastNotificationUserIdRef.current !== userId) {
-      lastNotificationUserIdRef.current = userId;
-      getNotificationsCount({ userId });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   useEffect(() => {
-    if (isAuthenticated && appUser?.id && !notificationId) {
+    if (isAuthenticated && appUser?.id) {
       setNotificationId(appUser?.id);
-      getNotificationsCountStable(appUser?.id);
-    } else if (notificationId) {
-      getNotificationsCountStable(notificationId);
-    } else if (visitorNotificationId) {
-      getNotificationsCountStable(visitorNotificationId);
+      getNotificationsCount({ userId: appUser?.id });
+    } else if (!isAuthenticated) {
+      setNotificationId(visitorNotificationId);
+      getNotificationsCount({ userId: visitorNotificationId });
     }
-  }, [
-    isAuthenticated,
-    appUser?.id,
-    notificationId,
-    visitorNotificationId,
-    setNotificationId,
-    getNotificationsCountStable,
-  ]);
+  }, [isAuthenticated, appUser?.id, notificationId, visitorNotificationId, setNotificationId, getNotificationsCount]);
+
+  // Send FCM token to backend when available
+  useEffect(() => {
+    if (isAuthenticated && appUser?.id && fcmToken && selectedCountry && selectedLanguage) {
+      sendNotificationToken({
+        userId: appUser?.id,
+        fcmToken: fcmToken,
+      });
+    } else if (!isAuthenticated && visitorNotificationId && fcmToken && selectedCountry && selectedLanguage) {
+      sendNotificationToken({
+        userId: visitorNotificationId,
+        fcmToken: fcmToken,
+      });
+    }
+  }, [isAuthenticated, appUser?.id, fcmToken, selectedCountry, selectedLanguage]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', async (nextAppState) => {

@@ -26,6 +26,8 @@ const mmkvStorage: StateStorage = {
 type NotificationsStore = {
   notificationId: string;
   setNotificationId: (notificationId: string) => void;
+  fcmToken: string;
+  setFcmToken: (fcmToken: string) => void;
   visitorNotificationId: string;
   setVisitorNotificationId: (visitorNotificationId: string) => void;
   unreadNotifications: number;
@@ -44,6 +46,8 @@ export const useNotificationsStore = create<NotificationsStore>()(
     (set) => ({
       notificationId: null,
       setNotificationId: (notificationId) => set({ notificationId: notificationId }),
+      fcmToken: null,
+      setFcmToken: (fcmToken) => set({ fcmToken: fcmToken }),
       visitorNotificationId: null,
       setVisitorNotificationId: (visitorNotificationId: string) => set({ visitorNotificationId }),
       unreadNotifications: 0,
@@ -65,6 +69,7 @@ export const useNotificationsStore = create<NotificationsStore>()(
       partialize: (state) => ({
         notificationId: state.notificationId,
         visitorNotificationId: state.visitorNotificationId,
+        fcmToken: state.fcmToken,
       }),
     },
   ),

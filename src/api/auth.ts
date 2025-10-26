@@ -3,6 +3,7 @@ import Config from 'react-native-config';
 import { prefetchConfiguration, authorize, refresh, revoke } from 'react-native-app-auth';
 import httpClient from './httpClient';
 import { useUserStore } from '@store';
+import handleDeleteVisitorToken from '../helpers/deleteToken';
 
 const config = {
   issuer: Config.AUTH_ISSUER,
@@ -36,6 +37,7 @@ export async function login() {
       additionalParameters: { prompt: 'login', culture: language },
       iosPrefersEphemeralSession: true,
     });
+    await handleDeleteVisitorToken();
     return response;
   } catch (error) {
     return false;

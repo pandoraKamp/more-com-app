@@ -14,10 +14,16 @@ import { useNotificationsStore, useUserStore } from '@store';
 const NotificationsPremissions = () => {
   const t = useT();
   const { setHasCompletedNotificationStep, setHasAcceptedNotifications } = useUserStore();
-  const { setVisitorNotificationId } = useNotificationsStore();
+  const { setVisitorNotificationId, setFcmToken } = useNotificationsStore();
 
   const handleSkip = () => {
     setHasAcceptedNotifications(false);
+    setHasCompletedNotificationStep(true);
+    setVisitorNotificationId(newGuid());
+  };
+
+  const handleAcceptPermisssions = () => {
+    setHasAcceptedNotifications(true);
     setHasCompletedNotificationStep(true);
     setVisitorNotificationId(newGuid());
   };
@@ -41,18 +47,7 @@ const NotificationsPremissions = () => {
   ];
 
   const handleNotificationsPress = () => {
-    requestNotificationPermission(
-      () => {
-        setHasAcceptedNotifications(true);
-        setHasCompletedNotificationStep(true);
-        setVisitorNotificationId(newGuid());
-      },
-      () => {
-        setHasAcceptedNotifications(false);
-        setHasCompletedNotificationStep(true);
-        setVisitorNotificationId(newGuid());
-      },
-    );
+    requestNotificationPermission(handleAcceptPermisssions, handleSkip);
   };
 
   return (

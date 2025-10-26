@@ -39,10 +39,18 @@
         android:value="true" />
       </activity>
        <meta-data
-        android:name="com.huawei.hms.client.appid" 
+        android:name="com.huawei.hms.client.appid"
         android:value="DAEDAN6sTgwKhSQqolM7Pht0aUmmd3ft3KZbEuoOywPbyv5kJbU4aWraYUkFRKykKr8DO77cOYR8rC5RDjS94JVh6qmO6638Pi1TTQ==" />
         <meta-data
         android:name="com.google.android.geo.API_KEY"
         android:value="AIzaSyAdWephG02069OjmUMrQErczYdG5gCeX-c" />
+
+        <!-- Disable Firebase auto-init to manually control initialization -->
+        <provider
+            android:name="com.google.firebase.provider.FirebaseInitProvider"
+            android:authorities="${applicationId}.firebaseinitprovider"
+            android:exported="false"
+            xmlns:tools="http://schemas.android.com/tools"
+            tools:node="remove" />
     </application>
 </manifest>

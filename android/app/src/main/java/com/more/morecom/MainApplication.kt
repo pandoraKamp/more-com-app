@@ -24,6 +24,8 @@ import java.util.concurrent.TimeUnit
 import javax.net.ssl.SSLContext
 import javax.net.ssl.TrustManager
 import javax.net.ssl.X509TrustManager
+import com.google.firebase.FirebaseApp
+import com.google.firebase.FirebaseOptions
 
 class MainApplication : Application(), ReactApplication {
  
@@ -84,6 +86,27 @@ class MainApplication : Application(), ReactApplication {
 
   override fun onCreate() {
     super.onCreate()
+
+    // Initialize Firebase manually AFTER AGConnect with explicit options from google-services.json
+    try {
+      if (FirebaseApp.getApps(this).isEmpty()) {
+        val options = FirebaseOptions.Builder()
+          .setApplicationId("1:763496602091:android:6ea0808f21a2cfeb7ae1ae")
+          .setApiKey("AIzaSyAdWephG02069OjmUMrQErczYdG5gCeX-c")
+          .setProjectId("more-com-app")
+          .setStorageBucket("more-com-app.firebasestorage.app")
+          .setGcmSenderId("763496602091")
+          .build()
+
+        val firebaseApp = FirebaseApp.initializeApp(this, options)
+        Log.d("MainApplication", "Firebase initialized successfully: ${firebaseApp.name}")
+      } else {
+        Log.d("MainApplication", "Firebase already initialized")
+      }
+    } catch (e: Exception) {
+      Log.e("MainApplication", "Error initializing Firebase", e)
+    }
+
     SoLoader.init(this, OpenSourceMergedSoMapping)
     if (BuildConfig.IS_NEW_ARCHITECTURE_ENABLED) {
       // If you opted-in for the New Architecture, we load the native entry point for this app.

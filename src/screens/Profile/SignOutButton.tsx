@@ -4,8 +4,11 @@ import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { useT } from '@transifex/react';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import CookieManager from '@react-native-cookies/cookies';
+import { useMutation } from '@tanstack/react-query';
 
 import { useAuthStore, useEventStore, useNotificationsStore, useOrdersStore, useUserStore } from '@store';
+import { deleteFcmToken } from '@api';
+
 import Spacer from '@components/Spacer';
 import ButtonPair from '@components/buttons/ButtonPair';
 
@@ -22,13 +25,21 @@ const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref
   const { user, resetUserStore } = useUserStore();
   const { logout } = useAuthStore();
   const { resetFavourites } = useEventStore();
-  const { setNotificationId } = useNotificationsStore();
+  const { fcmToken, visitorNotificationId, setNotificationId } = useNotificationsStore();
   const { clearUserData } = useOrdersStore();
   const { isLoading, onDismiss, onPress } = props;
+  const { mutate: deleteNotificationToken } = useMutation({
+    mutationFn: deleteFcmToken,
+    onSuccess: (result: any) => {
+      console.log('FCM token deleted successfully', result);
+    },
+    onError: () => {},
+  });
 
   const onSignOut = useCallback(async () => {
     // Dismiss the modal first
     onDismiss();
+    deleteNotificationToken({ userId: user.id, fcmToken: fcmToken });
 
     // Logout FIRST to set isAuthenticated = false and prevent any queries from triggering
     await logout();
@@ -45,6 +56,7 @@ const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref
     setNotificationId(undefined);
     resetFavourites();
     clearUserData();
+    // Delete FCM token from backend
   }, [onDismiss, logout, resetUserStore, setNotificationId, resetFavourites, clearUserData]);
 
   return isLoading || !user ? (

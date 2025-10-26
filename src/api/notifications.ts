@@ -91,3 +91,55 @@ export const getById = async ({ userId, notificationId }: { userId: string; noti
     console.log('failed to fetch notification count', error);
   }
 };
+
+export const sendFcmToken = async ({ userId, fcmToken }: { userId: string; fcmToken: string }) => {
+  const accessToken = useAuthStore.getState().tokens?.accessToken;
+  const country = useUserStore.getState().selectedCountry ?? 'GR';
+  const language = useUserStore.getState().selectedLanguage?.code ?? 'el';
+  const payload = {
+    DeviceToken: fcmToken,
+    Country: country,
+    language: language,
+  };
+  try {
+    const response = await axios.put<NotificationEntity>(
+      'https://preview-login.more.com/api/notifications/token',
+      payload,
+      {
+        headers: accessToken
+          ? {
+              Authorization: `Bearer ${accessToken}`,
+            }
+          : {},
+        params: {
+          UserId: userId,
+        },
+      },
+    );
+    return response.data;
+  } catch (error) {
+    console.log('failed to sendfcmToken', error);
+  }
+};
+
+export const deleteFcmToken = async ({ userId, fcmToken }: { userId: string; fcmToken: string }) => {
+  const accessToken = useAuthStore.getState().tokens?.accessToken;
+  try {
+    const response = await axios.delete<NotificationEntity>('https://preview-login.more.com/api/notifications/token', {
+      headers: accessToken
+        ? {
+            Authorization: `Bearer ${accessToken}`,
+          }
+        : {},
+      params: {
+        UserId: userId,
+      },
+      data: {
+        DeviceToken: fcmToken,
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.log('failed to delete fcmToken', error);
+  }
+};

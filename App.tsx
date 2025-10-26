@@ -8,7 +8,7 @@ import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import * as RNLocalize from 'react-native-localize';
 import DeviceInfo from 'react-native-device-info';
-import messaging from '@react-native-firebase/messaging';
+import '@react-native-firebase/app'; // Initialize Firebase
 import * as Clarity from '@microsoft/react-native-clarity';
 import { Host } from 'react-native-portalize';
 

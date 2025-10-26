@@ -1,6 +1,7 @@
 import { Alert, Platform } from 'react-native';
 import { openSettings, PERMISSIONS, request, requestNotifications, RESULTS } from 'react-native-permissions';
 import messaging from '@react-native-firebase/messaging';
+import { useNotificationsStore } from '@store';
 
 export const requestLocationPermission = async (
   onPermissionsGranted: () => void,
@@ -123,6 +124,8 @@ export const requestNotificationPermission = async (
           const fcmToken = await messaging().getToken();
           console.log('FCM Token obtained:', fcmToken);
           // TODO: Send token to your backend
+          const setFcmToken = useNotificationsStore.getState().setFcmToken;
+          setFcmToken(fcmToken);
         } else {
           console.log('Firebase messaging permission not granted');
         }

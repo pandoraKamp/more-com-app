@@ -64,4 +64,29 @@ class AppDelegate: RCTAppDelegate, RNAppAuthAuthorizationFlowManager {
       return Bundle.main.url(forResource: "main", withExtension: "jsbundle")
     #endif
   }
+
+  // MARK: - Push Notifications - APNS Token Handling
+
+  // Called when APNs successfully registers the device
+  override func application(_ application: UIApplication,
+                            didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+    // Convert device token to string for logging
+    let tokenParts = deviceToken.map { data in String(format: "%02.2hhx", data) }
+    let token = tokenParts.joined()
+
+    // React Native Firebase automatically handles the APNS token via swizzling
+    // The token will be available when messaging().getToken() is called from JS
+  }
+
+  // Called when APNs fails to register the device
+  override func application(_ application: UIApplication,
+                            didFailToRegisterForRemoteNotificationsWithError error: Error) {
+  }
+
+  // Handle incoming remote notifications
+  override func application(_ application: UIApplication,
+                            didReceiveRemoteNotification userInfo: [AnyHashable : Any],
+                            fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
+    completionHandler(.newData)
+  }
 }
