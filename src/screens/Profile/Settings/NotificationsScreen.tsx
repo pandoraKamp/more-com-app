@@ -101,7 +101,7 @@ const Notifications = ({ route }) => {
   const hasData = !!notifications?.ids?.length;
   const showSkeleton = isLoading && !hasData;
 
-  if (notifications?.ids?.length === 0) {
+  if (!showSkeleton && notifications?.ids?.length === 0) {
     return <NotificationsEmptyState />;
   }
 
