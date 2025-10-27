@@ -162,14 +162,19 @@ function App(): React.JSX.Element {
   }, [DeviceInfo]);
 
   useEffect(() => {
-    const clarityConfig = {
-      logLevel: Clarity.LogLevel.Verbose,
-    };
-    Clarity.initialize(projectId, clarityConfig);
-    Clarity.startNewSession((sessionId) => {
-      user ? Clarity.setCustomUserId(user.userName) : null;
-    });
-  }, [user]);
+    // Only initialize Clarity if projectId is available
+    if (projectId) {
+      const clarityConfig = {
+        logLevel: Clarity.LogLevel.Verbose,
+      };
+      Clarity.initialize(projectId, clarityConfig);
+      Clarity.startNewSession((sessionId) => {
+        user ? Clarity.setCustomUserId(user.userName) : null;
+      });
+    } else {
+      console.warn('Clarity App ID not found in environment variables');
+    }
+  }, [user, projectId]);
 
   return (
     <QueryClientProvider client={queryClient}>
