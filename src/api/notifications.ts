@@ -103,7 +103,7 @@ export const sendFcmToken = async ({ userId, fcmToken }: { userId: string; fcmTo
   };
   try {
     const response = await axios.put<NotificationEntity>(
-      'https://preview-login.more.com/api/notifications/token',
+      'https://login.more.com/api/notifications/token',
       payload,
       {
         headers: accessToken
@@ -125,7 +125,7 @@ export const sendFcmToken = async ({ userId, fcmToken }: { userId: string; fcmTo
 export const deleteFcmToken = async ({ userId, fcmToken }: { userId: string; fcmToken: string }) => {
   const accessToken = useAuthStore.getState().tokens?.accessToken;
   try {
-    const response = await axios.delete<NotificationEntity>('https://preview-login.more.com/api/notifications/token', {
+    const response = await axios.delete<NotificationEntity>('https://login.more.com/api/notifications/token', {
       headers: accessToken
         ? {
             Authorization: `Bearer ${accessToken}`,
