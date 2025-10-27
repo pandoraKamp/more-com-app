@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { IconButton } from '@components/buttons';
 import { useNavigation } from '@react-navigation/native';
 
@@ -68,5 +68,8 @@ const styles = StyleSheet.create({
     fontSize: 9,
     includeFontPadding: false,
     textAlign: 'center',
+    textAlignVertical: 'center',
+    lineHeight: Platform.OS === 'android' ? 13 : 11,
+    width: 12,
   },
 });
