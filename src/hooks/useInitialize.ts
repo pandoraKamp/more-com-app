@@ -303,14 +303,14 @@ const useInitialize = () => {
   }, [currentLocaleKey, selectedLanguage?.code]);
 
   useEffect(() => {
-    if (isAuthenticated && appUser?.id) {
+    if (isAuthenticated && appUser?.id && selectedCountry) {
       setNotificationId(appUser?.id);
       getNotificationsCount({ userId: appUser?.id });
-    } else if (!isAuthenticated) {
+    } else if (!isAuthenticated && visitorNotificationId && selectedCountry) {
       setNotificationId(visitorNotificationId);
       getNotificationsCount({ userId: visitorNotificationId });
     }
-  }, [isAuthenticated, appUser?.id, notificationId, visitorNotificationId, setNotificationId, getNotificationsCount]);
+  }, [isAuthenticated, appUser?.id, visitorNotificationId, selectedCountry]);
 
   // Send FCM token to backend when available
   useEffect(() => {
@@ -332,12 +332,17 @@ const useInitialize = () => {
       if (nextAppState === 'active') {
         // force manual rehydration
         await useUserStore?.persist?.rehydrate?.();
+
+        // Fetch notification count when app comes to foreground
+        if (notificationId) {
+          getNotificationsCount({ userId: notificationId });
+        }
       }
     });
 
     return () => subscription.remove();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [notificationId]);
 
   useEffect(() => {
     const fetchAuthCookie = async () => {
