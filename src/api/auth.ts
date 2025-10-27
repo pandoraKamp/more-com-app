@@ -37,7 +37,16 @@ export async function login() {
       additionalParameters: { prompt: 'login', culture: language },
       iosPrefersEphemeralSession: true,
     });
-    await handleDeleteVisitorToken();
+    // Attempt to delete visitor token but don't block login if it fails
+    try {
+      await Promise.race([
+        handleDeleteVisitorToken(),
+        // wait 3 seconds max
+        new Promise((resolve) => setTimeout(resolve, 3000)),
+      ]);
+    } catch (error) {
+      console.warn('Failed to delete visitor token, continuing with login:', error);
+    }
     return response;
   } catch (error) {
     return false;
