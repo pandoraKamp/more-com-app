@@ -1,5 +1,6 @@
 import { useEffect, useCallback, useRef, useMemo, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import messaging from '@react-native-firebase/messaging';
 
 import { fetchUser, getUserCookie } from '@api';
 import { useAuthStore, useEventStore, useUserStore, useNotificationsStore } from '@store';
@@ -26,7 +27,8 @@ import {
   fetchKeywords,
   fetchVenues,
 } from '../api/home';
-import { getCount, sendFcmToken } from '../api/notifications';
+import { sendFcmToken } from '../api/notifications';
+import useGetNotificationCount from './useGetNotificationCount';
 
 import {
   CarouselResponse,
@@ -172,13 +174,6 @@ const useInitialize = () => {
       inFlightCallsRef.current.delete('eventGroups');
     },
   });
-  const { mutate: getNotificationsCount } = useMutation({
-    mutationFn: getCount,
-    onSuccess: (result: any) => {
-      setUnreadNotifications(result?.unreadCount);
-    },
-    onError: () => {},
-  });
   const { mutate: sendNotificationToken } = useMutation({
     mutationFn: sendFcmToken,
     onSuccess: (result: any) => {
@@ -262,7 +257,7 @@ const useInitialize = () => {
       setError(true);
     },
   });
-
+  const { getNotificationsCount } = useGetNotificationCount();
   // Single effect to handle all API calls - prevents duplicate calls
   useEffect(() => {
     // Wait for language to be set - check if code is falsy (undefined, null, or empty string)
@@ -402,6 +397,14 @@ const useInitialize = () => {
     isRefetching,
     eventSettingsLoading,
   ]);
+
+  useEffect(() => {
+    const unsubscribe = messaging().onMessage(async (remoteMessage) => {
+      getNotificationsCount({ userId: notificationId });
+    });
+
+    return unsubscribe;
+  }, []);
 
   const refetchAllData = useCallback(() => {
     setIsRefetching(true);

@@ -107,10 +107,10 @@ export const NotificationSheet = forwardRef<ActionSheetRef, NotificatyionSheetPr
                 systemFonts={[Theme.fonts.fontFamily.normal]}
               />
             </View>
-            <View>
+            {/* <View>
               <PrimaryButton primaryLabel={selectedNotification?.content?.buttonText} onPress={() => {}} />
               <Spacer spacing={Platform.OS === 'ios' ? 48 : 32} />
-            </View>
+            </View> */}
           </ScrollView>
         )}
       </View>

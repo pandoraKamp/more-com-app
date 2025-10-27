@@ -52,6 +52,7 @@ const Notifications = ({ route }) => {
 
   const onDismissNotificationSheet = () => {
     setSelectedNotification(null);
+    getAll({ userId: notificationId ?? visitorNotificationId })
     notificationRef.current?.hide();
   };
 
