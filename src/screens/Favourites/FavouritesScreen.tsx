@@ -102,6 +102,7 @@ const FavouritesScreen = ({ navigation }) => {
       <FlatList
         ref={flatListRef}
         data={data}
+        bounces={false}
         keyExtractor={(item) => item?.toString()}
         renderItem={renderEventItem}
         onEndReachedThreshold={0.5}

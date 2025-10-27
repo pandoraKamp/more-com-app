@@ -27,6 +27,7 @@ export default function ProfileHeader() {
         size={32}
         color={isUserLoggedIn ? Theme.colors.purple[500] : Theme.colors.white}
         onPress={navigateToGeneralSettings}
+        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
       />
       <Spacer spacing={8} horizontal />
       {unreadNotifications > 0 ? (
@@ -39,6 +40,7 @@ export default function ProfileHeader() {
         size={32}
         color={isUserLoggedIn ? Theme.colors.purple[500] : Theme.colors.white}
         onPress={navigateToNotifications}
+        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
       />
     </View>
   );
