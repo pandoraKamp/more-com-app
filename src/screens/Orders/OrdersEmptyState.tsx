@@ -40,7 +40,7 @@ const OrdersEmptyState = ({ selected, onPress }: { selected: string; onPress: ()
     <View style={[styles.wrapper, { paddingBottom: tabBarHeight + 16 }]}>
       <Image source={emptyStateImage} style={styles.image} resizeMode="contain" />
       <Spacer spacing={8} />
-      <Text style={styles.title}>{t("Looks like you haven't attended any events yet.")}</Text>
+      <Text style={styles.title}>{t('Looks like you haven’t attended any events yet.')}</Text>
       <Spacer spacing={8} />
       <Text style={styles.subtitle}>{t('Check back after your next event!')}</Text>
     </View>
