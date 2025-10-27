@@ -1,5 +1,5 @@
 /* eslint-disable react/no-unstable-nested-components */
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Platform, StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -10,6 +10,7 @@ import { useT } from '@transifex/react';
 import { MoreIcons } from '@components/icons';
 import { Theme } from '@theme';
 import { navigationEvents, NAVIGATION_EVENTS } from './navigationEvents';
+import { useEventStore } from '@store';
 
 // Screens
 import LoginPromptScreen from '@screens/LoginPromptScreen';
@@ -78,6 +79,19 @@ const Tab = createBottomTabNavigator();
 export default function MainNavigator() {
   const t = useT();
   const insets = useSafeAreaInsets();
+
+  // Register listener in MainNavigator so it's always active (SearchStack may not be mounted)
+  useEffect(() => {
+    const handleGlobalTabPress = (data: any) => {
+      // Get resetFilters from store
+      const resetFilters = useEventStore.getState().resetFilters;
+      resetFilters();
+    };
+    const unsubscribe = navigationEvents.on(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, handleGlobalTabPress);
+    return () => {
+      unsubscribe();
+    };
+  }, []);
 
   const tabBarVisibility = (route) => {
     const routeName = getFocusedRouteNameFromRoute(route) ?? 'Home';
