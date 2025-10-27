@@ -28,7 +28,7 @@ const Notifications = ({ route }) => {
     queryKey: ['notifications'],
     queryFn: () => getAll({ userId: notificationId ?? visitorNotificationId }),
     enabled: notificationId ?? visitorNotificationId ? true : false,
-    staleTime: 60_000, // avoid aggressive refetching when navigating back
+    refetchOnMount: 'always',
     onSuccess: (data: GetAll) => setNotifications(mapNotificationData(data?.notifications)),
     onError: (err) => {
       console.log({ err });
