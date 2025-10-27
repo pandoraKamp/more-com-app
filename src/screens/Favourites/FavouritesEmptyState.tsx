@@ -23,7 +23,7 @@ const FavouritesEmptyState = (props: FavouritesEmptyStateProps) => {
     <View style={[styles.container, { marginBottom: tabBarHeight }]}>
       <Image source={emptyStateImage} style={styles.image} resizeMode="contain" />
       <Spacer spacing={8} />
-      <Text style={styles.title}>{t("No favourites yet? Let's change that!")}</Text>
+      <Text style={styles.title}>{t('No favourites yet? Let’s change that!')}</Text>
       <Text style={styles.subtitle}>{t('Εxplore events and save the ones you love.')}</Text>
       <Spacer spacing={16} />
       <PrimaryButton primaryLabel={t('Explore events')} onPress={onPress} fitContent />
