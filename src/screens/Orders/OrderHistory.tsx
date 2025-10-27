@@ -258,7 +258,9 @@ const OrderHistory = ({ navigation }) => {
           onActivePress={() => onSwitchPress(ORDER_TYPES.ACTIVE)}
           isLoading={false}
         />
-        <Error title={t('Something went wrong.')} label={t('Reload your orders')} onPressTryAgain={onRefresh} />
+        <View style={[styles.wrapper, { marginBottom: tabBarHeight + 32 }]}>
+          <Error title={t('Something went wrong.')} label={t('Reload your orders')} onPressTryAgain={onRefresh} />
+        </View>
       </Container>
     );
   }
@@ -323,6 +325,11 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
+  },
+  wrapper: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
 

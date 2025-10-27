@@ -23,7 +23,7 @@ const Error = ({
         <Image source={errorImage} style={styles.image} resizeMode="contain" />
         <Spacer spacing={8} />
         <Text style={styles.title}>{title}</Text>
-        <Text style={styles.subtitle}>{subtitle}</Text>
+        {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
         <Spacer spacing={24} />
         <PrimaryButton primaryLabel={label} onPress={onPressTryAgain} fitContent />
       </View>
@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.normal,
     includeFontPadding: false,
     textAlign: 'center',
-  }
+  },
 });
 
 export default Error;
