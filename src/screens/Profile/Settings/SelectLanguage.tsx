@@ -3,10 +3,14 @@ import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native
 import { ILanguage, tx } from '@transifex/native';
 import { useT } from '@transifex/react';
 import Toast from 'react-native-toast-message';
+import { useFocusEffect } from '@react-navigation/native';
+import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
-import { useEventStore, useUserStore } from '@store';
+import { useUserStore } from '@store';
+import useInitialize from '../../../hooks/useInitialize';
 
 import Header from '../Header';
+import Spacer from '@components/Spacer';
 import Divider from '@components/Divider';
 import { MoreIcons } from '@components/icons';
 import { getToastConfig } from '@components/toasts/toastConfig';
@@ -15,10 +19,6 @@ import Container from '@components/Container';
 import { Theme } from '@theme';
 import { SettingsToastTypes } from '../../../constants/toast';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
-import SkeletonContent from 'react-native-skeleton-content-nonexpo';
-import Spacer from '@components/Spacer';
-import { useFocusEffect } from '@react-navigation/native';
-
 
 const SelectLanguage = ({ navigation }) => {
   const t = useT();
@@ -27,35 +27,14 @@ const SelectLanguage = ({ navigation }) => {
   const [changedLanguage, setChangedLanguage] = useState(false);
   const { selectedLanguage, setSelectedLanguage } = useUserStore();
   const [selectedLanguageLocal, setSelectedLanguageLocal] = useState(selectedLanguage);
-  const { resetStore } = useEventStore();
-
-  // Use refs to store current values without triggering callback re-creation
-  const changedLanguageRef = useRef(changedLanguage);
-  const selectedLanguageLocalRef = useRef(selectedLanguageLocal);
-
-  // Keep refs in sync with state
-  useEffect(() => {
-    changedLanguageRef.current = changedLanguage;
-  }, [changedLanguage]);
-
-  useEffect(() => {
-    selectedLanguageLocalRef.current = selectedLanguageLocal;
-  }, [selectedLanguageLocal]);
 
   // recreate toastConfig when t changes so it picks up current translations
   const toastConfig = useMemo(() => getToastConfig(t), [t]);
 
-  useFocusEffect(
-    useCallback(() => {
-      // Reset the flag when entering the screen
-      setChangedLanguage(false);
-
-      return () => {
-        // when leaving screen, persist selection (if changed)
-        changedLanguageRef.current && setSelectedLanguage(selectedLanguageLocalRef.current);
-      };
-    }, [setSelectedLanguage]),
-  );
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('beforeRemove', () => setSelectedLanguage(selectedLanguageLocal));
+    return unsubscribe;
+  }, [navigation, selectedLanguageLocal, setSelectedLanguage]);
 
   useEffect(() => {
     let mounted = true;
@@ -75,27 +54,17 @@ const SelectLanguage = ({ navigation }) => {
   }, []);
 
   useEffect(() => {
-    if (changedLanguage) {
+    if (selectedLanguageLocal.code !== selectedLanguage.code) {
       // Make sure toast text uses the latest t (SettingsToastTypes must be built with current t)
       Toast.show(SettingsToastTypes[TOAST_TYPES.SUCCESS]);
-      // Don't reset changedLanguage here - we need it to persist the selection when leaving the screen
     }
-  }, [changedLanguage]);
+  }, [selectedLanguageLocal, selectedLanguage]);
 
   // When user taps a language:
   const handleOnLanguagePress = async (item: ILanguage) => {
     // set locale first
     // tx.setCurrentLocale might be async — await if it returns a promise
     await tx.setCurrentLocale(item.code);
-
-    // Immediately re-fetch language list so names are in the new locale
-    try {
-      const newLangs = await tx.getLanguages();
-      setLanguages(newLangs);
-    } catch (e) {
-      // ignore or log
-      console.warn('Failed to reload languages after locale change', e);
-    }
 
     // update local selection and trigger toast
     setSelectedLanguageLocal(item);
@@ -122,7 +91,7 @@ const SelectLanguage = ({ navigation }) => {
             ) : null}
           </TouchableOpacity>
         ),
-    [selectedLanguageLocal, t, isLoading],
+    [selectedLanguageLocal, isLoading, tx],
   );
 
   const Separator = useMemo(
@@ -148,7 +117,7 @@ const SelectLanguage = ({ navigation }) => {
         ListFooterComponent={Separator}
         renderItem={LanguageItem}
         // ensure FlatList re-renders items when selected language (or locale) changes
-        extraData={selectedLanguageLocal.code}
+        // extraData={selectedLanguage.code}
       />
       <Toast config={toastConfig} />
     </Container>
