@@ -34,6 +34,7 @@ export default function CountriesList({
   const translatedCountries = useMemo(() => getCountries(t), [t]);
   const countries = useMemo(() => getSectionedCountries(translatedCountries), [translatedCountries]);
 
+  console.log({ countries });
   const countriesData = useMemo(() => {
     const filteredCountries: {
       title: string;
@@ -41,19 +42,23 @@ export default function CountriesList({
     }[] = [];
 
     if (searchText) {
-      const filteredByTitle = countries.filter((c) => c.title === searchText[0]);
-
       filteredCountries.push(
-        ...filteredByTitle.map((d) => ({
+        ...countries.map((d) => ({
           ...d,
-          data: d.data.filter((a) => a.name.toLowerCase().includes(searchText.toLowerCase())),
+          data: d.data.filter((a) => {
+            const enhancedDialCode = `+${a.dialCode}`;
+            return (
+              a.name.toLowerCase().includes(searchText.toLowerCase()) ||
+              (hasAreaCodes && enhancedDialCode.includes(searchText.trim()))
+            );
+          }),
         })),
       );
       return filteredCountries;
     }
 
     return countries;
-  }, [searchText, countries]);
+  }, [searchText, countries, hasAreaCodes]);
 
   const onPressItem = useCallback(
     (item: Country) => {
@@ -100,7 +105,7 @@ export default function CountriesList({
   }, [countriesData]);
 
   return (
-    <View style={{ height: '100%'}}>
+    <View style={{ height: '100%' }}>
       <View style={[styles.headerContainer]}>
         <SearchHeader onChangeText={(txt) => setSearchText(txt)} value={searchText} />
         <Spacer spacing={16} />
@@ -108,7 +113,11 @@ export default function CountriesList({
       <SectionList
         sections={sectionsWithData}
         renderItem={renderItem}
-        renderSectionHeader={SectionHeader}
+        renderSectionHeader={({ section }) =>
+          section.data && section.data.length > 0 ? (
+            <SectionHeader section={section as unknown as { title: string }} />
+          ) : null
+        }
         ListHeaderComponent={sectionsWithData.length > 0 ? Header : undefined}
         ItemSeparatorComponent={ItemSeparatorComponent}
         keyExtractor={(item) => item.name}
