@@ -1,0 +1,112 @@
+import { Dimensions, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useT } from '@transifex/react';
+import { useNavigation } from '@react-navigation/native';
+import { forwardRef, useRef } from 'react';
+import LottieView from 'lottie-react-native';
+import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
+
+import { useUserStore } from '@store';
+
+import Spacer from '@components/Spacer';
+
+import { Theme } from '@theme';
+
+type MapsBannerProps = {
+  isLoading: boolean;
+  onCountryPress?: () => void;
+};
+
+const gradient = require('../../../assets/animations/map_banner.json');
+
+const MapsBanner = forwardRef((props: MapsBannerProps, ref) => {
+  const t = useT();
+  const { isLoading } = props;
+  const { width: screenWidth } = Dimensions.get('window');
+  const HORIZONTAL_SPACING = 16;
+  const navigation = useNavigation();
+  const tabBarHeight = useBottomTabBarHeight();
+  const { isHuaweiDevice } = useUserStore();
+
+  const containerRef = useRef<View>(null);
+
+  const handleNavigation = () => {
+    navigation.navigate('SearchStack', { screen: 'MapScreen', params: { redirectUrl: 'Home' } });
+  };
+
+  return isLoading || isHuaweiDevice ? (
+    <Spacer spacing={tabBarHeight + 74} />
+  ) : (
+    <View ref={containerRef}>
+      <TouchableOpacity
+        onPress={handleNavigation}
+        activeOpacity={0.7}
+        style={[styles.container, { maxWidth: screenWidth - 32 }]}
+      >
+        <LottieView ref={ref} source={gradient} loop autoPlay={false} resizeMode="cover" style={styles.animation} />
+        <View style={styles.animationContainer}>
+          <Text style={styles.bannerTitle}>{t('Discover events near you')}</Text>
+          <Text style={styles.bannerSubtitle}>
+            {t('Open the map to explore whats happening around you and never miss out again.')}
+          </Text>
+          <View style={{ top: 100 }}>
+            <Text
+              style={[
+                styles.discoverEventsButton,
+                {
+                  bottom: HORIZONTAL_SPACING,
+                },
+              ]}
+            >
+              {t('View on map')}
+            </Text>
+          </View>
+        </View>
+      </TouchableOpacity>
+      <Spacer spacing={tabBarHeight + 74} />
+    </View>
+  );
+});
+
+const styles = StyleSheet.create({
+  container: {
+    borderRadius: 8,
+    overflow: 'hidden',
+    width: '100%',
+    height: 293,
+    left: 16,
+  },
+  animationContainer: { position: 'absolute', top: 16, left: 16, right: 32 },
+  animation: {
+    width: '100%',
+    height: '100%',
+    ...Platform.select({ android: { transform: [{ scale: 0.9 }, { translateY: -16 }] } }),
+  },
+  discoverEventsButton: {
+    flex: 1,
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    color: Theme.colors.purple[500],
+    fontSize: Theme.fonts.fontSize.body2,
+    lineHeight: 16,
+    zIndex: 1,
+    position: 'absolute',
+  },
+  bannerSubtitle: {
+    flex: 1,
+    top: 20,
+    fontFamily: Theme.fonts.fontFamily.normal,
+    color: Theme.colors.darkBlue[900],
+    fontSize: Theme.fonts.fontSize.body2,
+    zIndex: 1,
+    position: 'absolute',
+  },
+  bannerTitle: {
+    flex: 1,
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    color: Theme.colors.darkBlue[900],
+    fontSize: Theme.fonts.fontSize.body1,
+    zIndex: 1,
+    position: 'absolute',
+  },
+});
+
+export default MapsBanner;

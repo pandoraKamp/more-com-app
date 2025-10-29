@@ -3,15 +3,13 @@ import type { SectionList as RNSectionList } from 'react-native';
 import { View, SectionList, StyleSheet, Image, Platform } from 'react-native';
 import { useT } from '@transifex/react';
 import { ActionSheetRef } from 'react-native-actions-sheet';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
+import LottieView from 'lottie-react-native';
 
 import { useUserStore, useEventStore, useAuthStore } from '@store';
 import { useFavourites } from '../../hooks/useFavourites';
-import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
 import { useHeartToggle } from '../../hooks/useHeartToggle';
 
-import Spacer from '@components/Spacer';
 import HomeCarousel from './HomeCarousel';
 import HomeSection from './HomeSection';
 import HomeArtsSection from './HomeArtsSection';
@@ -24,6 +22,7 @@ import EmptyState from './EmptyState';
 import { getToastConfig } from '@components/toasts/toastConfig';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 import LoginPrompt from './LoginPrompt';
+import MapsBanner from './MapsBanner';
 
 import { artSections, getCountries } from '../../constants/home';
 
@@ -34,6 +33,7 @@ const HomeScreen = () => {
   const t = useT();
   const sectionRef = useRef<RNSectionList<any>>(null);
   const actionSheetRef = useRef<ActionSheetRef>(null);
+  const lottieRef = useRef<LottieView>(null);
   const favsRef = useRef<ActionSheetRef>(null);
   const { selectedCountry, isHuaweiDevice, user } = useUserStore();
   const countries = useMemo(() => getCountries(t), [t]);
@@ -63,13 +63,14 @@ const HomeScreen = () => {
   }, [selectedCountry, countries]);
   const toastConfig = getToastConfig(t);
   const {} = useFavourites({ autoLoad: true });
-  const tabBarHeight = useBottomTabBarHeight();
 
   useEffect(() => {
     if (isAuthenticated) {
       favsRef?.current?.hide();
     }
   }, [isAuthenticated]);
+
+  const onEndReached = () => lottieRef?.current?.play();
 
   const showSkeleton = isLoading && (events.ids.length === 0 || eventGroups.ids.length === 0);
 
@@ -114,12 +115,7 @@ const HomeScreen = () => {
     [onHeartPress, showSkeleton, isAuthenticated],
   );
 
-  const SectionListFooter = useMemo(
-    () => () => {
-      return <Spacer spacing={tabBarHeight + 74} />;
-    },
-    [tabBarHeight],
-  );
+  const SectionListFooter = useMemo(() => () => <MapsBanner ref={lottieRef} isLoading={isLoading} />, [isLoading]);
 
   const closeCountryModal = () => {
     actionSheetRef.current?.hide();
@@ -179,6 +175,8 @@ const HomeScreen = () => {
                 setTimeout(() => sectionRef.current?.flashScrollIndicators(), 50);
               }
             }}
+            onEndReached={onEndReached}
+            onEndReachedThreshold={0.25}
           />
         ) : (
           <SectionList
