@@ -1,15 +1,16 @@
-import { Image, Platform, StyleSheet, Text } from 'react-native';
+import { Image, Platform, StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { useMemo } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
 import { useUserStore } from '@store';
+import { toDisplay } from '../../helpers/getDisplayName';
 
 import Spacer from '@components/Spacer';
+import CategoryChips from './CategoryChips';
 
 import { Theme } from '@theme';
-import SkeletonContent from 'react-native-skeleton-content-nonexpo';
-import CategoryChips from './CategoryChips';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type HomeHeaderProps = {
   isLoading: boolean;
@@ -36,7 +37,8 @@ const HomeHeader = (props: HomeHeaderProps) => {
     const messageKey = messages[randomIndex];
 
     if (user?.firstName) {
-      return t(messageKey, { name: user.firstName });
+      let displayName = toDisplay(user.firstName);
+      return t(messageKey, { name: displayName });
     } else {
       // For messages without a name, use alternative versions
       const messagesWithoutName = [
@@ -66,10 +68,10 @@ const HomeHeader = (props: HomeHeaderProps) => {
             ]}
           />
         ) : (
-          <>
+          <View style={{ paddingRight: 16 }}>
             <Text style={styles.title}>{welcomeMessage}</Text>
             <Spacer spacing={24} />
-          </>
+          </View>
         )}
         <CategoryChips isLoading={isLoading} />
       </>
