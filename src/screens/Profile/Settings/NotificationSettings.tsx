@@ -1,21 +1,44 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
+import { useMutation } from '@tanstack/react-query';
+
+import { useNotificationsStore, useUserStore } from '@store';
+import { deleteFcmToken } from '@api';
+import { requestNotificationPermission } from '../../../helpers/permissions';
 
 import Header from '../Header';
 import Container from '@components/Container';
 import CustomSwitch from '@components/switch/CustomSwitch';
 
 import { Theme } from '@theme';
-import { useUserStore } from '@store';
 
 const NotificationSettings = () => {
   const t = useT();
-  const { hasAcceptedNotifications } = useUserStore();
-  const [isOn, setIsOn] = useState(hasAcceptedNotifications);
-  const onToggle = () => {
-    setIsOn(!isOn);
+  const { fcmToken, setFcmToken } = useNotificationsStore();
+  const { user } = useUserStore();
+  const [isOn, setIsOn] = useState(!!fcmToken);
+  const { mutate: deleteNotificationToken } = useMutation({
+    mutationFn: deleteFcmToken,
+    onSuccess: (result: any) => {
+      setFcmToken(null);
+    },
+    onError: () => {},
+  });
+
+  const onToggle = async () => {
+    if (!isOn) {
+      requestNotificationPermission(
+        true,
+        () => setIsOn(true),
+        () => setIsOn(false),
+      );
+    } else {
+      setIsOn(false);
+      deleteNotificationToken({ userId: user.id, fcmToken: fcmToken });
+    }
   };
+
   return (
     <Container>
       <Header title={t('Notification Settings')} canGoBack={true} />
