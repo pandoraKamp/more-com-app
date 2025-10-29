@@ -1,4 +1,4 @@
-import React, { forwardRef, useCallback } from 'react';
+import React, { forwardRef, useCallback, useState } from 'react';
 import { TouchableOpacity, StyleSheet, Text, View, Platform } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { useT } from '@transifex/react';
@@ -11,6 +11,7 @@ import { deleteFcmToken } from '@api';
 
 import Spacer from '@components/Spacer';
 import ButtonPair from '@components/buttons/ButtonPair';
+import LoaderOverlay from '@components/LoaderOverlay';
 
 import { Theme } from '@theme';
 
@@ -25,9 +26,10 @@ const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref
   const { user, resetUserStore } = useUserStore();
   const { logout } = useAuthStore();
   const { resetFavourites } = useEventStore();
-  const { fcmToken, visitorNotificationId, setNotificationId } = useNotificationsStore();
+  const { fcmToken, setNotificationId } = useNotificationsStore();
   const { clearUserData } = useOrdersStore();
   const { isLoading, onDismiss, onPress } = props;
+  const [isLogginOut, setIsLoggingOut] = useState(false);
   const { mutate: deleteNotificationToken } = useMutation({
     mutationFn: deleteFcmToken,
     onSuccess: (result: any) => {
@@ -38,6 +40,7 @@ const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref
 
   const onSignOut = useCallback(async () => {
     // Dismiss the modal first
+    setIsLoggingOut(true);
     onDismiss();
     deleteNotificationToken({ userId: user.id, fcmToken: fcmToken });
 
@@ -56,6 +59,7 @@ const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref
     setNotificationId(undefined);
     resetFavourites();
     clearUserData();
+    setIsLoggingOut(false);
     // Delete FCM token from backend
   }, [onDismiss, logout, resetUserStore, setNotificationId, resetFavourites, clearUserData]);
 
@@ -94,6 +98,7 @@ const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref
         />
         <Spacer spacing={Platform.OS === 'android' ? 32 : 48} />
       </ActionSheet>
+      <LoaderOverlay visible={isLogginOut} />
     </View>
   );
 });
