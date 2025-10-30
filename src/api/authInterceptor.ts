@@ -23,7 +23,7 @@ const isTokenExpired = (expirationDate?: string): boolean => {
 
   const expiration = new Date(expirationDate).getTime();
   const now = Date.now();
-  const bufferTime = 5 * 60 * 1000; // 5 minutes buffer
+  const bufferTime = 1 * 60 * 1000; // 1 minute buffer (reduced from 5 to prevent excessive refreshes)
 
   return expiration - now < bufferTime;
 };

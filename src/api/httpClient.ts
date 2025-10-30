@@ -71,16 +71,16 @@ const isTokenExpired = (expirationDate?: string): boolean => {
 
   const expiration = new Date(expirationDate).getTime();
   const now = Date.now();
-  const bufferTime = 5 * 60 * 1000; // 5 minutes buffer
+  const bufferTime = 1 * 60 * 1000; // 1 minute buffer (reduced from 5 to prevent excessive refreshes)
 
   return expiration - now < bufferTime;
 };
 
-const handleTokenRefresh = async (config?: AxiosRequestConfig) => {
+const handleTokenRefresh = async (url: string, config?: AxiosRequestConfig) => {
   const { tokens, refresh } = useAuthStore.getState();
 
   // Skip auth URLs
-  if (config?.url?.includes('/token-signin') || config?.url?.includes('/oauth/')) {
+  if (url?.includes('/token-signin') || url?.includes('/oauth/')) {
     return config;
   }
 
@@ -183,7 +183,7 @@ const handle401Error = async <T = any>(
 
 export const httpClient = {
   get: async <T = any>(url: string, config?: AxiosRequestConfig): Promise<{ data: T }> => {
-    await handleTokenRefresh(config);
+    await handleTokenRefresh(url, config);
 
     if (isAndroid) {
       try {
@@ -212,7 +212,7 @@ export const httpClient = {
   },
 
   post: async <T = any>(url: string, data?: any, config?: AxiosRequestConfig): Promise<{ data: T }> => {
-    await handleTokenRefresh(config);
+    await handleTokenRefresh(url, config);
 
     if (isAndroid) {
       try {
@@ -238,7 +238,7 @@ export const httpClient = {
   },
 
   put: async <T = any>(url: string, data?: any, config?: AxiosRequestConfig): Promise<{ data: T }> => {
-    await handleTokenRefresh(config);
+    await handleTokenRefresh(url, config);
 
     if (isAndroid) {
       try {
@@ -264,7 +264,7 @@ export const httpClient = {
   },
 
   delete: async <T = any>(url: string, config?: AxiosRequestConfig): Promise<{ data: T }> => {
-    await handleTokenRefresh(config);
+    await handleTokenRefresh(url, config);
 
     if (isAndroid) {
       try {

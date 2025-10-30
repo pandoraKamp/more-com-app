@@ -109,7 +109,11 @@ export const useAuthStore = create<AuthStoreState>()(
       {
         name: 'auth-storage',
         storage: createJSONStorage(() => mmkvStorage),
-        partialize: (state) => ({ tokens: state.tokens }),
+        partialize: (state) => ({
+          tokens: state.tokens,
+          isAuthenticated: state.isAuthenticated,
+          isExternalAccount: state.isExternalAccount,
+        }),
       },
     ),
   ),

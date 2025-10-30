@@ -60,6 +60,9 @@ const useInitialize = () => {
     setIsRefetching: setIsRefetchingStore,
   } = useEventStore();
 
+  // Extract accessToken as a primitive to use in effect dependency
+  const accessToken = tokens?.accessToken;
+
   const [isRefetching, setIsRefetching] = useState(false);
 
   // Track which language/country combinations we've already fetched
@@ -248,7 +251,7 @@ const useInitialize = () => {
       inFlightCallsRef.current.delete('homeVenues');
     },
   });
-  const { mutate: getAuthCookie, isLoading: cookieLoading } = useMutation({
+  const { mutate: getAuthCookie } = useMutation({
     mutationFn: getUserCookie,
     onSuccess: (result: string) => {
       setAuthCookie(result);
@@ -344,36 +347,58 @@ const useInitialize = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [notificationId]);
 
-  useEffect(() => {
-    const fetchAuthCookie = async () => {
-      if (isAuthenticated && tokens?.accessToken) {
-        // Prevent duplicate fetches for the same access token
-        if (lastFetchedAccessTokenRef.current === tokens.accessToken) {
-          console.log('AuthCookie already fetched for this access token, skipping');
-          return;
-        }
+  // Use a ref to track if cookie fetch is in progress
+  const cookieFetchInProgressRef = useRef(false);
 
+  useEffect(() => {
+    // Skip if not authenticated or no access token
+    if (!isAuthenticated || !accessToken) {
+      // Clear the refs when logged out so we fetch again on next login
+      if (!isAuthenticated) {
+        lastFetchedAccessTokenRef.current = null;
+        cookieFetchInProgressRef.current = false;
+      }
+      return;
+    }
+
+    // Prevent duplicate fetches for the same access token (most important check)
+    if (lastFetchedAccessTokenRef.current === accessToken) {
+      return;
+    }
+
+    // Prevent concurrent fetches
+    if (cookieFetchInProgressRef.current) {
+      return;
+    }
+
+    // Mark both refs IMMEDIATELY and SYNCHRONOUSLY to prevent race conditions
+    lastFetchedAccessTokenRef.current = accessToken;
+    cookieFetchInProgressRef.current = true;
+
+    const fetchAuthCookie = async () => {
+      try {
         // Wait for any ongoing token refresh to complete before fetching the cookie
         await waitForRefresh();
 
         // Get the latest tokens after waiting (in case they were refreshed)
         const latestTokens = useAuthStore.getState().tokens;
         if (latestTokens?.accessToken) {
-          lastFetchedAccessTokenRef.current = latestTokens.accessToken;
+          console.log('get cookieeeee')
           getAuthCookie({
             AccessToken: latestTokens.accessToken,
             IdToken: latestTokens.idToken,
             RefreshToken: latestTokens.refreshToken,
           });
         }
-      } else if (!isAuthenticated) {
-        // Clear the ref when logged out so we fetch again on next login
-        lastFetchedAccessTokenRef.current = null;
+      } finally {
+        // Reset the in-progress flag after completion
+        cookieFetchInProgressRef.current = false;
       }
     };
 
     fetchAuthCookie();
-  }, [isAuthenticated, tokens?.accessToken]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated, accessToken]);
 
   useEffect(() => {
     const loading =

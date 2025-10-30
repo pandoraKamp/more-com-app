@@ -13,11 +13,13 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
   const { refresh } = useAuthStore();
   const { user } = useInitialize();
   // If we have the user's tokens we can log them in
+  // Only refresh once on mount, not on every refresh function change
   useEffect(() => {
     (async () => {
       await refresh();
     })();
-  }, [refresh]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const updateUserParameters = useCallback(async () => {
     const userLocale = getUserLocale(selectedLanguage);
