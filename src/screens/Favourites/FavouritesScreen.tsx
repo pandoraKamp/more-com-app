@@ -119,7 +119,7 @@ const FavouritesScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  screen: { flexGrow: 1, backgroundColor: Theme.colors.grey[200] },
+  screen: { flex: 1, backgroundColor: Theme.colors.grey[200] },
 });
 
 export default FavouritesScreen;
