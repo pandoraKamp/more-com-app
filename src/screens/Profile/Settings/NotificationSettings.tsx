@@ -62,11 +62,7 @@ const NotificationSettings = () => {
   const onToggle = async () => {
     if (!hasAcceptedNotifications) {
       setHasAcceptedNotifications(true);
-      requestNotificationPermission(
-        true,
-        () => setHasAcceptedNotifications(true),
-        () => setHasAcceptedNotifications(false),
-      );
+      requestNotificationPermission(true);
     } else {
       setHasAcceptedNotifications(false);
       deleteNotificationToken({ userId: notificationId, fcmToken: fcmToken });
