@@ -6,7 +6,7 @@ import { useNotificationsStore } from '@store';
 export const requestLocationPermission = async (
   onPermissionsGranted: () => void,
   onDeny?: () => void,
-  showSettingsAlert?: boolean
+  showSettingsAlert?: boolean,
 ) => {
   let permission;
 
@@ -27,7 +27,7 @@ export const requestLocationPermission = async (
         [
           { text: 'Cancel', style: 'cancel', onPress: () => onDeny?.() },
           { text: 'Open Settings', onPress: () => openSettings().then(() => onDeny?.()) },
-        ]
+        ],
       );
     } else {
       onDeny?.();
@@ -67,7 +67,8 @@ export const requestBiometricsPermissions = async (onPermissionsGranted: () => v
 };
 
 export const requestNotificationPermission = async (
-  onPermissionsGranted: () => void,
+  showSettingsAlert?: boolean,
+  onPermissionsGranted?: () => void,
   onDeny?: () => void,
 ) => {
   try {
@@ -77,7 +78,18 @@ export const requestNotificationPermission = async (
       const { status } = await requestNotifications(['alert', 'sound', 'badge']);
 
       if (status === RESULTS.BLOCKED || status === RESULTS.DENIED) {
-        onDeny?.();
+        if (showSettingsAlert) {
+          Alert.alert(
+            'Notification Permission Required',
+            'Notification access is blocked. Please enable it in Settings to receive push notifications.',
+            [
+              { text: 'Cancel', style: 'cancel', onPress: () => onDeny?.() },
+              { text: 'Open Settings', onPress: () => openSettings() },
+            ],
+          );
+        } else {
+          onDeny?.();
+        }
         return;
       }
 
@@ -135,7 +147,7 @@ export const requestNotificationPermission = async (
         // On Huawei devices, you would need to use HMS Push Kit here
         // For now, we'll just log and continue
       }
-      onPermissionsGranted();
+      onPermissionsGranted?.();
     } else {
       // No permission granted, still continue onboarding
       console.log('Notification permission not granted, continuing onboarding');

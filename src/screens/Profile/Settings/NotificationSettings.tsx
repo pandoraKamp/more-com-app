@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useEffect } from 'react';
+import { AppState, StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { useMutation } from '@tanstack/react-query';
+import { checkNotifications } from 'react-native-permissions';
+import messaging from '@react-native-firebase/messaging';
 
 import { useNotificationsStore, useUserStore } from '@store';
 import { deleteFcmToken } from '@api';
@@ -15,9 +17,8 @@ import { Theme } from '@theme';
 
 const NotificationSettings = () => {
   const t = useT();
-  const { fcmToken, setFcmToken } = useNotificationsStore();
-  const { user } = useUserStore();
-  const [isOn, setIsOn] = useState(!!fcmToken);
+  const { notificationId, fcmToken, setFcmToken } = useNotificationsStore();
+  const { hasAcceptedNotifications, setHasAcceptedNotifications } = useUserStore();
   const { mutate: deleteNotificationToken } = useMutation({
     mutationFn: deleteFcmToken,
     onSuccess: (result: any) => {
@@ -26,16 +27,49 @@ const NotificationSettings = () => {
     onError: () => {},
   });
 
+  useEffect(() => {
+    // Check initial notification status
+    const checkInitialStatus = async () => {
+      const { status } = await checkNotifications();
+      if (hasAcceptedNotifications && status === 'granted' && !fcmToken) {
+        // User returned from settings!
+        // Set up their fcm token
+        const token = await messaging().getToken();
+        setFcmToken(token);
+        return;
+      }
+      if (hasAcceptedNotifications && fcmToken && (status === 'denied' || status === 'blocked')) {
+        // User returned from settings!
+        // Delete their fcm token
+        setHasAcceptedNotifications(false);
+        deleteNotificationToken({ userId: notificationId, fcmToken: fcmToken });
+        return;
+      }
+    };
+
+    checkInitialStatus();
+
+    const subscription = AppState.addEventListener('change', async (nextAppState) => {
+      // Check if permissions were enabled
+      checkInitialStatus();
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, [hasAcceptedNotifications, fcmToken, checkNotifications]);
+
   const onToggle = async () => {
-    if (!isOn) {
+    if (!hasAcceptedNotifications) {
+      setHasAcceptedNotifications(true);
       requestNotificationPermission(
         true,
-        () => setIsOn(true),
-        () => setIsOn(false),
+        () => setHasAcceptedNotifications(true),
+        () => setHasAcceptedNotifications(false),
       );
     } else {
-      setIsOn(false);
-      deleteNotificationToken({ userId: user.id, fcmToken: fcmToken });
+      setHasAcceptedNotifications(false);
+      deleteNotificationToken({ userId: notificationId, fcmToken: fcmToken });
     }
   };
 
@@ -44,7 +78,7 @@ const NotificationSettings = () => {
       <Header title={t('Notification Settings')} canGoBack={true} />
       <View style={styles.subContainer}>
         <Text style={styles.sectionTitle}>{t('Allow Notifications')}</Text>
-        <CustomSwitch isOn={isOn} onToggle={onToggle} />
+        <CustomSwitch isOn={hasAcceptedNotifications} onToggle={onToggle} />
       </View>
     </Container>
   );
