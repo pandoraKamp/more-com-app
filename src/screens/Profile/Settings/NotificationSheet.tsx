@@ -69,7 +69,7 @@ export const NotificationSheet = forwardRef<ActionSheetRef, NotificatyionSheetPr
             isLoading={true}
             boneColor={Theme.colors.grey[600]}
             layout={[
-              { key: 'image', width: width - 32, height: 195, borderRadius: 8 },
+              { key: 'image', width: width - 32, height: 100, borderRadius: 8 },
               { key: 'spacer1', width: 0, height: 16, borderRadius: 8 },
               { key: 'title', width: 200, height: 18, borderRadius: 4 },
               { key: 'spacer2', width: 0, height: 24, borderRadius: 8 },
