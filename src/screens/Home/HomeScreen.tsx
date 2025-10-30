@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import type { SectionList as RNSectionList } from 'react-native';
-import { View, SectionList, StyleSheet, Image, Platform } from 'react-native';
+import { View, SectionList, StyleSheet } from 'react-native';
 import { useT } from '@transifex/react';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import Toast from 'react-native-toast-message';
@@ -9,6 +8,7 @@ import LottieView from 'lottie-react-native';
 import { useUserStore, useEventStore, useAuthStore } from '@store';
 import { useFavourites } from '../../hooks/useFavourites';
 import { useHeartToggle } from '../../hooks/useHeartToggle';
+import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
 
 import HomeCarousel from './HomeCarousel';
 import HomeSection from './HomeSection';
@@ -28,10 +28,11 @@ import { artSections, getCountries } from '../../constants/home';
 
 import { HomeToastTypes } from '../../constants/toast';
 import { Theme } from '@theme';
+import Spacer from '@components/Spacer';
 
 const HomeScreen = () => {
   const t = useT();
-  const sectionRef = useRef<RNSectionList<any>>(null);
+  const sectionRef = useRef<SectionList<any>>(null);
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const lottieRef = useRef<LottieView>(null);
   const favsRef = useRef<ActionSheetRef>(null);
@@ -51,7 +52,7 @@ const HomeScreen = () => {
     error,
     refetchAllData,
   } = useEventStore();
-  const { isAuthenticated } = useAuthStore();
+  const { logout, isAuthenticated } = useAuthStore();
   const popularEvents = events.ids.filter((eventId) => events.byId[eventId].isPopular);
   const featuredEvents = events.ids.filter((eventId) => events.byId[eventId].isFeatured);
   const recentlyAddedEvents = events.ids.filter((eventId) => events.byId[eventId].isRecentlyAdded);
@@ -63,6 +64,7 @@ const HomeScreen = () => {
   }, [selectedCountry, countries]);
   const toastConfig = getToastConfig(t);
   const {} = useFavourites({ autoLoad: true });
+  const tabBarHeight = useBottomTabBarHeight();
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -102,6 +104,7 @@ const HomeScreen = () => {
   );
 
   const renderBanner = () => <HomeBanner isLoading={showSkeleton} onCountryPress={openCountryModal} />;
+  const renderMapBanner = () => <MapsBanner ref={lottieRef} isLoading={isLoading} />;
 
   const renderItem = useMemo(
     () =>
@@ -115,7 +118,7 @@ const HomeScreen = () => {
     [onHeartPress, showSkeleton, isAuthenticated],
   );
 
-  const SectionListFooter = useMemo(() => () => <MapsBanner ref={lottieRef} isLoading={isLoading} />, [isLoading]);
+  const SectionListFooter = useMemo(() => () => <Spacer spacing={tabBarHeight + 74} />, [tabBarHeight]);
 
   const closeCountryModal = () => {
     actionSheetRef.current?.hide();
@@ -126,7 +129,12 @@ const HomeScreen = () => {
   };
 
   if (error) {
-    return <ErrorScreen onPressTryAgain={refetchAllData} />;
+    return (
+      <ErrorScreen
+        title={t('Oops! Something went wrong while loading the app.')}
+        subtitle={t('Try again in a few seconds or check your connection.')}
+      />
+    );
   }
 
   if (!isLoading && events.ids.length === 0 && carouselEvents.ids.length === 0) {
@@ -150,11 +158,18 @@ const HomeScreen = () => {
               { id: 'banner', title: '', data: [''] },
               { id: 'theatre', title: t('Theatre'), data: [''], events: theatreEvents, categoryId: 'theater' },
               { id: 'music', title: t('Music'), data: [''], events: musicEvents, categoryId: 'music' },
+              { id: 'map_banner', title: '', data: [''] },
               { id: 'cinema', title: t('Cinema'), data: [''], events: cinemaEvents, categoryId: 'cinema' },
             ]}
             keyExtractor={(item, index) => `${item}-${index}`}
             renderItem={({ section: { events, id } }) =>
-              id === 'carousel' ? renderCarousel() : id === 'banner' ? renderBanner() : renderItem({ id, events })
+              id === 'carousel'
+                ? renderCarousel()
+                : id === 'banner'
+                ? renderBanner()
+                : id === 'map_banner'
+                ? renderMapBanner()
+                : renderItem({ id, events })
             }
             renderSectionHeader={({ section: { id, title, categoryId, events } }) =>
               renderSectionHeader({ title, id, categoryId, events })
@@ -176,7 +191,7 @@ const HomeScreen = () => {
               }
             }}
             onEndReached={onEndReached}
-            onEndReachedThreshold={0.25}
+            onEndReachedThreshold={0.4}
           />
         ) : (
           <SectionList
@@ -197,7 +212,7 @@ const HomeScreen = () => {
               renderSectionHeader({ title, id, categoryId, events })
             }
             ListHeaderComponent={SectionListHeader}
-            ListFooterComponent={SectionListFooter}
+            // ListFooterComponent={SectionListFooter}
             removeClippedSubviews={isHuaweiDevice ? false : false}
             maxToRenderPerBatch={isHuaweiDevice ? 10 : 2}
             windowSize={isHuaweiDevice ? 21 : 5}
