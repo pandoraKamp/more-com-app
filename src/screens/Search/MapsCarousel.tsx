@@ -84,10 +84,10 @@ const MapsCarousel = (props: MapsCarouselProps) => {
           <MapCard
             id={item}
             style={{ width: CARD_WIDTH }}
-            imageUrl={event.imageUrl}
-            title={event.name}
-            dates={event.dates}
-            venue={event.venue}
+            imageUrl={event?.imageUrl}
+            title={event?.name}
+            dates={event?.dates}
+            venue={event?.venue}
             isFavorite={favourites.ids?.includes(item)}
             isLoading={false}
             url={`${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
