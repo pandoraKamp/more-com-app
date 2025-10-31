@@ -8,7 +8,7 @@ export const getSelectedDates = (range) => {
   if (!range.startDate) return null;
 
   const start = dayjs(range.startDate);
-  if (!range.endDate) return "${start.format('D MMM YYYY')}";
+  if (!range.endDate) return `${start.format('D MMM YYYY')}`;
 
   const end = dayjs(range.endDate);
   const sameMonth = start.month() === end.month() && start.year() === end.year();
