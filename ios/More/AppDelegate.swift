@@ -4,6 +4,7 @@ import React_RCTAppDelegate
 import ReactAppDependencyProvider
 import FirebaseCore
 import Intercom
+import RNBootSplash
 
 @main
 class AppDelegate: RCTAppDelegate, RNAppAuthAuthorizationFlowManager {
@@ -25,7 +26,14 @@ class AppDelegate: RCTAppDelegate, RNAppAuthAuthorizationFlowManager {
     Intercom.setApiKey("ios_sdk-bbcb654f5a8355c97c72921cb103168a917ec589", forAppId: "emurbqpt")
     application.registerForRemoteNotifications()
 
-    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+    let result = super.application(application, didFinishLaunchingWithOptions: launchOptions)
+
+    // Initialize BootSplash
+    if let rootView = self.window.rootViewController?.view {
+      RNBootSplash.initWithStoryboard("BootSplash", rootView: rootView)
+    }
+
+    return result
   }
 
   // Handle OAuth redirect URL (custom scheme)
