@@ -1,12 +1,11 @@
 // SplashScreen.js
-import React from 'react';
+import React, { forwardRef } from 'react';
 import { StyleSheet, View, Platform, StatusBar } from 'react-native';
 import LottieView from 'lottie-react-native';
 import { Theme } from '@theme';
 
-const SplashScreen = ({ onAnimationFinish }) => {
-  const animationRef = React.useRef(null);
-
+const SplashScreen = forwardRef((props, ref) => {
+  const { onAnimationFinish } = props;
   const handleFinish = (isCancelled?: boolean) => {
     if (isCancelled) return;
     onAnimationFinish?.();
@@ -16,9 +15,9 @@ const SplashScreen = ({ onAnimationFinish }) => {
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor={'transparent'} translucent />
       <LottieView
-        ref={animationRef}
+        ref={ref}
         source={require('../../assets/animations/splash2.json')}
-        autoPlay
+        autoPlay={false}
         loop={false}
         onAnimationFinish={handleFinish}
         renderMode="SOFTWARE"
@@ -26,7 +25,7 @@ const SplashScreen = ({ onAnimationFinish }) => {
       />
     </View>
   );
-};
+});
 
 export default SplashScreen;
 
