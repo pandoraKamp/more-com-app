@@ -4,6 +4,7 @@ import { WebView } from 'react-native-webview';
 import { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import CookieManager from '@react-native-cookies/cookies';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Config from 'react-native-config';
 
 import { useAuthStore, useOrdersStore, useUserStore } from '@store';
 
@@ -148,7 +149,7 @@ const OrderDetailsScreen = ({ navigation }) => {
   }, [authCookie, tokens?.accessToken]);
 
   const ticketsUrl = useMemo(() => {
-    return `https://moreapp.more.com/${selectedCountry.toLowerCase()}-${selectedCode}/tickets/`;
+    return `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedCode}/tickets/`;
   }, [selectedCode, selectedCountry]);
 
   const onOpenExternalLink = (loadRequest: ShouldStartLoadRequest) => {

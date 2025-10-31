@@ -4,7 +4,7 @@ import FastImage from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import Config from 'react-native-config';
 
-import { useOrdersStore, useUserStore } from '@store';
+import { useUserStore } from '@store';
 
 import Spacer from '@components/Spacer';
 import OrderDetails from './OrderDetails';
@@ -24,9 +24,8 @@ type OrderHistoryCardProps = {
 const OrderHistoryCard = (props: OrderHistoryCardProps) => {
   const { orderId, orders } = props;
   const navigation = useNavigation();
-  const { setSelecteOrderUrl } = useOrdersStore();
   const placeholderImage = require('../../../assets/images/placeholder.png');
-  const { selectedLanguage, selectedCountry } = useUserStore();
+  const { selectedLanguage, setCurrentUrl } = useUserStore();
   const selectedCode = useMemo(() => selectedLanguage.code, [selectedLanguage]);
 
   const order = useMemo(() => orders.byId[orderId] || null, [orderId]);
@@ -95,7 +94,7 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
 
   const onPressHandler = () => {
     if (order.type === ORDER_TYPE.ENTERTAINMENT) {
-      setSelecteOrderUrl(`${Config.MINI_SITE_URL}/${selectedCode}${order.orderHistoryPath}`);
+      setCurrentUrl(`${Config.MINI_SITE_URL}/${selectedCode}${order.orderHistoryPath}`);
       navigation.navigate('OrderDetails');
     } else if (order.type === ORDER_TYPE.FERRY) {
       Linking.openURL(`${'https://travel.more.com/'}/${selectedCode}/${order.orderHistoryPath}`);

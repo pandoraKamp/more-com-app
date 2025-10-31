@@ -1,13 +1,14 @@
 import { useUserStore } from '@store';
 import httpClient from './httpClient';
 import { EventGroupResponse, HomeEventEntity } from '../types/events';
+import Config from 'react-native-config';
 
 export const fetchHomeEvents = async () => {
   const language = useUserStore.getState().selectedLanguage?.code || 'en';
   const country = useUserStore.getState().selectedCountry || 'GR';
 
   try {
-    const response = await httpClient.get<HomeEventEntity>('https://www.more.com/_api/home/events', {
+    const response = await httpClient.get<HomeEventEntity>(`${Config.BASE_URL_HOME_API}/_api/home/events`, {
       params: {
         country: country,
         lang: language,
@@ -24,7 +25,7 @@ export const fetchCarouselEvents = async () => {
   const country = useUserStore.getState().selectedCountry || 'GR';
 
   try {
-    const response = await httpClient.get<HomeEventEntity>('https://www.more.com/_api/home/carousel-eventgroups', {
+    const response = await httpClient.get<HomeEventEntity>(`${Config.BASE_URL_HOME_API}/_api/home/carousel-eventgroups`, {
       params: {
         country: country,
         language: language,
@@ -41,7 +42,7 @@ export const fetchEventGroups = async () => {
   const country = useUserStore.getState().selectedCountry || 'GR';
 
   try {
-    const response = await httpClient.get<EventGroupResponse>('https://www.more.com/_api/events/eventgroups', {
+    const response = await httpClient.get<EventGroupResponse>(`${Config.BASE_URL_HOME_API}/_api/events/eventgroups`, {
       params: {
         country: country,
         lang: language,
@@ -58,7 +59,7 @@ export const fetchEventSettings = async () => {
   const country = useUserStore.getState().selectedCountry || 'GR';
 
   try {
-    const response = await httpClient.get<EventGroupResponse>('https://www.more.com/_api/events/settings', {
+    const response = await httpClient.get<EventGroupResponse>(`${Config.BASE_URL_HOME_API}/_api/events/settings`, {
       params: {
         country: country,
         lang: language,
@@ -75,7 +76,7 @@ export const fetchHomeVenues = async () => {
   const country = useUserStore.getState().selectedCountry || 'GR';
 
   try {
-    const response = await httpClient.get<EventGroupResponse>('https://www.more.com/_api/home/venues', {
+    const response = await httpClient.get<EventGroupResponse>(`${Config.BASE_URL_HOME_API}/_api/home/venues`, {
       params: {
         country: country,
         lang: language,
@@ -91,7 +92,7 @@ export const fetchVenues = async () => {
   const language = useUserStore.getState().selectedLanguage?.code || 'en';
   const country = useUserStore.getState().selectedCountry || 'GR';
   try {
-    const response = await httpClient.get<EventGroupResponse>('https://www.more.com/_api/venues', {
+    const response = await httpClient.get<EventGroupResponse>(`${Config.BASE_URL_HOME_API}/_api/venues`, {
       params: {
         country: country,
         lang: language,
@@ -107,7 +108,7 @@ export const fetchKeywords = async () => {
   const country = useUserStore.getState().selectedCountry || 'GR';
 
   try {
-    const response = await httpClient.get<EventGroupResponse>('https://www.more.com/_api/home/keywords', {
+    const response = await httpClient.get<EventGroupResponse>(`${Config.BASE_URL_HOME_API}/_api/home/keywords`, {
       params: {
         country: country,
       },

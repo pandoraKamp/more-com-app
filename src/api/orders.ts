@@ -1,5 +1,6 @@
 import { useAuthStore, useUserStore } from '@store';
 import axios from 'axios';
+import Config from 'react-native-config';
 
 export const linkUnregistered = async () => {
   const accessToken = useAuthStore.getState().tokens?.accessToken;
@@ -11,7 +12,7 @@ export const linkUnregistered = async () => {
   }
 
   try {
-    const response = await axios.post('https://login.more.com/api/Orders/Orders/link-unregistered', null, {
+    const response = await axios.post(`${Config.BASE_URL_LOGIN}/api/Orders/Orders/link-unregistered`, null, {
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },
@@ -35,7 +36,7 @@ export const getOrders = async ({ isPast, page }: { isPast?: boolean; page?: num
   }
 
   try {
-    const response = await axios.get('https://login.more.com/api/Orders/Orders/page', {
+    const response = await axios.get(`${Config.BASE_URL_LOGIN}/api/Orders/Orders/page`, {
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },

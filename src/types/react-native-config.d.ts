@@ -7,6 +7,11 @@ declare module 'react-native-config' {
     AUTH_SCOPES: string;
     TX_TOKEN: string;
     MINI_SITE_URL: string;
+    BASE_URL_LOGIN: string;
+    BASE_URL_HOME: string;
+    BASE_URL_HOME_API: string;
+    AUTH_COOKIE: string;
+    AUTH_TOKEN: string;
   }
 
   export const Config: NativeConfig;

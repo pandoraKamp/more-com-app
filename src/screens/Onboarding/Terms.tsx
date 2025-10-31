@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { useT } from '@transifex/react';
 import { View, StyleSheet, Text, useWindowDimensions, Pressable, Linking } from 'react-native';
 
+import Config from 'react-native-config';
 import { useUserStore } from '@store';
 
 import { PrimaryButton } from '@components/buttons';
@@ -25,11 +26,11 @@ const Terms = () => {
   }, []);
 
   const handlePrivacyPolicyPress = () => {
-    Linking.openURL(`https://www.more.com/gr-${selectedLanguage?.code}/security-and-data-protection-policy/`);
+    Linking.openURL(`${Config.BASE_URL_HOME}/gr-${selectedLanguage?.code}/security-and-data-protection-policy/`);
   };
 
   const handleTermsOfUsePress = () => {
-    Linking.openURL(`https://www.more.com/gr-${selectedLanguage?.code}/terms`);
+    Linking.openURL(`${Config.BASE_URL_HOME}/gr-${selectedLanguage?.code}/terms`);
   };
 
   return (

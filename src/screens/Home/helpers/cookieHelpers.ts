@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import CookieManager from '@react-native-cookies/cookies';
+import Config from 'react-native-config';
 
 /**
  * Sets up cookies for the WebView including AcceptedCookies and auth cookies
@@ -20,7 +21,7 @@ export const setupCookies = async (
 
     // Always set the AcceptedCookies cookie
     await CookieManager.set(
-      'https://moreapp.more.com',
+      Config.MINI_SITE_URL,
       {
         name: 'AcceptedCookies',
         value: '1',
@@ -38,8 +39,8 @@ export const setupCookies = async (
       // This is especially important for iOS emulators
       // Note: clearByName is not supported on Android, so we skip it on that platform
       if (Platform.OS === 'ios') {
-        await CookieManager.clearByName('https://moreapp.more.com', '.Auth.Cookie', true);
-        await CookieManager.clearByName('https://moreapp.more.com', '.Auth.Token', true);
+        await CookieManager.clearByName(Config.MINI_SITE_URL, Config.AUTH_COOKIE, true);
+        await CookieManager.clearByName(Config.MINI_SITE_URL, Config.AUTH_TOKEN, true);
       }
 
       // On Android, flush to ensure cookies are synced
@@ -52,9 +53,9 @@ export const setupCookies = async (
 
     // Only set new cookies if we have valid auth data
     await CookieManager.set(
-      'https://moreapp.more.com',
+      Config.MINI_SITE_URL,
       {
-        name: '.Auth.Cookie',
+        name: Config.AUTH_COOKIE,
         value: authCookie,
         secure: true,
         domain: '.more.com',
@@ -65,9 +66,9 @@ export const setupCookies = async (
     );
 
     await CookieManager.set(
-      'https://moreapp.more.com',
+      Config.MINI_SITE_URL,
       {
-        name: '.Auth.Token',
+        name: Config.AUTH_TOKEN,
         value: accessToken,
         secure: true,
         domain: '.more.com',
@@ -93,8 +94,8 @@ export const clearAuthCookies = async (): Promise<void> => {
   try {
     // Note: clearByName is not supported on Android, so we skip it on that platform
     if (Platform.OS === 'ios') {
-      await CookieManager.clearByName('https://moreapp.more.com', '.Auth.Cookie', true);
-      await CookieManager.clearByName('https://moreapp.more.com', '.Auth.Token', true);
+      await CookieManager.clearByName(Config.MINI_SITE_URL, Config.AUTH_COOKIE, true);
+      await CookieManager.clearByName(Config.MINI_SITE_URL, Config.AUTH_TOKEN, true);
     }
   } catch (error) {
     console.error('Error clearing auth cookies:', error);
@@ -121,8 +122,8 @@ export const generateCookieInjectionScript = (
       ${
         authCookie && accessToken
           ? `
-      document.cookie = ".Auth.Cookie=${authCookie}; domain=.more.com; path=/; secure=true";
-      document.cookie = ".Auth.Token=${accessToken}; domain=.more.com; path=/; secure=true";
+      document.cookie = "${Config.AUTH_COOKIE}=${authCookie}; domain=.more.com; path=/; secure=true";
+      document.cookie = "${Config.AUTH_TOKEN}=${accessToken}; domain=.more.com; path=/; secure=true";
       `
           : 'console.log("No auth cookies to set");'
       }

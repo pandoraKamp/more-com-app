@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import CookieManager from '@react-native-cookies/cookies';
 import httpClient from '../api/httpClient';
 import { useAuthStore, useEventStore } from '@store';
+import Config from 'react-native-config';
 
 type useDeleteFavouriteReturn = {
   isLoading: boolean;
@@ -31,8 +32,8 @@ export function useDeleteFavourite(): useDeleteFavouriteReturn {
   const ensureCookie = useCallback(async () => {
     if (!authCookie) return;
     // Setting again is harmless; server decides validity/expiry.
-    await CookieManager.set('https://www.more.com', {
-      name: '.Auth.Cookie',
+    await CookieManager.set(Config.BASE_URL_HOME, {
+      name: Config.AUTH_COOKIE,
       value: authCookie,
       domain: '.more.com',
       path: '/',
@@ -57,8 +58,8 @@ export function useDeleteFavourite(): useDeleteFavouriteReturn {
           if (!cmsNodeId) throw new Error('Event not found');
 
           // Pass auth cookie in headers for better Android compatibility
-          const headers = authCookie ? { Cookie: `.Auth.Cookie=${authCookie}` } : {};
-          const res = await httpClient.delete<number[]>(`https://www.more.com/_api/follow/${cmsNodeId}`, { headers });
+          const headers = authCookie ? { Cookie: `${Config.AUTH_COOKIE}=${authCookie}` } : {};
+          const res = await httpClient.delete<number[]>(`${Config.BASE_URL_HOME}/_api/follow/${cmsNodeId}`, { headers });
           if (aliveRef.current) {
             setError(false);
           }

@@ -64,6 +64,7 @@ function App(): React.JSX.Element {
   const projectId = Config.CLARITY_APP_ID;
   const appState = useRef(AppState.currentState);
   const [isConnected, setIsConnected] = useState<boolean | null>(true);
+  const lastRefreshAttempt = useRef<number>(0);
 
   // Monitor network connection
   useEffect(() => {

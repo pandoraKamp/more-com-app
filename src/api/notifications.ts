@@ -1,7 +1,7 @@
-import SelectLanguage from '@screens/Profile/Settings/SelectLanguage';
 import { useAuthStore, useUserStore } from '@store';
 import axios from 'axios';
 import { NotificationEntity } from 'types/notifications';
+import Config from 'react-native-config';
 
 type Count = {
   unreadCount: number;
@@ -12,7 +12,7 @@ export const getCount = async ({ userId }: { userId: string }) => {
   const country = useUserStore.getState().selectedCountry ?? 'GR';
 
   try {
-    const response = await axios.get<Count>('https://login.more.com/api/notifications/notification/count', {
+    const response = await axios.get<Count>(`${Config.BASE_URL_LOGIN}/api/notifications/notification/count`, {
       headers: accessToken
         ? {
             Authorization: `Bearer ${accessToken}`,
@@ -46,7 +46,7 @@ export const getAll = async ({ userId }: { userId: string }) => {
   const language = useUserStore.getState().selectedLanguage?.code ?? 'el';
 
   try {
-    const response = await axios.get<GetAll>('https://login.more.com/api/notifications/notification/page', {
+    const response = await axios.get<GetAll>(`${Config.BASE_URL_LOGIN}/api/notifications/notification/page`, {
       headers: accessToken
         ? {
             Authorization: `Bearer ${accessToken}`,
@@ -72,7 +72,7 @@ export const getById = async ({ userId, notificationId }: { userId: string; noti
   const language = useUserStore.getState().selectedLanguage?.code ?? 'el';
 
   try {
-    const response = await axios.get<NotificationEntity>('https://login.more.com/api/notifications/notification', {
+    const response = await axios.get<NotificationEntity>(`${Config.BASE_URL_LOGIN}/api/notifications/notification`, {
       headers: accessToken
         ? {
             Authorization: `Bearer ${accessToken}`,
@@ -103,7 +103,7 @@ export const sendFcmToken = async ({ userId, fcmToken }: { userId: string; fcmTo
   };
   try {
     const response = await axios.put<NotificationEntity>(
-      'https://login.more.com/api/notifications/token',
+      `${Config.BASE_URL_LOGIN}/api/notifications/token`,
       payload,
       {
         headers: accessToken
@@ -125,7 +125,7 @@ export const sendFcmToken = async ({ userId, fcmToken }: { userId: string; fcmTo
 export const deleteFcmToken = async ({ userId, fcmToken }: { userId: string; fcmToken: string }) => {
   const accessToken = useAuthStore.getState().tokens?.accessToken;
   try {
-    const response = await axios.delete<NotificationEntity>('https://login.more.com/api/notifications/token', {
+    const response = await axios.delete<NotificationEntity>(`${Config.BASE_URL_LOGIN}/api/notifications/token`, {
       headers: accessToken
         ? {
             Authorization: `Bearer ${accessToken}`,

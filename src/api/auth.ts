@@ -86,7 +86,7 @@ export const getUserCookie = async ({
   };
 
   try {
-    const response = await httpClient.post('https://www.more.com/_api/onboarding/token-signin', payload, {});
+    const response = await httpClient.post(`${Config.BASE_URL_HOME_API}/_api/onboarding/token-signin`, payload, {});
     return response.data;
   } catch (error) {
     console.error('API error:', error);

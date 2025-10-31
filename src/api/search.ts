@@ -1,9 +1,10 @@
 import httpClient from './httpClient';
 import { SearchResponse } from '../types/events';
+import Config from 'react-native-config';
 
 export const fetchSearchResults = async (searchTerm: string) => {
   try {
-    const response = await httpClient.get<SearchResponse>('https://www.more.com/_api/search', {
+    const response = await httpClient.get<SearchResponse>(`${Config.BASE_URL_HOME}/_api/search`, {
       params: {
         q: searchTerm,
       },

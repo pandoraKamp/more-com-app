@@ -5,6 +5,7 @@ import { useT } from '@transifex/react';
 import { getVersion } from 'react-native-device-info';
 import Intercom from '@intercom/intercom-react-native';
 
+import Config from 'react-native-config';
 import { useUserStore } from '@store';
 
 import Header from '../Header';
@@ -41,11 +42,11 @@ const GeneralSettings = () => {
   };
 
   const onPrivacyPress  = () => {
-    Linking.openURL(`https://www.more.com/gr-${selectedLanguage?.code}/security-and-data-protection-policy/`);
+    Linking.openURL(`${Config.BASE_URL_HOME}/gr-${selectedLanguage?.code}/security-and-data-protection-policy/`);
   };
 
   const onTermsPress = () => {
-    Linking.openURL(`https://www.more.com/gr-${selectedLanguage?.code}/terms`);
+    Linking.openURL(`${Config.BASE_URL_HOME}/gr-${selectedLanguage?.code}/terms`);
   };
 
   return (

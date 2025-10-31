@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import CookieManager from '@react-native-cookies/cookies';
 import httpClient from '../api/httpClient';
 import { useAuthStore, useEventStore } from '@store';
+import Config from 'react-native-config';
 
 type UseFavouritesOptions = { autoLoad?: boolean };
 type FetchOpts = { force?: boolean };
@@ -26,8 +27,8 @@ export function useFavourites({ autoLoad = true }: UseFavouritesOptions) {
 
   const ensureCookie = useCallback(async () => {
     if (!authCookie) return;
-    await CookieManager.set('https://www.more.com', {
-      name: '.Auth.Cookie',
+    await CookieManager.set(Config.BASE_URL_HOME_API, {
+      name: Config.AUTH_COOKIE,
       value: authCookie,
       domain: '.more.com',
       path: '/',
@@ -46,8 +47,8 @@ export function useFavourites({ autoLoad = true }: UseFavouritesOptions) {
           await ensureCookie();
 
           // Pass auth cookie in headers for better Android compatibility
-          const headers = authCookie ? { Cookie: `.Auth.Cookie=${authCookie}` } : {};
-          const res = await httpClient.get<number[]>('https://www.more.com/_api/follow', { headers });
+          const headers = authCookie ? { Cookie: `${Config.AUTH_COOKIE}=${authCookie}` } : {};
+          const res = await httpClient.get<number[]>(`${Config.BASE_URL_HOME_API}/_api/follow`, { headers });
 
           const finalEvents = { byId: {} as any, ids: [] as number[] };
           const seenEventIds = new Set<number>();
@@ -68,6 +69,7 @@ export function useFavourites({ autoLoad = true }: UseFavouritesOptions) {
             });
           } else {
             console.warn('Favourites API returned invalid data:', res?.data);
+            setError(true)
           }
           setFavourites(finalEvents);
           setError(null);

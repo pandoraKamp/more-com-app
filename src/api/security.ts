@@ -1,5 +1,6 @@
 import { useAuthStore } from '@store';
 import axios from 'axios';
+import Config from 'react-native-config';
 
 export const otpIssue = async () => {
   const accessToken = useAuthStore.getState().tokens?.accessToken;
@@ -15,7 +16,7 @@ export const otpIssue = async () => {
     type: 5,
   };
 
-  const response = await axios.post('https://login.more.com/api/Otp/Issue', payload, {
+  const response = await axios.post(`${Config.BASE_URL_LOGIN}/api/Otp/Issue`, payload, {
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
@@ -34,7 +35,7 @@ export const renewPassword = async ({ newPassword, otp }: { newPassword: string;
     NewPassword: newPassword,
     Otp: otp,
   };
-  const response = await axios.post('https://login.more.com/api/Users/Password', payload, {
+  const response = await axios.post(`${Config.BASE_URL_LOGIN}/api/Users/Password`, payload, {
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },

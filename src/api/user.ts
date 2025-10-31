@@ -1,6 +1,7 @@
 import { useAuthStore } from '@store';
 import { User } from '@types';
 import axios from 'axios';
+import Config from 'react-native-config';
 
 export const fetchUser = async () => {
   const accessToken = useAuthStore.getState().tokens?.accessToken;
@@ -9,7 +10,7 @@ export const fetchUser = async () => {
     return undefined;
   }
   try {
-      const response = await axios.get<User>('https://login.more.com/api/Users', {
+      const response = await axios.get<User>(`${Config.BASE_URL_LOGIN}/api/Users`, {
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
@@ -44,7 +45,7 @@ export const updateUser = async (user?: Partial<User>, imageUri?: string) => {
       };
 
   try {
-    const response = await axios.put<User>('https://login.more.com/api/Users', payload, {
+    const response = await axios.put<User>(`${Config.BASE_URL_LOGIN}/api/Users`, payload, {
       headers: {
         Authorization: `Bearer ${accessToken}`,
         'Content-Type': 'application/json',
