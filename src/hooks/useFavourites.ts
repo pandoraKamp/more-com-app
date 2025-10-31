@@ -30,7 +30,7 @@ export function useFavourites({ autoLoad = true }: UseFavouritesOptions) {
     await CookieManager.set(Config.BASE_URL_HOME_API, {
       name: Config.AUTH_COOKIE,
       value: authCookie,
-      domain: '.more.com',
+      domain: Config.COOKIE_DOMAIN,
       path: '/',
       secure: true,
       httpOnly: true,

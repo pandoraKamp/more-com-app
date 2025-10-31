@@ -12,6 +12,7 @@ declare module 'react-native-config' {
     BASE_URL_HOME_API: string;
     AUTH_COOKIE: string;
     AUTH_TOKEN: string;
+    COOKIE_DOMAIN: string;
   }
 
   export const Config: NativeConfig;

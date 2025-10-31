@@ -118,12 +118,12 @@ export const generateCookieInjectionScript = (
   return `
     // Set cookies via JavaScript for iOS since sharedCookiesEnabled is false
     (function() {
-      document.cookie = "AcceptedCookies=1; domain=.more.com; path=/";
+      document.cookie = "AcceptedCookies=1; domain=${Config.COOKIE_DOMAIN}; path=/";
       ${
         authCookie && accessToken
           ? `
-      document.cookie = "${Config.AUTH_COOKIE}=${authCookie}; domain=.more.com; path=/; secure=true";
-      document.cookie = "${Config.AUTH_TOKEN}=${accessToken}; domain=.more.com; path=/; secure=true";
+      document.cookie = "${Config.AUTH_COOKIE}=${authCookie}; domain=${Config.COOKIE_DOMAIN}; path=/; secure=true";
+      document.cookie = "${Config.AUTH_TOKEN}=${accessToken}; domain=${Config.COOKIE_DOMAIN}; path=/; secure=true";
       `
           : 'console.log("No auth cookies to set");'
       }
