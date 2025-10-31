@@ -99,6 +99,12 @@ export const useAuthStore = create<AuthStoreState>()(
                 // Clear the old authCookie so a new one will be fetched with the refreshed tokens
                 authCookie: undefined,
               });
+            } else {
+              const logout_result = await logout({ accessToken: tokens.accessToken, refreshToken: tokens.refreshToken });
+
+            if (logout_result) {
+              set({ isAuthenticated: false, isExternalAccount: false, tokens: undefined, authCookie: undefined });
+            }
             }
           }
         },

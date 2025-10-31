@@ -1,4 +1,5 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
+import { useT } from '@transifex/react';
 
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import { ActionSheetRef } from 'react-native-actions-sheet';
@@ -10,6 +11,7 @@ import Spacer from '@components/Spacer';
 import Avatar from './Avatar';
 import ProfileHeader from './ProfileHeader';
 import Container from '@components/Container';
+import ErrorScreen from '@components/errorHandling/ErrorScreen';
 
 import { useQuery } from '@tanstack/react-query';
 import { fetchUser } from '@api';
@@ -18,11 +20,12 @@ import { useAuthStore, useUserStore } from '@store';
 
 //constants
 import { Theme } from '@theme';
-import { PROFILE_ROUTES } from '../../constants/routes';
 
 export function Profile({ navigation }) {
+  const t = useT();
   const { user, setUser } = useUserStore();
-  const { isAuthenticated } = useAuthStore();
+  const { login, isAuthenticated } = useAuthStore();
+  const [error, setIsError] = useState(false);
   const { isLoading } = useQuery({
     queryKey: ['user'],
     queryFn: fetchUser,
@@ -31,7 +34,7 @@ export function Profile({ navigation }) {
       setUser(mapUserData(data));
     },
     onError: (err) => {
-      navigation.navigate(PROFILE_ROUTES.LOGIN_ERROR);
+      setIsError(true);
     },
   });
   const profilePic = user?.profilePhoto ? `data:image/png;base64,${user?.profilePhoto}` : undefined;
@@ -44,6 +47,17 @@ export function Profile({ navigation }) {
   const onPressSignOut = () => {
     actionSheetRef.current?.show();
   };
+
+  if (error) {
+    return (
+      <ErrorScreen
+        title={t('Oops! Something went wrong.')}
+        subtitle={t('Please sign in again to access your profile.')}
+        label={t('Sign in')}
+        onPressTryAgain={login}
+      />
+    );
+  }
 
   return (
     <Container>

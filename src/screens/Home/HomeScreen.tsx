@@ -104,7 +104,7 @@ const HomeScreen = () => {
   );
 
   const renderBanner = () => <HomeBanner isLoading={showSkeleton} onCountryPress={openCountryModal} />;
-  const renderMapBanner = () => <MapsBanner ref={lottieRef} isLoading={isLoading} />;
+  const renderMapBanner = () => <MapsBanner ref={lottieRef} isLoading={showSkeleton} />;
 
   const renderItem = useMemo(
     () =>
@@ -191,7 +191,7 @@ const HomeScreen = () => {
               }
             }}
             onEndReached={onEndReached}
-            onEndReachedThreshold={0.4}
+            onEndReachedThreshold={0.6}
           />
         ) : (
           <SectionList

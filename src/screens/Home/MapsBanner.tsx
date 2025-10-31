@@ -34,7 +34,7 @@ const MapsBanner = forwardRef((props: MapsBannerProps, ref) => {
   };
 
   return isLoading || isHuaweiDevice ? (
-    <Spacer spacing={tabBarHeight + 74} />
+   null
   ) : (
     <View ref={containerRef}>
       <TouchableOpacity
@@ -62,7 +62,6 @@ const MapsBanner = forwardRef((props: MapsBannerProps, ref) => {
           </View>
         </View>
       </TouchableOpacity>
-      <Spacer spacing={tabBarHeight + 74} />
     </View>
   );
 });
@@ -72,14 +71,14 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     overflow: 'hidden',
     width: '100%',
-    height: 293,
+    height: 300,
     left: 16,
+    transform: [{ translateY: -24 }],
   },
   animationContainer: { position: 'absolute', top: 16, left: 16, right: 32 },
   animation: {
     width: '100%',
     height: '100%',
-    ...Platform.select({ android: { transform: [{ scale: 0.9 }, { translateY: -16 }] } }),
   },
   discoverEventsButton: {
     flex: 1,

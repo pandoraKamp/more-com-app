@@ -109,20 +109,9 @@ const useInitialize = () => {
   // Track if we've already attempted to load favourites
   const favouritesAttemptedRef = useRef(false);
 
-  // Only load favourites when authenticated, authCookie is available, and not already attempted
-  // This is crucial for Huawei devices where timing differs
-  const shouldLoadFavourites = isAuthenticated && !!authCookie && !favouritesAttemptedRef.current;
-
-  const {} = useFavourites({
-    autoLoad: shouldLoadFavourites,
+  const { fetchFavourites } = useFavourites({
+    autoLoad: false,
   });
-
-  // Mark as attempted when we try to load favourites
-  useEffect(() => {
-    if (shouldLoadFavourites) {
-      favouritesAttemptedRef.current = true;
-    }
-  }, [shouldLoadFavourites]);
 
   // Reset tracking when user logs out
   useEffect(() => {
@@ -169,6 +158,7 @@ const useInitialize = () => {
         tags: filteredTags,
       });
       markAsFetched('eventGroups');
+      fetchFavourites();
       inFlightCallsRef.current.delete('eventGroups');
     },
     onError: (error) => {
@@ -383,7 +373,6 @@ const useInitialize = () => {
         // Get the latest tokens after waiting (in case they were refreshed)
         const latestTokens = useAuthStore.getState().tokens;
         if (latestTokens?.accessToken) {
-          console.log('get cookieeeee')
           getAuthCookie({
             AccessToken: latestTokens.accessToken,
             IdToken: latestTokens.idToken,

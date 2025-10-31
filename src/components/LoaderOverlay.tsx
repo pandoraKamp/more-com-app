@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: Theme.colors.darkBlue[900],
+    backgroundColor: Theme.colors.grey[300],
     opacity: 0.8,
   },
   overlay: {

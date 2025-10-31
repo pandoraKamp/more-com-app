@@ -7,6 +7,9 @@ import { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 
+import { isTokenExpired } from '../../../App';
+import { setRefreshing, setRefreshPromise } from '@api/tokenRefreshManager';
+
 import { useAuthStore, useUserStore } from '@store';
 import { useFavourites } from '../../hooks/useFavourites';
 import {
@@ -42,7 +45,7 @@ const SCROLL_TRACKING_SCRIPT = `
 const EventDetailsScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
   const { currentUrl: url } = useUserStore();
-  const { login, tokens, authCookie } = useAuthStore();
+  const { login, tokens, refresh, authCookie } = useAuthStore();
   const webViewRef = useRef<WebView>(null);
   const loginRef = useRef<ActionSheetRef>(null);
   const { selectedLanguage, selectedCountry } = useUserStore();
@@ -309,7 +312,7 @@ const EventDetailsScreen = ({ navigation }) => {
           onContentProcessDidTerminate={() => handleContentProcessDidTerminate(webViewRef)}
           injectedJavaScript={SCROLL_TRACKING_SCRIPT}
           containerStyle={[styles.container, { backgroundColor: backgroundColor }]}
-          onNavigationStateChange={(e) => {
+          onNavigationStateChange={async (e) => {
             console.log(e.url);
 
             // Skip navigation updates for certain URLs
@@ -320,6 +323,52 @@ const EventDetailsScreen = ({ navigation }) => {
             if (e.url === ticketsUrl) {
               setCurrentUrl(url);
               return;
+            }
+
+            if (e.url.includes('logout')) {
+              if (isTokenExpired(tokens.accessTokenExpirationDate)) {
+                console.log('expired token, refreshing...');
+
+                // Stop the WebView from proceeding with logout
+                webViewRef.current?.stopLoading();
+
+                setRefreshing(true);
+                const refreshOperation = refresh()
+                  .then(async () => {
+                    console.log('Token refreshed successfully, updating cookies...');
+
+                    // Setup new auth cookies in WebView
+                    await setupCookiesWithCache(false);
+
+                    // Extract the origin URL (reservation destination) from the URL
+                    // Use regex since URLSearchParams is not available in React Native
+                    const originMatch = e.url.match(/[?&]origin=([^&]+)/);
+                    const originUrl = originMatch ? originMatch[1] : null;
+
+                    if (originUrl) {
+                      // Decode and navigate to the original destination
+                      const decodedOrigin = decodeURIComponent(originUrl);
+                      console.log('Navigating to reservation URL:', decodedOrigin);
+                      setTimeout(() => {
+                        webViewRef.current?.injectJavaScript(`window.location.href = "${decodedOrigin}";`);
+                      }, 500);
+                    } else {
+                      // No origin found, just reload the current page
+                      setTimeout(() => {
+                        webViewRef.current?.reload();
+                      }, 500);
+                    }
+                  })
+                  .catch((error) => {
+                    console.error('Failed to refresh token:', error);
+                  })
+                  .finally(() => {
+                    setRefreshing(false);
+                  });
+                setRefreshPromise(refreshOperation);
+                await refreshOperation;
+                return; // Prevent further navigation handling
+              }
             }
 
             // If Challenge page is loading, stop it and trigger login

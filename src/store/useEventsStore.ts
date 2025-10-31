@@ -267,7 +267,10 @@ const useEventStore = create(
       setRefetchAllData: (fn: () => void) => set({ refetchAllData: fn }),
       isRefetching: false,
       setIsRefetching: (isRefetching: boolean) => set({ isRefetching }),
-      resetStore: () =>
+      resetStore: () => {
+        // Clear persisted storage
+        userStorage.delete('event-store');
+
         set({
           categories: {
             byId: {},
@@ -278,6 +281,10 @@ const useEventStore = create(
             ids: [],
           },
           events: {
+            byId: {},
+            ids: [],
+          },
+          eventSettings: {
             byId: {},
             ids: [],
           },
@@ -314,13 +321,26 @@ const useEventStore = create(
           selectedSubCategoryIds: [],
           loading: true,
           error: null,
-        }),
+        });
+      },
       resetFavourites: () => set({ favourites: { byId: {}, ids: [] } }),
     }),
     {
       name: 'event-store',
       storage: createJSONStorage(() => mmkvStorage),
       partialize: (state: EventStoreState) => ({
+        homeEvents: state.homeEvents,
+        carouselEvents: state.carouselEvents,
+        events: state.events,
+        categories: state.categories,
+        subCategories: state.subCategories,
+        venues: state.venues,
+        venueAreas: state.venueAreas,
+        venueCities: state.venueCities,
+        homeVenues: state.homeVenues,
+        tags: state.tags,
+        keyWords: state.keyWords,
+        eventSettings: state.eventSettings,
         recentlySearchedEvents: state.recentlySearchedEvents,
         recentlySearchedVenues: state.recentlySearchedVenues,
       }),

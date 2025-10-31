@@ -42,7 +42,7 @@ if (__DEV__) {
 }
 
 // Helper function to check if token is expired or about to expire
-const isTokenExpired = (expirationDate?: string): boolean => {
+export const isTokenExpired = (expirationDate?: string): boolean => {
   if (!expirationDate) return true;
   const expiration = new Date(expirationDate).getTime();
   const now = Date.now();
@@ -74,63 +74,60 @@ function App(): React.JSX.Element {
     return () => unsubscribe();
   }, []);
 
+  // Helper function to attempt token refresh with debouncing
+  const attemptTokenRefresh = async (reason: string) => {
+    const now = Date.now();
+    const DEBOUNCE_TIME = 1000; // 1 second debounce
+
+    // Check if we recently attempted a refresh
+    if (now - lastRefreshAttempt.current < DEBOUNCE_TIME) {
+      console.log(`Skipping token refresh (${reason}) - recently attempted`);
+      return;
+    }
+
+    if (isAuthenticated && tokens && isTokenExpired(tokens.accessTokenExpirationDate) && !isCurrentlyRefreshing()) {
+      lastRefreshAttempt.current = now;
+      console.log(`Token refresh triggered: ${reason}`);
+      setRefreshing(true);
+      const refreshOperation = refresh()
+        .then(() => {
+          console.log(`Token refreshed successfully: ${reason}`);
+        })
+        .catch((error) => {
+          console.error(`Failed to refresh token (${reason}):`, error);
+        })
+        .finally(() => {
+          setRefreshing(false);
+        });
+      setRefreshPromise(refreshOperation);
+      await refreshOperation;
+    }
+  };
+
   // Refresh token when app comes back online if token is expired
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener(async (state) => {
-      if (state.isConnected && isAuthenticated && tokens) {
-        // Check if token is expired or about to expire
-        if (isTokenExpired(tokens.accessTokenExpirationDate) && !isCurrentlyRefreshing()) {
-          console.log('App came online with expired token, refreshing...');
-          setRefreshing(true);
-          const refreshOperation = refresh()
-            .then(() => {
-              console.log('Token refreshed successfully after coming online');
-            })
-            .catch((error) => {
-              console.error('Failed to refresh token after coming online:', error);
-            })
-            .finally(() => {
-              setRefreshing(false);
-            });
-          setRefreshPromise(refreshOperation);
-          await refreshOperation;
-        }
+      if (state.isConnected) {
+        console.log('net info refresh');
+        await attemptTokenRefresh('network connected');
       }
     });
 
     return () => unsubscribe();
-  }, [isAuthenticated, tokens, refresh]);
+  }, []);
 
   // Refresh token when app comes to foreground if token is expired
   useEffect(() => {
     const subscription = AppState.addEventListener('change', async (nextAppState) => {
       if (appState.current.match(/inactive|background/) && nextAppState === 'active') {
-        // App has come to foreground
-        if (isAuthenticated && tokens) {
-          // Check if token is expired or about to expire
-          if (isTokenExpired(tokens.accessTokenExpirationDate) && !isCurrentlyRefreshing()) {
-            console.log('App came to foreground with expired token, refreshing...');
-            setRefreshing(true);
-            const refreshOperation = refresh()
-              .then(() => {
-                console.log('Token refreshed successfully after coming to foreground');
-              })
-              .catch((error) => {
-                console.error('Failed to refresh token after coming to foreground:', error);
-              })
-              .finally(() => {
-                setRefreshing(false);
-              });
-            setRefreshPromise(refreshOperation);
-            await refreshOperation;
-          }
-        }
+        console.log('background refresh');
+        await attemptTokenRefresh('app foregrounded');
       }
       appState.current = nextAppState;
     });
 
     return () => subscription.remove();
-  }, [isAuthenticated, tokens, refresh]);
+  }, []);
 
   useEffect(() => {
     //check if user has changed the language

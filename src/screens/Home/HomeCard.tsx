@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
 import { Theme } from '@theme';
@@ -9,6 +9,7 @@ import { useEventStore, useUserStore } from '@store';
 import { useNavigation } from '@react-navigation/native';
 import { useMemo, memo } from 'react';
 import { getEventDate } from '../../mappings/getEvents';
+import { Pressable } from 'react-native-gesture-handler';
 
 type HomeCardProps = {
   id?: number;
@@ -54,7 +55,7 @@ const HomeCard = (props: HomeCardProps) => {
   ) : (
     <Pressable style={styles.container} onPress={handleCardPress}>
       <FastImage source={{ uri: imageUrl }} style={styles.image} defaultSource={placeholderImage} />
-      <TouchableOpacity
+      <Pressable
         style={styles.favoriteButton}
         hitSlop={{ top: 22, bottom: 22, left: 22, right: 22 }}
         onPress={() => onPressHeart(id)}
@@ -66,7 +67,7 @@ const HomeCard = (props: HomeCardProps) => {
             color={isFavorite ? Theme.colors.purple[500] : Theme.colors.darkBlue[900]}
           />
         </View>
-      </TouchableOpacity>
+      </Pressable>
       <Spacer spacing={8} />
       <Text style={styles.title} numberOfLines={2}>
         {title}
