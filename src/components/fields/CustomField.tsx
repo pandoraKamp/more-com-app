@@ -84,7 +84,7 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
           secureTextEntry={isSecure}
         />
         {secureTextEntry ? (
-          <IconButton name={isSecure ? 'eyeOff' : 'eyeOn'} size={22} onPress={handlePressEye} />
+          <IconButton name={isSecure ? 'eyeOff' : 'eyeOn'} size={24} onPress={handlePressEye} />
         ) : null}
       </View>
       {errorText ? (
