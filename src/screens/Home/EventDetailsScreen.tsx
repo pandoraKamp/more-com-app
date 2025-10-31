@@ -239,8 +239,17 @@ const EventDetailsScreen = ({ navigation }) => {
   };
 
   const onHeaderBackButtonPress = () => {
+    // Helper function to normalize URL by removing '/tickets/' segment, trailing slashes, and hash fragments
+    const normalizeUrl = (urlString: string) => {
+      return urlString
+        .replace(/\/tickets\//, '/') // Remove /tickets/ segment
+        .replace(/#.*$/, '')          // Remove hash fragment
+        .replace(/\/$/, '');          // Remove trailing slash
+    };
+
     if (
       currentUrl === url ||
+      normalizeUrl(currentUrl) === normalizeUrl(url) ||
       currentUrl.includes('order-details') ||
       currentUrl.includes('queue.more.com') ||
       currentUrl === 'https://travel.more.com/aktoploika'
