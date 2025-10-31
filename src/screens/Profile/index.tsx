@@ -51,7 +51,7 @@ export function Profile({ navigation }) {
   if (error) {
     return (
       <ErrorScreen
-        title={t('Oops! Something went wrong.')}
+        title={t('Something went wrong.')}
         subtitle={t('Please sign in again to access your profile.')}
         label={t('Sign in')}
         onPressTryAgain={login}
