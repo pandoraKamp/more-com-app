@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
-    lineHeight: 16,
+    lineHeight: 24,
     includeFontPadding: false,
   },
   label: { color: Theme.colors.purple[500], fontFamily: Theme.fonts.fontFamily.semibold },
