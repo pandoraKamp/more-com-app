@@ -11,14 +11,14 @@
         "attrs": [],
         "isMulticolor": false,
         "isMulticolor2": false,
-        "grid": 0,
+        "colorPermutations": {},
         "tags": ["product"],
-        "colorPermutations": {}
+        "grid": 0
       },
       "attrs": [],
-      "properties": { "order": 328, "id": 4, "name": "product1", "prevSize": 32, "code": 59684 },
+      "properties": { "order": 328, "id": 0, "name": "product1", "prevSize": 32, "code": 59684 },
       "setIdx": 0,
-      "setId": 42,
+      "setId": 4,
       "iconIdx": 0
     },
     {
@@ -37,14 +37,14 @@
         "attrs": [{}, {}, {}, {}, {}, {}, {}, {}, {}],
         "isMulticolor": false,
         "isMulticolor2": false,
-        "grid": 0,
+        "colorPermutations": { "11262255125525525513333331": [{}, {}, {}, {}, {}, {}, {}, {}, {}] },
         "tags": ["calendar"],
-        "colorPermutations": { "11262255125525525513333331": [{}, {}, {}, {}, {}, {}, {}, {}, {}] }
+        "grid": 0
       },
       "attrs": [{}, {}, {}, {}, {}, {}, {}, {}, {}],
-      "properties": { "order": 327, "id": 3, "name": "calendar", "prevSize": 32, "code": 59700 },
+      "properties": { "order": 327, "id": 1, "name": "calendar", "prevSize": 32, "code": 59700 },
       "setIdx": 0,
-      "setId": 42,
+      "setId": 4,
       "iconIdx": 1
     },
     {
@@ -55,14 +55,14 @@
         "attrs": [{}],
         "isMulticolor": false,
         "isMulticolor2": false,
-        "grid": 0,
+        "colorPermutations": { "11262255125525525513333331": [{}] },
         "tags": ["chevron-bold"],
-        "colorPermutations": { "11262255125525525513333331": [{}] }
+        "grid": 0
       },
       "attrs": [{}],
       "properties": { "order": 326, "id": 2, "name": "chevron-bold", "prevSize": 32, "code": 59699 },
       "setIdx": 0,
-      "setId": 42,
+      "setId": 4,
       "iconIdx": 2
     },
     {
@@ -79,14 +79,14 @@
         "attrs": [{}, {}, {}, {}, {}, {}, {}],
         "isMulticolor": false,
         "isMulticolor2": false,
-        "grid": 0,
-        "tags": ["geolocation"]
+        "tags": ["geolocation"],
+        "grid": 0
       },
       "attrs": [{}, {}, {}, {}, {}, {}, {}],
-      "properties": { "order": 324, "id": 1, "name": "geolocation", "prevSize": 32, "code": 59698 },
-      "setIdx": 1,
-      "setId": 41,
-      "iconIdx": 0
+      "properties": { "order": 324, "id": 3, "name": "geolocation", "prevSize": 32, "code": 59698 },
+      "setIdx": 0,
+      "setId": 4,
+      "iconIdx": 3
     },
     {
       "icon": {
@@ -96,14 +96,14 @@
         "attrs": [{}],
         "isMulticolor": false,
         "isMulticolor2": false,
-        "grid": 0,
-        "tags": ["home"]
+        "tags": ["home"],
+        "grid": 0
       },
       "attrs": [{}],
       "properties": { "order": 322, "id": 4, "name": "home", "prevSize": 32, "code": 59697 },
-      "setIdx": 2,
-      "setId": 40,
-      "iconIdx": 0
+      "setIdx": 0,
+      "setId": 4,
+      "iconIdx": 4
     },
     {
       "icon": {
@@ -115,14 +115,14 @@
         "attrs": [{}, {}, {}],
         "isMulticolor": false,
         "isMulticolor2": false,
-        "grid": 0,
-        "tags": ["ticket"]
+        "tags": ["ticket"],
+        "grid": 0
       },
       "attrs": [{}, {}, {}],
-      "properties": { "order": 321, "id": 3, "name": "ticket", "prevSize": 32, "code": 59661 },
-      "setIdx": 2,
-      "setId": 40,
-      "iconIdx": 1
+      "properties": { "order": 321, "id": 5, "name": "ticket", "prevSize": 32, "code": 59661 },
+      "setIdx": 0,
+      "setId": 4,
+      "iconIdx": 5
     },
     {
       "icon": {
@@ -133,14 +133,14 @@
         "attrs": [{}, {}],
         "isMulticolor": false,
         "isMulticolor2": false,
-        "grid": 0,
-        "tags": ["main-search"]
+        "tags": ["main-search"],
+        "grid": 0
       },
       "attrs": [{}, {}],
-      "properties": { "order": 318, "id": 2, "name": "main-search", "prevSize": 32, "code": 59663 },
-      "setIdx": 2,
-      "setId": 40,
-      "iconIdx": 2
+      "properties": { "order": 318, "id": 6, "name": "main-search", "prevSize": 32, "code": 59663 },
+      "setIdx": 0,
+      "setId": 4,
+      "iconIdx": 6
     },
     {
       "icon": {
@@ -152,14 +152,14 @@
         "attrs": [{}, {}, {}],
         "isMulticolor": false,
         "isMulticolor2": false,
-        "grid": 0,
-        "tags": ["profile"]
+        "tags": ["profile"],
+        "grid": 0
       },
       "attrs": [{}, {}, {}],
-      "properties": { "order": 320, "id": 1, "name": "profile", "prevSize": 32, "code": 59669 },
-      "setIdx": 2,
-      "setId": 40,
-      "iconIdx": 3
+      "properties": { "order": 320, "id": 7, "name": "profile", "prevSize": 32, "code": 59669 },
+      "setIdx": 0,
+      "setId": 4,
+      "iconIdx": 7
     },
     {
       "icon": {
@@ -169,14 +169,14 @@
         "attrs": [{}],
         "isMulticolor": false,
         "isMulticolor2": false,
-        "grid": 0,
-        "tags": ["heart"]
+        "tags": ["heart"],
+        "grid": 0
       },
       "attrs": [{}],
-      "properties": { "order": 317, "id": 0, "name": "heart1", "prevSize": 32, "code": 59686 },
-      "setIdx": 2,
-      "setId": 40,
-      "iconIdx": 4
+      "properties": { "order": 317, "id": 8, "name": "heart1", "prevSize": 32, "code": 59686 },
+      "setIdx": 0,
+      "setId": 4,
+      "iconIdx": 8
     },
     {
       "icon": {
@@ -193,10 +193,10 @@
         "grid": 0
       },
       "attrs": [{}, {}, {}],
-      "properties": { "order": 299, "id": 0, "name": "tags", "prevSize": 32, "code": 59696 },
-      "setIdx": 3,
-      "setId": 39,
-      "iconIdx": 0
+      "properties": { "order": 299, "id": 9, "name": "tags", "prevSize": 32, "code": 59696 },
+      "setIdx": 0,
+      "setId": 4,
+      "iconIdx": 9
     },
     {
       "icon": {
@@ -222,10 +222,10 @@
         "grid": 0
       },
       "attrs": [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}],
-      "properties": { "order": 296, "id": 1, "name": "hotel", "prevSize": 32, "code": 59693 },
-      "setIdx": 3,
-      "setId": 39,
-      "iconIdx": 1
+      "properties": { "order": 296, "id": 10, "name": "hotel", "prevSize": 32, "code": 59693 },
+      "setIdx": 0,
+      "setId": 4,
+      "iconIdx": 10
     },
     {
       "icon": {
@@ -240,10 +240,10 @@
         "grid": 0
       },
       "attrs": [{}],
-      "properties": { "order": 295, "id": 2, "name": "gps-1", "prevSize": 32, "code": 59692 },
-      "setIdx": 3,
-      "setId": 39,
-      "iconIdx": 2
+      "properties": { "order": 295, "id": 11, "name": "gps-1", "prevSize": 32, "code": 59692 },
+      "setIdx": 0,
+      "setId": 4,
+      "iconIdx": 11
     },
     {
       "icon": {
@@ -266,10 +266,10 @@
         "grid": 0
       },
       "attrs": [{}, {}, {}, {}, {}, {}, {}, {}, {}],
-      "properties": { "order": 294, "id": 3, "name": "filters-horizontal", "prevSize": 32, "code": 59691 },
-      "setIdx": 3,
-      "setId": 39,
-      "iconIdx": 3
+      "properties": { "order": 294, "id": 12, "name": "filters-horizontal", "prevSize": 32, "code": 59691 },
+      "setIdx": 0,
+      "setId": 4,
+      "iconIdx": 12
     },
     {
       "icon": {
@@ -284,10 +284,10 @@
         "grid": 0
       },
       "attrs": [{}],
-      "properties": { "order": 293, "id": 4, "name": "filled_heart", "prevSize": 32, "code": 59690 },
-      "setIdx": 3,
-      "setId": 39,
-      "iconIdx": 4
+      "properties": { "order": 293, "id": 13, "name": "filled_heart", "prevSize": 32, "code": 59690 },
+      "setIdx": 0,
+      "setId": 4,
+      "iconIdx": 13
     },
     {
       "icon": {
@@ -302,10 +302,10 @@
         "grid": 0
       },
       "attrs": [{}, {}],
-      "properties": { "order": 292, "id": 5, "name": "location-marker", "prevSize": 32, "code": 59687 },
-      "setIdx": 3,
-      "setId": 39,
-      "iconIdx": 5
+      "properties": { "order": 292, "id": 14, "name": "location-marker", "prevSize": 32, "code": 59687 },
+      "setIdx": 0,
+      "setId": 4,
+      "iconIdx": 14
     },
     {
       "icon": {
@@ -322,10 +322,10 @@
         "grid": 0
       },
       "attrs": [{}, {}, {}, {}],
-      "properties": { "order": 283, "id": 7, "name": "multiple-passengers", "prevSize": 32, "code": 59665 },
-      "setIdx": 3,
-      "setId": 39,
-      "iconIdx": 7
+      "properties": { "order": 283, "id": 15, "name": "multiple-passengers", "prevSize": 32, "code": 59665 },
+      "setIdx": 0,
+      "setId": 4,
+      "iconIdx": 15
     },
     {
       "icon": {
@@ -342,10 +342,10 @@
         "grid": 0
       },
       "attrs": [{}, {}, {}, {}],
-      "properties": { "order": 282, "id": 8, "name": "multiple-tickets", "prevSize": 32, "code": 59685 },
-      "setIdx": 3,
-      "setId": 39,
-      "iconIdx": 8
+      "properties": { "order": 282, "id": 16, "name": "multiple-tickets", "prevSize": 32, "code": 59685 },
+      "setIdx": 0,
+      "setId": 4,
+      "iconIdx": 16
     },
     {
       "icon": {
@@ -362,10 +362,10 @@
         "grid": 0
       },
       "attrs": [],
-      "properties": { "order": 244, "id": 9, "name": "product", "prevSize": 32, "code": 59683 },
-      "setIdx": 3,
-      "setId": 39,
-      "iconIdx": 9
+      "properties": { "order": 244, "id": 17, "name": "product", "prevSize": 32, "code": 59683 },
+      "setIdx": 0,
+      "setId": 4,
+      "iconIdx": 17
     },
     {
       "icon": {
@@ -382,10 +382,10 @@
         "grid": 0
       },
       "attrs": [{}, {}, {}, {}],
-      "properties": { "order": 245, "id": 10, "name": "boat_front", "prevSize": 32, "code": 59682 },
-      "setIdx": 3,
-      "setId": 39,
-      "iconIdx": 10
+      "properties": { "order": 245, "id": 18, "name": "boat_front", "prevSize": 32, "code": 59682 },
+      "setIdx": 0,
+      "setId": 4,
+      "iconIdx": 18
     },
     {
       "icon": {
@@ -402,10 +402,10 @@
         "grid": 0
       },
       "attrs": [],
-      "properties": { "order": 246, "id": 11, "name": "user", "prevSize": 32, "code": 59681 },
-      "setIdx": 3,
-      "setId": 39,
-      "iconIdx": 11
+      "properties": { "order": 246, "id": 19, "name": "user", "prevSize": 32, "code": 59681 },
+      "setIdx": 0,
+      "setId": 4,
+      "iconIdx": 19
     },
     {
       "icon": {
@@ -425,49 +425,10 @@
         "grid": 0
       },
       "attrs": [],
-      "properties": { "order": 247, "id": 12, "name": "car", "prevSize": 32, "code": 59680 },
-      "setIdx": 3,
-      "setId": 39,
-      "iconIdx": 12
-    },
-    {
-      "icon": {
-        "paths": [
-          "M293.774 487.887c-4.929 7.070-7.57 15.495-7.57 24.111s2.647 17.041 7.57 24.11c29.993 42.439 81.401 106.616 149.077 159.867 67.814 53.347 149.104 93.539 239.78 93.539s171.967-40.192 239.784-93.539c67.68-53.24 119.095-117.413 149.077-159.865 4.929-7.070 7.569-15.495 7.569-24.112s-2.646-17.043-7.569-24.113c-29.988-42.44-81.397-106.616-149.077-159.865-67.814-53.347-149.108-93.536-239.784-93.536s-171.964 40.189-239.78 93.536c-67.68 53.241-119.097 117.415-149.077 159.867zM393.826 265.7c75.899-59.708 174.080-110.502 288.807-110.502s212.898 50.794 288.806 110.502c75.981 59.779 132.496 130.677 164.88 176.522l0.111 0.154c14.281 20.404 21.926 44.711 21.926 69.623s-7.648 49.217-21.926 69.622l-0.111 0.154c-32.384 45.845-88.898 116.742-164.88 176.522-75.896 59.707-174.079 110.504-288.806 110.504s-212.898-50.797-288.807-110.504c-75.979-59.779-132.497-130.677-164.879-176.522l-0.111-0.154c-14.277-20.404-21.929-44.711-21.929-69.622s7.652-49.217 21.929-69.623l0.109-0.154c32.383-45.845 88.901-116.742 164.88-176.522z",
-          "M682.633 393.071c-65.682 0-118.929 53.247-118.929 118.929s53.247 118.929 118.929 118.929c65.682 0 118.929-53.247 118.929-118.929s-53.247-118.929-118.929-118.929zM484.409 512c0-109.472 88.745-198.226 198.226-198.226s198.226 88.745 198.226 198.226c0 109.472-88.748 198.226-198.226 198.226s-198.226-88.745-198.226-198.226z"
-        ],
-        "width": 1365,
-        "attrs": [{}, {}],
-        "isMulticolor": false,
-        "isMulticolor2": false,
-        "tags": ["Vector"],
-        "grid": 0
-      },
-      "attrs": [{}, {}],
-      "properties": { "order": 252, "id": 13, "name": "eyeOn", "prevSize": 32, "code": 59678 },
-      "setIdx": 3,
-      "setId": 39,
-      "iconIdx": 13
-    },
-    {
-      "icon": {
-        "paths": [
-          "M220.009 491.271c-4.238 6.082-6.507 13.312-6.507 20.731s2.268 14.649 6.507 20.73c25.776 36.484 69.962 91.635 128.126 137.401 58.279 45.851 128.15 80.385 206.084 80.385s147.802-34.541 206.083-80.385c58.168-45.765 102.359-100.915 128.128-137.399 4.238-6.082 6.506-13.313 6.506-20.732s-2.268-14.65-6.506-20.732c-25.78-36.484-69.966-91.634-128.128-137.399-58.281-45.851-128.149-80.385-206.083-80.385s-147.805 34.541-206.084 80.385c-58.168 45.766-102.359 100.917-128.126 137.401zM306.004 300.315c65.233-51.314 149.612-94.973 248.214-94.973s182.978 43.658 248.217 94.973c65.312 51.372 113.88 112.317 141.711 151.713l0.089 0.123c12.271 17.54 18.844 38.43 18.844 59.837s-6.587 42.297-18.844 59.836l-0.089 0.123c-27.832 39.402-76.398 100.341-141.711 151.717-65.239 51.313-149.612 94.969-248.217 94.969s-182.981-43.66-248.214-94.969c-65.311-51.376-113.88-112.32-141.711-151.717l-0.089-0.123c-12.275-17.54-18.846-38.43-18.846-59.837s6.586-42.297 18.847-59.837l0.088-0.123c27.832-39.402 76.4-100.341 141.711-151.713z",
-          "M554.218 409.786c-56.458 0-102.215 45.77-102.215 102.215s45.771 102.215 102.215 102.215c56.459 0 102.215-45.771 102.215-102.215s-45.77-102.215-102.215-102.215zM383.86 512.001c0-94.094 76.276-170.371 170.371-170.371s170.371 76.275 170.371 170.371c0 94.094-76.276 170.371-170.371 170.371s-170.371-76.274-170.371-170.371z",
-          "M943.138 171.27l-729.651 729.649-48.189-48.188 729.652-729.651 48.188 48.19z"
-        ],
-        "width": 1097,
-        "attrs": [{}, {}, {}],
-        "isMulticolor": false,
-        "isMulticolor2": false,
-        "tags": ["Vector"],
-        "grid": 0
-      },
-      "attrs": [{}, {}, {}],
-      "properties": { "order": 253, "id": 14, "name": "eyeOff", "prevSize": 32, "code": 59679 },
-      "setIdx": 3,
-      "setId": 39,
-      "iconIdx": 14
+      "properties": { "order": 247, "id": 20, "name": "car", "prevSize": 32, "code": 59680 },
+      "setIdx": 0,
+      "setId": 4,
+      "iconIdx": 20
     },
     {
       "icon": {
@@ -482,10 +443,10 @@
         "grid": 0
       },
       "attrs": [{}],
-      "properties": { "order": 254, "id": 15, "name": "xmark-circle", "prevSize": 32, "code": 59677 },
-      "setIdx": 3,
-      "setId": 39,
-      "iconIdx": 15
+      "properties": { "order": 254, "id": 23, "name": "xmark-circle", "prevSize": 32, "code": 59677 },
+      "setIdx": 0,
+      "setId": 4,
+      "iconIdx": 23
     },
     {
       "icon": {
@@ -499,10 +460,47 @@
         "grid": 0
       },
       "attrs": [{}],
-      "properties": { "order": 255, "id": 16, "name": "c-check-4", "prevSize": 32, "code": 59689 },
-      "setIdx": 3,
-      "setId": 39,
-      "iconIdx": 16
+      "properties": { "order": 255, "id": 24, "name": "c-check-4", "prevSize": 32, "code": 59689 },
+      "setIdx": 0,
+      "setId": 4,
+      "iconIdx": 24
+    },
+    {
+      "icon": {
+        "paths": [
+          "M269.423 522.027c-3.183 4.57-4.89 10.001-4.89 15.573 0 5.568 1.707 10.999 4.89 15.569 19.364 27.409 52.563 68.847 96.268 103.232 43.788 34.445 96.282 60.399 154.834 60.399s111.044-25.954 154.833-60.399c43.703-34.385 76.902-75.823 96.269-103.232 3.183-4.565 4.89-10.001 4.89-15.569 0-5.572-1.707-11.008-4.89-15.573-19.366-27.409-52.565-68.847-96.269-103.23-43.789-34.447-96.282-60.399-154.833-60.399s-111.046 25.951-154.834 60.399c-43.704 34.383-76.903 75.821-96.268 103.23zM334.034 378.556c49.012-38.557 112.409-71.358 186.491-71.358s137.481 32.801 186.492 71.358c49.067 38.6 85.559 84.381 106.47 113.988l0.068 0.098c9.216 13.18 14.161 28.873 14.161 44.958 0 16.081-4.945 31.778-14.161 44.954l-0.068 0.098c-20.911 29.606-57.404 75.388-106.47 113.988-49.011 38.558-112.41 71.36-186.492 71.36s-137.478-32.802-186.491-71.36c-49.066-38.601-85.56-84.382-106.47-113.988l-0.068-0.094v-0.004c-9.218-13.175-14.162-28.873-14.162-44.954 0-16.085 4.944-31.778 14.162-44.958l0.068-0.098c20.911-29.606 57.405-75.388 106.47-113.988z",
+          "M520.542 460.8c-42.415 0-76.8 34.385-76.8 76.8s34.385 76.8 76.8 76.8c42.415 0 76.8-34.385 76.8-76.8s-34.385-76.8-76.8-76.8zM392.542 537.6c0-70.694 57.306-128.001 128-128.001 70.69 0 128 57.306 128 128.001 0 70.69-57.31 128-128 128-70.694 0-128-57.31-128-128z",
+          "M794.62 263.498c9.997 9.997 9.997 26.206 0 36.204l-512.001 512.002c-9.997 9.997-26.206 9.997-36.204 0s-9.998-26.206 0-36.207l511.998-511.998c10.001-9.998 26.21-9.998 36.207 0z"
+        ],
+        "attrs": [{}, {}, {}],
+        "isMulticolor": false,
+        "isMulticolor2": false,
+        "grid": 0,
+        "tags": ["eyeOff"]
+      },
+      "attrs": [{}, {}, {}],
+      "properties": { "order": 6, "id": 3, "name": "eyeOff", "prevSize": 32, "code": 59660 },
+      "setIdx": 2,
+      "setId": 2,
+      "iconIdx": 0
+    },
+    {
+      "icon": {
+        "paths": [
+          "M269.423 513.493c-3.183 4.57-4.89 10.005-4.89 15.573s1.707 11.004 4.89 15.573c19.364 27.405 52.563 68.847 96.268 103.228 43.788 34.449 96.282 60.399 154.834 60.399s111.044-25.95 154.833-60.399c43.703-34.381 76.902-75.819 96.269-103.228 3.183-4.57 4.89-10.005 4.89-15.573s-1.707-11.004-4.89-15.573c-19.366-27.409-52.565-68.847-96.269-103.228-43.789-34.447-96.282-60.399-154.833-60.399s-111.046 25.951-154.834 60.399c-43.704 34.381-76.903 75.823-96.268 103.228zM334.034 370.025c49.012-38.557 112.409-71.358 186.491-71.358s137.481 32.801 186.492 71.358c49.067 38.599 85.559 84.384 106.47 113.986l0.068 0.098c9.216 13.18 14.161 28.873 14.161 44.958s-4.945 31.778-14.161 44.958l-0.068 0.098c-20.911 29.602-57.404 75.388-106.47 113.984-49.011 38.558-112.41 71.36-186.492 71.36s-137.478-32.802-186.491-71.36c-49.066-38.596-85.56-84.382-106.47-113.984l-0.068-0.098c-9.218-13.18-14.162-28.873-14.162-44.958s4.944-31.778 14.162-44.958l0.068-0.098c20.911-29.602 57.405-75.386 106.47-113.986z",
+          "M520.542 452.267c-42.415 0-76.8 34.385-76.8 76.8s34.385 76.8 76.8 76.8c42.415 0 76.8-34.385 76.8-76.8s-34.385-76.8-76.8-76.8zM392.542 529.067c0-70.69 57.306-127.999 128-127.999 70.69 0 128 57.309 128 127.999 0 70.694-57.31 128-128 128-70.694 0-128-57.306-128-128z"
+        ],
+        "attrs": [{}, {}],
+        "isMulticolor": false,
+        "isMulticolor2": false,
+        "grid": 0,
+        "tags": ["eyeOn"]
+      },
+      "attrs": [{}, {}],
+      "properties": { "order": 7, "id": 2, "name": "eyeOn", "prevSize": 32, "code": 59666 },
+      "setIdx": 2,
+      "setId": 2,
+      "iconIdx": 1
     },
     {
       "icon": {
@@ -517,8 +515,8 @@
       },
       "attrs": [{}],
       "properties": { "order": 298, "id": 0, "name": "checkbox-true", "prevSize": 32, "code": 59695 },
-      "setIdx": 4,
-      "setId": 38,
+      "setIdx": 1,
+      "setId": 3,
       "iconIdx": 0
     },
     {
@@ -535,8 +533,8 @@
       },
       "attrs": [],
       "properties": { "order": 297, "id": 1, "name": "checkbox-false", "prevSize": 32, "code": 59694 },
-      "setIdx": 4,
-      "setId": 38,
+      "setIdx": 1,
+      "setId": 3,
       "iconIdx": 1
     },
     {
@@ -552,8 +550,8 @@
       },
       "attrs": [{}],
       "properties": { "order": 248, "id": 2, "name": "profile-notification-bell", "prevSize": 32, "code": 59670 },
-      "setIdx": 4,
-      "setId": 38,
+      "setIdx": 1,
+      "setId": 3,
       "iconIdx": 2
     },
     {
@@ -569,8 +567,8 @@
       },
       "attrs": [{}],
       "properties": { "order": 251, "id": 3, "name": "profile-gear", "prevSize": 32, "code": 59671 },
-      "setIdx": 4,
-      "setId": 38,
+      "setIdx": 1,
+      "setId": 3,
       "iconIdx": 3
     },
     {
@@ -586,8 +584,8 @@
       },
       "attrs": [{}],
       "properties": { "order": 256, "id": 4, "name": "profile-account", "prevSize": 32, "code": 59672 },
-      "setIdx": 4,
-      "setId": 38,
+      "setIdx": 1,
+      "setId": 3,
       "iconIdx": 4
     },
     {
@@ -603,8 +601,8 @@
       },
       "attrs": [{}],
       "properties": { "order": 259, "id": 5, "name": "profile-profile", "prevSize": 32, "code": 59673 },
-      "setIdx": 4,
-      "setId": 38,
+      "setIdx": 1,
+      "setId": 3,
       "iconIdx": 5
     },
     {
@@ -620,8 +618,8 @@
       },
       "attrs": [{}],
       "properties": { "order": 262, "id": 6, "name": "profile-shipping", "prevSize": 32, "code": 59674 },
-      "setIdx": 4,
-      "setId": 38,
+      "setIdx": 1,
+      "setId": 3,
       "iconIdx": 6
     },
     {
@@ -637,8 +635,8 @@
       },
       "attrs": [{}],
       "properties": { "order": 260, "id": 7, "name": "profile-support", "prevSize": 32, "code": 59675 },
-      "setIdx": 4,
-      "setId": 38,
+      "setIdx": 1,
+      "setId": 3,
       "iconIdx": 7
     },
     {
@@ -654,8 +652,8 @@
       },
       "attrs": [{}],
       "properties": { "order": 264, "id": 8, "name": "profile-ticket", "prevSize": 32, "code": 59676 },
-      "setIdx": 4,
-      "setId": 38,
+      "setIdx": 1,
+      "setId": 3,
       "iconIdx": 8
     },
     {
@@ -670,10 +668,10 @@
         "grid": 16
       },
       "attrs": [{}],
-      "properties": { "order": 268, "id": 10, "name": "bin", "prevSize": 32, "code": 59648 },
-      "setIdx": 4,
-      "setId": 38,
-      "iconIdx": 10
+      "properties": { "order": 268, "id": 9, "name": "bin", "prevSize": 32, "code": 59648 },
+      "setIdx": 1,
+      "setId": 3,
+      "iconIdx": 9
     },
     {
       "icon": {
@@ -687,10 +685,10 @@
         "grid": 16
       },
       "attrs": [{}],
-      "properties": { "order": 271, "id": 11, "name": "camera", "prevSize": 32, "code": 59649 },
-      "setIdx": 4,
-      "setId": 38,
-      "iconIdx": 11
+      "properties": { "order": 271, "id": 10, "name": "camera", "prevSize": 32, "code": 59649 },
+      "setIdx": 1,
+      "setId": 3,
+      "iconIdx": 10
     },
     {
       "icon": {
@@ -704,10 +702,10 @@
         "grid": 16
       },
       "attrs": [{}],
-      "properties": { "order": 272, "id": 12, "name": "check-rounded", "prevSize": 32, "code": 59650 },
-      "setIdx": 4,
-      "setId": 38,
-      "iconIdx": 12
+      "properties": { "order": 272, "id": 11, "name": "check-rounded", "prevSize": 32, "code": 59650 },
+      "setIdx": 1,
+      "setId": 3,
+      "iconIdx": 11
     },
     {
       "icon": {
@@ -721,10 +719,10 @@
         "grid": 16
       },
       "attrs": [{}],
-      "properties": { "order": 274, "id": 13, "name": "check", "prevSize": 32, "code": 59651 },
-      "setIdx": 4,
-      "setId": 38,
-      "iconIdx": 13
+      "properties": { "order": 274, "id": 12, "name": "check", "prevSize": 32, "code": 59651 },
+      "setIdx": 1,
+      "setId": 3,
+      "iconIdx": 12
     },
     {
       "icon": {
@@ -738,10 +736,10 @@
         "grid": 16
       },
       "attrs": [{}],
-      "properties": { "order": 275, "id": 14, "name": "chevron-down", "prevSize": 32, "code": 59652 },
-      "setIdx": 4,
-      "setId": 38,
-      "iconIdx": 14
+      "properties": { "order": 275, "id": 13, "name": "chevron-down", "prevSize": 32, "code": 59652 },
+      "setIdx": 1,
+      "setId": 3,
+      "iconIdx": 13
     },
     {
       "icon": {
@@ -755,10 +753,10 @@
         "grid": 16
       },
       "attrs": [{}],
-      "properties": { "order": 276, "id": 15, "name": "chevron-left", "prevSize": 32, "code": 59653 },
-      "setIdx": 4,
-      "setId": 38,
-      "iconIdx": 15
+      "properties": { "order": 276, "id": 14, "name": "chevron-left", "prevSize": 32, "code": 59653 },
+      "setIdx": 1,
+      "setId": 3,
+      "iconIdx": 14
     },
     {
       "icon": {
@@ -772,10 +770,10 @@
         "grid": 16
       },
       "attrs": [{}],
-      "properties": { "order": 277, "id": 16, "name": "chevron-right", "prevSize": 32, "code": 59654 },
-      "setIdx": 4,
-      "setId": 38,
-      "iconIdx": 16
+      "properties": { "order": 277, "id": 15, "name": "chevron-right", "prevSize": 32, "code": 59654 },
+      "setIdx": 1,
+      "setId": 3,
+      "iconIdx": 15
     },
     {
       "icon": {
@@ -789,10 +787,10 @@
         "grid": 16
       },
       "attrs": [{}],
-      "properties": { "order": 278, "id": 17, "name": "chevron-up", "prevSize": 32, "code": 59655 },
-      "setIdx": 4,
-      "setId": 38,
-      "iconIdx": 17
+      "properties": { "order": 278, "id": 16, "name": "chevron-up", "prevSize": 32, "code": 59655 },
+      "setIdx": 1,
+      "setId": 3,
+      "iconIdx": 16
     },
     {
       "icon": {
@@ -806,10 +804,10 @@
         "grid": 16
       },
       "attrs": [{}],
-      "properties": { "order": 279, "id": 18, "name": "context", "prevSize": 32, "code": 59656 },
-      "setIdx": 4,
-      "setId": 38,
-      "iconIdx": 18
+      "properties": { "order": 279, "id": 17, "name": "context", "prevSize": 32, "code": 59656 },
+      "setIdx": 1,
+      "setId": 3,
+      "iconIdx": 17
     },
     {
       "icon": {
@@ -823,10 +821,10 @@
         "grid": 16
       },
       "attrs": [{}],
-      "properties": { "order": 280, "id": 19, "name": "cross", "prevSize": 32, "code": 59657 },
-      "setIdx": 4,
-      "setId": 38,
-      "iconIdx": 19
+      "properties": { "order": 280, "id": 18, "name": "cross", "prevSize": 32, "code": 59657 },
+      "setIdx": 1,
+      "setId": 3,
+      "iconIdx": 18
     },
     {
       "icon": {
@@ -840,10 +838,10 @@
         "grid": 16
       },
       "attrs": [{}],
-      "properties": { "order": 281, "id": 20, "name": "edit", "prevSize": 32, "code": 59658 },
-      "setIdx": 4,
-      "setId": 38,
-      "iconIdx": 20
+      "properties": { "order": 281, "id": 19, "name": "edit", "prevSize": 32, "code": 59658 },
+      "setIdx": 1,
+      "setId": 3,
+      "iconIdx": 19
     },
     {
       "icon": {
@@ -857,27 +855,10 @@
         "grid": 16
       },
       "attrs": [{}],
-      "properties": { "order": 313, "id": 21, "name": "heart", "prevSize": 32, "code": 59659 },
-      "setIdx": 4,
-      "setId": 38,
-      "iconIdx": 21
-    },
-    {
-      "icon": {
-        "paths": [
-          "M756.907 233.216c-2.816 1.451-25.557 22.997-50.517 47.872l-45.355 45.184-19.499-10.24c-38.187-20.053-69.077-29.44-108.203-32.939-80.512-7.168-158.677 24.064-236.373 94.464-30.165 27.307-74.709 80.683-84.352 101.077-9.515 20.139-9.515 46.592 0 66.731 10.027 21.205 55.637 75.435 87.211 103.637 10.624 9.515 19.328 17.707 19.328 18.261 0 0.512-18.475 19.328-41.088 41.856-22.571 22.528-42.539 43.819-44.373 47.275-4.224 8.107-4.181 15.147 0.171 23.595 5.973 11.776 21.163 16.768 32.896 10.88 2.987-1.536 25.899-23.083 50.859-47.957l45.397-45.141 19.456 10.197c38.187 20.011 68.011 29.099 107.776 32.811 80.256 7.509 158.933-23.808 236.8-94.336 30.165-27.307 74.709-80.683 84.352-101.077 9.515-20.139 9.515-46.592 0-66.731-10.027-21.205-55.637-75.435-87.211-103.637-10.624-9.515-19.328-17.707-19.328-18.261 0-0.512 18.475-19.328 41.088-41.856 22.571-22.528 42.539-43.819 44.373-47.275 4.224-8.107 4.181-15.147-0.171-23.595-5.973-11.776-21.632-16.853-33.237-10.795zM543.147 335.445c22.528 3.925 42.283 10.155 62.421 19.627l18.091 8.533-20.565 20.565-20.523 20.565-10.965-6.016c-18.517-10.112-34.731-13.781-60.459-13.653-25.856 0.128-41.472 3.968-61.483 15.061-16 8.875-40.661 33.536-49.536 49.536-11.093 20.011-14.933 35.627-15.061 61.483-0.128 25.728 3.541 41.941 13.653 60.459l6.016 10.965-47.787 47.787-8.235-6.656c-23.040-18.731-57.643-55.509-77.739-82.688-19.797-26.795-19.883-30.976-0.683-57.173 25.515-34.859 65.621-75.264 98.347-99.072 36.011-26.197 71.936-42.155 110.976-49.28 17.451-3.157 45.568-3.2 63.531-0.043zM675.669 400.64c22.827 18.517 56.917 54.869 77.995 83.2 19.2 25.728 19.2 30.165 0.043 56.32-19.328 26.411-47.957 57.173-73.6 79.104-27.605 23.637-47.616 36.949-74.496 49.621-62.464 29.483-124.757 29.483-187.179 0.043l-18.091-8.533 20.565-20.565 20.523-20.565 10.965 6.016c18.517 10.112 34.731 13.781 60.459 13.653 25.685-0.128 41.685-4.011 60.629-14.635 29.141-16.384 51.627-44.203 61.184-75.563 3.456-11.349 4.181-17.493 4.267-35.883 0.128-26.112-2.389-37.717-12.587-57.984l-6.869-13.611 23.467-23.509c12.928-12.928 23.765-23.509 24.149-23.509s4.267 2.859 8.576 6.4zM531.499 437.803c5.461 1.408 10.709 3.072 11.648 3.627 0.896 0.555-21.248 23.979-49.237 51.968-28.032 28.032-51.499 50.389-52.181 49.707s-2.432-5.803-3.883-11.392c-14.763-56.832 36.949-108.672 93.653-93.909zM586.155 492.288c14.763 56.832-36.949 108.672-93.653 93.909-5.461-1.408-10.709-3.072-11.648-3.627-0.896-0.555 21.248-23.979 49.237-51.968 28.032-28.032 51.499-50.389 52.181-49.707s2.432 5.803 3.883 11.392z"
-        ],
-        "attrs": [{}],
-        "isMulticolor": false,
-        "isMulticolor2": false,
-        "tags": ["hide"],
-        "grid": 16
-      },
-      "attrs": [{}],
-      "properties": { "order": 250, "id": 22, "name": "hide", "prevSize": 32, "code": 59660 },
-      "setIdx": 4,
-      "setId": 38,
-      "iconIdx": 22
+      "properties": { "order": 313, "id": 20, "name": "heart", "prevSize": 32, "code": 59659 },
+      "setIdx": 1,
+      "setId": 3,
+      "iconIdx": 20
     },
     {
       "icon": {
@@ -891,10 +872,10 @@
         "grid": 16
       },
       "attrs": [{}],
-      "properties": { "order": 258, "id": 24, "name": "images", "prevSize": 32, "code": 59662 },
-      "setIdx": 4,
-      "setId": 38,
-      "iconIdx": 24
+      "properties": { "order": 258, "id": 22, "name": "images", "prevSize": 32, "code": 59662 },
+      "setIdx": 1,
+      "setId": 3,
+      "iconIdx": 22
     },
     {
       "icon": {
@@ -908,27 +889,10 @@
         "grid": 16
       },
       "attrs": [{}],
-      "properties": { "order": 263, "id": 26, "name": "search", "prevSize": 32, "code": 59664 },
-      "setIdx": 4,
-      "setId": 38,
-      "iconIdx": 26
-    },
-    {
-      "icon": {
-        "paths": [
-          "M484.48 283.477c-86.827 8.405-178.56 68.907-252.928 166.784-17.237 22.699-22.528 33.024-25.259 49.579-2.432 14.933-0.085 32.043 6.315 45.525 9.643 20.395 54.187 73.771 84.352 101.077 51.072 46.251 103.467 76.288 153.728 88.149 95.317 22.443 186.283-6.571 276.352-88.149 30.165-27.307 74.709-80.683 84.352-101.077 6.4-13.483 8.747-30.592 6.315-45.525-2.731-16.555-8.021-26.88-25.259-49.579-64.64-85.077-143.531-142.976-219.307-160.896-29.696-6.997-57.728-8.875-88.661-5.888zM543.147 335.445c39.936 6.955 75.52 22.613 112.213 49.323 32.896 23.936 70.955 62.293 98.304 99.072 19.2 25.771 19.2 30.165 0.043 56.32-25.515 34.859-65.621 75.264-98.347 99.072-46.549 33.877-96.427 51.968-143.36 51.968s-96.811-18.091-143.36-51.968c-32.725-23.808-72.832-64.213-98.347-99.072-19.029-26.027-19.029-30.293 0-56.32 25.515-34.859 65.621-75.264 98.347-99.072 36.011-26.197 71.936-42.155 110.976-49.28 17.451-3.157 45.568-3.2 63.531-0.043zM490.624 385.707c-48.128 8.747-87.168 43.264-101.291 89.557-3.541 11.648-4.181 17.195-4.181 36.736 0 26.795 3.627 41.899 14.976 62.336 8.875 16 33.536 40.661 49.536 49.536 20.437 11.349 35.541 14.976 62.336 14.976 19.541 0 25.088-0.64 36.736-4.181 40.704-12.416 73.557-45.269 85.931-85.931 5.333-17.664 6.059-51.669 1.451-69.163-11.051-41.856-46.123-77.995-87.381-90.069-15.403-4.523-43.904-6.357-58.112-3.797zM531.712 437.845c32.939 8.576 57.088 39.936 57.088 74.155 0 41.856-34.944 76.8-76.8 76.8-34.219 0-65.579-24.149-74.155-57.088-14.805-56.917 36.949-108.672 93.867-93.867z"
-        ],
-        "attrs": [{}],
-        "isMulticolor": false,
-        "isMulticolor2": false,
-        "tags": ["view"],
-        "grid": 16
-      },
-      "attrs": [{}],
-      "properties": { "order": 266, "id": 28, "name": "view", "prevSize": 32, "code": 59666 },
-      "setIdx": 4,
-      "setId": 38,
-      "iconIdx": 28
+      "properties": { "order": 263, "id": 23, "name": "search", "prevSize": 32, "code": 59664 },
+      "setIdx": 1,
+      "setId": 3,
+      "iconIdx": 23
     },
     {
       "icon": {
@@ -942,10 +906,10 @@
         "grid": 16
       },
       "attrs": [{}],
-      "properties": { "order": 269, "id": 29, "name": "zoom-in", "prevSize": 32, "code": 59667 },
-      "setIdx": 4,
-      "setId": 38,
-      "iconIdx": 29
+      "properties": { "order": 269, "id": 25, "name": "zoom-in", "prevSize": 32, "code": 59667 },
+      "setIdx": 1,
+      "setId": 3,
+      "iconIdx": 25
     },
     {
       "icon": {
@@ -959,10 +923,10 @@
         "grid": 16
       },
       "attrs": [{}],
-      "properties": { "order": 270, "id": 30, "name": "zoom-out", "prevSize": 32, "code": 59668 },
-      "setIdx": 4,
-      "setId": 38,
-      "iconIdx": 30
+      "properties": { "order": 270, "id": 26, "name": "zoom-out", "prevSize": 32, "code": 59668 },
+      "setIdx": 1,
+      "setId": 3,
+      "iconIdx": 26
     },
     {
       "icon": {
@@ -978,15 +942,15 @@
       "attrs": [{}],
       "properties": {
         "order": 273,
-        "id": 31,
+        "id": 27,
         "name": "warning-sign",
         "prevSize": 32,
         "code": 59688,
         "codes": [59688, 59689, 59690, 59691, 59692]
       },
-      "setIdx": 4,
-      "setId": 38,
-      "iconIdx": 31
+      "setIdx": 1,
+      "setId": 3,
+      "iconIdx": 27
     }
   ],
   "height": 1024,
