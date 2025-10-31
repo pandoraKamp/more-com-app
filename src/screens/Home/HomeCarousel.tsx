@@ -112,6 +112,7 @@ const HomeCarousel = (props: Props) => {
           />
         </View>
       ) : null}
+      <Spacer spacing={24} />
     </>
   );
 };
