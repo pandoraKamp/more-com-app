@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
-import { FlatList, View } from 'react-native';
+import { FlatList } from 'react-native';
 import { useT } from '@transifex/react';
-import { CommonActions } from '@react-navigation/native';
 
 import { useEventStore, useUserStore } from '@store';
 
@@ -13,7 +12,6 @@ import Spacer from '@components/Spacer';
 
 import { Country } from '@types';
 import { getCountries } from '../../../constants/home';
-import { PROFILE_ROUTES } from '../../../constants/routes';
 
 const SelectCountry = ({ navigation }) => {
   const t = useT();
@@ -25,16 +23,11 @@ const SelectCountry = ({ navigation }) => {
     setSelectedCountry(item);
     resetStore();
 
-    // Reset ProfileStack to initial state before navigating away
-    navigation.dispatch(
-      CommonActions.reset({
-        index: 0,
-        routes: [{ name: PROFILE_ROUTES.PROFILE }],
-      })
-    );
+    // Pop to the top of ProfileStack to go back to Profile screen
+    navigation.popToTop();
 
     // Navigate to HomeStack
-    navigation.getParent()?.navigate('HomeStack', { screen: 'Home' });
+    navigation.getParent()?.getParent()?.navigate('HomeStack', { screen: 'Home' });
   };
 
   const renderItem = useMemo(
