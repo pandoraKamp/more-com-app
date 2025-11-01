@@ -9,6 +9,7 @@ import { ActionSheetRef } from 'react-native-actions-sheet';
 
 import { isTokenExpired } from '../../../App';
 import { setRefreshing, setRefreshPromise } from '@api/tokenRefreshManager';
+import { useT } from '@transifex/react';
 
 import { useAuthStore, useUserStore } from '@store';
 import { useFavourites } from '../../hooks/useFavourites';
@@ -26,6 +27,7 @@ import {
 import LoginPrompt from '@screens/Search/LoginPrompt';
 import LoaderOverlay from '@components/LoaderOverlay';
 import EventDetailsHeader from './components/EventDetailsHeader';
+import ErrorScreen from '@components/errorHandling/ErrorScreen';
 
 import { Theme } from '@theme';
 
@@ -59,10 +61,12 @@ const EventDetailsScreen = ({ navigation }) => {
   const [reservationUrl, setReservationUrl] = useState<string | null>(null);
   const [blockChallengeNavigation, setBlockChallengeNavigation] = useState(false);
   const [webViewKey, setWebViewKey] = useState(0);
+  const [showError, setShowError] = useState(false);
   const previousAuthCookie = useRef<string | undefined>(authCookie);
   const { fetchFavourites } = useFavourites({ autoLoad: false });
   const scrollY = useRef(0);
   const buttonTranslateY = useRef(new Animated.Value(0)).current;
+  const t = useT();
 
   useEffect(() => {
     const unsubscribe = navigation.addListener('beforeRemove', fetchFavourites);
@@ -243,8 +247,8 @@ const EventDetailsScreen = ({ navigation }) => {
     const normalizeUrl = (urlString: string) => {
       return urlString
         .replace(/\/tickets\//, '/') // Remove /tickets/ segment
-        .replace(/#.*$/, '')          // Remove hash fragment
-        .replace(/\/$/, '');          // Remove trailing slash
+        .replace(/#.*$/, '') // Remove hash fragment
+        .replace(/\/$/, ''); // Remove trailing slash
     };
 
     if (
@@ -277,6 +281,31 @@ const EventDetailsScreen = ({ navigation }) => {
     scrollY.current = currentScrollY;
   };
 
+  const renderError = () => {
+    return (
+      <View style={StyleSheet.absoluteFill}>
+        <ErrorScreen
+          title={t('Oops! Something went wrong while loading the app.')}
+          subtitle={t('Try again in a few seconds or check your connection.')}
+        />
+      </View>
+    );
+  };
+
+  const handleError = () => {
+    setShowError(true);
+    setWebViewLoading(false);
+  };
+
+  const handleHttpError = (syntheticEvent: any) => {
+    const { nativeEvent } = syntheticEvent;
+
+    // Show error for server errors (5xx) and client errors (4xx except 404 which is handled separately)
+    if (nativeEvent.statusCode >= 400) {
+      handleError();
+    }
+  };
+
   const backgroundColor = currentUrl.includes('order-details') ? '#F5F5F5' : Theme.colors.white;
 
   return (
@@ -296,7 +325,7 @@ const EventDetailsScreen = ({ navigation }) => {
         buttonTranslateY={buttonTranslateY}
         onBackPress={onHeaderBackButtonPress}
       />
-      {cookiesReady && (
+      {cookiesReady && !showError && (
         <WebView
           key={webViewKey}
           bounces={false}
@@ -308,6 +337,10 @@ const EventDetailsScreen = ({ navigation }) => {
           javaScriptEnabled={true}
           allowFileAccess={true}
           onMessage={handleScroll}
+          renderError={renderError}
+          onError={handleError}
+          onHttpError={handleHttpError}
+          onRenderProcessGone={handleError}
           sharedCookiesEnabled={Platform.OS === 'android'}
           thirdPartyCookiesEnabled={true}
           allowsBackForwardNavigationGestures={true}
@@ -323,6 +356,15 @@ const EventDetailsScreen = ({ navigation }) => {
           containerStyle={[styles.container, { backgroundColor: backgroundColor }]}
           onNavigationStateChange={async (e) => {
             console.log(e.url);
+
+            // Check for 404 errors
+            if (e.url.includes('404')) {
+              handleError();
+              return;
+            }
+
+            // Reset error state on successful navigation
+            setShowError(false);
 
             // Skip navigation updates for certain URLs
             if (shouldSkipNavigationUpdate(e.url)) {
@@ -413,6 +455,12 @@ const EventDetailsScreen = ({ navigation }) => {
           }}
         />
       )}
+      {showError ? (
+        <ErrorScreen
+          title={t('Oops! Something went wrong while loading the app.')}
+          subtitle={t('Try again in a few seconds or check your connection.')}
+        />
+      ) : null}
       <LoaderOverlay visible={showLoader} />
       <LoginPrompt
         ref={loginRef}
