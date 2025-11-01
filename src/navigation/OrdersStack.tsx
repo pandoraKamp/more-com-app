@@ -9,7 +9,7 @@ import { useAuthStore } from '@store';
 
 // screens
 import OrderHistory from '@screens/Orders/OrderHistory';
-import OrderDetailsScreen from '@screens/Orders/OrderDetailsScreen';
+import EventDetailsScreen from '@screens/Home/EventDetailsScreen';
 
 //theme
 import { Theme } from '@theme';
@@ -30,7 +30,7 @@ export default function OrdersStack() {
       />
       <Stack.Screen
         name="OrderDetails"
-        component={OrderDetailsScreen}
+        component={EventDetailsScreen}
         options={{
           animation: 'none',
         }}

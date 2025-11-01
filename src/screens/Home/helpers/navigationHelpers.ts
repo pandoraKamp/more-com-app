@@ -23,7 +23,8 @@ export const isAppDeepLink = (url: string): boolean => {
     url.startsWith('twitter://') ||
     url.startsWith('tg://') || // Telegram
     url.startsWith('intent://') || // Android intents
-    url.includes('facebook.com/Sharer')
+    url.includes('facebook.com/Sharer') ||
+    url.includes('pay.google.com')
   );
 };
 
