@@ -12,7 +12,8 @@ import SearchHeader from './SearchHeader';
 
 import { Theme } from '@theme';
 
-const MapScreen = ({ navigation }) => {
+const MapScreen = ({ navigation, route }: any) => {
+  const redirectUrl = route?.params?.redirectUrl;
   const mapRef = useRef(null);
   const isProgrammaticScrollRef = useRef(false);
   const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
@@ -75,7 +76,10 @@ const MapScreen = ({ navigation }) => {
   return (
     <View style={[styles.container, { paddingTop: top }]}>
       <View style={{ paddingHorizontal: 16 }}>
-        <SearchHeader onPress={() => navigation.navigate('SearchScreen')} />
+        <SearchHeader
+          onPress={() => navigation.navigate('SearchScreen')}
+          redirectUrl={redirectUrl}
+        />
       </View>
       <View style={{ flex: 1 }}>
         <CustomMap
