@@ -85,13 +85,9 @@ export const useAuthStore = create<AuthStoreState>()(
               if (result) {
                 const claims: Claims | null = getClaims(result?.accessToken);
 
-                // Check for new refresh token if provided
+                // Always use the new refresh token if provided
                 // OAuth2 servers use refresh token rotation for security
                 const newRefreshToken = result.refreshToken ?? tokens.refreshToken;
-
-                if (result.refreshToken && result.refreshToken !== tokens.refreshToken) {
-                  console.log('Refresh token was rotated by the auth server');
-                }
 
                 set({
                   isAuthenticated: true,

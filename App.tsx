@@ -60,7 +60,6 @@ onlineManager.setEventListener((setOnline) => {
 function App(): React.JSX.Element {
   const { user, selectedLanguage, setSelectedLanguage, selectedCountry, setSelectedCountry, setIsHuaweiDevice } =
     useUserStore();
-  const { tokens, isAuthenticated, refresh } = useAuthStore();
   const projectId = Config.CLARITY_APP_ID;
   const appState = useRef(AppState.currentState);
   const [isConnected, setIsConnected] = useState<boolean | null>(true);
@@ -79,21 +78,21 @@ function App(): React.JSX.Element {
   const attemptTokenRefresh = async (reason: string) => {
     const now = Date.now();
     const DEBOUNCE_TIME = 1000; // 1 second debounce
+    const timeSinceLastAttempt = now - lastRefreshAttempt.current;
 
     // Check if we recently attempted a refresh
-    if (now - lastRefreshAttempt.current < DEBOUNCE_TIME) {
-      console.log(`Skipping token refresh (${reason}) - recently attempted`);
+    if (timeSinceLastAttempt < DEBOUNCE_TIME) {
+      if (__DEV__) console.log(`Skipping token refresh (${reason}) - debounced`);
       return;
     }
 
-    if (isAuthenticated && tokens && isTokenExpired(tokens.accessTokenExpirationDate) && !isCurrentlyRefreshing()) {
+    // Get fresh values from store without subscribing
+    const { tokens, isAuthenticated: authStatus, refresh } = useAuthStore.getState();
+
+    if (authStatus && tokens && isTokenExpired(tokens.accessTokenExpirationDate) && !isCurrentlyRefreshing()) {
       lastRefreshAttempt.current = now;
-      console.log(`Token refresh triggered: ${reason}`);
       setRefreshing(true);
       const refreshOperation = refresh()
-        .then(() => {
-          console.log(`Token refreshed successfully: ${reason}`);
-        })
         .catch((error) => {
           console.error(`Failed to refresh token (${reason}):`, error);
         })
