@@ -126,6 +126,7 @@ const useInitialize = () => {
     enabled: isAuthenticated && !appUser?.id,
     onSuccess: (data) => {
       setUser(mapUserData(data));
+      fetchFavourites();
     },
     onError: () => {
       console.log('error fetching user');

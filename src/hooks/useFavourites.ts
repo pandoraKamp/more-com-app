@@ -8,7 +8,7 @@ type UseFavouritesOptions = { autoLoad?: boolean };
 type FetchOpts = { force?: boolean };
 
 export function useFavourites({ autoLoad = true }: UseFavouritesOptions) {
-  const { events, setFavourites } = useEventStore();
+  const { setFavourites } = useEventStore();
   const { authCookie, isAuthenticated } = useAuthStore();
 
   const [isLoading, setIsLoading] = useState<boolean>(!!autoLoad);
@@ -50,13 +50,17 @@ export function useFavourites({ autoLoad = true }: UseFavouritesOptions) {
           const headers = authCookie ? { Cookie: `${Config.AUTH_COOKIE}=${authCookie}` } : {};
           const res = await httpClient.get<number[]>(`${Config.BASE_URL_HOME_API}/_api/follow`, { headers });
 
+          // Get the latest events from the store at the time of fetching
+          const events = useEventStore.getState().events;
+          const currentFavourites = useEventStore.getState().favourites;
+
           const finalEvents = { byId: {} as any, ids: [] as number[] };
           const seenEventIds = new Set<number>();
 
           // Check if response data exists and is an array
           if (res?.data && Array.isArray(res.data)) {
             res.data.forEach((cmsNodeId) => {
-              const eventId = events.ids.find((id) => events.byId[id]?.cmsNodeId === cmsNodeId);
+              const eventId = events.ids.find((id: number) => events.byId[id]?.cmsNodeId === cmsNodeId);
               if (eventId != null) {
                 // Ensure eventId is always a number (normalize string IDs to numbers)
                 const normalizedEventId = typeof eventId === 'string' ? parseInt(eventId, 10) : eventId;
@@ -64,6 +68,20 @@ export function useFavourites({ autoLoad = true }: UseFavouritesOptions) {
                   seenEventIds.add(normalizedEventId);
                   finalEvents.byId[normalizedEventId] = events.byId[eventId];
                   finalEvents.ids.push(normalizedEventId);
+                }
+              } else {
+                // Event not found in current events (maybe different country)
+                // Check if we have it in existing favourites and preserve it
+                const existingFavId = currentFavourites.ids.find(
+                  (id: number) => (currentFavourites.byId as any)[id]?.cmsNodeId === cmsNodeId
+                );
+                if (existingFavId != null) {
+                  const normalizedFavId = typeof existingFavId === 'string' ? parseInt(existingFavId, 10) : existingFavId;
+                  if (!seenEventIds.has(normalizedFavId)) {
+                    seenEventIds.add(normalizedFavId);
+                    finalEvents.byId[normalizedFavId] = (currentFavourites.byId as any)[existingFavId];
+                    finalEvents.ids.push(normalizedFavId);
+                  }
                 }
               }
             });
@@ -96,7 +114,7 @@ export function useFavourites({ autoLoad = true }: UseFavouritesOptions) {
       inFlightRef.current = run;
       return run;
     },
-    [ensureCookie, events, setFavourites, authCookie],
+    [ensureCookie, setFavourites, authCookie, isAuthenticated],
   );
 
   const refresh = useCallback(async () => {

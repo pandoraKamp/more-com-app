@@ -1,6 +1,6 @@
 import { useT } from '@transifex/react';
 import { useCallback, useRef } from 'react';
-import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import Config from 'react-native-config';
