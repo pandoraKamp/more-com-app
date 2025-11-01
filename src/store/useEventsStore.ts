@@ -269,7 +269,6 @@ const useEventStore = create(
       setIsRefetching: (isRefetching: boolean) => set({ isRefetching }),
       resetStore: () => {
         // Clear persisted storage
-        userStorage.delete('event-store');
 
         set({
           categories: {
