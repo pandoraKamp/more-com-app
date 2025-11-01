@@ -107,7 +107,15 @@ function App(): React.JSX.Element {
 
   // Refresh token when app comes back online if token is expired
   useEffect(() => {
+    let isInitialMount = true;
+
     const unsubscribe = NetInfo.addEventListener(async (state) => {
+      // Skip the initial mount event to prevent double refresh with AppState
+      if (isInitialMount) {
+        isInitialMount = false;
+        return;
+      }
+
       if (state.isConnected) {
         console.log('net info refresh');
         await attemptTokenRefresh('network connected');
@@ -119,8 +127,14 @@ function App(): React.JSX.Element {
 
   // Refresh token when app comes to foreground if token is expired
   useEffect(() => {
+    // Attempt refresh on initial mount if app is active
+    if (AppState.currentState === 'active') {
+      console.log('initial app load refresh');
+      attemptTokenRefresh('initial app load');
+    }
+
     const subscription = AppState.addEventListener('change', async (nextAppState) => {
-      if (appState.current.match(/inactive|background/) && nextAppState === 'active') {
+      if (nextAppState === 'active') {
         console.log('background refresh');
         await attemptTokenRefresh('app foregrounded');
       }

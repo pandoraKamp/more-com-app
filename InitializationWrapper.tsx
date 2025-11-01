@@ -4,7 +4,7 @@ import RNBootSplash from 'react-native-bootsplash';
 import LottieView from 'lottie-react-native';
 import { Platform } from 'react-native';
 
-import { useAuthStore, useUserStore } from '@store';
+import { useUserStore } from '@store';
 import { getUserLocale } from '@utils/localizationUtils';
 
 import SplashScreen from '@screens/SplashScreen';
@@ -13,17 +13,8 @@ import useInitialize from './src/hooks/useInitialize';
 export default function InitializationWrapper({ children }: PropsWithChildren) {
   const { selectedLanguage } = useUserStore();
   const [isSplashDone, setIsSplashDone] = useState(false);
-  const { refresh } = useAuthStore();
   const { user } = useInitialize();
   const ref = useRef<LottieView>(null);
-  // If we have the user's tokens we can log them in
-  // Only refresh once on mount, not on every refresh function change
-  useEffect(() => {
-    (async () => {
-      await refresh();
-    })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const updateUserParameters = useCallback(async () => {
     const userLocale = getUserLocale(selectedLanguage);

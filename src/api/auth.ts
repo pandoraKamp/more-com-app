@@ -24,8 +24,26 @@ export async function refreshUserToken({ refreshToken }: { refreshToken: string 
     });
 
     return response;
-  } catch (error) {
-    return false;
+  } catch (error: any) {
+    // Check if the error is due to an invalid/expired refresh token
+    const errorMessage = error?.message || '';
+    const errorDescription = error?.error_description || error?.description || '';
+
+    // Only return false (indicating invalid token) for authentication errors
+    if (
+      errorMessage.includes('invalid_grant') ||
+      errorDescription.includes('invalid_grant') ||
+      errorMessage.includes('Token expired') ||
+      errorDescription.includes('expired')
+    ) {
+      console.log('Refresh token is invalid or expired');
+      return false;
+    }
+
+    // For network errors or other temporary issues, throw the error
+    // so the calling code can decide how to handle it
+    console.warn('Token refresh failed due to network or temporary error:', errorMessage);
+    throw error;
   }
 }
 

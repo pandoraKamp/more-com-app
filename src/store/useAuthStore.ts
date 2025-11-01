@@ -79,32 +79,52 @@ export const useAuthStore = create<AuthStoreState>()(
           const tokens = get().tokens;
 
           if (tokens) {
-            const result = await refreshUserToken({ refreshToken: tokens.refreshToken });
+            try {
+              const result = await refreshUserToken({ refreshToken: tokens.refreshToken });
 
-            if (result) {
-              const claims: Claims | null = getClaims(result?.accessToken);
+              if (result) {
+                const claims: Claims | null = getClaims(result?.accessToken);
 
-              set({
-                isAuthenticated: true,
-                isExternalAccount: claims?.idp !== 'local',
-                tokens: {
-                  scopes: tokens.scopes,
-                  authorizationCode: tokens.authorizationCode,
-                  accessToken: result.accessToken,
-                  refreshToken: result.refreshToken ?? tokens.refreshToken,
-                  accessTokenExpirationDate: result.accessTokenExpirationDate,
-                  idToken: result.idToken,
-                  tokenType: result.tokenType,
-                },
-                // Clear the old authCookie so a new one will be fetched with the refreshed tokens
-                authCookie: undefined,
-              });
-            } else {
-              const logout_result = await logout({ accessToken: tokens.accessToken, refreshToken: tokens.refreshToken });
+                // Check for new refresh token if provided
+                // OAuth2 servers use refresh token rotation for security
+                const newRefreshToken = result.refreshToken ?? tokens.refreshToken;
 
-            if (logout_result) {
-              set({ isAuthenticated: false, isExternalAccount: false, tokens: undefined, authCookie: undefined });
-            }
+                if (result.refreshToken && result.refreshToken !== tokens.refreshToken) {
+                  console.log('Refresh token was rotated by the auth server');
+                }
+
+                set({
+                  isAuthenticated: true,
+                  isExternalAccount: claims?.idp !== 'local',
+                  tokens: {
+                    scopes: tokens.scopes,
+                    authorizationCode: tokens.authorizationCode,
+                    accessToken: result.accessToken,
+                    refreshToken: newRefreshToken,
+                    accessTokenExpirationDate: result.accessTokenExpirationDate,
+                    idToken: result.idToken,
+                    tokenType: result.tokenType,
+                  },
+                  // Clear the old authCookie so a new one will be fetched with the refreshed tokens
+                  authCookie: undefined,
+                });
+
+                // Force persistence to ensure new refresh token is saved immediately
+                // This prevents using stale refresh tokens on the next refresh call
+                await new Promise(resolve => setTimeout(resolve, 100));
+              } else {
+                // result is false - token is truly invalid/expired
+                console.log('Refresh token is invalid or expired, logging out user');
+                const logout_result = await logout({ accessToken: tokens.accessToken, refreshToken: tokens.refreshToken });
+
+                if (logout_result) {
+                  set({ isAuthenticated: false, isExternalAccount: false, tokens: undefined, authCookie: undefined });
+                }
+              }
+            } catch (error) {
+              // Network error or temporary issue - keep the user logged in
+              // They'll be prompted to login when they actually try to use the app
+              console.warn('Token refresh failed, keeping user logged in with existing tokens:', error);
             }
           }
         },
