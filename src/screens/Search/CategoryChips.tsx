@@ -105,7 +105,7 @@ const CategoryChips = (props) => {
               <Image source={tileImage} style={styles.image} />
               <Spacer spacing={4} horizontal />
             </>
-          ) : null}
+          ) : <Spacer spacing={4} horizontal />}
           <Text style={isAllEvents ? styles.categoryText : styles.subCategoryText}>
             {t(isAllEvents ? t(CATEGORY_TILE_TITLES[subCategoryId]) || categoryName : name)}
           </Text>
