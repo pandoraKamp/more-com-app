@@ -90,7 +90,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
             venue={event?.venue}
             isFavorite={favourites.ids?.includes(item)}
             isLoading={false}
-            url={`${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
+            url={`${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event?.redirectUrl}`}
             onHeartPress={onHeartPress}
           />
         </View>
