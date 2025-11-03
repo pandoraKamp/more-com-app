@@ -90,7 +90,7 @@ const HomeCarousel = (props: Props) => {
         onProgressChange={handleProgressChange}
       />
       <Spacer spacing={8} />
-      {events.ids.length !== 0 ? (
+      {events.ids.length > 1 ? (
         <View style={styles.dotsContainer}>
           <AnimatedDotsCarousel
             length={isLoading ? 0 : data.length}
