@@ -69,11 +69,6 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
   const [isSeaching, setIsSearching] = useState(false);
   const [expandedFilter, setExpandedFilter] = useState<string | null>(null);
 
-  const handleCancel = () => {
-    //In case the user dismisses the sheet undo all the changes made
-    isDirty && reset(initialValuesRef.current);
-  };
-
   const selectedDates = useMemo(() => getSelectedDates(range), [range]);
   const selectedAreas = useMemo(
     () => getSelectedAreas([...areas, ...selectedVenues], venues),
@@ -85,11 +80,29 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
     [hasSelectedParking, hasSelectedSeats, selectedAccessibility],
   );
   const formattedSorting = useMemo(() => getFormattedStorting(sorting), [sorting]);
-  
+
   const handleDismiss = useCallback(() => {
     onDismiss && onDismiss();
     setExpandedFilter(null);
   }, [onDismiss]);
+
+  const handleCancel = useCallback(() => {
+    // Dismiss sheet immediately for better UX
+    handleDismiss();
+    // Defer reset until after sheet animation completes
+    setTimeout(() => {
+      isDirty && reset(initialValuesRef.current);
+    }, 100);
+  }, [isDirty, reset, handleDismiss]);
+
+  const handleSearch = useCallback(() => {
+    // Dismiss sheet immediately for better UX
+    handleDismiss();
+    // Defer form submission until after sheet animation completes
+    setTimeout(() => {
+      handleSubmit(() => {})();
+    }, 100);
+  }, [handleDismiss, handleSubmit]);
 
   return (
     <View style={{ width: '100%' }}>
@@ -154,7 +167,7 @@ const FiltersSheet = forwardRef<ActionSheetRef, FiltersSheetProps>((props, ref) 
                   secondaryLabel={t('Clear all')}
                   primaryLabel={t('Search')}
                   onSecondaryPress={handleCancel}
-                  onPrimaryPress={handleSubmit(handleDismiss)}
+                  onPrimaryPress={handleSearch}
                   isSecondaryDisabled={!isDirty}
                 />
               </View>
