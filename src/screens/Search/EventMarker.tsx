@@ -1,63 +1,37 @@
-import React, { useEffect } from 'react';
-import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
+import React from 'react';
 import { StyleSheet } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { Theme } from '@theme';
 
 const EventMarker = React.memo(
   ({ selected }: { selected: boolean }) => {
-    const scale = useSharedValue(1);
-
-    useEffect(() => {
-      if (selected) {
-        scale.value = withTiming(1.2, { duration: 100 }, (finished) => {
-          if (finished) {
-            scale.value = withTiming(1, { duration: 100 });
-          }
-        });
-      }
-    }, [selected]);
-
-    const animatedStyle = useAnimatedStyle(() => ({
-      transform: [{ scale: scale.value }],
-    }));
+    const size = selected ? 24 : 16;
+    const borderRadius = size / 2;
 
     return (
       <Animated.View
-        collapsable={false}
-        style={[styles.markerWrapper, selected && styles.selectedWrapper, animatedStyle]}
-      >
-        <Animated.View style={[styles.customMarker, selected && styles.selectedMarker]} />
-      </Animated.View>
+        style={[
+          styles.marker,
+          {
+            height: size,
+            width: size,
+            borderRadius: borderRadius,
+            backgroundColor: selected ? Theme.colors.purple[900] : Theme.colors.purple[500],
+            borderColor: selected ? Theme.colors.purple[900] : Theme.colors.purple[500],
+          },
+        ]}
+      />
     );
   },
   (prev, next) => prev.selected === next.selected,
 );
 
 const styles = StyleSheet.create({
-  markerWrapper: {
-    height: 16,
-    width: 16,
-    alignSelf: 'center',
-  },
-  selectedWrapper: {
-    height: 24,
-    width: 24,
+  marker: {
     justifyContent: 'center',
     alignItems: 'center',
-    alignSelf: 'center',
-  },
-  customMarker: {
-    height: 16,
-    width: 16,
-    backgroundColor: Theme.colors.purple[500],
-    borderRadius: 12,
-  },
-  selectedMarker: {
-    height: 24,
-    width: 24,
-    backgroundColor: Theme.colors.purple[900],
-    borderRadius: 12,
+    borderWidth: 2,
   },
 });
 
