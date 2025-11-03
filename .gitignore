@@ -33,6 +33,8 @@ local.properties
 .cxx/
 *.keystore
 !debug.keystore
+# Ignore gradle.properties as it contains signing credentials
+android/gradle.properties
 
 # VS code
 .vscode
