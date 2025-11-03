@@ -109,7 +109,7 @@ const SearchLandingScreen = () => {
 
   const Footer = useMemo(
     () => () => {
-      return (
+      return selectedCountry === 'GR' ? (
         <>
           <Spacer spacing={24} />
           <Text style={styles.title}>{t('Browse venues')}</Text>
@@ -130,9 +130,9 @@ const SearchLandingScreen = () => {
           </ScrollView>
           <Spacer spacing={tabBarHeight + 74} />
         </>
-      );
+      ) : null;
     },
-    [venueRows, renderVenue, t, tabBarHeight],
+    [venueRows, renderVenue, t, tabBarHeight, selectedCountry],
   );
 
   return (
