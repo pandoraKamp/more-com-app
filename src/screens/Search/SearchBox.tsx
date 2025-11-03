@@ -55,8 +55,9 @@ const SearchBox = forwardRef<TextInput, SearchBoxProps>((props, ref) => {
               numberOfLines={1}
               multiline={false}
               underlineColorAndroid="transparent"
-              selectionColor={Theme.colors.darkBlue[900]}
               autoFocus={true}
+              cursorColor={Theme.colors.purple[500]}
+              selectionColor={Theme.colors.purple[500]}
             />
           </View>
           {searchPhrase?.length > 0 ? (
