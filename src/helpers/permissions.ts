@@ -134,8 +134,6 @@ export const requestNotificationPermission = async (
           authStatus === messaging.AuthorizationStatus.PROVISIONAL
         ) {
           const fcmToken = await messaging().getToken();
-          console.log('FCM Token obtained:', fcmToken);
-          // TODO: Send token to your backend
           const setFcmToken = useNotificationsStore.getState().setFcmToken;
           setFcmToken(fcmToken);
         } else {

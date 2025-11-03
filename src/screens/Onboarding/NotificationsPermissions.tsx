@@ -47,7 +47,7 @@ const NotificationsPremissions = () => {
   ];
 
   const handleNotificationsPress = () => {
-    requestNotificationPermission(handleAcceptPermisssions, handleSkip);
+    requestNotificationPermission(true, handleAcceptPermisssions, handleSkip);
   };
 
   return (
