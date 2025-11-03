@@ -23,7 +23,7 @@ const OrdersEmptyState = ({ selected, onPress }: { selected: string; onPress: ()
     setSelectedCategory('all');
     navigation.navigate('SearchStack', {
       screen: 'ExploreScreen',
-      params: { redirectUrl: 'FavouritesStack' },
+      params: { redirectUrl: 'OrdersStack' },
     });
   }, [navigation, setSelectedCategory]);
 
