@@ -212,7 +212,7 @@ const HomeScreen = () => {
               renderSectionHeader({ title, id, categoryId, events })
             }
             ListHeaderComponent={SectionListHeader}
-            // ListFooterComponent={SectionListFooter}
+            ListFooterComponent={SectionListFooter}
             removeClippedSubviews={isHuaweiDevice ? false : false}
             maxToRenderPerBatch={isHuaweiDevice ? 10 : 2}
             windowSize={isHuaweiDevice ? 21 : 5}
