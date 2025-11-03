@@ -106,11 +106,12 @@ export const fetchVenues = async () => {
 
 export const fetchKeywords = async () => {
   const country = useUserStore.getState().selectedCountry || 'GR';
-
+  const language = useUserStore.getState().selectedLanguage?.code || 'GR';
   try {
     const response = await httpClient.get<EventGroupResponse>(`${Config.BASE_URL_HOME_API}/_api/home/keywords`, {
       params: {
         country: country,
+        lang: language
       },
     });
     return response.data;
