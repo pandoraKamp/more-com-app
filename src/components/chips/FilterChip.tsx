@@ -45,13 +45,12 @@ const FilterChip = (props: Props) => {
       navigation.navigate('ExploreScreen');
       setSelectedKeyWord(title);
       // Ensure selected category is valid given subcategories
-      if (
-        !categories.byId[categoryId]?.subCategories.some((subCatId) => subCategoryIds.includes(subCatId.toString()))
-      ) {
+      if (categories.byId[categoryId]?.subCategories.some((subCatId) => subCategoryIds.includes(subCatId.toString()))) {
+        setSelectedCategory(categoryId);
+        setSelectedSubCategoryIds(subCategoryIds);
+      } else {
         setSelectedCategory(categoryId);
       }
-      setSelectedSubCategoryIds(subCategoryIds);
-      setIsCategoryOptional(true);
     }
     if (areaId) {
       navigation.navigate('ExploreScreen');
