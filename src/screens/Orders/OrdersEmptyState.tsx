@@ -18,6 +18,9 @@ const OrdersEmptyState = ({ selected, onPress }: { selected: string; onPress: ()
   const tabBarHeight = useBottomTabBarHeight();
   const navigation = useNavigation();
   const { setSelectedCategory } = useEventStore();
+  const OFFSET = 32;
+  const BUTTON_HEIGHT = 40;
+  const BUTTON_SPACING = 16;
 
   const handleNavigation = useCallback(() => {
     setSelectedCategory('all');
@@ -28,7 +31,7 @@ const OrdersEmptyState = ({ selected, onPress }: { selected: string; onPress: ()
   }, [navigation, setSelectedCategory]);
 
   return selected === 'active' ? (
-    <View style={[styles.wrapper, { marginBottom: tabBarHeight + 32 }]}>
+    <View style={[styles.wrapper, { marginBottom: tabBarHeight + OFFSET }]}>
       <Image source={emptyStateImage} style={styles.image} resizeMode="contain" />
       <Spacer spacing={8} />
       <Text style={styles.title}>{t('Nothing planned?')}</Text>
@@ -37,11 +40,10 @@ const OrdersEmptyState = ({ selected, onPress }: { selected: string; onPress: ()
       <PrimaryButton primaryLabel={t('Explore events')} onPress={handleNavigation} fitContent />
     </View>
   ) : (
-    <View style={[styles.wrapper, { paddingBottom: tabBarHeight + 16 }]}>
+    <View style={[styles.wrapper, { paddingBottom: tabBarHeight + OFFSET + BUTTON_HEIGHT + BUTTON_SPACING }]}>
       <Image source={emptyStateImage} style={styles.image} resizeMode="contain" />
       <Spacer spacing={8} />
       <Text style={styles.title}>{t('Looks like you haven’t attended any events yet.')}</Text>
-      <Spacer spacing={8} />
       <Text style={styles.subtitle}>{t('Check back after your next event!')}</Text>
     </View>
   );
