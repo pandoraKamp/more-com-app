@@ -26,7 +26,7 @@ const LocationPremissions = () => {
       <Spacer spacing={16} />
       <Text style={styles.title}>{t('Discover events around you')}</Text>
       <Spacer spacing={16} />
-      <Text style={styles.subtitle}>{t('Set your location and start exploring.')}</Text>
+      <Text style={styles.subtitle}>{t('Set your location and start exploring content tailored to your region.')}</Text>
       <Spacer spacing={16} />
       <View style={styles.imageContainer}>
         <Image source={require('../../../assets/images/location_icon.png')} style={styles.image} />
@@ -37,8 +37,6 @@ const LocationPremissions = () => {
           primaryLabel={t("Current location")}
           onPress={() => requestLocationPermission(pressHandler, () => actionSheetRef.current?.show())}
         />
-        <Spacer spacing={16} />
-        <SecondaryButton label={t('Skip for now')} onPress={pressHandler} />
       </View>
       <ActionSheet
         ref={actionSheetRef}

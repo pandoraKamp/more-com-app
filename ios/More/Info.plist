@@ -38,7 +38,7 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>We need access to your camera</string>
+	<string>We need access to your camera to take a photo for your profile.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Enabling biometrics allows you to quickly and securely log in to "more.com".</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
@@ -50,7 +50,7 @@
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>We need access to add photos to your library</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>We need access to your photo library</string>
+	<string>We need access to your photo library to upload your profile picture.</string>
 	<key>NSPrivacyAccessedAPITypes</key>
 	<array>
 		<dict>
