@@ -18,6 +18,19 @@ export const TAGS = [
   'tagfest',
 ] as const;
 
+export type Tag = (typeof TAGS)[number];
+
+export const TAG_TITLES: Record<Tag, string> = {
+  children: 'children',
+  christmas: 'christmas',
+  halloween: 'halloween',
+  newShow: 'newShow',
+  offer: 'offer',
+  streaming: 'streaming',
+  summer: 'summer',
+  tagfest: 'tagfest',
+};
+
 export const CATEGORIES = [
   'all',
   'theater',

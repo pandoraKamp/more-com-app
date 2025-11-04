@@ -9,7 +9,7 @@ import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
-import { FORM_FIELDS, TAGS } from '../../constants/search';
+import { FORM_FIELDS, TAG_TITLES, Tag } from '../../constants/search';
 
 const FilterTags = () => {
   const t = useT();
@@ -58,7 +58,7 @@ const FilterTags = () => {
                 key={tag}
                 onPress={() => (!isSelected ? handleSelectTag(tag) : handleDeselectTag(tag))}
               >
-                <Text style={styles.label}>{TAGS?.[tag] ? t(TAGS[tag]) : tag}</Text>
+                <Text style={styles.label}>{TAG_TITLES?.[tag as Tag] ? t(TAG_TITLES[tag as Tag]) : tag}</Text>
                 {isSelected ? (
                   <MoreIcons name="cross" size={16} color={Theme.colors.darkBlue[900]} />
                 ) : (
