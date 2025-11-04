@@ -30,11 +30,11 @@ const SortingFilter = () => {
     <View>
       <Spacer spacing={8} />
       <View style={styles.row}>
-        <FilterOption
+        {/* <FilterOption
           label={t('Default')}
           selected={sortingValue === SORTING_VALUES.DEFAULT}
           onPress={() => onChange(SORTING_VALUES.DEFAULT)}
-        />
+        /> */}
         {/* <FilterOption
           label={t('New')}
           selected={sortingValue === SORTING_VALUES.NEW}
