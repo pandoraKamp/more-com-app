@@ -7,10 +7,9 @@ import { useEventStore } from '@store';
 
 import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
-import { IconButton } from '@components/buttons';
 
 import { Theme } from '@theme';
-import { FORM_FIELDS } from '../../constants/search';
+import { FORM_FIELDS, TAGS } from '../../constants/search';
 
 const FilterTags = () => {
   const t = useT();
@@ -59,7 +58,7 @@ const FilterTags = () => {
                 key={tag}
                 onPress={() => (!isSelected ? handleSelectTag(tag) : handleDeselectTag(tag))}
               >
-                <Text style={styles.label}>{tag}</Text>
+                <Text style={styles.label}>{TAGS?.[tag] ? t(TAGS[tag]) : tag}</Text>
                 {isSelected ? (
                   <MoreIcons name="cross" size={16} color={Theme.colors.darkBlue[900]} />
                 ) : (

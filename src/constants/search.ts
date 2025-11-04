@@ -7,6 +7,17 @@ export const GREECE_COORDS = {
   longitudeDelta: 1,
 };
 
+export const TAGS = [
+  'children',
+  'christmas',
+  'halloween',
+  'newShow',
+  'offer',
+  'streaming',
+  'summer',
+  'tagfest',
+] as const;
+
 export const CATEGORIES = [
   'all',
   'theater',
