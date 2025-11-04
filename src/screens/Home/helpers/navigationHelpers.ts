@@ -121,6 +121,11 @@ export const handleExternalLink = (
     return false;
   }
 
+  if (url.includes('physical-spots')) {
+    Linking.openURL(url);
+    return false;
+  }
+
   // Handle receipt/invoice downloads
   if (isReceiptOrInvoiceLink(url)) {
     openReceiptOrInvoice(url, webViewRef);
