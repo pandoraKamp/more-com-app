@@ -32,7 +32,6 @@ type UseFilteredEventsParams = {
   hasSelectedSeats: boolean;
   tags: string[];
   eventSettings: Entity<any>;
-  isOptional?: boolean;
 };
 
 export function useFilteredEvents({
@@ -50,7 +49,6 @@ export function useFilteredEvents({
   hasSelectedParking,
   hasSelectedSeats,
   tags,
-  isOptional = false,
   eventSettings,
 }: UseFilteredEventsParams): number[] {
   // Memoize expensive Set creations
@@ -67,7 +65,6 @@ export function useFilteredEvents({
     const hasAreaFilter = selectedAreas.length > 0;
     const hasSubCategoryFilter = selectedSubCategoryIds.length > 0;
     const hasAccessibilityFilter = Object.values(selectedAccessibility).some((val) => val === true);
-    const hasCategoryFilter = !isAllEvents && categoryId != null;
     const hasTagsFilter = tags.length > 0;
 
     return events.ids.filter((id) => {
@@ -106,20 +103,14 @@ export function useFilteredEvents({
         if (!matchLocation) return false;
       }
 
-      // 3 + 4. Filter by category OR subcategories
-      if (hasCategoryFilter || hasSubCategoryFilter) {
-        const categoryMatches = hasCategoryFilter && event.categoryId === categoryId;
+      // 3. Filter by category
+      if (!isAllEvents && event.categoryId !== categoryId) return false;
 
-        let subcategoryMatches = false;
-        if (hasSubCategoryFilter) {
-          const eventSubIds = event.subCategoryIds || [];
-          subcategoryMatches = eventSubIds.some((sid) => selectedSubCategorySet.has(sid));
-        }
-
-        if (!isOptional && hasCategoryFilter && !categoryMatches) return false;
-        if (!isOptional && hasSubCategoryFilter && !subcategoryMatches) return false;
-        // require at least one match: either category OR any selected subcategory
-        if (!categoryMatches && !subcategoryMatches) return false;
+      // 4. Filter by subcategories (optimized with Set lookup)
+      if (hasSubCategoryFilter) {
+        const eventSubIds = event.subCategoryIds || [];
+        const hasMatch = eventSubIds.some((sid) => selectedSubCategorySet.has(sid));
+        if (!hasMatch) return false;
       }
 
       // 5. Filter by nearby venues
