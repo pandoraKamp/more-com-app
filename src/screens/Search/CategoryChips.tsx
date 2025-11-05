@@ -5,28 +5,82 @@ import { useEventStore } from '@store';
 import { Theme } from '@theme';
 import { useT } from '@transifex/react';
 import { CATEGORIES, CATEGORY_TILE_IMAGES, CATEGORY_TILE_TITLES } from '../../constants/search';
-import { memo, useCallback, useMemo, useRef } from 'react';
+import React, { memo, useCallback, useMemo, useRef, useState, useEffect } from 'react';
 import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { MoreIcons } from '@components/icons';
 
-const CategoryChips = (props) => {
+// Memoized chip component to prevent unnecessary re-renders
+const ChipItem = memo(({
+  subCategoryId,
+  isSelected,
+  isAllEvents,
+  name,
+  categoryName,
+  onPress
+}: any) => {
   const t = useT();
-  const flatlistRef = useRef();
+  const tileImage = CATEGORY_TILE_IMAGES[subCategoryId as keyof typeof CATEGORY_TILE_IMAGES];
+
+  if (isSelected) {
+    return (
+      <Pressable style={[styles.subCategoryTile, styles.selectedTile]} onPress={onPress}>
+        <Text style={styles.subCategoryText}>{t(name)}</Text>
+        <Spacer spacing={4} horizontal />
+        <MoreIcons name="cross" size={16} color={Theme.colors.darkBlue[900]} />
+      </Pressable>
+    );
+  }
+
+  return (
+    <Pressable
+      style={({ pressed }) => [
+        isAllEvents ? styles.categoryTile : styles.subCategoryTile,
+        pressed ? { opacity: 0.6 } : {},
+      ]}
+      onPress={onPress}
+    >
+      {isAllEvents && tileImage ? (
+        <>
+          <Image source={tileImage} style={styles.image} />
+          <Spacer spacing={4} horizontal />
+        </>
+      ) : !isAllEvents ? <Spacer spacing={4} horizontal /> : null}
+      <Text style={isAllEvents ? styles.categoryText : styles.subCategoryText}>
+        {t(isAllEvents ? CATEGORY_TILE_TITLES[subCategoryId as keyof typeof CATEGORY_TILE_TITLES] || categoryName : name)}
+      </Text>
+    </Pressable>
+  );
+});
+
+const CategoryChips = (props) => {
+  const flatlistRef = useRef<any>(null);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const latestIdsRef = useRef<string[]>([]);
   const { isAllEvents, categoryId } = props;
   const navigation = useNavigation();
   const selectedKeyWord = useEventStore((state) => state.selectedKeyWord);
   const categories = useEventStore((state) => state.categories);
   const subCategories = useEventStore((state) => state.subCategories);
   const selectedSubCategoryIds = useEventStore((state) => state.selectedSubCategoryIds);
-  const addSubCategory = useEventStore((state) => state.addSubCategory);
-  const removeSubCategory = useEventStore((state) => state.removeSubCategory);
+  const setSelectedSubCategoryIds = useEventStore((state) => state.setSelectedSubCategoryIds);
   const setSelectedCategory = useEventStore((state) => state.setSelectedCategory);
-  const subCategoryIds = useMemo(() => categories.byId[categoryId]?.subCategories || [], [categoryId]);
+  const subCategoryIds = useMemo(() => categories.byId[categoryId]?.subCategories || [], [categoryId, categories.byId]);
 
-  const orderedSubCategoryIds = useMemo(
-    () => [...selectedSubCategoryIds, ...subCategoryIds.filter((id: string) => !selectedSubCategoryIds.includes(id))],
-    [selectedSubCategoryIds, subCategoryIds],
-  );
+  // Optimistic UI state - updates instantly
+  const [optimisticIds, setOptimisticIds] = useState(selectedSubCategoryIds);
+
+  // Sync optimistic state when store updates from elsewhere
+  useEffect(() => {
+    setOptimisticIds(selectedSubCategoryIds);
+    latestIdsRef.current = selectedSubCategoryIds;
+  }, [selectedSubCategoryIds]);
+
+
+  const orderedSubCategoryIds = useMemo(() => {
+    const selectedSet = new Set(optimisticIds);
+    const unselected = subCategoryIds.filter((id: string) => !selectedSet.has(id));
+    return [...optimisticIds, ...unselected];
+  }, [optimisticIds, subCategoryIds]);
 
   const menuItems = useMemo(() => {
     const categoriesWithIcon = categories.ids.filter(
@@ -44,20 +98,62 @@ const CategoryChips = (props) => {
     return [...orderedCategoriesWithIcon, ...categoriesWithoutIcon];
   }, [categories]);
 
-  const handleAdd = useCallback(
-    (id: string) => {
-      addSubCategory(id);
-      flatlistRef.current?.scrollToOffset({ offset: 0, animated: true });
-    },
-    [addSubCategory],
-  );
+  const handleAdd = (id: string) => {
+    // Update UI instantly
+    setOptimisticIds((prev) => {
+      if (prev.includes(id)) return prev;
+      const newIds = [id, ...prev];
+      latestIdsRef.current = newIds;
+      return newIds;
+    });
+    flatlistRef.current?.scrollToOffset({ offset: 0, animated: true });
 
-  const handleRemove = useCallback(
-    (id: string) => {
-      removeSubCategory(id);
-    },
-    [removeSubCategory],
-  );
+    // Clear existing timeout
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+
+    // Debounce store update significantly - only update after user is clearly done
+    timeoutRef.current = setTimeout(() => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setSelectedSubCategoryIds(latestIdsRef.current);
+        });
+      });
+    }, 800);
+  };
+
+  const handleRemove = (id: string) => {
+    // Update UI instantly
+    setOptimisticIds((prev) => {
+      const newIds = prev.filter((sid) => sid !== id);
+      latestIdsRef.current = newIds;
+      return newIds;
+    });
+
+    // Clear existing timeout
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+
+    // Debounce store update significantly - only update after user is clearly done
+    timeoutRef.current = setTimeout(() => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setSelectedSubCategoryIds(latestIdsRef.current);
+        });
+      });
+    }, 800);
+  };
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
+  }, []);
 
   const handleCategoryPress = useCallback(
     (subCategoryId: string) => {
@@ -77,42 +173,27 @@ const CategoryChips = (props) => {
 
   const renderItem = useCallback(
     ({ item: subCategoryId }) => {
-      const isSelected = selectedSubCategoryIds.includes(subCategoryId);
+      const isSelected = optimisticIds.includes(subCategoryId);
       const name = subCategories.byId[subCategoryId]?.name;
       const categoryName = categories.byId[subCategoryId]?.name;
-
-      if (isSelected) {
-        return (
-          <Pressable style={[styles.subCategoryTile, styles.selectedTile]} onPress={() => handleRemove(subCategoryId)}>
-            <Text style={styles.subCategoryText}>{t(name)}</Text>
-            <Spacer spacing={4} horizontal />
-            <MoreIcons name="cross" size={16} color={Theme.colors.darkBlue[900]} />
-          </Pressable>
-        );
-      }
-      const tileImage = CATEGORY_TILE_IMAGES[subCategoryId];
+      const onPress = isSelected
+        ? () => handleRemove(subCategoryId)
+        : isAllEvents
+          ? () => handleCategoryPress(subCategoryId)
+          : () => handleAdd(subCategoryId);
 
       return (
-        <Pressable
-          style={({ pressed }) => [
-            isAllEvents ? styles.categoryTile : styles.subCategoryTile,
-            pressed ? { opacity: 0.6 } : {},
-          ]}
-          onPress={isAllEvents ? () => handleCategoryPress(subCategoryId) : () => handleAdd(subCategoryId)}
-        >
-          {isAllEvents && tileImage ? (
-            <>
-              <Image source={tileImage} style={styles.image} />
-              <Spacer spacing={4} horizontal />
-            </>
-          ) : <Spacer spacing={4} horizontal />}
-          <Text style={isAllEvents ? styles.categoryText : styles.subCategoryText}>
-            {t(isAllEvents ? t(CATEGORY_TILE_TITLES[subCategoryId]) || categoryName : name)}
-          </Text>
-        </Pressable>
+        <ChipItem
+          subCategoryId={subCategoryId}
+          isSelected={isSelected}
+          isAllEvents={isAllEvents}
+          name={name}
+          categoryName={categoryName}
+          onPress={onPress}
+        />
       );
     },
-    [selectedSubCategoryIds, subCategories, categories, isAllEvents, t, handleAdd, handleRemove, handleCategoryPress],
+    [optimisticIds, subCategories.byId, categories.byId, isAllEvents, handleAdd, handleRemove, handleCategoryPress],
   );
 
   if (selectedKeyWord) return null;

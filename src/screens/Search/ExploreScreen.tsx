@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState, useEffect } from 'react';
+import React, { useCallback, useMemo, useRef, useState, useEffect, useDeferredValue } from 'react';
 import { StyleSheet, Text, View, InteractionManager } from 'react-native';
 import Animated, { useSharedValue, useAnimatedScrollHandler, useAnimatedStyle } from 'react-native-reanimated';
 import { useT } from '@transifex/react';
@@ -61,6 +61,8 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const categoryId = useEventStore((state) => state.selectedCategory);
   const selectedSubCategoryIds = useEventStore((state) => state.selectedSubCategoryIds);
+  // Defer the expensive filtering work to keep UI responsive
+  const deferredSelectedSubCategoryIds = useDeferredValue(selectedSubCategoryIds);
   const events = useEventStore((state) => state.events);
   const venues = useEventStore((state) => state.venues);
   const favourites = useEventStore((state) => state.favourites);
@@ -191,13 +193,14 @@ const ExploreScreen = ({ route, navigation }: any) => {
   }, [isFocused]);
 
   // Only run expensive filtering and sorting when screen is focused AND ready
+  // Use deferred value to prevent blocking UI during filtering
   const filteredEvents = useFilteredEvents({
     shouldFilter: shouldRunFiltering && (formState.isSubmitted || !formState.isDirty),
     events,
     venues,
     categoryId,
     isAllEvents,
-    selectedSubCategoryIds,
+    selectedSubCategoryIds: deferredSelectedSubCategoryIds,
     selectedAreas: selectedCities,
     range,
     hasSelectedNearMe,
