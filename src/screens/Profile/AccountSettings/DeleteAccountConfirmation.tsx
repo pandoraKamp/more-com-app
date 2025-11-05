@@ -1,19 +1,22 @@
+import { forwardRef } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { useT } from '@transifex/react';
 
-import { Theme } from '@theme';
-import { forwardRef } from 'react';
 import Spacer from '@components/Spacer';
-import { PrimaryButton } from '@components/buttons';
+import ButtonPair from '@components/buttons/ButtonPair';
+
+import { Theme } from '@theme';
 
 const DeleteAccount = forwardRef<
   ActionSheetRef,
   {
+    isLoading: boolean;
     onDismiss: () => void;
+    onConfirm: () => void;
   }
 >((props, ref) => {
-  const { onDismiss } = props;
+  const { isLoading, onDismiss, onConfirm } = props;
   const t = useT();
 
   return (
@@ -26,10 +29,17 @@ const DeleteAccount = forwardRef<
     >
       <Spacer spacing={16} />
       <Text style={styles.title}>{t('Delete account')}</Text>
+      <Spacer spacing={16} />
+      <Text style={styles.subtitle}>{t('Are you sure you want to delete your account?')}</Text>
       <Spacer spacing={24} />
-      <Text style={styles.subtitle}>{t('In order to delete your account please contant the support.')}</Text>
-      <Spacer spacing={24} />
-      <PrimaryButton primaryLabel={t('Got it!')} onPress={onDismiss} />
+      <ButtonPair
+        secondaryLabel={t('Cancel')}
+        primaryLabel={t('Yes')}
+        onSecondaryPress={onDismiss}
+        onPrimaryPress={onConfirm}
+        horizontal
+        isLoading={isLoading}
+      />
       <Spacer spacing={32} />
     </ActionSheet>
   );

@@ -15,4 +15,5 @@ export const PROFILE_ROUTES = {
   PRIVACY_NOTICE: 'PrivacyNotice',
   LOGIN_ERROR: 'LoginErrorScreen',
   NOTIFICATIONS: 'Notifications',
+  DELETE: 'DeleteScreen'
 };

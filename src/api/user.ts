@@ -57,3 +57,22 @@ export const updateUser = async (user?: Partial<User>, imageUri?: string) => {
     throw new Error('Failed to update user');
   }
 };
+
+export const deleteUser = async () => {
+  const accessToken = useAuthStore.getState().tokens?.accessToken;
+
+  if (!accessToken) {
+    return undefined;
+  }
+  try {
+      const response = await axios.delete<User>(`${Config.BASE_URL_LOGIN}/api/Users`, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+  return response.data;
+  } catch (error) {
+    console.log('failed to delete user', error);
+    throw error;
+  }
+};
