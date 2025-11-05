@@ -4,7 +4,7 @@ import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { useT } from '@transifex/react';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import CookieManager from '@react-native-cookies/cookies';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { useAuthStore, useEventStore, useNotificationsStore, useOrdersStore, useUserStore } from '@store';
 import { deleteFcmToken } from '@api';
@@ -23,6 +23,7 @@ type SignOutButtonProps = {
 
 const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref) => {
   const t = useT();
+  const queryClient = useQueryClient();
   const { user, resetUserStore } = useUserStore();
   const { logout } = useAuthStore();
   const { resetFavourites } = useEventStore();
@@ -42,7 +43,10 @@ const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref
     // Dismiss the modal first
     setIsLoggingOut(true);
     onDismiss();
-    deleteNotificationToken({ userId: user.id, fcmToken: fcmToken });
+
+    if (user?.id) {
+      deleteNotificationToken({ userId: user.id, fcmToken: fcmToken });
+    }
 
     // Logout FIRST to set isAuthenticated = false and prevent any queries from triggering
     await logout();
@@ -54,6 +58,9 @@ const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref
       console.log('Error clearing cookies:', e);
     }
 
+    // Clear React Query cache to prevent stale user data
+    queryClient.clear();
+
     // Then clear all other state
     resetUserStore();
     setNotificationId(undefined);
@@ -61,7 +68,7 @@ const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref
     clearUserData();
     setIsLoggingOut(false);
     // Delete FCM token from backend
-  }, [onDismiss, logout, resetUserStore, setNotificationId, resetFavourites, clearUserData]);
+  }, [onDismiss, logout, resetUserStore, setNotificationId, resetFavourites, clearUserData, queryClient, user, fcmToken, deleteNotificationToken]);
 
   return isLoading || !user ? (
     <SkeletonContent

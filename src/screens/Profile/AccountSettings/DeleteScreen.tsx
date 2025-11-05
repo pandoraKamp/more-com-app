@@ -1,12 +1,13 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 import { useT } from '@transifex/react';
 import { useRef, useState } from 'react';
 import { ActionSheetRef } from 'react-native-actions-sheet';
+import CookieManager from '@react-native-cookies/cookies';
 
 import { deleteUser } from '@api';
-import { useAuthStore } from '@store';
+import { useAuthStore, useEventStore, useNotificationsStore, useOrdersStore, useUserStore } from '@store';
 
 import Header from '../Header';
 import Spacer from '@components/Spacer';
@@ -25,11 +26,37 @@ const DeleteScreen = ({ navigation }) => {
   const toastConfig = getToastConfig(t);
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const [showLoader, setShowLoader] = useState(false);
+  const queryClient = useQueryClient();
   const { logout } = useAuthStore();
+  const { resetUserStore } = useUserStore();
+  const { resetFavourites } = useEventStore();
+  const { setNotificationId } = useNotificationsStore();
+  const { clearUserData } = useOrdersStore();
+
   const { mutate: deleteMoreUser, isLoading } = useMutation(deleteUser, {
     onSuccess: async () => {
       setShowLoader(true);
+
+      // Logout FIRST to set isAuthenticated = false
       await logout();
+
+      // Clear cookies to prevent stale cookies
+      try {
+        await CookieManager.clearAll(true);
+      } catch (e) {
+        console.log('Error clearing cookies:', e);
+      }
+
+      // Clear React Query cache to prevent stale user data
+      queryClient.clear();
+
+      // Clear all user-related state
+      resetUserStore();
+      setNotificationId(undefined);
+      resetFavourites();
+      clearUserData();
+      onDismiss();
+      setShowLoader(false);
     },
     onError: (error) => {
       onDismiss();
