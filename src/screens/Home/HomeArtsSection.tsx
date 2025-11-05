@@ -45,7 +45,7 @@ const HomeArtsSection = (props: HomeSectionProps) => {
               <View key={eventId} style={{ marginTop: isFirst ? 0 : 4, marginBottom: isLast ? 0 : 4 }}>
                 <GenericCard
                   id={eventId}
-                  imageUrl={event?.imageUrl}
+                  imageUrl={event?.mobileImageUrl}
                   title={event?.name}
                   dates={event?.dates}
                   venue={event?.venue}
