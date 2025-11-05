@@ -10,14 +10,7 @@ import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native
 import { MoreIcons } from '@components/icons';
 
 // Memoized chip component to prevent unnecessary re-renders
-const ChipItem = memo(({
-  subCategoryId,
-  isSelected,
-  isAllEvents,
-  name,
-  categoryName,
-  onPress
-}: any) => {
+const ChipItem = memo(({ subCategoryId, isSelected, isAllEvents, name, categoryName, onPress }: any) => {
   const t = useT();
   const tileImage = CATEGORY_TILE_IMAGES[subCategoryId as keyof typeof CATEGORY_TILE_IMAGES];
 
@@ -44,9 +37,13 @@ const ChipItem = memo(({
           <Image source={tileImage} style={styles.image} />
           <Spacer spacing={4} horizontal />
         </>
-      ) : !isAllEvents ? <Spacer spacing={4} horizontal /> : null}
+      ) : (
+        <Spacer spacing={4} horizontal />
+      )}
       <Text style={isAllEvents ? styles.categoryText : styles.subCategoryText}>
-        {t(isAllEvents ? CATEGORY_TILE_TITLES[subCategoryId as keyof typeof CATEGORY_TILE_TITLES] || categoryName : name)}
+        {t(
+          isAllEvents ? CATEGORY_TILE_TITLES[subCategoryId as keyof typeof CATEGORY_TILE_TITLES] || categoryName : name,
+        )}
       </Text>
     </Pressable>
   );
@@ -74,7 +71,6 @@ const CategoryChips = (props) => {
     setOptimisticIds(selectedSubCategoryIds);
     latestIdsRef.current = selectedSubCategoryIds;
   }, [selectedSubCategoryIds]);
-
 
   const orderedSubCategoryIds = useMemo(() => {
     const selectedSet = new Set(optimisticIds);
@@ -179,8 +175,8 @@ const CategoryChips = (props) => {
       const onPress = isSelected
         ? () => handleRemove(subCategoryId)
         : isAllEvents
-          ? () => handleCategoryPress(subCategoryId)
-          : () => handleAdd(subCategoryId);
+        ? () => handleCategoryPress(subCategoryId)
+        : () => handleAdd(subCategoryId);
 
       return (
         <ChipItem
