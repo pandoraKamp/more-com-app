@@ -88,6 +88,18 @@ const HomeCarousel = (props: Props) => {
         onScrollStart={() => setIsDragging(true)}
         onScrollEnd={() => setIsDragging(false)}
         onProgressChange={handleProgressChange}
+        mode="parallax"
+        modeConfig={{
+          parallaxScrollingScale: 1,
+          parallaxScrollingOffset: 0,
+        }}
+        pagingEnabled={true}
+        withAnimation={{
+          type: 'timing',
+          config: {
+            duration: 300,
+          },
+        }}
       />
       <Spacer spacing={8} />
       {events.ids.length > 1 ? (
