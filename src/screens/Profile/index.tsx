@@ -75,8 +75,8 @@ export function Profile({ navigation }) {
         />
       ) : (
         <Avatar
-          initials={`${user?.firstName[0]}${user?.lastName[0]}`}
-          name={`${user?.firstName} ${user?.lastName}`}
+          initials={`${user?.firstName?.[0] ?? ''}${user?.lastName?.[0] ?? ''}`}
+          name={`${user?.firstName ?? ''} ${user?.lastName ?? ''}`}
           profileImg={profilePic}
         />
       )}

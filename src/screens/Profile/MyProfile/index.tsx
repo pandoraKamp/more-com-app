@@ -135,6 +135,7 @@ const MyProfile = ({ route }) => {
     {
       label: t('First Name'),
       name: 'firstName',
+      placeholder:  t('First Name'),
       rules: {
         required: true,
       },
@@ -142,6 +143,7 @@ const MyProfile = ({ route }) => {
     },
     {
       label: t('Last Name'),
+      placeholder: t('Last Name'),
       name: 'lastName',
       rules: {
         required: true,
@@ -175,7 +177,7 @@ const MyProfile = ({ route }) => {
         >
           <View>
             <Avatar
-              initials={`${user?.firstName?.[0]}${user?.lastName?.[0]}`}
+              initials={`${user?.firstName?.[0] ?? ''}${user?.lastName?.[0] ?? ''}`}
               profileImg={profileImage}
               editable={true}
               onPress={() => actionSheetRef.current?.show()}
@@ -190,6 +192,7 @@ const MyProfile = ({ route }) => {
                       rules={field?.rules}
                       editable={field?.editable}
                       trigger={trigger}
+                      placeholder={field?.placeholder}
                     />
                   </Label>
                   <Separator />

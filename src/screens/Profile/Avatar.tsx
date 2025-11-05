@@ -13,7 +13,7 @@ type AvatarProps = {
 };
 
 const Avatar = ({ profileImg, name, initials, editable, onPress }: AvatarProps) => {
-  return (
+  return initials ? (
     <View style={styles.avatarContainer}>
       <View style={styles.avatar}>
         {profileImg ? (
@@ -30,7 +30,7 @@ const Avatar = ({ profileImg, name, initials, editable, onPress }: AvatarProps) 
       <Spacer spacing={12} />
       {name && <Text style={styles.name}>{name}</Text>}
     </View>
-  );
+  ) : null;
 };
 
 const styles = StyleSheet.create({
