@@ -82,7 +82,8 @@ const HomeCarousel = (props: Props) => {
         renderItem={renderItem}
         width={screenWidth}
         loop={true}
-        autoPlay={isFocused && !isLoading}
+        enabled={data.length > 1}
+        autoPlay={isFocused && !isLoading && data.length > 1}
         autoPlayInterval={4000}
         containerStyle={{ maxHeight: 204 }}
         onScrollStart={() => setIsDragging(true)}
