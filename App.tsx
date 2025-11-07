@@ -14,10 +14,11 @@ import { Host } from 'react-native-portalize';
 
 import MemoryCache from '@utils/MemoryCache';
 import { configureLocale } from '@utils/localizationUtils';
-import { useUserStore, useAuthStore } from '@store';
+import { useUserStore, useAuthStore, useEventStore } from '@store';
 import { setupAuthInterceptors } from '@api/authInterceptor';
 import { setRefreshing, setRefreshPromise, isCurrentlyRefreshing } from '@api/tokenRefreshManager';
 import { setupReactotronAxiosTracking } from './src/config/ReactotronConfig';
+import { isTokenExpired, shouldRefreshData, markDataRefreshed } from './src/helpers/appHelpers';
 
 import InitializationWrapper from './InitializationWrapper';
 import RootNavigator from '@navigation/RootNavigation';
@@ -41,19 +42,12 @@ if (__DEV__) {
   setupReactotronAxiosTracking();
 }
 
-// Helper function to check if token is expired or about to expire
-export const isTokenExpired = (expirationDate?: string): boolean => {
-  if (!expirationDate) return true;
-  const expiration = new Date(expirationDate).getTime();
-  const now = Date.now();
-  const bufferTime = 5 * 60 * 1000; // 5 minutes buffer
-  return expiration - now < bufferTime;
-};
-
-// Online manager for Tanstack Query
+// Online manager for Tanstack Query with reachability check
 onlineManager.setEventListener((setOnline) => {
   return NetInfo.addEventListener((state) => {
-    setOnline(!!state.isConnected);
+    // Consider truly online only if both connected AND internet is reachable
+    const isOnline = !!state.isConnected && state.isInternetReachable !== false;
+    setOnline(isOnline);
   });
 });
 
@@ -64,11 +58,15 @@ function App(): React.JSX.Element {
   const appState = useRef(AppState.currentState);
   const [isConnected, setIsConnected] = useState<boolean | null>(true);
   const lastRefreshAttempt = useRef<number>(0);
-
-  // Monitor network connection
+  const lastDataRefetch = useRef<number>(0);
+  const { isRefetching, refetchAllData } = useEventStore();
+  // Monitor network connection with reachability check
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener((state) => {
-      setIsConnected(state.isConnected);
+      // Consider truly connected only if both connected AND internet is reachable
+      // If isInternetReachable is null (unknown), we give benefit of the doubt
+      const hasConnection = state.isConnected && state.isInternetReachable !== false;
+      setIsConnected(hasConnection);
     });
 
     return () => unsubscribe();
@@ -104,6 +102,27 @@ function App(): React.JSX.Element {
     }
   };
 
+  // Helper function to attempt data refetch with debouncing
+  const attemptDataRefetch = (reason: string) => {
+    const now = Date.now();
+    const DEBOUNCE_TIME = 3000; // 3 seconds debounce to prevent rapid successive refetches
+    const timeSinceLastRefetch = now - lastDataRefetch.current;
+
+    // Check if we recently refetched or if a refetch is already in progress
+    if (timeSinceLastRefetch < DEBOUNCE_TIME) {
+      if (__DEV__) console.log(`Skipping data refetch (${reason}) - debounced (${timeSinceLastRefetch}ms since last)`);
+      return;
+    }
+
+    if (isRefetching) {
+      if (__DEV__) console.log(`Skipping data refetch (${reason}) - already refetching`);
+      return;
+    }
+
+    lastDataRefetch.current = now;
+    refetchAllData();
+  };
+
   // Refresh token when app comes back online if token is expired
   useEffect(() => {
     let isInitialMount = true;
@@ -115,9 +134,12 @@ function App(): React.JSX.Element {
         return;
       }
 
-      if (state.isConnected) {
-        console.log('net info refresh');
+      // Only attempt refresh if truly connected with internet reachability
+      const hasConnection = state.isConnected && state.isInternetReachable !== false;
+      if (hasConnection) {
+        console.log('net info refresh', state.isInternetReachable);
         await attemptTokenRefresh('network connected');
+        attemptDataRefetch('network connected (daily refresh)');
       }
     });
 
@@ -128,7 +150,7 @@ function App(): React.JSX.Element {
   useEffect(() => {
     // Attempt refresh on initial mount if app is active
     if (AppState.currentState === 'active') {
-      console.log('initial app load refresh');
+      console.log('initial app load token refresh');
       attemptTokenRefresh('initial app load');
     }
 
@@ -136,6 +158,11 @@ function App(): React.JSX.Element {
       if (nextAppState === 'active') {
         console.log('background refresh');
         await attemptTokenRefresh('app foregrounded');
+        // Check if daily data refresh is needed when app comes to foreground
+        if (shouldRefreshData()) {
+          markDataRefreshed();
+          attemptDataRefetch('app foregrounded (daily refresh)');
+        }
       }
       appState.current = nextAppState;
     });
