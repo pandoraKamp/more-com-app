@@ -74,7 +74,9 @@ const HomeScreen = () => {
 
   const onEndReached = () => lottieRef?.current?.play();
 
-  const showSkeleton = isLoading && (events.ids.length === 0 || eventGroups.ids.length === 0);
+  const showSkeleton =
+    isLoading ||
+    (events.ids.length === 0 && carouselEvents.ids.length === 0 && eventGroups.ids.length === 0);
 
   const SectionListHeader = useMemo(
     () => () => {
