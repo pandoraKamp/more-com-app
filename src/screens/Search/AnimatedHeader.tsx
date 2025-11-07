@@ -35,7 +35,7 @@ const AnimatedHeader: React.FC<AnimatedHeaderProps> = ({
   const subCategoryIds = useMemo(() => categories.byId[categoryId]?.subCategories || [], [categoryId]);
 
   const SEARCH_HEADER_HEIGHT = 80;
-  const EXPLORE_HEADER_HEIGHT = selectedKeyWord || subCategoryIds.length === 0 ? 30 : 92;
+  const EXPLORE_HEADER_HEIGHT = selectedKeyWord || subCategoryIds.length <= 1 ? 30 : 92;
 
   const lastScrollY = useSharedValue(0);
   const isExpanded = useSharedValue(true);
