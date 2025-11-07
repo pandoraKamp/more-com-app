@@ -75,8 +75,7 @@ const HomeScreen = () => {
   const onEndReached = () => lottieRef?.current?.play();
 
   const showSkeleton =
-    isLoading ||
-    (events.ids.length === 0 && carouselEvents.ids.length === 0 && eventGroups.ids.length === 0);
+    isLoading || (events.ids.length === 0 && carouselEvents.ids.length === 0 && eventGroups.ids.length === 0);
 
   const SectionListHeader = useMemo(
     () => () => {
@@ -106,7 +105,6 @@ const HomeScreen = () => {
   );
 
   const renderBanner = () => <HomeBanner isLoading={showSkeleton} onCountryPress={openCountryModal} />;
-  const renderMapBanner = () => <MapsBanner ref={lottieRef} isLoading={showSkeleton} />;
 
   const renderItem = useMemo(
     () =>
@@ -120,7 +118,9 @@ const HomeScreen = () => {
     [onHeartPress, showSkeleton, isAuthenticated],
   );
 
-  const SectionListFooter = useMemo(() => () => <Spacer spacing={tabBarHeight + 74} />, [tabBarHeight]);
+  const SectionListFooter = useMemo(() => () => <MapsBanner ref={lottieRef} isLoading={isLoading} />, [isLoading]);
+
+  const SectionListFooterForeign = useMemo(() => () => <Spacer spacing={tabBarHeight + 74} />, [tabBarHeight]);
 
   const closeCountryModal = () => {
     actionSheetRef.current?.hide();
@@ -160,18 +160,11 @@ const HomeScreen = () => {
               { id: 'banner', title: '', data: [''] },
               { id: 'theatre', title: t('Theatre'), data: [''], events: theatreEvents, categoryId: 'theater' },
               { id: 'music', title: t('Music'), data: [''], events: musicEvents, categoryId: 'music' },
-              { id: 'map_banner', title: '', data: [''] },
               { id: 'cinema', title: t('Cinema'), data: [''], events: cinemaEvents, categoryId: 'cinema' },
             ]}
             keyExtractor={(item, index) => `${item}-${index}`}
             renderItem={({ section: { events, id } }) =>
-              id === 'carousel'
-                ? renderCarousel()
-                : id === 'banner'
-                ? renderBanner()
-                : id === 'map_banner'
-                ? renderMapBanner()
-                : renderItem({ id, events })
+              id === 'carousel' ? renderCarousel() : id === 'banner' ? renderBanner() : renderItem({ id, events })
             }
             renderSectionHeader={({ section: { id, title, categoryId, events } }) =>
               renderSectionHeader({ title, id, categoryId, events })
@@ -193,7 +186,7 @@ const HomeScreen = () => {
               }
             }}
             onEndReached={onEndReached}
-            onEndReachedThreshold={0.6}
+            onEndReachedThreshold={0.25}
           />
         ) : (
           <SectionList
@@ -214,7 +207,7 @@ const HomeScreen = () => {
               renderSectionHeader({ title, id, categoryId, events })
             }
             ListHeaderComponent={SectionListHeader}
-            ListFooterComponent={SectionListFooter}
+            ListFooterComponent={SectionListFooterForeign}
             removeClippedSubviews={isHuaweiDevice ? false : false}
             maxToRenderPerBatch={isHuaweiDevice ? 10 : 2}
             windowSize={isHuaweiDevice ? 21 : 5}

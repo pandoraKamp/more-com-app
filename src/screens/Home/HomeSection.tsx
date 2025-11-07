@@ -65,17 +65,19 @@ const HomeSection = (props: HomeSectionProps) => {
       <Spacer spacing={24} />
     </View>
   ) : (
-    <FlatList
-      data={sectionEvents}
-      renderItem={renderItem}
-      keyExtractor={(item) => `event-${item}`}
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      ItemSeparatorComponent={Separator}
-      ListFooterComponent={HeaderFooter}
-      ListHeaderComponent={HeaderFooter}
-      contentContainerStyle={{ marginBottom: 24 }}
-    />
+    <>
+      <FlatList
+        data={sectionEvents}
+        renderItem={renderItem}
+        keyExtractor={(item) => `event-${item}`}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        ItemSeparatorComponent={Separator}
+        ListFooterComponent={HeaderFooter}
+        ListHeaderComponent={HeaderFooter}
+      />
+      <Spacer spacing={24} />
+    </>
   );
 };
 

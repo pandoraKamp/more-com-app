@@ -20,7 +20,7 @@ const HomeArtsSection = (props: HomeSectionProps) => {
 
   const columns = useMemo(() => {
     const chunkSize = 3;
-    const numChunks = Math.ceil(sectionEvents.slice(0,9).length / chunkSize);
+    const numChunks = Math.ceil(sectionEvents.slice(0, 9).length / chunkSize);
 
     return Array.from({ length: numChunks }, (_, i) => sectionEvents.slice(i * chunkSize, i * chunkSize + chunkSize));
   }, [sectionEvents]);
@@ -80,17 +80,19 @@ const HomeArtsSection = (props: HomeSectionProps) => {
   );
 
   return (
-    <FlatList
-      data={isLoading ? skeletonColumns : columns}
-      renderItem={renderColumn}
-      keyExtractor={(_, index) => index.toString()}
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      ItemSeparatorComponent={Separator}
-      ListFooterComponent={HeaderFooter}
-      ListHeaderComponent={HeaderFooter}
-      contentContainerStyle={{ marginBottom: 24 }}
-    />
+    <>
+      <FlatList
+        data={isLoading ? skeletonColumns : columns}
+        renderItem={renderColumn}
+        keyExtractor={(_, index) => index.toString()}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        ItemSeparatorComponent={Separator}
+        ListFooterComponent={HeaderFooter}
+        ListHeaderComponent={HeaderFooter}
+      />
+      <Spacer spacing={24} />
+    </>
   );
 };
 
