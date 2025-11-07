@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { View, SectionList, StyleSheet } from 'react-native';
+import { View, SectionList, StyleSheet, RefreshControl } from 'react-native';
 import { useT } from '@transifex/react';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import Toast from 'react-native-toast-message';
 import LottieView from 'lottie-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useUserStore, useEventStore, useAuthStore } from '@store';
 import { useFavourites } from '../../hooks/useFavourites';
@@ -37,6 +38,7 @@ const HomeScreen = () => {
   const lottieRef = useRef<LottieView>(null);
   const favsRef = useRef<ActionSheetRef>(null);
   const { selectedCountry, isHuaweiDevice, user } = useUserStore();
+  const { top: safeAreaTop } = useSafeAreaInsets();
   const countries = useMemo(() => getCountries(t), [t]);
   const { onHeartPress } = useHeartToggle({
     onAuthRequired: () => favsRef.current?.show(),
@@ -49,6 +51,7 @@ const HomeScreen = () => {
     events: eventGroups,
     carouselEvents,
     loading: isLoading,
+    isRefetching,
     error,
     refetchAllData,
   } = useEventStore();
@@ -75,7 +78,7 @@ const HomeScreen = () => {
   const onEndReached = () => lottieRef?.current?.play();
 
   const showSkeleton =
-    isLoading || (events.ids.length === 0 && carouselEvents.ids.length === 0 && eventGroups.ids.length === 0);
+    (isLoading || carouselEvents.ids.length === 0 || events.ids.length === 0) && eventGroups.ids.length === 0;
 
   const SectionListHeader = useMemo(
     () => () => {
@@ -149,7 +152,6 @@ const HomeScreen = () => {
         {selectedCountry === 'GR' ? (
           <SectionList
             ref={sectionRef}
-            bounces={false}
             stickySectionHeadersEnabled={false}
             showsVerticalScrollIndicator={false}
             sections={[
@@ -187,11 +189,19 @@ const HomeScreen = () => {
             }}
             onEndReached={onEndReached}
             onEndReachedThreshold={0.25}
+            refreshControl={
+              <RefreshControl
+                refreshing={isRefetching}
+                onRefresh={refetchAllData}
+                tintColor={Theme.colors.purple[500]}
+                colors={[Theme.colors.purple[500]]}
+                progressViewOffset={safeAreaTop}
+              />
+            }
           />
         ) : (
           <SectionList
             ref={sectionRef}
-            bounces={false}
             stickySectionHeadersEnabled={false}
             showsVerticalScrollIndicator={false}
             sections={[
@@ -222,6 +232,15 @@ const HomeScreen = () => {
                 setTimeout(() => sectionRef.current?.flashScrollIndicators(), 50);
               }
             }}
+            refreshControl={
+              <RefreshControl
+                refreshing={isRefetching}
+                onRefresh={refetchAllData}
+                tintColor={Theme.colors.purple[500]}
+                colors={[Theme.colors.purple[500]]}
+                progressViewOffset={safeAreaTop}
+              />
+            }
           />
         )}
         <CountrySelectModal ref={actionSheetRef} onDismiss={closeCountryModal} />
