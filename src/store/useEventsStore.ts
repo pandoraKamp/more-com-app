@@ -121,6 +121,8 @@ type EventStoreState = {
   categoryEventMapping: Record<string, string[]>;
   loading: boolean;
   setLoading: (loading: boolean) => void;
+  isCategoryFiltering: boolean;
+  setIsCategoryFiltering: (isFiltering: boolean) => void;
   error: boolean;
   setError: (error: boolean) => void;
   fetchData: (params: { country: string }) => Promise<void>;
@@ -261,6 +263,8 @@ const useEventStore = create(
         set({ favourites: normalizedFavs });
       },
       setLoading: (loading: boolean) => set({ loading }),
+      isCategoryFiltering: false,
+      setIsCategoryFiltering: (isFiltering: boolean) => set({ isCategoryFiltering: isFiltering }),
       error: false,
       setError: (error: boolean) => set({ error }),
       refetchAllData: () => {},

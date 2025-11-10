@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef, useState, useEffect, useDeferredValue } from 'react';
-import { StyleSheet, Text, View, InteractionManager } from 'react-native';
+import { StyleSheet, Text, View, InteractionManager, Platform } from 'react-native';
 import Animated, { useSharedValue, useAnimatedScrollHandler, useAnimatedStyle } from 'react-native-reanimated';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -28,6 +28,7 @@ import { TOAST_TYPES } from '@components/toasts/toastTypes';
 import { Theme } from '@theme';
 import { FORM_FIELDS } from '../../constants/search';
 import { HomeToastTypes } from '../../constants/toast';
+import CategorySkeleton from './CategorySkeleton';
 
 const PAGE_SIZE = 50;
 
@@ -61,6 +62,8 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const categoryId = useEventStore((state) => state.selectedCategory);
   const selectedSubCategoryIds = useEventStore((state) => state.selectedSubCategoryIds);
+  const isCategoryFiltering = useEventStore((state) => state.isCategoryFiltering);
+  const setIsCategoryFiltering = useEventStore((state) => state.setIsCategoryFiltering);
   // Defer the expensive filtering work to keep UI responsive
   const deferredSelectedSubCategoryIds = useDeferredValue(selectedSubCategoryIds);
   const events = useEventStore((state) => state.events);
@@ -224,6 +227,14 @@ const ExploreScreen = ({ route, navigation }: any) => {
   // Show placeholder skeleton items while filtering
   const displayData = shouldRunFiltering ? paginatedEvents : [];
 
+  // Clear filtering state when FlatList has finished rendering the new content
+  const handleContentSizeChange = useCallback(() => {
+    if (isCategoryFiltering) {
+      // FlatList has rendered - clear the loading state
+      setIsCategoryFiltering(false);
+    }
+  }, [isCategoryFiltering, setIsCategoryFiltering]);
+
   const onPressFilters = () => actionSheetRef.current?.show();
   const onDismissFilters = () => actionSheetRef.current?.hide();
 
@@ -289,29 +300,34 @@ const ExploreScreen = ({ route, navigation }: any) => {
               scrollY={scrollY}
               listPaddingTop={listPaddingTop}
             />
-            <Animated.FlatList
-              ref={flatListRef}
-              data={displayData}
-              bounces={false}
-              keyExtractor={keyExtractor}
-              renderItem={renderItem}
-              getItemLayout={getItemLayout}
-              ListEmptyComponent={EmptyState}
-              ListHeaderComponent={AnimatedSpacer}
-              onEndReached={() => setPage((p) => p + 1)}
-              onEndReachedThreshold={0.5}
-              showsVerticalScrollIndicator={false}
-              ItemSeparatorComponent={Separator}
-              ListFooterComponent={Footer}
-              initialNumToRender={15}
-              maxToRenderPerBatch={10}
-              windowSize={10}
-              removeClippedSubviews={false}
-              updateCellsBatchingPeriod={50}
-              keyboardShouldPersistTaps="handled"
-              onScroll={scrollHandler}
-              scrollEventThrottle={16}
-            />
+            <>
+              <Animated.FlatList
+                ref={flatListRef}
+                data={displayData}
+                bounces={false}
+                keyExtractor={keyExtractor}
+                renderItem={renderItem}
+                getItemLayout={getItemLayout}
+                ListEmptyComponent={EmptyState}
+                ListHeaderComponent={AnimatedSpacer}
+                onEndReached={() => setPage((p) => p + 1)}
+                onEndReachedThreshold={0.5}
+                showsVerticalScrollIndicator={false}
+                ItemSeparatorComponent={Separator}
+                ListFooterComponent={Footer}
+                initialNumToRender={15}
+                maxToRenderPerBatch={10}
+                windowSize={10}
+                removeClippedSubviews={false}
+                updateCellsBatchingPeriod={50}
+                keyboardShouldPersistTaps="handled"
+                onScroll={scrollHandler}
+                scrollEventThrottle={16}
+                onContentSizeChange={handleContentSizeChange}
+                style={{ opacity: isCategoryFiltering ? 0 : 1 }}
+              />
+              {isCategoryFiltering ? <CategorySkeleton /> : null}
+            </>
           </>
         )}
         <FiltersSheet ref={actionSheetRef} onDismiss={onDismissFilters} />

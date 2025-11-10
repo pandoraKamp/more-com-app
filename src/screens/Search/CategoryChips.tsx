@@ -61,6 +61,7 @@ const CategoryChips = (props) => {
   const selectedSubCategoryIds = useEventStore((state) => state.selectedSubCategoryIds);
   const setSelectedSubCategoryIds = useEventStore((state) => state.setSelectedSubCategoryIds);
   const setSelectedCategory = useEventStore((state) => state.setSelectedCategory);
+  const setIsCategoryFiltering = useEventStore((state) => state.setIsCategoryFiltering);
   const subCategoryIds = useMemo(() => categories.byId[categoryId]?.subCategories || [], [categoryId, categories.byId]);
 
   // Optimistic UI state - updates instantly
@@ -95,6 +96,9 @@ const CategoryChips = (props) => {
   }, [categories]);
 
   const handleAdd = (id: string) => {
+    // Show loading state immediately
+    setIsCategoryFiltering(true);
+
     // Update UI instantly
     setOptimisticIds((prev) => {
       if (prev.includes(id)) return prev;
@@ -114,12 +118,16 @@ const CategoryChips = (props) => {
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           setSelectedSubCategoryIds(latestIdsRef.current);
+          // Loading state will be cleared by ExploreScreen when filtering completes
         });
       });
     }, 800);
   };
 
   const handleRemove = (id: string) => {
+    // Show loading state immediately
+    setIsCategoryFiltering(true);
+
     // Update UI instantly
     setOptimisticIds((prev) => {
       const newIds = prev.filter((sid) => sid !== id);
@@ -137,6 +145,7 @@ const CategoryChips = (props) => {
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           setSelectedSubCategoryIds(latestIdsRef.current);
+          // Loading state will be cleared by ExploreScreen when filtering completes
         });
       });
     }, 800);
