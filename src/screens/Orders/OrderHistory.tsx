@@ -33,6 +33,8 @@ const OrderHistory = ({ navigation }) => {
   const [pastPage, setPastPage] = useState(1);
   const [activeHasMore, setActiveHasMore] = useState(false);
   const [pastHasMore, setPastHasMore] = useState(false);
+  const [activeResponse, setActiveResponse] = useState<any>(null);
+  const [pastResponse, setPastResponse] = useState<any>(null);
   const tabBarHeight = useBottomTabBarHeight();
 
   const currentPage = selectedMode === ORDER_TYPES.ACTIVE ? activePage : pastPage;
@@ -59,9 +61,6 @@ const OrderHistory = ({ navigation }) => {
     queryFn: linkUnregistered,
     retry: 2,
     enabled: !!mobile,
-    onSuccess: () => {
-      fetchOrders({ isPast: false, page: 1 });
-    },
     onError: (err) => {
       console.log({ err });
     },
@@ -70,7 +69,6 @@ const OrderHistory = ({ navigation }) => {
   const {
     mutate: fetchOrders,
     mutateAsync: fetchOrdersAsync, // for pull-to-refresh
-    data: response,
     isError: ordersError,
     isLoading: ordersLoading,
     isIdle: ordersIdle,
@@ -79,7 +77,14 @@ const OrderHistory = ({ navigation }) => {
       const page = variables.page;
       const isPast = variables.isPast;
       const mappedData = mapOrderHistory(data, isPast);
-      setHasSeasonActive(data?.pagination?.seasonOrderCount > 0);
+
+      // Store the response data separately for active and past orders
+      if (isPast) {
+        setPastResponse(data);
+      } else {
+        setActiveResponse(data);
+        setHasSeasonActive(data?.pagination?.seasonOrderCount > 0);
+      }
 
       const prev = isPast ? pastTickets : activeTickets;
 
@@ -121,7 +126,7 @@ const OrderHistory = ({ navigation }) => {
         setActiveHasMore(page < data.pagination.maxNumberOfPages);
         setActivePage(page);
       }
-      // After fetching the first active orders, pre-fetch the irst past orders
+      // After fetching the first active orders, pre-fetch the first past orders
       if (!isPast && page == 1) {
         fetchOrders({ isPast: true, page: 1 });
       }
@@ -129,7 +134,7 @@ const OrderHistory = ({ navigation }) => {
     onError: (_, variables) => {
       const page = variables.page;
       const isPast = variables.isPast;
-      // After fetching the first active orders, pre-fetch the irst past orders
+      // After fetching the first active orders, pre-fetch the first past orders
       if (!isPast && page == 1) {
         fetchOrders({ isPast: true, page: 1 });
       }
@@ -143,7 +148,7 @@ const OrderHistory = ({ navigation }) => {
         // Reset and fetch fresh data when tab becomes active
         fetchOrders({ isPast: false, page: 1 });
       }
-    }, [mobile, fetchOrders]),
+    }, [mobile]),
   );
 
   const isInitialLoading =
@@ -289,7 +294,7 @@ const OrderHistory = ({ navigation }) => {
                   {
                     id: 1,
                     title: t('Season tickets'),
-                    length: response?.pagination.seasonOrderCount,
+                    length: activeResponse?.pagination?.seasonOrderCount,
                     data: seasonTickets?.allIds || [],
                   },
                 ]
