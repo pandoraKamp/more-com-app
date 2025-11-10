@@ -14,7 +14,6 @@ import SettingsLandingScreen from '@screens/Profile/AccountSettings/SettingsLand
 import ChangePassword from '@screens/Profile/AccountSettings/ChangePassword';
 import OTPScreen from '@screens/Profile/AccountSettings/OTPScreen';
 import HelpCenter from '@screens/Profile/Support/HelpCenter';
-import GeneralSettings from '@screens/Profile/Settings/GeneralSettings';
 import SelectLanguage from '@screens/Profile/Settings/SelectLanguage';
 import NotificationSettings from '@screens/Profile/Settings/NotificationSettings';
 import LoginErrorScreen from '@screens/Profile/LoginErrorScreen';
@@ -61,11 +60,6 @@ export default function ProfileStack() {
         />
         <Stack.Screen name={PROFILE_ROUTES.OTP} component={OTPScreen} options={{ animation: 'none' }} />
         <Stack.Screen name={PROFILE_ROUTES.HELP_CENTER} component={HelpCenter} options={{ animation: 'none' }} />
-        <Stack.Screen
-          name={PROFILE_ROUTES.GENERAL_SETTINGS}
-          component={GeneralSettings}
-          options={{ animation: 'none' }}
-        />
         <Stack.Screen
           name={PROFILE_ROUTES.SELECT_LANGUAGE}
           component={SelectLanguage}

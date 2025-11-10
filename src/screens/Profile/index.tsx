@@ -20,6 +20,13 @@ import { useAuthStore, useUserStore } from '@store';
 
 //constants
 import { Theme } from '@theme';
+import { Image, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
+import ProfileAvatar from './ProfileAvatar';
+import GeneralSettings from './Settings/GeneralSettings';
+
+const gradient = require('../../../assets/images/Gradients_homepage.png');
 
 export function Profile({ navigation }) {
   const t = useT();
@@ -39,6 +46,8 @@ export function Profile({ navigation }) {
   });
   const profilePic = user?.profilePhoto ? `data:image/png;base64,${user?.profilePhoto}` : undefined;
   const actionSheetRef = useRef<ActionSheetRef>(null);
+  const { top } = useSafeAreaInsets();
+  const tabBarHeight = useBottomTabBarHeight();
 
   const onDismiss = () => {
     actionSheetRef.current?.hide();
@@ -60,29 +69,56 @@ export function Profile({ navigation }) {
   }
 
   return (
-    <Container>
-      <ProfileHeader />
-      {isLoading || !user ? (
-        <SkeletonContent
-          containerStyle={{ height: 180, alignItems: 'center' }}
-          isLoading={true}
-          useNativeDriver={true}
-          boneColor={Theme.colors.grey[600]}
-          layout={[
-            { key: 'avatar', width: 120, height: 120, borderRadius: 60 },
-            { key: 'title', width: 156, height: 24, marginTop: 16 },
-          ]}
-        />
-      ) : (
-        <Avatar
+    <ScrollView
+      contentContainerStyle={[styles.container, { paddingTop: top, paddingBottom: tabBarHeight }]}
+      showsVerticalScrollIndicator={false}
+    >
+      <Image source={gradient} style={styles.gradient} resizeMode="contain" />
+      <View style={styles.profileContainer}>
+        <ProfileAvatar
           initials={`${user?.firstName?.[0] ?? ''}${user?.lastName?.[0] ?? ''}`}
           name={`${user?.firstName ?? ''} ${user?.lastName ?? ''}`}
           profileImg={profilePic}
         />
-      )}
-      <Spacer spacing={16} />
+        <ProfileHeader />
+      </View>
+      <Spacer spacing={24} />
       <ProfileButtons isLoading={isLoading} />
+      <Spacer spacing={24} />
+      <GeneralSettings />
+      <Spacer spacing={16} />
       <SignOutButton ref={actionSheetRef} onDismiss={onDismiss} onPress={onPressSignOut} isLoading={isLoading} />
-    </Container>
+      <Spacer spacing={24} />
+    </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flexGrow: 1,
+    paddingHorizontal: 16,
+    backgroundColor: Theme.colors.grey[300],
+  },
+  profileContainer: { paddingTop: 12, justifyContent: 'space-between', alignItems: 'center', flexDirection: 'row' },
+  innerContainer: {
+    alignItems: 'center',
+    padding: 16,
+  },
+  image: {
+    height: 84,
+    width: 84,
+  },
+  gradient: {
+    width: 1215,
+    height: 1079,
+    top: Platform.OS === 'android' ? -750 : -700,
+    left: -550,
+    position: 'absolute',
+  },
+  subtitle: {
+    fontSize: Theme.fonts.fontSize.body1,
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    color: Theme.colors.darkBlue[900],
+    textAlign: 'center',
+  },
+});

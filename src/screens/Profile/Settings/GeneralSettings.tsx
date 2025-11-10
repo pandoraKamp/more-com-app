@@ -1,25 +1,29 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useT } from '@transifex/react';
 import { getVersion } from 'react-native-device-info';
 import Intercom from '@intercom/intercom-react-native';
-
 import Config from 'react-native-config';
-import { useUserStore } from '@store';
 
-import Header from '../Header';
+import { useUserStore } from '@store';
+import { getCountries } from '../../../constants/home';
+
 import ProfileButton from '../ProfileButton';
 import Spacer from '@components/Spacer';
-import Container from '@components/Container';
 
 import { Theme } from '@theme';
 import { PROFILE_ROUTES } from '../../../constants/routes';
+import { Country } from '@types';
 
 const GeneralSettings = () => {
   const navigation = useNavigation();
   const t = useT();
-  const { selectedLanguage } = useUserStore();
+  const { selectedLanguage, selectedCountry } = useUserStore();
+  const countries = useMemo(() => getCountries(t), [t]);
+  const [localizedCountry, setLocalizedCountry] = useState<Country>(() => {
+    return countries.find((c) => c.countryCode === selectedCountry?.toUpperCase());
+  });
 
   const onSupport = () => {
     navigation.navigate(PROFILE_ROUTES.HELP_CENTER);
@@ -41,7 +45,7 @@ const GeneralSettings = () => {
     Intercom.present();
   };
 
-  const onPrivacyPress  = () => {
+  const onPrivacyPress = () => {
     Linking.openURL(`${Config.BASE_URL_HOME}/gr-${selectedLanguage?.code}/security-and-data-protection-policy/`);
   };
 
@@ -50,14 +54,13 @@ const GeneralSettings = () => {
   };
 
   return (
-    <Container>
-      <Header title={t('Settings')} canGoBack={true} />
+    <>
       <Text style={styles.sectionTitle}>{t('App Settings')}</Text>
       <Spacer spacing={8} />
       <View style={styles.subContainer}>
-        <ProfileButton title={t('Language')} onPress={onLaguagePress} />
+        <ProfileButton title={t('Language')} onPress={onLaguagePress} value={selectedLanguage?.localized_name} />
         <Spacer spacing={24} />
-        <ProfileButton title={t('Choose country')} onPress={onCountryPress} />
+        <ProfileButton title={t('Choose country')} onPress={onCountryPress} value={localizedCountry?.name} />
         <Spacer spacing={24} />
         <ProfileButton title={t('Notification Settings')} onPress={onNotificationsPress} />
       </View>
@@ -83,7 +86,7 @@ const GeneralSettings = () => {
         {` ${getVersion()}`}
       </Text>
       <Text style={styles.caption}>{t('Copyright: © 2025 more.com')}</Text>
-    </Container>
+    </>
   );
 };
 
@@ -105,7 +108,7 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     fontSize: Theme.fonts.fontSize.caption,
     fontFamily: Theme.fonts.fontFamily.normal,
-    color: Theme.colors.darkBlue[900],
+    color: Theme.colors.grey[900],
   },
 });
 

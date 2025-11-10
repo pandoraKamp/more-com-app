@@ -1,8 +1,8 @@
 import React from 'react';
 import { useT } from '@transifex/react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import SkeletonContent from 'react-native-skeleton-content-nonexpo'; 
+import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
 import { Theme } from '@theme';
 import { useUserStore } from '@store';
@@ -42,29 +42,32 @@ export default function ProfileButtons(props: ProfileButtonsProps) {
       ]}
     />
   ) : (
-    <View style={styles.container}>
-      <ProfileButton
-        title={t('My account')}
-        onPress={() => navigation.navigate(PROFILE_ROUTES.MY_PROFILE)}
-        leftIconProps={{
-          name: 'profile-profile',
-          color: Theme.colors.darkBlue[900],
-          size: 24,
-        }}
-        style={styles.buttonContainer}
-      />
-      <Spacer spacing={24} />
-      <ProfileButton
-        title={t('Account Settings')}
-        onPress={() => navigation.navigate(PROFILE_ROUTES.ACCOUNT_SETTINGS)}
-        leftIconProps={{
-          name: 'profile-account',
-          color: Theme.colors.darkBlue[900],
-          size: 24,
-        }}
-        style={styles.buttonContainer}
-      />
-      {/* <ProfileButton
+    <>
+      <Text style={styles.sectionTitle}>{t('Account settings')}</Text>
+      <Spacer spacing={8} />
+      <View style={styles.container}>
+        <ProfileButton
+          title={t('My account')}
+          onPress={() => navigation.navigate(PROFILE_ROUTES.MY_PROFILE)}
+          leftIconProps={{
+            name: 'profile-profile',
+            color: Theme.colors.darkBlue[900],
+            size: 24,
+          }}
+          style={styles.buttonContainer}
+        />
+        <Spacer spacing={24} />
+        <ProfileButton
+          title={t('Account Settings')}
+          onPress={() => navigation.navigate(PROFILE_ROUTES.ACCOUNT_SETTINGS)}
+          leftIconProps={{
+            name: 'profile-account',
+            color: Theme.colors.darkBlue[900],
+            size: 24,
+          }}
+          style={styles.buttonContainer}
+        />
+        {/* <ProfileButton
         title={t('Ticket holder profiles')}
         onPress={() => console.log('Ticket holder profiles')}
         leftIconProps={{
@@ -86,7 +89,8 @@ export default function ProfileButtons(props: ProfileButtonsProps) {
         style={styles.buttonContainer}
       />
       <Spacer spacing={24} /> */}
-    </View>
+      </View>
+    </>
   );
 }
 
@@ -100,5 +104,11 @@ const styles = StyleSheet.create({
   buttonContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+  },
+  sectionTitle: {
+    lineHeight: 24,
+    fontSize: Theme.fonts.fontSize.caption,
+    fontFamily: Theme.fonts.fontFamily.normal,
+    color: Theme.colors.darkBlue[900],
   },
 });

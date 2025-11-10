@@ -8,12 +8,13 @@ import Spacer from '@components/Spacer';
 
 export type ProfileButtonProps = TouchableOpacityProps & {
   title: string;
+  value?: string;
   leftIconProps?: IconProps;
   rightIconProps?: IconProps;
 };
 
 export default function ProfileButton(props: ProfileButtonProps) {
-  const { title, leftIconProps, rightIconProps, ...touchableProps } = props;
+  const { title, value, leftIconProps, rightIconProps, ...touchableProps } = props;
 
   return (
     <TouchableOpacity {...touchableProps}>
@@ -27,16 +28,20 @@ export default function ProfileButton(props: ProfileButtonProps) {
                 size={leftIconProps.size}
                 style={styles.iconStyle}
               />
-              <Spacer spacing={4} horizontal/>
+              <Spacer spacing={4} horizontal />
             </>
           )}
           <Text style={styles.buttonText}>{title}</Text>
         </View>
-        <MoreIcons
-          name={rightIconProps?.name ?? 'chevron-bold'}
-          size={rightIconProps?.size ?? 24}
-          color={rightIconProps?.color ?? Theme.colors.darkBlue[900]}
-        />
+        <View style={styles.row}>
+          {value ? <Text style={styles.buttonText}>{value}</Text> : null}
+          <Spacer spacing={4} horizontal />
+          <MoreIcons
+            name={rightIconProps?.name ?? 'chevron-bold'}
+            size={rightIconProps?.size ?? 24}
+            color={rightIconProps?.color ?? Theme.colors.darkBlue[900]}
+          />
+        </View>
       </View>
     </TouchableOpacity>
   );
@@ -48,8 +53,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
   buttonText: {
-    fontFamily:  Theme.fonts.fontFamily.normal,
+    fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
   },

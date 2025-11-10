@@ -9,8 +9,8 @@ import { useBottomTabBarHeight } from '../hooks/useBottomTabBarHeight';
 
 import { PrimaryButton } from '@components/buttons';
 import Spacer from '@components/Spacer';
-import ProfileHeader from './Profile/ProfileHeader';
 import LoaderOverlay from '@components/LoaderOverlay';
+import ProfileLoginPromptScreen from './ProfileLoginPromptScreen';
 
 import { Theme } from '@theme';
 
@@ -47,16 +47,11 @@ const LoginPromptScreen = ({ tabName }) => {
       title: <Text style={styles.subtitle}>{t('Sign in or create an account to manage all your orders easily!')}</Text>,
       image: require('../../assets/images/orders_3d.png'),
     },
-    ['Profile']: {
-      header: <ProfileHeader />,
-      title: (
-        <Text style={styles.subtitle}>
-          {t('Sign in or create an account to customize your profile and preferences!')}
-        </Text>
-      ),
-      image: require('../../assets/images/profile_3d.png'),
-    },
   };
+
+  if (tabName === 'Profile') {
+    return <ProfileLoginPromptScreen />;
+  }
 
   return (
     <>

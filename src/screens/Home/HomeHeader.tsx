@@ -11,6 +11,7 @@ import Spacer from '@components/Spacer';
 import CategoryChips from './CategoryChips';
 
 import { Theme } from '@theme';
+import ProfileHeader from '@screens/Profile/ProfileHeader';
 
 type HomeHeaderProps = {
   isLoading: boolean;
@@ -55,7 +56,7 @@ const HomeHeader = (props: HomeHeaderProps) => {
     <>
       <Spacer spacing={top} />
       <Image source={homepage_gradient} style={styles.image} resizeMode="contain" />
-      <Spacer spacing={23} />
+      <Spacer spacing={20} />
       <>
         {isLoading ? (
           <SkeletonContent
@@ -68,10 +69,15 @@ const HomeHeader = (props: HomeHeaderProps) => {
             ]}
           />
         ) : (
-          <View style={{ paddingRight: 16 }}>
-            <Text style={styles.title}>{welcomeMessage}</Text>
+          <>
+            <View
+              style={{ paddingRight: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}
+            >
+              <Text style={styles.title}>{welcomeMessage}</Text>
+              <ProfileHeader />
+            </View>
             <Spacer spacing={24} />
-          </View>
+          </>
         )}
         <CategoryChips isLoading={isLoading} />
       </>
@@ -86,7 +92,7 @@ const styles = StyleSheet.create({
   title: {
     paddingLeft: 16,
     fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.h6,
+    fontSize: Theme.fonts.fontSize.body1,
     color: Theme.colors.black,
   },
   subtitle: {

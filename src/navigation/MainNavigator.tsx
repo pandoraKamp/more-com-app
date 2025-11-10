@@ -18,7 +18,6 @@ import FavouritesStack from './FavouritesStack';
 import OrdersStack from './OrdersStack';
 import ProfileStack from './ProfileStack';
 import SearchStack from './SearchStack';
-import GeneralSettings from '@screens/Profile/Settings/GeneralSettings';
 import SelectLanguage from '@screens/Profile/Settings/SelectLanguage';
 import NotificationSettings from '@screens/Profile/Settings/NotificationSettings';
 import HomeStack from './HomeStack';
@@ -45,11 +44,6 @@ export const AuthenticatedNavigator = ({ isAuthenticated, children, tabName }) =
             name="Login"
             children={() => <LoginPromptScreen tabName={tabName} />}
             options={{ animation: 'none' }}
-          />
-          <Stack.Screen
-            name={PROFILE_ROUTES.GENERAL_SETTINGS}
-            component={GeneralSettings}
-            options={{ animation: 'fade' }}
           />
           <Stack.Screen
             name={PROFILE_ROUTES.SELECT_LANGUAGE}

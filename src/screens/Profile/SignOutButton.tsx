@@ -68,7 +68,18 @@ const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref
     clearUserData();
     setIsLoggingOut(false);
     // Delete FCM token from backend
-  }, [onDismiss, logout, resetUserStore, setNotificationId, resetFavourites, clearUserData, queryClient, user, fcmToken, deleteNotificationToken]);
+  }, [
+    onDismiss,
+    logout,
+    resetUserStore,
+    setNotificationId,
+    resetFavourites,
+    clearUserData,
+    queryClient,
+    user,
+    fcmToken,
+    deleteNotificationToken,
+  ]);
 
   return isLoading || !user ? (
     <SkeletonContent
@@ -80,9 +91,7 @@ const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref
   ) : (
     <View>
       <TouchableOpacity onPress={onPress}>
-        <View style={styles.textContainer}>
-          <Text style={styles.text}>{t('Sign out')}</Text>
-        </View>
+        <Text style={styles.text}>{t('Sign out')}</Text>
       </TouchableOpacity>
       <ActionSheet
         ref={ref}
@@ -111,9 +120,6 @@ const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref
 });
 
 const styles = StyleSheet.create({
-  textContainer: {
-    padding: 16,
-  },
   text: {
     fontFamily: Theme.fonts.fontFamily.semibold,
     lineHeight: 16,

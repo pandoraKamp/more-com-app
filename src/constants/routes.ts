@@ -7,7 +7,6 @@ export const PROFILE_ROUTES = {
   OTP: 'OTP',
   PASSWORD_COMPLETION: 'PasswordCompletion',
   HELP_CENTER: 'HelpCenter',
-  GENERAL_SETTINGS: 'GeneralSettings',
   SELECT_LANGUAGE: 'SelectLanguage',
   SELECT_COUNTRY: 'SelectCountry',
   NOTIFICATION_SETTINGS: 'NotificationSettings',

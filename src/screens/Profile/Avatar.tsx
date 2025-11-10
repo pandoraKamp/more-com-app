@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: 32,
     fontWeight: '600',
-    color: Theme.colors.purple[500],
+    color: Theme.colors.darkBlue[900],
   },
   button: {
     alignItems: 'center',
