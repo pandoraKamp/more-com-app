@@ -17,7 +17,9 @@ const OrderTile = (props: OrderTileProps) => {
       style={isSelected ? [styles.selectedContainer, styles.tileContainer] : styles.tileContainer}
       onPress={onPress}
     >
-      <Text style={isSelected ? [styles.title, styles.selectedTitle] : styles.title}>{title}</Text>
+      <Text style={isSelected ? [styles.title, styles.selectedTitle] : styles.title} numberOfLines={1}>
+        {title}
+      </Text>
     </Pressable>
   );
 };
@@ -41,7 +43,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
-    includeFontPadding: false,                        
+    includeFontPadding: false,
   },
 });
 

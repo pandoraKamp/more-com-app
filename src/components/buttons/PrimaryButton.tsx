@@ -80,7 +80,6 @@ const createStyles = (mode: ColorSchemeName, isDisabled: boolean) =>
       borderRadius: 24,
       flexDirection: 'row',
       justifyContent: 'center',
-      height: 40,
       width: '100%',
     },
     containerFitContent: {
@@ -90,7 +89,6 @@ const createStyles = (mode: ColorSchemeName, isDisabled: boolean) =>
       borderRadius: 24,
       flexDirection: 'row',
       justifyContent: 'center',
-      height: 40,
     },
     label: {
       textAlign: 'center',

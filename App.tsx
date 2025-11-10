@@ -52,8 +52,15 @@ onlineManager.setEventListener((setOnline) => {
 });
 
 function App(): React.JSX.Element {
-  const { user, selectedLanguage, setSelectedLanguage, selectedCountry, setSelectedCountry, setIsHuaweiDevice } =
-    useUserStore();
+  const {
+    user,
+    selectedLanguage,
+    selectedCountry,
+    setSelectedLanguage,
+    setSelectedCountry,
+    setIsHuaweiDevice,
+    setFontScale,
+  } = useUserStore();
   const projectId = Config.CLARITY_APP_ID;
   const appState = useRef(AppState.currentState);
   const [isConnected, setIsConnected] = useState<boolean | null>(true);
@@ -153,6 +160,11 @@ function App(): React.JSX.Element {
       console.log('initial app load token refresh');
       attemptTokenRefresh('initial app load');
     }
+
+    //Get font scaling
+    DeviceInfo.getFontScale().then((fontScale) => {
+      setFontScale(fontScale);
+    });
 
     const subscription = AppState.addEventListener('change', async (nextAppState) => {
       if (nextAppState === 'active') {

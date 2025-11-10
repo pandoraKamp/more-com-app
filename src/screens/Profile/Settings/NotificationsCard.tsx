@@ -95,9 +95,10 @@ const NotificationsCard = (props: NotificationsCardProps) => {
           <Text style={styles.title} numberOfLines={1}>
             {title}
           </Text>
-          <Text style={styles.subtitle} numberOfLines={2}>
+          <Text style={styles.subtitle} numberOfLines={1}>
             {subtitle}
           </Text>
+          <View style={{ flexGrow: 1 }} />
           <Text style={styles.caption}>{timeAgo(date, t)}</Text>
         </View>
       </View>

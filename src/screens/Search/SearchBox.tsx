@@ -1,6 +1,7 @@
 import { IconButton } from '@components/buttons';
 import Spacer from '@components/Spacer';
 import { useNavigation } from '@react-navigation/native';
+import { useUserStore } from '@store';
 import { Theme } from '@theme';
 import { useT } from '@transifex/react';
 import { ElementRef, forwardRef } from 'react';
@@ -16,7 +17,7 @@ const SearchBox = forwardRef<TextInput, SearchBoxProps>((props, ref) => {
   const navigation = useNavigation();
   const t = useT();
   const { searchPhrase, placeholder, hasBackButton = true, setSearchPhrase } = props;
-
+  const { fontScale } = useUserStore();
   const clearInput = () => {
     ref?.current?.clear();
     setSearchPhrase('');
@@ -38,7 +39,7 @@ const SearchBox = forwardRef<TextInput, SearchBoxProps>((props, ref) => {
           </>
         ) : null}
         <View style={styles.inputContainer}>
-          <IconButton name="search" size={24} color={Theme.colors.darkBlue[900]} />
+          <IconButton name="search" size={24 * fontScale} color={Theme.colors.darkBlue[900]} />
           {Platform.OS === 'ios' ? <Spacer spacing={4} horizontal /> : null}
           <View style={{ flex: 1, justifyContent: 'space-between', flexDirection: 'row' }}>
             <TextInput
@@ -48,7 +49,6 @@ const SearchBox = forwardRef<TextInput, SearchBoxProps>((props, ref) => {
               placeholderTextColor={Theme.colors.darkBlue[300]}
               value={searchPhrase}
               ellipsizeMode="tail"
-              allowFontScaling={false}
               onChangeText={(term: string) => {
                 setSearchPhrase(term);
               }}
@@ -79,7 +79,6 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    height: 32,
     flex: 1,
   },
   input: {

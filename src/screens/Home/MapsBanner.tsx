@@ -25,7 +25,7 @@ const MapsBanner = forwardRef((props: MapsBannerProps, ref) => {
   const HORIZONTAL_SPACING = 16;
   const navigation = useNavigation();
   const tabBarHeight = useBottomTabBarHeight();
-  const { isHuaweiDevice } = useUserStore();
+  const { fontScale, isHuaweiDevice } = useUserStore();
 
   const containerRef = useRef<View>(null);
 
@@ -44,11 +44,13 @@ const MapsBanner = forwardRef((props: MapsBannerProps, ref) => {
       >
         <LottieView ref={ref} source={gradient} loop autoPlay={false} resizeMode="cover" style={styles.animation} />
         <View style={styles.animationContainer}>
-          <Text style={styles.bannerTitle}>{t('Discover events near you')}</Text>
-          <Text style={styles.bannerSubtitle}>
+          <Text style={styles.bannerTitle} numberOfLines={1}>
+            {t('Discover events near you')}
+          </Text>
+          <Text style={[styles.bannerSubtitle, { top: 20 * fontScale }]} numberOfLines={2}>
             {t('Open the map to explore whats happening around you and never miss out again.')}
           </Text>
-          <View style={{ top: 100 }}>
+          <View style={{ top: 100 * fontScale }}>
             <Text
               style={[
                 styles.discoverEventsButton,
@@ -56,6 +58,7 @@ const MapsBanner = forwardRef((props: MapsBannerProps, ref) => {
                   bottom: HORIZONTAL_SPACING,
                 },
               ]}
+              numberOfLines={1}
             >
               {t('View on map')}
             </Text>
@@ -91,7 +94,6 @@ const styles = StyleSheet.create({
   },
   bannerSubtitle: {
     flex: 1,
-    top: 20,
     fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.darkBlue[900],
     fontSize: Theme.fonts.fontSize.body2,

@@ -168,7 +168,6 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    height: 32,
   },
   input: {
     color: Theme.colors.darkBlue[300],
@@ -193,7 +192,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     marginTop: 8,
     marginRight: 8,
-    height: 25,
     maxWidth: '100%',
   },
   label: {

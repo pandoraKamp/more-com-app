@@ -36,7 +36,7 @@ const OrderHeader = ({ id, status, tickets, icon, hasExtraIcon, extraInfo, extra
   return (
     <>
       <View style={styles.row}>
-        <Text style={styles.text}>
+        <Text style={[styles.text, {maxWidth: '80%'}]}>
           {t('Order No:')} {id}
         </Text>
         {status === ORDER_STATUS.COMPLETED ? Ticket : <OrderStatus status={status} />}

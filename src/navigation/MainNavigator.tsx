@@ -122,7 +122,7 @@ export default function MainNavigator() {
         tabBarActiveTintColor: Theme.colors.purple[500],
         tabBarInactiveTintColor: Theme.colors.grey[700],
         tabBarLabel: ({ color, children }) => (
-          <Text style={[styles.label, { color }]} allowFontScaling>
+          <Text style={[styles.label, { color }]} numberOfLines={1} allowFontScaling={false}>
             {children}
           </Text>
         ),
@@ -166,7 +166,6 @@ export default function MainNavigator() {
             navigation.navigate('SearchStack', {
               screen: 'Search',
             });
-            // Emit custom event
             navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: route.name });
           },
         })}
@@ -184,9 +183,6 @@ export default function MainNavigator() {
         }}
         listeners={({ navigation, route }: any) => ({
           tabPress: (e: any) => {
-            // Emit custom event
-            console.log('[MainNavigator] OrdersStack tab pressed');
-            console.log('[MainNavigator] Emitting globalTabPress for OrdersStack');
             navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: route.name });
           },
         })}
@@ -200,9 +196,7 @@ export default function MainNavigator() {
         }}
         listeners={({ navigation, route }: any) => ({
           tabPress: () => {
-            console.log('[MainNavigator] ProfileStack tab pressed');
             navigation.navigate('ProfileStack', { screen: PROFILE_ROUTES.PROFILE });
-            console.log('[MainNavigator] Emitting globalTabPress for ProfileStack');
             navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: route.name });
           },
         })}

@@ -2,8 +2,6 @@ import { Dimensions, StyleSheet, Text, TouchableOpacity, View } from 'react-nati
 import { useT } from '@transifex/react';
 import { useNavigation } from '@react-navigation/native';
 
-import Spacer from '@components/Spacer';
-
 import { Theme } from '@theme';
 import { useEventStore, useUserStore } from '@store';
 import LottieView from 'lottie-react-native';
@@ -18,12 +16,11 @@ const gradient = require('../../../assets/animations/Banner_gradient_animation.j
 const HomeBanner = (props: HomeBannerProps) => {
   const t = useT();
   const { isLoading, onCountryPress } = props;
-  const { selectedCountry } = useUserStore();
+  const { fontScale, selectedCountry } = useUserStore();
   const { width: screenWidth } = Dimensions.get('window');
   const HORIZONTAL_SPACING = 16;
   const navigation = useNavigation();
   const { setSelectedCategory } = useEventStore();
-
   const handleNavigation = () => {
     navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { redirectUrl: 'Home' } });
     setSelectedCategory('all');
@@ -33,17 +30,19 @@ const HomeBanner = (props: HomeBannerProps) => {
     <TouchableOpacity
       onPress={selectedCountry === 'GR' ? handleNavigation : onCountryPress}
       activeOpacity={0.7}
-      style={[styles.container, { maxWidth: screenWidth - 32 }]}
+      style={[styles.container, { maxWidth: screenWidth - 32, height: 112 * fontScale }]}
     >
       <LottieView source={gradient} autoPlay loop resizeMode="cover" style={styles.animation} />
       <View style={styles.animationContainer}>
-        <Text style={styles.bannerTitle}>{t('Looking for something else?')}</Text>
-        <Text style={styles.bannerSubtitle}>
+        <Text style={styles.bannerTitle} numberOfLines={1}>
+          {t('Looking for something else?')}
+        </Text>
+        <Text style={[styles.bannerSubtitle, { top: 20 * fontScale }]} numberOfLines={2}>
           {selectedCountry === 'GR'
             ? t('Discover all kinds of categories with just one click!')
             : t('Explore other countries and discover what’s on!')}
         </Text>
-        <View style={{ top: 100 }}>
+        <View style={{ top: 100 * fontScale }}>
           <Text
             style={[
               styles.discoverEventsButton,
@@ -51,6 +50,7 @@ const HomeBanner = (props: HomeBannerProps) => {
                 bottom: HORIZONTAL_SPACING,
               },
             ]}
+            numberOfLines={1}
           >
             {selectedCountry === 'GR' ? t('Discover events') : t('Switch country')}
           </Text>
@@ -65,7 +65,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     overflow: 'hidden',
     width: '100%',
-    height: 112,
     left: 16,
     marginBottom: 24,
   },
@@ -85,7 +84,6 @@ const styles = StyleSheet.create({
   },
   bannerSubtitle: {
     flex: 1,
-    top: 20,
     fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.darkBlue[900],
     fontSize: Theme.fonts.fontSize.body2,

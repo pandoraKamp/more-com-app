@@ -47,8 +47,9 @@ const GenericCard = (props: GenericCardProps) => {
     containerHeight = 88,
   } = props;
   const { venues } = useEventStore();
+  const { fontScale, setCurrentUrl } = useUserStore();
   const { width: screenWidth } = Dimensions.get('window');
-  const IMAGE_SIZE = imageSize;
+  const IMAGE_SIZE = imageSize * fontScale;
   const CONTAINER_HEIGHT = containerHeight;
   const PADDING_HORIZONTAL = 16;
   const INNER_PADDING_HORIZONTAL = 8;
@@ -56,7 +57,6 @@ const GenericCard = (props: GenericCardProps) => {
   const SKELETON_WIDTH =
     screenWidth - IMAGE_SIZE - 2 * PADDING_HORIZONTAL - 2 * INNER_PADDING_HORIZONTAL - IMAGE_TITLE_HORIZONTAL_SPACING;
   const navigation = useNavigation();
-  const { setCurrentUrl } = useUserStore();
   const date = useMemo(() => getEventDate(dates), [dates]);
 
   const handleCardPress = () => {
@@ -107,7 +107,7 @@ const GenericCard = (props: GenericCardProps) => {
     </View>
   ) : (
     <Pressable
-      style={[styles.container, { width: 0.8 * screenWidth, height: CONTAINER_HEIGHT }, style]}
+      style={[styles.container, { width: 0.8 * screenWidth, height: CONTAINER_HEIGHT * fontScale }, style]}
       onPress={handleCardPress}
     >
       <FastImage
@@ -124,7 +124,7 @@ const GenericCard = (props: GenericCardProps) => {
           </Text>
         </View>
         <View>
-          <Text style={[styles.caption, styles.date]}>{date}</Text>
+          <Text style={[styles.caption, styles.date]} numberOfLines={1}>{date}</Text>
           <Spacer spacing={4} horizontal />
           <Text style={[styles.caption, styles.venue]} numberOfLines={1}>
             {venue ? venue : venues.byId?.[venue]?.name}

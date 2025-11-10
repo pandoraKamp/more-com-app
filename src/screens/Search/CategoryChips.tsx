@@ -236,7 +236,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     marginTop: 8,
     marginRight: 8,
-    height: 26,
   },
   categoryText: {
     fontFamily: Theme.fonts.fontFamily.semibold,

@@ -79,7 +79,6 @@ const styles = StyleSheet.create({
     backgroundColor: Theme.colors.white,
     padding: 8,
     borderRadius: 8,
-    height: 32,
     justifyContent: 'center',
   },
   title: {

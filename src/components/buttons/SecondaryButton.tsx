@@ -20,11 +20,7 @@ const SecondaryButton = (props: Props) => {
   const buttonStyle = fitContent ? styles.containerFitContent : styles.container;
 
   return (
-    <Pressable
-      style={buttonStyle}
-      disabled={isDisabled}
-      onPress={onPress}
-    >
+    <Pressable style={buttonStyle} disabled={isDisabled} onPress={onPress}>
       {({ pressed }) => (
         <View
           style={[
@@ -35,7 +31,9 @@ const SecondaryButton = (props: Props) => {
             },
           ]}
         >
-          <Text style={[styles.label, pressed && styles.labelPressed]}>{t(label)}</Text>
+          <Text style={[styles.label, pressed && styles.labelPressed]} numberOfLines={1}>
+            {t(label)}
+          </Text>
         </View>
       )}
     </Pressable>
@@ -54,7 +52,6 @@ const createStyles = (isDisabled: boolean) =>
       paddingVertical: 8,
       paddingHorizontal: 16,
       borderRadius: 24,
-      height: 40,
       justifyContent: 'center',
       alignItems: 'center',
       backgroundColor: 'transparent',

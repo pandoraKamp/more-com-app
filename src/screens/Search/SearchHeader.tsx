@@ -74,7 +74,6 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center' },
   inputWrap: {
     flex: 1,
-    height: 32,
     overflow: 'hidden',
     justifyContent: 'center',
   },
@@ -89,7 +88,6 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    height: 32,
   },
   input: {
     flex: 1,

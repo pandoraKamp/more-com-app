@@ -30,7 +30,7 @@ const ExploreHeader = React.memo((props: ExploreHeaderProps) => {
   return (
     <View key={categoryId}>
       <View style={styles.titleContainer}>
-        <Text style={styles.title}>
+        <Text style={styles.title} numberOfLines={1}>
           {selectedKeyWord ? selectedKeyWord : t(CATEGORY_TILE_TITLES[categoryId]) || t(categoryName)}
         </Text>
         <TouchableOpacity style={styles.row} onPress={onPressFilters}>
@@ -51,6 +51,7 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body1,
     color: Theme.colors.darkBlue[900],
+    maxWidth: '80%'
   },
   titleContainer: {
     flexDirection: 'row',

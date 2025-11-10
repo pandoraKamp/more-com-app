@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, Easing } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useEventStore } from '@store';
+import { useEventStore, useUserStore } from '@store';
 
 import SearchHeader from './SearchHeader';
 import ExploreHeader from './ExploreHeader';
@@ -32,9 +32,9 @@ const AnimatedHeader: React.FC<AnimatedHeaderProps> = ({
   const { top: topInset } = useSafeAreaInsets();
   const selectedKeyWord = useEventStore((state) => state.selectedKeyWord);
   const categories = useEventStore((state) => state.categories);
+  const { fontScale } = useUserStore();
   const subCategoryIds = useMemo(() => categories.byId[categoryId]?.subCategories || [], [categoryId]);
-
-  const SEARCH_HEADER_HEIGHT = 80;
+  const SEARCH_HEADER_HEIGHT = 80 * fontScale;
   const EXPLORE_HEADER_HEIGHT = selectedKeyWord || subCategoryIds.length <= 1 ? 30 : 92;
 
   const lastScrollY = useSharedValue(0);
@@ -130,7 +130,6 @@ const styles = StyleSheet.create({
   },
   searchHeader: {
     width: '100%',
-    height: 80,
     backgroundColor: Theme.colors.grey[300],
     paddingHorizontal: 16,
   },
