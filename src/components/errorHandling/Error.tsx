@@ -1,8 +1,11 @@
 import { Image, StyleSheet, Text, View } from 'react-native';
 
-import { Theme } from '@theme';
+import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
+
 import Spacer from '@components/Spacer';
 import { PrimaryButton } from '@components/buttons';
+
+import { Theme } from '@theme';
 
 const errorImage = require('../../../assets/images/errorImage_3d.png');
 
@@ -17,8 +20,20 @@ const Error = ({
   subtitle: string;
   onPressTryAgain: () => void;
 }) => {
+  const OFFSET = 32;
+  const BUTTON_HEIGHT = 40;
+  const BUTTON_SPACING = 24;
+  const tabBarHeight = useBottomTabBarHeight();
+
   return (
-    <View style={{ alignItems: 'center', justifyContent: 'center', flex: 1 }}>
+    <View
+      style={{
+        alignItems: 'center',
+        justifyContent: 'center',
+        flex: 1,
+        marginBottom: tabBarHeight + OFFSET + BUTTON_HEIGHT + BUTTON_SPACING,
+      }}
+    >
       <View style={styles.subContainer}>
         <Image source={errorImage} style={styles.image} resizeMode="contain" />
         <Spacer spacing={8} />
@@ -54,6 +69,7 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.semibold,
     includeFontPadding: false,
     textAlign: 'center',
+    lineHeight: 18,
   },
   subtitle: {
     color: Theme.colors.grey[900],
@@ -61,6 +77,7 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.normal,
     includeFontPadding: false,
     textAlign: 'center',
+    lineHeight: 18,
   },
 });
 

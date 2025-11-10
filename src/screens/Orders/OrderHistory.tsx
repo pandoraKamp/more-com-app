@@ -258,9 +258,7 @@ const OrderHistory = ({ navigation }) => {
           onActivePress={() => onSwitchPress(ORDER_TYPES.ACTIVE)}
           isLoading={false}
         />
-        <View style={[styles.wrapper, { marginBottom: tabBarHeight + 32 }]}>
-          <Error title={t('Something went wrong.')} label={t('Reload your orders')} onPressTryAgain={onRefresh} />
-        </View>
+        <Error title={t('Something went wrong.')} label={t('Reload your orders')} onPressTryAgain={onRefresh} />
       </Container>
     );
   }
