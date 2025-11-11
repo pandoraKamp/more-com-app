@@ -38,6 +38,8 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   badge: {
+    top: 0,
+    right: 0,
     position: 'absolute',
     width: 13,
     height: 13,
