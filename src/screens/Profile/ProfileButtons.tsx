@@ -27,18 +27,11 @@ export default function ProfileButtons(props: ProfileButtonsProps) {
     <SkeletonContent
       containerStyle={styles.container}
       isLoading={true}
-      useNativeDriver={true}
       boneColor={Theme.colors.grey[600]}
       layout={[
-        { key: 'my_account', width: width - 64, height: 24 },
-        { key: 'spacer', width: 0, height: 20 },
-        { key: 'account_settings', width: width - 64, height: 24 },
-        { key: 'spacer_2', width: 0, height: 24 },
-        { key: 'ticket_holders', width: width - 64, height: 24 },
-        { key: 'spacer_3', width: 0, height: 24 },
-        { key: 'shipping_addresses', width: width - 64, height: 24 },
-        { key: 'spacer_4', width: 0, height: 24 },
-        { key: 'support', width: width - 64, height: 24 },
+        { key: 'my_account', width: width - 48, height: 24 },
+        { key: 'spacer', width: 0, height: 16 },
+        { key: 'account_settings', width: width - 48, height: 24 },
       ]}
     />
   ) : (

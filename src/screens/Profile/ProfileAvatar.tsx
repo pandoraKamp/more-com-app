@@ -15,12 +15,14 @@ type ProileAvatarProps = {
 const ProfileAvatar = ({ profileImg, name, initials, editable, onPress }: ProileAvatarProps) => {
   return initials ? (
     <View style={styles.avatarContainer}>
-      <View style={styles.avatar}>
-        {profileImg ? (
-          <Image source={{ uri: profileImg }} style={styles.profilePhoto} />
-        ) : initials ? (
-          <Text style={styles.initials}>{initials}</Text>
-        ) : null}
+      <View style={styles.avatarWrapper}>
+        <View style={styles.avatar}>
+          {profileImg ? (
+            <Image source={{ uri: profileImg }} style={styles.profilePhoto} />
+          ) : initials ? (
+            <Text style={styles.initials}>{initials}</Text>
+          ) : null}
+        </View>
       </View>
       {editable ? (
         <View style={styles.button}>
@@ -44,9 +46,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   profilePhoto: {
-    height: 120,
-    width: 120,
-    borderRadius: 60,
+    height: 45,
+    width: 45,
+    borderRadius: 23,
+  },
+  avatarWrapper: {
+    borderWidth: 1,
+    borderColor: Theme.colors.white,
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 24,
   },
   avatar: {
     height: 45,

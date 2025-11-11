@@ -58,27 +58,85 @@ const GeneralSettings = () => {
       <Text style={styles.sectionTitle}>{t('App Settings')}</Text>
       <Spacer spacing={8} />
       <View style={styles.subContainer}>
-        <ProfileButton title={t('Language')} onPress={onLaguagePress} value={selectedLanguage?.localized_name} />
+        <ProfileButton
+          title={t('Language')}
+          onPress={onLaguagePress}
+          value={selectedLanguage?.localized_name}
+          leftIconProps={{
+            name: 'language',
+            color: Theme.colors.darkBlue[900],
+            size: 24,
+          }}
+        />
         <Spacer spacing={24} />
-        <ProfileButton title={t('Choose country')} onPress={onCountryPress} value={localizedCountry?.name} />
+        <ProfileButton
+          title={t('Choose country')}
+          onPress={onCountryPress}
+          value={t(localizedCountry?.name)}
+          leftIconProps={{
+            name: 'country',
+            color: Theme.colors.darkBlue[900],
+            size: 24,
+          }}
+        />
         <Spacer spacing={24} />
-        <ProfileButton title={t('Notification Settings')} onPress={onNotificationsPress} />
+        <ProfileButton
+          title={t('Notification Settings')}
+          onPress={onNotificationsPress}
+          leftIconProps={{
+            name: 'notifications',
+            color: Theme.colors.darkBlue[900],
+            size: 24,
+          }}
+        />
       </View>
       <Spacer spacing={24} />
       <Text style={styles.sectionTitle}>{t('Help')}</Text>
       <Spacer spacing={8} />
       <View style={styles.subContainer}>
-        <ProfileButton title={t('Contact us')} onPress={onContactUsPress} />
+        <ProfileButton
+          title={t('Contact us')}
+          onPress={onContactUsPress}
+          leftIconProps={{
+            name: 'support',
+            color: Theme.colors.darkBlue[900],
+            size: 24,
+          }}
+        />
         <Spacer spacing={24} />
-        <ProfileButton title={t('FAQs')} onPress={onSupport} />
+        <ProfileButton
+          title={t('FAQs')}
+          onPress={onSupport}
+          leftIconProps={{
+            name: 'faqs',
+            color: Theme.colors.darkBlue[900],
+            size: 24,
+          }}
+        />
       </View>
       <Spacer spacing={24} />
       <Text style={styles.sectionTitle}>{t('Legal')}</Text>
       <Spacer spacing={8} />
       <View style={styles.subContainer}>
-        <ProfileButton title={t('Terms of use')} onPress={onTermsPress} />
+        <ProfileButton
+          title={t('Terms of use')}
+          onPress={onTermsPress}
+          leftIconProps={{
+            name: 'terms',
+            color: Theme.colors.darkBlue[900],
+            size: 24,
+          }}
+        />
         <Spacer spacing={24} />
-        <ProfileButton title={t('Privacy Policy')} onPress={onPrivacyPress} />
+        <ProfileButton
+          title={t('Privacy Policy')}
+          onPress={onPrivacyPress}
+          leftIconProps={{
+            name: 'privacy',
+            color: Theme.colors.darkBlue[900],
+            size: 24,
+          }}
+        />
       </View>
       <Spacer spacing={24} />
       <Text style={styles.caption}>

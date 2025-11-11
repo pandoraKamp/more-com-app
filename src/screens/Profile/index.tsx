@@ -20,7 +20,7 @@ import { useAuthStore, useUserStore } from '@store';
 
 //constants
 import { Theme } from '@theme';
-import { Image, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
 import ProfileAvatar from './ProfileAvatar';
@@ -48,6 +48,7 @@ export function Profile({ navigation }) {
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const { top } = useSafeAreaInsets();
   const tabBarHeight = useBottomTabBarHeight();
+  const { width } = useWindowDimensions();
 
   const onDismiss = () => {
     actionSheetRef.current?.hide();
@@ -68,6 +69,91 @@ export function Profile({ navigation }) {
     );
   }
 
+  if (isLoading || !user) {
+    return (
+      <View style={[styles.container, { paddingTop: top, paddingBottom: tabBarHeight }]}>
+        <Image source={gradient} style={styles.gradient} resizeMode="contain" />
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View
+            style={{
+              borderWidth: 1,
+              borderColor: Theme.colors.white,
+              width: 48,
+              height: 48,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: 24,
+              marginTop: 16,
+            }}
+          >
+            <SkeletonContent
+              boneColor={Theme.colors.grey[600]}
+              isLoading={true}
+              layout={[{ key: 'chip', width: 44, height: 44, borderRadius: 22 }]}
+            />
+          </View>
+          <View>
+            <Spacer spacing={4} horizontal />
+            <SkeletonContent
+              containerStyle={{ paddingHorizontal: 16, marginVertical: 12 }}
+              boneColor={Theme.colors.grey[600]}
+              isLoading={true}
+              layout={[{ key: 'chip', width: 156, height: 20, borderRadius: 4 }]}
+            />
+          </View>
+        </View>
+        <Spacer spacing={24} />
+        <SkeletonContent
+          containerStyle={{ alignSelf: 'flex-start' }}
+          boneColor={Theme.colors.grey[600]}
+          isLoading={true}
+          layout={[{ key: 'chip', width: 156, height: 20, borderRadius: 4 }]}
+        />
+        <Spacer spacing={8} />
+        <ProfileButtons isLoading />
+        <Spacer spacing={24} />
+        <SkeletonContent
+          containerStyle={{ alignSelf: 'flex-start' }}
+          boneColor={Theme.colors.grey[600]}
+          isLoading={true}
+          layout={[{ key: 'chip', width: 156, height: 20, borderRadius: 4 }]}
+        />
+        <Spacer spacing={8} />
+        <ProfileButtons isLoading />
+        <Spacer spacing={24} />
+        <SkeletonContent
+          containerStyle={{ alignSelf: 'flex-start' }}
+          boneColor={Theme.colors.grey[600]}
+          isLoading={true}
+          layout={[{ key: 'chip', width: 156, height: 20, borderRadius: 4 }]}
+        />
+        <Spacer spacing={8} />
+        <ProfileButtons isLoading />
+        <Spacer spacing={24} />
+        <SkeletonContent
+          containerStyle={{ alignSelf: 'flex-start' }}
+          boneColor={Theme.colors.grey[600]}
+          isLoading={true}
+          layout={[{ key: 'chip', width: 156, height: 20, borderRadius: 4 }]}
+        />
+        <Spacer spacing={8} />
+        <SkeletonContent
+          containerStyle={styles.buttonContainer}
+          isLoading={true}
+          boneColor={Theme.colors.grey[600]}
+          layout={[
+            { key: 'my_account', width: width - 48, height: 24 },
+            { key: 'spacer', width: 0, height: 16 },
+            { key: 'account_settings', width: width - 48, height: 24 },
+            { key: 'spacer', width: 0, height: 16 },
+            { key: 'account_settings', width: width - 48, height: 24 },
+          ]}
+        />
+        <Spacer spacing={16} />
+      </View>
+    );
+  }
+
   return (
     <ScrollView
       contentContainerStyle={[styles.container, { paddingTop: top, paddingBottom: tabBarHeight }]}
@@ -83,11 +169,11 @@ export function Profile({ navigation }) {
         <ProfileHeader />
       </View>
       <Spacer spacing={24} />
-      <ProfileButtons isLoading={isLoading} />
+      <ProfileButtons />
       <Spacer spacing={24} />
       <GeneralSettings />
       <Spacer spacing={16} />
-      <SignOutButton ref={actionSheetRef} onDismiss={onDismiss} onPress={onPressSignOut} isLoading={isLoading} />
+      <SignOutButton ref={actionSheetRef} onDismiss={onDismiss} onPress={onPressSignOut} />
       <Spacer spacing={24} />
     </ScrollView>
   );
@@ -99,7 +185,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     backgroundColor: Theme.colors.grey[300],
   },
-  profileContainer: { paddingTop: 12, justifyContent: 'space-between', alignItems: 'center', flexDirection: 'row' },
+  buttonContainer: {
+    backgroundColor: 'white',
+    borderRadius: 8,
+    paddingVertical: 16,
+    paddingHorizontal: 8,
+  },
+  profileContainer: {
+    paddingTop: 12,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
   innerContainer: {
     alignItems: 'center',
     padding: 16,
@@ -111,7 +208,7 @@ const styles = StyleSheet.create({
   gradient: {
     width: 1215,
     height: 1079,
-    top: Platform.OS === 'android' ? -750 : -700,
+    top: Platform.OS === 'android' ? -750 : -650,
     left: -550,
     position: 'absolute',
   },

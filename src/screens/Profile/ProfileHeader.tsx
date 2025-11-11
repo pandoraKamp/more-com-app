@@ -35,8 +35,7 @@ export default function ProfileHeader() {
 const styles = StyleSheet.create({
   iconButtonsContainer: {
     flexDirection: 'row',
-    justifyContent: 'flex-end',
-    alignSelf: 'flex-end',
+    alignSelf: 'center',
   },
   badge: {
     position: 'absolute',
