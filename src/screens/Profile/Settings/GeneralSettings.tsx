@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useT } from '@transifex/react';
@@ -24,6 +24,14 @@ const GeneralSettings = () => {
   const [localizedCountry, setLocalizedCountry] = useState<Country>(() => {
     return countries.find((c) => c.countryCode === selectedCountry?.toUpperCase());
   });
+
+  // Update localized country when language changes
+  useEffect(() => {
+    const updatedCountry = countries.find((c) => c.countryCode === selectedCountry?.toUpperCase());
+    if (updatedCountry) {
+      setLocalizedCountry(updatedCountry);
+    }
+  }, [countries, selectedCountry]);
 
   const onSupport = () => {
     navigation.navigate(PROFILE_ROUTES.HELP_CENTER);
