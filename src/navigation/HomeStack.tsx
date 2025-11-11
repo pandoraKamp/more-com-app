@@ -3,6 +3,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import HomeScreen from '../screens/Home/HomeScreen';
 import EventDetailsScreen from '../screens/Home/EventDetailsScreen';
+import Notifications from '@screens/Profile/Settings/NotificationsScreen';
+import { PROFILE_ROUTES } from '../constants/routes';
 
 const Stack = createNativeStackNavigator();
 
@@ -11,6 +13,7 @@ const HomeStack = () => {
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="Home" component={HomeScreen} options={{ animation: 'none' }} />
       <Stack.Screen name="EventDetails" component={EventDetailsScreen} options={{ animation: 'none' }} />
+      <Stack.Screen name={PROFILE_ROUTES.NOTIFICATIONS} component={Notifications} options={{ animation: 'none' }} />
     </Stack.Navigator>
   );
 };
