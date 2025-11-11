@@ -5,8 +5,18 @@ export const configureLocale = async (setSelectedLanguage: (langCode: ILanguage)
   const locales = await tx.getLocales();
   const locale = findBestLanguageTag(locales);
   const finalLocale = locale ? locale.languageTag.substring(0, 2) : 'en';
-  tx.setCurrentLocale(finalLocale);
-  setSelectedLanguage({ code: finalLocale, name: '', localized_name: '', rtl: false });
+  await tx.setCurrentLocale(finalLocale);
+
+  // Fetch the full language object with localized_name
+  const languages = await tx.getLanguages();
+  const selectedLang = languages.find((lang) => lang.code === finalLocale);
+
+  if (selectedLang) {
+    setSelectedLanguage(selectedLang);
+  } else {
+    // Fallback if language not found
+    setSelectedLanguage({ code: finalLocale, name: '', localized_name: '', rtl: false });
+  }
 };
 
 export const getUserLocale = (selectedLanguage: ILanguage) => {
