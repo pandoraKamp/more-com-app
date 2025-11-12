@@ -11,6 +11,7 @@ interface EventDetailsHeaderProps {
   backgroundColor: string;
   buttonTranslateY: Animated.Value;
   onBackPress: () => void;
+  isFromCheckout: boolean;
 }
 
 const EventDetailsHeader: React.FC<EventDetailsHeaderProps> = ({
@@ -18,8 +19,12 @@ const EventDetailsHeader: React.FC<EventDetailsHeaderProps> = ({
   backgroundColor,
   buttonTranslateY,
   onBackPress,
+  isFromCheckout,
 }) => {
   const insets = useSafeAreaInsets();
+
+  // Determine which icon to show
+  const iconName = isFromCheckout && currentUrl.includes('order-details') ? 'home_button' : 'chevron-left';
 
   if (currentUrl.includes('order-details') || currentUrl.includes('reservation')) {
     return (
@@ -32,7 +37,7 @@ const EventDetailsHeader: React.FC<EventDetailsHeaderProps> = ({
         ]}
       >
         <IconButton
-          name="chevron-left"
+          name={iconName}
           size={24}
           color={Theme.colors.darkBlue[900]}
           onPress={onBackPress}

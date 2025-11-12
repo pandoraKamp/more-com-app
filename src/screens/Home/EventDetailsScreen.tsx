@@ -44,7 +44,7 @@ const SCROLL_TRACKING_SCRIPT = `
   true;
 `;
 
-const EventDetailsScreen = ({ navigation }) => {
+const EventDetailsScreen = ({ navigation, route }: any) => {
   const insets = useSafeAreaInsets();
   const { currentUrl: url } = useUserStore();
   const { login, tokens, refresh, authCookie } = useAuthStore();
@@ -62,6 +62,11 @@ const EventDetailsScreen = ({ navigation }) => {
   const [blockChallengeNavigation, setBlockChallengeNavigation] = useState(false);
   const [webViewKey, setWebViewKey] = useState(0);
   const [showError, setShowError] = useState(false);
+  const [isFromCheckout, setIsFromCheckout] = useState(false);
+  // Track if we've navigated to a non-order-details page in this session
+  const hasVisitedNonOrderDetails = useRef(!url?.includes('order-details'));
+  // Track if we're in the OrdersStack (route name is 'OrderDetails')
+  const isInOrdersStack = route?.name === 'OrderDetails';
   const previousAuthCookie = useRef<string | undefined>(authCookie);
   const { fetchFavourites } = useFavourites({ autoLoad: false });
   const scrollY = useRef(0);
@@ -72,6 +77,19 @@ const EventDetailsScreen = ({ navigation }) => {
     const unsubscribe = navigation.addListener('beforeRemove', fetchFavourites);
     return unsubscribe;
   }, [navigation]);
+
+  // Disable swipe-back gesture when isFromCheckout is true
+  useEffect(() => {
+    navigation.setOptions({
+      gestureEnabled: !isFromCheckout,
+    });
+  }, [navigation, isFromCheckout]);
+
+  // Reset hasVisitedNonOrderDetails and isFromCheckout when the initial url changes
+  useEffect(() => {
+    hasVisitedNonOrderDetails.current = !url?.includes('order-details');
+    setIsFromCheckout(false);
+  }, [url]);
 
   useEffect(() => {
     const handleAppStateChange = (nextAppState: AppStateStatus) => {
@@ -251,6 +269,25 @@ const EventDetailsScreen = ({ navigation }) => {
         .replace(/\/$/, ''); // Remove trailing slash
     };
 
+    // If coming from checkout and on order-details, navigate to Home tab
+    if (isFromCheckout && currentUrl.includes('order-details')) {
+      // Get the root navigator (tab navigator) by going up through parents
+      let rootNav = navigation;
+      while (rootNav.getParent()) {
+        rootNav = rootNav.getParent();
+      }
+
+      // If we're in OrdersStack, pop to the root Orders screen first
+      if (isInOrdersStack) {
+        navigation.popToTop();
+      }
+
+      // Navigate to HomeStack
+      rootNav.navigate('HomeStack', { screen: 'Home' });
+
+      return true;
+    }
+
     if (
       currentUrl === url ||
       normalizeUrl(currentUrl) === normalizeUrl(url) ||
@@ -324,6 +361,7 @@ const EventDetailsScreen = ({ navigation }) => {
         backgroundColor={backgroundColor}
         buttonTranslateY={buttonTranslateY}
         onBackPress={onHeaderBackButtonPress}
+        isFromCheckout={isFromCheckout}
       />
       {cookiesReady && !showError && (
         <WebView
@@ -343,7 +381,7 @@ const EventDetailsScreen = ({ navigation }) => {
           onRenderProcessGone={handleError}
           sharedCookiesEnabled={Platform.OS === 'android'}
           thirdPartyCookiesEnabled={true}
-          allowsBackForwardNavigationGestures={true}
+          allowsBackForwardNavigationGestures={!isFromCheckout}
           showsVerticalScrollIndicator={false}
           showsHorizontalScrollIndicator={false}
           injectedJavaScriptBeforeContentLoaded={generateCookieInjectionScript(authCookie, tokens?.accessToken)}
@@ -449,6 +487,24 @@ const EventDetailsScreen = ({ navigation }) => {
             if (!e.url.includes('reservation') && allowReservationNavigation) {
               setAllowReservationNavigation(false);
             }
+
+            // Track if we've navigated to any non-order-details page
+            if (!e.url.includes('order-details')) {
+              hasVisitedNonOrderDetails.current = true;
+            }
+
+            // Detect if we're navigating to order-details from a checkout flow
+            // Only set isFromCheckout if coming from payment/order-history pages (actual checkout)
+            const wasNotOnOrderDetails = !currentUrl.includes('order-details');
+            const isNowOnOrderDetails = e.url.includes('order-details');
+            const isComingFromPayment = currentUrl.includes('payment') || currentUrl.includes('order-history');
+
+            if (wasNotOnOrderDetails && isNowOnOrderDetails && isComingFromPayment && hasVisitedNonOrderDetails.current) {
+              setIsFromCheckout(true);
+            }
+
+            // Don't reset isFromCheckout when navigating away from order-details
+            // It will be reset when the screen loses focus or when a new session starts
 
             setCurrentUrl(e.url);
             setCanGoBack(e.canGoBack);
