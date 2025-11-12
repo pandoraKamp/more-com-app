@@ -5,7 +5,7 @@ import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useFormContext } from 'react-hook-form';
-import { useIsFocused, useFocusEffect } from '@react-navigation/native';
+import { useIsFocused } from '@react-navigation/native';
 import Config from 'react-native-config';
 import Toast from 'react-native-toast-message';
 
@@ -164,14 +164,6 @@ const ExploreScreen = ({ route, navigation }: any) => {
     resetFilters();
   }, [reset, resetFilters]);
 
-  // Reset scroll position and header state when screen is focused
-  useFocusEffect(
-    useCallback(() => {
-      flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
-      // Reset the scroll shared value to 0 to expand the header
-      scrollY.value = 0;
-    }, [scrollY]),
-  );
 
   //clear screen filters on unmount
   useEffect(() => {
@@ -224,8 +216,16 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const [page, setPage] = useState(1);
   const paginatedEvents = useMemo(() => sortedEvents.slice(0, page * PAGE_SIZE), [sortedEvents, page]);
 
-  // Show placeholder skeleton items while filtering
-  const displayData = shouldRunFiltering ? paginatedEvents : [];
+  // Keep the last data to preserve scroll position when navigating away
+  const lastDataRef = useRef<number[]>([]);
+  const displayData = useMemo(() => {
+    if (shouldRunFiltering && paginatedEvents.length > 0) {
+      lastDataRef.current = paginatedEvents;
+      return paginatedEvents;
+    }
+    // Return last known data to preserve scroll position
+    return lastDataRef.current;
+  }, [shouldRunFiltering, paginatedEvents]);
 
   // Clear filtering state when FlatList has finished rendering the new content
   const handleContentSizeChange = useCallback(() => {
@@ -287,7 +287,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
   return (
     <>
       <View style={[styles.container]}>
-        {!shouldRunFiltering && isFocused ? (
+        {!shouldRunFiltering && isFocused && lastDataRef.current.length === 0 ? (
           <ExploreSkeleton />
         ) : (
           <>
