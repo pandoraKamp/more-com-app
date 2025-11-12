@@ -172,7 +172,7 @@ export function Profile({ navigation }) {
       <ProfileButtons />
       <Spacer spacing={24} />
       <GeneralSettings />
-      <Spacer spacing={16} />
+      <Spacer spacing={24} />
       <SignOutButton ref={actionSheetRef} onDismiss={onDismiss} onPress={onPressSignOut} />
       <Spacer spacing={24} />
     </ScrollView>

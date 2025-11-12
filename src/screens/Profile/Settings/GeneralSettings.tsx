@@ -146,7 +146,7 @@ const GeneralSettings = () => {
           }}
         />
       </View>
-      <Spacer spacing={24} />
+      <Spacer spacing={16} />
       <Text style={styles.caption}>
         {t('Mobile app version')}
         {` ${getVersion()}`}
