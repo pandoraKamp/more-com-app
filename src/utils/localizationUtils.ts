@@ -1,10 +1,19 @@
 import { ILanguage, tx } from '@transifex/native';
-import { findBestLanguageTag, getLocales } from 'react-native-localize';
+import { findBestLanguageTag, getLocales, getCountry } from 'react-native-localize';
 
 export const configureLocale = async (setSelectedLanguage: (langCode: ILanguage) => void) => {
   const locales = await tx.getLocales();
-  const locale = findBestLanguageTag(locales);
-  const finalLocale = locale ? locale.languageTag.substring(0, 2) : 'en';
+  const userCountry = getCountry();
+
+  // Check if user is in Greece and set Greek as default
+  let finalLocale: string;
+  if (userCountry === 'GR') {
+    finalLocale = 'el'; 
+  } else {
+    const locale = findBestLanguageTag(locales);
+    finalLocale = locale ? locale.languageTag.substring(0, 2) : 'en';
+  }
+
   await tx.setCurrentLocale(finalLocale);
 
   // Fetch the full language object with localized_name
