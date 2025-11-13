@@ -42,8 +42,8 @@ const SearchScreen = () => {
   const inputRef = useRef<TextInput>(null);
   const favsRef = useRef<ActionSheetRef>(null);
   const [searchPhrase, setSearchPhrase] = useState<string>(null);
-  const [filteredEvents, setFilteredEvents] = useState(events.ids);
-  const [filteredVenues, setFilteredVenues] = useState<Result>(venues.ids);
+  const [filteredEvents, setFilteredEvents] = useState<Result[]>([]);
+  const [filteredVenues, setFilteredVenues] = useState<Result[]>([]);
   const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const toastConfig = getToastConfig(t);
@@ -56,7 +56,7 @@ const SearchScreen = () => {
     mutationFn: fetchSearchResults,
     onSuccess: (result: SearchResponse) => {
       console.log({ result });
-      setFilteredEvents(result.results?.events?.map((event: Result) => event.resultId) ?? []);
+      setFilteredEvents(result.results?.events ?? []);
       setFilteredVenues(result.results?.venues ?? []);
     },
     onError: (error) => {
@@ -127,7 +127,7 @@ const SearchScreen = () => {
 
   const renderSectionHeader = useMemo(
     () =>
-      ({ section }: { section: { title: string; id: string; data: string[] } }) => {
+      ({ section }: { section: { title: string; id: string; data: Result[] } }) => {
         if (!section.data || section.data.length === 0) return null;
 
         return section.id === 'events' ? (
@@ -144,20 +144,45 @@ const SearchScreen = () => {
 
   const renderEventItem = useMemo(
     () =>
-      ({ id }: { id: string }) => {
-        const event = events.byId[id];
+      ({ result }: { result: Result }) => {
+        const event = events.byId[result.resultId];
+        // If event is not in state, show with placeholder image using search result data
+        if (!event) {
+          return (
+            <GenericCard
+              id={result.resultId}
+              imageUrl={''}
+              title={result.title}
+              dates={[]}
+              venue={result?.description}
+              isFavorite={false}
+              isLoading={false}
+              style={{ width: '100%' }}
+              onPress={() => {
+                setRecentlySearchedEvents((prev: number[]) =>
+                  prev.includes(result.resultId) ? prev : [result.resultId, ...prev],
+                );
+                setCurrentUrl(`${Config.MINI_SITE_URL}${result.url}`);
+                handleNavigateToEventOrVenue();
+              }}
+              onHeartPress={onHeartPress}
+            />
+          );
+        }
         return (
           <GenericCard
-            id={id}
+            id={result.resultId}
             imageUrl={event.imageUrl}
             title={event.name}
             dates={event.dates}
             venue={event.venue}
-            isFavorite={favourites.ids?.includes(id)}
+            isFavorite={favourites.ids?.includes(result.resultId)}
             isLoading={false}
             style={{ width: '100%' }}
             onPress={() => {
-              setRecentlySearchedEvents((prev) => (prev.includes(id) ? prev : [id, ...prev]));
+              setRecentlySearchedEvents((prev: number[]) =>
+                prev.includes(result.resultId) ? prev : [result.resultId, ...prev],
+              );
               setCurrentUrl(
                 `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${
                   event.redirectUrl
@@ -175,13 +200,14 @@ const SearchScreen = () => {
   const renderVenueItem = useMemo(
     () =>
       ({ result }: { result: Result }) => {
-        console.log({result})
+        if (!result) return;
+
         return (
           <Pressable
             style={styles.venueContainer}
             onPress={() => {
               setRecentlySearchedVenues((prev) =>
-                prev.some(v => v.resultId === result?.resultId) ? prev : [result, ...prev]
+                prev.some((v) => v.resultId === result?.resultId) ? prev : [result, ...prev],
               );
               setCurrentUrl(`${Config.MINI_SITE_URL}${result.url}`);
               handleNavigateToEventOrVenue();
@@ -250,7 +276,7 @@ const SearchScreen = () => {
             showsVerticalScrollIndicator={false}
             renderSectionHeader={({ section }) => renderSectionHeader({ section })}
             renderItem={({ item, section }) =>
-              section.id === 'events' ? renderEventItem({ id: item }) : renderVenueItem({ result: item })
+              section.id === 'events' ? renderEventItem({ result: item }) : renderVenueItem({ result: item })
             }
             ItemSeparatorComponent={Separator}
             ListFooterComponent={Footer}
