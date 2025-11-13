@@ -1,31 +1,29 @@
 import React from 'react';
-import { StyleSheet } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { Image, StyleSheet, View } from 'react-native';
 
 import { Theme } from '@theme';
 
-const EventMarker = React.memo(
-  ({ selected }: { selected: boolean }) => {
-    const size = selected ? 24 : 16;
-    const borderRadius = size / 2;
+const EventMarker = React.memo(({ selected, imageUrl }: { selected: boolean; imageUrl: string }) => {
+  const size = selected ? 56 : 40;
+  const borderRadius = size / 2;
 
-    return (
-      <Animated.View
-        style={[
-          styles.marker,
-          {
-            height: size,
-            width: size,
-            borderRadius: borderRadius,
-            backgroundColor: selected ? Theme.colors.purple[900] : Theme.colors.purple[500],
-            borderColor: selected ? Theme.colors.purple[900] : Theme.colors.purple[500],
-          },
-        ]}
-      />
-    );
-  },
-  (prev, next) => prev.selected === next.selected,
-);
+  return (
+    <View
+      style={[
+        styles.marker,
+        {
+          height: size,
+          width: size,
+          borderRadius: borderRadius,
+          borderColor: selected ? Theme.colors.purple[500] : Theme.colors.white,
+          overflow: 'hidden',
+        },
+      ]}
+    >
+      <Image source={{ uri: imageUrl }} style={{ height: size, width: size }} />
+    </View>
+  );
+});
 
 const styles = StyleSheet.create({
   marker: {

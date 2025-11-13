@@ -1,48 +1,33 @@
-import { Theme } from '@theme';
+import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { Theme } from '@theme';
+
 const CustomUserMarker = () => {
+  const size = 18;
+  const borderRadius = size / 2;
+
   return (
-    <View style={styles.container}>
-      <View style={styles.outerCircle} />
-      <View style={styles.middleCircle} />
-      <View style={styles.innerCicle} />
-    </View>
+    <View
+      style={[
+        styles.marker,
+        {
+          height: size,
+          width: size,
+          borderRadius: borderRadius,
+          backgroundColor: Theme.colors.purple[500],
+          borderColor: Theme.colors.white,
+        },
+      ]}
+    />
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    height: 40,
-    width: 40,
-    alignItems: 'center',
+  marker: {
     justifyContent: 'center',
-  },
-  outerCircle: {
-    width: 40,
-    height: 40,
-    backgroundColor: Theme.colors.purple[500],
-    borderRadius: 9999,
-    opacity: 0.2,
-    position: 'absolute',
-    overflow: 'hidden',
-  },
-  middleCircle: {
-    width: 28,
-    height: 28,
-    backgroundColor: Theme.colors.purple[900],
-    borderRadius: 9999,
-    opacity: 0.3,
-    position: 'absolute',
-    overflow: 'hidden',
-  },
-  innerCicle: {
-    width: 16,
-    height: 16,
-    backgroundColor: Theme.colors.grey[500],
-    borderRadius: 9999,
-    position: 'absolute',
-    overflow: 'hidden',
+    alignItems: 'center',
+    borderWidth: 2,
   },
 });
 

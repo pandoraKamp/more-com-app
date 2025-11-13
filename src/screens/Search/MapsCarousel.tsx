@@ -21,11 +21,12 @@ type MapsCarouselProps = {
   isHuaweiDevice: boolean;
   mapRef: React.RefObject<any>;
   isProgrammaticScrollRef: React.RefObject<boolean>;
+  isUserSwipingRef?: React.MutableRefObject<boolean>;
   setSelectedEventId: Dispatch<SetStateAction<number | null>>;
 };
 
 const MapsCarousel = (props: MapsCarouselProps) => {
-  const { visibleEvents, selectedEventId, setSelectedEventId } = props;
+  const { visibleEvents, selectedEventId, setSelectedEventId, isUserSwipingRef: externalIsUserSwipingRef } = props;
   const { events, favourites } = useEventStore();
   const { bottom } = useSafeAreaInsets();
   const SCREEN_WIDTH = Dimensions.get('window').width;
@@ -125,17 +126,21 @@ const MapsCarousel = (props: MapsCarouselProps) => {
     [],
   );
 
-  const isUserSwipingRef = useRef(false);
+  const localIsUserSwipingRef = useRef(false);
+  // Use external ref if provided, otherwise use local ref
+  const swipingRef = externalIsUserSwipingRef || localIsUserSwipingRef;
+  // Keep the original name for backward compatibility
+  const isUserSwipingRef = swipingRef;
   let swipeIdleTimer: ReturnType<typeof setTimeout> | null = null;
 
   // Mark "swiping" whenever progress changes; clear a moment after it stops.
   const onProgressChange = useCallback((_offsetProgress: number, _absoluteProgress: number) => {
-    isUserSwipingRef.current = true;
+    swipingRef.current = true;
     if (swipeIdleTimer) clearTimeout(swipeIdleTimer);
     swipeIdleTimer = setTimeout(() => {
-      isUserSwipingRef.current = false;
-    }, 120);
-  }, []);
+      swipingRef.current = false;
+    }, 600); // Extended to 600ms to cover the 500ms adjustment debounce
+  }, [swipingRef]);
 
   return (
     <View style={[styles.floatingList, { height: CAROUSEL_HEIGHT, bottom: bottom + 40 }]} pointerEvents="box-none">
@@ -179,7 +184,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
           }}
           pagingEnabled={true}
           modeConfig={modeConfig}
-          windowSize={2}
+          windowSize={5}
           onSnapToItem={onSnapToItem}
           renderItem={renderItem}
           onProgressChange={onProgressChange}
