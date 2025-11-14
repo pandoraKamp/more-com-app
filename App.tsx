@@ -144,16 +144,6 @@ function App(): React.JSX.Element {
   }, []);
 
   useEffect(() => {
-    //check if user has changed the language
-    if (selectedLanguage.code && selectedLanguage.code !== '') {
-      tx.setCurrentLocale(selectedLanguage.code);
-    } else {
-      //if not, set the language based on the device locale
-      configureLocale(setSelectedLanguage);
-    }
-  }, [selectedLanguage]);
-
-  useEffect(() => {
     if (!selectedCountry) {
       //get user's country
       const userCountry = RNLocalize.getCountry();
@@ -165,6 +155,17 @@ function App(): React.JSX.Element {
         : setSelectedCountry('GR');
     }
   }, [selectedCountry]);
+
+  useEffect(() => {
+    //check if user has changed the language
+    if (selectedLanguage.code && selectedLanguage.code !== '') {
+      tx.setCurrentLocale(selectedLanguage.code);
+    } else if (selectedCountry) {
+      //if not, set the language based on the device locale and selected country
+      //only run this after selectedCountry is set
+      configureLocale(setSelectedLanguage, selectedCountry);
+    }
+  }, [selectedLanguage.code, selectedCountry]);
   useEffect(() => {
     DeviceInfo.getManufacturer().then((m) => {
       const huawei = m.toLowerCase() === 'huawei';
