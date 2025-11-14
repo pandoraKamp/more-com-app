@@ -396,7 +396,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
             console.log(e.url);
 
             // Check for 404 errors
-            if (e.url.includes('404')) {
+            if (e.url.includes('/404/')) {
               handleError();
               return;
             }
