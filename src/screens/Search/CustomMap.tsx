@@ -43,6 +43,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   const adjustmentTimerRef = useRef<NodeJS.Timeout | null>(null);
   const lastAdjustedEventIdRef = useRef<number | null>(null);
   const isAdjustingRef = useRef(false);
+  const [loadedImages, setLoadedImages] = useState<Set<number | string>>(new Set());
 
   const SCREEN_HEIGHT = Dimensions.get('window').height;
   const SCREEN_WIDTH = Dimensions.get('window').width;
@@ -54,7 +55,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   // Total: ~190-200px to be safe
   const CAROUSEL_ZONE_HEIGHT = 200;
   // Consider a marker at edge if it's in the outer 20% of visible screen
-  const EDGE_THRESHOLD = 0.15;
+  const EDGE_THRESHOLD = 0.2;
 
   const points = useMemo(() => {
     return events.ids.flatMap((eventId) => {
@@ -96,16 +97,6 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     // No buffer - if marker is behind carousel, exclude it completely
     const effectiveLatMin = latMin + carouselLatRange;
 
-    console.log('Calculating visible events:', {
-      centerLat: latitude,
-      latitudeDelta,
-      latMin,
-      latMax,
-      effectiveLatMin,
-      carouselLatRange,
-      actualRange: latMax - latMin,
-    });
-
     const visibleEventIds = events.ids.filter((eventId) => {
       const event = events.byId[eventId];
       if (!event.venueId) return false;
@@ -114,7 +105,10 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       if (!venue) return false;
       // Use effectiveLatMin to exclude markers behind carousel
       return (
-        venue.latitude >= effectiveLatMin && venue.latitude <= latMax && venue.longitude >= lngMin && venue.longitude <= lngMax
+        venue.latitude >= effectiveLatMin &&
+        venue.latitude <= latMax &&
+        venue.longitude >= lngMin &&
+        venue.longitude <= lngMax
       );
     });
 
@@ -122,49 +116,79 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     const stillVisible = props.visibleEvents.filter((id) => visibleSet.has(id));
     const newVisible = [...visibleSet].filter((id) => !stillVisible.includes(id));
 
-    // Normal case: Combine and sort by coordinates to group events at the same location
-    const allVisible = [...stillVisible, ...newVisible];
-
-    // If no visible events found but we had previous events, keep them temporarily
-    // This prevents carousel from flickering during map adjustments/region changes
-    if (allVisible.length === 0 && props.visibleEvents.length > 0) {
-      // Don't update - keep previous visible events during brief region change
+    // If no visible events found, clear them (unless we're in the middle of a map adjustment)
+    if (visibleEventIds.length === 0) {
+      // Only keep previous events during brief map adjustments to prevent flickering
+      if (isAdjustingRef.current) {
+        return;
+      }
+      setVisibleEvents([]);
+      if (selectedEventId) {
+        setSelectedEventId(null);
+      }
       return;
     }
 
-    const sortedByLocation = allVisible.sort((a, b) => {
-      const eventA = events.byId[a];
-      const eventB = events.byId[b];
+    // IMPORTANT: Maintain stable order to prevent carousel desync
+    // Strategy:
+    // 1. Keep existing events in their current order (stillVisible)
+    // 2. Only sort new events and append them
+    // 3. This ensures carousel index stays consistent with selectedEventId
 
-      const venueA = eventA?.venueId ? venues.byId[eventA.venueId] : null;
-      const venueB = eventB?.venueId ? venues.byId[eventB.venueId] : null;
+    let finalVisible: number[];
 
-      const latA = venueA ? Number(venueA.latitude) : 0;
-      const lngA = venueA ? Number(venueA.longitude) : 0;
-      const latB = venueB ? Number(venueB.latitude) : 0;
-      const lngB = venueB ? Number(venueB.longitude) : 0;
+    if (newVisible.length === 0) {
+      // No new events, just keep existing order
+      finalVisible = stillVisible;
+    } else {
+      // Sort only the new events by location
+      const sortedNewEvents = newVisible.sort((a, b) => {
+        const eventA = events.byId[a];
+        const eventB = events.byId[b];
 
-      // Sort by latitude first
-      if (Math.abs(latA - latB) > 0.0001) {
-        return latA - latB;
-      }
+        const venueA = eventA?.venueId ? venues.byId[eventA.venueId] : null;
+        const venueB = eventB?.venueId ? venues.byId[eventB.venueId] : null;
 
-      // Then by longitude
-      if (Math.abs(lngA - lngB) > 0.0001) {
-        return lngA - lngB;
-      }
+        const latA = venueA ? Number(venueA.latitude) : 0;
+        const lngA = venueA ? Number(venueA.longitude) : 0;
+        const latB = venueB ? Number(venueB.latitude) : 0;
+        const lngB = venueB ? Number(venueB.longitude) : 0;
 
-      // If same coordinates, maintain order by event ID
-      return a - b;
-    });
+        // Sort by latitude first
+        if (Math.abs(latA - latB) > 0.0001) {
+          return latA - latB;
+        }
+
+        // Then by longitude
+        if (Math.abs(lngA - lngB) > 0.0001) {
+          return lngA - lngB;
+        }
+
+        // If same coordinates, maintain order by event ID
+        return a - b;
+      });
+
+      // Keep existing events in their order, append new ones
+      finalVisible = [...stillVisible, ...sortedNewEvents];
+    }
 
     // Only clear selection if the selected event is truly not visible
-    // But don't clear during map adjustments (edge marker centering)
-    if (!isAdjustingRef.current && sortedByLocation.length > 0 && selectedEventId && !sortedByLocation.includes(selectedEventId)) {
+    // Don't clear during:
+    // 1. Map adjustments (edge marker centering)
+    // 2. When the selected event just became not visible (might be temporary during animation)
+    const shouldClearSelection =
+      !isAdjustingRef.current &&
+      finalVisible.length > 0 &&
+      selectedEventId &&
+      !finalVisible.includes(selectedEventId) &&
+      // Only clear if the selected event was also not visible in the previous frame
+      !props.visibleEvents.includes(selectedEventId);
+
+    if (shouldClearSelection) {
       setSelectedEventId(null);
     }
 
-    setVisibleEvents(sortedByLocation);
+    setVisibleEvents(finalVisible);
   };
 
   const handleRegionChange = (region) => {
@@ -195,97 +219,84 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   };
 
   // Check if marker is at the edge of visible screen and adjust slightly
-  const adjustMapForEdgeMarker = useCallback((eventId: number) => {
-    if (!ref || typeof ref === 'function' || !currentRegionRef.current) return;
+  const adjustMapForEdgeMarker = useCallback(
+    (eventId: number) => {
+      if (!ref || typeof ref === 'function' || !currentRegionRef.current) return;
 
-    const event = events.byId[eventId];
-    if (!event?.venueId) return;
+      const event = events.byId[eventId];
+      if (!event?.venueId) return;
 
-    const venue = venues.byId[event.venueId];
-    if (!venue) return;
+      const venue = venues.byId[event.venueId];
+      if (!venue) return;
 
-    const markerLat = Number(venue.latitude);
-    const markerLng = Number(venue.longitude);
+      const markerLat = Number(venue.latitude);
+      const markerLng = Number(venue.longitude);
 
-    const { latitude, longitude, latitudeDelta, longitudeDelta } = currentRegionRef.current;
+      const { latitude, longitude, latitudeDelta, longitudeDelta } = currentRegionRef.current;
 
-    // Calculate marker's position relative to map center
-    const latOffset = markerLat - latitude;
-    const lngOffset = markerLng - longitude;
+      // Calculate marker's position relative to map center
+      const latOffset = markerLat - latitude;
+      const lngOffset = markerLng - longitude;
 
-    // Calculate what percentage of the visible region the marker is at (0 = center, 1 = edge)
-    const latPercentage = Math.abs(latOffset) / (latitudeDelta / 2);
-    const lngPercentage = Math.abs(lngOffset) / (longitudeDelta / 2);
+      // Calculate what percentage of the visible region the marker is at (0 = center, 1 = edge)
+      const latPercentage = Math.abs(latOffset) / (latitudeDelta / 2);
+      const lngPercentage = Math.abs(lngOffset) / (longitudeDelta / 2);
 
-    // Check if marker is in the outer edge of visible screen (within EDGE_THRESHOLD from edge)
-    const isAtEdge = latPercentage > (1 - EDGE_THRESHOLD) || lngPercentage > (1 - EDGE_THRESHOLD);
+      // Check if marker is in the outer edge of visible screen (within EDGE_THRESHOLD from edge)
+      const isAtEdge = latPercentage > 1 - EDGE_THRESHOLD || lngPercentage > 1 - EDGE_THRESHOLD;
 
-    if (!isAtEdge) {
-      // Marker is comfortably visible, no adjustment needed
-      return;
-    }
+      if (!isAtEdge) {
+        // Marker is comfortably visible, no adjustment needed
+        return;
+      }
 
-    // Apply a subtle 10% shift to bring edge markers more into view
-    let newLat = latitude;
-    let newLng = longitude;
+      // Apply a subtle 10% shift to bring edge markers more into view
+      let newLat = latitude;
+      let newLng = longitude;
 
-    if (latPercentage > (1 - EDGE_THRESHOLD)) {
-      // Marker is at top or bottom edge
-      newLat = latitude + (latOffset > 0 ? latitudeDelta * 0.1 : -latitudeDelta * 0.1);
-    }
+      if (latPercentage > 1 - EDGE_THRESHOLD) {
+        // Marker is at top or bottom edge
+        newLat = latitude + (latOffset > 0 ? latitudeDelta * 0.1 : -latitudeDelta * 0.1);
+      }
 
-    if (lngPercentage > (1 - EDGE_THRESHOLD)) {
-      // Marker is at left or right edge
-      newLng = longitude + (lngOffset > 0 ? longitudeDelta * 0.1 : -longitudeDelta * 0.1);
-    }
+      if (lngPercentage > 1 - EDGE_THRESHOLD) {
+        // Marker is at left or right edge
+        newLng = longitude + (lngOffset > 0 ? longitudeDelta * 0.1 : -longitudeDelta * 0.1);
+      }
 
-    console.log('Edge adjustment:', {
-      eventId,
-      latPercentage,
-      lngPercentage,
-      isAtEdge,
-      adjusting: newLat !== latitude || newLng !== longitude,
-    });
+      // Apply the subtle adjustment
+      if (ref.current && (newLat !== latitude || newLng !== longitude)) {
+        isAdjustingRef.current = true;
 
-    // Apply the subtle adjustment
-    if (ref.current && (newLat !== latitude || newLng !== longitude)) {
-      isAdjustingRef.current = true;
+        const newRegion = {
+          latitude: newLat,
+          longitude: newLng,
+          latitudeDelta,
+          longitudeDelta,
+        };
 
-      const newRegion = {
-        latitude: newLat,
-        longitude: newLng,
-        latitudeDelta,
-        longitudeDelta,
-      };
+        (ref.current as any).animateToRegion(newRegion, 200); // Quick 200ms animation
 
-      (ref.current as any).animateToRegion(newRegion, 200); // Quick 200ms animation
-
-      // Reset flag after animation completes
-      setTimeout(() => {
-        isAdjustingRef.current = false;
-      }, 400); // 200ms animation + 200ms buffer
-    }
-  }, [events.byId, venues.byId, EDGE_THRESHOLD]);
+        // Reset flag after animation completes
+        setTimeout(() => {
+          isAdjustingRef.current = false;
+        }, 400); // 200ms animation + 200ms buffer
+      }
+    },
+    [events.byId, venues.byId, EDGE_THRESHOLD],
+  );
 
   // Watch for selected event changes and adjust if at edge
   useEffect(() => {
-    console.log('Adjustment effect triggered:', {
-      selectedEventId,
-      isAdjusting: isAdjustingRef.current,
-      lastAdjustedEventId: lastAdjustedEventIdRef.current,
-    });
-
     if (!selectedEventId) return;
 
     // Skip if we're currently adjusting the map
     if (isAdjustingRef.current) {
-      console.log('Skipping - currently adjusting');
       return;
     }
 
     // Only skip adjustment if this is the same event we just adjusted
     if (lastAdjustedEventIdRef.current === selectedEventId) {
-      console.log('Skipping - same event as last adjusted');
       return;
     }
 
@@ -293,8 +304,6 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     if (adjustmentTimerRef.current) {
       clearTimeout(adjustmentTimerRef.current);
     }
-
-    console.log('Scheduling adjustment for event:', selectedEventId);
 
     // Debounce to wait for carousel to settle (300ms)
     adjustmentTimerRef.current = setTimeout(() => {
@@ -306,34 +315,55 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   const renderUserMarker = useMemo(() => {
     if (!userLocation) return null;
     return userLocation ? (
-      <Marker coordinate={userLocation} zIndex={1000} cluster={false}>
+      <Marker coordinate={userLocation} zIndex={1000} tracksViewChanges={false}>
         <CustomUserMarker />
       </Marker>
     ) : null;
   }, [userLocation]);
 
+  const handleImageLoadEnd = useCallback((eventId: number) => {
+    setLoadedImages((prev) => {
+      const next = new Set(prev);
+      next.add(eventId);
+      return next;
+    });
+  }, []);
+
+  const handleClusterImageLoadEnd = useCallback((imageUrl: string) => {
+    setLoadedImages((prev) => {
+      const next = new Set(prev);
+      next.add(imageUrl);
+      return next;
+    });
+  }, []);
+
   const renderMarkers = useMemo(() => {
     return points.map((point, index) => {
       const { eventId, venueId, coordinates } = point;
       const isSelected = selectedEventId === eventId;
+      const imageLoaded = loadedImages.has(eventId);
 
       return (
         <Marker
           key={`marker-${eventId}`}
           coordinate={coordinates}
           zIndex={index}
-          tracksViewChanges={Platform.OS === 'android'}
+          tracksViewChanges={Platform.OS === 'android' && !imageLoaded}
           eventId={eventId}
           venueId={venueId}
           tracksInfoWindowChanges={false}
           onPress={() => onMarkerPress(eventId)}
           hitSlop={{ top: 10, left: 10, right: 10, bottom: 10 }}
         >
-          <EventMarker selected={isSelected} imageUrl={events?.byId[eventId]?.imageUrl}/>
+          <EventMarker
+            selected={isSelected}
+            imageUrl={events?.byId[eventId]?.imageUrl}
+            onLoadEnd={() => handleImageLoadEnd(eventId)}
+          />
         </Marker>
       );
     });
-  }, [points, selectedEventId]);
+  }, [points, selectedEventId, loadedImages, handleImageLoadEnd]);
 
   const renderCluster = useCallback(
     (cluster) => {
@@ -343,7 +373,17 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
         latitude: geometry.coordinates[1],
         longitude: geometry.coordinates[0],
       };
-      const leaves = superClusterRef?.current?.getLeaves(id, Infinity) || [];
+      let leaves: any[] = [];
+
+      try {
+        if (superClusterRef.current) {
+          leaves = superClusterRef.current.getLeaves(id, Infinity);
+        }
+      } catch (e) {
+        // When cluster is outdated — do not render it
+        console.warn('No cluster with the specified id:', id);
+        return null;
+      }
       const leafEventId = leaves[0].properties?.eventId;
 
       // Try to find the selected event in the cluster using coordinate matching since eventId might not be preserved
@@ -385,24 +425,28 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
         }
       };
 
+      const clusterImageUrl = events.byId?.[leafEventId]?.imageUrl;
+      const imageLoaded = clusterImageUrl && loadedImages.has(clusterImageUrl);
+
       return (
         <Marker
           key={`cluster-${id}`}
           coordinate={coordinate}
           onPress={onClusterPress}
-          tracksViewChanges={true}
+          tracksViewChanges={Platform.OS === 'android' && !imageLoaded}
           hitSlop={{ top: 10, left: 10, right: 10, bottom: 10 }}
         >
           <ClusterMarker
             pointCount={pointCount}
             selected={isClusterSelected}
             key={`cluster-marker-${id}-${isClusterSelected}`}
-            imageUrl={events.byId?.[leafEventId]?.imageUrl}
+            imageUrl={clusterImageUrl}
+            onLoadEnd={() => clusterImageUrl && handleClusterImageLoadEnd(clusterImageUrl)}
           />
         </Marker>
       );
     },
-    [selectedEventId],
+    [selectedEventId, loadedImages, handleClusterImageLoadEnd, events.byId],
   );
 
   const onMarkerPress = useCallback(
@@ -420,7 +464,6 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       currentRegionRef.current = userLocation;
     }
   }, [userLocation]);
-
 
   if (isHuaweiDevice) {
     return (

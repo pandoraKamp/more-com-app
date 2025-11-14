@@ -56,23 +56,42 @@ const MapsCarousel = (props: MapsCarouselProps) => {
   
   // In the effect that does programmatic scrolls:
   useEffect(() => {
-    if (isUserSwipingRef.current) return; // <-- ignore while a user fling is active
+    if (isUserSwipingRef.current) {
+      return;
+    }
+
     const index = visibleEvents.indexOf(selectedEventId ?? -1);
+
     if (index !== -1) {
+      // Mark that we're doing a programmatic scroll
+      isProgrammaticScrollingRef.current = true;
+
       ref.current?.scrollTo({ index, animated: false });
       // For FlatList, scroll to the correct offset
       flatListRef.current?.scrollToOffset?.({
         offset: PAGE_WIDTH * index,
         animated: false,
       });
+
+      // Clear the flag after a short delay
+      setTimeout(() => {
+        isProgrammaticScrollingRef.current = false;
+      }, 100);
     }
   }, [selectedEventId, visibleEvents, PAGE_WIDTH]);
 
   const onSnapToItem = useCallback(
     (index: number) => {
-      // Only update selection once we’ve fully settled
+      // Skip if this snap was caused by programmatic scroll
+      if (isProgrammaticScrollingRef.current) {
+        return;
+      }
+
+      // Only update selection once we've fully settled (user-initiated snap)
       const eventId = visibleEvents[index];
-      if (eventId !== selectedEventId) setSelectedEventId(eventId);
+      if (eventId !== selectedEventId) {
+        setSelectedEventId(eventId);
+      }
     },
     [visibleEvents, selectedEventId, setSelectedEventId],
   );
@@ -132,6 +151,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
   // Keep the original name for backward compatibility
   const isUserSwipingRef = swipingRef;
   let swipeIdleTimer: ReturnType<typeof setTimeout> | null = null;
+  const isProgrammaticScrollingRef = useRef(false);
 
   // Mark "swiping" whenever progress changes; clear a moment after it stops.
   const onProgressChange = useCallback((_offsetProgress: number, _absoluteProgress: number) => {
@@ -163,6 +183,11 @@ const MapsCarousel = (props: MapsCarouselProps) => {
               index,
             })}
             onMomentumScrollEnd={(e) => {
+              // Skip if this was a programmatic scroll
+              if (isProgrammaticScrollingRef.current) {
+                return;
+              }
+
               const index = Math.round(e.nativeEvent.contentOffset.x / PAGE_WIDTH);
               const eventId = visibleEvents[index];
               if (eventId !== selectedEventId) {

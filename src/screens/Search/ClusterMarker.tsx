@@ -1,23 +1,43 @@
-import React, { useRef, useEffect } from 'react';
-import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
-import { StyleSheet, Text, Platform, Image, View } from 'react-native';
+import React, { useEffect } from 'react';
+import Animated, { useSharedValue, useAnimatedStyle, withSpring, withSequence } from 'react-native-reanimated';
+import { StyleSheet, Text, View, Platform } from 'react-native';
+import FastImage from 'react-native-fast-image';
 
 import { Theme } from '@theme';
 
 const ClusterMarker = React.memo(
-  ({ pointCount, selected, imageUrl }: { pointCount: number; selected: boolean; imageUrl: string }) => {
+  ({
+    pointCount,
+    selected,
+    imageUrl,
+    onLoadEnd,
+  }: {
+    pointCount: number;
+    selected: boolean;
+    imageUrl: string;
+    onLoadEnd?: () => void;
+  }) => {
     const scale = useSharedValue(1);
     const is3Digit = pointCount.toString().length === 3;
     const size = selected ? 56 : 40;
     const borderRadius = size / 2;
 
     useEffect(() => {
-      if (selected) {
-        scale.value = withTiming(1.5, { duration: 100 }, (finished) => {
-          if (finished) {
-            scale.value = withTiming(1, { duration: 100 });
-          }
-        });
+      if (Platform.OS === 'ios') {
+        if (selected) {
+          scale.value = withSequence(
+            withSpring(1.4, {
+              damping: 15,
+              stiffness: 150,
+            }),
+            withSpring(1, {
+              damping: 15,
+              stiffness: 150,
+            }),
+          );
+        } else {
+          scale.value = withSpring(1);
+        }
       }
     }, [selected]);
 
@@ -25,28 +45,51 @@ const ClusterMarker = React.memo(
       transform: [{ scale: scale.value }],
     }));
 
+    const handleLoadEnd = () => {
+      onLoadEnd?.();
+    };
+
+    const handleError = () => {
+      console.log('Cluster image failed to load:', imageUrl);
+      // Still call onLoadEnd to stop tracking view changes
+      onLoadEnd?.();
+    };
+
+    const containerStyle = [
+      styles.cluster,
+      {
+        height: size,
+        width: size,
+        borderRadius: borderRadius,
+        borderColor: selected ? Theme.colors.purple[500] : Theme.colors.white,
+        overflow: 'hidden',
+      },
+    ];
+
+    const ClusterContainer = Platform.OS === 'ios' ? Animated.View : View;
+
     return (
-      <Animated.View
-        style={[
-          styles.cluster,
-          {
-            height: size,
-            width: size,
-            borderRadius: borderRadius,
-            borderColor: selected ? Theme.colors.purple[500] : Theme.colors.white,
-            overflow: 'hidden',
-          },
-          Platform.OS === 'android' ? {} : { animatedStyle },
-        ]}
-      >
-        <Image source={{ uri: imageUrl }} style={{ height: size, width: size, borderRadius }} />
+      <ClusterContainer style={Platform.OS === 'ios' ? [...containerStyle, animatedStyle] : containerStyle}>
+        {imageUrl ? (
+          <FastImage
+            source={{ uri: imageUrl, priority: FastImage.priority.high }}
+            style={{ height: size, width: size, borderRadius }}
+            resizeMode={FastImage.resizeMode.cover}
+            onLoadEnd={handleLoadEnd}
+            onError={handleError}
+          />
+        ) : null}
         <View style={[styles.overlay, { height: size, width: size, borderRadius }]} />
         <Text style={styles.clusterText}>{pointCount}</Text>
-      </Animated.View>
+      </ClusterContainer>
     );
   },
   (prevProps, nextProps) => {
-    return prevProps.pointCount === nextProps.pointCount && prevProps.selected === nextProps.selected;
+    return (
+      prevProps.pointCount === nextProps.pointCount &&
+      prevProps.selected === nextProps.selected &&
+      prevProps.imageUrl === nextProps.imageUrl
+    );
   },
 );
 
@@ -54,8 +97,8 @@ const styles = StyleSheet.create({
   cluster: {
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 2,
     borderColor: Theme.colors.white,
+    borderWidth: 2,
   },
   overlay: {
     position: 'absolute',

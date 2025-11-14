@@ -26,7 +26,6 @@ const MapScreen = ({ navigation, route }: any) => {
   const { isHuaweiDevice } = useUserStore();
   const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(null);
   const [isMapReady, setIsMapReady] = useState(false);
-  const pendingLocationRef = useRef<{ latitude: number; longitude: number } | null>(null);
   const { top } = useSafeAreaInsets();
 
   // Auto-select first event when visible events change
@@ -65,6 +64,17 @@ const MapScreen = ({ navigation, route }: any) => {
     requestLocationPermission(getUserLocation, undefined, true);
   }, []);
 
+  // Animate to user location when both map is ready AND location is obtained
+  useEffect(() => {
+    if (isMapReady && userLocation && mapRef.current) {
+      console.log('Both map ready and location available, animating to user location');
+      // Small delay to ensure everything is ready
+      setTimeout(() => {
+        animateToUserLocation(userLocation.latitude, userLocation.longitude);
+      }, 300);
+    }
+  }, [isMapReady, userLocation]);
+
   const animateToUserLocation = (latitude: number, longitude: number) => {
     if (mapRef.current) {
       const region = {
@@ -74,8 +84,11 @@ const MapScreen = ({ navigation, route }: any) => {
         longitudeDelta: 0.025,
       };
 
+      console.log('Animating to user location:', region);
       // Use animateToRegion with a callback to ensure it completes
       (mapRef.current as any).animateToRegion(region, 1000);
+    } else {
+      console.log('mapRef.current is null, cannot animate');
     }
   };
 
@@ -88,15 +101,8 @@ const MapScreen = ({ navigation, route }: any) => {
             longitude: Number(position.coords.longitude),
           };
 
+          console.log('Got user location:', location);
           setUserLocation(location);
-
-          // Store location to animate when map is ready
-          pendingLocationRef.current = location;
-
-          // If map is already ready, animate immediately
-          if (isMapReady && !isHuaweiDevice) {
-            animateToUserLocation(location.latitude, location.longitude);
-          }
         },
         (error) => {
           console.log(error.code, error.message);
@@ -108,19 +114,11 @@ const MapScreen = ({ navigation, route }: any) => {
     }
   };
 
-  // Handle map ready event - animate to user location when map loads
+  // Handle map ready event
   const handleMapReady = () => {
+    console.log('Map ready called');
     setIsMapReady(true);
-
-    // If we have a pending location, animate to it now that map is ready
-    if (pendingLocationRef.current && !isHuaweiDevice) {
-      const location = pendingLocationRef.current;
-      // Add small delay to ensure map is fully rendered
-      setTimeout(() => {
-        animateToUserLocation(location.latitude, location.longitude);
-        pendingLocationRef.current = null;
-      }, 100);
-    }
+    // Animation will happen via useEffect when both isMapReady and userLocation are set
   };
 
   return (
