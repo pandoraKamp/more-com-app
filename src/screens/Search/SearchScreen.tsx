@@ -148,7 +148,6 @@ const SearchScreen = () => {
         const event = events.byId[result.resultId];
         // If event is not in state, show with placeholder image using search result data
         if (!event) {
-          // Split description by comma to get venue and date
           return (
             <GenericCard
               id={result.resultId}
