@@ -235,6 +235,41 @@ const ExploreScreen = ({ route, navigation }: any) => {
     }
   }, [isCategoryFiltering, setIsCategoryFiltering]);
 
+  // Track previous selectedSubCategoryIds to detect when the store has actually updated
+  const prevSelectedSubCategoryIdsRef = useRef<string[]>(selectedSubCategoryIds);
+  const hasStoreUpdatedRef = useRef(false);
+
+  useEffect(() => {
+    if (isCategoryFiltering) {
+      // Check if the store has updated (selectedSubCategoryIds changed)
+      const hasChanged = JSON.stringify(prevSelectedSubCategoryIdsRef.current) !== JSON.stringify(selectedSubCategoryIds);
+
+      if (hasChanged) {
+        hasStoreUpdatedRef.current = true;
+        prevSelectedSubCategoryIdsRef.current = selectedSubCategoryIds;
+      }
+
+      // Only clear filtering if:
+      // 1. The store has actually updated (changed from when filtering started)
+      // 2. The deferred value has caught up with the current value
+      // 3. We're ready to filter
+      if (shouldRunFiltering && hasStoreUpdatedRef.current) {
+        const isDeferredValueReady =
+          JSON.stringify(deferredSelectedSubCategoryIds) === JSON.stringify(selectedSubCategoryIds);
+
+        if (isDeferredValueReady) {
+          // Filtering is complete, clear the loading state
+          hasStoreUpdatedRef.current = false;
+          setIsCategoryFiltering(false);
+        }
+      }
+    } else {
+      // Reset tracking when not filtering
+      hasStoreUpdatedRef.current = false;
+      prevSelectedSubCategoryIdsRef.current = selectedSubCategoryIds;
+    }
+  }, [isCategoryFiltering, shouldRunFiltering, deferredSelectedSubCategoryIds, selectedSubCategoryIds, setIsCategoryFiltering]);
+
   const onPressFilters = () => actionSheetRef.current?.show();
   const onDismissFilters = () => actionSheetRef.current?.hide();
 
