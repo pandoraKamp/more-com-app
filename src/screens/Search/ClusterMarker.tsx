@@ -80,7 +80,7 @@ const ClusterMarker = React.memo(
           />
         ) : null}
         <View style={[styles.overlay, { height: size, width: size, borderRadius }]} />
-        <Text style={styles.clusterText}>{pointCount}</Text>
+        <Text style={styles.clusterText} allowFontScaling={false}>{pointCount}</Text>
       </ClusterContainer>
     );
   },

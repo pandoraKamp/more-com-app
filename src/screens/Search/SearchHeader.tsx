@@ -74,12 +74,10 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center' },
   inputWrap: {
     flex: 1,
-    overflow: 'hidden',
+    overflow: 'visible',
     justifyContent: 'center',
   },
-
   inputContainer: {
-    flex: 1,
     backgroundColor: Theme.colors.white,
     flexDirection: 'row',
     alignItems: 'center',

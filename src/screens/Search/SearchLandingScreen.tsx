@@ -118,7 +118,6 @@ const SearchLandingScreen = () => {
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.venuesScrollContent}
-            bounces={false}
           >
             <View style={styles.venuesContainer}>
               {venueRows.map((row, rowIndex) => (
@@ -139,7 +138,6 @@ const SearchLandingScreen = () => {
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <FlatList
         data={menuItems}
-        bounces={false}
         renderItem={renderCategory}
         keyExtractor={(item) => item}
         numColumns={2}

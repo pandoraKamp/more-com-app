@@ -18,7 +18,9 @@ export default function ProfileHeader() {
     <View style={styles.iconButtonsContainer}>
       {unreadNotifications > 0 ? (
         <View style={[styles.badge, { backgroundColor: Theme.colors.purple[500] }]}>
-          <Text style={styles.badgeText}>{unreadNotifications}</Text>
+          <Text style={styles.badgeText} allowFontScaling={false}>
+            {unreadNotifications}
+          </Text>
         </View>
       ) : null}
       <IconButton
