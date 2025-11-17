@@ -72,6 +72,8 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const scrollY = useRef(0);
   const buttonTranslateY = useRef(new Animated.Value(0)).current;
   const t = useT();
+  const isNavigatingBack = useRef(false);
+  const targetNormalizedUrl = useRef<string>('');
 
   useEffect(() => {
     const unsubscribe = navigation.addListener('beforeRemove', fetchFavourites);
@@ -300,6 +302,10 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
     }
 
     if (canGoBack && webViewRef.current) {
+      // Mark that we're navigating back and store the current normalized URL
+      isNavigatingBack.current = true;
+      targetNormalizedUrl.current = normalizeUrl(currentUrl);
+
       webViewRef.current.goBack();
       return true;
     }
@@ -409,9 +415,69 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
               return;
             }
 
-            if (e.url === ticketsUrl) {
-              setCurrentUrl(url);
+            // Normalize URLs for comparison (remove /tickets/, trailing slashes and hashes)
+            const normalizeForComparison = (url: string) => {
+              return url
+                .replace(/\/tickets\//, '/') // Remove /tickets/ segment (same as back button logic)
+                .replace(/#.*$/, '') // Remove hash fragment
+                .replace(/\/$/, ''); // Remove trailing slash
+            };
+
+            const newNormalizedUrl = normalizeForComparison(e.url);
+            const currentNormalizedUrl = normalizeForComparison(currentUrl);
+
+            // Skip if navigating to essentially the same URL (ignoring hash and trailing slash)
+            // This prevents the state from updating for hash/trailing slash changes
+            if (newNormalizedUrl === currentNormalizedUrl) {
+              // Update canGoBack state even if we skip URL update
+              setCanGoBack(e.canGoBack);
+
+              // If we're navigating back and still on same normalized URL as where we started,
+              // continue going back automatically
+              if (isNavigatingBack.current && e.canGoBack) {
+                setTimeout(() => {
+                  webViewRef.current?.goBack();
+                }, 50);
+              }
               return;
+            }
+
+            // If navigating back and we land on a reservation page, skip it automatically
+            // (user has already canceled/completed the reservation)
+            if (isNavigatingBack.current && e.url.includes('/reservation/') && e.canGoBack) {
+              setTimeout(() => {
+                webViewRef.current?.goBack();
+              }, 50);
+              return;
+            }
+
+            // During back navigation, check if we've landed on an event/tickets page
+            // If so, and we started from an event/tickets page, continue going back
+            const isEventOrTicketsPage = (url: string) => {
+              const normalized = normalizeForComparison(url);
+              return normalized.includes('/dance/') ||
+                     normalized.includes('/theatre/') ||
+                     normalized.includes('/sports/') ||
+                     normalized.includes('/concerts/') ||
+                     normalized.includes('/events/');
+            };
+
+            if (isNavigatingBack.current &&
+                isEventOrTicketsPage(e.url) &&
+                isEventOrTicketsPage(currentUrl) &&
+                e.canGoBack) {
+              console.log('Still on event/tickets page during back navigation, continuing...');
+              setTimeout(() => {
+                webViewRef.current?.goBack();
+              }, 50);
+              return;
+            }
+
+            // If we successfully navigated to a different normalized URL during back navigation
+            if (isNavigatingBack.current) {
+              console.log('Reached different normalized URL:', newNormalizedUrl);
+              isNavigatingBack.current = false;
+              targetNormalizedUrl.current = '';
             }
 
             if (e.url.includes('logout')) {
@@ -499,7 +565,12 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
             const isNowOnOrderDetails = e.url.includes('order-details');
             const isComingFromPayment = currentUrl.includes('payment') || currentUrl.includes('order-history');
 
-            if (wasNotOnOrderDetails && isNowOnOrderDetails && isComingFromPayment && hasVisitedNonOrderDetails.current) {
+            if (
+              wasNotOnOrderDetails &&
+              isNowOnOrderDetails &&
+              isComingFromPayment &&
+              hasVisitedNonOrderDetails.current
+            ) {
               setIsFromCheckout(true);
             }
 
