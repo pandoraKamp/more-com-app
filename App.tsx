@@ -213,8 +213,8 @@ function App(): React.JSX.Element {
   }, [DeviceInfo]);
 
   useEffect(() => {
-    // Only initialize Clarity if projectId is available
-    if (projectId) {
+    // Only initialize Clarity if projectId is available and not in development
+    if (!__DEV__ && projectId) {
       const clarityConfig = {
         logLevel: Clarity.LogLevel.Verbose,
       };
@@ -222,6 +222,8 @@ function App(): React.JSX.Element {
       Clarity.startNewSession((sessionId) => {
         user ? Clarity.setCustomUserId(user.userName) : null;
       });
+    } else if (__DEV__) {
+      console.log('Clarity tracking disabled in development mode');
     } else {
       console.warn('Clarity App ID not found in environment variables');
     }
