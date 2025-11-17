@@ -375,7 +375,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
           bounces={false}
           ref={webViewRef}
           source={{
-            uri: url ? url : currentUrl,
+            uri: currentUrl || url,
           }}
           originWhitelist={['*']}
           javaScriptEnabled={true}
