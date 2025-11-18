@@ -58,7 +58,7 @@ const FilterTags = () => {
                 key={tag}
                 onPress={() => (!isSelected ? handleSelectTag(tag) : handleDeselectTag(tag))}
               >
-                <Text style={styles.label}>{TAG_TITLES?.[tag as Tag] ? t(TAG_TITLES[tag as Tag]) : tag}</Text>
+                <Text style={styles.label}>{TAG_TITLES?.[tag as Tag] ? t(TAG_TITLES[tag as Tag]) : t(tag)}</Text>
                 {isSelected ? (
                   <MoreIcons name="cross" size={16} color={Theme.colors.darkBlue[900]} />
                 ) : (

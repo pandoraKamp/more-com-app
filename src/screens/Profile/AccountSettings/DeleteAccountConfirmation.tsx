@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { Platform, StyleSheet, Text } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { useT } from '@transifex/react';
 
@@ -26,6 +26,7 @@ const DeleteAccount = forwardRef<
       indicatorStyle={styles.indicator}
       onClose={onDismiss}
       containerStyle={styles.container}
+      safeAreaInsets={{ top: 0, bottom: 0, left: 0, right: 0 }}
     >
       <Spacer spacing={16} />
       <Text style={styles.title}>{t('Delete account')}</Text>
@@ -40,7 +41,7 @@ const DeleteAccount = forwardRef<
         horizontal
         isLoading={isLoading}
       />
-      <Spacer spacing={32} />
+      <Spacer spacing={Platform.OS === 'android' ? 32 : 48} />
     </ActionSheet>
   );
 });

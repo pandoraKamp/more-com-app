@@ -26,6 +26,7 @@ type HomeCardProps = {
 const HomeCard = (props: HomeCardProps) => {
   const { id, imageUrl, title, dates, venue, isFavorite, isLoading, url, onPressHeart } = props;
   const { venues } = useEventStore();
+  const { fontScale } = useUserStore();
   const navigation = useNavigation();
   const { setCurrentUrl } = useUserStore();
   const placeholderImage = require('../../../assets/images/placeholder.png');
@@ -38,7 +39,7 @@ const HomeCard = (props: HomeCardProps) => {
 
   return isLoading ? (
     <SkeletonContent
-      containerStyle={styles.container}
+      containerStyle={[styles.container, { height: 227 }]}
       isLoading={true}
       boneColor={Theme.colors.grey[600]}
       useNativeDriver={false}
@@ -56,14 +57,14 @@ const HomeCard = (props: HomeCardProps) => {
     <Pressable style={styles.container} onPress={handleCardPress}>
       <FastImage source={{ uri: imageUrl }} style={styles.image} defaultSource={placeholderImage} />
       <Pressable
-        style={styles.favoriteButton}
+        style={[styles.favoriteButton, { height: 24 * fontScale, width: 24 * fontScale, borderRadius: 12 * fontScale }]}
         hitSlop={{ top: 22, bottom: 22, left: 22, right: 22 }}
         onPress={() => onPressHeart(id)}
       >
         <View style={styles.heart}>
           <MoreIcons
             name={isFavorite ? 'filled_heart' : 'heart'}
-            size={12}
+            size={12 * fontScale}
             color={isFavorite ? Theme.colors.purple[500] : Theme.colors.darkBlue[900]}
           />
         </View>
@@ -85,7 +86,6 @@ const HomeCard = (props: HomeCardProps) => {
 const styles = StyleSheet.create({
   container: {
     width: 239,
-    height: 227,
     borderRadius: 8,
     paddingTop: 8,
     paddingHorizontal: 8,
@@ -98,9 +98,6 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   favoriteButton: {
-    height: 24,
-    width: 24,
-    borderRadius: 12,
     backgroundColor: Theme.colors.white,
     zIndex: 1,
     position: 'absolute',

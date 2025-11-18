@@ -20,7 +20,7 @@ const CategoryTile = React.memo(({ categoryId, onPress }: { categoryId: string; 
       onPress={handlePress}
     >
       <View style={styles.row}>
-        <Text style={styles.tileTitle}>{t(CATEGORY_TILE_TITLES[categoryId])}</Text>
+        <Text style={styles.tileTitle} numberOfLines={2}>{t(CATEGORY_TILE_TITLES[categoryId])}</Text>
         <Image source={tileImage} style={{ width: 49, height: 48 }} />
       </View>
     </Pressable>

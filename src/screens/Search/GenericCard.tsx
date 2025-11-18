@@ -50,7 +50,7 @@ const GenericCard = (props: GenericCardProps) => {
   const { fontScale, setCurrentUrl } = useUserStore();
   const { width: screenWidth } = Dimensions.get('window');
   const IMAGE_SIZE = imageSize * fontScale;
-  const CONTAINER_HEIGHT = containerHeight;
+  const CONTAINER_HEIGHT = containerHeight * fontScale;
   const PADDING_HORIZONTAL = 16;
   const INNER_PADDING_HORIZONTAL = 8;
   const IMAGE_TITLE_HORIZONTAL_SPACING = 8;
@@ -106,10 +106,7 @@ const GenericCard = (props: GenericCardProps) => {
       />
     </View>
   ) : (
-    <Pressable
-      style={[styles.container, { width: 0.8 * screenWidth, height: CONTAINER_HEIGHT * fontScale }, style]}
-      onPress={handleCardPress}
-    >
+    <Pressable style={[styles.container, { width: 0.8 * screenWidth * fontScale }, style]} onPress={handleCardPress}>
       <FastImage
         key={imageUrl}
         source={{ uri: imageUrl }}
@@ -124,7 +121,9 @@ const GenericCard = (props: GenericCardProps) => {
           </Text>
         </View>
         <View>
-          <Text style={[styles.caption, styles.date]} numberOfLines={1}>{date}</Text>
+          <Text style={[styles.caption, styles.date]} numberOfLines={1}>
+            {date}
+          </Text>
           <Spacer spacing={4} horizontal />
           <Text style={[styles.caption, styles.venue]} numberOfLines={1}>
             {venue ? venue : venues.byId?.[venue]?.name}
@@ -138,7 +137,7 @@ const GenericCard = (props: GenericCardProps) => {
       >
         <MoreIcons
           name={isFavorite ? 'filled_heart' : 'heart'}
-          size={12}
+          size={12 * fontScale}
           color={isFavorite ? Theme.colors.purple[500] : Theme.colors.darkBlue[900]}
         />
       </Pressable>

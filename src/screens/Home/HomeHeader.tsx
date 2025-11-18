@@ -70,11 +70,11 @@ const HomeHeader = (props: HomeHeaderProps) => {
           />
         ) : (
           <>
-            <View
-              style={{ paddingRight: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}
-            >
-              <Text style={styles.title}>{welcomeMessage}</Text>
-              <ProfileHeader />
+            <View style={styles.headerRow}>
+              <Text style={styles.title} numberOfLines={2}>{welcomeMessage}</Text>
+              <View style={styles.bellContainer}>
+                <ProfileHeader />
+              </View>
             </View>
             <Spacer spacing={24} />
           </>
@@ -89,11 +89,22 @@ const styles = StyleSheet.create({
   header: {
     paddingHorizontal: 16,
   },
+  headerRow: {
+    paddingRight: 16,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
   title: {
+    flex: 1,
     paddingLeft: 16,
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body1,
     color: Theme.colors.black,
+  },
+  bellContainer: {
+    flexShrink: 0,
+    marginLeft: 8,
   },
   subtitle: {
     fontFamily: Theme.fonts.fontFamily.normal,
@@ -108,7 +119,7 @@ const styles = StyleSheet.create({
   image: {
     width: 1215,
     height: 1079,
-    top: Platform.OS === 'android' ? -750 : -700,
+    top: Platform.OS === 'android' ? -750 : -650,
     left: -550,
     position: 'absolute',
   },

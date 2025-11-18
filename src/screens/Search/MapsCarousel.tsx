@@ -28,6 +28,7 @@ type MapsCarouselProps = {
 const MapsCarousel = (props: MapsCarouselProps) => {
   const { visibleEvents, selectedEventId, setSelectedEventId, isUserSwipingRef: externalIsUserSwipingRef } = props;
   const { events, favourites } = useEventStore();
+  const { fontScale } = useUserStore();
   const { bottom } = useSafeAreaInsets();
   const SCREEN_WIDTH = Dimensions.get('window').width;
 

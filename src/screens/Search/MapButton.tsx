@@ -14,7 +14,7 @@ const MapButton = () => {
   const t = useT();
   const navigation = useNavigation();
   const tabBarHeight = useBottomTabBarHeight();
-  const { isHuaweiDevice } = useUserStore();
+  const { isHuaweiDevice, fontScale } = useUserStore();
 
   return !isHuaweiDevice ? (
     <Pressable
@@ -24,7 +24,7 @@ const MapButton = () => {
       ]}
       onPress={() => navigation.navigate('MapScreen' as never)}
     >
-      <MoreIcons name="location-marker" color={Theme.colors.white} size={24} />
+      <MoreIcons name="location-marker" color={Theme.colors.white} size={24 * fontScale} />
       <Spacer spacing={2} horizontal />
       <Text style={[styles.subCategoryText, styles.mapButtonText]}>{t('View map')}</Text>
     </Pressable>
@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    zIndex: 100
+    zIndex: 100,
   },
   mapButtonText: { color: Theme.colors.white, fontFamily: Theme.fonts.fontFamily.semibold, includeFontPadding: false },
   subCategoryText: {

@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body1,
     color: Theme.colors.darkBlue[900],
-    maxWidth: '80%'
+    maxWidth: '70%',
   },
   titleContainer: {
     flexDirection: 'row',

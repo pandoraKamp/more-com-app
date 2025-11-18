@@ -5,7 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { useEventStore } from '@store';
+import { useEventStore, useUserStore } from '@store';
 import { IconButton } from '@components/buttons';
 import { MoreIcons } from '@components/icons';
 import Spacer from '@components/Spacer';
@@ -23,6 +23,7 @@ const SearchHeader = ({ redirectUrl, hasBackButton = true, onPress, opacity }: S
   const t = useT();
   const { resetFilters } = useEventStore();
   const { reset } = useFormContext();
+  const { fontScale } = useUserStore();
 
   const resetScreen = useCallback(() => {
     reset();
@@ -59,7 +60,7 @@ const SearchHeader = ({ redirectUrl, hasBackButton = true, onPress, opacity }: S
         ) : null}
         <Animated.View style={[styles.inputWrap, opacity]}>
           <TouchableOpacity style={styles.inputContainer} onPress={onPress}>
-            <MoreIcons name="search" size={24} color={Theme.colors.darkBlue[900]} />
+            <MoreIcons name="search" size={24 * fontScale} color={Theme.colors.darkBlue[900]} />
             <Spacer spacing={4} horizontal />
             <Text style={styles.input}>{t('Search anything ')}</Text>
           </TouchableOpacity>

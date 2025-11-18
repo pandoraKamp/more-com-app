@@ -28,9 +28,8 @@ export default function Header({
       <View style={styles.leftContainer}>{canGoBack ? <LeftElement navigation={navigation} /> : null}</View>
       {isLoading ? (
         <SkeletonContent
-          containerStyle={{ flex: 1 }}
+          containerStyle={styles.titleContainer}
           isLoading={true}
-          useAnimatedDriver={true}
           boneColor={Theme.colors.grey[600]}
           layout={[{ key: 'switch', width: 134, height: 16, borderRadius: 4 }]}
         />
@@ -52,10 +51,11 @@ const styles = StyleSheet.create({
     paddingVertical: 24,
   },
   leftContainer: {
-    flex: 1,
+    width: 32,
   },
   titleContainer: {
-    flex: 2,
+    flex: 1,
+    alignItems: 'center',
   },
   title: {
     color: Theme.colors.grey[1100],
@@ -65,6 +65,6 @@ const styles = StyleSheet.create({
     lineHeight: 24,
   },
   rightContainer: {
-    flex: 1,
+    width: 32,
   },
 });

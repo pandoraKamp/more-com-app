@@ -3,7 +3,7 @@ import { Platform, StyleSheet, Text, View } from 'react-native';
 import { IconButton } from '@components/buttons';
 import { useNavigation } from '@react-navigation/native';
 
-import { useNotificationsStore } from '@store';
+import { useNotificationsStore, useUserStore } from '@store';
 
 import { Theme } from '@theme';
 import { PROFILE_ROUTES } from '../../constants/routes';
@@ -11,6 +11,7 @@ import { PROFILE_ROUTES } from '../../constants/routes';
 export default function ProfileHeader() {
   const navigation = useNavigation();
   const { unreadNotifications } = useNotificationsStore();
+  const { fontScale } = useUserStore();
 
   const navigateToNotifications = () => navigation.navigate(PROFILE_ROUTES.NOTIFICATIONS);
 
@@ -25,7 +26,7 @@ export default function ProfileHeader() {
       ) : null}
       <IconButton
         name="profile-notification-bell"
-        size={32}
+        size={32 * fontScale}
         color={Theme.colors.white}
         onPress={navigateToNotifications}
         hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -38,6 +39,7 @@ const styles = StyleSheet.create({
   iconButtonsContainer: {
     flexDirection: 'row',
     alignSelf: 'center',
+    flexShrink: 0,
   },
   badge: {
     top: 0,

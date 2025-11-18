@@ -1,7 +1,7 @@
 import { IconButton } from '@components/buttons';
 import Spacer from '@components/Spacer';
 import { useNavigation } from '@react-navigation/native';
-import { useEventStore } from '@store';
+import { useEventStore, useUserStore } from '@store';
 import { Theme } from '@theme';
 import { useT } from '@transifex/react';
 import { CATEGORIES, CATEGORY_TILE_IMAGES, CATEGORY_TILE_TITLES } from '../../constants/search';
@@ -13,6 +13,7 @@ import { MoreIcons } from '@components/icons';
 const ChipItem = memo(({ subCategoryId, isSelected, isAllEvents, name, categoryName, onPress }: any) => {
   const t = useT();
   const tileImage = CATEGORY_TILE_IMAGES[subCategoryId as keyof typeof CATEGORY_TILE_IMAGES];
+  const { fontScale } = useUserStore();
 
   if (isSelected) {
     return (
@@ -34,7 +35,7 @@ const ChipItem = memo(({ subCategoryId, isSelected, isAllEvents, name, categoryN
     >
       {isAllEvents && tileImage ? (
         <>
-          <Image source={tileImage} style={styles.image} />
+          <Image source={tileImage} style={{ width: 24 * fontScale, height: 24 * fontScale }} />
           <Spacer spacing={4} horizontal />
         </>
       ) : (
@@ -236,7 +237,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  image: { width: 24, height: 24 },
   subCategoryTile: {
     borderColor: Theme.colors.darkBlue[900],
     borderWidth: 1,

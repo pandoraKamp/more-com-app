@@ -33,7 +33,9 @@ const ProfileAvatar = ({ profileImg, name, initials, editable, onPress }: Proile
       {name && (
         <>
           <Spacer spacing={16} horizontal />
-          <Text style={styles.name}>{name}</Text>
+          <Text style={styles.name} numberOfLines={1}>
+            {name}
+          </Text>
         </>
       )}
     </View>
@@ -44,6 +46,7 @@ const styles = StyleSheet.create({
   avatarContainer: {
     alignItems: 'center',
     flexDirection: 'row',
+    flexShrink: 1,
   },
   profilePhoto: {
     height: 45,
@@ -90,6 +93,7 @@ const styles = StyleSheet.create({
     color: Theme.colors.darkBlue[900],
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body1,
+    flexShrink: 1,
   },
 });
 

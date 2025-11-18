@@ -5,6 +5,7 @@ import { useT } from '@transifex/react';
 import { IconButton } from '@components/buttons';
 
 import { Theme } from '@theme';
+import { useUserStore } from '@store';
 
 export default function BottomSheetHeader({
   onClose,
@@ -18,12 +19,18 @@ export default function BottomSheetHeader({
   onClose: () => void;
 }) {
   const t = useT();
+  const { fontScale } = useUserStore();
 
   return (
     <View>
       <View style={styles.container}>
         <View style={{ flex: 1 }}>
-          <IconButton name={hasBackButton ? 'chevron-left' : 'cross'} size={24} color="black" onPress={onClose} />
+          <IconButton
+            name={hasBackButton ? 'chevron-left' : 'cross'}
+            size={24 * fontScale}
+            color="black"
+            onPress={onClose}
+          />
         </View>
         <View style={{ flex: 4, alignItems: 'center' }}>
           <Text style={styles.title}>{title}</Text>
@@ -59,7 +66,7 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
-    textAlign: 'center'
+    textAlign: 'center',
   },
   button: {
     lineHeight: 24,

@@ -19,19 +19,7 @@ import { Country } from '@types';
 const GeneralSettings = () => {
   const navigation = useNavigation();
   const t = useT();
-  const { selectedLanguage, selectedCountry } = useUserStore();
-  const countries = useMemo(() => getCountries(t), [t]);
-  const [localizedCountry, setLocalizedCountry] = useState<Country>(() => {
-    return countries.find((c) => c.countryCode === selectedCountry?.toUpperCase());
-  });
-
-  // Update localized country when language changes
-  useEffect(() => {
-    const updatedCountry = countries.find((c) => c.countryCode === selectedCountry?.toUpperCase());
-    if (updatedCountry) {
-      setLocalizedCountry(updatedCountry);
-    }
-  }, [countries, selectedCountry]);
+  const { selectedLanguage } = useUserStore();
 
   const onSupport = () => {
     navigation.navigate(PROFILE_ROUTES.HELP_CENTER);
@@ -69,7 +57,6 @@ const GeneralSettings = () => {
         <ProfileButton
           title={t('Language')}
           onPress={onLaguagePress}
-          value={selectedLanguage?.localized_name}
           leftIconProps={{
             name: 'language',
             color: Theme.colors.darkBlue[900],
@@ -80,7 +67,6 @@ const GeneralSettings = () => {
         <ProfileButton
           title={t('Choose country')}
           onPress={onCountryPress}
-          value={t(localizedCountry?.name)}
           leftIconProps={{
             name: 'country',
             color: Theme.colors.darkBlue[900],

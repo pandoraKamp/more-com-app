@@ -1,6 +1,8 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { useUserStore } from '@store';
+
 import { MoreIcons } from '@components/icons';
 import Spacer from '@components/Spacer';
 
@@ -13,13 +15,16 @@ type Props = {
 
 const OrderListItemRow = (props: Props) => {
   const { title, icon } = props;
+  const { fontScale } = useUserStore();
 
   return (
     <View style={styles.line}>
-      <MoreIcons name={icon} size={24} color={Theme.colors.darkBlue[900]} />
+      <MoreIcons name={icon} size={24 * fontScale} color={Theme.colors.darkBlue[900]} />
       <Spacer horizontal spacing={4} />
       <View style={styles.textContainer}>
-        <Text style={styles.title} numberOfLines={1}>{title}</Text>
+        <Text style={styles.title} numberOfLines={1}>
+          {title}
+        </Text>
       </View>
     </View>
   );

@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
-import { useEventStore } from '@store';
+import { useEventStore, useUserStore } from '@store';
 import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
 
 import { PrimaryButton } from '@components/buttons';
@@ -18,6 +18,7 @@ const OrdersEmptyState = ({ selected, onPress }: { selected: string; onPress: ()
   const tabBarHeight = useBottomTabBarHeight();
   const navigation = useNavigation();
   const { setSelectedCategory } = useEventStore();
+  const { fontScale } = useUserStore();
   const OFFSET = 32;
   const BUTTON_HEIGHT = 40;
   const BUTTON_SPACING = 16;
@@ -32,7 +33,7 @@ const OrdersEmptyState = ({ selected, onPress }: { selected: string; onPress: ()
 
   return selected === 'active' ? (
     <View style={[styles.wrapper, { marginBottom: tabBarHeight + OFFSET }]}>
-      <Image source={emptyStateImage} style={styles.image} resizeMode="contain" />
+      <Image source={emptyStateImage} style={{ width: 64 * fontScale, height: 64 * fontScale }} resizeMode="contain" />
       <Spacer spacing={8} />
       <Text style={styles.title}>{t('Nothing planned?')}</Text>
       <Text style={styles.subtitle}>{t('Time to book tickets for your next event.')}</Text>
@@ -41,7 +42,7 @@ const OrdersEmptyState = ({ selected, onPress }: { selected: string; onPress: ()
     </View>
   ) : (
     <View style={[styles.wrapper, { paddingBottom: tabBarHeight + OFFSET + BUTTON_HEIGHT + BUTTON_SPACING }]}>
-      <Image source={emptyStateImage} style={styles.image} resizeMode="contain" />
+      <Image source={emptyStateImage} style={{ width: 64 * fontScale, height: 64 * fontScale }} resizeMode="contain" />
       <Spacer spacing={8} />
       <Text style={styles.title}>{t('Looks like you haven’t attended any events yet.')}</Text>
       <Text style={styles.subtitle}>{t('Check back after your next event!')}</Text>
@@ -60,7 +61,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  image: { width: 64, height: 64 },
   title: {
     textAlign: 'center',
     fontFamily: Theme.fonts.fontFamily.semibold,
