@@ -64,8 +64,6 @@ const MyProfile = ({ route }) => {
 
   const base64 = route?.params?.base64Image;
   const [localProfileImage, setLocalProfileImage] = useState<string | undefined>(undefined);
-  const [isVisible, setIsVisible] = useState<boolean>(false);
-  const [isCountryVisible, setIsCountryVisible] = useState<boolean>(false);
   const [isDatePickerVisible, setDatePickerVisible] = useState<boolean>(false);
   const [wantsToClearPhoto, setWantsToClearPhoto] = useState<boolean>(false);
   const [wantsToChangePhoto, setWantsToChangePhoto] = useState<boolean>(false);
@@ -200,8 +198,6 @@ const MyProfile = ({ route }) => {
               ))}
               <MobileField
                 control={control}
-                isVisible={isVisible}
-                setIsVisible={setIsVisible}
                 selectedPrefix={selectedPrefix}
                 setSelectedPrefix={setSelectedPrefix}
                 trigger={trigger}
@@ -220,8 +216,6 @@ const MyProfile = ({ route }) => {
               />
               <Separator />
               <CountryField
-                isCountryVisible={isCountryVisible}
-                setIsCountryVisible={setIsCountryVisible}
                 control={control}
                 selectedCountry={selectedCountry}
                 setSelectedCountry={setSelectedCountry}

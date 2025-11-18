@@ -1,52 +1,49 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { Control, Controller } from 'react-hook-form';
 import { useT } from '@transifex/react';
+import { useNavigation } from '@react-navigation/native';
 
 import Label from './Label';
 import { MoreIcons } from '@components/icons';
-import CountrySelectModal from './CountrySelectModal';
 
 import { Theme } from '@theme';
 import { Country } from '@types';
+import { PROFILE_ROUTES } from '../../../constants/routes';
 
 type CountryFieldProps = {
   control: Control<any>;
-  isCountryVisible: boolean;
-  setIsCountryVisible: (visible: boolean) => void;
   selectedCountry: Country | null;
   setSelectedCountry: (country: Country) => void;
 };
 
 const CountryField = (props: CountryFieldProps) => {
-  const { control, isCountryVisible, setIsCountryVisible, selectedCountry, setSelectedCountry } = props;
+  const { control, selectedCountry, setSelectedCountry } = props;
   const t = useT();
+  const navigation = useNavigation();
 
   return (
     <Controller
       control={control}
       name={'locale'}
       render={({ field: { onChange } }) => {
+        const handlePress = () => {
+          navigation.navigate(PROFILE_ROUTES.COUNTRIES_LIST, {
+            hasAreaCodes: false,
+            selected: selectedCountry,
+            onSelectCountry: (newCountry: Country) => {
+              setSelectedCountry(newCountry);
+              onChange(newCountry.countryCode);
+            },
+          });
+        };
+
         return (
-          <>
-            <Label label={t('Country')}>
-              <Pressable onPress={() => setIsCountryVisible(true)} style={styles.pressable}>
-                <Text style={styles.placeholder}>{t(selectedCountry?.name)}</Text>
-                <MoreIcons name={'chevron-bold'} size={24} color={Theme.colors.darkBlue[900]} />
-              </Pressable>
-            </Label>
-            <CountrySelectModal
-              isVisible={isCountryVisible}
-              hasAreaCodes={false}
-              onClose={() => {
-                setIsCountryVisible(false);
-              }}
-              selected={selectedCountry}
-              setSelected={(newCountry) => {
-                setSelectedCountry(newCountry);
-                onChange(newCountry.countryCode);
-              }}
-            />
-          </>
+          <Label label={t('Country')}>
+            <Pressable onPress={handlePress} style={styles.pressable}>
+              <Text style={styles.placeholder}>{t(selectedCountry?.name)}</Text>
+              <MoreIcons name={'chevron-bold'} size={24} color={Theme.colors.darkBlue[900]} />
+            </Pressable>
+          </Label>
         );
       }}
     />

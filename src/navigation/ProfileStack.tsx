@@ -20,6 +20,7 @@ import LoginErrorScreen from '@screens/Profile/LoginErrorScreen';
 import Notifications from '@screens/Profile/Settings/NotificationsScreen';
 import SelectCountry from '@screens/Profile/Settings/SelectCountry';
 import DeleteScreen from '@screens/Profile/AccountSettings/DeleteScreen';
+import CountriesListScreen from '@screens/Profile/MyProfile/CountriesListScreen';
 
 import { PROFILE_ROUTES } from '../constants/routes';
 
@@ -73,6 +74,11 @@ export default function ProfileStack() {
         <Stack.Screen name={PROFILE_ROUTES.DELETE} component={DeleteScreen} options={{ animation: 'fade' }} />
         <Stack.Screen name={PROFILE_ROUTES.NOTIFICATIONS} component={Notifications} options={{ animation: 'none' }} />
         <Stack.Screen name={PROFILE_ROUTES.SELECT_COUNTRY} component={SelectCountry} options={{ animation: 'none' }} />
+        <Stack.Screen
+          name={PROFILE_ROUTES.COUNTRIES_LIST}
+          component={CountriesListScreen}
+          options={{ animation: 'none' }}
+        />
       </AuthenticatedNavigator>
     </FormProvider>
   );

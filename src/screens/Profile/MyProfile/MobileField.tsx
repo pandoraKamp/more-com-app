@@ -1,18 +1,17 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Control, Controller, UseFormTrigger } from 'react-hook-form';
 import { useT } from '@transifex/react';
+import { useNavigation } from '@react-navigation/native';
 
 import Label from './Label';
 import Spacer from '@components/Spacer';
-import CountrySelectModal from './CountrySelectModal';
 
 import { Theme } from '@theme';
 import { Country } from '@types';
+import { PROFILE_ROUTES } from '../../../constants/routes';
 
 type MobileFieldProps = {
   control: Control<any>;
-  isVisible: boolean;
-  setIsVisible: (visible: boolean) => void;
   selectedPrefix: Country | null;
   setSelectedPrefix: (prefix: Country) => void;
   trigger: UseFormTrigger<FormData>;
@@ -20,13 +19,12 @@ type MobileFieldProps = {
 
 const MobileField: React.FC<MobileFieldProps> = ({
   control,
-  isVisible,
-  setIsVisible,
   selectedPrefix,
   setSelectedPrefix,
   trigger,
 }) => {
   const t = useT();
+  const navigation = useNavigation();
 
   return (
     <Controller
@@ -66,58 +64,47 @@ const MobileField: React.FC<MobileFieldProps> = ({
       render={({ field: { value, onChange } }) => {
         const [prefix, number] = value ? value.split(' ') : ['', ''];
 
+        const handlePrefixPress = () => {
+          navigation.navigate(PROFILE_ROUTES.COUNTRIES_LIST, {
+            hasAreaCodes: true,
+            selected: selectedPrefix,
+            onSelectCountry: (newPrefix: Country) => {
+              setSelectedPrefix(newPrefix);
+              onChange(`${newPrefix.dialCode} ${number}`);
+            },
+          });
+        };
+
         return (
-          <>
-            <Label label={t('Mobile')}>
-              <View style={styles.container}>
-                {value ? (
-                  <>
-                    <Pressable
-                      onPress={() => {
-                        setIsVisible(true);
-                      }}
-                    >
-                      <Text style={styles.placeholder}>{`+${selectedPrefix?.dialCode || prefix}`}</Text>
-                    </Pressable>
-                    <Spacer spacing={4} horizontal />
-                    <TextInput
-                      value={number}
-                      onChangeText={(text) => {
-                        onChange(`${selectedPrefix?.dialCode || prefix} ${text}`);
-                      }}
-                      placeholder={t('Mobile')}
-                      keyboardType="phone-pad"
-                      style={styles.placeholder}
-                      placeholderTextColor={Theme.colors.darkBlue[100]}
-                      cursorColor={Theme.colors.purple[500]}
-                      selectionColor={Theme.colors.purple[300]}
-                      onBlur={() => trigger('phonenumber')}
-                    />
-                  </>
-                ) : (
-                  <Pressable
-                    onPress={() => {
-                      setIsVisible(true);
-                    }}
-                  >
-                    <Text style={[styles.placeholder, { color: Theme.colors.darkBlue[100] }]}>Mobile number</Text>
+          <Label label={t('Mobile')}>
+            <View style={styles.container}>
+              {value ? (
+                <>
+                  <Pressable onPress={handlePrefixPress}>
+                    <Text style={styles.placeholder}>{`+${selectedPrefix?.dialCode || prefix}`}</Text>
                   </Pressable>
-                )}
-              </View>
-            </Label>
-            <CountrySelectModal
-              isVisible={isVisible}
-              hasAreaCodes={true}
-              onClose={() => {
-                setIsVisible(false);
-              }}
-              selected={selectedPrefix}
-              setSelected={(newPrefix) => {
-                setSelectedPrefix(newPrefix);
-                onChange(`${newPrefix.dialCode} ${number}`);
-              }}
-            />
-          </>
+                  <Spacer spacing={4} horizontal />
+                  <TextInput
+                    value={number}
+                    onChangeText={(text) => {
+                      onChange(`${selectedPrefix?.dialCode || prefix} ${text}`);
+                    }}
+                    placeholder={t('Mobile')}
+                    keyboardType="phone-pad"
+                    style={styles.placeholder}
+                    placeholderTextColor={Theme.colors.darkBlue[100]}
+                    cursorColor={Theme.colors.purple[500]}
+                    selectionColor={Theme.colors.purple[300]}
+                    onBlur={() => trigger('phonenumber')}
+                  />
+                </>
+              ) : (
+                <Pressable onPress={handlePrefixPress}>
+                  <Text style={[styles.placeholder, { color: Theme.colors.darkBlue[100] }]}>Mobile number</Text>
+                </Pressable>
+              )}
+            </View>
+          </Label>
         );
       }}
     />
