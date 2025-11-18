@@ -266,7 +266,8 @@ const SearchScreen = () => {
           <SearchScreenSkeleton />
         ) : (
           <SectionList
-            contentContainerStyle={{ paddingHorizontal: 16 }}
+            contentContainerStyle={{ paddingHorizontal: 16, flexGrow: 1 }}
+            style={{ flex: 1 }}
             sections={[
               { id: 'events', title: t('Events'), data: filteredEvents },
               { id: 'venues', title: t('Venues'), data: filteredVenues },
