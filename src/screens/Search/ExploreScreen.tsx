@@ -270,8 +270,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
     }
   }, [isCategoryFiltering, shouldRunFiltering, deferredSelectedSubCategoryIds, selectedSubCategoryIds, setIsCategoryFiltering]);
 
-  const onPressFilters = () => actionSheetRef.current?.show();
-  const onDismissFilters = () => actionSheetRef.current?.hide();
+  const onPressFilters = () => navigation.navigate('FiltersScreen');
 
   const keyExtractor = useCallback((item: number) => item.toString(), []);
 
@@ -365,7 +364,6 @@ const ExploreScreen = ({ route, navigation }: any) => {
             </>
           </>
         )}
-        <FiltersSheet ref={actionSheetRef} onDismiss={onDismissFilters} />
         <LoginPrompt ref={favsRef} onDismiss={() => favsRef?.current?.hide()} />
       </View>
       <MapButton />

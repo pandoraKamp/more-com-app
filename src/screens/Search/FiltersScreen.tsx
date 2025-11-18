@@ -1,0 +1,184 @@
+import React, { useCallback, useMemo, useState } from 'react';
+import { useT } from '@transifex/react';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { useFormContext } from 'react-hook-form';
+
+import { useEventStore } from '@store';
+import {
+  getSelectedDates,
+  getSelectedAccessibility,
+  getFormattedAreas,
+  getSelectedAreas,
+  getFormattedStorting,
+} from '../../helpers/search';
+
+import Spacer from '@components/Spacer';
+import Header from '@screens/Profile/Header';
+import Container from '@components/Container';
+import FiltersExpandable from './FiltersExpandable';
+
+import FilterCalendar from './FilterCalendar';
+import LocationFilter from './LocationFilter';
+import AccessibilityFilter from './AccessibilityFilter';
+import SortingFilter from './SortingFilter';
+import FilterTags from './FilterTags';
+import ButtonPair from '@components/buttons/ButtonPair';
+
+import { FORM_FIELDS, SORTING_VALUES } from '../../constants/search';
+import { Theme } from '@theme';
+
+const FiltersScreen = ({ navigation, route }: any) => {
+  const t = useT();
+  const { redirectUrl = 'ExploreScreen' } = route?.params || {};
+
+  // Use selectors to prevent unnecessary re-renders
+  const tags = useEventStore((state) => state.tags);
+  const venues = useEventStore((state) => state.venues);
+  const {
+    handleSubmit,
+    reset,
+    watch,
+    formState: { isDirty },
+  } = useFormContext();
+  const [
+    range,
+    areas,
+    selectedAccessibility,
+    hasSelectedParking,
+    hasSelectedSeats,
+    selectedVenues,
+    hasSelectedNearMe,
+    sorting,
+  ] = watch([
+    FORM_FIELDS.RANGE,
+    FORM_FIELDS.SELCTED_AREAS,
+    FORM_FIELDS.SELECTED_ACCESSIBILITY,
+    FORM_FIELDS.HAS_SELECTED_PARKING,
+    FORM_FIELDS.HAS_SELECTED_SEATS,
+    FORM_FIELDS.SELECTED_VENUE_IDS,
+    FORM_FIELDS.SELECTED_NEAR_ME,
+    FORM_FIELDS.SORTING,
+  ]);
+
+  const [expandedFilter, setExpandedFilter] = useState<string | null>(null);
+
+  const selectedDates = useMemo(() => getSelectedDates(range), [range]);
+  const selectedAreas = useMemo(
+    () => getSelectedAreas([...areas, ...selectedVenues], venues),
+    [areas, selectedVenues, venues],
+  );
+  const formattedAreas = useMemo(() => getFormattedAreas(selectedAreas), [selectedAreas]);
+  const formattedAccessibility = useMemo(
+    () => getSelectedAccessibility(hasSelectedParking, hasSelectedSeats, selectedAccessibility),
+    [hasSelectedParking, hasSelectedSeats, selectedAccessibility],
+  );
+  const formattedSorting = useMemo(() => getFormattedStorting(sorting), [sorting]);
+
+  const handleCancel = useCallback(() => {
+    // Clear all filters to default values
+    reset({
+      range: { startDate: null, endDate: null },
+      selectedChipId: null,
+      selectedAreas: [],
+      selectedVenueIds: [],
+      selectedNearMe: false,
+      userCoords: { altitude: null, latitude: null },
+      selectedAccessibility: {
+        hasWheelchair: false,
+        hasRestroom: false,
+        hasRamps: false,
+        hasEmergencyExits: false,
+        hasElevator: false,
+        hasParking: false,
+        hasHearingAid: false,
+        hasVisualAid: false,
+        hasCompanion: false,
+        hasServiceDogsAllowed: false,
+        hasSubtitles: false,
+      },
+      hasSelectedParking: null,
+      hasSelectedSeats: null,
+      sorting: SORTING_VALUES.DEFAULT,
+      selectedTags: [],
+    });
+    navigation.goBack();
+  }, [reset]);
+
+  const handleSearch = useCallback(() => {
+    handleSubmit(() => {})();
+    navigation.goBack();
+  }, [handleSubmit, navigation]);
+
+  const handleLocationSearch = useCallback(() => {
+    navigation.navigate('LocationSearchScreen');
+  }, [navigation]);
+
+  return (
+    <Container containerStyle={styles.container}>
+      <Header title={t('Filters')} canGoBack={true} goBackDestination={redirectUrl} />
+      <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1 }}>
+        {tags.length > 0 ? <FilterTags /> : null}
+        <FiltersExpandable
+          label={t('When')}
+          selectedValue={selectedDates}
+          defaultValue={'Anytime'}
+          expanded={expandedFilter === 'when'}
+          onToggle={() => setExpandedFilter(expandedFilter === 'when' ? null : 'when')}
+        >
+          <FilterCalendar />
+        </FiltersExpandable>
+        <Spacer spacing={8} />
+        <FiltersExpandable
+          label={t('Where')}
+          selectedValue={hasSelectedNearMe ? t('Near me') : formattedAreas}
+          defaultValue={'Anywhere'}
+          expanded={expandedFilter === 'where'}
+          onToggle={() => setExpandedFilter(expandedFilter === 'where' ? null : 'where')}
+        >
+          <LocationFilter onPress={handleLocationSearch} />
+        </FiltersExpandable>
+        <Spacer spacing={8} />
+        <FiltersExpandable
+          label={t('Facilities')}
+          selectedValue={formattedAccessibility}
+          defaultValue={formattedAccessibility ?? 'Any'}
+          expanded={expandedFilter === 'facilities'}
+          onToggle={() => setExpandedFilter(expandedFilter === 'facilities' ? null : 'facilities')}
+        >
+          <AccessibilityFilter />
+        </FiltersExpandable>
+        <Spacer spacing={8} />
+        <FiltersExpandable
+          label={t('Sorting')}
+          selectedValue={t(formattedSorting)}
+          defaultValue={'Default'}
+          expanded={expandedFilter === 'sorting'}
+          onToggle={() => setExpandedFilter(expandedFilter === 'sorting' ? null : 'sorting')}
+        >
+          <SortingFilter />
+        </FiltersExpandable>
+      </ScrollView>
+      <View style={styles.buttonContainer}>
+        <ButtonPair
+          horizontal
+          outline={false}
+          secondaryLabel={t('Clear all')}
+          primaryLabel={t('Search')}
+          onSecondaryPress={handleCancel}
+          onPrimaryPress={handleSearch}
+          isSecondaryDisabled={!isDirty}
+        />
+      </View>
+    </Container>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: Theme.colors.white },
+  buttonContainer: {
+    paddingTop: 24,
+    marginBottom: Platform.OS === 'ios' ? 48 : 32,
+  },
+});
+
+export default FiltersScreen;

@@ -1,6 +1,5 @@
 import { forwardRef, useCallback, useMemo, useState } from 'react';
 import { SectionList, StyleSheet, Text, View } from 'react-native';
-import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useController, useFormContext } from 'react-hook-form';
@@ -11,18 +10,19 @@ import { groupByFirstLetter } from '../../helpers/locationUtils';
 import BottomSheetHeader from '@screens/Profile/MyProfile/components/BottomSheetHeader';
 import Spacer from '@components/Spacer';
 import SheetItem from './SheetItem';
+import Container from '@components/Container';
 
 import { Theme } from '@theme';
+import { useNavigation } from '@react-navigation/native';
 
-type RegionSheetProps = {
+type RegionScreenProps = {
   region?: string;
-  onDismiss: () => void;
 };
 
-export const RegionSheet = forwardRef<ActionSheetRef, RegionSheetProps>((props, ref) => {
+export const RegionScreen = (props: RegionScreenProps) => {
   const t = useT();
-  const { region = null, onDismiss } = props;
-  const insets = useSafeAreaInsets();
+  const { region = null } = props;
+  const navigation = useNavigation();
   const { venueAreas, venueCities, venues, events } = useEventStore();
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
   const { control } = useFormContext();
@@ -126,46 +126,42 @@ export const RegionSheet = forwardRef<ActionSheetRef, RegionSheetProps>((props, 
 
   const renderSeparator = useMemo(() => () => <Spacer spacing={8} />, []);
 
+  const onDismiss = () => {
+    navigation.goBack();
+  };
+
   return (
-    <ActionSheet
-      ref={ref}
-      gestureEnabled={false}
-      indicatorStyle={styles.indicator}
-      closable={false}
-      keyboardHandlerEnabled={false}
-      safeAreaInsets={{ top: insets?.top, left: 0, right: 0, bottom: 0 }}
-    >
-      <View style={[{ paddingHorizontal: 16, height: '100%' }]}>
-        <BottomSheetHeader
-          title={currentRegion ? currentRegion : t('Choose regions')}
-          hasBackButton={true}
-          onClose={selectedRegion ? () => setSelectedRegion(null) : onDismiss}
-          onDone={
-            selectedRegion
-              ? () => {
-                  onDismiss();
-                  setSelectedRegion(null);
-                }
-              : onDismiss
-          }
-        />
-        <SectionList
-          sections={sections}
-          keyExtractor={(item) => item.id}
-          renderItem={renderItem}
-          renderSectionHeader={renderSectionHeader}
-          ItemSeparatorComponent={renderSeparator}
-          stickySectionHeadersEnabled={false}
-          showsVerticalScrollIndicator={false}
-          removeClippedSubviews={false}
-          ListFooterComponent={<Spacer spacing={32} />}
-        />
-      </View>
-    </ActionSheet>
+    <Container containerStyle={styles.container}>
+      <BottomSheetHeader
+        title={currentRegion ? currentRegion : t('Choose regions')}
+        hasBackButton={true}
+        onClose={selectedRegion ? () => setSelectedRegion(null) : onDismiss}
+        onDone={
+          selectedRegion
+            ? () => {
+                onDismiss();
+                setSelectedRegion(null);
+              }
+            : onDismiss
+        }
+      />
+      <SectionList
+        sections={sections}
+        keyExtractor={(item) => item.id}
+        renderItem={renderItem}
+        renderSectionHeader={renderSectionHeader}
+        ItemSeparatorComponent={renderSeparator}
+        stickySectionHeadersEnabled={false}
+        showsVerticalScrollIndicator={false}
+        removeClippedSubviews={false}
+        ListFooterComponent={<Spacer spacing={32} />}
+      />
+    </Container>
   );
-});
+};
 
 const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: Theme.colors.white },
   indicator: {
     backgroundColor: 'white',
   },
@@ -181,4 +177,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default RegionSheet;
+export default RegionScreen;

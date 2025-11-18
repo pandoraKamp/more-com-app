@@ -1,5 +1,5 @@
 import React, { ReactElement } from 'react';
-import { View, StyleSheet, Platform } from 'react-native';
+import { View, StyleSheet, Platform, ViewStyle } from 'react-native';
 
 import { Theme } from '@theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,17 +7,19 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 type ContainerProps = {
   hasPaddingBottom?: boolean;
   hasHorizontalPadding?: boolean;
+  containerStyle?: ViewStyle;
   children: ReactElement<any, any>;
 };
 
 const Container = (props: ContainerProps) => {
-  const { hasPaddingBottom, hasHorizontalPadding = true, children } = props;
+  const { hasPaddingBottom, hasHorizontalPadding = true, children, containerStyle } = props;
   const insets = useSafeAreaInsets();
 
   return (
     <View
       style={[
         styles.container,
+        containerStyle,
         { paddingTop: insets.top },
         hasPaddingBottom ? { paddingBottom: Platform.OS === 'android' ? 32 : 48 } : {},
       ]}

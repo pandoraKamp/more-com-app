@@ -1,27 +1,22 @@
-import { forwardRef, useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { SectionList, StyleSheet, Text, View } from 'react-native';
-import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { useT } from '@transifex/react';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useController, useFormContext } from 'react-hook-form';
+import { useNavigation } from '@react-navigation/native';
 
 import { useEventStore } from '@store';
 import { groupByFirstLetter } from '../../helpers/locationUtils';
 
 import BottomSheetHeader from '@screens/Profile/MyProfile/components/BottomSheetHeader';
+import Container from '@components/Container';
 import Spacer from '@components/Spacer';
 import SheetItem from './SheetItem';
 
 import { Theme } from '@theme';
 
-type VenueSheetProps = {
-  onDismiss: () => void;
-};
-
-export const VenueSheet = forwardRef<ActionSheetRef, VenueSheetProps>((props, ref) => {
+export const VenueScreen = () => {
   const t = useT();
-  const { onDismiss } = props;
-  const insets = useSafeAreaInsets();
+  const navigation = useNavigation();
   const { venues, events } = useEventStore();
   const { control } = useFormContext();
   const {
@@ -61,17 +56,17 @@ export const VenueSheet = forwardRef<ActionSheetRef, VenueSheetProps>((props, re
   const renderItem = useMemo(
     () =>
       ({ item }: { item: { id: string; name: string } }) => {
-    const isSelected = selectedVenues.includes(item.id);
-    return (
-      <SheetItem
-        key={item.id}
-        item={item.name}
-        isSelected={isSelected}
-        onToggle={() => toggleSelection(item.id)}
-        onPress={() => {}}
-        hasButton={false}
-      />
-    );
+        const isSelected = selectedVenues.includes(item.id);
+        return (
+          <SheetItem
+            key={item.id}
+            item={item.name}
+            isSelected={isSelected}
+            onToggle={() => toggleSelection(item.id)}
+            onPress={() => {}}
+            hasButton={false}
+          />
+        );
       },
     [selectedVenues, sections],
   );
@@ -80,48 +75,44 @@ export const VenueSheet = forwardRef<ActionSheetRef, VenueSheetProps>((props, re
     () =>
       ({ section }: { section: { title: string } }) =>
         (
-      <View key={section.title} key={section.title}>
-        <Spacer spacing={8} />
-        <Text style={styles.label} key={section.title}>
-          {section.title}
-        </Text>
-        <Spacer spacing={8} />
-      </View>
+          <View key={section.title} key={section.title}>
+            <Spacer spacing={8} />
+            <Text style={styles.label} key={section.title}>
+              {section.title}
+            </Text>
+            <Spacer spacing={8} />
+          </View>
         ),
     [],
-    );
+  );
 
   const renderSeparator = useMemo(() => () => <Spacer spacing={8} />, []);
 
+  const onDismiss = () => {
+    navigation.goBack();
+  };
+
   return (
-    <ActionSheet
-      ref={ref}
-      gestureEnabled={false}
-      indicatorStyle={styles.indicator}
-      closable={false}
-      keyboardHandlerEnabled={false}
-      safeAreaInsets={{ top: insets?.top, left: 0, right: 0, bottom: 0 }}
-    >
-      <View style={[{ paddingHorizontal: 16, height: '100%' }]}>
-        <BottomSheetHeader title={t('Choose venue')} hasBackButton={true} onClose={onDismiss} onDone={onDismiss} />
-        <SectionList
-          sections={sections}
-          initialNumToRender={100}
-          removeClippedSubviews={false}
-          keyExtractor={(item) => item.id.toString()}
-          renderItem={renderItem}
-          renderSectionHeader={renderSectionHeader}
-          ItemSeparatorComponent={renderSeparator}
-          stickySectionHeadersEnabled={false}
-          showsVerticalScrollIndicator={false}
-          ListFooterComponent={<Spacer spacing={32} />}
-        />
-      </View>
-    </ActionSheet>
+    <Container containerStyle={styles.container}>
+      <BottomSheetHeader title={t('Choose venue')} hasBackButton={true} onClose={onDismiss} onDone={onDismiss} />
+      <SectionList
+        sections={sections}
+        initialNumToRender={100}
+        removeClippedSubviews={false}
+        keyExtractor={(item) => item.id.toString()}
+        renderItem={renderItem}
+        renderSectionHeader={renderSectionHeader}
+        ItemSeparatorComponent={renderSeparator}
+        stickySectionHeadersEnabled={false}
+        showsVerticalScrollIndicator={false}
+        ListFooterComponent={<Spacer spacing={32} />}
+      />
+    </Container>
   );
-});
+};
 
 const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: Theme.colors.white },
   indicator: {
     backgroundColor: 'white',
   },
@@ -137,4 +128,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default VenueSheet;
+export default VenueScreen;

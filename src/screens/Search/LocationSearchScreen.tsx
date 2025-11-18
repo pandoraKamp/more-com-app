@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useT } from '@transifex/react';
-import { Dimensions, Platform, Pressable, SectionList, StyleSheet, Text, TextInput, View } from 'react-native';
-import BottomSheetHeader from '@screens/Profile/MyProfile/components/BottomSheetHeader';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Platform, Pressable, SectionList, StyleSheet, Text, TextInput, View } from 'react-native';
+import Header from '@screens/Profile/Header';
+import Container from '@components/Container';
 import Geolocation from 'react-native-geolocation-service';
 import { useController, useFormContext } from 'react-hook-form';
 
@@ -16,13 +16,11 @@ import Divider from '@components/Divider';
 
 import { Theme } from '@theme';
 
-const LocationSearchScreen = ({ onClose }) => {
+const LocationSearchScreen = ({ navigation, route }: any) => {
   const t = useT();
+  const { redirectUrl = 'FiltersScreen' } = route?.params || {};
   const searchInputRef = useRef<TextInput>(null);
-  const { height: screenHeight } = Dimensions.get('window');
-  const { top, bottom } = useSafeAreaInsets();
   const { venueAreas, venues } = useEventStore();
-  const extraHeight = Platform.OS === 'ios' ? top + bottom : 16;
   const [searchPhrase, setSearchPhrase] = useState<string>(null);
   const { control } = useFormContext();
   const {
@@ -99,7 +97,7 @@ const LocationSearchScreen = ({ onClose }) => {
             latitude: position.coords.latitude,
             longitude: position.coords.longitude,
           });
-          onClose();
+          navigation.goBack();
         },
         (error) => {
           console.log(error.code, error.message);
@@ -150,7 +148,7 @@ const LocationSearchScreen = ({ onClose }) => {
       onPress={() => {
         const newValue = id === 3 ? [...new Set([...venueValue, item.id])] : [...new Set([...value, item.id])];
         id === 3 ? onChangeVenue(newValue) : onChange(newValue);
-        onClose();
+        navigation.goBack();
       }}
       style={({ pressed }) => [styles.locationContainer, pressed && { opacity: 0.6 }]}
     >
@@ -181,8 +179,8 @@ const LocationSearchScreen = ({ onClose }) => {
   const Footer = useMemo(() => <Spacer spacing={16} />, []);
 
   return (
-    <View style={[{ height: screenHeight - extraHeight, paddingHorizontal: 16 }]}>
-      <BottomSheetHeader title={t('Filters')} onClose={onClose} />
+    <Container containerStyle={styles.container}>
+      <Header title={t('Search location')} canGoBack={true} goBackDestination={redirectUrl} />
       <SearchBox
         ref={searchInputRef}
         searchPhrase={searchPhrase}
@@ -205,7 +203,6 @@ const LocationSearchScreen = ({ onClose }) => {
         renderItem={({ item, section }) => renderItem(section.id, item)}
         renderSectionHeader={renderSection}
         stickySectionHeadersEnabled={false}
-        contentContainerStyle={{ paddingBottom: 16 }}
         ListEmptyComponent={ListEmptyComponent}
         ListFooterComponent={Footer}
         showsVerticalScrollIndicator={false}
@@ -213,11 +210,12 @@ const LocationSearchScreen = ({ onClose }) => {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
       />
-    </View>
+    </Container>
   );
 };
 
 const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: Theme.colors.white },
   title: {
     color: Theme.colors.darkBlue[900],
     fontFamily: Theme.fonts.fontFamily.normal,

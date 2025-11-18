@@ -1,25 +1,21 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo } from 'react';
 import { View, Pressable, Text, StyleSheet } from 'react-native';
 import { useT } from '@transifex/react';
 import { useFormContext } from 'react-hook-form';
-import { ActionSheetRef } from 'react-native-actions-sheet';
+import { useNavigation } from '@react-navigation/native';
 
 import { useEventStore } from '@store';
 import { getSelectedAreas } from '../../helpers/search';
 
-import { IconButton } from '@components/buttons';
 import Divider from '@components/Divider';
 import { MoreIcons } from '@components/icons';
 import Spacer from '@components/Spacer';
-import RegionSheet from './RegionSheet';
-import VenueSheet from './VenueSheet';
 
 import { Theme } from '@theme';
 
 const LocationFilter = ({ onPress }) => {
   const t = useT();
-  const regionRef = useRef<ActionSheetRef>(null);
-  const venueRef = useRef<ActionSheetRef>(null);
+  const navigation = useNavigation();
   const { setValue, watch } = useFormContext();
   const { venues } = useEventStore();
   const areas = watch('selectedAreas');
@@ -27,20 +23,12 @@ const LocationFilter = ({ onPress }) => {
   const selectedNearMe = watch('selectedNearMe');
   const selectedAreas = useMemo(() => getSelectedAreas(areas, venues), [areas, venues]);
 
-  const onDismissRegionSheet = () => {
-    regionRef.current?.hide();
-  };
-
   const onRegionPress = () => {
-    regionRef.current?.show();
-  };
-
-  const onDismissVenueSheet = () => {
-    venueRef.current?.hide();
+    navigation.navigate('RegionScreen');
   };
 
   const onVenuePress = () => {
-    venueRef.current?.show();
+    navigation.navigate('VenueScreen');
   };
 
   const PressableSection = ({
@@ -152,8 +140,6 @@ const LocationFilter = ({ onPress }) => {
           </View>
         ) : null}
       </View>
-      <RegionSheet ref={regionRef} onDismiss={onDismissRegionSheet} />
-      <VenueSheet ref={venueRef} onDismiss={onDismissVenueSheet} />
     </>
   );
 };

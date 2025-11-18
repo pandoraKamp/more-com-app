@@ -8,6 +8,10 @@ import ExploreScreen from '@screens/Search/ExploreScreen';
 import MapScreen from '@screens/Search/MapScreen';
 import EventDetailsScreen from '@screens/Home/EventDetailsScreen';
 import SearchScreenHOC from '@screens/Search/SearchScreenHOC';
+import FiltersScreen from '@screens/Search/FiltersScreen';
+import LocationSearchScreen from '@screens/Search/LocationSearchScreen';
+import RegionScreen from '@screens/Search/RegionScreen';
+import VenueScreen from '@screens/Search/VenueScreen';
 
 import { SORTING_VALUES } from '../constants/search';
 import { useEventStore } from '@store';
@@ -116,6 +120,34 @@ const SearchStack = () => {
         <Stack.Screen
           name="EventDetails"
           component={EventDetailsScreen}
+          options={{
+            animation: 'none',
+          }}
+        />
+        <Stack.Screen
+          name="FiltersScreen"
+          component={FiltersScreen}
+          options={{
+            animation: 'none',
+          }}
+        />
+        <Stack.Screen
+          name="LocationSearchScreen"
+          component={LocationSearchScreen}
+          options={{
+            animation: 'none',
+          }}
+        />
+        <Stack.Screen
+          name="RegionScreen"
+          component={RegionScreen}
+          options={{
+            animation: 'none',
+          }}
+        />
+        <Stack.Screen
+          name="VenueScreen"
+          component={VenueScreen}
           options={{
             animation: 'none',
           }}
