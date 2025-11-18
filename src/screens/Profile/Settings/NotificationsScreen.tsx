@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -14,16 +14,14 @@ import NotificationsCard from './NotificationsCard';
 
 import { Theme } from '@theme';
 import NotificationsEmptyState from './NotificationsEmptyState';
-import { ActionSheetRef } from 'react-native-actions-sheet';
-import NotificationSheet from './NotificationSheet';
 
-const Notifications = ({ route }) => {
+import { PROFILE_ROUTES } from '../../../constants/routes';
+
+const Notifications = ({ route, navigation }) => {
   const t = useT();
   const { notificationId, visitorNotificationId, notifications, setNotifications, setUnreadNotifications } =
     useNotificationsStore();
   const { goBackDestination } = route.params || {};
-  const notificationRef = useRef<ActionSheetRef>(null);
-  const [selectedNotification, setSelectedNotification] = useState(null);
   const { isLoading, isFetching, refetch } = useQuery({
     queryKey: ['notifications'],
     queryFn: () => getAll({ userId: notificationId ?? visitorNotificationId }),
@@ -50,15 +48,8 @@ const Notifications = ({ route }) => {
     return () => getNotificationsCount({ userId: notificationId ?? visitorNotificationId });
   }, []);
 
-  const onDismissNotificationSheet = () => {
-    setSelectedNotification(null);
-    getAll({ userId: notificationId ?? visitorNotificationId })
-    notificationRef.current?.hide();
-  };
-
   const onNotificationPress = (id: number) => {
-    setSelectedNotification(id);
-    notificationRef.current?.show();
+    navigation.navigate(PROFILE_ROUTES.NOTIFICATION_DETAILS, { notificationId: id });
   };
 
   const renderItem = useMemo(
@@ -121,11 +112,6 @@ const Notifications = ({ route }) => {
           refreshControl={<RefreshControl refreshing={isFetching && hasData} onRefresh={refetch} />}
         />
       )}
-      <NotificationSheet
-        notificationId={selectedNotification}
-        ref={notificationRef}
-        onDismiss={onDismissNotificationSheet}
-      />
     </Container>
   );
 };

@@ -21,6 +21,7 @@ import Notifications from '@screens/Profile/Settings/NotificationsScreen';
 import SelectCountry from '@screens/Profile/Settings/SelectCountry';
 import DeleteScreen from '@screens/Profile/AccountSettings/DeleteScreen';
 import CountriesListScreen from '@screens/Profile/MyProfile/CountriesListScreen';
+import NotificationDetailsScreen from '@screens/Profile/Settings/NotificationDetailsScreen';
 
 import { PROFILE_ROUTES } from '../constants/routes';
 
@@ -77,6 +78,11 @@ export default function ProfileStack() {
         <Stack.Screen
           name={PROFILE_ROUTES.COUNTRIES_LIST}
           component={CountriesListScreen}
+          options={{ animation: 'none' }}
+        />
+        <Stack.Screen
+          name={PROFILE_ROUTES.NOTIFICATION_DETAILS}
+          component={NotificationDetailsScreen}
           options={{ animation: 'none' }}
         />
       </AuthenticatedNavigator>
