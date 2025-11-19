@@ -56,12 +56,40 @@ const HomeScreen = () => {
     refetchAllData,
   } = useEventStore();
   const { logout, isAuthenticated } = useAuthStore();
-  const popularEvents = events.ids.filter((eventId) => events.byId[eventId].isPopular);
-  const featuredEvents = events.ids.filter((eventId) => events.byId[eventId].isFeatured);
-  const recentlyAddedEvents = events.ids.filter((eventId) => events.byId[eventId].isRecentlyAdded);
-  const theatreEvents = events.ids.filter((eventId) => events.byId[eventId].categoryId === 1);
-  const musicEvents = events.ids.filter((eventId) => events.byId[eventId].categoryId === 2);
-  const cinemaEvents = events.ids.filter((eventId) => events.byId[eventId].categoryId === 6);
+  const eventsById = events.byId as any;
+  const popularEvents = useMemo(
+    () => events.ids.filter((eventId) => eventsById[eventId]?.isPopular).slice(0, 20),
+    [events.ids, eventsById],
+  );
+  const featuredEvents = useMemo(
+    () => events.ids.filter((eventId) => eventsById[eventId]?.isFeatured),
+    [events.ids, eventsById],
+  );
+  const recentlyAddedEvents = useMemo(
+    () => events.ids.filter((eventId) => eventsById[eventId]?.isRecentlyAdded),
+    [events.ids, eventsById],
+  );
+  const theatreEvents = useMemo(
+    () =>
+      events.ids.filter(
+        (eventId) => eventsById[eventId]?.categoryId === 1 && eventsById[eventId]?.isPopular,
+      ),
+    [events.ids, eventsById],
+  );
+  const musicEvents = useMemo(
+    () =>
+      events.ids.filter(
+        (eventId) => eventsById[eventId]?.categoryId === 2 && eventsById[eventId]?.isPopular,
+      ),
+    [events.ids, eventsById],
+  );
+  const cinemaEvents = useMemo(
+    () =>
+      events.ids.filter(
+        (eventId) => eventsById[eventId]?.categoryId === 6 && eventsById[eventId]?.isPopular,
+      ),
+    [events.ids, eventsById],
+  );
   const selected = useMemo(() => {
     return countries.find((country) => country.countryCode === selectedCountry);
   }, [selectedCountry, countries]);
@@ -125,6 +153,29 @@ const HomeScreen = () => {
 
   const SectionListFooterForeign = useMemo(() => () => <Spacer spacing={tabBarHeight + 74} />, [tabBarHeight]);
 
+  const greeceSections = useMemo(
+    () => [
+      { id: 'carousel', title: '', data: [''] },
+      { id: 'popular', title: t('Popular'), data: [''], events: popularEvents },
+      { id: 'featured', title: t('Featured'), data: [''], events: featuredEvents },
+      { id: 'recently_added', title: t('Recently added'), data: [''], events: recentlyAddedEvents },
+      { id: 'banner', title: '', data: [''] },
+      { id: 'theatre', title: t('Theatre'), data: [''], events: theatreEvents, categoryId: 'theater' },
+      { id: 'music', title: t('Music'), data: [''], events: musicEvents, categoryId: 'music' },
+      { id: 'cinema', title: t('Cinema'), data: [''], events: cinemaEvents, categoryId: 'cinema' },
+    ],
+    [t, popularEvents, featuredEvents, recentlyAddedEvents, theatreEvents, musicEvents, cinemaEvents],
+  );
+
+  const foreignSections = useMemo(
+    () => [
+      { id: 'carousel', title: '', data: [''] },
+      { id: 'events', title: t('Events'), data: [''], events: events.ids },
+      { id: 'banner', title: '', data: [''] },
+    ],
+    [t, events.ids],
+  );
+
   const closeCountryModal = () => {
     actionSheetRef.current?.hide();
   };
@@ -154,16 +205,7 @@ const HomeScreen = () => {
             ref={sectionRef}
             stickySectionHeadersEnabled={false}
             showsVerticalScrollIndicator={false}
-            sections={[
-              { id: 'carousel', title: '', data: [''] },
-              { id: 'popular', title: t('Popular'), data: [''], events: popularEvents },
-              { id: 'featured', title: t('Featured'), data: [''], events: featuredEvents },
-              { id: 'recently_added', title: t('Recently added'), data: [''], events: recentlyAddedEvents },
-              { id: 'banner', title: '', data: [''] },
-              { id: 'theatre', title: t('Theatre'), data: [''], events: theatreEvents, categoryId: 'theater' },
-              { id: 'music', title: t('Music'), data: [''], events: musicEvents, categoryId: 'music' },
-              { id: 'cinema', title: t('Cinema'), data: [''], events: cinemaEvents, categoryId: 'cinema' },
-            ]}
+            sections={greeceSections}
             keyExtractor={(item, index) => `${item}-${index}`}
             renderItem={({ section: { events, id } }) =>
               id === 'carousel' ? renderCarousel() : id === 'banner' ? renderBanner() : renderItem({ id, events })
@@ -204,11 +246,7 @@ const HomeScreen = () => {
             ref={sectionRef}
             stickySectionHeadersEnabled={false}
             showsVerticalScrollIndicator={false}
-            sections={[
-              { id: 'carousel', title: '', data: [''] },
-              { id: 'events', title: t('Events'), data: [''], events: events.ids },
-              { id: 'banner', title: '', data: [''] },
-            ]}
+            sections={foreignSections}
             keyExtractor={(item, index) => `${item}-${index}`}
             renderItem={({ section: { events, id } }) =>
               id === 'carousel' ? renderCarousel() : id === 'banner' ? renderBanner() : renderItem({ id, events })
