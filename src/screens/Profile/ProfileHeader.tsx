@@ -12,16 +12,19 @@ export default function ProfileHeader() {
   const navigation = useNavigation();
   const { unreadNotifications } = useNotificationsStore();
   const { fontScale } = useUserStore();
-
+  const size = 13 * fontScale;
   const navigateToNotifications = () => navigation.navigate(PROFILE_ROUTES.NOTIFICATIONS);
 
   return (
     <View style={styles.iconButtonsContainer}>
       {unreadNotifications > 0 ? (
-        <View style={[styles.badge, { backgroundColor: Theme.colors.purple[500] }]}>
-          <Text style={styles.badgeText} allowFontScaling={false}>
-            {unreadNotifications}
-          </Text>
+        <View
+          style={[
+            styles.badge,
+            { backgroundColor: Theme.colors.purple[500], width: size, height: size, borderRadius: size / 2 },
+          ]}
+        >
+          <Text style={styles.badgeText}>{unreadNotifications}</Text>
         </View>
       ) : null}
       <IconButton
@@ -45,9 +48,6 @@ const styles = StyleSheet.create({
     top: 0,
     right: 0,
     position: 'absolute',
-    width: 13,
-    height: 13,
-    borderRadius: 6.5,
     borderWidth: 0.5,
     borderColor: Theme.colors.white,
     alignItems: 'center',

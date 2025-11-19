@@ -75,7 +75,7 @@ const PrimaryButton = (props: Props) => {
 const createStyles = (mode: ColorSchemeName, isDisabled: boolean) =>
   StyleSheet.create({
     container: {
-      paddingVertical: 8,
+      paddingVertical: 12,
       paddingHorizontal: 24,
       borderRadius: 24,
       flexDirection: 'row',
