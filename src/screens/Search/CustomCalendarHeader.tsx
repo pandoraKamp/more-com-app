@@ -5,6 +5,7 @@ import { Dayjs } from 'dayjs';
 import { IconButton } from '@components/buttons';
 import Spacer from '@components/Spacer';
 import { Theme } from '@theme';
+import { useUserStore } from '@store';
 
 type CustomCalendarHeaderProps = {
   visibleMonth: Dayjs;
@@ -12,13 +13,24 @@ type CustomCalendarHeaderProps = {
 };
 const CustomCalendarHeader = (props: CustomCalendarHeaderProps) => {
   const { visibleMonth, setVisibleMonth } = props;
-  const days = useMemo(() => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], []);
+  const { selectedLanguage } = useUserStore();
+
+  // Generate localized day names using dayjs
+  const days = useMemo(() => {
+    const localizedDays = [];
+    // Start from Monday (dayjs weekday 1)
+    for (let i = 1; i <= 7; i++) {
+      const dayIndex = i === 7 ? 0 : i; // Sunday should be 0
+      localizedDays.push(visibleMonth.locale(selectedLanguage.code).day(dayIndex).format('ddd'));
+    }
+    return localizedDays;
+  }, [selectedLanguage.code, visibleMonth]);
 
   return (
     <>
       <View style={styles.row}>
         <Text style={[styles.label, { fontFamily: Theme.fonts.fontFamily.semibold }]}>
-          {visibleMonth.format('MMMM YYYY')}
+          {visibleMonth.locale(selectedLanguage.code).format('MMMM YYYY')}
         </Text>
         <View style={styles.row}>
           <IconButton
