@@ -28,20 +28,19 @@ setup_permissions([
   'BluetoothPeripheral',
 ])
 
-linkage = ENV['USE_FRAMEWORKS']
-if linkage != nil
-  Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
-  use_frameworks! :linkage => linkage.to_sym
-end
+# Force use_frameworks for Swift pods compatibility (Firebase Crashlytics)
+use_frameworks! :linkage => :static
 
 target 'More' do
   config = use_native_modules!
 
   pod 'Firebase/Messaging'
+  pod 'Firebase/Crashlytics'
   pod 'Firebase', :modular_headers => true
   pod 'FirebaseCore', :modular_headers => true
   pod 'GoogleUtilities', :modular_headers => true
-  $RNFirebaseAsStaticFramework = true
+  # Remove static framework flag to allow Swift pods to work
+  # $RNFirebaseAsStaticFramework = true
 
   use_react_native!(
     :fabric_enabled => true,

@@ -2,7 +2,6 @@ plugins {
   id("com.android.application")
   id("org.jetbrains.kotlin.android")
   id("com.facebook.react")
-  id("com.google.gms.google-services")
   // Temporarily disabled to test Firebase - re-enable for Huawei builds
   // id("com.huawei.agconnect")
 }
@@ -164,6 +163,7 @@ dependencies {
     implementation platform('com.google.firebase:firebase-bom:34.4.0')
     implementation 'com.google.firebase:firebase-messaging'
     implementation 'com.google.firebase:firebase-analytics'
+    implementation 'com.google.firebase:firebase-crashlytics'
 
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
@@ -190,3 +190,7 @@ dependencies {
 }
 
 apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.gradle"
+
+// Apply Firebase plugins at the end to ensure proper initialization
+apply plugin: 'com.google.gms.google-services'
+apply plugin: 'com.google.firebase.crashlytics'

@@ -9,6 +9,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import * as RNLocalize from 'react-native-localize';
 import DeviceInfo from 'react-native-device-info';
 import '@react-native-firebase/app'; // Initialize Firebase
+import crashlytics from '@react-native-firebase/crashlytics';
 import * as Clarity from '@microsoft/react-native-clarity';
 import { Host } from 'react-native-portalize';
 
@@ -213,6 +214,40 @@ function App(): React.JSX.Element {
   }, [DeviceInfo]);
 
   useEffect(() => {
+    // Initialize Firebase Crashlytics
+    const initializeCrashlytics = async () => {
+      try {
+        // Enable Crashlytics collection - once set to true, all reports are automatically sent
+        // Note: After the first time this is set to true, you cannot use checkForUnsentReports()
+        // or sendUnsentReports() as reports are sent automatically
+        const isEnabled = crashlytics().isCrashlyticsCollectionEnabled;
+
+        if (!isEnabled) {
+          await crashlytics().setCrashlyticsCollectionEnabled(true);
+          console.log('✅ Crashlytics collection enabled - reports will be sent automatically');
+        } else {
+          console.log('✅ Crashlytics already enabled - reports are sent automatically');
+        }
+
+        // Log some test data to verify Crashlytics is working
+        crashlytics().log('App started successfully');
+        crashlytics().setAttribute('app_version', '1.1');
+        crashlytics().setAttribute('environment', __DEV__ ? 'development' : 'production');
+
+        // Set user identifier if logged in
+        if (user?.userName) {
+          crashlytics().setUserId(user.userName);
+          crashlytics().log(`User logged in: ${user.userName}`);
+        }
+
+        console.log('✅ Crashlytics initialized successfully');
+      } catch (error) {
+        console.error('❌ Error initializing Crashlytics:', error);
+      }
+    };
+
+    initializeCrashlytics();
+
     // Only initialize Clarity if projectId is available and not in development
     if (!__DEV__ && projectId) {
       const clarityConfig = {

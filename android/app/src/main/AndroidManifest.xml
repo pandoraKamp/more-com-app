@@ -56,5 +56,12 @@
             android:exported="false"
             xmlns:tools="http://schemas.android.com/tools"
             tools:node="remove" />
+
+        <!-- Disable Crashlytics auto-init since we initialize Firebase manually -->
+        <provider
+            android:name="io.invertase.firebase.crashlytics.ReactNativeFirebaseCrashlyticsInitProvider"
+            android:authorities="${applicationId}.crashlyticsinitprovider"
+            android:exported="false"
+            tools:node="remove" />
     </application>
 </manifest>

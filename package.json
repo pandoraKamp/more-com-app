@@ -23,6 +23,7 @@
     "@react-native-cookies/cookies": "^6.2.1",
     "@react-native-firebase/analytics": "^23.0.1",
     "@react-native-firebase/app": "^23.0.1",
+    "@react-native-firebase/crashlytics": "^23.5.0",
     "@react-native-firebase/messaging": "^23.0.1",
     "@react-navigation/bottom-tabs": "^6.5.8",
     "@react-navigation/native": "^6.1.7",
