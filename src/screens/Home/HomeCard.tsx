@@ -26,11 +26,11 @@ type HomeCardProps = {
 const HomeCard = (props: HomeCardProps) => {
   const { id, imageUrl, title, dates, venue, isFavorite, isLoading, url, onPressHeart } = props;
   const { venues } = useEventStore();
-  const { fontScale } = useUserStore();
+  const { fontScale, selectedLanguage } = useUserStore();
   const navigation = useNavigation();
   const { setCurrentUrl } = useUserStore();
   const placeholderImage = require('../../../assets/images/placeholder.png');
-  const date = useMemo(() => getEventDate(dates), [dates]);
+  const date = useMemo(() => getEventDate(dates, selectedLanguage.code), [dates, selectedLanguage.code]);
 
   const handleCardPress = () => {
     setCurrentUrl(url);

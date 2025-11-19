@@ -61,7 +61,7 @@ const sortByMinPopularity = (items: string[], popularityMap: Map<string, number>
   });
 };
 
-export const getEventDate = (dates: string[]): string => {
+export const getEventDate = (dates: string[], locale: string = 'en'): string => {
   if (!dates || dates.length === 0) return '';
 
   // Sort dates ascending
@@ -70,10 +70,10 @@ export const getEventDate = (dates: string[]): string => {
   const first = new Date(sorted[0]);
   const last = new Date(sorted[sorted.length - 1]);
 
-  const formatDayMonth = (date: Date) => `${date.getDate()} ${date.toLocaleString('en', { month: 'short' })}`;
+  const formatDayMonth = (date: Date) => `${date.getDate()} ${date.toLocaleString(locale, { month: 'short' })}`;
 
   const formatDayMonthYear = (date: Date) =>
-    `${date.getDate()} ${date.toLocaleString('en', { month: 'short' })} ${date.getFullYear()}`;
+    `${date.getDate()} ${date.toLocaleString(locale, { month: 'short' })} ${date.getFullYear()}`;
 
   const isSameDay =
     first.getFullYear() === last.getFullYear() &&
@@ -90,7 +90,7 @@ export const getEventDate = (dates: string[]): string => {
 
   if (isSameMonth) {
     // Same month and year: "17 - 20 Aug"
-    return `${first.getDate()} - ${last.getDate()} ${last.toLocaleString('en', { month: 'short' })}`;
+    return `${first.getDate()} - ${last.getDate()} ${last.toLocaleString(locale, { month: 'short' })}`;
   }
 
   if (isSameYear) {

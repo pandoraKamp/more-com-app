@@ -47,7 +47,7 @@ const GenericCard = (props: GenericCardProps) => {
     containerHeight = 88,
   } = props;
   const { venues } = useEventStore();
-  const { fontScale, setCurrentUrl } = useUserStore();
+  const { fontScale, setCurrentUrl, selectedLanguage } = useUserStore();
   const { width: screenWidth } = Dimensions.get('window');
   const IMAGE_SIZE = imageSize * fontScale;
   const CONTAINER_HEIGHT = containerHeight * fontScale;
@@ -57,7 +57,7 @@ const GenericCard = (props: GenericCardProps) => {
   const SKELETON_WIDTH =
     screenWidth - IMAGE_SIZE - 2 * PADDING_HORIZONTAL - 2 * INNER_PADDING_HORIZONTAL - IMAGE_TITLE_HORIZONTAL_SPACING;
   const navigation = useNavigation();
-  const date = useMemo(() => getEventDate(dates), [dates]);
+  const date = useMemo(() => getEventDate(dates, selectedLanguage.code), [dates, selectedLanguage.code]);
 
   const handleCardPress = () => {
     if (onPress) {

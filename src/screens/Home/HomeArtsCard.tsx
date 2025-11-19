@@ -34,8 +34,8 @@ const HomeArtCard = (props: HomeCardProps) => {
   const IMAGE_SIZE = 64;
   const PADDING_HORIZONTAL = 8;
   const navigation = useNavigation();
-  const { setCurrentUrl } = useUserStore();
-  const date = useMemo(() => getEventDate(dates), [dates]);
+  const { setCurrentUrl, selectedLanguage } = useUserStore();
+  const date = useMemo(() => getEventDate(dates, selectedLanguage.code), [dates, selectedLanguage.code]);
 
   const handleCardPress = () => {
     if (onPress) {

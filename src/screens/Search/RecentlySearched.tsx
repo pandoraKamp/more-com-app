@@ -130,7 +130,7 @@ const RecentlySearched = () => {
       const event = events.byId[item];
       const url = event.redirectUrl;
       const venue = event?.venue;
-      const date = getEventDate(event.dates);
+      const date = getEventDate(event.dates, selectedLanguage.code);
       return (
         <SwipeableItem
           onDelete={() => {
@@ -160,7 +160,7 @@ const RecentlySearched = () => {
         </SwipeableItem>
       );
     },
-    [events, handleDelete, handleNavigateToEventOrVenue, placeholderImage, screenWidth, venues],
+    [events, handleDelete, handleNavigateToEventOrVenue, placeholderImage, screenWidth, venues, selectedLanguage.code],
   );
 
   const renderVenueItem = useCallback(
