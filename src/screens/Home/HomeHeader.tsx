@@ -76,7 +76,7 @@ const HomeHeader = (props: HomeHeaderProps) => {
                 <ProfileHeader />
               </View>
             </View>
-            <Spacer spacing={24} />
+            <Spacer spacing={16} />
           </>
         )}
         <CategoryChips isLoading={isLoading} />
@@ -101,6 +101,7 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body1,
     color: Theme.colors.black,
+    lineHeight: 18
   },
   bellContainer: {
     flexShrink: 0,
