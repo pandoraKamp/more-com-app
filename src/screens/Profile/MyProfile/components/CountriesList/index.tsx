@@ -129,8 +129,8 @@ export default function CountriesList({
         keyboardShouldPersistTaps="always"
         contentContainerStyle={{ top: 48 }}
         ListEmptyComponent={EmptyState}
+        ListFooterComponent={<Spacer spacing={32} />}
       />
-      <Spacer spacing={32} />
     </View>
   );
 }

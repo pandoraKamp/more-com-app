@@ -101,7 +101,6 @@ const FiltersScreen = ({ navigation, route }: any) => {
       sorting: SORTING_VALUES.DEFAULT,
       selectedTags: [],
     });
-    navigation.goBack();
   }, [reset]);
 
   const handleSearch = useCallback(() => {

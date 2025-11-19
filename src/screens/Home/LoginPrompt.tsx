@@ -1,5 +1,5 @@
 import React, { forwardRef } from 'react';
-import { View, StyleSheet, Image, Text } from 'react-native';
+import { View, StyleSheet, Image, Text, Platform } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { useT } from '@transifex/react';
 
@@ -21,7 +21,13 @@ const LoginPrompt = forwardRef<ActionSheetRef, LoginPromptProps>((props, ref) =>
 
   return (
     <View style={{ width: '100%' }}>
-      <ActionSheet ref={ref} gestureEnabled indicatorStyle={styles.indicator} onClose={onDismiss}>
+      <ActionSheet
+        ref={ref}
+        gestureEnabled
+        indicatorStyle={styles.indicator}
+        onClose={onDismiss}
+        safeAreaInsets={{ top: 0, bottom: 0, left: 0, right: 0 }}
+      >
         <View style={styles.container}>
           <Spacer spacing={24} />
           <Image source={require('../../../assets/images/favs_3d.png')} resizeMode="contain" style={styles.image} />
@@ -32,7 +38,7 @@ const LoginPrompt = forwardRef<ActionSheetRef, LoginPromptProps>((props, ref) =>
           <Spacer spacing={24} />
           <PrimaryButton primaryLabel={t('Sign up')} onPress={() => login()} />
         </View>
-        <Spacer spacing={32} />
+        <Spacer spacing={Platform.OS === 'android' ? 32 : 48} />
       </ActionSheet>
     </View>
   );

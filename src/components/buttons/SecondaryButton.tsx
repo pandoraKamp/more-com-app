@@ -49,7 +49,7 @@ const createStyles = (isDisabled: boolean) =>
       alignSelf: 'center',
     },
     innerContainer: {
-      paddingVertical: 8,
+      paddingVertical: 12,
       paddingHorizontal: 16,
       borderRadius: 24,
       justifyContent: 'center',

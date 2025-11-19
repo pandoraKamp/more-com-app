@@ -108,7 +108,6 @@ const NotificationsCard = (props: NotificationsCardProps) => {
 
 const styles = StyleSheet.create({
   container: {
-    height: 86,
     borderRadius: 8,
     padding: 8,
     flexDirection: 'row',

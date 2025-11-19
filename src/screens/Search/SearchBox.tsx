@@ -13,7 +13,8 @@ type SearchBoxProps = {
   hasBackButton?: boolean;
   setSearchPhrase: (term: string) => void;
 };
-const SearchBox = forwardRef<TextInput, SearchBoxProps>((props, ref) => {
+const 
+SearchBox = forwardRef<TextInput, SearchBoxProps>((props, ref) => {
   const navigation = useNavigation();
   const t = useT();
   const { searchPhrase, placeholder, hasBackButton = true, setSearchPhrase } = props;
@@ -25,7 +26,6 @@ const SearchBox = forwardRef<TextInput, SearchBoxProps>((props, ref) => {
 
   return (
     <>
-      <Spacer spacing={24} />
       <View style={styles.header}>
         {hasBackButton ? (
           <>

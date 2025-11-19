@@ -73,15 +73,17 @@ export const VenueScreen = () => {
 
   const renderSectionHeader = useMemo(
     () =>
-      ({ section }: { section: { title: string } }) =>
+      ({ section, index }: { section: { title: string }; index: number }) =>
         (
-          <View key={section.title} key={section.title}>
-            <Spacer spacing={8} />
-            <Text style={styles.label} key={section.title}>
-              {section.title}
-            </Text>
-            <Spacer spacing={8} />
-          </View>
+          <>
+            {section?.title && section?.title?.trim() !== '' ? (
+              <View key={section.title}>
+                {index !== 0 ? <Spacer spacing={8} /> : null}
+                <Text style={styles.label}>{section.title}</Text>
+                <Spacer spacing={8} />
+              </View>
+            ) : null}
+          </>
         ),
     [],
   );

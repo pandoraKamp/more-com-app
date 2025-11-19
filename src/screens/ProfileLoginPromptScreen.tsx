@@ -56,9 +56,9 @@ const ProfileLoginPromptScreen = () => {
           <PrimaryButton primaryLabel={t('Sign up')} onPress={handleLogin} fitContent />
         </View>
         <Spacer spacing={8} />
-        <Spacer spacing={16} />
+        <Spacer spacing={8} />
         <Divider />
-        <Spacer spacing={16} />
+        <Spacer spacing={8} />
         <Spacer spacing={8} />
         <GeneralSettings />
         <Spacer spacing={24} />
