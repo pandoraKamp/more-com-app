@@ -1,9 +1,10 @@
-import React, { useEffect } from 'react';
+import React, { useCallback } from 'react';
 import { AppState, StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { useMutation } from '@tanstack/react-query';
 import { checkNotifications } from 'react-native-permissions';
 import messaging from '@react-native-firebase/messaging';
+import { useFocusEffect } from '@react-navigation/native';
 
 import { useNotificationsStore, useUserStore } from '@store';
 import { deleteFcmToken } from '@api';
@@ -27,37 +28,40 @@ const NotificationSettings = () => {
     onError: () => {},
   });
 
-  useEffect(() => {
-    // Check initial notification status
-    const checkInitialStatus = async () => {
-      const { status } = await checkNotifications();
-      if (hasAcceptedNotifications && status === 'granted' && !fcmToken) {
-        // User returned from settings!
-        // Set up their fcm token
-        const token = await messaging().getToken();
-        setFcmToken(token);
-        return;
-      }
-      if (hasAcceptedNotifications && fcmToken && (status === 'denied' || status === 'blocked')) {
-        // User returned from settings!
-        // Delete their fcm token
-        setHasAcceptedNotifications(false);
-        deleteNotificationToken({ userId: notificationId, fcmToken: fcmToken });
-        return;
-      }
-    };
+  useFocusEffect(
+    useCallback(() => {
+      // Check initial notification status
+      const checkInitialStatus = async () => {
+        const { status } = await checkNotifications();
+        if (status === 'granted' && !fcmToken) {
+          // User returned from settings!
+          // Set up their fcm token
+          const token = await messaging().getToken();
+          setFcmToken(token);
+          setHasAcceptedNotifications(true);
+          return;
+        }
+        if (hasAcceptedNotifications && (status === 'denied' || status === 'blocked')) {
+          // User returned from settings!
+          // Delete their fcm token
+          setHasAcceptedNotifications(false);
+          deleteNotificationToken({ userId: notificationId, fcmToken: fcmToken });
+          return;
+        }
+      };
 
-    checkInitialStatus();
-
-    const subscription = AppState.addEventListener('change', async (nextAppState) => {
-      // Check if permissions were enabled
       checkInitialStatus();
-    });
 
-    return () => {
-      subscription.remove();
-    };
-  }, [hasAcceptedNotifications, fcmToken, checkNotifications]);
+      const subscription = AppState.addEventListener('change', async (nextAppState) => {
+        // Check if permissions were enabled
+        checkInitialStatus();
+      });
+
+      return () => {
+        subscription.remove();
+      };
+    }, [hasAcceptedNotifications]),
+  );
 
   const onToggle = async () => {
     if (!hasAcceptedNotifications) {
