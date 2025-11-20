@@ -57,7 +57,7 @@ export const mapOrderHistory = (orders: ResponseOrders, isPast: boolean = false)
 
     // For past orders: oldest first (dateA - dateB)
     // For active orders: newest first (dateB - dateA)
-    return isPast ? dateA.getTime() - dateB.getTime() : dateB.getTime() - dateA.getTime();
+    return isPast ? dateB.getTime() - dateA.getTime() : dateA.getTime() - dateA.getTime();
   });
 
   return {
