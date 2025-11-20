@@ -1,10 +1,11 @@
 import React, { useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { useAuthStore, useUserStore } from '@store';
+import { useUserStore } from '@store';
 
 import MainNavigator from './MainNavigator';
 import OnboardingStack from './OnboardingStack';
+import { linking } from './linking';
 
 const Stack = createNativeStackNavigator();
 
@@ -22,7 +23,7 @@ export default function RootNavigator() {
   if (!hydrated) return null;
 
   return (
-    <NavigationContainer>
+    <NavigationContainer linking={linking}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {hasCompletedOnboarding ? (
           <Stack.Screen name="App" component={MainNavigator} options={{ animation: 'fade' }}/>

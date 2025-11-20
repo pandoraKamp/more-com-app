@@ -39,6 +39,24 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+            <!-- Deep Links - Custom Scheme -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="morecom" />
+            </intent-filter>
+
+            <!-- Universal Links - App Links -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="more.com" />
+                <data android:scheme="https" android:host="www.more.com" />
+            </intent-filter>
+
             <meta-data
                 android:name="android.window.extensions.disableEdgeToEdge"
                 android:value="true" />
@@ -49,7 +67,8 @@
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="AIzaSyAdWephG02069OjmUMrQErczYdG5gCeX-c" />
-
+        <meta-data 
+            android:name="asset_statements" android:resource="@string/asset_statements" />
         <provider
             android:name="com.google.firebase.provider.FirebaseInitProvider"
             android:authorities="${applicationId}.firebaseinitprovider"

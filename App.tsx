@@ -20,6 +20,7 @@ import { setupAuthInterceptors } from '@api/authInterceptor';
 import { setRefreshing, setRefreshPromise, isCurrentlyRefreshing } from '@api/tokenRefreshManager';
 import { setupReactotronAxiosTracking } from './src/config/ReactotronConfig';
 import { isTokenExpired, shouldRefreshData, markDataRefreshed } from './src/helpers/appHelpers';
+import './src/config/dayjsConfig'; // Initialize dayjs with locales
 
 import InitializationWrapper from './InitializationWrapper';
 import RootNavigator from '@navigation/RootNavigation';
