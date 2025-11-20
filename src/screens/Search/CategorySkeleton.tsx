@@ -12,6 +12,8 @@ const CategorySkeleton = () => {
         top: 80 + 102 + (Platform.OS === 'ios' ? top : 24),
         left: 16,
         right: 16,
+        zIndex: 1,
+        elevation: 0,
       }}
     >
       <GenericCard isLoading={true} />
