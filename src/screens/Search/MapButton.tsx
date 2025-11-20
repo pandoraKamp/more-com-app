@@ -40,7 +40,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    zIndex: 100,
+    zIndex: 10000,
+    elevation: 2,
   },
   mapButtonText: { color: Theme.colors.white, fontFamily: Theme.fonts.fontFamily.semibold, includeFontPadding: false },
   subCategoryText: {
