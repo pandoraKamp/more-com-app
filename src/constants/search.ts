@@ -16,6 +16,7 @@ export const TAGS = [
   'streaming',
   'summer',
   'tagfest',
+  'cyberweek',
 ] as const;
 
 export type Tag = (typeof TAGS)[number];
@@ -29,6 +30,7 @@ export const TAG_TITLES: Record<Tag, string> = {
   streaming: 'streaming',
   summer: 'summer',
   tagfest: 'tagfest',
+  cyberweek: 'cyberweek',
 };
 
 export const CATEGORIES = [
