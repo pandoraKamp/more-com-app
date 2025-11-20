@@ -106,7 +106,10 @@ const GenericCard = (props: GenericCardProps) => {
       />
     </View>
   ) : (
-    <Pressable style={[styles.container, { width: 0.8 * screenWidth * fontScale }, style]} onPress={handleCardPress}>
+    <Pressable
+      style={[styles.container, { width: fontScale > 1.6 ? 0.8 * screenWidth * fontScale : 0.8 * screenWidth }, style]}
+      onPress={handleCardPress}
+    >
       <FastImage
         key={imageUrl}
         source={{ uri: imageUrl }}
@@ -187,14 +190,20 @@ const styles = StyleSheet.create({
   },
 });
 
-export default memo(
-  GenericCard,
-  (prev, next) =>
+export default memo(GenericCard, (prev, next) => {
+  const datesEqual =
+    prev.dates === next.dates ||
+    (prev.dates.length === next.dates.length && prev.dates.every((date, idx) => date === next.dates[idx]));
+
+  return (
+    prev.id === next.id &&
     prev.imageUrl === next.imageUrl &&
     prev.title === next.title &&
-    prev.dates === next.dates &&
+    datesEqual &&
     prev.venue === next.venue &&
     prev.isFavorite === next.isFavorite &&
+    prev.isLoading === next.isLoading &&
     prev.onHeartPress === next.onHeartPress &&
-    prev.url === next.url,
-);
+    prev.url === next.url
+  );
+});
