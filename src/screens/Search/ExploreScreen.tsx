@@ -181,21 +181,24 @@ const ExploreScreen = ({ route, navigation }: any) => {
     return unsubscribe;
   }, [navigation]);
 
-  // Clear data when navigating away, unless going to FiltersScreen
-  useEffect(() => {
-    const unsubscribeBlur = navigation.addListener('blur', () => {
-      // Check if we're navigating to FiltersScreen
-      const state = navigation.getState();
-      const routes = state?.routes || [];
-      const hasFiltersScreen = routes.some((route: any) => route.name === 'FiltersScreen');
+  // Track if we navigated to FiltersScreen (set in onPressFilters)
+  const navigatedToFiltersRef = useRef(false);
+  // Track if we should show skeleton - show on initial load (true), then hide when data loads
+  const [shouldShowSkeleton, setShouldShowSkeleton] = useState(true);
 
-      // Only clear data if NOT navigating to FiltersScreen
-      if (!hasFiltersScreen) {
-        lastDataRef.current = [];
+  // Scroll to top when returning from FiltersScreen
+  useEffect(() => {
+    const unsubscribeFocus = navigation.addListener('focus', () => {
+      // If we just came back from FiltersScreen, scroll to top
+      if (navigatedToFiltersRef.current) {
+        setTimeout(() => {
+          flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+        }, 100);
+        navigatedToFiltersRef.current = false;
       }
     });
 
-    return unsubscribeBlur;
+    return unsubscribeFocus;
   }, [navigation]);
 
   useEffect(() => {

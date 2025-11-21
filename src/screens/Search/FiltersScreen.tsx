@@ -107,6 +107,7 @@ const FiltersScreen = ({ navigation, route }: any) => {
       sorting: SORTING_VALUES.POPULARITY,
       selectedTags: [],
     });
+     setIsCategoryFiltering(true);
   }, [reset]);
 
   const handleSearch = useCallback(() => {
