@@ -253,6 +253,7 @@ const SearchScreen = () => {
 
   return (
     <Container hasHorizontalPadding={false}>
+      <Spacer spacing={24} />
       <View style={{ paddingHorizontal: 16 }}>
         <SearchBox searchPhrase={searchPhrase} setSearchPhrase={setSearchPhrase} ref={inputRef} />
       </View>
