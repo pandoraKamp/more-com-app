@@ -27,7 +27,7 @@ import {
   fetchKeywords,
   fetchVenues,
 } from '../api/home';
-import { sendFcmToken } from '../api/notifications';
+import { deleteFcmToken, sendFcmToken } from '../api/notifications';
 import useGetNotificationCount from './useGetNotificationCount';
 
 import {
@@ -40,11 +40,19 @@ import {
 } from '../types/events';
 import { AppState } from 'react-native';
 import { useFavourites } from './useFavourites';
+import { checkNotifications } from 'react-native-permissions';
 
 const useInitialize = () => {
-  const { user: appUser, setUser, selectedLanguage, selectedCountry } = useUserStore();
+  const {
+    user: appUser,
+    setUser,
+    selectedLanguage,
+    selectedCountry,
+    hasAcceptedNotifications,
+    setHasAcceptedNotifications,
+  } = useUserStore();
   const { tokens, isAuthenticated, authCookie, setAuthCookie } = useAuthStore();
-  const { notificationId, visitorNotificationId, fcmToken, setNotificationId, setUnreadNotifications } =
+  const { notificationId, visitorNotificationId, fcmToken, setFcmToken, setNotificationId, setUnreadNotifications } =
     useNotificationsStore();
   const {
     setHomeVenues,
@@ -175,6 +183,11 @@ const useInitialize = () => {
     },
     onError: () => {},
   });
+  const { mutate: deleteNotificationToken } = useMutation({
+    mutationFn: deleteFcmToken,
+    onSuccess: (result: any) => {},
+    onError: () => {},
+  });
   const { mutate: getVenues, isLoading: venuesLoading } = useMutation({
     mutationFn: fetchVenues,
     onSuccess: (result) => {
@@ -248,7 +261,6 @@ const useInitialize = () => {
       setAuthCookie(result);
     },
     onError: (error) => {
-      setError(true);
     },
   });
   const { getNotificationsCount } = useGetNotificationCount();
@@ -320,6 +332,52 @@ const useInitialize = () => {
       });
     }
   }, [isAuthenticated, appUser?.id, fcmToken, selectedCountry, selectedLanguage]);
+
+  useEffect(() => {
+    // Check initial notification status
+    const checkInitialStatus = async () => {
+      const { status } = await checkNotifications();
+      console.log({ status, hasAcceptedNotifications, fcmToken });
+      if (status === 'denied' || status === 'blocked') {
+        // User returned from settings!
+        // Delete their fcm token
+        if (fcmToken) {
+          deleteNotificationToken({ userId: notificationId, fcmToken: fcmToken });
+        }
+        setFcmToken(null);
+        setHasAcceptedNotifications(false);
+        return;
+      }
+
+      // Only set up FCM token if user has accepted notifications in app AND system permission is granted
+      if (hasAcceptedNotifications && status === 'granted' && !fcmToken) {
+        // User returned from settings!
+        // Set up their fcm token
+        const token = await messaging().getToken();
+        setFcmToken(token);
+        return;
+      }
+
+      // If user has NOT accepted notifications in app but system permission is granted, delete token
+      if (!hasAcceptedNotifications && status === 'granted' && fcmToken) {
+        deleteNotificationToken({ userId: notificationId, fcmToken: fcmToken });
+        setFcmToken(null);
+        return;
+      }
+
+    };
+
+    const subscription = AppState.addEventListener('change', async (nextAppState) => {
+      // Check if permissions were enabled
+      if (nextAppState === 'active') {
+        checkInitialStatus();
+      }
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, [hasAcceptedNotifications, fcmToken, notificationId]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', async (nextAppState) => {

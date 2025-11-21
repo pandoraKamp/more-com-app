@@ -1,10 +1,7 @@
-import React, { useCallback } from 'react';
-import { AppState, StyleSheet, Text, View } from 'react-native';
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { useMutation } from '@tanstack/react-query';
-import { checkNotifications } from 'react-native-permissions';
-import messaging from '@react-native-firebase/messaging';
-import { useFocusEffect } from '@react-navigation/native';
 
 import { useNotificationsStore, useUserStore } from '@store';
 import { deleteFcmToken } from '@api';
@@ -28,45 +25,24 @@ const NotificationSettings = () => {
     onError: () => {},
   });
 
-  useFocusEffect(
-    useCallback(() => {
-      // Check initial notification status
-      const checkInitialStatus = async () => {
-        const { status } = await checkNotifications();
-        if (status === 'granted' && !fcmToken) {
-          // User returned from settings!
-          // Set up their fcm token
-          const token = await messaging().getToken();
-          setFcmToken(token);
-          setHasAcceptedNotifications(true);
-          return;
-        }
-        if (hasAcceptedNotifications && (status === 'denied' || status === 'blocked')) {
-          // User returned from settings!
-          // Delete their fcm token
-          setHasAcceptedNotifications(false);
-          deleteNotificationToken({ userId: notificationId, fcmToken: fcmToken });
-          return;
-        }
-      };
-
-      checkInitialStatus();
-
-      const subscription = AppState.addEventListener('change', async (nextAppState) => {
-        // Check if permissions were enabled
-        checkInitialStatus();
-      });
-
-      return () => {
-        subscription.remove();
-      };
-    }, [hasAcceptedNotifications]),
-  );
-
   const onToggle = async () => {
     if (!hasAcceptedNotifications) {
-      setHasAcceptedNotifications(true);
-      requestNotificationPermission(true);
+      console.log('Toggle ON - requesting permission with callbacks');
+      requestNotificationPermission(
+        true,
+        () => {
+          console.log('onPermissionsGranted callback called');
+          setHasAcceptedNotifications(true);
+        },
+        () => {
+          console.log('onDeny callback called');
+          setHasAcceptedNotifications(false);
+        },
+        () => {
+          console.log('onSettingsPress callback called - setting to true');
+          setHasAcceptedNotifications(true);
+        },
+      );
     } else {
       setHasAcceptedNotifications(false);
       deleteNotificationToken({ userId: notificationId, fcmToken: fcmToken });

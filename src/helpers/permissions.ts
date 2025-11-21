@@ -70,6 +70,7 @@ export const requestNotificationPermission = async (
   showSettingsAlert?: boolean,
   onPermissionsGranted?: () => void,
   onDeny?: () => void,
+  onSettingsPress?: () => void,
 ) => {
   try {
     let permissionGranted = false;
@@ -84,7 +85,15 @@ export const requestNotificationPermission = async (
             'Notification access is blocked. Please enable it in Settings to receive push notifications.',
             [
               { text: 'Cancel', style: 'cancel', onPress: () => onDeny?.() },
-              { text: 'Open Settings', onPress: () => openSettings() },
+              {
+                text: 'Open Settings',
+                onPress: () => {
+                  console.log('iOS: Open Settings pressed, calling onSettingsPress');
+                  onSettingsPress?.();
+                  console.log('iOS: onSettingsPress called, opening settings');
+                  openSettings();
+                },
+              },
             ],
           );
         } else {
@@ -108,7 +117,15 @@ export const requestNotificationPermission = async (
           // Permission permanently denied, show alert to open settings
           Alert.alert('Enable Notifications', 'Please enable notifications in settings to receive important updates.', [
             { text: 'Cancel', style: 'cancel', onPress: () => onDeny?.() },
-            { text: 'Open Settings', onPress: () => openSettings().then(() => onDeny?.()) },
+            {
+              text: 'Open Settings',
+              onPress: () => {
+                console.log('Android: Open Settings pressed, calling onSettingsPress');
+                onSettingsPress?.();
+                console.log('Android: onSettingsPress called, opening settings');
+                openSettings();
+              },
+            },
           ]);
           return;
         } else if (result === RESULTS.DENIED) {
