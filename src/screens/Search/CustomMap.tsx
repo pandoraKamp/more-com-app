@@ -102,13 +102,11 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       const event = events.byId[eventId];
       // Ensure event exists and has required data
       if (!event || !event.venueId) {
-        console.log(`[CustomMap] ❌ Filtering out event ${eventId}: ${!event ? 'event missing' : 'no venueId'}`);
         return false;
       }
       const venueId = event.venueId;
       const venue = venues.byId[venueId];
       if (!venue) {
-        console.log(`[CustomMap] ❌ Filtering out event ${eventId}: venue ${venueId} not found`);
         return false;
       }
       // Use effectiveLatMin to exclude markers behind carousel
@@ -397,14 +395,23 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     return points.map((point, index) => {
       const { eventId, venueId, coordinates } = point;
       const isSelected = selectedEventId === eventId;
-      const imageLoaded = loadedImages.has(eventId);
+      const event = events?.byId[eventId];
+      const imageUrl = event?.imageUrl;
+
+      // On Android, we need to track view changes in these scenarios:
+      // 1. While the image is loading (!loadedImages.has(eventId))
+      // 2. When the marker is selected (to re-render with new size)
+      // If no imageUrl exists, we should not track view changes
+      const shouldTrackViewChanges = Platform.OS === 'android' && (
+        (imageUrl && !loadedImages.has(eventId)) || isSelected
+      );
 
       return (
         <Marker
           key={`marker-${eventId}`}
           coordinate={coordinates}
           zIndex={index}
-          tracksViewChanges={Platform.OS === 'android' && !imageLoaded}
+          tracksViewChanges={shouldTrackViewChanges}
           eventId={eventId}
           venueId={venueId}
           tracksInfoWindowChanges={false}
@@ -413,13 +420,15 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
         >
           <EventMarker
             selected={isSelected}
-            imageUrl={events?.byId[eventId]?.imageUrl}
+            imageUrl={imageUrl}
             onLoadEnd={() => handleImageLoadEnd(eventId)}
           />
         </Marker>
       );
     });
-  }, [points, selectedEventId, loadedImages, handleImageLoadEnd]);
+    // Note: onMarkerPress is intentionally not in deps to avoid circular dependency
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [points, selectedEventId, loadedImages, handleImageLoadEnd, events.byId]);
 
   const renderCluster = useCallback(
     (cluster) => {
@@ -482,14 +491,21 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       };
 
       const clusterImageUrl = events.byId?.[leafEventId]?.imageUrl;
-      const imageLoaded = clusterImageUrl && loadedImages.has(clusterImageUrl);
+
+      // On Android, we need to track view changes in these scenarios:
+      // 1. While the image is loading (!loadedImages.has(clusterImageUrl))
+      // 2. When the cluster is selected (to re-render with new size)
+      // If no imageUrl exists, we should not track view changes
+      const shouldTrackViewChanges = Platform.OS === 'android' && (
+        (clusterImageUrl && !loadedImages.has(clusterImageUrl)) || isClusterSelected
+      );
 
       return (
         <Marker
           key={`cluster-${id}`}
           coordinate={coordinate}
           onPress={onClusterPress}
-          tracksViewChanges={Platform.OS === 'android' && !imageLoaded}
+          tracksViewChanges={shouldTrackViewChanges}
           hitSlop={{ top: 10, left: 10, right: 10, bottom: 10 }}
         >
           <ClusterMarker
@@ -502,7 +518,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
         </Marker>
       );
     },
-    [selectedEventId, loadedImages, handleClusterImageLoadEnd, events.byId],
+    [selectedEventId, loadedImages, handleClusterImageLoadEnd, events.byId, points],
   );
 
   const onMarkerPress = useCallback(
@@ -538,7 +554,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       setSelectedEventId(eventId);
       setShowEvents(true);
     },
-    [setSelectedEventId, setShowEvents, props.visibleEvents],
+    [setSelectedEventId, setShowEvents, props.visibleEvents, events.byId, venues.byId, ref],
   );
 
   // Initialize currentRegionRef when userLocation loads
