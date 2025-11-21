@@ -299,6 +299,31 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         setReservationUrl(url);
         loginRef.current?.show();
       },
+      onLoginRequired: () => {
+        console.log('Login required - blocking navigation and triggering OAuth');
+        // Store the current URL before login
+        const urlBeforeLogin = currentUrl;
+
+        if (!blockChallengeNavigation) {
+          // Immediately stop any loading
+          webViewRef.current?.stopLoading();
+
+          setBlockChallengeNavigation(true);
+          login()
+            .then(() => {
+              setupCookiesWithCache(false).then(() => {
+                setTimeout(() => {
+                  setBlockChallengeNavigation(false);
+                  // Navigate back to the original URL instead of reloading
+                  navigateToUrl(webViewRef, urlBeforeLogin, 0);
+                }, 800);
+              });
+            })
+            .catch(() => {
+              setBlockChallengeNavigation(false);
+            });
+        }
+      },
     });
   };
 

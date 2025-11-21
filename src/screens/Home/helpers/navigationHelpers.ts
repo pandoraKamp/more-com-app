@@ -67,6 +67,7 @@ export const handlePhoneOrEmailLink = (url: string): void => {
  * @param webViewRef - Reference to the WebView
  * @param onNavigateToTickets - Callback when navigating to tickets URL
  * @param onReservationWithoutAuth - Callback when trying to access reservation without auth
+ * @param onLoginRequired - Callback when login is required (Challenge or Login page without auth)
  * @returns Whether the navigation should continue
  */
 export const handleExternalLink = (
@@ -78,6 +79,7 @@ export const handleExternalLink = (
     webViewRef: React.RefObject<WebView>;
     onNavigateToTickets?: () => void;
     onReservationWithoutAuth?: (url: string) => void;
+    onLoginRequired?: () => void;
   },
 ): boolean => {
   const { url } = loadRequest;
@@ -88,6 +90,7 @@ export const handleExternalLink = (
     webViewRef,
     onNavigateToTickets,
     onReservationWithoutAuth,
+    onLoginRequired,
   } = options;
 
   // Handle phone calls and emails
@@ -99,6 +102,16 @@ export const handleExternalLink = (
   // Handle app deep links
   if (isAppDeepLink(url)) {
     openAppDeepLink(url);
+    return false;
+  }
+
+  // Block login/challenge pages when user is not authenticated
+  // This triggers the app's login flow instead of showing the web login page
+  if ((url.includes('Login') || url.includes('Challenge')) && !authCookie) {
+    console.log('Blocking login/challenge URL:', url);
+    if (onLoginRequired) {
+      onLoginRequired();
+    }
     return false;
   }
 
