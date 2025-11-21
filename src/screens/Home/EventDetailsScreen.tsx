@@ -46,13 +46,45 @@ const SCROLL_TRACKING_SCRIPT = `
 
 const EventDetailsScreen = ({ navigation, route }: any) => {
   const insets = useSafeAreaInsets();
-  const { currentUrl: url } = useUserStore();
+  const { currentUrl: url, setCurrentUrl: setStoreUrl } = useUserStore();
   const { login, tokens, refresh, authCookie } = useAuthStore();
   const webViewRef = useRef<WebView>(null);
   const loginRef = useRef<ActionSheetRef>(null);
   const { selectedLanguage, selectedCountry } = useUserStore();
   const selectedCode = useMemo(() => selectedLanguage.code, [selectedLanguage]);
-  const [currentUrl, setCurrentUrl] = useState<string>(url);
+  
+  // Get event ID from route params (from deep link)
+  const urlFromRoute = useMemo(() => {
+    if (!route?.params) return undefined;
+    
+    const { category, eventGroupId } = route.params;
+    if (!category || !eventGroupId) return undefined;
+    
+    let eventId: string;
+    
+    if (Array.isArray(eventGroupId)) {
+      // Android: array of path segments
+      eventId = eventGroupId.join('/');
+    } else if (typeof eventGroupId === 'string') {
+      // iOS: sometimes already a joined string
+      eventId = eventGroupId;
+    } else {
+      return undefined;
+    }
+    
+    return `${category}/${eventId}`;
+  }, [route?.params]);
+  
+  // Construct URL from event ID or use store URL
+  const initialUrl = useMemo(() => {
+    if (urlFromRoute) {
+      // Construct full URL from the path segment after /tickets/
+      return `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedCode}/tickets/${urlFromRoute}`;
+    }
+    return url || '';
+  }, [urlFromRoute, url, selectedCountry, selectedCode]);
+  
+  const [currentUrl, setCurrentUrl] = useState<string>(initialUrl);
   const [canGoBack, setCanGoBack] = useState(false);
   const [cookiesReady, setCookiesReady] = useState(false);
   const [webViewLoading, setWebViewLoading] = useState(true);
@@ -122,6 +154,14 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const ticketsUrl = useMemo(() => {
     return `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedCode}/tickets/`;
   }, [selectedCode, selectedCountry]);
+
+  // Set the URL in store when coming from deep link
+  useEffect(() => {
+    if (urlFromRoute && initialUrl) {
+      setStoreUrl(initialUrl);
+      setCurrentUrl(initialUrl);
+    }
+  }, [urlFromRoute, initialUrl]);
 
   useEffect(() => {
     if (Platform.OS === 'android') {

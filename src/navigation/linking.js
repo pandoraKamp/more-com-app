@@ -29,17 +29,10 @@ export const linking = {
               },
               MapScreen: 'map',
               EventDetails: {
-                path: 'event/:category/:slug+',
+                path: 'event/:category/:eventGroupId',
                 parse: {
                   category: (category) => category,
-                  slug: (slug) => slug, // slug+ captures remaining segments as array
-                },
-                stringify: {
-                  eventId: (eventId) => {
-                    // When navigating TO this screen, split eventId into category/slug
-                    const parts = eventId.split('/');
-                    return { category: parts[0], slug: parts.slice(1).join('/') };
-                  },
+                  eventGroupId: (eventGroupId) => eventGroupId, 
                 },
               },
             },
