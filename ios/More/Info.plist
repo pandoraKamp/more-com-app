@@ -28,6 +28,14 @@
 	<string>$(INTERCOM_IOS_KEY)</string>
 	<key>IntercomAppId</key>
 	<string>$(INTERCOM_APP_ID)</string>
+	<key>FacebookAppID</key>
+	<string>1176636387219828</string>
+	<key>FacebookDisplayName</key>
+	<string>More.com</string>
+	<key>FacebookClientToken</key>
+	<string>efc942e375557971b0fa4467d191881f</string>
+	<key>FacebookAdvertiserIDCollectionEnabled</key>
+	<true/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSAppTransportSecurity</key>
@@ -122,6 +130,21 @@
 				<string>morecom</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>fb1176636387219828</string>
+			</array>
+		</dict>
+	</array>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>fbapi</string>
+		<string>fb-messenger-share-api</string>
+		<string>fbauth2</string>
+		<string>fbshareextension</string>
 	</array>
 </dict>
 </plist>

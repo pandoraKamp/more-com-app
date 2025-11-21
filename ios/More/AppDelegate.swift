@@ -5,6 +5,7 @@ import ReactAppDependencyProvider
 import FirebaseCore
 import Intercom
 import RNBootSplash
+import FBSDKCoreKit
 
 @main
 class AppDelegate: RCTAppDelegate, RNAppAuthAuthorizationFlowManager {
@@ -26,6 +27,9 @@ class AppDelegate: RCTAppDelegate, RNAppAuthAuthorizationFlowManager {
     Intercom.setApiKey("ios_sdk-bbcb654f5a8355c97c72921cb103168a917ec589", forAppId: "emurbqpt")
     application.registerForRemoteNotifications()
 
+    // Initialize Facebook SDK
+    ApplicationDelegate.shared.application(application, didFinishLaunchingWithOptions: launchOptions)
+
     let result = super.application(application, didFinishLaunchingWithOptions: launchOptions)
 
     // Initialize BootSplash
@@ -40,6 +44,11 @@ class AppDelegate: RCTAppDelegate, RNAppAuthAuthorizationFlowManager {
   override func application(_ app: UIApplication,
                             open url: URL,
                             options: [UIApplication.OpenURLOptionsKey : Any] = [:]) -> Bool {
+    // Handle Facebook URL
+    if ApplicationDelegate.shared.application(app, open: url, options: options) {
+      return true
+    }
+
     if let delegate = authorizationFlowManagerDelegate,
        delegate.resumeExternalUserAgentFlow(with: url) {
       return true

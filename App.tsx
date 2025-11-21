@@ -12,6 +12,8 @@ import '@react-native-firebase/app'; // Initialize Firebase
 import crashlytics from '@react-native-firebase/crashlytics';
 import * as Clarity from '@microsoft/react-native-clarity';
 import { Host } from 'react-native-portalize';
+import { AppEventsLogger } from 'react-native-fbsdk-next';
+import { MMKV } from 'react-native-mmkv';
 
 import MemoryCache from '@utils/MemoryCache';
 import { configureLocale } from '@utils/localizationUtils';
@@ -28,6 +30,11 @@ import NoInternetScreen from '@screens/NoInternetScreen';
 
 import { Theme } from '@theme';
 import { countries } from './src/constants/home';
+
+// MMKV storage for Meta SDK
+const metaStorage = new MMKV({
+  id: 'meta-sdk-storage',
+});
 
 tx.init({
   token: Config.TX_TOKEN,
@@ -69,6 +76,7 @@ function App(): React.JSX.Element {
   const lastRefreshAttempt = useRef<number>(0);
   const lastDataRefetch = useRef<number>(0);
   const { isRefetching, refetchAllData } = useEventStore();
+  const metaSdkInitialized = useRef(false);
   // Monitor network connection with reachability check
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener((state) => {
@@ -264,6 +272,50 @@ function App(): React.JSX.Element {
       console.warn('Clarity App ID not found in environment variables');
     }
   }, [user, projectId]);
+
+  useEffect(() => {
+    // Initialize Facebook SDK - only once (prevent React Strict Mode double-invoke)
+    if (metaSdkInitialized.current) {
+      return;
+    }
+
+    metaSdkInitialized.current = true;
+
+    const initializeFacebookSDK = () => {
+      try {
+        if (__DEV__) {
+          console.log('🔵 [Meta SDK] Starting configuration...');
+        }
+
+        // Log app_open automatically
+        AppEventsLogger.logEvent('fb_mobile_activate_app');
+        if (__DEV__) {
+          console.log('🔵 [Meta SDK] Event logged: fb_mobile_activate_app');
+        }
+
+        // Check for first open
+        const hasOpened = metaStorage.getBoolean('first_open_done');
+        if (!hasOpened) {
+          // Log custom first_open event
+          AppEventsLogger.logEvent('first_open');
+          if (__DEV__) {
+            console.log('🔵 [Meta SDK] Event logged: first_open');
+          }
+          metaStorage.set('first_open_done', true);
+        }
+
+        if (__DEV__) {
+          console.log('🔵 [Meta SDK] Configuration complete ✓');
+        }
+      } catch (error) {
+        if (__DEV__) {
+          console.error('🔴 [Meta SDK] Error:', error);
+        }
+      }
+    };
+
+    initializeFacebookSDK();
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

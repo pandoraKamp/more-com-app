@@ -26,6 +26,7 @@ import javax.net.ssl.TrustManager
 import javax.net.ssl.X509TrustManager
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 
 class MainApplication : Application(), ReactApplication {
  
@@ -100,8 +101,14 @@ class MainApplication : Application(), ReactApplication {
 
         val firebaseApp = FirebaseApp.initializeApp(this, options)
         Log.d("MainApplication", "Firebase initialized successfully: ${firebaseApp.name}")
+
+        // Enable Crashlytics data collection after Firebase initialization
+        FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(true)
+        Log.d("MainApplication", "Crashlytics data collection enabled")
       } else {
         Log.d("MainApplication", "Firebase already initialized")
+        // Ensure Crashlytics is enabled even if Firebase was already initialized
+        FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(true)
       }
     } catch (e: Exception) {
       Log.e("MainApplication", "Error initializing Firebase", e)
