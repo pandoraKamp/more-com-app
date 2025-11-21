@@ -6,7 +6,7 @@ const appStorage = new MMKV({
 });
 
 const LAST_REFRESH_KEY = 'last_data_refresh_timestamp';
-const REFRESH_INTERVAL = 24 * 60 * 60 * 1000;
+const REFRESH_INTERVAL = 2 * 60 * 60 * 1000;
 
 // Helper function to check if token is expired or about to expire
 export const isTokenExpired = (expirationDate?: string): boolean => {
