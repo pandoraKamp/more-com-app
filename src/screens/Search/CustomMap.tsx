@@ -19,6 +19,7 @@ type CustomMapProps = {
   isHuaweiDevice: boolean;
   carouselRef?: React.RefObject<<T>(props: React.PropsWithChildren<T>) => JSX.Element>;
   isProgrammaticScrollRef: React.RefObject<boolean>;
+  isUserSwipingRef?: React.MutableRefObject<boolean>;
   selectedEventId: number | null;
   setSelectedEventId: (id: number | null) => void;
   setVisibleEvents: (events: number[]) => void;
@@ -99,22 +100,44 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
 
     const visibleEventIds = events.ids.filter((eventId) => {
       const event = events.byId[eventId];
-      if (!event.venueId) return false;
+      // Ensure event exists and has required data
+      if (!event || !event.venueId) {
+        console.log(`[CustomMap] ❌ Filtering out event ${eventId}: ${!event ? 'event missing' : 'no venueId'}`);
+        return false;
+      }
       const venueId = event.venueId;
       const venue = venues.byId[venueId];
-      if (!venue) return false;
+      if (!venue) {
+        console.log(`[CustomMap] ❌ Filtering out event ${eventId}: venue ${venueId} not found`);
+        return false;
+      }
       // Use effectiveLatMin to exclude markers behind carousel
-      return (
+      const isVisible = (
         venue.latitude >= effectiveLatMin &&
         venue.latitude <= latMax &&
         venue.longitude >= lngMin &&
         venue.longitude <= lngMax
       );
+
+      return isVisible;
+    });
+
+    console.log(`[CustomMap] 📍 Visible events calculation:`, {
+      totalEventsInStore: events.ids.length,
+      visibleCount: visibleEventIds.length,
+      visibleIds: visibleEventIds.slice(0, 5),
+      selectedEventId,
     });
 
     const visibleSet = new Set(visibleEventIds);
     const stillVisible = props.visibleEvents.filter((id) => visibleSet.has(id));
     const newVisible = [...visibleSet].filter((id) => !stillVisible.includes(id));
+
+    console.log(`[CustomMap] 🔄 Events update:`, {
+      stillVisible: stillVisible.length,
+      newVisible: newVisible.length,
+      previousTotal: props.visibleEvents.length,
+    });
 
     // If no visible events found, clear them (unless we're in the middle of a map adjustment)
     if (visibleEventIds.length === 0) {
@@ -221,7 +244,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   // Check if marker is at the edge of visible screen and adjust slightly
   const adjustMapForEdgeMarker = useCallback(
     (eventId: number) => {
-      if (!ref || typeof ref === 'function' || !currentRegionRef.current) return;
+      if (!ref || typeof ref === 'function') return;
 
       const event = events.byId[eventId];
       if (!event?.venueId) return;
@@ -232,7 +255,15 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       const markerLat = Number(venue.latitude);
       const markerLng = Number(venue.longitude);
 
-      const { latitude, longitude, latitudeDelta, longitudeDelta } = currentRegionRef.current;
+      // If currentRegionRef is not set yet (first load), use userLocation with default deltas
+      const currentRegion = currentRegionRef.current || {
+        latitude: userLocation?.latitude || 0,
+        longitude: userLocation?.longitude || 0,
+        latitudeDelta: 0.025,
+        longitudeDelta: 0.025,
+      };
+
+      const { latitude, longitude, latitudeDelta, longitudeDelta } = currentRegion;
 
       // Calculate marker's position relative to map center
       const latOffset = markerLat - latitude;
@@ -283,7 +314,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
         }, 400); // 200ms animation + 200ms buffer
       }
     },
-    [events.byId, venues.byId, EDGE_THRESHOLD],
+    [events.byId, venues.byId, EDGE_THRESHOLD, userLocation],
   );
 
   // Watch for selected event changes and adjust if at edge
@@ -305,12 +336,37 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       clearTimeout(adjustmentTimerRef.current);
     }
 
+    // If user is actively swiping, queue the adjustment for later
+    if (props.isUserSwipingRef?.current) {
+      console.log('[CustomMap] ⏸️ User is swiping - will adjust map when swiping stops');
+
+      // Poll until swiping stops, then adjust
+      const checkInterval = setInterval(() => {
+        if (!props.isUserSwipingRef?.current) {
+          clearInterval(checkInterval);
+          console.log('[CustomMap] ✅ Swiping stopped, now adjusting map');
+          lastAdjustedEventIdRef.current = selectedEventId;
+          adjustMapForEdgeMarker(selectedEventId);
+        }
+      }, 100);
+
+      // Cleanup: clear interval after 2 seconds max
+      setTimeout(() => clearInterval(checkInterval), 2000);
+      return;
+    }
+
     // Debounce to wait for carousel to settle (300ms)
     adjustmentTimerRef.current = setTimeout(() => {
+      // Double-check user isn't swiping before adjusting
+      if (props.isUserSwipingRef?.current) {
+        console.log('[CustomMap] ⏸️ Aborting map adjustment - user started swiping');
+        return;
+      }
+
       lastAdjustedEventIdRef.current = selectedEventId;
       adjustMapForEdgeMarker(selectedEventId);
     }, 300);
-  }, [selectedEventId, adjustMapForEdgeMarker]);
+  }, [selectedEventId, adjustMapForEdgeMarker, props.isUserSwipingRef]);
 
   const renderUserMarker = useMemo(() => {
     if (!userLocation) return null;
@@ -451,10 +507,38 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
 
   const onMarkerPress = useCallback(
     (eventId: number) => {
+      console.log('[CustomMap] 🔘 Marker pressed:', {
+        eventId,
+        currentVisibleEvents: props.visibleEvents,
+        isInVisibleEvents: props.visibleEvents.includes(eventId),
+        isUserSwiping: props.isUserSwipingRef?.current,
+      });
+
+      // Clear the swipe flag immediately - user has stopped swiping and tapped a marker
+      if (props.isUserSwipingRef?.current) {
+        console.log('[CustomMap] 🛑 Clearing swipe flag - user tapped marker');
+        props.isUserSwipingRef.current = false;
+      }
+
+      // If the tapped event is not in visibleEvents yet, trigger immediate recalculation
+      // This ensures the carousel has the correct list before selecting
+      if (!props.visibleEvents.includes(eventId) && currentRegionRef.current) {
+        console.log('[CustomMap] ⚠️ Tapped event not in visibleEvents, forcing immediate recalculation');
+
+        // Cancel any pending debounced updates
+        if (regionChangeTimerRef.current) {
+          clearTimeout(regionChangeTimerRef.current);
+        }
+
+        // Immediately recalculate visible events
+        const { latitude, longitude, latitudeDelta, longitudeDelta } = currentRegionRef.current;
+        handleRegionChangeGeneric(latitude, longitude, latitudeDelta, longitudeDelta);
+      }
+
       setSelectedEventId(eventId);
       setShowEvents(true);
     },
-    [setSelectedEventId, setShowEvents],
+    [setSelectedEventId, setShowEvents, props.visibleEvents],
   );
 
   // Initialize currentRegionRef when userLocation loads

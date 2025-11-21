@@ -139,8 +139,6 @@ const MapScreen = ({ navigation, route }: any) => {
           setSelectedEventId={setSelectedEventId}
           setShowEvents={setShowEvents}
           isProgrammaticScrollRef={isProgrammaticScrollRef}
-          isAdjustingMapRef={isAdjustingMapRef}
-          isAutoSelectingRef={isAutoSelectingRef}
           isUserSwipingRef={isUserSwipingRef}
           isHuaweiDevice={isHuaweiDevice}
           onMapReady={handleMapReady}
