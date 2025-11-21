@@ -48,6 +48,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const t = useT();
   const redirectUrl = route?.params?.redirectUrl || 'Search';
   const previousCategory = route?.params?.previousCategory;
+  const categoryIdFromRoute = route?.params?.categoryId;
   const isFocused = useIsFocused();
   const flatListRef = useRef<any>(null);
   const actionSheetRef = useRef<ActionSheetRef>(null);
@@ -77,6 +78,8 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const eventSettings = useEventStore((state) => state.eventSettings);
   const isCategoryOptional = useEventStore((state) => state.isCategoryOptional);
   const resetFilters = useEventStore((state) => state.resetFilters);
+  const setSelectedCategory = useEventStore((state) => state.setSelectedCategory);
+
   const { onHeartPress } = useHeartToggle({
     onAuthRequired: () => favsRef.current?.show(),
     onError: () => {
@@ -150,6 +153,13 @@ const ExploreScreen = ({ route, navigation }: any) => {
   }, [isAuthenticated]);
 
   const Footer = useCallback(() => <Spacer spacing={74 + tabBarHeight} />, [tabBarHeight]);
+  // Set category from deep link on mount
+  useEffect(() => {
+    if (categoryIdFromRoute && categoryIdFromRoute !== categoryId) {
+      setSelectedCategory(categoryIdFromRoute);
+    }
+  }, [categoryIdFromRoute]);
+
   // Restore previous category when navigating back
   useEffect(() => {
     return () => {
