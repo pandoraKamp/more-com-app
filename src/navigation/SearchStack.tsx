@@ -46,7 +46,7 @@ const SearchStack = () => {
       },
       hasSelectedParking: null,
       hasSelectedSeats: null,
-      sorting: SORTING_VALUES.DEFAULT,
+      sorting: SORTING_VALUES.POPULARITY,
       selectedTags: [],
     },
   });

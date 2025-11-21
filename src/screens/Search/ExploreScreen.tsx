@@ -23,12 +23,12 @@ import { useHeartToggle } from '../../hooks/useHeartToggle';
 import LoginPrompt from '@screens/Home/LoginPrompt';
 import MapButton from './MapButton';
 import ExploreSkeleton from './EmploreSkeleton';
-import { TOAST_TYPES } from '@components/toasts/toastTypes';
+import CategorySkeleton from './CategorySkeleton';
 
 import { Theme } from '@theme';
 import { FORM_FIELDS } from '../../constants/search';
 import { HomeToastTypes } from '../../constants/toast';
-import CategorySkeleton from './CategorySkeleton';
+import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
 const PAGE_SIZE = 50;
 
@@ -181,6 +181,23 @@ const ExploreScreen = ({ route, navigation }: any) => {
     return unsubscribe;
   }, [navigation]);
 
+  // Clear data when navigating away, unless going to FiltersScreen
+  useEffect(() => {
+    const unsubscribeBlur = navigation.addListener('blur', () => {
+      // Check if we're navigating to FiltersScreen
+      const state = navigation.getState();
+      const routes = state?.routes || [];
+      const hasFiltersScreen = routes.some((route: any) => route.name === 'FiltersScreen');
+
+      // Only clear data if NOT navigating to FiltersScreen
+      if (!hasFiltersScreen) {
+        lastDataRef.current = [];
+      }
+    });
+
+    return unsubscribeBlur;
+  }, [navigation]);
+
   useEffect(() => {
     if (isFocused) {
       // Wait for all interactions (including navigation animations) to complete
@@ -259,18 +276,29 @@ const ExploreScreen = ({ route, navigation }: any) => {
         prevSelectedSubCategoryIdsRef.current = selectedSubCategoryIds;
       }
 
-      // Only clear filtering if:
-      // 1. The store has actually updated (changed from when filtering started)
-      // 2. The deferred value has caught up with the current value
-      // 3. We're ready to filter
-      if (shouldRunFiltering && hasStoreUpdatedRef.current) {
-        const isDeferredValueReady =
-          JSON.stringify(deferredSelectedSubCategoryIds) === JSON.stringify(selectedSubCategoryIds);
+      // Clear filtering when:
+      // 1. For subcategory changes: store updated and deferred value caught up
+      // 2. For general filter changes: just when filtering is ready and has run
+      if (shouldRunFiltering) {
+        if (hasStoreUpdatedRef.current) {
+          // Subcategory filtering - wait for deferred value
+          const isDeferredValueReady =
+            JSON.stringify(deferredSelectedSubCategoryIds) === JSON.stringify(selectedSubCategoryIds);
 
-        if (isDeferredValueReady) {
-          // Filtering is complete, clear the loading state
-          hasStoreUpdatedRef.current = false;
-          setIsCategoryFiltering(false);
+          if (isDeferredValueReady) {
+            // Filtering is complete, clear the loading state
+            hasStoreUpdatedRef.current = false;
+            setIsCategoryFiltering(false);
+          }
+        } else {
+          // General filter changes (from FiltersScreen) - clear after a short delay
+          // to ensure filtering has completed
+          const timeoutId = setTimeout(() => {
+            if (isCategoryFiltering) {
+              setIsCategoryFiltering(false);
+            }
+          }, 500);
+          return () => clearTimeout(timeoutId);
         }
       }
     } else {
@@ -331,7 +359,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
   return (
     <>
       <View style={[styles.container]}>
-        {!shouldRunFiltering && isFocused && lastDataRef.current.length === 0 ? (
+        {!shouldRunFiltering && isFocused && lastDataRef.current.length === 0 && !isCategoryFiltering ? (
           <ExploreSkeleton />
         ) : (
           <>

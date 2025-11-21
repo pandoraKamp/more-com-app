@@ -24,7 +24,7 @@ const ExploreHeader = React.memo((props: ExploreHeaderProps) => {
   const categoryName = categories.byId[categoryId]?.name;
 
   const {
-    formState: { isDirty },
+    formState,
   } = useFormContext();
 
   return (
@@ -37,7 +37,7 @@ const ExploreHeader = React.memo((props: ExploreHeaderProps) => {
           <Text style={styles.filterButton}>{t('Filters')}</Text>
           <Spacer spacing={4} horizontal />
           <MoreIcons name="filters-horizontal" color={Theme.colors.purple[500]} size={24} />
-          {isDirty ? <View style={styles.dotMarker} /> : null}
+          {formState?.isSubmitted ? <View style={styles.dotMarker} /> : null}
         </TouchableOpacity>
       </View>
       <CategoryChips isAllEvents={isAllEvents} categoryId={categoryId} />

@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { useT } from '@transifex/react';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useFormContext } from 'react-hook-form';
@@ -34,12 +34,8 @@ const FiltersScreen = ({ navigation, route }: any) => {
   // Use selectors to prevent unnecessary re-renders
   const tags = useEventStore((state) => state.tags);
   const venues = useEventStore((state) => state.venues);
-  const {
-    handleSubmit,
-    reset,
-    watch,
-    formState: { isDirty },
-  } = useFormContext();
+  const setIsCategoryFiltering = useEventStore((state) => state.setIsCategoryFiltering);
+  const { handleSubmit, reset, watch, getValues, formState } = useFormContext();
   const [
     range,
     areas,
@@ -61,6 +57,16 @@ const FiltersScreen = ({ navigation, route }: any) => {
   ]);
 
   const [expandedFilter, setExpandedFilter] = useState<string | null>(null);
+
+  // Store the form values when screen first opens (represents currently applied filters)
+  const initialValuesRef = useRef<any>(null);
+
+  useEffect(() => {
+    // Capture current form values on mount - these are the currently applied filters
+    if (initialValuesRef.current === null) {
+      initialValuesRef.current = getValues();
+    }
+  }, [getValues]);
 
   const selectedDates = useMemo(() => getSelectedDates(range), [range]);
   const selectedAreas = useMemo(
@@ -98,19 +104,34 @@ const FiltersScreen = ({ navigation, route }: any) => {
       },
       hasSelectedParking: null,
       hasSelectedSeats: null,
-      sorting: SORTING_VALUES.DEFAULT,
+      sorting: SORTING_VALUES.POPULARITY,
       selectedTags: [],
     });
   }, [reset]);
 
   const handleSearch = useCallback(() => {
     handleSubmit(() => {})();
+    // Update the initial values ref to reflect newly applied filters
+    initialValuesRef.current = getValues();
+    setIsCategoryFiltering(true);
     navigation.goBack();
-  }, [handleSubmit, navigation]);
+  }, [handleSubmit, getValues, navigation, setIsCategoryFiltering]);
 
   const handleLocationSearch = useCallback(() => {
     navigation.navigate('LocationSearchScreen');
   }, [navigation]);
+
+  // Reset form to last submitted values when navigating back without submitting
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+      // If form is dirty (changed) and user is going back, reset to initial values (currently applied filters)
+      if (formState?.isDirty && initialValuesRef.current) {
+        reset(initialValuesRef.current);
+      }
+    });
+
+    return unsubscribe;
+  }, [navigation, formState?.isDirty, reset]);
 
   return (
     <Container containerStyle={styles.container}>
@@ -165,7 +186,7 @@ const FiltersScreen = ({ navigation, route }: any) => {
           primaryLabel={t('Search')}
           onSecondaryPress={handleCancel}
           onPrimaryPress={handleSearch}
-          isSecondaryDisabled={!isDirty}
+          isSecondaryDisabled={!formState?.isDirty && !formState?.isSubmitted}
         />
       </View>
     </Container>
