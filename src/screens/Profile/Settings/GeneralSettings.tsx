@@ -65,7 +65,7 @@ const GeneralSettings = () => {
         />
         <Spacer spacing={24} />
         <ProfileButton
-          title={t('Choose country')}
+          title={t('Country_button')}
           onPress={onCountryPress}
           leftIconProps={{
             name: 'country',
