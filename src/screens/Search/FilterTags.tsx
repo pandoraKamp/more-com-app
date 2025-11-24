@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useRef, useEffect } from 'react';
 import { useT } from '@transifex/react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useController, useFormContext } from 'react-hook-form';
@@ -20,18 +20,70 @@ const FilterTags = () => {
     field: { value: selectedTags = [], onChange },
   } = useController({ name: FORM_FIELDS.SELECTED_TAGS, control });
 
+  // Optimistic UI state - updates instantly
+  const [optimisticTags, setOptimisticTags] = useState<string[]>(selectedTags);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const latestTagsRef = useRef<string[]>(selectedTags);
+
+  // Sync optimistic state when form value changes from elsewhere
+  useEffect(() => {
+    setOptimisticTags(selectedTags);
+    latestTagsRef.current = selectedTags;
+  }, [selectedTags]);
+
   const orderedTags = useMemo(
-    () => [...selectedTags, ...tags.filter((tag: string) => !selectedTags.includes(tag))],
-    [selectedTags, tags],
+    () => [...optimisticTags, ...tags.filter((tag: string) => !optimisticTags.includes(tag))],
+    [optimisticTags, tags],
   );
 
   const handleSelectTag = (selectedTag: string) => {
-    onChange([...selectedTags, selectedTag]);
+    // Update UI instantly
+    setOptimisticTags((prev) => {
+      const newTags = [...prev, selectedTag];
+      latestTagsRef.current = newTags;
+      return newTags;
+    });
+
+    // Clear existing timeout
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+
+    // Debounce form update briefly to allow for rapid selections
+    timeoutRef.current = setTimeout(() => {
+      onChange(latestTagsRef.current);
+    }, 150);
   };
 
   const handleDeselectTag = (selectedTag: string) => {
-    onChange(selectedTags.filter((tag: string) => tag !== selectedTag));
+    // Update UI instantly
+    setOptimisticTags((prev) => {
+      const newTags = prev.filter((tag: string) => tag !== selectedTag);
+      latestTagsRef.current = newTags;
+      return newTags;
+    });
+
+    // Clear existing timeout
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+
+    // Debounce form update briefly to allow for rapid selections
+    timeoutRef.current = setTimeout(() => {
+      onChange(latestTagsRef.current);
+    }, 150);
   };
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        // Ensure final state is committed on unmount
+        onChange(latestTagsRef.current);
+      }
+    };
+  }, [onChange]);
 
   return (
     <View>
@@ -42,7 +94,7 @@ const FilterTags = () => {
       <Spacer spacing={8} />
       <View style={styles.container}>
         {orderedTags.map((tag: string) => {
-          const isSelected = selectedTags.includes(tag);
+          const isSelected = optimisticTags.includes(tag);
 
           return (
             <React.Fragment key={tag}>

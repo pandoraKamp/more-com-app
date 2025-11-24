@@ -174,47 +174,60 @@ const ExploreScreen = ({ route, navigation }: any) => {
     resetFilters();
   }, [reset, resetFilters]);
 
-
   //clear screen filters on unmount
   useEffect(() => {
     const unsubscribe = navigation.addListener('beforeRemove', resetScreen);
     return unsubscribe;
   }, [navigation]);
 
-  // Track if we navigated to FiltersScreen (set in onPressFilters)
-  const navigatedToFiltersRef = useRef(false);
-  // Track if we should show skeleton - show on initial load (true), then hide when data loads
-  const [shouldShowSkeleton, setShouldShowSkeleton] = useState(true);
+  // Simple skeleton state
+  const [isLoading, setIsLoading] = useState(true);
+  const cameFromSameStackRef = useRef(false);
+  const cameFromFiltersRef = useRef(false);
 
-  // Scroll to top when returning from FiltersScreen
+  // Track when we navigate to EventDetails/Filters to avoid showing skeleton on return
   useEffect(() => {
-    const unsubscribeFocus = navigation.addListener('focus', () => {
-      // If we just came back from FiltersScreen, scroll to top
-      if (navigatedToFiltersRef.current) {
-        setTimeout(() => {
-          flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
-        }, 100);
-        navigatedToFiltersRef.current = false;
-      }
-    });
+    const unsubscribe = navigation.addListener('blur', () => {
+      // Check if we're navigating to EventDetails or FiltersScreen
+      setTimeout(() => {
+        const state = navigation.getState();
+        const routes = state?.routes || [];
+        const hasEventDetails = routes.some((r: any) => r.name === 'EventDetails' || r.name === 'EventDetailsScreen');
+        const hasFilters = routes.some((r: any) => r.name === 'FiltersScreen');
 
-    return unsubscribeFocus;
+        if (hasEventDetails || hasFilters) {
+          cameFromSameStackRef.current = true;
+        }
+        if (hasFilters) {
+          cameFromFiltersRef.current = true;
+        }
+      }, 0);
+    });
+    return unsubscribe;
   }, [navigation]);
 
+  // On focus: show skeleton unless we came from EventDetails/Filters
   useEffect(() => {
-    if (isFocused) {
-      // Wait for all interactions (including navigation animations) to complete
-      const task = InteractionManager.runAfterInteractions(() => {
-        // Add a small delay to ensure smooth cross-stack navigation
-        setTimeout(() => {
-          setShouldRunFiltering(true);
-        }, 50);
-      });
+    if (!isFocused) return;
 
-      return () => task.cancel();
-    } else {
-      setShouldRunFiltering(false);
+    setShouldRunFiltering(true);
+
+    // Show skeleton unless we came from same stack (EventDetails/Filters)
+    if (!cameFromSameStackRef.current) {
+      setIsLoading(true);
+      // Hide immediately if we already have data (navigating between tabs)
+      if (lastDataRef.current.length > 0) {
+        setTimeout(() => setIsLoading(false), 0);
+      }
+
+      // Scroll to top every time we enter (except from EventDetails/Filters)
+      setTimeout(() => {
+        flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
+      }, 0);
     }
+
+    cameFromSameStackRef.current = false;
+    cameFromFiltersRef.current = false;
   }, [isFocused]);
 
   // Only run expensive filtering and sorting when screen is focused AND ready
@@ -257,6 +270,13 @@ const ExploreScreen = ({ route, navigation }: any) => {
     return lastDataRef.current;
   }, [shouldRunFiltering, paginatedEvents]);
 
+  useEffect(() => {
+    // Hide skeleton when we have data
+    if (paginatedEvents.length > 0) {
+      setIsLoading(false);
+    }
+  }, [paginatedEvents.length]);
+
   // Clear filtering state when FlatList has finished rendering the new content
   const handleContentSizeChange = useCallback(() => {
     if (isCategoryFiltering) {
@@ -272,7 +292,8 @@ const ExploreScreen = ({ route, navigation }: any) => {
   useEffect(() => {
     if (isCategoryFiltering) {
       // Check if the store has updated (selectedSubCategoryIds changed)
-      const hasChanged = JSON.stringify(prevSelectedSubCategoryIdsRef.current) !== JSON.stringify(selectedSubCategoryIds);
+      const hasChanged =
+        JSON.stringify(prevSelectedSubCategoryIdsRef.current) !== JSON.stringify(selectedSubCategoryIds);
 
       if (hasChanged) {
         hasStoreUpdatedRef.current = true;
@@ -309,9 +330,19 @@ const ExploreScreen = ({ route, navigation }: any) => {
       hasStoreUpdatedRef.current = false;
       prevSelectedSubCategoryIdsRef.current = selectedSubCategoryIds;
     }
-  }, [isCategoryFiltering, shouldRunFiltering, deferredSelectedSubCategoryIds, selectedSubCategoryIds, setIsCategoryFiltering]);
+  }, [
+    isCategoryFiltering,
+    shouldRunFiltering,
+    deferredSelectedSubCategoryIds,
+    selectedSubCategoryIds,
+    setIsCategoryFiltering,
+  ]);
 
-  const onPressFilters = () => navigation.navigate('FiltersScreen');
+  const onPressFilters = () => {
+    cameFromSameStackRef.current = true;
+    cameFromFiltersRef.current = true;
+    navigation.navigate('FiltersScreen');
+  };
 
   const keyExtractor = useCallback((item: number) => item.toString(), []);
 
@@ -362,7 +393,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
   return (
     <>
       <View style={[styles.container]}>
-        {!shouldRunFiltering && isFocused && lastDataRef.current.length === 0 && !isCategoryFiltering ? (
+        {isLoading && !isCategoryFiltering ? (
           <ExploreSkeleton />
         ) : (
           <>
