@@ -70,24 +70,15 @@ const HomeScreen = () => {
     [events.ids, eventsById],
   );
   const theatreEvents = useMemo(
-    () =>
-      events.ids.filter(
-        (eventId) => eventsById[eventId]?.categoryId === 1 && eventsById[eventId]?.isPopular,
-      ),
+    () => events.ids.filter((eventId) => eventsById[eventId]?.categoryId === 1 && eventsById[eventId]?.isPopular),
     [events.ids, eventsById],
   );
   const musicEvents = useMemo(
-    () =>
-      events.ids.filter(
-        (eventId) => eventsById[eventId]?.categoryId === 2 && eventsById[eventId]?.isPopular,
-      ),
+    () => events.ids.filter((eventId) => eventsById[eventId]?.categoryId === 2 && eventsById[eventId]?.isPopular),
     [events.ids, eventsById],
   );
   const cinemaEvents = useMemo(
-    () =>
-      events.ids.filter(
-        (eventId) => eventsById[eventId]?.categoryId === 6 && eventsById[eventId]?.isPopular,
-      ),
+    () => events.ids.filter((eventId) => eventsById[eventId]?.categoryId === 6 && eventsById[eventId]?.isPopular),
     [events.ids, eventsById],
   );
   const selected = useMemo(() => {
@@ -149,23 +140,16 @@ const HomeScreen = () => {
     [onHeartPress, showSkeleton, isAuthenticated],
   );
 
-  const SectionListFooter = useMemo(() => () => <MapsBanner ref={lottieRef} isLoading={isLoading} />, [isLoading]);
+  const SectionListFooter = useMemo(
+    () => () => (
+      <View>
+        <MapsBanner ref={lottieRef} isLoading={isLoading} />
+      </View>
+    ),
+    [isLoading],
+  );
 
   const SectionListFooterForeign = useMemo(() => () => <Spacer spacing={tabBarHeight + 74} />, [tabBarHeight]);
-
-  const greeceSections = useMemo(
-    () => [
-      { id: 'carousel', title: '', data: [''] },
-      { id: 'popular', title: t('Popular'), data: [''], events: popularEvents },
-      { id: 'featured', title: t('Featured'), data: [''], events: featuredEvents },
-      { id: 'recently_added', title: t('Recently added'), data: [''], events: recentlyAddedEvents },
-      { id: 'banner', title: '', data: [''] },
-      { id: 'theatre', title: t('Theatre'), data: [''], events: theatreEvents, categoryId: 'theater' },
-      { id: 'music', title: t('Music'), data: [''], events: musicEvents, categoryId: 'music' },
-      { id: 'cinema', title: t('Cinema'), data: [''], events: cinemaEvents, categoryId: 'cinema' },
-    ],
-    [t, popularEvents, featuredEvents, recentlyAddedEvents, theatreEvents, musicEvents, cinemaEvents],
-  );
 
   const foreignSections = useMemo(
     () => [
@@ -205,7 +189,16 @@ const HomeScreen = () => {
             ref={sectionRef}
             stickySectionHeadersEnabled={false}
             showsVerticalScrollIndicator={false}
-            sections={greeceSections}
+            sections={[
+              { id: 'carousel', title: '', data: [''] },
+              { id: 'popular', title: t('Popular'), data: [''], events: popularEvents },
+              { id: 'featured', title: t('Featured'), data: [''], events: featuredEvents },
+              { id: 'recently_added', title: t('Recently added'), data: [''], events: recentlyAddedEvents },
+              { id: 'banner', title: '', data: [''] },
+              { id: 'theatre', title: t('Theatre'), data: [''], events: theatreEvents, categoryId: 'theater' },
+              { id: 'music', title: t('Music'), data: [''], events: musicEvents, categoryId: 'music' },
+              { id: 'cinema', title: t('Cinema'), data: [''], events: cinemaEvents, categoryId: 'cinema' },
+            ]}
             keyExtractor={(item, index) => `${item}-${index}`}
             renderItem={({ section: { events, id } }) =>
               id === 'carousel' ? renderCarousel() : id === 'banner' ? renderBanner() : renderItem({ id, events })
@@ -215,6 +208,7 @@ const HomeScreen = () => {
             }
             ListHeaderComponent={SectionListHeader}
             ListFooterComponent={SectionListFooter}
+            contentContainerStyle={{ flexGrow: 1 }}
             removeClippedSubviews={false}
             maxToRenderPerBatch={20}
             windowSize={25}
@@ -256,6 +250,7 @@ const HomeScreen = () => {
             }
             ListHeaderComponent={SectionListHeader}
             ListFooterComponent={SectionListFooterForeign}
+            contentContainerStyle={{ flexGrow: 1 }}
             removeClippedSubviews={isHuaweiDevice ? false : false}
             maxToRenderPerBatch={isHuaweiDevice ? 10 : 2}
             windowSize={isHuaweiDevice ? 21 : 5}
