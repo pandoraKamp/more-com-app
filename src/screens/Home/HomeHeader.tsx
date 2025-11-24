@@ -99,9 +99,9 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingLeft: 16,
     fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.body1,
+    fontSize: Theme.fonts.fontSize.h7,
     color: Theme.colors.black,
-    lineHeight: 18
+    lineHeight: 24
   },
   bellContainer: {
     flexShrink: 0,

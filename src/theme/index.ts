@@ -143,6 +143,7 @@ export const Theme = {
       h4: 32,
       h5: 24,
       h6: 20,
+      h7: 18,
       body1: 16,
       body2: 14,
       caption: 12,
