@@ -10,6 +10,7 @@ import * as RNLocalize from 'react-native-localize';
 import DeviceInfo from 'react-native-device-info';
 import '@react-native-firebase/app'; // Initialize Firebase
 import crashlytics from '@react-native-firebase/crashlytics';
+import analytics from '@react-native-firebase/analytics';
 import * as Clarity from '@microsoft/react-native-clarity';
 import { Host } from 'react-native-portalize';
 import { AppEventsLogger } from 'react-native-fbsdk-next';
@@ -22,6 +23,7 @@ import { setupAuthInterceptors } from '@api/authInterceptor';
 import { setRefreshing, setRefreshPromise, isCurrentlyRefreshing } from '@api/tokenRefreshManager';
 import { setupReactotronAxiosTracking } from './src/config/ReactotronConfig';
 import { isTokenExpired, shouldRefreshData, markDataRefreshed } from './src/helpers/appHelpers';
+import { initializeCampaignTracking, logEventWithAttribution } from '@utils/CampaignAttribution';
 import './src/config/dayjsConfig'; // Initialize dayjs with locales
 
 import InitializationWrapper from './InitializationWrapper';
@@ -34,6 +36,11 @@ import { countries } from './src/constants/home';
 // MMKV storage for Meta SDK
 const metaStorage = new MMKV({
   id: 'meta-sdk-storage',
+});
+
+// MMKV storage for Firebase Analytics
+const analyticsStorage = new MMKV({
+  id: 'firebase-analytics-storage',
 });
 
 tx.init({
@@ -255,7 +262,59 @@ function App(): React.JSX.Element {
       }
     };
 
+    // Initialize Firebase Analytics
+    const initializeAnalytics = async () => {
+      try {
+        // Enable Analytics collection
+        await analytics().setAnalyticsCollectionEnabled(true);
+        console.log('✅ Firebase Analytics collection enabled');
+
+        // Initialize campaign tracking (must be done before logging events)
+        const campaignSubscription = await initializeCampaignTracking();
+
+        // Note: Firebase automatically tracks first_open and app_open
+        // We log custom events that won't conflict with reserved names
+
+        // Check if this is first open and log custom event with campaign attribution
+        const hasOpened = analyticsStorage.getBoolean('first_open_analytics_done');
+        if (!hasOpened) {
+          // Log custom first launch event (first_open is auto-tracked by Firebase)
+          await logEventWithAttribution('app_first_launch');
+          if (__DEV__) {
+            console.log('📊 [Firebase Analytics] Event logged: app_first_launch (with campaign attribution)');
+          }
+          analyticsStorage.set('first_open_analytics_done', true);
+        }
+
+        // Log custom app launch event with campaign attribution
+        // (Firebase auto-tracks app_open, but we want to add campaign data)
+        await logEventWithAttribution('app_launch');
+        if (__DEV__) {
+          console.log('📊 [Firebase Analytics] Event logged: app_launch (with campaign attribution)');
+        }
+
+        // Set user properties for better segmentation
+        if (user?.userName) {
+          await analytics().setUserId(user.userName);
+          console.log(`📊 [Firebase Analytics] User ID set: ${user.userName}`);
+        }
+
+        // Set app version
+        await analytics().setUserProperty('environment', __DEV__ ? 'development' : 'production');
+
+        console.log('✅ Firebase Analytics initialized successfully');
+
+        // Return cleanup function for campaign subscription
+        return () => {
+          campaignSubscription?.remove();
+        };
+      } catch (error) {
+        console.error('❌ Error initializing Firebase Analytics:', error);
+      }
+    };
+
     initializeCrashlytics();
+    initializeAnalytics();
 
     // Only initialize Clarity if projectId is available and not in development
     if (!__DEV__ && projectId) {

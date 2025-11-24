@@ -36,6 +36,7 @@ target 'More' do
 
   pod 'Firebase/Messaging'
   pod 'Firebase/Crashlytics'
+  pod 'Firebase/Analytics'
   pod 'Firebase', :modular_headers => true
   pod 'FirebaseCore', :modular_headers => true
   pod 'GoogleUtilities', :modular_headers => true
