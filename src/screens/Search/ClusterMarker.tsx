@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import Animated, { useSharedValue, useAnimatedStyle, withSpring, withSequence } from 'react-native-reanimated';
 import { StyleSheet, Text, View, Platform } from 'react-native';
 import FastImage from 'react-native-fast-image';
@@ -21,6 +21,7 @@ const ClusterMarker = React.memo(
     const is3Digit = pointCount.toString().length === 3;
     const size = selected ? 56 : 40;
     const borderRadius = size / 2;
+    const loadEndCalledRef = useRef(false);
 
     useEffect(() => {
       if (Platform.OS === 'ios') {
@@ -41,18 +42,40 @@ const ClusterMarker = React.memo(
       }
     }, [selected]);
 
+    // Fallback for Android: If onLoadEnd hasn't been called within a reasonable time,
+    // call it anyway to prevent markers from being stuck with tracksViewChanges=true
+    // This is especially important when loading from deeplinks or when images are cached
+    useEffect(() => {
+      if (Platform.OS === 'android' && imageUrl && !loadEndCalledRef.current) {
+        const timeout = setTimeout(() => {
+          if (!loadEndCalledRef.current) {
+            loadEndCalledRef.current = true;
+            onLoadEnd?.();
+          }
+        }, 1500); // 1.5 second timeout for Android
+
+        return () => clearTimeout(timeout);
+      }
+    }, [imageUrl, onLoadEnd]);
+
     const animatedStyle = useAnimatedStyle(() => ({
       transform: [{ scale: scale.value }],
     }));
 
     const handleLoadEnd = () => {
-      onLoadEnd?.();
+      if (!loadEndCalledRef.current) {
+        loadEndCalledRef.current = true;
+        onLoadEnd?.();
+      }
     };
 
     const handleError = () => {
       console.log('Cluster image failed to load:', imageUrl);
       // Still call onLoadEnd to stop tracking view changes
-      onLoadEnd?.();
+      if (!loadEndCalledRef.current) {
+        loadEndCalledRef.current = true;
+        onLoadEnd?.();
+      }
     };
 
     const containerStyle = [
@@ -75,6 +98,7 @@ const ClusterMarker = React.memo(
             source={{ uri: imageUrl, priority: FastImage.priority.high }}
             style={{ height: size, width: size, borderRadius }}
             resizeMode={FastImage.resizeMode.cover}
+            onLoad={handleLoadEnd}
             onLoadEnd={handleLoadEnd}
             onError={handleError}
           />

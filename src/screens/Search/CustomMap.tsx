@@ -44,7 +44,9 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   const adjustmentTimerRef = useRef<NodeJS.Timeout | null>(null);
   const lastAdjustedEventIdRef = useRef<number | null>(null);
   const isAdjustingRef = useRef(false);
+  const initialAnimationCompleteRef = useRef(false);
   const [loadedImages, setLoadedImages] = useState<Set<number | string>>(new Set());
+  const loadedImagesRef = useRef<Set<number | string>>(new Set());
 
   const SCREEN_HEIGHT = Dimensions.get('window').height;
   const SCREEN_WIDTH = Dimensions.get('window').width;
@@ -222,6 +224,15 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       return;
     }
 
+    // Mark initial animation as complete after first region change with user location
+    // This prevents edge marker adjustments from interfering with the initial zoom animation
+    if (!initialAnimationCompleteRef.current) {
+      // Wait a bit longer on first load to ensure animation completes
+      setTimeout(() => {
+        initialAnimationCompleteRef.current = true;
+      }, 1500); // Wait 1.5s to ensure initial 1s animation from MapScreen completes
+    }
+
     // Reset the last adjusted event when map region changes (but not during adjustment)
     // This allows re-adjustment if the user pans and the same event becomes an edge marker again
     if (!isAdjustingRef.current) {
@@ -319,6 +330,12 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   useEffect(() => {
     if (!selectedEventId) return;
 
+    // Don't adjust during initial animation to user location
+    // This prevents conflicts with the initial 1s animation from MapScreen
+    if (!initialAnimationCompleteRef.current) {
+      return;
+    }
+
     // Skip if we're currently adjusting the map
     if (isAdjustingRef.current) {
       return;
@@ -376,6 +393,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   }, [userLocation]);
 
   const handleImageLoadEnd = useCallback((eventId: number) => {
+    loadedImagesRef.current.add(eventId);
     setLoadedImages((prev) => {
       const next = new Set(prev);
       next.add(eventId);
@@ -384,6 +402,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   }, []);
 
   const handleClusterImageLoadEnd = useCallback((imageUrl: string) => {
+    loadedImagesRef.current.add(imageUrl);
     setLoadedImages((prev) => {
       const next = new Set(prev);
       next.add(imageUrl);
@@ -398,17 +417,23 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       const event = events?.byId[eventId];
       const imageUrl = event?.imageUrl;
 
-      // On Android, we need to track view changes in these scenarios:
-      // 1. While the image is loading (!loadedImages.has(eventId))
-      // 2. When the marker is selected (to re-render with new size)
-      // If no imageUrl exists, we should not track view changes
-      const shouldTrackViewChanges = Platform.OS === 'android' && (
-        (imageUrl && !loadedImages.has(eventId)) || isSelected
-      );
+      // On Android, we MUST track view changes initially to allow images to render.
+      // Once the image has loaded (tracked via loadedImages), we can stop tracking
+      // to improve performance. Exception: always track when selected for size changes.
+      // On iOS, we can be more conservative since it handles images better.
+      const shouldTrackViewChanges = Platform.OS === 'android'
+        ? (imageUrl && !loadedImages.has(eventId)) || isSelected
+        : false;
+
+      // Force marker re-render on Android when image loads by changing the key
+      // This ensures a fresh snapshot is taken with the loaded image
+      const markerKey = Platform.OS === 'android' && loadedImages.has(eventId)
+        ? `marker-${eventId}-loaded`
+        : `marker-${eventId}`;
 
       return (
         <Marker
-          key={`marker-${eventId}`}
+          key={markerKey}
           coordinate={coordinates}
           zIndex={index}
           tracksViewChanges={shouldTrackViewChanges}
@@ -500,9 +525,15 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
         (clusterImageUrl && !loadedImages.has(clusterImageUrl)) || isClusterSelected
       );
 
+      // Force marker re-render on Android when image loads by changing the key
+      // This ensures a fresh snapshot is taken with the loaded image
+      const clusterKey = Platform.OS === 'android' && clusterImageUrl && loadedImages.has(clusterImageUrl)
+        ? `cluster-${id}-loaded`
+        : `cluster-${id}`;
+
       return (
         <Marker
-          key={`cluster-${id}`}
+          key={clusterKey}
           coordinate={coordinate}
           onPress={onClusterPress}
           tracksViewChanges={shouldTrackViewChanges}
@@ -578,14 +609,23 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     );
   }
 
+  // Build initial region with proper deltas
+  const initialRegion = userLocation
+    ? {
+        latitude: userLocation.latitude,
+        longitude: userLocation.longitude,
+        latitudeDelta: 0.025,
+        longitudeDelta: 0.025,
+      }
+    : GREECE_COORDS;
+
   return (
     <MapView
       ref={ref}
       style={StyleSheet.absoluteFillObject}
-      initialRegion={userLocation || GREECE_COORDS}
+      initialRegion={initialRegion}
       showsUserLocation={false}
       renderCluster={renderCluster}
-      showsPointsOfInterest={false}
       onRegionChangeComplete={handleRegionChange}
       onMapReady={onMapReady}
       rotateEnabled={false}

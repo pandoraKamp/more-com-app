@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View, Platform } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withSpring, withSequence } from 'react-native-reanimated';
 import FastImage from 'react-native-fast-image';
@@ -10,6 +10,8 @@ const EventMarker = React.memo(
     const size = selected ? 56 : 40;
     const borderRadius = size / 2;
     const scale = useSharedValue(1);
+    const loadEndCalledRef = useRef(false);
+    const [imageLoaded, setImageLoaded] = useState(false);
 
     useEffect(() => {
       if (Platform.OS === 'ios') {
@@ -30,18 +32,49 @@ const EventMarker = React.memo(
       }
     }, [selected]);
 
+    // Reset loaded state when imageUrl changes
+    useEffect(() => {
+      setImageLoaded(false);
+      loadEndCalledRef.current = false;
+    }, [imageUrl]);
+
+    // Fallback for Android: If onLoadEnd hasn't been called within a reasonable time,
+    // call it anyway to prevent markers from being stuck with tracksViewChanges=true
+    // This is especially important when loading from deeplinks or when images are cached
+    useEffect(() => {
+      if (Platform.OS === 'android' && imageUrl && !loadEndCalledRef.current) {
+        const timeout = setTimeout(() => {
+          if (!loadEndCalledRef.current) {
+            loadEndCalledRef.current = true;
+            setImageLoaded(true);
+            onLoadEnd?.();
+          }
+        }, 1500); // 1.5 second timeout for Android
+
+        return () => clearTimeout(timeout);
+      }
+    }, [imageUrl, onLoadEnd]);
+
     const animatedStyle = useAnimatedStyle(() => ({
       transform: [{ scale: scale.value }],
     }));
 
     const handleLoadEnd = useCallback(() => {
-      onLoadEnd?.();
-    }, [onLoadEnd]);
+      if (!loadEndCalledRef.current) {
+        loadEndCalledRef.current = true;
+        setImageLoaded(true);
+        onLoadEnd?.();
+      }
+    }, [onLoadEnd, imageUrl]);
 
     const handleError = useCallback(() => {
       console.log('Event marker image failed to load:', imageUrl);
       // Still call onLoadEnd to stop tracking view changes
-      onLoadEnd?.();
+      if (!loadEndCalledRef.current) {
+        loadEndCalledRef.current = true;
+        setImageLoaded(true);
+        onLoadEnd?.();
+      }
     }, [imageUrl, onLoadEnd]);
 
     const containerStyle = [
@@ -63,6 +96,7 @@ const EventMarker = React.memo(
             source={{ uri: imageUrl, priority: FastImage.priority.high }}
             style={{ height: size, width: size, borderRadius: borderRadius }}
             resizeMode={FastImage.resizeMode.cover}
+            onLoad={handleLoadEnd}
             onLoadEnd={handleLoadEnd}
             onError={handleError}
           />
