@@ -143,10 +143,10 @@ const HomeScreen = () => {
   const SectionListFooter = useMemo(
     () => () => (
       <View>
-        <MapsBanner ref={lottieRef} isLoading={isLoading} />
+        <MapsBanner ref={lottieRef} isLoading={showSkeleton} />
       </View>
     ),
-    [isLoading],
+    [showSkeleton],
   );
 
   const SectionListFooterForeign = useMemo(() => () => <Spacer spacing={tabBarHeight + 74} />, [tabBarHeight]);
