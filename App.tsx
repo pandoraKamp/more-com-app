@@ -233,9 +233,15 @@ function App(): React.JSX.Element {
     // Initialize Firebase Crashlytics
     const initializeCrashlytics = async () => {
       try {
-        // Enable Crashlytics collection - once set to true, all reports are automatically sent
-        // Note: After the first time this is set to true, you cannot use checkForUnsentReports()
-        // or sendUnsentReports() as reports are sent automatically
+        // Disable Crashlytics in debug builds to avoid polluting production dashboard
+        if (__DEV__) {
+          await crashlytics().setCrashlyticsCollectionEnabled(false);
+          console.log('🚫 Crashlytics collection disabled in development mode');
+          return;
+        }
+
+        // Enable Crashlytics collection only in production builds
+        // Once set to true, all reports are automatically sent
         const isEnabled = crashlytics().isCrashlyticsCollectionEnabled;
 
         if (!isEnabled) {
@@ -248,7 +254,7 @@ function App(): React.JSX.Element {
         // Log some test data to verify Crashlytics is working
         crashlytics().log('App started successfully');
         crashlytics().setAttribute('app_version', '1.1');
-        crashlytics().setAttribute('environment', __DEV__ ? 'development' : 'production');
+        crashlytics().setAttribute('environment', 'production');
 
         // Set user identifier if logged in
         if (user?.userName) {
