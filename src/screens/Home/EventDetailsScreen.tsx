@@ -83,8 +83,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
     }
     return url || '';
   }, [urlFromRoute, url, selectedCountry, selectedCode]);
-  
-  const [currentUrl, setCurrentUrl] = useState<string>(initialUrl);
+  const [currentUrl, setCurrentUrl] = useState<string>(url ? url : initialUrl);
   const [canGoBack, setCanGoBack] = useState(false);
   const [cookiesReady, setCookiesReady] = useState(false);
   const [webViewLoading, setWebViewLoading] = useState(true);
