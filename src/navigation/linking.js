@@ -54,6 +54,13 @@ export const linking = {
               HelpCenter: 'help',
               Terms: 'terms',
               PrivacyNotice: 'privacy',
+              Notifications: 'notifications',
+              NotificationDetailsScreen: {
+                path: 'notification/:notificationId?',
+                parse: {
+                  notificationId: (notificationId) => notificationId,
+                },
+              },
             },
           },
         },
