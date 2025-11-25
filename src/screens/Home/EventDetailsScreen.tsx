@@ -79,6 +79,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const initialUrl = useMemo(() => {
     if (urlFromRoute) {
       // Construct full URL from the path segment after /tickets/
+      if (urlFromRoute.includes('order-details')) return `${Config.MINI_SITE_URL}/${urlFromRoute}`;
       return `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedCode}/tickets/${urlFromRoute}`;
     }
     return url || '';
