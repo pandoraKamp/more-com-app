@@ -17,7 +17,7 @@ import { AppEventsLogger } from 'react-native-fbsdk-next';
 import { MMKV } from 'react-native-mmkv';
 
 import MemoryCache from '@utils/MemoryCache';
-import { configureLocale } from '@utils/localizationUtils';
+import { configureLocale, configureLocaleSync } from '@utils/localizationUtils';
 import { useUserStore, useAuthStore, useEventStore } from '@store';
 import { setupAuthInterceptors } from '@api/authInterceptor';
 import { setRefreshing, setRefreshPromise, isCurrentlyRefreshing } from '@api/tokenRefreshManager';
@@ -32,6 +32,7 @@ import NoInternetScreen from '@screens/NoInternetScreen';
 
 import { Theme } from '@theme';
 import { countries } from './src/constants/home';
+import { AvailableCountries } from './src/store/useUserStore';
 
 // MMKV storage for Meta SDK
 const metaStorage = new MMKV({
@@ -84,6 +85,7 @@ function App(): React.JSX.Element {
   const lastDataRefetch = useRef<number>(0);
   const { isRefetching, refetchAllData } = useEventStore();
   const metaSdkInitialized = useRef(false);
+  const localeInitialized = useRef(false);
   // Monitor network connection with reachability check
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener((state) => {
@@ -199,29 +201,40 @@ function App(): React.JSX.Element {
     return () => subscription.remove();
   }, []);
 
+  // Initialize country and locale on first mount
   useEffect(() => {
-    if (!selectedCountry) {
-      //get user's country
-      const userCountry = RNLocalize.getCountry();
-      //if user's country is supported by more.com (Belgium, Greece, Bulgaria, Croatia, Cyprus, Netherlands, Romania, Potugal, Luxemburg)
-      //set the selectedCountry to the user's country
-      //else set the country to Greece
-      countries.some((country) => country.countryCode === userCountry)
-        ? setSelectedCountry(userCountry)
-        : setSelectedCountry('GR');
-    }
-  }, [selectedCountry]);
+    // Only run once on initial mount
+    if (localeInitialized.current) return;
+    localeInitialized.current = true;
 
+    // Determine the country (use stored value or detect from device)
+    let country: AvailableCountries = selectedCountry;
+    if (!country || country === 'GR') {
+      const userCountry = RNLocalize.getCountry();
+      const detectedCountry = countries.find((c) => c.countryCode === userCountry);
+      country = (detectedCountry?.countryCode as AvailableCountries) || 'GR';
+      if (country !== selectedCountry) {
+        setSelectedCountry(country);
+      }
+    }
+
+    // Initialize locale if not already set
+    if (!selectedLanguage.code || selectedLanguage.code === '') {
+      // Set locale synchronously first to prevent English flash
+      const locale = configureLocaleSync(country);
+      tx.setCurrentLocale(locale);
+      setSelectedLanguage({ code: locale, name: '', localized_name: '', rtl: false });
+      // Then fetch full locale data asynchronously
+      configureLocale(setSelectedLanguage, country);
+    }
+  }, []);
+
+  // Handle user-initiated language changes
   useEffect(() => {
-    //check if user has changed the language
     if (selectedLanguage.code && selectedLanguage.code !== '') {
       tx.setCurrentLocale(selectedLanguage.code);
-    } else if (selectedCountry) {
-      //if not, set the language based on the device locale and selected country
-      //only run this after selectedCountry is set
-      configureLocale(setSelectedLanguage, selectedCountry);
     }
-  }, [selectedLanguage.code, selectedCountry]);
+  }, [selectedLanguage.code]);
   useEffect(() => {
     DeviceInfo.getManufacturer().then((m) => {
       const huawei = m.toLowerCase() === 'huawei';
