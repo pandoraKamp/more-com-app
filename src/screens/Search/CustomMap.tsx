@@ -1,4 +1,4 @@
-import React, { forwardRef, useCallback, useMemo, useRef, useState, useEffect } from 'react';
+import React, { forwardRef, useCallback, useMemo, useRef, useEffect } from 'react';
 import { Platform, StyleSheet, Dimensions } from 'react-native';
 import MapView from 'react-native-map-clustering';
 import { Marker } from 'react-native-maps';
@@ -45,11 +45,22 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   const lastAdjustedEventIdRef = useRef<number | null>(null);
   const isAdjustingRef = useRef(false);
   const initialAnimationCompleteRef = useRef(false);
-  const [loadedImages, setLoadedImages] = useState<Set<number | string>>(new Set());
-  const loadedImagesRef = useRef<Set<number | string>>(new Set());
+  const isMarkerPressRef = useRef(false);
 
   const SCREEN_HEIGHT = Dimensions.get('window').height;
   const SCREEN_WIDTH = Dimensions.get('window').width;
+  const [mapIsReallyReady, setMapIsReallyReady] = React.useState(false);
+  const [loadedMarkers, setLoadedMarkers] = React.useState<Set<number>>(new Set());
+  const [loadedClusters, setLoadedClusters] = React.useState<Set<string>>(new Set());
+
+  const handleMapReady = () => {
+    // Wait one frame so the GL surface is actually mounted
+    requestAnimationFrame(() => {
+      setMapIsReallyReady(true);
+    });
+
+    onMapReady?.();
+  };
 
   // Carousel occupies bottom area:
   // - Carousel height: 110-120px (Platform dependent)
@@ -112,12 +123,11 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
         return false;
       }
       // Use effectiveLatMin to exclude markers behind carousel
-      const isVisible = (
+      const isVisible =
         venue.latitude >= effectiveLatMin &&
         venue.latitude <= latMax &&
         venue.longitude >= lngMin &&
-        venue.longitude <= lngMax
-      );
+        venue.longitude <= lngMax;
 
       return isVisible;
     });
@@ -139,10 +149,10 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       previousTotal: props.visibleEvents.length,
     });
 
-    // If no visible events found, clear them (unless we're in the middle of a map adjustment)
+    // If no visible events found, clear them (unless we're in the middle of a map adjustment or marker press)
     if (visibleEventIds.length === 0) {
-      // Only keep previous events during brief map adjustments to prevent flickering
-      if (isAdjustingRef.current) {
+      // Only keep previous events during brief map adjustments or marker presses to prevent flickering
+      if (isAdjustingRef.current || isMarkerPressRef.current) {
         return;
       }
       setVisibleEvents([]);
@@ -386,59 +396,49 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   const renderUserMarker = useMemo(() => {
     if (!userLocation) return null;
     return userLocation ? (
-      <Marker coordinate={userLocation} zIndex={1000} tracksViewChanges={false}>
+      <Marker coordinate={userLocation} zIndex={1000} tracksViewChanges={true}>
         <CustomUserMarker />
       </Marker>
     ) : null;
   }, [userLocation]);
 
-  const handleImageLoadEnd = useCallback((eventId: number) => {
-    loadedImagesRef.current.add(eventId);
-    setLoadedImages((prev) => {
-      const next = new Set(prev);
-      next.add(eventId);
-      return next;
+  const handleMarkerLoadEnd = useCallback((eventId: number) => {
+    // Use requestAnimationFrame to ensure the state update happens in the next frame
+    // This fixes Android rendering issues where immediate updates don't trigger re-renders
+    requestAnimationFrame(() => {
+      setLoadedMarkers((prev) => {
+        const newSet = new Set(prev);
+        newSet.add(eventId);
+        return newSet;
+      });
     });
   }, []);
 
-  const handleClusterImageLoadEnd = useCallback((imageUrl: string) => {
-    loadedImagesRef.current.add(imageUrl);
-    setLoadedImages((prev) => {
-      const next = new Set(prev);
-      next.add(imageUrl);
-      return next;
-    });
-  }, []);
-
-  const renderMarkers = useMemo(() => {
+  const renderMarkers = () => {
     return points.map((point, index) => {
-      const { eventId, venueId, coordinates } = point;
+      const { eventId, coordinates } = point;
       const isSelected = selectedEventId === eventId;
       const event = events?.byId[eventId];
       const imageUrl = event?.imageUrl;
+      const hasLoaded = loadedMarkers.has(eventId);
 
-      // On Android, we MUST track view changes initially to allow images to render.
-      // Once the image has loaded (tracked via loadedImages), we can stop tracking
-      // to improve performance. Exception: always track when selected for size changes.
-      // On iOS, we can be more conservative since it handles images better.
-      const shouldTrackViewChanges = Platform.OS === 'android'
-        ? (imageUrl && !loadedImages.has(eventId)) || isSelected
-        : false;
+      // On Android, changing the key forces a fresh render when image loads
+      // This is necessary because tracksViewChanges alone doesn't trigger proper re-renders
+      const markerKey = Platform.OS === 'android'
+        ? `marker-${eventId}-${isSelected ? 'selected' : 'default'}-${hasLoaded ? 'loaded' : 'loading'}`
+        : `marker-${eventId}-${isSelected ? 'selected' : 'default'}`;
 
-      // Force marker re-render on Android when image loads by changing the key
-      // This ensures a fresh snapshot is taken with the loaded image
-      const markerKey = Platform.OS === 'android' && loadedImages.has(eventId)
-        ? `marker-${eventId}-loaded`
-        : `marker-${eventId}`;
+      // Always use dynamic tracking: true until loaded, then false
+      // This allows images to render on Android while still optimizing performance
+      const shouldTrackChanges = !hasLoaded;
 
       return (
         <Marker
           key={markerKey}
           coordinate={coordinates}
+          identifier={`event-${eventId}`}
           zIndex={index}
-          tracksViewChanges={shouldTrackViewChanges}
-          eventId={eventId}
-          venueId={venueId}
+          tracksViewChanges={shouldTrackChanges}
           tracksInfoWindowChanges={false}
           onPress={() => onMarkerPress(eventId)}
           hitSlop={{ top: 10, left: 10, right: 10, bottom: 10 }}
@@ -446,111 +446,197 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
           <EventMarker
             selected={isSelected}
             imageUrl={imageUrl}
-            onLoadEnd={() => handleImageLoadEnd(eventId)}
+            onLoadEnd={() => handleMarkerLoadEnd(eventId)}
           />
         </Marker>
       );
     });
-    // Note: onMarkerPress is intentionally not in deps to avoid circular dependency
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [points, selectedEventId, loadedImages, handleImageLoadEnd, events.byId]);
+  };
 
-  const renderCluster = useCallback(
-    (cluster) => {
-      const { id, geometry, onPress, properties } = cluster;
-      const pointCount = properties.point_count;
-      const coordinate = {
-        latitude: geometry.coordinates[1],
-        longitude: geometry.coordinates[0],
-      };
-      let leaves: any[] = [];
-
-      try {
-        if (superClusterRef.current) {
-          leaves = superClusterRef.current.getLeaves(id, Infinity);
-        }
-      } catch (e) {
-        // When cluster is outdated — do not render it
-        console.warn('No cluster with the specified id:', id);
-        return null;
-      }
-      const leafEventId = leaves[0].properties?.eventId;
-
-      // Try to find the selected event in the cluster using coordinate matching since eventId might not be preserved
-      const isClusterSelected = leaves.some((leaf: any) => {
-        // First check if eventId exists anywhere in the structure
-        if (leaf.properties?.eventId === selectedEventId || leaf.eventId === selectedEventId) {
-          return true;
-        }
-
-        // Fallback: match by coordinates since we know the selected event's coordinates
-        if (selectedEventId) {
-          const selectedPoint = points.find((p) => p.eventId === selectedEventId);
-          if (selectedPoint) {
-            const leafCoord = leaf.geometry?.coordinates || leaf.properties?.coordinates;
-            if (leafCoord && leafCoord.length >= 2) {
-              const coordsMatch =
-                Math.abs(leafCoord[1] - selectedPoint.coordinates.latitude) < 0.0001 &&
-                Math.abs(leafCoord[0] - selectedPoint.coordinates.longitude) < 0.0001;
-              return coordsMatch;
-            }
-          }
-        }
-        return false;
+  const handleClusterLoadEnd = useCallback((clusterId: string) => {
+    // Use requestAnimationFrame to ensure the state update happens in the next frame
+    // This fixes Android rendering issues where immediate updates don't trigger re-renders
+    requestAnimationFrame(() => {
+      setLoadedClusters((prev) => {
+        const newSet = new Set(prev);
+        newSet.add(clusterId);
+        return newSet;
       });
+    });
+  }, []);
 
-      const allSameVenue = leaves.every(
-        (leaf: any) =>
-          leaf.properties?.coordinate?.latitude === leaves[0]?.properties?.coordinate?.latitude &&
-          leaf.properties?.coordinate?.longitude === leaves[0]?.properties?.coordinate?.longitude,
-      );
-      const onClusterPress = () => {
-        if (allSameVenue && leaves.length > 0) {
-          const eventId = leaves[0].properties?.eventId;
-          if (eventId) {
-            onMarkerPress(eventId);
-          }
-        } else {
-          onPress(cluster);
+const renderCluster = (cluster) => {
+  const { id, geometry, onPress, properties } = cluster;
+  const pointCount = properties.point_count;
+  const coordinate = {
+    latitude: geometry.coordinates[1],
+    longitude: geometry.coordinates[0],
+  };
+
+  let leaves = [];
+  try {
+    if (superClusterRef.current) {
+      // getLeaves may throw if the cluster is outdated; keep try/catch
+      leaves = superClusterRef.current.getLeaves(id, Infinity) || [];
+    }
+  } catch (e) {
+    console.warn('[CustomMap] renderCluster: getLeaves failed for id', id, e);
+    leaves = [];
+  }
+
+  // helper: try to extract eventId from any likely shape
+  const extractEventIdFromFeature = (feature) => {
+    if (!feature) return null;
+    // common location in your code: properties.eventId
+    if (feature.properties?.eventId) return feature.properties.eventId;
+    // sometimes eventId placed directly at top-level
+    if (feature.eventId) return feature.eventId;
+    // some cluster/feature shapes have `properties.identifier` like 'event-12345'
+    const ident = feature.properties?.identifier || feature.identifier;
+    if (ident && typeof ident === 'string') {
+      const m = ident.match(/event-(\d+)/);
+      if (m) return Number(m[1]);
+    }
+    return null;
+  };
+
+  // Try to get an event id from leaves first
+  let leafEventId: number | null = null;
+  if (leaves.length > 0) {
+    for (let i = 0; i < leaves.length; i++) {
+      const maybe = extractEventIdFromFeature(leaves[i]);
+      if (maybe) {
+        leafEventId = maybe;
+        break;
+      }
+    }
+  }
+
+  // If no eventId in leaves, try cluster.properties
+  if (!leafEventId) {
+    leafEventId = extractEventIdFromFeature({ properties, identifier: properties?.identifier });
+  }
+
+  // Last-resort: coordinate matching against points array (approx equality)
+  if (!leafEventId && leaves.length > 0 === false) {
+    // If there are no leaves, try to find a matching point by coordinate
+    const match = points.find(
+      (p) =>
+        Math.abs(p.coordinates.latitude - coordinate.latitude) < 0.0001 &&
+        Math.abs(p.coordinates.longitude - coordinate.longitude) < 0.0001,
+    );
+    if (match) leafEventId = match.eventId;
+  }
+
+  // Check if selected event is in this cluster
+  const isClusterSelected = leaves.some((leaf: any) => {
+    const maybe = extractEventIdFromFeature(leaf);
+    if (maybe && selectedEventId === maybe) return true;
+
+    // fallback: coordinate match for the selectedEvent
+    if (selectedEventId) {
+      const selectedPoint = points.find((p) => p.eventId === selectedEventId);
+      if (selectedPoint) {
+        const leafCoord = leaf.geometry?.coordinates || leaf.properties?.coordinates;
+        if (leafCoord && leafCoord.length >= 2) {
+          return (
+            Math.abs(leafCoord[1] - selectedPoint.coordinates.latitude) < 0.0001 &&
+            Math.abs(leafCoord[0] - selectedPoint.coordinates.longitude) < 0.0001
+          );
         }
-      };
+      }
+    }
+    return false;
+  });
 
-      const clusterImageUrl = events.byId?.[leafEventId]?.imageUrl;
+  const allSameVenue =
+    leaves.length > 0 &&
+    leaves.every(
+      (leaf: any) =>
+        leaf.properties?.coordinate?.latitude === leaves[0]?.properties?.coordinate?.latitude &&
+        leaf.properties?.coordinate?.longitude === leaves[0]?.properties?.coordinate?.longitude,
+    );
 
-      // On Android, we need to track view changes in these scenarios:
-      // 1. While the image is loading (!loadedImages.has(clusterImageUrl))
-      // 2. When the cluster is selected (to re-render with new size)
-      // If no imageUrl exists, we should not track view changes
-      const shouldTrackViewChanges = Platform.OS === 'android' && (
-        (clusterImageUrl && !loadedImages.has(clusterImageUrl)) || isClusterSelected
+  const onClusterPress = () => {
+    console.log('[CustomMap] Cluster pressed: id', id, 'pointCount', pointCount, 'leaves', leaves.length, 'leafEventId', leafEventId);
+
+    // If all leaves share same venue or we were able to extract an eventId, treat as marker press
+    if (allSameVenue && leaves.length > 0) {
+      const eventId = extractEventIdFromFeature(leaves[0]) || leafEventId;
+      if (eventId) {
+        onMarkerPress(eventId);
+        return;
+      }
+    }
+
+    // If this cluster is effectively a single marker (pointCount <= 1 or we found an eventId), try marker press
+    if (pointCount <= 1 || leafEventId) {
+      if (leafEventId) {
+        onMarkerPress(leafEventId);
+        return;
+      }
+
+      // fallback: try parsing properties.identifier
+      const parsedFromProps = (() => {
+        const ident = properties?.identifier;
+        if (ident && typeof ident === 'string') {
+          const m = ident.match(/event-(\d+)/);
+          if (m) return Number(m[1]);
+        }
+        return null;
+      })();
+
+      if (parsedFromProps) {
+        onMarkerPress(parsedFromProps);
+        return;
+      }
+
+      // If we still don't have an id, attempt coordinate match
+      const match = points.find(
+        (p) =>
+          Math.abs(p.coordinates.latitude - coordinate.latitude) < 0.0001 &&
+          Math.abs(p.coordinates.longitude - coordinate.longitude) < 0.0001,
       );
+      if (match?.eventId) {
+        onMarkerPress(match.eventId);
+        return;
+      }
+    }
 
-      // Force marker re-render on Android when image loads by changing the key
-      // This ensures a fresh snapshot is taken with the loaded image
-      const clusterKey = Platform.OS === 'android' && clusterImageUrl && loadedImages.has(clusterImageUrl)
-        ? `cluster-${id}-loaded`
-        : `cluster-${id}`;
+    // Otherwise, treat it as a real cluster and expand
+    onPress(cluster);
+  };
 
-      return (
-        <Marker
-          key={clusterKey}
-          coordinate={coordinate}
-          onPress={onClusterPress}
-          tracksViewChanges={shouldTrackViewChanges}
-          hitSlop={{ top: 10, left: 10, right: 10, bottom: 10 }}
-        >
-          <ClusterMarker
-            pointCount={pointCount}
-            selected={isClusterSelected}
-            key={`cluster-marker-${id}-${isClusterSelected}`}
-            imageUrl={clusterImageUrl}
-            onLoadEnd={() => clusterImageUrl && handleClusterImageLoadEnd(clusterImageUrl)}
-          />
-        </Marker>
-      );
-    },
-    [selectedEventId, loadedImages, handleClusterImageLoadEnd, events.byId, points],
+  const clusterImageUrl = events.byId?.[leafEventId || '']?.imageUrl;
+  const clusterId = `${id}-${isClusterSelected}`;
+  const hasLoaded = loadedClusters.has(clusterId);
+
+  const clusterKey = Platform.OS === 'android'
+    ? `cluster-${clusterId}-${hasLoaded ? 'loaded' : 'loading'}`
+    : `cluster-${clusterId}`;
+
+  const shouldTrackChanges = !hasLoaded;
+
+  return (
+    <Marker
+      key={clusterKey}
+      coordinate={coordinate}
+      onPress={onClusterPress}
+      tracksViewChanges={shouldTrackChanges}
+      hitSlop={{ top: 10, left: 10, right: 10, bottom: 10 }}
+    >
+      <ClusterMarker
+        pointCount={pointCount}
+        selected={isClusterSelected}
+        key={`cluster-marker-${clusterId}`}
+        imageUrl={clusterImageUrl}
+        onLoadEnd={() => handleClusterLoadEnd(clusterId)}
+      />
+    </Marker>
   );
+};
+
 
   const onMarkerPress = useCallback(
     (eventId: number) => {
@@ -560,6 +646,9 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
         isInVisibleEvents: props.visibleEvents.includes(eventId),
         isUserSwiping: props.isUserSwipingRef?.current,
       });
+
+      // Set flag to prevent clearing visible events during recalculation
+      isMarkerPressRef.current = true;
 
       // Clear the swipe flag immediately - user has stopped swiping and tapped a marker
       if (props.isUserSwipingRef?.current) {
@@ -584,6 +673,11 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
 
       setSelectedEventId(eventId);
       setShowEvents(true);
+
+      // Clear the flag after a brief delay to allow recalculation to complete
+      setTimeout(() => {
+        isMarkerPressRef.current = false;
+      }, 500);
     },
     [setSelectedEventId, setShowEvents, props.visibleEvents, events.byId, venues.byId, ref],
   );
@@ -627,7 +721,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       showsUserLocation={false}
       renderCluster={renderCluster}
       onRegionChangeComplete={handleRegionChange}
-      onMapReady={onMapReady}
+      onMapReady={handleMapReady}
       rotateEnabled={false}
       spiralEnabled={false}
       clusteringEnabled={true}
@@ -638,7 +732,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       mapType={Platform.OS === 'ios' ? appleMapType : 'standard'}
       userInterfaceStyle="light"
     >
-      {renderMarkers}
+      {mapIsReallyReady ? renderMarkers() : null}
       {renderUserMarker}
     </MapView>
   );

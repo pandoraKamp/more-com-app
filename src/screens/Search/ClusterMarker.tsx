@@ -42,19 +42,24 @@ const ClusterMarker = React.memo(
       }
     }, [selected]);
 
-    // Fallback for Android: If onLoadEnd hasn't been called within a reasonable time,
-    // call it anyway to prevent markers from being stuck with tracksViewChanges=true
-    // This is especially important when loading from deeplinks or when images are cached
+    // Reset loadEndCalled when imageUrl changes (e.g., when navigating back to screen)
     useEffect(() => {
-      if (Platform.OS === 'android' && imageUrl && !loadEndCalledRef.current) {
-        const timeout = setTimeout(() => {
+      loadEndCalledRef.current = false;
+    }, [imageUrl]);
+
+    // Immediate callback for cached images and fallback timeout
+    // This is critical for deeplink scenarios where images might be cached or slow to load
+    useEffect(() => {
+      if (imageUrl && !loadEndCalledRef.current) {
+        // For cached images, call immediately
+        const immediateTimeout = setTimeout(() => {
           if (!loadEndCalledRef.current) {
             loadEndCalledRef.current = true;
             onLoadEnd?.();
           }
-        }, 1500); // 1.5 second timeout for Android
+        }, 100); // Very short delay to allow onLoad to fire first if it's going to
 
-        return () => clearTimeout(timeout);
+        return () => clearTimeout(immediateTimeout);
       }
     }, [imageUrl, onLoadEnd]);
 
@@ -70,7 +75,6 @@ const ClusterMarker = React.memo(
     };
 
     const handleError = () => {
-      console.log('Cluster image failed to load:', imageUrl);
       // Still call onLoadEnd to stop tracking view changes
       if (!loadEndCalledRef.current) {
         loadEndCalledRef.current = true;
@@ -85,7 +89,7 @@ const ClusterMarker = React.memo(
         width: size,
         borderRadius: borderRadius,
         borderColor: selected ? Theme.colors.purple[500] : Theme.colors.white,
-        overflow: 'hidden',
+        overflow: 'hidden' as const,
       },
     ];
 
@@ -99,7 +103,6 @@ const ClusterMarker = React.memo(
             style={{ height: size, width: size, borderRadius }}
             resizeMode={FastImage.resizeMode.cover}
             onLoad={handleLoadEnd}
-            onLoadEnd={handleLoadEnd}
             onError={handleError}
           />
         ) : null}

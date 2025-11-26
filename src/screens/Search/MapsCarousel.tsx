@@ -65,9 +65,6 @@ const MapsCarousel = (props: MapsCarouselProps) => {
   
   // In the effect that does programmatic scrolls:
   useEffect(() => {
-    if (isUserSwipingRef.current) {
-      return;
-    }
 
     // Check if visibleEvents actually changed (deep comparison)
     const eventsChanged =
@@ -85,25 +82,43 @@ const MapsCarousel = (props: MapsCarouselProps) => {
       return;
     }
 
+    // If visible events changed, we must scroll to keep carousel in sync
+    // even if the index number stays the same (different data at same index)
+    const forceScroll = eventsChanged && index !== -1;
+
+    // Skip scroll if user is swiping UNLESS events changed (zoom/pan scenario)
+    if (isUserSwipingRef.current && !forceScroll) {
+      return;
+    }
+
     // Only scroll if:
     // 1. The selected event ID changed, OR
-    // 2. The visible events array changed (which might affect the index)
-    const shouldScroll = index !== -1 && (selectedEventId !== lastScrolledEventIdRef.current || eventsChanged);
+    // 2. The visible events array changed (which might affect the index) OR
+    // 3. The index changed
+    const indexChanged = index !== lastScrolledIndexRef.current;
+    const shouldScroll = index !== -1 && (selectedEventId !== lastScrolledEventIdRef.current || eventsChanged || indexChanged);
 
     if (shouldScroll) {
       // Mark that we're doing a programmatic scroll
       isProgrammaticScrollingRef.current = true;
 
-      ref.current?.scrollTo({ index, animated: false });
+      // When events changed, delay the scroll slightly to ensure carousel has processed the new data
+      const scrollDelay = eventsChanged ? 100 : 0;
 
-      // Update refs to track this scroll
-      lastScrolledIndexRef.current = index;
-      lastScrolledEventIdRef.current = selectedEventId;
-
-      // Clear the flag after a delay (300ms to ensure scroll completes)
       setTimeout(() => {
-        isProgrammaticScrollingRef.current = false;
-      }, 300);
+        if (ref.current) {
+          (ref.current as any).scrollTo({ index, animated: false });
+
+          // Update refs to track this scroll
+          lastScrolledIndexRef.current = index;
+          lastScrolledEventIdRef.current = selectedEventId;
+        }
+
+        // Clear the flag after scroll completes
+        setTimeout(() => {
+          isProgrammaticScrollingRef.current = false;
+        }, 300);
+      }, scrollDelay);
     }
   }, [selectedEventId, visibleEvents]);
 
@@ -212,6 +227,14 @@ const MapsCarousel = (props: MapsCarouselProps) => {
     [swipingRef],
   );
 
+  // Calculate initial index based on selected event
+  const initialIndex = useMemo(() => {
+    if (!selectedEventId) return 0;
+    const index = visibleEvents.indexOf(selectedEventId);
+    const calculatedIndex = index === -1 ? 0 : index;
+    return calculatedIndex;
+  }, [selectedEventId, visibleEvents]);
+
   return (
     <View style={[styles.floatingList, { height: CAROUSEL_HEIGHT, bottom: bottom + 40 }]} pointerEvents="box-none">
       {visibleEvents.length === 1 ? (
@@ -220,7 +243,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
         <Carousel
           ref={ref}
           vertical={false}
-          loop={visibleEvents.length > 2}
+          loop={true}
           autoPlay={false}
           data={visibleEvents}
           width={PAGE_WIDTH}
@@ -231,6 +254,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
           pagingEnabled={true}
           modeConfig={modeConfig}
           windowSize={Math.min(visibleEvents.length, 10)}
+          defaultIndex={initialIndex}
           onSnapToItem={onSnapToItem}
           renderItem={renderItem}
           onProgressChange={onProgressChange}
