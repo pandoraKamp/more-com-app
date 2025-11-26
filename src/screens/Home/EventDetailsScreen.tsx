@@ -73,17 +73,42 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
     }
     
     return `${category}/${eventId}`;
-  }, [route?.params]);
+  }, [route?.params?.category, route?.params?.eventGroupId]);
   
+  // Track the last route params we processed to detect new deep links
+  const lastProcessedRouteParams = useRef<string | undefined>(undefined);
+
   // Construct URL from event ID or use store URL
   const initialUrl = useMemo(() => {
+    // If we have route params (deep link), construct the URL from them
     if (urlFromRoute) {
-      // Construct full URL from the path segment after /tickets/
-      if (urlFromRoute.includes('order-details')) return `${Config.MINI_SITE_URL}/${urlFromRoute}`;
-      return `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedCode}/tickets/${urlFromRoute}`;
+      const routeUrl = urlFromRoute.includes('order-details')
+        ? `${Config.MINI_SITE_URL}/${urlFromRoute}`
+        : `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedCode}/tickets/${urlFromRoute}`;
+
+      // Check if this is a NEW deep link (route params changed)
+      const isNewDeepLink = lastProcessedRouteParams.current !== urlFromRoute;
+
+      if (isNewDeepLink) {
+        // New deep link - use it and update the tracker
+        lastProcessedRouteParams.current = urlFromRoute;
+        return routeUrl;
+      }
+
+      // Same route params - check if store URL has changed (in-app navigation)
+      if (url && url !== routeUrl) {
+        // Store URL changed, so it's in-app navigation - use store URL
+        return url;
+      }
+
+      // No change, use route URL
+      return routeUrl;
     }
+
+    // No route params, use store URL (normal in-app navigation)
+    lastProcessedRouteParams.current = undefined;
     return url || '';
-  }, [urlFromRoute, url, selectedCountry, selectedCode]);
+  }, [url, urlFromRoute, selectedCountry, selectedCode]);
   const [currentUrl, setCurrentUrl] = useState<string>(url ? url : initialUrl);
   const [canGoBack, setCanGoBack] = useState(false);
   const [cookiesReady, setCookiesReady] = useState(false);
@@ -155,13 +180,14 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
     return `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedCode}/tickets/`;
   }, [selectedCode, selectedCountry]);
 
-  // Set the URL in store when coming from deep link
+  // Update currentUrl when initialUrl changes (e.g., when navigating to a different event)
   useEffect(() => {
-    if (urlFromRoute && initialUrl) {
-      setStoreUrl(initialUrl);
+    if (initialUrl && initialUrl !== currentUrl) {
       setCurrentUrl(initialUrl);
+      // Also update the store URL to keep them in sync
+      setStoreUrl(initialUrl);
     }
-  }, [urlFromRoute, initialUrl]);
+  }, [initialUrl]);
 
   useEffect(() => {
     if (Platform.OS === 'android') {

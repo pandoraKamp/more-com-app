@@ -50,10 +50,6 @@ export const linking = {
               Profile: '',
               MyProfile: 'my-profile',
               AccountSettings: 'account-settings',
-              GeneralSettings: 'general-settings',
-              HelpCenter: 'help',
-              Terms: 'terms',
-              PrivacyNotice: 'privacy',
               Notifications: 'notifications',
               NotificationDetailsScreen: {
                 path: 'notification/:notificationId?',

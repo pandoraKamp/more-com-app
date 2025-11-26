@@ -3,14 +3,14 @@ import React, { useEffect } from 'react';
 import { Platform, StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
+import { getFocusedRouteNameFromRoute, StackActions } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { useT } from '@transifex/react';
 import { MoreIcons } from '@components/icons';
 import { Theme } from '@theme';
 import { navigationEvents, NAVIGATION_EVENTS } from './navigationEvents';
-import { useEventStore } from '@store';
+import { useAuthStore, useEventStore } from '@store';
 
 // Screens
 import LoginPromptScreen from '@screens/LoginPromptScreen';
@@ -24,6 +24,7 @@ import HomeStack from './HomeStack';
 import Notifications from '@screens/Profile/Settings/NotificationsScreen';
 import SelectCountry from '@screens/Profile/Settings/SelectCountry';
 import HelpCenter from '@screens/Profile/Support/HelpCenter';
+import NotificationDetailsScreen from '@screens/Profile/Settings/NotificationDetailsScreen';
 
 //Components
 import ProfileBottomNavigationButton from '@screens/Profile/ProfileBottomNavigationButton';
@@ -61,6 +62,11 @@ export const AuthenticatedNavigator = ({ isAuthenticated, children, tabName }) =
             options={{ animation: 'none' }}
           />
           <Stack.Screen name={PROFILE_ROUTES.NOTIFICATIONS} component={Notifications} options={{ animation: 'fade' }} />
+          <Stack.Screen
+            name={PROFILE_ROUTES.NOTIFICATION_DETAILS}
+            component={NotificationDetailsScreen}
+            options={{ animation: 'fade' }}
+          />
           <Stack.Screen name={PROFILE_ROUTES.HELP_CENTER} component={HelpCenter} options={{ animation: 'none' }} />
         </>
       )}
@@ -73,7 +79,7 @@ const Tab = createBottomTabNavigator();
 export default function MainNavigator() {
   const t = useT();
   const insets = useSafeAreaInsets();
-
+  const { isAuthenticated } = useAuthStore();
   // Register listener in MainNavigator so it's always active (SearchStack may not be mounted)
   useEffect(() => {
     const handleGlobalTabPress = (data: any) => {
@@ -87,7 +93,7 @@ export default function MainNavigator() {
     };
   }, []);
 
-  const tabBarVisibility = (route) => {
+  const tabBarVisibility = (route, isAuthenticated) => {
     const routeName = getFocusedRouteNameFromRoute(route) ?? 'Home';
     if (
       routeName === 'Profile' ||
@@ -98,7 +104,9 @@ export default function MainNavigator() {
       routeName === 'Orders' ||
       routeName === 'Favourites' ||
       routeName === 'Login' ||
-      routeName === 'LoginErrorScreen'
+      routeName === 'LoginErrorScreen' ||
+      (routeName === 'MyProfile' && !isAuthenticated) ||
+      (routeName === 'SettingsLandingScreen' && !isAuthenticated)
     ) {
       return {};
     }
@@ -111,7 +119,11 @@ export default function MainNavigator() {
       initialRouteName="Home"
       screenOptions={({ route }) => ({
         tabBarHideOnKeyboard: true,
-        tabBarStyle: [styles.tabBarContainer, tabBarVisibility(route), { height: Platform.OS === 'ios' ? 88 : 76 }],
+        tabBarStyle: [
+          styles.tabBarContainer,
+          tabBarVisibility(route, isAuthenticated),
+          { height: Platform.OS === 'ios' ? 88 : 76 },
+        ],
         tabBarItemStyle: styles.itemContainer,
         tabBarActiveTintColor: Theme.colors.purple[500],
         tabBarInactiveTintColor: Theme.colors.grey[700],
@@ -189,8 +201,24 @@ export default function MainNavigator() {
           tabBarIcon: ({ color }) => <ProfileBottomNavigationButton color={color} />,
         }}
         listeners={({ navigation, route }: any) => ({
-          tabPress: () => {
-            navigation.navigate('ProfileStack', { screen: PROFILE_ROUTES.PROFILE });
+          tabPress: (e: any) => {
+            const state = navigation.getState();
+            const profileRoute = state.routes.find((r: any) => r.name === 'ProfileStack');
+
+            // Check if ProfileStack has nested screens
+            if (profileRoute?.state?.routes && profileRoute.state.routes.length > 1) {
+              e.preventDefault();
+
+              // Dispatch popToTop action to the ProfileStack
+              navigation.dispatch({
+                ...StackActions.popToTop(),
+                target: profileRoute.state.key,
+              });
+
+              // Then navigate to ensure tab is selected
+              navigation.navigate('ProfileStack');
+            }
+
             navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: route.name });
           },
         })}
