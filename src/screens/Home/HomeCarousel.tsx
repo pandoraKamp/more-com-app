@@ -81,11 +81,11 @@ const HomeCarousel = (props: Props) => {
         data={data}
         renderItem={renderItem}
         width={screenWidth}
+        height={(screenWidth - 32) / (16 / 9)}
         loop={true}
         enabled={data.length > 1}
         autoPlay={isFocused && !isLoading && data.length > 1}
         autoPlayInterval={4000}
-        containerStyle={{ maxHeight: 204 }}
         onScrollStart={() => setIsDragging(true)}
         onScrollEnd={() => setIsDragging(false)}
         onProgressChange={handleProgressChange}
@@ -146,13 +146,6 @@ const styles = StyleSheet.create({
   },
   mediumDots: { color: Theme.colors.grey[600], margin: 3.33, opacity: 1, size: 4.44 },
   smallDots: { color: Theme.colors.grey[600], margin: 3.33, opacity: 1, size: 2.22 },
-  imageWrapper: {
-    height: 204,
-    borderRadius: 8,
-    overflow: 'hidden',
-    position: 'relative',
-    width: '100%',
-  },
 });
 
 export default HomeCarousel;

@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import { Pressable } from 'react-native-gesture-handler';
@@ -31,33 +31,27 @@ const CarouselItem = memo(
     };
 
     return (
-      <Pressable style={{ paddingHorizontal: 16 }} onPress={handleOnPress}>
-        <View>
-          {!isImageLoaded && <CarouselItemSkeleton />}
-          <FastImage
-            source={{ uri, cache: FastImage.cacheControl.immutable }}
-            style={styles.image}
-            onLoadEnd={onLoad}
-            resizeMode={FastImage.resizeMode.cover}
-          />
-        </View>
+      <Pressable style={styles.container} onPress={handleOnPress}>
+        {!isImageLoaded && <CarouselItemSkeleton />}
+        <FastImage
+          source={{ uri, cache: FastImage.cacheControl.immutable }}
+          style={styles.image}
+          onLoadEnd={onLoad}
+          resizeMode={FastImage.resizeMode.cover}
+        />
       </Pressable>
     );
   },
 );
 
 const styles = StyleSheet.create({
-  image: {
-    height: 204,
-    borderRadius: 8,
-    overflow: 'hidden',
+  container: {
+    paddingHorizontal: 16,
   },
-  imageWrapper: {
-    height: 204,
-    borderRadius: 8,
-    overflow: 'hidden',
-    position: 'relative',
+  image: {
     width: '100%',
+    aspectRatio: 16 / 9,
+    borderRadius: 8,
   },
 });
 
