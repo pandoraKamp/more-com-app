@@ -9,12 +9,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import * as RNLocalize from 'react-native-localize';
 import DeviceInfo from 'react-native-device-info';
 import '@react-native-firebase/app'; // Initialize Firebase
-import crashlytics from '@react-native-firebase/crashlytics';
-import analytics from '@react-native-firebase/analytics';
-import * as Clarity from '@microsoft/react-native-clarity';
 import { Host } from 'react-native-portalize';
-import { AppEventsLogger } from 'react-native-fbsdk-next';
-import { MMKV } from 'react-native-mmkv';
 
 import MemoryCache from '@utils/MemoryCache';
 import { configureLocale, configureLocaleSync } from '@utils/localizationUtils';
@@ -23,7 +18,12 @@ import { setupAuthInterceptors } from '@api/authInterceptor';
 import { setRefreshing, setRefreshPromise, isCurrentlyRefreshing } from '@api/tokenRefreshManager';
 import { setupReactotronAxiosTracking } from './src/config/ReactotronConfig';
 import { isTokenExpired, shouldRefreshData, markDataRefreshed } from './src/helpers/appHelpers';
-import { initializeCampaignTracking, logEventWithAttribution } from '@utils/CampaignAttribution';
+import {
+  initializeCrashlytics,
+  initializeAnalytics,
+  initializeFacebookSDK,
+  initializeClarity
+} from './src/helpers/sdkInitializers';
 import './src/config/dayjsConfig'; // Initialize dayjs with locales
 
 import InitializationWrapper from './InitializationWrapper';
@@ -33,16 +33,6 @@ import NoInternetScreen from '@screens/NoInternetScreen';
 import { Theme } from '@theme';
 import { countries } from './src/constants/home';
 import { AvailableCountries } from './src/store/useUserStore';
-
-// MMKV storage for Meta SDK
-const metaStorage = new MMKV({
-  id: 'meta-sdk-storage',
-});
-
-// MMKV storage for Firebase Analytics
-const analyticsStorage = new MMKV({
-  id: 'firebase-analytics-storage',
-});
 
 tx.init({
   token: Config.TX_TOKEN,
@@ -78,7 +68,6 @@ function App(): React.JSX.Element {
     setIsHuaweiDevice,
     setFontScale,
   } = useUserStore();
-  const projectId = Config.CLARITY_APP_ID;
   const appState = useRef(AppState.currentState);
   const [isConnected, setIsConnected] = useState<boolean | null>(true);
   const lastRefreshAttempt = useRef<number>(0);
@@ -235,6 +224,7 @@ function App(): React.JSX.Element {
       tx.setCurrentLocale(selectedLanguage.code);
     }
   }, [selectedLanguage.code]);
+  
   useEffect(() => {
     DeviceInfo.getManufacturer().then((m) => {
       const huawei = m.toLowerCase() === 'huawei';
@@ -243,113 +233,11 @@ function App(): React.JSX.Element {
   }, [DeviceInfo]);
 
   useEffect(() => {
-    // Initialize Firebase Crashlytics
-    const initializeCrashlytics = async () => {
-      try {
-        // Disable Crashlytics in debug builds to avoid polluting production dashboard
-        if (__DEV__) {
-          await crashlytics().setCrashlyticsCollectionEnabled(false);
-          console.log('🚫 Crashlytics collection disabled in development mode');
-          return;
-        }
-
-        // Enable Crashlytics collection only in production builds
-        // Once set to true, all reports are automatically sent
-        const isEnabled = crashlytics().isCrashlyticsCollectionEnabled;
-
-        if (!isEnabled) {
-          await crashlytics().setCrashlyticsCollectionEnabled(true);
-          console.log('✅ Crashlytics collection enabled - reports will be sent automatically');
-        } else {
-          console.log('✅ Crashlytics already enabled - reports are sent automatically');
-        }
-
-        // Log some test data to verify Crashlytics is working
-        crashlytics().log('App started successfully');
-        crashlytics().setAttribute('app_version', '1.1');
-        crashlytics().setAttribute('environment', 'production');
-
-        // Set user identifier if logged in
-        if (user?.userName) {
-          crashlytics().setUserId(user.userName);
-          crashlytics().log(`User logged in: ${user.userName}`);
-        }
-
-        console.log('✅ Crashlytics initialized successfully');
-      } catch (error) {
-        console.error('❌ Error initializing Crashlytics:', error);
-      }
-    };
-
-    // Initialize Firebase Analytics
-    const initializeAnalytics = async () => {
-      try {
-        // Enable Analytics collection
-        await analytics().setAnalyticsCollectionEnabled(true);
-        console.log('✅ Firebase Analytics collection enabled');
-
-        // Initialize campaign tracking (must be done before logging events)
-        const campaignSubscription = await initializeCampaignTracking();
-
-        // Note: Firebase automatically tracks first_open and app_open
-        // We log custom events that won't conflict with reserved names
-
-        // Check if this is first open and log custom event with campaign attribution
-        const hasOpened = analyticsStorage.getBoolean('first_open_analytics_done');
-        if (!hasOpened) {
-          // Log custom first launch event (first_open is auto-tracked by Firebase)
-          await logEventWithAttribution('app_first_launch');
-          if (__DEV__) {
-            console.log('📊 [Firebase Analytics] Event logged: app_first_launch (with campaign attribution)');
-          }
-          analyticsStorage.set('first_open_analytics_done', true);
-        }
-
-        // Log custom app launch event with campaign attribution
-        // (Firebase auto-tracks app_open, but we want to add campaign data)
-        await logEventWithAttribution('app_launch');
-        if (__DEV__) {
-          console.log('📊 [Firebase Analytics] Event logged: app_launch (with campaign attribution)');
-        }
-
-        // Set user properties for better segmentation
-        if (user?.userName) {
-          await analytics().setUserId(user.userName);
-          console.log(`📊 [Firebase Analytics] User ID set: ${user.userName}`);
-        }
-
-        // Set app version
-        await analytics().setUserProperty('environment', __DEV__ ? 'development' : 'production');
-
-        console.log('✅ Firebase Analytics initialized successfully');
-
-        // Return cleanup function for campaign subscription
-        return () => {
-          campaignSubscription?.remove();
-        };
-      } catch (error) {
-        console.error('❌ Error initializing Firebase Analytics:', error);
-      }
-    };
-
-    initializeCrashlytics();
-    initializeAnalytics();
-
-    // Only initialize Clarity if projectId is available and not in development
-    if (!__DEV__ && projectId) {
-      const clarityConfig = {
-        logLevel: Clarity.LogLevel.Verbose,
-      };
-      Clarity.initialize(projectId, clarityConfig);
-      Clarity.startNewSession((sessionId) => {
-        user ? Clarity.setCustomUserId(user.userName) : null;
-      });
-    } else if (__DEV__) {
-      console.log('Clarity tracking disabled in development mode');
-    } else {
-      console.warn('Clarity App ID not found in environment variables');
-    }
-  }, [user, projectId]);
+    // Initialize SDKs
+    initializeCrashlytics(user?.userName);
+    initializeAnalytics(user?.userName);
+    initializeClarity(user?.userName);
+  }, [user]);
 
   useEffect(() => {
     // Initialize Facebook SDK - only once (prevent React Strict Mode double-invoke)
@@ -358,40 +246,6 @@ function App(): React.JSX.Element {
     }
 
     metaSdkInitialized.current = true;
-
-    const initializeFacebookSDK = () => {
-      try {
-        if (__DEV__) {
-          console.log('🔵 [Meta SDK] Starting configuration...');
-        }
-
-        // Log app_open automatically
-        AppEventsLogger.logEvent('fb_mobile_activate_app');
-        if (__DEV__) {
-          console.log('🔵 [Meta SDK] Event logged: fb_mobile_activate_app');
-        }
-
-        // Check for first open
-        const hasOpened = metaStorage.getBoolean('first_open_done');
-        if (!hasOpened) {
-          // Log custom first_open event
-          AppEventsLogger.logEvent('first_open');
-          if (__DEV__) {
-            console.log('🔵 [Meta SDK] Event logged: first_open');
-          }
-          metaStorage.set('first_open_done', true);
-        }
-
-        if (__DEV__) {
-          console.log('🔵 [Meta SDK] Configuration complete ✓');
-        }
-      } catch (error) {
-        if (__DEV__) {
-          console.error('🔴 [Meta SDK] Error:', error);
-        }
-      }
-    };
-
     initializeFacebookSDK();
   }, []);
 
