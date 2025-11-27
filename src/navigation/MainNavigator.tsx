@@ -3,7 +3,7 @@ import React, { useEffect } from 'react';
 import { Platform, StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { getFocusedRouteNameFromRoute, StackActions } from '@react-navigation/native';
+import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { useT } from '@transifex/react';
@@ -80,6 +80,7 @@ export default function MainNavigator() {
   const t = useT();
   const insets = useSafeAreaInsets();
   const { isAuthenticated } = useAuthStore();
+
   // Register listener in MainNavigator so it's always active (SearchStack may not be mounted)
   useEffect(() => {
     const handleGlobalTabPress = (data: any) => {
@@ -200,26 +201,40 @@ export default function MainNavigator() {
           title: t('Profile'),
           tabBarIcon: ({ color }) => <ProfileBottomNavigationButton color={color} />,
         }}
-        listeners={({ navigation, route }: any) => ({
+        listeners={({ navigation }: any) => ({
           tabPress: (e: any) => {
             const state = navigation.getState();
             const profileRoute = state.routes.find((r: any) => r.name === 'ProfileStack');
 
-            // Check if ProfileStack has nested screens
-            if (profileRoute?.state?.routes && profileRoute.state.routes.length > 1) {
+            // Check if we're currently NOT on the Profile root screen
+            // This handles:
+            // 1. Deep links that set NotificationDetailsScreen as the only route (cold start)
+            // 2. Normal navigation that stacks screens on top of Profile (warm start)
+            const firstRoute = profileRoute?.state?.routes?.[0];
+            const isNotOnProfileRoot = firstRoute && firstRoute.name !== PROFILE_ROUTES.PROFILE;
+
+            if (isNotOnProfileRoot) {
               e.preventDefault();
 
-              // Dispatch popToTop action to the ProfileStack
-              navigation.dispatch({
-                ...StackActions.popToTop(),
-                target: profileRoute.state.key,
-              });
+              // Reset ProfileStack to its initial state (Profile screen)
+              const newState = {
+                ...state,
+                routes: state.routes.map((route: any) => {
+                  if (route.name === 'ProfileStack') {
+                    // Clear all nested state to force ProfileStack to show its initial route
+                    return {
+                      ...route,
+                      state: undefined,
+                    };
+                  }
+                  return route;
+                }),
+              };
 
-              // Then navigate to ensure tab is selected
-              navigation.navigate('ProfileStack');
+              navigation.reset(newState);
             }
 
-            navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: route.name });
+            navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: 'ProfileStack' });
           },
         })}
       />
