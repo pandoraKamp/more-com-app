@@ -19,4 +19,5 @@ export type ContentEntity = {
   bannerImageUrl: string;
   previewImageUrl: string;
   redirectImmediately: boolean;
+  deeplinkURL: string;
 };

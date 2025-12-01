@@ -18,3 +18,12 @@ export const PROFILE_ROUTES = {
   NOTIFICATION_DETAILS: 'NotificationDetailsScreen',
   DELETE: 'DeleteScreen'
 };
+
+export const DEEPLINKS = {
+  HOME: 'morecom://home',
+  ORDERS: 'morecom://orders',
+  FAVOURITES: 'morecom://favourites',
+  PROFILE: 'morecom://profile',
+  MY_PROFILE: 'morecom://profile/my-profile',
+  NOTIFICATIONS: 'morecom://notifications',
+};

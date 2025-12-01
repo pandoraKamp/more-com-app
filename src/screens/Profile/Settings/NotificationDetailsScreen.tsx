@@ -1,6 +1,6 @@
 import Spacer from '@components/Spacer';
 import React, { useEffect } from 'react';
-import { Dimensions, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Dimensions, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { Theme } from '@theme';
 import { useMutation } from '@tanstack/react-query';
@@ -16,8 +16,10 @@ import { inlineEmojiImages } from '../../../helpers/html';
 
 import Header from '../Header';
 import Container from '@components/Container';
+import { PrimaryButton } from '@components/buttons';
 
 import { NotificationEntity } from '../../../types/notifications';
+import { DEEPLINKS } from '../../../constants/routes';
 
 type NotificationDetailsParams = {
   NotificationDetailsScreen: {
@@ -111,6 +113,15 @@ const NotificationDetailsScreen = () => {
               systemFonts={[Theme.fonts.fontFamily.normal]}
             />
           </View>
+          <View style={{ flexGrow: 1 }} />
+          {selectedNotification?.content?.deeplinkURL ? (
+            <View style={[{ marginBottom: 32, paddingHorizontal: 16 }]}>
+              <PrimaryButton
+                primaryLabel={selectedNotification?.content?.buttonText}
+                onPress={() => Linking.openURL(selectedNotification?.content?.deeplinkURL || DEEPLINKS.HOME)}
+              />
+            </View>
+          ) : null}
         </ScrollView>
       )}
     </Container>
