@@ -184,16 +184,8 @@ export const logCampaignAttribution = async (params: CampaignParams) => {
  */
 export const handleDeepLink = async (url: string) => {
   try {
-    console.log('🔴 [DEBUG] ========================================');
-    console.log('🔴 [DEBUG] RAW URL RECEIVED:', url);
-    console.log('🔴 [DEBUG] URL LENGTH:', url.length);
-    console.log('🔴 [DEBUG] URL TYPE:', typeof url);
-    console.log('🔴 [DEBUG] ========================================');
 
     const params = extractUTMParams(url);
-
-    console.log('🔴 [DEBUG] PARAMS EXTRACTED:', Object.keys(params).length, 'params');
-    console.log('🔴 [DEBUG] PARAMS OBJECT:', params);
 
     // Only process if we have campaign data
     if (Object.keys(params).length > 0) {
