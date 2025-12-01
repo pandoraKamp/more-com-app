@@ -58,6 +58,7 @@ export const mapSelectedNotificationData = (
       bannerImageUrl: notification.content.bannerImageUrl,
       previewImageUrl: notification.content.previewImageUrl,
       redirectImmediately: notification.content.redirectImmediately,
+      deeplinkURL: notification.content.deeplinkUrl,
     },
     read: notification.read,
     readPreview: notification.readPreview,
