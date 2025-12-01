@@ -10,6 +10,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useAuthStore, useUserStore } from '@store';
 import useEventStore from '../../store/useEventsStore';
 import { useHeartToggle } from '../../hooks/useHeartToggle';
+import { logEvent } from '../../helpers/analyticsHelper';
 import { fetchSearchResults } from '@api';
 
 import Spacer from '@components/Spacer';
@@ -55,9 +56,12 @@ const SearchScreen = () => {
   } = useMutation({
     mutationFn: fetchSearchResults,
     onSuccess: (result: SearchResponse) => {
-      console.log({ result });
       setFilteredEvents(result.results?.events ?? []);
       setFilteredVenues(result.results?.venues ?? []);
+      logEvent('search_event', {
+        query: searchPhrase,
+        results_count: (result.results?.events.length ?? 0) + (result.results?.venues.length ?? 0),
+      });
     },
     onError: (error) => {
       Toast.show(SearchToastTypes[TOAST_TYPES.ERROR]);

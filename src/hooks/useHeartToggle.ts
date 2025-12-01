@@ -5,6 +5,7 @@ import { useFavourites } from './useFavourites';
 import { useAddFavourite } from './useAddFavourite';
 import { useDeleteFavourite } from './useDeleteFavourite';
 import { optimisticAdd, optimisticRemove, rollback } from '../helpers/favourites';
+import { logEvent } from '../helpers/analyticsHelper';
 
 type Options = {
   /** Called when user is not authenticated (open modal, sheet, etc.) */
@@ -47,9 +48,7 @@ export function useHeartToggle({ onAuthRequired, onError }: Options = {}) {
 
         // Normalize eventId and favourites to handle mixed string/number types
         const normalizedEventId = typeof eventId === 'string' ? parseInt(eventId, 10) : eventId;
-        const normalizedFavIds = currentFavourites.ids.map((id) =>
-          typeof id === 'string' ? parseInt(id, 10) : id
-        );
+        const normalizedFavIds = currentFavourites.ids.map((id) => (typeof id === 'string' ? parseInt(id, 10) : id));
         const isFaved = normalizedFavIds.includes(normalizedEventId);
 
         const prev = isFaved ? optimisticRemove(eventId) : optimisticAdd(eventId);
@@ -68,6 +67,11 @@ export function useHeartToggle({ onAuthRequired, onError }: Options = {}) {
           onError?.();
         } finally {
           inFlightByIdRef.current[eventId] = null;
+          if (!isFaved) {
+            logEvent('add_to_favorites', {
+              event_id: eventId,
+            });
+          }
         }
       })();
 
