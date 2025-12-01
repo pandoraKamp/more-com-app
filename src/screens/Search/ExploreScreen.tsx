@@ -49,6 +49,10 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const redirectUrl = route?.params?.redirectUrl || 'Search';
   const previousCategory = route?.params?.previousCategory;
   const categoryIdFromRoute = route?.params?.categoryId;
+  const selectedTagFromRoute = route?.params?.selectedTag;
+  const selectedCityFromRoute = route?.params?.selectedCity;
+  const selectedKeyWordFromRoute = route?.params?.selectedKeyWord;
+  const subCategoryIdsFromRoute = route?.params?.subCategoryIds;
   const isFocused = useIsFocused();
   const flatListRef = useRef<any>(null);
   const actionSheetRef = useRef<ActionSheetRef>(null);
@@ -79,6 +83,10 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const isCategoryOptional = useEventStore((state) => state.isCategoryOptional);
   const resetFilters = useEventStore((state) => state.resetFilters);
   const setSelectedCategory = useEventStore((state) => state.setSelectedCategory);
+  const setSelectedTags = useEventStore((state) => state.setSelectedTags);
+  const setSelectedCity = useEventStore((state) => state.setSelectedCity);
+  const setSelectedKeyWord = useEventStore((state) => state.setSelectedKeyWord);
+  const setSelectedSubCategoryIds = useEventStore((state) => state.setSelectedSubCategoryIds);
 
   const { onHeartPress } = useHeartToggle({
     onAuthRequired: () => favsRef.current?.show(),
@@ -159,6 +167,22 @@ const ExploreScreen = ({ route, navigation }: any) => {
       setSelectedCategory(categoryIdFromRoute);
     }
   }, [categoryIdFromRoute]);
+
+  // Set filters from deep link parameters on mount
+  useEffect(() => {
+    if (selectedTagFromRoute) {
+      setSelectedTags([selectedTagFromRoute]);
+    }
+    if (selectedCityFromRoute) {
+      setSelectedCity(selectedCityFromRoute);
+    }
+    if (selectedKeyWordFromRoute) {
+      setSelectedKeyWord(selectedKeyWordFromRoute);
+    }
+    if (subCategoryIdsFromRoute && Array.isArray(subCategoryIdsFromRoute) && subCategoryIdsFromRoute.length > 0) {
+      setSelectedSubCategoryIds(subCategoryIdsFromRoute);
+    }
+  }, [selectedTagFromRoute, selectedCityFromRoute, selectedKeyWordFromRoute, subCategoryIdsFromRoute]);
 
   // Restore previous category when navigating back
   useEffect(() => {

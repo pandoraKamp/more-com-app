@@ -25,6 +25,16 @@ export const linking = {
                 path: 'explore/:categoryId?',
                 parse: {
                   categoryId: (categoryId) => categoryId || 'all',
+                  selectedTag: (selectedTag) => selectedTag,
+                  selectedCity: (selectedCity) => selectedCity,
+                  selectedKeyWord: (selectedKeyWord) => selectedKeyWord,
+                  subCategoryIds: (subCategoryIds) => {
+                    // Parse comma-separated string into array
+                    if (typeof subCategoryIds === 'string') {
+                      return subCategoryIds.split(',').filter(Boolean);
+                    }
+                    return subCategoryIds || [];
+                  },
                 },
               },
               MapScreen: 'map',
@@ -32,7 +42,7 @@ export const linking = {
                 path: 'event/:category/:eventGroupId',
                 parse: {
                   category: (category) => category,
-                  eventGroupId: (eventGroupId) => eventGroupId, 
+                  eventGroupId: (eventGroupId) => eventGroupId,
                 },
               },
             },
