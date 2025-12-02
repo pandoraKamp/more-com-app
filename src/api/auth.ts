@@ -103,11 +103,18 @@ export const getUserCookie = async ({
     refreshToken: RefreshToken,
   };
 
-  try {
-    const response = await httpClient.post(`${Config.BASE_URL_HOME_API}/_api/onboarding/token-signin`, payload, {});
-    return response.data;
-  } catch (error) {
-    console.error('API error:', error);
-    throw error;
+  const response = await httpClient.post(`${Config.BASE_URL_HOME_API}/_api/onboarding/token-signin`, payload, {});
+
+  // Validate the response - if it's HTML (login page), the auth failed
+  const data = response.data;
+  console.log('getUserCookie response type:', typeof data, 'starts with:', typeof data === 'string' ? data.substring(0, 50) : 'not a string');
+
+  if (typeof data === 'string') {
+    const trimmedData = data.trim();
+    // Check for HTML response (indicates auth failure with redirect to login)
+    if (trimmedData.startsWith('<!DOCTYPE') || trimmedData.startsWith('<html')) {
+      throw new Error('Authentication failed: received login page instead of auth cookie');
+    }
   }
+  return response.data;
 };

@@ -79,6 +79,7 @@ const useInitialize = () => {
   const prevLocaleKeyRef = useRef<string | null>(null);
   const inFlightCallsRef = useRef(new Set<string>());
   const lastFetchedAccessTokenRef = useRef<string | null>(null);
+  const cookieFetchInProgressRef = useRef(false);
 
   const currentLocaleKey = useMemo(
     () => `${selectedLanguage?.code || 'default'}-${selectedCountry || 'default'}`,
@@ -255,13 +256,8 @@ const useInitialize = () => {
       inFlightCallsRef.current.delete('homeVenues');
     },
   });
-  const { mutate: getAuthCookie } = useMutation({
+  const { mutateAsync: getAuthCookie } = useMutation({
     mutationFn: getUserCookie,
-    onSuccess: (result: string) => {
-      setAuthCookie(result);
-    },
-    onError: (error) => {
-    },
   });
   const { getNotificationsCount } = useGetNotificationCount();
   // Single effect to handle all API calls - prevents duplicate calls
@@ -364,7 +360,6 @@ const useInitialize = () => {
         setFcmToken(null);
         return;
       }
-
     };
 
     const subscription = AppState.addEventListener('change', async (nextAppState) => {
@@ -389,15 +384,45 @@ const useInitialize = () => {
         if (notificationId) {
           getNotificationsCount({ userId: notificationId });
         }
+
+        // Retry auth cookie fetch if previous attempt failed
+        const { tokens: currentTokens, isAuthenticated: currentlyAuthenticated } = useAuthStore.getState();
+        if (
+          currentlyAuthenticated &&
+          currentTokens?.accessToken &&
+          lastFetchedAccessTokenRef.current !== currentTokens.accessToken &&
+          !cookieFetchInProgressRef.current
+        ) {
+          console.log('🔄 Retrying auth cookie fetch on foreground');
+          cookieFetchInProgressRef.current = true;
+
+          try {
+            await waitForRefresh();
+            const latestTokens = useAuthStore.getState().tokens;
+            if (latestTokens?.accessToken) {
+              const cookie = await getAuthCookie({
+                AccessToken: latestTokens.accessToken,
+                IdToken: latestTokens.idToken,
+                RefreshToken: latestTokens.refreshToken,
+              });
+
+              console.log('✅ Auth cookie fetched successfully on foreground retry');
+              setAuthCookie(cookie);
+              lastFetchedAccessTokenRef.current = latestTokens.accessToken;
+            }
+          } catch (error) {
+            console.log('❌ Auth cookie retry failed on foreground:', error);
+            lastFetchedAccessTokenRef.current = null;
+          } finally {
+            cookieFetchInProgressRef.current = false;
+          }
+        }
       }
     });
 
     return () => subscription.remove();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [notificationId]);
-
-  // Use a ref to track if cookie fetch is in progress
-  const cookieFetchInProgressRef = useRef(false);
 
   useEffect(() => {
     // Skip if not authenticated or no access token
@@ -420,8 +445,7 @@ const useInitialize = () => {
       return;
     }
 
-    // Mark both refs IMMEDIATELY and SYNCHRONOUSLY to prevent race conditions
-    lastFetchedAccessTokenRef.current = accessToken;
+    // Mark fetch as in progress to prevent race conditions
     cookieFetchInProgressRef.current = true;
 
     const fetchAuthCookie = async () => {
@@ -432,12 +456,19 @@ const useInitialize = () => {
         // Get the latest tokens after waiting (in case they were refreshed)
         const latestTokens = useAuthStore.getState().tokens;
         if (latestTokens?.accessToken) {
-          getAuthCookie({
+          const cookie = await getAuthCookie({
             AccessToken: latestTokens.accessToken,
             IdToken: latestTokens.idToken,
             RefreshToken: latestTokens.refreshToken,
           });
+
+          // Success - store the cookie and mark as fetched
+          setAuthCookie(cookie);
+          lastFetchedAccessTokenRef.current = accessToken ?? null;
         }
+      } catch (error) {
+        // Error - clear the marker to allow retry on next foreground
+        lastFetchedAccessTokenRef.current = null;
       } finally {
         // Reset the in-progress flag after completion
         cookieFetchInProgressRef.current = false;
