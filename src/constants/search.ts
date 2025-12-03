@@ -1,4 +1,5 @@
 import { Theme } from '@theme';
+import { t } from '@transifex/native';
 
 export const GREECE_COORDS = {
   latitude: 37.9838,
@@ -17,6 +18,15 @@ export const TAGS = [
   'summer',
   'tagfest',
   'cyberweek',
+] as const;
+
+export const KEYWORDS = [
+  t('kids'),
+  'techno',
+  'thessaloniki',
+  'standupcomedy',
+  'concerts',
+  'offers',
 ] as const;
 
 export type Tag = (typeof TAGS)[number];
