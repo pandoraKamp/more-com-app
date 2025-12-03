@@ -68,6 +68,7 @@ export const linking = {
                 },
               },
             },
+            initialRouteName: 'Profile',
           },
         },
       },

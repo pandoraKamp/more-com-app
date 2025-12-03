@@ -21,6 +21,7 @@ export default function RootNavigator() {
   // wait for zustand-persist hydration before deciding the initial route
   const [hydrated, setHydrated] = React.useState(useUserStore.persist.hasHydrated());
   const navigationRef = useRef<any>(null);
+  const pendingNotificationRef = useRef<any>(null);
 
   useEffect(() => {
     const unsub = useUserStore.persist.onFinishHydration(() => setHydrated(true));
@@ -35,7 +36,7 @@ export default function RootNavigator() {
       logEvent('push_notification_open', {
         campaign_id: remoteMessage?.data?.id || 'unknown',
       });
-      handleNotificationNavigation(navigationRef, remoteMessage);
+      handleNotificationNavigation(navigationRef, remoteMessage, false);
     });
 
     // Handle notification tap when app was completely closed (killed state)
@@ -47,11 +48,21 @@ export default function RootNavigator() {
           logEvent('push_notification_open', {
             campaign_id: remoteMessage?.data?.id || 'unknown',
           });
-          handleNotificationNavigation(navigationRef, remoteMessage);
+          // Store for handling after navigation is ready
+          pendingNotificationRef.current = remoteMessage;
         }
       });
 
     return unsubscribeOnNotificationOpenedApp;
+  }, []);
+
+  // Handle pending notification after navigation is ready
+  const handleNavigationReady = React.useCallback(() => {
+    if (pendingNotificationRef.current) {
+      // Use immediate navigation since we're in the onReady callback
+      handleNotificationNavigation(navigationRef, pendingNotificationRef.current, true);
+      pendingNotificationRef.current = null;
+    }
   }, []);
 
   // optional: show splash/blank until hydrated to avoid flicker
@@ -62,6 +73,7 @@ export default function RootNavigator() {
       ref={navigationRef}
       linking={linking as any}
       fallback={<View style={{ flex: 1, backgroundColor: Theme.colors.purple[500] }} />}
+      onReady={handleNavigationReady}
     >
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {hasCompletedOnboarding ? (

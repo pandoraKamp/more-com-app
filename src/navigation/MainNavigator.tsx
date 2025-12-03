@@ -210,28 +210,20 @@ export default function MainNavigator() {
             // This handles:
             // 1. Deep links that set NotificationDetailsScreen as the only route (cold start)
             // 2. Normal navigation that stacks screens on top of Profile (warm start)
-            const firstRoute = profileRoute?.state?.routes?.[0];
-            const isNotOnProfileRoot = firstRoute && firstRoute.name !== PROFILE_ROUTES.PROFILE;
+            const profileStackRoutes = profileRoute?.state?.routes;
 
-            if (isNotOnProfileRoot) {
+            // Check if Profile screen is not in the stack at all, or if we have nested screens
+            const hasProfileScreen = profileStackRoutes?.some((route: any) => route.name === PROFILE_ROUTES.PROFILE);
+            const hasMultipleScreens = profileStackRoutes && profileStackRoutes.length > 1;
+            const shouldReset = !hasProfileScreen || hasMultipleScreens;
+
+            if (shouldReset) {
               e.preventDefault();
 
-              // Reset ProfileStack to its initial state (Profile screen)
-              const newState = {
-                ...state,
-                routes: state.routes.map((route: any) => {
-                  if (route.name === 'ProfileStack') {
-                    // Clear all nested state to force ProfileStack to show its initial route
-                    return {
-                      ...route,
-                      state: undefined,
-                    };
-                  }
-                  return route;
-                }),
-              };
-
-              navigation.reset(newState);
+              // Navigate to ProfileStack and reset to Profile screen
+              navigation.navigate('ProfileStack', {
+                screen: PROFILE_ROUTES.PROFILE,
+              });
             }
 
             navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: 'ProfileStack' });

@@ -131,6 +131,8 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const t = useT();
   const isNavigatingBack = useRef(false);
   const targetNormalizedUrl = useRef<string>('');
+  const wasOnReservationPage = useRef(false);
+  const shouldExitOnNextBack = useRef(false);
 
   useEffect(() => {
     const unsubscribe = navigation.addListener('beforeRemove', fetchFavourites);
@@ -381,6 +383,13 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
       return true;
     }
 
+    // If we should exit on next back (e.g., returned from reservation), exit the screen
+    if (shouldExitOnNextBack.current) {
+      shouldExitOnNextBack.current = false;
+      navigation.goBack();
+      return true;
+    }
+
     if (
       currentUrl === url ||
       normalizeUrl(currentUrl) === normalizeUrl(url) ||
@@ -546,11 +555,10 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
             // If so, and we started from an event/tickets page, continue going back
             const isEventOrTicketsPage = (url: string) => {
               const normalized = normalizeForComparison(url);
-              return normalized.includes('/dance/') ||
-                     normalized.includes('/theatre/') ||
-                     normalized.includes('/sports/') ||
-                     normalized.includes('/concerts/') ||
-                     normalized.includes('/events/');
+              // Check if URL contains /tickets/ followed by a category and event name
+              // This covers all categories: music, dance, theatre, sports, concerts, events, etc.
+              const ticketsPattern = /\/tickets\/[^\/]+\/[^\/]+/;
+              return ticketsPattern.test(normalized);
             };
 
             if (isNavigatingBack.current &&
@@ -644,6 +652,20 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
             if (!e.url.includes('reservation') && allowReservationNavigation) {
               setAllowReservationNavigation(false);
             }
+
+            // Detect if we're returning from reservation page to event page (automatic redirect after cancel)
+            // This happens when user cancels reservation and is automatically navigated back
+            const isReturningFromReservation = wasOnReservationPage.current &&
+                                               !e.url.includes('reservation') &&
+                                               !isNavigatingBack.current;
+
+            if (isReturningFromReservation) {
+              console.log('Detected automatic return from reservation page - will exit on next back press');
+              shouldExitOnNextBack.current = true;
+            }
+
+            // Track current page type for next navigation
+            wasOnReservationPage.current = e.url.includes('reservation');
 
             // Track if we've navigated to any non-order-details page
             if (!e.url.includes('order-details')) {
