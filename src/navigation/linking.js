@@ -27,7 +27,10 @@ export const linking = {
                   categoryId: (categoryId) => categoryId || 'all',
                   selectedTag: (selectedTag) => selectedTag,
                   selectedCity: (selectedCity) => selectedCity,
-                  selectedKeyWord: (selectedKeyWord) => selectedKeyWord,
+                  selectedKeyWord: (selectedKeyWord) => {
+                    // Decode URL-encoded characters (e.g., %23 -> #)
+                    return selectedKeyWord ? decodeURIComponent(selectedKeyWord) : selectedKeyWord;
+                  },
                   subCategoryIds: (subCategoryIds) => {
                     // Parse comma-separated string into array
                     if (typeof subCategoryIds === 'string') {

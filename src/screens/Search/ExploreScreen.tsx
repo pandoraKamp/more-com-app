@@ -45,6 +45,7 @@ const EmptyState = () => {
 };
 
 const ExploreScreen = ({ route, navigation }: any) => {
+
   const t = useT();
   const redirectUrl = route?.params?.redirectUrl || 'Search';
   const previousCategory = route?.params?.previousCategory;
@@ -75,8 +76,11 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const venues = useEventStore((state) => state.venues);
   const favourites = useEventStore((state) => state.favourites);
   const selectedTags = useEventStore((state) => state.selectedTags);
-  const selectedCity = useEventStore((state) => state.selectedCity);
-  const selectedKeyWord = useEventStore((state) => state.selectedKeyWord);
+  const selectedCityFromStore = useEventStore((state) => state.selectedCity);
+  const selectedKeyWordFromStore = useEventStore((state) => state.selectedKeyWord);
+  // Use route params as fallback until store updates
+  const selectedCity = selectedCityFromStore ?? (selectedCityFromRoute ? Number(selectedCityFromRoute) : null);
+  const selectedKeyWord = selectedKeyWordFromStore ?? selectedKeyWordFromRoute;
   const categories = useEventStore((state) => state.categories);
   const subCategoryIds = useMemo(() => categories.byId[categoryId]?.subCategories || [], [categoryId, categories.byId]);
   const eventSettings = useEventStore((state) => state.eventSettings);
@@ -120,7 +124,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
     FORM_FIELDS.SORTING,
     FORM_FIELDS.SELECTED_TAGS,
   ]);
-
+console.log(route?.params, selectedCity)
   const HEADER_HEIGHT = selectedKeyWord || subCategoryIds.length === 0 ? 112 : 182;
   const nearbyVenueIds = useMemo(
     () => (shouldRunFiltering && hasSelectedNearMe ? getNearbyVenues(venues.byId, venues.ids, userCoords, 200) : []),
@@ -168,21 +172,32 @@ const ExploreScreen = ({ route, navigation }: any) => {
     }
   }, [categoryIdFromRoute]);
 
-  // Set filters from deep link parameters on mount
+  // Set filters from deep link parameters on mount, when params change, or when screen gains focus
   useEffect(() => {
-    if (selectedTagFromRoute) {
+    // Only apply params when screen is focused AND we have route params from deeplink
+    if (!isFocused) {
+      return;
+    }
+
+    // Apply route params to store when screen is focused
+    // This ensures params are re-applied even when navigating back with same params
+    if (selectedTagFromRoute !== undefined) {
+      console.log('Setting selectedTags to:', [selectedTagFromRoute]);
       setSelectedTags([selectedTagFromRoute]);
     }
-    if (selectedCityFromRoute) {
-      setSelectedCity(selectedCityFromRoute);
+    if (selectedCityFromRoute !== undefined) {
+      console.log('Setting selectedCity to:', Number(selectedCityFromRoute));
+      setSelectedCity(Number(selectedCityFromRoute));
     }
-    if (selectedKeyWordFromRoute) {
+    if (selectedKeyWordFromRoute !== undefined) {
+      console.log('Setting selectedKeyWord to:', selectedKeyWordFromRoute);
       setSelectedKeyWord(selectedKeyWordFromRoute);
     }
-    if (subCategoryIdsFromRoute && Array.isArray(subCategoryIdsFromRoute) && subCategoryIdsFromRoute.length > 0) {
+    if (subCategoryIdsFromRoute !== undefined && Array.isArray(subCategoryIdsFromRoute) && subCategoryIdsFromRoute.length > 0) {
+      console.log('Setting selectedSubCategoryIds to:', subCategoryIdsFromRoute);
       setSelectedSubCategoryIds(subCategoryIdsFromRoute);
     }
-  }, [selectedTagFromRoute, selectedCityFromRoute, selectedKeyWordFromRoute, subCategoryIdsFromRoute]);
+  }, [isFocused, selectedTagFromRoute, selectedCityFromRoute, selectedKeyWordFromRoute, subCategoryIdsFromRoute, setSelectedTags, setSelectedCity, setSelectedKeyWord, setSelectedSubCategoryIds]);
 
   // Restore previous category when navigating back
   useEffect(() => {
@@ -193,61 +208,84 @@ const ExploreScreen = ({ route, navigation }: any) => {
     };
   }, [previousCategory]);
 
-  const resetScreen = useCallback(() => {
-    reset();
-    resetFilters();
-  }, [reset, resetFilters]);
-
   //clear screen filters on unmount
   useEffect(() => {
-    const unsubscribe = navigation.addListener('beforeRemove', resetScreen);
-    return unsubscribe;
-  }, [navigation]);
+    // Clean up filters when component unmounts
+    return () => {
+      console.log('🔵 ExploreScreen unmounting - resetting filters');
+      reset();
+      resetFilters();
+    };
+  }, [reset, resetFilters]);
 
   // Simple skeleton state
   const [isLoading, setIsLoading] = useState(true);
   const cameFromSameStackRef = useRef(false);
   const cameFromFiltersRef = useRef(false);
+  const isNavigatingAwayRef = useRef(false);
 
   // Track when we navigate to EventDetails/Filters to avoid showing skeleton on return
+  // Also hide content immediately when losing focus to prevent flash
   useEffect(() => {
-    const unsubscribe = navigation.addListener('blur', () => {
+    const unsubscribeBlur = navigation.addListener('blur', () => {
+
       // Check if we're navigating to EventDetails or FiltersScreen
       setTimeout(() => {
         const state = navigation.getState();
-        const routes = state?.routes || [];
-        const hasEventDetails = routes.some((r: any) => r.name === 'EventDetails' || r.name === 'EventDetailsScreen');
-        const hasFilters = routes.some((r: any) => r.name === 'FiltersScreen');
+
+        // Check within SearchStack's routes
+        const searchStackState = state?.routes?.[0]?.state?.routes?.find((r: any) => r.name === 'SearchStack')?.state;
+        const searchStackRoutes = searchStackState?.routes || [];
+
+        const hasEventDetails = searchStackRoutes.some((r: any) => r.name === 'EventDetails' || r.name === 'EventDetailsScreen');
+        const hasFilters = searchStackRoutes.some((r: any) => r.name === 'FiltersScreen');
 
         if (hasEventDetails || hasFilters) {
+          // Navigating to EventDetails/Filters - mark it so we don't show skeleton on return
           cameFromSameStackRef.current = true;
+        } else if (searchStackRoutes.length === 0) {
+          // SearchStack has no routes - we're leaving the stack completely
+          isNavigatingAwayRef.current = true;
+          setIsLoading(true);
         }
+
         if (hasFilters) {
           cameFromFiltersRef.current = true;
         }
       }, 0);
     });
-    return unsubscribe;
+
+    return () => {
+      unsubscribeBlur();
+    };
   }, [navigation]);
 
   // On focus: show skeleton unless we came from EventDetails/Filters
   useEffect(() => {
     if (!isFocused) return;
 
+    // Always reset the navigating away flag when screen gains focus (we've arrived)
+    isNavigatingAwayRef.current = false;
+
     setShouldRunFiltering(true);
 
     // Show skeleton unless we came from same stack (EventDetails/Filters)
     if (!cameFromSameStackRef.current) {
-      setIsLoading(true);
-      // Hide immediately if we already have data (navigating between tabs)
-      if (lastDataRef.current.length > 0) {
-        setTimeout(() => setIsLoading(false), 0);
+      // Only show skeleton if we don't have cached data
+      if (lastDataRef.current.length === 0) {
+        setIsLoading(true);
+      } else {
+        // We have data - show it immediately without skeleton
+        setIsLoading(false);
       }
 
       // Scroll to top every time we enter (except from EventDetails/Filters)
       setTimeout(() => {
         flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
       }, 0);
+    } else {
+      // Coming back from EventDetails/Filters - hide loading immediately
+      setIsLoading(false);
     }
 
     cameFromSameStackRef.current = false;
@@ -414,10 +452,12 @@ const ExploreScreen = ({ route, navigation }: any) => {
     [events.byId, favourites.ids, selectedCountry, selectedLanguage, onHeartPress],
   );
 
+  const shouldShowSkeleton = (isLoading && !isCategoryFiltering) || isNavigatingAwayRef.current;
+
   return (
     <>
       <View style={[styles.container]}>
-        {isLoading && !isCategoryFiltering ? (
+        {shouldShowSkeleton ? (
           <ExploreSkeleton />
         ) : (
           <>

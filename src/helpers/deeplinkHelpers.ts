@@ -2,23 +2,24 @@ import { Ref } from 'react';
 import { Linking } from 'react-native';
 
 // Function to handle navigation based on notification data
-export const handleNotificationNavigation = (navigationRef: Ref<any>, remoteMessage: any) => {
+export const handleNotificationNavigation = (
+  navigationRef: Ref<any>,
+  remoteMessage: any,
+  isReady: boolean = false
+) => {
   if (!remoteMessage?.data) return;
 
   const { deeplink } = remoteMessage.data;
 
-  // Wait for navigation to be ready
-  const navigateWhenReady = () => {
-    if (!navigationRef.current?.isReady()) {
-      setTimeout(navigateWhenReady, 100);
-      return;
-    }
-
+  // Navigate immediately if we know navigation is ready
+  const navigate = () => {
     try {
-      // Option 1: Use deep link if provided
       if (deeplink) {
         console.log('Opening deep link:', deeplink);
-        Linking.openURL(deeplink);
+        // Use setTimeout with 0 to ensure navigation happens after the current call stack
+        setTimeout(() => {
+          Linking.openURL(deeplink);
+        }, 0);
         return;
       }
     } catch (error) {
@@ -26,5 +27,17 @@ export const handleNotificationNavigation = (navigationRef: Ref<any>, remoteMess
     }
   };
 
-  navigateWhenReady();
+  // If already ready, navigate immediately. Otherwise, wait for navigation to be ready.
+  if (isReady) {
+    navigate();
+  } else {
+    const navigateWhenReady = () => {
+      if (!navigationRef.current?.isReady()) {
+        setTimeout(navigateWhenReady, 100);
+        return;
+      }
+      navigate();
+    };
+    navigateWhenReady();
+  }
 };

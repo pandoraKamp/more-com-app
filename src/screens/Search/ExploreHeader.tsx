@@ -31,7 +31,7 @@ const ExploreHeader = React.memo((props: ExploreHeaderProps) => {
     <View key={categoryId}>
       <View style={styles.titleContainer}>
         <Text style={styles.title} numberOfLines={1}>
-          {selectedKeyWord ? selectedKeyWord : t(CATEGORY_TILE_TITLES[categoryId]) || t(categoryName)}
+          {selectedKeyWord ? t(selectedKeyWord) : t(CATEGORY_TILE_TITLES[categoryId]) || t(categoryName)}
         </Text>
         <TouchableOpacity style={styles.row} onPress={onPressFilters}>
           <Text style={styles.filterButton}>{t('Filters')}</Text>

@@ -80,6 +80,8 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
 
   // Construct URL from event ID or use store URL
   const initialUrl = useMemo(() => {
+    console.log('initialUrl memo recalculating:', { urlFromRoute, storeUrl: url, lastProcessed: lastProcessedRouteParams.current });
+
     // If we have route params (deep link), construct the URL from them
     if (urlFromRoute) {
       const routeUrl = urlFromRoute.includes('order-details')
@@ -91,21 +93,21 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
 
       if (isNewDeepLink) {
         // New deep link - use it and update the tracker
+        console.log('New deeplink detected:', urlFromRoute, '-> routeUrl:', routeUrl);
         lastProcessedRouteParams.current = urlFromRoute;
         return routeUrl;
       }
 
-      // Same route params - check if store URL has changed (in-app navigation)
-      if (url && url !== routeUrl) {
-        // Store URL changed, so it's in-app navigation - use store URL
-        return url;
-      }
-
-      // No change, use route URL
+      // Same route params - this is the same event we already processed
+      // In this case, use the route URL (not store URL) to ensure consistency
+      // The store URL might have changed due to in-WebView navigation, but
+      // since route params haven't changed, we should stay with the route URL
+      console.log('Same route params, returning routeUrl:', routeUrl);
       return routeUrl;
     }
 
     // No route params, use store URL (normal in-app navigation)
+    console.log('No route params, using store URL:', url);
     lastProcessedRouteParams.current = undefined;
     return url || '';
   }, [url, urlFromRoute, selectedCountry, selectedCode]);
@@ -133,6 +135,8 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const targetNormalizedUrl = useRef<string>('');
   const wasOnReservationPage = useRef(false);
   const shouldExitOnNextBack = useRef(false);
+  const navigationHistory = useRef<Array<{url: string, timestamp: number}>>([]);
+  const lastReservationToEventTime = useRef<number>(0);
 
   useEffect(() => {
     const unsubscribe = navigation.addListener('beforeRemove', fetchFavourites);
@@ -184,10 +188,41 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
 
   // Update currentUrl when initialUrl changes (e.g., when navigating to a different event)
   useEffect(() => {
-    if (initialUrl && initialUrl !== currentUrl) {
-      setCurrentUrl(initialUrl);
-      // Also update the store URL to keep them in sync
-      setStoreUrl(initialUrl);
+    if (initialUrl) {
+      // Helper function to normalize URL for comparison
+      const normalizeUrl = (urlString: string) => {
+        return urlString
+          .replace(/\/tickets\//, '/') // Remove /tickets/ segment
+          .replace(/#.*$/, '') // Remove hash fragment
+          .replace(/\/$/, ''); // Remove trailing slash
+      };
+
+      const normalizedInitialUrl = normalizeUrl(initialUrl);
+      const normalizedCurrentUrl = normalizeUrl(currentUrl);
+
+      // If the normalized URLs are different, it's a new event
+      if (normalizedInitialUrl !== normalizedCurrentUrl) {
+        console.log('New event detected, updating URL from', currentUrl, 'to', initialUrl);
+
+        // Reset navigation tracking flags when navigating to a new event
+        shouldExitOnNextBack.current = false;
+        wasOnReservationPage.current = false;
+        lastReservationToEventTime.current = 0;
+        navigationHistory.current = [];
+        isNavigatingBack.current = false;
+        targetNormalizedUrl.current = '';
+
+        // Force WebView to reload by incrementing key (ensures fresh load)
+        setWebViewKey((prevKey) => prevKey + 1);
+
+        // Update URLs
+        setCurrentUrl(initialUrl);
+        setStoreUrl(initialUrl);
+
+        // Reset WebView state
+        setWebViewLoading(true);
+        setCanGoBack(false);
+      }
     }
   }, [initialUrl]);
 
@@ -383,13 +418,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
       return true;
     }
 
-    // If we should exit on next back (e.g., returned from reservation), exit the screen
-    if (shouldExitOnNextBack.current) {
-      shouldExitOnNextBack.current = false;
-      navigation.goBack();
-      return true;
-    }
-
     if (
       currentUrl === url ||
       normalizeUrl(currentUrl) === normalizeUrl(url) ||
@@ -397,6 +425,14 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
       currentUrl.includes('queue.more.com') ||
       currentUrl === 'https://travel.more.com/aktoploika'
     ) {
+      navigation.goBack();
+      return true;
+    }
+
+    // If we should exit on next back (e.g., returned from reservation), exit the screen
+    // Check this BEFORE attempting WebView back navigation to ensure we exit
+    if (shouldExitOnNextBack.current) {
+      shouldExitOnNextBack.current = false;
       navigation.goBack();
       return true;
     }
@@ -660,12 +696,31 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
                                                !isNavigatingBack.current;
 
             if (isReturningFromReservation) {
-              console.log('Detected automatic return from reservation page - will exit on next back press');
-              shouldExitOnNextBack.current = true;
+              const now = Date.now();
+              const timeSinceLastReturn = now - lastReservationToEventTime.current;
+
+              // Detect navigation loop: if we're returning from reservation to event
+              // multiple times within a short period (less than 2 seconds between returns),
+              // it's likely a redirect loop
+              if (timeSinceLastReturn < 2000 && lastReservationToEventTime.current > 0) {
+                console.log('Detected navigation loop - setting exit flag');
+                shouldExitOnNextBack.current = true;
+              } else {
+                console.log('Detected automatic return from reservation page - will exit on next back press');
+                shouldExitOnNextBack.current = true;
+              }
+
+              lastReservationToEventTime.current = now;
             }
 
             // Track current page type for next navigation
             wasOnReservationPage.current = e.url.includes('reservation');
+
+            // Track navigation history (keep only last 5 entries to detect loops)
+            navigationHistory.current.push({ url: e.url, timestamp: Date.now() });
+            if (navigationHistory.current.length > 5) {
+              navigationHistory.current.shift();
+            }
 
             // Track if we've navigated to any non-order-details page
             if (!e.url.includes('order-details')) {

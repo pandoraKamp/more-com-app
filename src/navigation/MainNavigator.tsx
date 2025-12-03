@@ -143,10 +143,24 @@ export default function MainNavigator() {
           title: t('Home'),
           tabBarIcon: ({ color }) => <MoreIcons name="home" size={32} color={color} />,
         }}
-        listeners={({ navigation, route }: any) => ({
+        listeners={({ navigation }: any) => ({
           tabPress: (e: any) => {
-            // Emit custom event
-            navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: route.name });
+            const state = navigation.getState();
+            const homeRoute = state.routes.find((r: any) => r.name === 'HomeStack');
+
+            // If HomeStack has multiple screens (user navigated away from Home), reset to Home
+            const homeStackRoutes = homeRoute?.state?.routes;
+            const hasMultipleScreens = homeStackRoutes && homeStackRoutes.length > 1;
+
+            if (hasMultipleScreens) {
+              e.preventDefault();
+              // Navigate to HomeStack and reset to Home screen
+              navigation.navigate('HomeStack', {
+                screen: 'Home',
+              });
+            }
+
+            navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: 'HomeStack' });
           },
         })}
       />
