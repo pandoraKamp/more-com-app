@@ -60,7 +60,7 @@ const SearchScreen = () => {
       setFilteredVenues(result.results?.venues ?? []);
       logEvent('search_event', {
         query: searchPhrase,
-        results_count: (result.results?.events.length ?? 0) + (result.results?.venues.length ?? 0),
+        results_count: (result.results?.events?.length ?? 0) + (result.results?.venues?.length ?? 0),
       });
     },
     onError: (error) => {
