@@ -34,7 +34,7 @@ export default function RootNavigator() {
     const unsubscribeOnNotificationOpenedApp = messaging().onNotificationOpenedApp((remoteMessage) => {
       console.log('Notification caused app to open from background:', remoteMessage);
       logEvent('push_notification_open', {
-        campaign_id: remoteMessage?.data?.id || 'unknown',
+        campaign_title: remoteMessage?.notification?.title || 'unknown',
       });
       handleNotificationNavigation(navigationRef, remoteMessage, false);
     });
@@ -46,7 +46,7 @@ export default function RootNavigator() {
         if (remoteMessage) {
           console.log('Notification caused app to open from quit state:', remoteMessage);
           logEvent('push_notification_open', {
-            campaign_id: remoteMessage?.data?.id || 'unknown',
+            campaign_title: remoteMessage?.notification?.title || 'unknown',
           });
           // Store for handling after navigation is ready
           pendingNotificationRef.current = remoteMessage;
