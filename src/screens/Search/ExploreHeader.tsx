@@ -10,7 +10,7 @@ import { MoreIcons } from '@components/icons';
 import CategoryChips from './CategoryChips';
 
 import { Theme } from '@theme';
-import { CATEGORY_TILE_TITLES, KEYWORDS } from '../../constants/search';
+import { CATEGORY_TILE_TITLES, KEYWORD_TITLES } from '../../constants/search';
 
 type ExploreHeaderProps = {
   categoryId: string;
@@ -30,7 +30,7 @@ const ExploreHeader = React.memo((props: ExploreHeaderProps) => {
       <View style={styles.titleContainer}>
         <Text style={styles.title} numberOfLines={1}>
           {selectedKeyWord
-            ? t(KEYWORDS[selectedKeyWord]) || t(selectedKeyWord)
+            ? t(KEYWORD_TITLES[selectedKeyWord]) || t(selectedKeyWord)
             : t(CATEGORY_TILE_TITLES[categoryId]) || t(categoryName)}
         </Text>
         <TouchableOpacity style={styles.row} onPress={onPressFilters}>

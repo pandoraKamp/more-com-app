@@ -21,6 +21,16 @@ export const TAGS = [
 
 export const KEYWORDS = ['kids', 'techno', 'thessaloniki', 'standupcomedy', 'concerts', 'offers'] as const;
 
+export type Keyword = (typeof KEYWORDS)[number];
+
+export const KEYWORD_TITLES: Record<Keyword, string> = {
+  kids: 'kids',
+  techno: '# Techno & House Parties',
+  thessaloniki: 'thessaloniki',
+  standupcomedy: '# Stand-up Comedy',
+  concerts: 'concerts',
+  offers: 'offers',
+};
 export type Tag = (typeof TAGS)[number];
 
 export const TAG_TITLES: Record<Tag, string> = {
