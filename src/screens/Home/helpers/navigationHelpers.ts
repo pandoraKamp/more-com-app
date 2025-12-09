@@ -107,7 +107,7 @@ export const handleExternalLink = (
 
   // Block login/challenge pages when user is not authenticated
   // This triggers the app's login flow instead of showing the web login page
-  if ((url.includes('Login') || url.includes('Challenge')) && !authCookie) {
+  if ((url.includes('Challenge')) && !authCookie) {
     console.log('Blocking login/challenge URL:', url);
     if (onLoginRequired) {
       onLoginRequired();
