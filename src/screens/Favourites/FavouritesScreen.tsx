@@ -1,11 +1,12 @@
 import { useT } from '@transifex/react';
-import { useCallback, useRef } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
 import Config from 'react-native-config';
 
-import { useEventStore, useUserStore } from '@store';
+import { useAuthStore, useEventStore, useUserStore } from '@store';
 import { useFavourites } from '../../hooks/useFavourites';
 import { useHeartToggle } from '../../hooks/useHeartToggle';
 import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
@@ -35,7 +36,7 @@ const FavouritesScreen = ({ navigation }) => {
   const t = useT();
   const { top, bottom } = useSafeAreaInsets();
   const tabBarHeight = useBottomTabBarHeight();
-  
+  const { authCookie } = useAuthStore();
   const Footer = () => <Spacer spacing={tabBarHeight + 74} />;
 
   const { favourites, setSelectedCategory } = useEventStore();
@@ -48,7 +49,15 @@ const FavouritesScreen = ({ navigation }) => {
       Toast.show(HomeToastTypes[TOAST_TYPES.ERROR]);
     },
   });
-  const { isLoading } = useFavourites({ autoLoad: true });
+  const { isLoading, fetchFavourites } = useFavourites();
+  const showSkeleton = isLoading && favourites.ids.length === 0;
+
+  // Fetch favourites every time the tab is focused
+  useFocusEffect(
+    useCallback(() => {
+      fetchFavourites(authCookie);
+    }, [authCookie]),
+  );
 
   const handleNavigation = useCallback(() => {
     setSelectedCategory('all');
@@ -78,26 +87,26 @@ const FavouritesScreen = ({ navigation }) => {
           dates={event?.dates}
           venue={event?.venue}
           isFavorite
-          isLoading={isLoading}
+          isLoading={showSkeleton}
           style={{ width: '100%' }}
           url={url}
           onHeartPress={onHeartPress}
         />
       );
     },
-    [favourites, selectedCountry, selectedLanguage, isLoading],
+    [favourites, selectedCountry, selectedLanguage, showSkeleton],
   );
 
-  const data = isLoading && favourites.ids.length === 0 ? skeletonItems : favourites.ids;
+  const data = showSkeleton ? (skeletonItems as any) : favourites.ids;
 
   if (!isLoading && favourites.ids.length === 0) {
-    return <EmptyState/>;
+    return <EmptyState />;
   }
 
   return (
     <View style={[styles.screen, { paddingTop: top, paddingBottom: bottom }]}>
       <Spacer spacing={24} />
-      <Header title={t('Favourites')} canGoBack={false} isLoading={isLoading} />
+      <Header title={t('Favourites')} canGoBack={false} isLoading={showSkeleton} />
       <Spacer spacing={24} />
       <FlatList
         ref={flatListRef}

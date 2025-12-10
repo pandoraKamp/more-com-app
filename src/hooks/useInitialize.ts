@@ -135,7 +135,6 @@ const useInitialize = () => {
     enabled: isAuthenticated && !appUser?.id,
     onSuccess: (data) => {
       setUser(mapUserData(data));
-      fetchFavourites();
     },
     onError: () => {
       console.log('error fetching user');
@@ -259,6 +258,13 @@ const useInitialize = () => {
   const { mutateAsync: getAuthCookie } = useMutation({
     mutationFn: getUserCookie,
     retry: 5,
+    onSuccess: (cookie: string) => {
+      // Centrally fetch favourites after cookie is set (declarative approach)
+      fetchFavourites(cookie);
+    },
+    onError: (error) => {
+      console.warn('⚠️ [Auth Cookie] Failed to fetch auth cookie:', error);
+    },
   });
   const { getNotificationsCount } = useGetNotificationCount();
   // Single effect to handle all API calls - prevents duplicate calls
@@ -407,12 +413,10 @@ const useInitialize = () => {
                 RefreshToken: latestTokens.refreshToken,
               });
 
-              console.log('✅ Auth cookie fetched successfully on foreground retry');
               setAuthCookie(cookie);
               lastFetchedAccessTokenRef.current = latestTokens.accessToken;
             }
           } catch (error) {
-            console.log('❌ Auth cookie retry failed on foreground:', error);
             lastFetchedAccessTokenRef.current = null;
           } finally {
             cookieFetchInProgressRef.current = false;

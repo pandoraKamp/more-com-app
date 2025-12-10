@@ -118,6 +118,8 @@ type EventStoreState = {
     ids: number[];
   };
   setFavourites: (favourites: { byId: any; ids: number[] }) => void;
+  isFavouritesLoading: boolean;
+  setIsFavouritesLoading: (loading: boolean) => void;
   categoryEventMapping: Record<string, string[]>;
   loading: boolean;
   setLoading: (loading: boolean) => void;
@@ -249,6 +251,8 @@ const useEventStore = create(
         }
       },
       favourites: { byId: {}, ids: [] },
+      isFavouritesLoading: true,
+      setIsFavouritesLoading: (loading: boolean) => set({ isFavouritesLoading: loading }),
       setFavourites: (favs: { byId: EventEntity; ids: number[] }) => {
         // Normalize IDs to ensure they're always numbers (handle mixed string/number types)
         const normalizedIds = favs.ids.map((id) => (typeof id === 'string' ? parseInt(id, 10) : id));
@@ -326,7 +330,7 @@ const useEventStore = create(
           error: null,
         });
       },
-      resetFavourites: () => set({ favourites: { byId: {}, ids: [] } }),
+      resetFavourites: () => set({ favourites: { byId: {}, ids: [] }, isFavouritesLoading: true }),
     }),
     {
       name: 'event-store',
@@ -335,6 +339,7 @@ const useEventStore = create(
         homeEvents: state.homeEvents,
         carouselEvents: state.carouselEvents,
         events: state.events,
+        favourites: state.favourites,
         categories: state.categories,
         subCategories: state.subCategories,
         venues: state.venues,
