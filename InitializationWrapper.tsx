@@ -24,6 +24,7 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
         customAttributes: {
           language_override: userLocale,
           selected_country: userLocale,
+          Website: 'More'
         },
       });
     } catch (error) {
