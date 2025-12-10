@@ -258,6 +258,7 @@ const useInitialize = () => {
   });
   const { mutateAsync: getAuthCookie } = useMutation({
     mutationFn: getUserCookie,
+    retry: 5,
   });
   const { getNotificationsCount } = useGetNotificationCount();
   // Single effect to handle all API calls - prevents duplicate calls
@@ -422,7 +423,7 @@ const useInitialize = () => {
 
     return () => subscription.remove();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [notificationId]);
+  }, [notificationId, lastFetchedAccessTokenRef.current]);
 
   useEffect(() => {
     // Skip if not authenticated or no access token
