@@ -17,7 +17,6 @@ import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
 
 import AnimatedHeader from './AnimatedHeader';
 import Spacer from '@components/Spacer';
-import FiltersSheet from './FiltersSheet';
 import GenericCard from '@screens/Search/GenericCard';
 import { useHeartToggle } from '../../hooks/useHeartToggle';
 import LoginPrompt from '@screens/Home/LoginPrompt';
@@ -124,7 +123,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
     FORM_FIELDS.SORTING,
     FORM_FIELDS.SELECTED_TAGS,
   ]);
-console.log(route?.params, selectedCity)
+
   const HEADER_HEIGHT = selectedKeyWord || subCategoryIds.length === 0 ? 112 : 182;
   const nearbyVenueIds = useMemo(
     () => (shouldRunFiltering && hasSelectedNearMe ? getNearbyVenues(venues.byId, venues.ids, userCoords, 200) : []),
@@ -182,19 +181,15 @@ console.log(route?.params, selectedCity)
     // Apply route params to store when screen is focused
     // This ensures params are re-applied even when navigating back with same params
     if (selectedTagFromRoute !== undefined) {
-      console.log('Setting selectedTags to:', [selectedTagFromRoute]);
       setSelectedTags([selectedTagFromRoute]);
     }
     if (selectedCityFromRoute !== undefined) {
-      console.log('Setting selectedCity to:', Number(selectedCityFromRoute));
       setSelectedCity(Number(selectedCityFromRoute));
     }
     if (selectedKeyWordFromRoute !== undefined) {
-      console.log('Setting selectedKeyWord to:', selectedKeyWordFromRoute);
       setSelectedKeyWord(selectedKeyWordFromRoute);
     }
     if (subCategoryIdsFromRoute !== undefined && Array.isArray(subCategoryIdsFromRoute) && subCategoryIdsFromRoute.length > 0) {
-      console.log('Setting selectedSubCategoryIds to:', subCategoryIdsFromRoute);
       setSelectedSubCategoryIds(subCategoryIdsFromRoute);
     }
   }, [isFocused, selectedTagFromRoute, selectedCityFromRoute, selectedKeyWordFromRoute, subCategoryIdsFromRoute, setSelectedTags, setSelectedCity, setSelectedKeyWord, setSelectedSubCategoryIds]);
@@ -212,7 +207,6 @@ console.log(route?.params, selectedCity)
   useEffect(() => {
     // Clean up filters when component unmounts
     return () => {
-      console.log('🔵 ExploreScreen unmounting - resetting filters');
       reset();
       resetFilters();
     };
