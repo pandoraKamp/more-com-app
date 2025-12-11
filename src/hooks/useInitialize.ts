@@ -258,6 +258,10 @@ const useInitialize = () => {
   const { mutateAsync: getAuthCookie } = useMutation({
     mutationFn: getUserCookie,
     retry: 5,
+    retryDelay: (attemptIndex) => {
+      const delay = Math.min(1000 * 2 ** attemptIndex, 10000);
+      return delay;
+    },
     onSuccess: (cookie: string) => {
       // Centrally fetch favourites after cookie is set (declarative approach)
       fetchFavourites(cookie);

@@ -127,7 +127,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   // Track if we're in the OrdersStack (route name is 'OrderDetails')
   const isInOrdersStack = route?.name === 'OrderDetails';
   const previousAuthCookie = useRef<string | undefined>(authCookie);
-  const { fetchFavourites } = useFavourites({ autoLoad: false });
+  const { fetchFavourites } = useFavourites();
   const scrollY = useRef(0);
   const buttonTranslateY = useRef(new Animated.Value(0)).current;
   const t = useT();
