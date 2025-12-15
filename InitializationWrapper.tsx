@@ -2,10 +2,11 @@ import { PropsWithChildren, useCallback, useEffect, useRef, useState } from 'rea
 import Intercom from '@intercom/intercom-react-native';
 import RNBootSplash from 'react-native-bootsplash';
 import LottieView from 'lottie-react-native';
-import { Platform } from 'react-native';
+import { Platform, View, StyleSheet } from 'react-native';
 
 import { useUserStore } from '@store';
 import { getUserLocale } from '@utils/localizationUtils';
+import { Theme } from '@theme';
 
 import SplashScreen from '@screens/SplashScreen';
 import useInitialize from './src/hooks/useInitialize';
@@ -73,5 +74,17 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
     RNBootSplash.hide({ fade: true })?.then(() => ref?.current?.play());
   }, []);
 
-  return isSplashDone ? <>{children}</> : <SplashScreen ref={ref} onAnimationFinish={() => setIsSplashDone(true)} />;
+  // Wrap everything in a View with darkBlue background to prevent white flash during transitions
+  return (
+    <View style={styles.wrapper}>
+      {isSplashDone ? <>{children}</> : <SplashScreen ref={ref} onAnimationFinish={() => setIsSplashDone(true)} />}
+    </View>
+  );
 }
+
+const styles = StyleSheet.create({
+  wrapper: {
+    flex: 1,
+    backgroundColor: Theme.colors.darkBlue[900],
+  },
+});

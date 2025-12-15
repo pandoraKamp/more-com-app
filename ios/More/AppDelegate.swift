@@ -35,6 +35,9 @@ class AppDelegate: RCTAppDelegate, RNAppAuthAuthorizationFlowManager {
     Settings.shared.isAdvertiserIDCollectionEnabled = true
     Settings.shared.isAutoLogAppEventsEnabled = true
 
+    // Set window background color to match RootNavigation (darkBlue[900])
+    self.window.backgroundColor = UIColor(red: 13/255, green: 12/255, blue: 28/255, alpha: 1.0)
+
     // Initialize BootSplash
     if let rootView = self.window.rootViewController?.view {
       RNBootSplash.initWithStoryboard("BootSplash", rootView: rootView)
