@@ -64,9 +64,7 @@ const CalendarChips = (props: CalendarChipsProps) => {
   const onPressChip = useCallback((item: any, isSelected: boolean) => {
     onChange(isSelected ? null : item.id);
     !isSelected ? setVisibleMonth(dayjs()) : null;
-    setValue('range', isSelected ? { startDate: null, endDate: null } : item.range, {
-      shouldDirty: true,
-    });
+    setValue('range', isSelected ? { startDate: null, endDate: null } : item.range);
   }, []);
 
   const renderChip = useMemo(

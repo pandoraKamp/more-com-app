@@ -36,7 +36,7 @@ const FilterCalendar = (props: FilterCalendarProps) => {
 
   const onDayPressHandler = useCallback(
     (day: { dateString: string }) => {
-      setValue('selectedChipId', null, { shouldDirty: true });
+      setValue('selectedChipId', null);
       onDayPress(day, value, onChange);
     },
     [value, onChange],

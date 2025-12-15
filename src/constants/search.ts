@@ -19,7 +19,7 @@ export const TAGS = [
   'cyberweek',
 ] as const;
 
-export const KEYWORDS = ['kids', 'techno', 'thessaloniki', 'standupcomedy', 'concerts', 'offers'] as const;
+export const KEYWORDS = ['kids', 'techno', 'thessaloniki', 'standupcomedy', 'concerts', 'offers', 'christmas'] as const;
 
 export type Keyword = (typeof KEYWORDS)[number];
 
@@ -30,6 +30,7 @@ export const KEYWORD_TITLES: Record<Keyword, string> = {
   standupcomedy: '# Stand-up Comedy',
   concerts: 'concerts',
   offers: 'offers',
+  christmas: '# Christmas',
 };
 export type Tag = (typeof TAGS)[number];
 

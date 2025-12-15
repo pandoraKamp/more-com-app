@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useRef, useState, useEffect, useDeferredValue } from 'react';
 import { StyleSheet, Text, View, InteractionManager, Platform } from 'react-native';
-import Animated, { useSharedValue, useAnimatedScrollHandler, useAnimatedStyle } from 'react-native-reanimated';
+import Animated, { useSharedValue, useAnimatedScrollHandler, useAnimatedStyle, runOnJS } from 'react-native-reanimated';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionSheetRef } from 'react-native-actions-sheet';
@@ -139,12 +139,27 @@ const ExploreScreen = ({ route, navigation }: any) => {
   );
   const scrollY = useSharedValue(0);
   const listPaddingTop = useSharedValue(HEADER_HEIGHT + top);
+  const currentScrollOffset = useRef(0);
+
+  const updateScrollOffset = useCallback((offset: number) => {
+    currentScrollOffset.current = offset;
+  }, []);
 
   const scrollHandler = useAnimatedScrollHandler({
     onScroll: (event) => {
       scrollY.value = event.contentOffset.y;
+      // Update scroll position continuously so it's always fresh
+      runOnJS(updateScrollOffset)(event.contentOffset.y);
     },
   });
+
+  const handleMomentumScrollEnd = useCallback((event: any) => {
+    currentScrollOffset.current = event.nativeEvent.contentOffset.y;
+  }, []);
+
+  const handleScrollEndDrag = useCallback((event: any) => {
+    currentScrollOffset.current = event.nativeEvent.contentOffset.y;
+  }, []);
 
   const AnimatedSpacer = useCallback(() => {
     const animatedStyle = useAnimatedStyle(() => {
@@ -217,6 +232,8 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const cameFromSameStackRef = useRef(false);
   const cameFromFiltersRef = useRef(false);
   const isNavigatingAwayRef = useRef(false);
+  const savedScrollPositionRef = useRef(0);
+  const shouldRestoreScrollRef = useRef(false);
 
   // Track when we navigate to EventDetails/Filters to avoid showing skeleton on return
   // Also hide content immediately when losing focus to prevent flash
@@ -226,19 +243,29 @@ const ExploreScreen = ({ route, navigation }: any) => {
       // Check if we're navigating to EventDetails or FiltersScreen
       setTimeout(() => {
         const state = navigation.getState();
+        console.log('🧭 Navigation state on blur:', JSON.stringify(state, null, 2));
 
-        // Check within SearchStack's routes
-        const searchStackState = state?.routes?.[0]?.state?.routes?.find((r: any) => r.name === 'SearchStack')?.state;
-        const searchStackRoutes = searchStackState?.routes || [];
+        // Check directly in the current stack's routes
+        const routes = state?.routes || [];
 
-        const hasEventDetails = searchStackRoutes.some((r: any) => r.name === 'EventDetails' || r.name === 'EventDetailsScreen');
-        const hasFilters = searchStackRoutes.some((r: any) => r.name === 'FiltersScreen');
+        console.log('🔎 Routes:', routes.map((r: any) => r.name));
+
+        const hasEventDetails = routes.some((r: any) => r.name === 'EventDetails' || r.name === 'EventDetailsScreen');
+        const hasFilters = routes.some((r: any) => r.name === 'FiltersScreen');
+
+        console.log('✓ Has EventDetails?', hasEventDetails, 'Has Filters?', hasFilters);
 
         if (hasEventDetails || hasFilters) {
           // Navigating to EventDetails/Filters - mark it so we don't show skeleton on return
           cameFromSameStackRef.current = true;
-        } else if (searchStackRoutes.length === 0) {
-          // SearchStack has no routes - we're leaving the stack completely
+
+          // Save current scroll position when navigating to EventDetails
+          if (hasEventDetails) {
+            savedScrollPositionRef.current = currentScrollOffset.current;
+            console.log('📍 Saving scroll position:', currentScrollOffset.current);
+          }
+        } else {
+          // Leaving the stack completely
           isNavigatingAwayRef.current = true;
           setIsLoading(true);
         }
@@ -261,27 +288,53 @@ const ExploreScreen = ({ route, navigation }: any) => {
     // Always reset the navigating away flag when screen gains focus (we've arrived)
     isNavigatingAwayRef.current = false;
 
-    setShouldRunFiltering(true);
+    // Check if we came from same stack BEFORE resetting the flag
+    const cameFromEventDetailsOrFilters = cameFromSameStackRef.current;
 
-    // Show skeleton unless we came from same stack (EventDetails/Filters)
-    if (!cameFromSameStackRef.current) {
-      // Only show skeleton if we don't have cached data
+    console.log('🔍 Screen focused. Came from EventDetails/Filters?', cameFromEventDetailsOrFilters);
+    console.log('📊 Current scroll offset:', currentScrollOffset.current);
+    console.log('📊 Saved scroll position:', savedScrollPositionRef.current);
+
+    if (cameFromEventDetailsOrFilters) {
+      // Coming back from EventDetails/Filters - DO NOTHING
+      // Keep everything as is to preserve scroll position
+      setIsLoading(false);
+      console.log('✅ Keeping everything as is');
+
+      // Restore scroll position aggressively
+      const savedPos = savedScrollPositionRef.current;
+      if (savedPos > 0) {
+        console.log('🔄 Restoring scroll to:', savedPos);
+        // Multiple attempts to ensure it works
+        requestAnimationFrame(() => {
+          flatListRef.current?.scrollToOffset({ offset: savedPos, animated: false });
+
+          setTimeout(() => {
+            flatListRef.current?.scrollToOffset({ offset: savedPos, animated: false });
+          }, 100);
+
+          setTimeout(() => {
+            flatListRef.current?.scrollToOffset({ offset: savedPos, animated: false });
+          }, 300);
+        });
+      }
+    } else {
+      // Coming from elsewhere - enable filtering and maybe show skeleton
+      setShouldRunFiltering(true);
+
       if (lastDataRef.current.length === 0) {
         setIsLoading(true);
       } else {
-        // We have data - show it immediately without skeleton
         setIsLoading(false);
       }
 
-      // Scroll to top every time we enter (except from EventDetails/Filters)
+      // Scroll to top when entering fresh
       setTimeout(() => {
         flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
       }, 0);
-    } else {
-      // Coming back from EventDetails/Filters - hide loading immediately
-      setIsLoading(false);
     }
 
+    // Reset flags AFTER using them
     cameFromSameStackRef.current = false;
     cameFromFiltersRef.current = false;
   }, [isFocused]);
@@ -303,7 +356,6 @@ const ExploreScreen = ({ route, navigation }: any) => {
     hasSelectedParking,
     hasSelectedSeats,
     eventSettings,
-    isOptional: isCategoryOptional,
     tags: [...selectedTags, ...tags],
   });
   const sortedEvents = useSortEvents({
@@ -318,11 +370,12 @@ const ExploreScreen = ({ route, navigation }: any) => {
   // Keep the last data to preserve scroll position when navigating away
   const lastDataRef = useRef<number[]>([]);
   const displayData = useMemo(() => {
-    if (shouldRunFiltering && paginatedEvents.length > 0) {
+    if (shouldRunFiltering) {
+      // When filtering is active, always use current results (even if empty)
       lastDataRef.current = paginatedEvents;
       return paginatedEvents;
     }
-    // Return last known data to preserve scroll position
+    // Return last known data to preserve scroll position only when not filtering
     return lastDataRef.current;
   }, [shouldRunFiltering, paginatedEvents]);
 
@@ -487,6 +540,8 @@ const ExploreScreen = ({ route, navigation }: any) => {
                 keyboardShouldPersistTaps="handled"
                 onScroll={scrollHandler}
                 scrollEventThrottle={16}
+                onMomentumScrollEnd={handleMomentumScrollEnd}
+                onScrollEndDrag={handleScrollEndDrag}
                 onContentSizeChange={handleContentSizeChange}
                 style={{ opacity: isCategoryFiltering ? 0 : 1 }}
               />
