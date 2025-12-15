@@ -53,7 +53,7 @@ export default function ProfileStack() {
         <Stack.Screen
           name={PROFILE_ROUTES.ACCOUNT_SETTINGS}
           component={SettingsLandingScreen}
-          options={{ animation: 'fade' }}
+          options={{ animation: 'none' }}
         />
         <Stack.Screen
           name={PROFILE_ROUTES.CHANGE_PASSWORD}
@@ -70,9 +70,9 @@ export default function ProfileStack() {
         <Stack.Screen
           name={PROFILE_ROUTES.NOTIFICATION_SETTINGS}
           component={NotificationSettings}
-          options={{ animation: 'fade' }}
+          options={{ animation: 'none' }}
         />
-        <Stack.Screen name={PROFILE_ROUTES.DELETE} component={DeleteScreen} options={{ animation: 'fade' }} />
+        <Stack.Screen name={PROFILE_ROUTES.DELETE} component={DeleteScreen} options={{ animation: 'none' }} />
         <Stack.Screen name={PROFILE_ROUTES.NOTIFICATIONS} component={Notifications} options={{ animation: 'none' }} />
         <Stack.Screen name={PROFILE_ROUTES.SELECT_COUNTRY} component={SelectCountry} options={{ animation: 'none' }} />
         <Stack.Screen
