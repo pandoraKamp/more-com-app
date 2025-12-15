@@ -53,21 +53,18 @@ const SplashScreen = forwardRef((props, ref) => {
       <LottieView
         ref={ref as any}
         source={require('../../assets/animations/Christmas_Splash_Screen.json')}
-        autoPlay={false}
+        autoPlay={true}
         loop={false}
         onAnimationFinish={handleFinish}
         speed={1}
-        renderMode={Platform.OS === 'android' ? 'HARDWARE' : 'AUTOMATIC'}
+        renderMode={'HARDWARE'}
         style={[StyleSheet.absoluteFillObject, { transform: [{ scale: 1.08 }] }]}
       />
       <LottieView
-        ref={lottieRef as any}
         source={require('../../assets/animations/Snowing.json')}
-        autoPlay={false}
-        loop={false}
-        onAnimationFinish={handleFinish}
+        autoPlay={true}
+        loop={true}
         renderMode="SOFTWARE"
-        duration={2000}
         style={[StyleSheet.absoluteFillObject, { transform: [{ scale: 1.08 }] }]}
       />
     </Animated.View>
