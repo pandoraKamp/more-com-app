@@ -92,7 +92,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
 
       if (isNewDeepLink) {
         // New deep link - use it and update the tracker
-        console.log('New deeplink detected:', urlFromRoute, '-> routeUrl:', routeUrl);
         lastProcessedRouteParams.current = urlFromRoute;
         return routeUrl;
       }
@@ -101,12 +100,10 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
       // In this case, use the route URL (not store URL) to ensure consistency
       // The store URL might have changed due to in-WebView navigation, but
       // since route params haven't changed, we should stay with the route URL
-      console.log('Same route params, returning routeUrl:', routeUrl);
       return routeUrl;
     }
 
     // No route params, use store URL (normal in-app navigation)
-    console.log('No route params, using store URL:', url);
     lastProcessedRouteParams.current = undefined;
     return url || '';
   }, [url, urlFromRoute, selectedCountry, selectedCode]);
@@ -201,7 +198,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
 
       // If the normalized URLs are different, it's a new event
       if (normalizedInitialUrl !== normalizedCurrentUrl) {
-        console.log('New event detected, updating URL from', currentUrl, 'to', initialUrl);
 
         // Reset navigation tracking flags when navigating to a new event
         shouldExitOnNextBack.current = false;
@@ -362,7 +358,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         loginRef.current?.show();
       },
       onLoginRequired: () => {
-        console.log('Login required - blocking navigation and triggering OAuth');
         // Store the current URL before login
         const urlBeforeLogin = currentUrl;
 
