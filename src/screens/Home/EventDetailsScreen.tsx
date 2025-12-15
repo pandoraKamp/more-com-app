@@ -80,7 +80,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
 
   // Construct URL from event ID or use store URL
   const initialUrl = useMemo(() => {
-    console.log('initialUrl memo recalculating:', { urlFromRoute, storeUrl: url, lastProcessed: lastProcessedRouteParams.current });
 
     // If we have route params (deep link), construct the URL from them
     if (urlFromRoute) {
@@ -139,7 +138,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const lastReservationToEventTime = useRef<number>(0);
 
   useEffect(() => {
-    const unsubscribe = navigation.addListener('beforeRemove', fetchFavourites);
+    const unsubscribe = navigation.addListener('beforeRemove', () => fetchFavourites(authCookie));
     return unsubscribe;
   }, [navigation]);
 
@@ -601,7 +600,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
                 isEventOrTicketsPage(e.url) &&
                 isEventOrTicketsPage(currentUrl) &&
                 e.canGoBack) {
-              console.log('Still on event/tickets page during back navigation, continuing...');
               setTimeout(() => {
                 webViewRef.current?.goBack();
               }, 50);
@@ -610,7 +608,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
 
             // If we successfully navigated to a different normalized URL during back navigation
             if (isNavigatingBack.current) {
-              console.log('Reached different normalized URL:', newNormalizedUrl);
               isNavigatingBack.current = false;
               targetNormalizedUrl.current = '';
             }
@@ -703,10 +700,8 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
               // multiple times within a short period (less than 2 seconds between returns),
               // it's likely a redirect loop
               if (timeSinceLastReturn < 2000 && lastReservationToEventTime.current > 0) {
-                console.log('Detected navigation loop - setting exit flag');
                 shouldExitOnNextBack.current = true;
               } else {
-                console.log('Detected automatic return from reservation page - will exit on next back press');
                 shouldExitOnNextBack.current = true;
               }
 
