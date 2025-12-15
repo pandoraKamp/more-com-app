@@ -38,9 +38,10 @@ import {
   HomeVenueResponse,
   KeywordResponse,
 } from '../types/events';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { useFavourites } from './useFavourites';
 import { checkNotifications } from 'react-native-permissions';
+import { requestTrackingPermission } from '@utils/trackingPermissions';
 
 const useInitialize = () => {
   const {
@@ -67,7 +68,7 @@ const useInitialize = () => {
     setRefetchAllData,
     setIsRefetching: setIsRefetchingStore,
   } = useEventStore();
-
+  const attRequestedRef = useRef(false);
   // Extract accessToken as a primitive to use in effect dependency
   const accessToken = tokens?.accessToken;
 
@@ -86,6 +87,26 @@ const useInitialize = () => {
     [selectedLanguage, selectedCountry],
   );
 
+
+  // Request App Tracking Transparency permission on iOS (one-time on app launch)
+  useEffect(() => {
+    if (Platform.OS === 'ios' && !attRequestedRef.current) {
+      attRequestedRef.current = true;
+
+      // Small delay to ensure app is fully loaded before showing permission dialog
+      const timer = setTimeout(async () => {
+        try {
+          const status = await requestTrackingPermission();
+          console.log('📊 [ATT] Permission request completed with status:', status);
+        } catch (error) {
+          console.warn('⚠️ [ATT] Failed to request permission:', error);
+        }
+      }, 1000);
+
+      return () => clearTimeout(timer);
+    }
+  }, []);
+  
   // Clear the cache when locale changes
   useEffect(() => {
     if (prevLocaleKeyRef.current && prevLocaleKeyRef.current !== currentLocaleKey) {

@@ -22,18 +22,23 @@ class AppDelegate: RCTAppDelegate, RNAppAuthAuthorizationFlowManager {
     self.dependencyProvider = RCTAppDependencyProvider()
     self.initialProps = [:]
 
+    // Configure Facebook SDK settings
+    // For SDK v18, manual initialization is not required
+    // The SDK auto-initializes when using auto-logging
+    Settings.shared.isAdvertiserIDCollectionEnabled = true
+    Settings.shared.isAutoLogAppEventsEnabled = true
+
+    // Note: We do NOT set isAdvertiserTrackingEnabled here
+    // Per Meta's guidance for SDK 17.0+, the SDK automatically reads
+    // ATT status from ATTrackingManager.trackingAuthorizationStatus
+    // Setting it manually is deprecated and not used in SDK 17+
+
     // Your existing setup
     FirebaseApp.configure()
     Intercom.setApiKey("ios_sdk-bbcb654f5a8355c97c72921cb103168a917ec589", forAppId: "emurbqpt")
     application.registerForRemoteNotifications()
 
     let result = super.application(application, didFinishLaunchingWithOptions: launchOptions)
-
-    // Configure Facebook SDK settings
-    // Set advertiser tracking to disabled (no ATT prompt will be shown)
-    Settings.shared.isAdvertiserTrackingEnabled = false
-    Settings.shared.isAdvertiserIDCollectionEnabled = true
-    Settings.shared.isAutoLogAppEventsEnabled = true
 
     // Set window background color to match RootNavigation (darkBlue[900])
     self.window.backgroundColor = UIColor(red: 13/255, green: 12/255, blue: 28/255, alpha: 1.0)
