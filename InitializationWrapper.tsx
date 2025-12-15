@@ -71,7 +71,6 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
       return () => clearTimeout(timer);
     }
 
-    RNBootSplash.hide({ fade: true })?.then(() => ref?.current?.play());
   }, []);
 
   // Wrap everything in a View with darkBlue background to prevent white flash during transitions
