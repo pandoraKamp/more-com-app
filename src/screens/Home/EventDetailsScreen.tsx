@@ -238,9 +238,15 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const setupCookiesWithCache = async (clearAllFirst = false) => {
     try {
       if (clearAllFirst) {
-        webViewRef.current?.clearCache(true);
+        await CookieManager.clearAll(true);
       }
       await setupCookies(authCookie, tokens?.accessToken, clearAllFirst);
+
+      if (Platform.OS === 'android') {
+        // Force WebView reload to pick up cookies
+        setWebViewKey((prev) => prev + 1);
+      }
+
       setCookiesReady(true);
     } catch (error) {
       setCookiesReady(true);
