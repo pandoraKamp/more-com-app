@@ -1,22 +1,24 @@
 import { useT } from '@transifex/react';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
 import Config from 'react-native-config';
+import { useMutation } from '@tanstack/react-query';
 
 import { useAuthStore, useEventStore, useUserStore } from '@store';
-import { useFavourites } from '../../hooks/useFavourites';
 import { useHeartToggle } from '../../hooks/useHeartToggle';
 import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
+import { getFavourites } from '@api';
+import { mapFavourites } from '../../mappings/getFavourites';
 
 import GenericCard from '@screens/Search/GenericCard';
 import FavouritesEmptyState from './FavouritesEmptyState';
 import Header from './Header';
 import Spacer from '@components/Spacer';
-import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
+import { TOAST_TYPES } from '@components/toasts/toastTypes';
 import { HomeToastTypes } from '../../constants/toast';
 import { Theme } from '@theme';
 
@@ -37,9 +39,8 @@ const FavouritesScreen = ({ navigation }) => {
   const { top, bottom } = useSafeAreaInsets();
   const tabBarHeight = useBottomTabBarHeight();
   const { authCookie } = useAuthStore();
-  const Footer = () => <Spacer spacing={tabBarHeight + 74} />;
 
-  const { favourites, setSelectedCategory } = useEventStore();
+  const { favourites, setFavourites, setSelectedCategory } = useEventStore();
   const { selectedCountry, selectedLanguage } = useUserStore();
 
   const flatListRef = useRef<FlatList<number>>(null);
@@ -49,14 +50,19 @@ const FavouritesScreen = ({ navigation }) => {
       Toast.show(HomeToastTypes[TOAST_TYPES.ERROR]);
     },
   });
-  const { isLoading, fetchFavourites } = useFavourites();
+  const { mutate: fetchFavourites, isLoading } = useMutation({
+    mutationFn: getFavourites,
+    onSuccess: (favourites: number[]) => {
+      setFavourites(mapFavourites(favourites));
+    },
+  });
   const showSkeleton = isLoading && favourites.ids.length === 0;
 
   // Fetch favourites every time the tab is focused
   useFocusEffect(
     useCallback(() => {
-      fetchFavourites(authCookie);
-    }, [authCookie]),
+      fetchFavourites();
+    }, []),
   );
 
   const handleNavigation = useCallback(() => {
@@ -68,6 +74,8 @@ const FavouritesScreen = ({ navigation }) => {
   }, [navigation, setSelectedCategory]);
 
   const EmptyState = useCallback(() => <FavouritesEmptyState onPress={handleNavigation} />, [handleNavigation]);
+
+  const Footer = () => <Spacer spacing={tabBarHeight + 74} />;
 
   const renderEventItem = useCallback(
     ({ item }: { item: number }) => {

@@ -1,8 +1,10 @@
 import { useEffect, useCallback, useRef, useMemo, useState } from 'react';
+import { AppState, Platform } from 'react-native';
+import { checkNotifications } from 'react-native-permissions';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import messaging from '@react-native-firebase/messaging';
 
-import { fetchUser, getUserCookie } from '@api';
+import { fetchUser, getFavourites, getUserCookie } from '@api';
 import { useAuthStore, useEventStore, useUserStore, useNotificationsStore } from '@store';
 import { waitForRefresh } from '../api/tokenRefreshManager';
 import {
@@ -38,10 +40,8 @@ import {
   HomeVenueResponse,
   KeywordResponse,
 } from '../types/events';
-import { AppState, Platform } from 'react-native';
-import { useFavourites } from './useFavourites';
-import { checkNotifications } from 'react-native-permissions';
 import { requestTrackingPermission } from '@utils/trackingPermissions';
+import { mapFavourites } from '../mappings/getFavourites';
 
 const useInitialize = () => {
   const {
@@ -67,6 +67,7 @@ const useInitialize = () => {
     setEventSettings,
     setRefetchAllData,
     setIsRefetching: setIsRefetchingStore,
+    setFavourites,
   } = useEventStore();
   const attRequestedRef = useRef(false);
   // Extract accessToken as a primitive to use in effect dependency
@@ -87,7 +88,6 @@ const useInitialize = () => {
     [selectedLanguage, selectedCountry],
   );
 
-
   // Request App Tracking Transparency permission on iOS (one-time on app launch)
   useEffect(() => {
     if (Platform.OS === 'ios' && !attRequestedRef.current) {
@@ -106,7 +106,7 @@ const useInitialize = () => {
       return () => clearTimeout(timer);
     }
   }, []);
-  
+
   // Clear the cache when locale changes
   useEffect(() => {
     if (prevLocaleKeyRef.current && prevLocaleKeyRef.current !== currentLocaleKey) {
@@ -136,19 +136,7 @@ const useInitialize = () => {
   useEffect(() => {
     setError(false);
   }, []);
-  // Track if we've already attempted to load favourites
-  const favouritesAttemptedRef = useRef(false);
 
-  const { fetchFavourites } = useFavourites({
-    autoLoad: false,
-  });
-
-  // Reset tracking when user logs out
-  useEffect(() => {
-    if (!isAuthenticated) {
-      favouritesAttemptedRef.current = false;
-    }
-  }, [isAuthenticated]);
   const {} = useQuery({
     queryKey: ['user'],
     queryFn: fetchUser,
@@ -172,6 +160,19 @@ const useInitialize = () => {
     onError: (error) => {
       markAsFetched('eventSettings');
       inFlightCallsRef.current.delete('eventSettings');
+    },
+  });
+  const { mutate: fetchFavourites } = useMutation({
+    mutationFn: getFavourites,
+    onSuccess: (favourites: number[]) => {
+      const normalized = mapFavourites(favourites);
+      setFavourites(normalized);
+      markAsFetched('favourites');
+      inFlightCallsRef.current.delete('favourites');
+    },
+    onError: (error) => {
+      markAsFetched('favourites');
+      inFlightCallsRef.current.delete('favourites');
     },
   });
   const { mutate: getEventGroups, isLoading: eventGroupsLoading } = useMutation({

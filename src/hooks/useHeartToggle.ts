@@ -1,11 +1,10 @@
 // src/favourites/useHeartToggle.ts
-import { useCallback, useEffect, useRef } from 'react';
 import { useAuthStore, useEventStore } from '@store';
-import { useFavourites } from './useFavourites';
-import { useAddFavourite } from './useAddFavourite';
-import { useDeleteFavourite } from './useDeleteFavourite';
-import { optimisticAdd, optimisticRemove, rollback } from '../helpers/favourites';
 import { logEvent } from '../helpers/analyticsHelper';
+import { useMutation } from '@tanstack/react-query';
+import { addFavourite, deleteFavourite, getFavourites } from '@api';
+import { mapFavourites } from '../mappings/getFavourites';
+import { optimisticAdd, optimisticRemove } from '../helpers/favourites';
 
 type Options = {
   /** Called when user is not authenticated (open modal, sheet, etc.) */
@@ -15,71 +14,67 @@ type Options = {
 };
 
 export function useHeartToggle({ onAuthRequired, onError }: Options = {}) {
-  const { favourites } = useEventStore();
+  const { setFavourites } = useEventStore();
   const { isAuthenticated } = useAuthStore();
-  const { addFavourite, isLoading: addLoading, error: addError } = useAddFavourite();
-  const { deleteFavourite, isLoading: deleteLoading, error: deleteError } = useDeleteFavourite();
-  const { fetchFavourites } = useFavourites({ autoLoad: false });
-
+  const { mutate: fetchFavourites } = useMutation({
+    mutationFn: getFavourites,
+    onSuccess: (favourites: number[]) => {
+      const normalized = mapFavourites(favourites);
+      setFavourites(normalized);
+    },
+  });
+  const {
+    mutate: addFavouriteEvent,
+    isError: addError,
+    isLoading: addLoading,
+  } = useMutation({
+    mutationFn: addFavourite,
+    onSuccess: (_data, eventId) => {
+      // Update UI only after successful API call
+      optimisticAdd(eventId);
+    },
+    onError: () => {
+      // Trigger error callback when add fails
+      onError?.();
+    },
+  });
+  const {
+    mutate: deleteFavouriteEvent,
+    isError: deleteError,
+    isLoading: deleteLoading,
+  } = useMutation({
+    mutationFn: deleteFavourite,
+    onSuccess: (_data, eventId) => {
+      // Update UI only after successful API call
+      optimisticRemove(eventId);
+    },
+    onError: () => {
+      // Trigger error callback when delete fails
+      onError?.();
+    },
+  });
   const isError = addError || deleteError;
 
-  // Trigger onError callback when error occurs
-  useEffect(() => {
-    if (isError) {
-      onError?.();
+  const onHeartPress = (eventId: number) => {
+    if (!isAuthenticated) {
+      onAuthRequired?.();
+      return;
     }
-  }, [isError, onError]);
 
-  // guard rapid double-taps per ID
-  const inFlightByIdRef = useRef<Record<number, Promise<unknown> | null>>({});
+    const { favourites: currentFavourites } = useEventStore.getState();
+    const normalizedEventId = typeof eventId === 'string' ? parseInt(eventId, 10) : eventId;
+    const normalizedFavIds = currentFavourites.ids.map((id) => (typeof id === 'string' ? parseInt(id, 10) : id));
+    const isFaved = normalizedFavIds.includes(normalizedEventId);
 
-  const onHeartPress = useCallback(
-    async (eventId: number) => {
-      if (!isAuthenticated) {
-        onAuthRequired?.();
-        return;
-      }
-
-      if (inFlightByIdRef.current[eventId]) return inFlightByIdRef.current[eventId]!;
-
-      const run = (async () => {
-        // Get fresh state from store at execution time to avoid stale closures
-        const { favourites: currentFavourites } = useEventStore.getState();
-
-        // Normalize eventId and favourites to handle mixed string/number types
-        const normalizedEventId = typeof eventId === 'string' ? parseInt(eventId, 10) : eventId;
-        const normalizedFavIds = currentFavourites.ids.map((id) => (typeof id === 'string' ? parseInt(id, 10) : id));
-        const isFaved = normalizedFavIds.includes(normalizedEventId);
-
-        const prev = isFaved ? optimisticRemove(eventId) : optimisticAdd(eventId);
-        try {
-          if (isFaved) {
-            await deleteFavourite(eventId);
-          } else {
-            await addFavourite(eventId);
-          }
-          // await fetchFavourites({ force: true }); // reconcile w/ server
-        } catch (error) {
-          console.log('useHeartToggle caught error:', error);
-          // Roll back the optimistic update on error
-          rollback(prev);
-          // Trigger the error callback immediately
-          onError?.();
-        } finally {
-          inFlightByIdRef.current[eventId] = null;
-          if (!isFaved) {
-            logEvent('add_to_favorites', {
-              event_id: eventId,
-            });
-          }
-        }
-      })();
-
-      inFlightByIdRef.current[eventId] = run;
-      return run;
-    },
-    [isAuthenticated, addFavourite, deleteFavourite, fetchFavourites, onAuthRequired, onError],
-  );
+    if (isFaved) {
+      deleteFavouriteEvent(eventId);
+    } else {
+      addFavouriteEvent(eventId);
+      logEvent('add_to_favorites', {
+        event_id: eventId,
+      });
+    }
+  };
 
   const isLoading = addLoading || deleteLoading;
   return { onHeartPress, isError, isLoading };

@@ -6,13 +6,13 @@ import { Animated, AppState, AppStateStatus, BackHandler, Platform, StyleSheet, 
 import { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionSheetRef } from 'react-native-actions-sheet';
+import { useMutation } from '@tanstack/react-query';
 
 import { isTokenExpired } from '../../../App';
 import { setRefreshing, setRefreshPromise } from '@api/tokenRefreshManager';
 import { useT } from '@transifex/react';
 
-import { useAuthStore, useUserStore } from '@store';
-import { useFavourites } from '../../hooks/useFavourites';
+import { useAuthStore, useEventStore, useUserStore } from '@store';
 import {
   clearAuthCookies,
   generateCookieInjectionScript,
@@ -23,6 +23,8 @@ import {
   setupCookies,
   shouldSkipNavigationUpdate,
 } from './helpers';
+import { getFavourites } from '@api';
+import { mapFavourites } from '../../mappings/getFavourites';
 
 import LoginPrompt from '@screens/Search/LoginPrompt';
 import LoaderOverlay from '@components/LoaderOverlay';
@@ -52,16 +54,16 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const loginRef = useRef<ActionSheetRef>(null);
   const { selectedLanguage, selectedCountry } = useUserStore();
   const selectedCode = useMemo(() => selectedLanguage.code, [selectedLanguage]);
-  
+  const { setFavourites } = useEventStore();
   // Get event ID from route params (from deep link)
   const urlFromRoute = useMemo(() => {
     if (!route?.params) return undefined;
-    
+
     const { category, eventGroupId } = route.params;
     if (!category || !eventGroupId) return undefined;
-    
+
     let eventId: string;
-    
+
     if (Array.isArray(eventGroupId)) {
       // Android: array of path segments
       eventId = eventGroupId.join('/');
@@ -71,16 +73,15 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
     } else {
       return undefined;
     }
-    
+
     return `${category}/${eventId}`;
   }, [route?.params?.category, route?.params?.eventGroupId]);
-  
+
   // Track the last route params we processed to detect new deep links
   const lastProcessedRouteParams = useRef<string | undefined>(undefined);
 
   // Construct URL from event ID or use store URL
   const initialUrl = useMemo(() => {
-
     // If we have route params (deep link), construct the URL from them
     if (urlFromRoute) {
       const routeUrl = urlFromRoute.includes('order-details')
@@ -123,7 +124,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   // Track if we're in the OrdersStack (route name is 'OrderDetails')
   const isInOrdersStack = route?.name === 'OrderDetails';
   const previousAuthCookie = useRef<string | undefined>(authCookie);
-  const { fetchFavourites } = useFavourites();
   const scrollY = useRef(0);
   const buttonTranslateY = useRef(new Animated.Value(0)).current;
   const t = useT();
@@ -131,9 +131,14 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const targetNormalizedUrl = useRef<string>('');
   const wasOnReservationPage = useRef(false);
   const shouldExitOnNextBack = useRef(false);
-  const navigationHistory = useRef<Array<{url: string, timestamp: number}>>([]);
+  const navigationHistory = useRef<Array<{ url: string; timestamp: number }>>([]);
   const lastReservationToEventTime = useRef<number>(0);
-
+  const { mutate: fetchFavourites, isLoading } = useMutation({
+    mutationFn: getFavourites,
+    onSuccess: (favourites: number[]) => {
+      setFavourites(mapFavourites(favourites));
+    },
+  });
   useEffect(() => {
     const unsubscribe = navigation.addListener('beforeRemove', () => fetchFavourites(authCookie));
     return unsubscribe;
@@ -198,7 +203,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
 
       // If the normalized URLs are different, it's a new event
       if (normalizedInitialUrl !== normalizedCurrentUrl) {
-
         // Reset navigation tracking flags when navigating to a new event
         shouldExitOnNextBack.current = false;
         wasOnReservationPage.current = false;
@@ -591,10 +595,12 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
               return ticketsPattern.test(normalized);
             };
 
-            if (isNavigatingBack.current &&
-                isEventOrTicketsPage(e.url) &&
-                isEventOrTicketsPage(currentUrl) &&
-                e.canGoBack) {
+            if (
+              isNavigatingBack.current &&
+              isEventOrTicketsPage(e.url) &&
+              isEventOrTicketsPage(currentUrl) &&
+              e.canGoBack
+            ) {
               setTimeout(() => {
                 webViewRef.current?.goBack();
               }, 50);
@@ -683,9 +689,8 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
 
             // Detect if we're returning from reservation page to event page (automatic redirect after cancel)
             // This happens when user cancels reservation and is automatically navigated back
-            const isReturningFromReservation = wasOnReservationPage.current &&
-                                               !e.url.includes('reservation') &&
-                                               !isNavigatingBack.current;
+            const isReturningFromReservation =
+              wasOnReservationPage.current && !e.url.includes('reservation') && !isNavigatingBack.current;
 
             if (isReturningFromReservation) {
               const now = Date.now();

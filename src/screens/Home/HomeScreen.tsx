@@ -5,9 +5,11 @@ import { ActionSheetRef } from 'react-native-actions-sheet';
 import Toast from 'react-native-toast-message';
 import LottieView from 'lottie-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useQuery } from '@tanstack/react-query';
 
+import { getFavourites } from '@api';
+import { mapFavourites } from '../../mappings/getFavourites';
 import { useUserStore, useEventStore, useAuthStore } from '@store';
-import { useFavourites } from '../../hooks/useFavourites';
 import { useHeartToggle } from '../../hooks/useHeartToggle';
 import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
 
@@ -54,6 +56,7 @@ const HomeScreen = () => {
     isRefetching,
     error,
     refetchAllData,
+    setFavourites,
   } = useEventStore();
   const { logout, isAuthenticated } = useAuthStore();
   const eventsById = events.byId as any;
@@ -85,7 +88,23 @@ const HomeScreen = () => {
     return countries.find((country) => country.countryCode === selectedCountry);
   }, [selectedCountry, countries]);
   const toastConfig = getToastConfig(t);
-  const {} = useFavourites({ autoLoad: true });
+  const {} = useQuery({
+    queryKey: ['favourites'],
+    queryFn: getFavourites,
+    retry: 2,
+    enabled: isAuthenticated,
+    onSuccess: (favourites) => {
+      const normalized = (mapFavourites(favourites) as { byId: any; ids: number[] } | undefined) ?? {
+        byId: {},
+        ids: favourites ?? [],
+      };
+      setFavourites(normalized);
+    },
+    onError: () => {
+      console.log('error fetching user');
+    },
+  });
+
   const tabBarHeight = useBottomTabBarHeight();
 
   useEffect(() => {
@@ -141,11 +160,12 @@ const HomeScreen = () => {
   );
 
   const SectionListFooter = useMemo(
-    () => () => (
-      <View>
-        <MapsBanner ref={lottieRef} isLoading={showSkeleton} />
-      </View>
-    ),
+    () => () =>
+      (
+        <View>
+          <MapsBanner ref={lottieRef} isLoading={showSkeleton} />
+        </View>
+      ),
     [showSkeleton],
   );
 
