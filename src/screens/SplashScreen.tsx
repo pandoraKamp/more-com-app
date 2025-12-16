@@ -32,7 +32,7 @@ const SplashScreen = forwardRef((props, ref) => {
           anim?.play();
 
           // get animation duration (in milliseconds)
-          const duration = (anim?.getDuration?.() || 2) * 1000;
+          const duration = (anim?.getDuration?.() || 1) * 1000;
 
           // Start fade-out BEFORE animation finishes
           setTimeout(() => {
@@ -72,7 +72,7 @@ const SplashScreen = forwardRef((props, ref) => {
       <LottieView
         source={require('../../assets/animations/Snowing.json')}
         autoPlay={true}
-        loop={true}
+        loop={false}
         renderMode="SOFTWARE"
         style={[StyleSheet.absoluteFillObject, { transform: [{ scale: 1.08 }] }]}
       />
@@ -85,7 +85,7 @@ export default SplashScreen;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Theme.colors.purple[500],
+    backgroundColor: Theme.colors.darkBlue[900],
     justifyContent: 'center',
     alignItems: 'center',
   },
