@@ -42,6 +42,7 @@ import {
 } from '../types/events';
 import { requestTrackingPermission } from '@utils/trackingPermissions';
 import { mapFavourites } from '../mappings/getFavourites';
+import { logEvent } from '../helpers/analyticsHelper';
 
 const useInitialize = () => {
   const {
@@ -286,10 +287,10 @@ const useInitialize = () => {
     },
     onSuccess: (cookie: string) => {
       // Centrally fetch favourites after cookie is set (declarative approach)
-      fetchFavourites(cookie);
+      fetchFavourites();
     },
     onError: (error) => {
-      console.warn('⚠️ [Auth Cookie] Failed to fetch auth cookie:', error);
+      logEvent('auth_cookie_fetch_failed', { error: error?.message || 'unknown_error', user: appUser?.id });
     },
   });
   const { getNotificationsCount } = useGetNotificationCount();
