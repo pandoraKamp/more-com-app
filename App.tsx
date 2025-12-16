@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { StatusBar, StyleSheet, View, AppState } from 'react-native';
+import { StatusBar, StyleSheet, View, AppState, InteractionManager, Platform } from 'react-native';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 import Config from 'react-native-config';
 import { tx } from '@transifex/native';
@@ -246,7 +246,19 @@ function App(): React.JSX.Element {
     }
 
     metaSdkInitialized.current = true;
-    initializeFacebookSDK();
+
+    // On Android, wait for all interactions to complete before initializing
+    // This ensures the native SDK has fully initialized
+    if (Platform.OS === 'android') {
+      InteractionManager.runAfterInteractions(() => {
+        // Add additional delay after interactions complete
+        setTimeout(() => {
+          initializeFacebookSDK();
+        }, 1000);
+      });
+    } else {
+      initializeFacebookSDK();
+    }
   }, []);
 
   return (

@@ -8,8 +8,12 @@ const SplashScreen = forwardRef((props, ref) => {
   const { onAnimationFinish } = props;
   const fadeOpacity = useRef(new Animated.Value(0)).current;
   const lottieRef = useRef<LottieView>(null);
+  const hasCalledFinish = useRef(false);
+
   const handleFinish = (isCancelled?: boolean) => {
-    if (isCancelled) return;
+    // Prevent multiple calls and ignore cancelled animations
+    if (isCancelled || hasCalledFinish.current) return;
+    hasCalledFinish.current = true;
     onAnimationFinish?.();
   };
 
@@ -27,8 +31,8 @@ const SplashScreen = forwardRef((props, ref) => {
           // Start playing animation
           anim?.play();
 
-          // get animation duration
-          const duration = anim?.getDuration?.() || 2000;
+          // get animation duration (in milliseconds)
+          const duration = (anim?.getDuration?.() || 2) * 1000;
 
           // Start fade-out BEFORE animation finishes
           setTimeout(() => {
@@ -37,14 +41,19 @@ const SplashScreen = forwardRef((props, ref) => {
               duration: 300,
               easing: Easing.in(Easing.cubic),
               useNativeDriver: true,
-            }).start();
+            }).start(() => {
+              // Call finish after fade out completes on Android
+              if (Platform.OS === 'android') {
+                handleFinish();
+              }
+            });
           }, duration - 300);
         }
       });
     }, 300);
 
     return () => clearTimeout(fadeInTimeout);
-  }, [lottieRef]);
+  }, [lottieRef, fadeOpacity]);
 
   // Show festive splash screen only for existing customers
   return (

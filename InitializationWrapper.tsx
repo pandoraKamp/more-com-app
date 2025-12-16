@@ -64,13 +64,15 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
   // Hide bootsplash and start lottie animation once component mounts
   useEffect(() => {
     // Small delay to ensure React has rendered the SplashScreen first
-    if (Platform.OS === 'ios') {
-      const timer = setTimeout(() => {
+    const timer = setTimeout(() => {
+      if (Platform.OS === 'ios') {
         RNBootSplash.hide({ fade: true })?.then(() => ref?.current?.play());
-      }, 100);
-      return () => clearTimeout(timer);
-    }
-
+      } else {
+        // Android: hide boot splash immediately
+        RNBootSplash.hide({ fade: true });
+      }
+    }, 100);
+    return () => clearTimeout(timer);
   }, []);
 
   // Wrap everything in a View with darkBlue background to prevent white flash during transitions

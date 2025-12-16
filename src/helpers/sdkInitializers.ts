@@ -1,9 +1,9 @@
 import crashlytics from '@react-native-firebase/crashlytics';
 import analytics from '@react-native-firebase/analytics';
 import * as Clarity from '@microsoft/react-native-clarity';
-import { AppEventsLogger } from 'react-native-fbsdk-next';
 import { MMKV } from 'react-native-mmkv';
 import Config from 'react-native-config';
+import { Platform } from 'react-native';
 
 import { initializeCampaignTracking, logEventWithAttribution } from '@utils/CampaignAttribution';
 
@@ -115,37 +115,70 @@ export const initializeAnalytics = async (userName?: string) => {
 
 /**
  * Initialize Facebook SDK (Meta SDK)
- * Logs app activation and first open events
- * Uses MMKV storage to track first open state
+ *
+ * ANDROID: Uses native SDK only (react-native-fbsdk-next is disabled via react-native.config.js)
+ *          All event logging is done directly in MainApplication.kt
+ *          This prevents TurboModule initialization timing issues
+ *
+ * iOS: Uses react-native-fbsdk-next normally
  */
 export const initializeFacebookSDK = () => {
   try {
-    if (__DEV__) {
-      console.log('🔵 [Meta SDK] Starting configuration...');
-    }
-
-    // Log app_open automatically
-    if (__DEV__) {
-      console.log('🔵 [Meta SDK] Event logged: fb_mobile_activate_app');
-    } else {
-      AppEventsLogger.logEvent('fb_mobile_activate_app');
-    }
-
-    // Check for first open
-    const hasOpened = metaStorage.getBoolean('first_open_done');
-    if (!hasOpened) {
-      // Log custom first_open event
+    // On Android, the native SDK is already initialized and activated in MainApplication.kt
+    // We don't need to do anything from JavaScript to avoid TurboModule timing issues
+    if (Platform.OS === 'android') {
       if (__DEV__) {
-        console.log('🔵 [Meta SDK] Event logged: first_open');
-      } else {
-        AppEventsLogger.logEvent('first_open');
+        console.log('🔵 [Meta SDK] Android: Using native SDK (JS bridge disabled)');
       }
-      metaStorage.set('first_open_done', true);
+
+      // Track first open in MMKV for analytics purposes
+      const hasOpened = metaStorage.getBoolean('first_open_done');
+      if (!hasOpened) {
+        metaStorage.set('first_open_done', true);
+        if (__DEV__) {
+          console.log('🔵 [Meta SDK] First open tracked');
+        }
+      }
+
+      return; // Exit early on Android
     }
 
+    // iOS: Use JS bridge normally
     if (__DEV__) {
-      console.log('🔵 [Meta SDK] Configuration complete ✓');
+      console.log('🔵 [Meta SDK] iOS: Starting configuration...');
     }
+
+    const loadAndLogEvents = async () => {
+      try {
+        const { AppEventsLogger } = await import('react-native-fbsdk-next');
+
+        if (__DEV__) {
+          console.log('🔵 [Meta SDK] Event logged: fb_mobile_activate_app');
+        } else {
+          AppEventsLogger.logEvent('fb_mobile_activate_app');
+        }
+
+        const hasOpened = metaStorage.getBoolean('first_open_done');
+        if (!hasOpened) {
+          if (__DEV__) {
+            console.log('🔵 [Meta SDK] Event logged: first_open');
+          } else {
+            AppEventsLogger.logEvent('first_open');
+          }
+          metaStorage.set('first_open_done', true);
+        }
+
+        if (__DEV__) {
+          console.log('🔵 [Meta SDK] Configuration complete ✓');
+        }
+      } catch (error) {
+        if (__DEV__) {
+          console.error('🔴 [Meta SDK] Error loading Facebook SDK:', error);
+        }
+      }
+    };
+
+    loadAndLogEvents();
   } catch (error) {
     if (__DEV__) {
       console.error('🔴 [Meta SDK] Error:', error);
