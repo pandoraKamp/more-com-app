@@ -61,11 +61,11 @@ export const AuthenticatedNavigator = ({ isAuthenticated, children, tabName }) =
             component={NotificationSettings}
             options={{ animation: 'none' }}
           />
-          <Stack.Screen name={PROFILE_ROUTES.NOTIFICATIONS} component={Notifications} options={{ animation: 'fade' }} />
+          <Stack.Screen name={PROFILE_ROUTES.NOTIFICATIONS} component={Notifications} options={{ animation: 'none' }} />
           <Stack.Screen
             name={PROFILE_ROUTES.NOTIFICATION_DETAILS}
             component={NotificationDetailsScreen}
-            options={{ animation: 'fade' }}
+            options={{ animation: 'none' }}
           />
           <Stack.Screen name={PROFILE_ROUTES.HELP_CENTER} component={HelpCenter} options={{ animation: 'none' }} />
         </>
