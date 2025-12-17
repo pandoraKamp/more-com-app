@@ -4,7 +4,7 @@ import { logEvent } from '../helpers/analyticsHelper';
 import { useMutation } from '@tanstack/react-query';
 import { addFavourite, deleteFavourite, getFavourites } from '@api';
 import { mapFavourites } from '../mappings/getFavourites';
-import { optimisticAdd, optimisticRemove } from '../helpers/favourites';
+import { optimisticAdd, optimisticRemove, rollback } from '../helpers/favourites';
 
 type Options = {
   /** Called when user is not authenticated (open modal, sheet, etc.) */
@@ -29,14 +29,6 @@ export function useHeartToggle({ onAuthRequired, onError }: Options = {}) {
     isLoading: addLoading,
   } = useMutation({
     mutationFn: addFavourite,
-    onSuccess: (_data, eventId) => {
-      // Update UI only after successful API call
-      optimisticAdd(eventId);
-    },
-    onError: () => {
-      // Trigger error callback when add fails
-      onError?.();
-    },
   });
   const {
     mutate: deleteFavouriteEvent,
@@ -44,14 +36,6 @@ export function useHeartToggle({ onAuthRequired, onError }: Options = {}) {
     isLoading: deleteLoading,
   } = useMutation({
     mutationFn: deleteFavourite,
-    onSuccess: (_data, eventId) => {
-      // Update UI only after successful API call
-      optimisticRemove(eventId);
-    },
-    onError: () => {
-      // Trigger error callback when delete fails
-      onError?.();
-    },
   });
   const isError = addError || deleteError;
 
@@ -67,9 +51,25 @@ export function useHeartToggle({ onAuthRequired, onError }: Options = {}) {
     const isFaved = normalizedFavIds.includes(normalizedEventId);
 
     if (isFaved) {
-      deleteFavouriteEvent(eventId);
+      // Optimistically remove immediately
+      const previousState = optimisticRemove(eventId);
+      deleteFavouriteEvent(eventId, {
+        onError: () => {
+          // Rollback on error
+          rollback(previousState);
+          onError?.();
+        },
+      });
     } else {
-      addFavouriteEvent(eventId);
+      // Optimistically add immediately
+      const previousState = optimisticAdd(eventId);
+      addFavouriteEvent(eventId, {
+        onError: () => {
+          // Rollback on error
+          rollback(previousState);
+          onError?.();
+        },
+      });
       logEvent('add_to_favorites', {
         event_id: eventId,
       });
