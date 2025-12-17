@@ -20,7 +20,6 @@ import GenericCard from './GenericCard';
 import Container from '@components/Container';
 import LoginPrompt from '@screens/Home/LoginPrompt';
 import SearchScreenSkeleton from './SearchScreenSkeleton';
-import { getToastConfig } from '@components/toasts/toastConfig';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
 import { Theme } from '@theme';
@@ -47,7 +46,6 @@ const SearchScreen = () => {
   const [filteredVenues, setFilteredVenues] = useState<Result[]>([]);
   const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const toastConfig = getToastConfig(t);
 
   const {
     mutate: search,
@@ -291,7 +289,6 @@ const SearchScreen = () => {
         )}
       </View>
       <LoginPrompt ref={favsRef} onDismiss={() => favsRef?.current?.hide()} />
-      <Toast config={toastConfig} />
     </Container>
   );
 };

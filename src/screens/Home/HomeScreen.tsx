@@ -22,7 +22,6 @@ import HomeHeader from './HomeHeader';
 import HomeSectionHeader from './HomeSectionHeader';
 import ErrorScreen from '@components/errorHandling/ErrorScreen';
 import EmptyState from './EmptyState';
-import { getToastConfig } from '@components/toasts/toastConfig';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 import LoginPrompt from './LoginPrompt';
 import MapsBanner from './MapsBanner';
@@ -87,7 +86,6 @@ const HomeScreen = () => {
   const selected = useMemo(() => {
     return countries.find((country) => country.countryCode === selectedCountry);
   }, [selectedCountry, countries]);
-  const toastConfig = getToastConfig(t);
   const {} = useQuery({
     queryKey: ['favourites'],
     queryFn: getFavourites,
@@ -298,7 +296,6 @@ const HomeScreen = () => {
         )}
         <CountrySelectModal ref={actionSheetRef} onDismiss={closeCountryModal} />
         <LoginPrompt ref={favsRef} onDismiss={() => favsRef?.current?.hide()} />
-        <Toast config={toastConfig} />
       </View>
     </View>
   );

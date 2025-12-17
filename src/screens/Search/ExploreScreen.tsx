@@ -44,8 +44,6 @@ const EmptyState = () => {
 };
 
 const ExploreScreen = ({ route, navigation }: any) => {
-
-  const t = useT();
   const redirectUrl = route?.params?.redirectUrl || 'Search';
   const previousCategory = route?.params?.previousCategory;
   const categoryIdFromRoute = route?.params?.categoryId;
@@ -204,10 +202,24 @@ const ExploreScreen = ({ route, navigation }: any) => {
     if (selectedKeyWordFromRoute !== undefined) {
       setSelectedKeyWord(selectedKeyWordFromRoute);
     }
-    if (subCategoryIdsFromRoute !== undefined && Array.isArray(subCategoryIdsFromRoute) && subCategoryIdsFromRoute.length > 0) {
+    if (
+      subCategoryIdsFromRoute !== undefined &&
+      Array.isArray(subCategoryIdsFromRoute) &&
+      subCategoryIdsFromRoute.length > 0
+    ) {
       setSelectedSubCategoryIds(subCategoryIdsFromRoute);
     }
-  }, [isFocused, selectedTagFromRoute, selectedCityFromRoute, selectedKeyWordFromRoute, subCategoryIdsFromRoute, setSelectedTags, setSelectedCity, setSelectedKeyWord, setSelectedSubCategoryIds]);
+  }, [
+    isFocused,
+    selectedTagFromRoute,
+    selectedCityFromRoute,
+    selectedKeyWordFromRoute,
+    subCategoryIdsFromRoute,
+    setSelectedTags,
+    setSelectedCity,
+    setSelectedKeyWord,
+    setSelectedSubCategoryIds,
+  ]);
 
   // Restore previous category when navigating back
   useEffect(() => {
@@ -239,7 +251,6 @@ const ExploreScreen = ({ route, navigation }: any) => {
   // Also hide content immediately when losing focus to prevent flash
   useEffect(() => {
     const unsubscribeBlur = navigation.addListener('blur', () => {
-
       // Check if we're navigating to EventDetails or FiltersScreen
       setTimeout(() => {
         const state = navigation.getState();
@@ -248,7 +259,10 @@ const ExploreScreen = ({ route, navigation }: any) => {
         // Check directly in the current stack's routes
         const routes = state?.routes || [];
 
-        console.log('🔎 Routes:', routes.map((r: any) => r.name));
+        console.log(
+          '🔎 Routes:',
+          routes.map((r: any) => r.name),
+        );
 
         const hasEventDetails = routes.some((r: any) => r.name === 'EventDetails' || r.name === 'EventDetailsScreen');
         const hasFilters = routes.some((r: any) => r.name === 'FiltersScreen');

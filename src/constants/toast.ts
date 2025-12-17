@@ -1,4 +1,5 @@
 import { TOAST_POSITIONS, TOAST_TYPES } from '@components/toasts/toastTypes';
+import { Platform } from 'react-native';
 
 export const ProfileToastTypes = {
   [TOAST_TYPES.SUCCESS]: {
@@ -28,7 +29,7 @@ export const SettingsToastTypes = {
     type: TOAST_TYPES.ERROR,
     text1: 'Something went wrong. Please try again.',
     position: TOAST_POSITIONS.TOP,
-    topOffset: 26,
+    topOffset: 60,
     visibilityTime: 3000,
   },
 };
@@ -38,7 +39,7 @@ export const HomeToastTypes = {
     type: TOAST_TYPES.ERROR,
     text1: 'Something went wrong. Please try again.',
     position: TOAST_POSITIONS.TOP,
-    topOffset: 60,
+    topOffset: Platform.select({ ios: 84, android: 50 }),
     visibilityTime: 3000,
   },
 };

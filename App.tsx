@@ -3,6 +3,7 @@ import { StatusBar, StyleSheet, View, AppState, InteractionManager, Platform } f
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 import Config from 'react-native-config';
 import { tx } from '@transifex/native';
+import { useT } from '@transifex/react';
 import NetInfo from '@react-native-community/netinfo';
 import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -10,6 +11,7 @@ import * as RNLocalize from 'react-native-localize';
 import DeviceInfo from 'react-native-device-info';
 import '@react-native-firebase/app'; // Initialize Firebase
 import { Host } from 'react-native-portalize';
+import Toast from 'react-native-toast-message';
 
 import MemoryCache from '@utils/MemoryCache';
 import { configureLocale, configureLocaleSync } from '@utils/localizationUtils';
@@ -25,6 +27,7 @@ import {
   initializeClarity
 } from './src/helpers/sdkInitializers';
 import './src/config/dayjsConfig'; // Initialize dayjs with locales
+import { getToastConfig } from '@components/toasts/toastConfig';
 
 import InitializationWrapper from './InitializationWrapper';
 import RootNavigator from '@navigation/RootNavigation';
@@ -59,6 +62,7 @@ onlineManager.setEventListener((setOnline) => {
 });
 
 function App(): React.JSX.Element {
+  const t = useT();
   const {
     user,
     selectedLanguage,
@@ -75,6 +79,7 @@ function App(): React.JSX.Element {
   const { isRefetching, refetchAllData } = useEventStore();
   const metaSdkInitialized = useRef(false);
   const localeInitialized = useRef(false);
+  const toastConfig = getToastConfig(t);
   // Monitor network connection with reachability check
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener((state) => {
@@ -273,6 +278,7 @@ function App(): React.JSX.Element {
               </View>
             </InitializationWrapper>
           </Host>
+          <Toast config={toastConfig} />
         </GestureHandlerRootView>
       </SafeAreaProvider>
     </QueryClientProvider>

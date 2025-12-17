@@ -6,7 +6,7 @@ import { Theme } from '@theme';
 import { IconButton } from '@components/buttons';
 
 export const getToastConfig = (t) => ({
-  success: ({ text1 }) => (
+  success: ({ text1 = '' }) => (
     <View
       style={[
         styles.container,
@@ -18,7 +18,7 @@ export const getToastConfig = (t) => ({
       <Text style={styles.title}>{t(text1)}</Text>
     </View>
   ),
-  error: ({ text1 }) => (
+  error: ({ text1 = '' }) => (
     <View
       style={[
         styles.container,
@@ -30,7 +30,7 @@ export const getToastConfig = (t) => ({
       <Text style={styles.title}>{t(text1)}</Text>
     </View>
   ),
-  info: ({ text1 }) => (
+  info: ({ text1 = '' }) => (
     <View
       style={[
         styles.container,
