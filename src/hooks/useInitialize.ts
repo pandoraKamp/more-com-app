@@ -52,6 +52,9 @@ const useInitialize = () => {
     selectedCountry,
     hasAcceptedNotifications,
     setHasAcceptedNotifications,
+    hasRespondedToTracking,
+    setHasRespondedToTracking,
+    hasCompletedOnboarding,
   } = useUserStore();
   const { tokens, isAuthenticated, authCookie, setAuthCookie } = useAuthStore();
   const { notificationId, visitorNotificationId, fcmToken, setFcmToken, setNotificationId, setUnreadNotifications } =
@@ -89,24 +92,29 @@ const useInitialize = () => {
     [selectedLanguage, selectedCountry],
   );
 
-  // Request App Tracking Transparency permission on iOS (one-time on app launch)
+  // Request App Tracking Transparency permission on iOS and Android
+  // IMPORTANT: Only show AFTER onboarding is complete to avoid conflicts with onboarding action sheets
   useEffect(() => {
-    if (Platform.OS === 'ios' && !attRequestedRef.current) {
+    // Safety checks: only show if user has completed onboarding and hasn't responded yet
+    if (!attRequestedRef.current && !hasRespondedToTracking && hasCompletedOnboarding) {
       attRequestedRef.current = true;
 
-      // Small delay to ensure app is fully loaded before showing permission dialog
+      // Small delay to ensure app is fully loaded and onboarding screen is dismissed
       const timer = setTimeout(async () => {
         try {
-          const status = await requestTrackingPermission();
-          console.log('📊 [ATT] Permission request completed with status:', status);
+          const status = await requestTrackingPermission(() => {
+            // Save that user has responded to the tracking dialog
+            setHasRespondedToTracking(true);
+          });
+          console.log(`📊 [${Platform.OS === 'ios' ? 'ATT' : 'Tracking'}] Permission request completed with status:`, status);
         } catch (error) {
-          console.warn('⚠️ [ATT] Failed to request permission:', error);
+          console.warn(`⚠️ [${Platform.OS === 'ios' ? 'ATT' : 'Tracking'}] Failed to request permission:`, error);
         }
-      }, 1000);
+      }, 1500);
 
       return () => clearTimeout(timer);
     }
-  }, []);
+  }, [hasRespondedToTracking, setHasRespondedToTracking, hasCompletedOnboarding]);
 
   // Clear the cache when locale changes
   useEffect(() => {

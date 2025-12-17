@@ -61,6 +61,8 @@ type UserStore = {
   setHasCompletedQuickPinStep: (completed: boolean) => void;
   quickPin: string;
   setQuickPin: (pin: string) => void;
+  hasRespondedToTracking: boolean;
+  setHasRespondedToTracking: (responded: boolean) => void;
   resetUserStore: () => void;
 };
 
@@ -107,6 +109,8 @@ export const useUserStore = create<UserStore>()(
         setHasCompletedQuickPinStep: (completed) => set({ hasCompletedQuickPinStep: completed }),
         quickPin: '',
         setQuickPin: (pin) => set({ quickPin: pin }),
+        hasRespondedToTracking: false,
+        setHasRespondedToTracking: (responded) => set({ hasRespondedToTracking: responded }),
         resetUserStore: () =>
           set((state) => ({
             ...state,
@@ -143,6 +147,7 @@ export const useUserStore = create<UserStore>()(
         hasCompletedQuickPinStep,
         hasAcceptedNotifications,
         quickPin,
+        hasRespondedToTracking,
       }) => ({
         selectedLanguage,
         selectedCountry,
@@ -155,6 +160,7 @@ export const useUserStore = create<UserStore>()(
         hasCompletedQuickPinStep,
         hasAcceptedNotifications,
         quickPin,
+        hasRespondedToTracking,
       }),
     },
   ),

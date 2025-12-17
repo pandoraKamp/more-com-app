@@ -1,34 +1,132 @@
-import { Platform } from 'react-native';
+import { Platform, Alert } from 'react-native';
+
+/**
+ * Enable Facebook SDK tracking features programmatically
+ * This is called after the user grants tracking permission
+ */
+const enableFacebookTracking = async (): Promise<void> => {
+  try {
+    const { Settings } = require('react-native-fbsdk-next');
+
+    // Enable advertiser ID collection
+    Settings.setAdvertiserIDCollectionEnabled(true);
+
+    // Enable auto log app events
+    Settings.setAutoLogAppEventsEnabled(true);
+
+    console.log('✅ [Tracking] Facebook SDK tracking enabled');
+  } catch (error) {
+    console.warn('⚠️ [Tracking] Failed to enable Facebook tracking:', error);
+  }
+};
+
+/**
+ * Request tracking permission on Android
+ * Shows a dialog to ask user for consent
+ *
+ * @param onResponse - Callback to save user preference
+ * @returns Promise<'authorized' | 'denied'>
+ */
+const requestAndroidTrackingPermission = async (onResponse?: () => void): Promise<string> => {
+  return new Promise((resolve) => {
+    Alert.alert(
+      'Allow Tracking',
+      'We would like to use your data to provide you with personalized ads and improve your experience.',
+      [
+        {
+          text: 'Ask App Not to Track',
+          onPress: () => {
+            console.log('📊 [Android Tracking] User denied tracking permission');
+            onResponse?.();
+            resolve('denied');
+          },
+          style: 'cancel',
+        },
+        {
+          text: 'Allow',
+          onPress: async () => {
+            console.log('📊 [Android Tracking] User authorized tracking permission');
+            await enableFacebookTracking();
+            onResponse?.();
+            resolve('authorized');
+          },
+        },
+      ],
+      { cancelable: false }
+    );
+  });
+};
 
 /**
  * Request App Tracking Transparency (ATT) permission on iOS 14.5+
+ * or tracking consent on Android
  * This is required for Facebook SDK to properly track ad performance
 *
+* @param onResponse - Callback to save user preference after they respond
 * @returns Promise<'authorized' | 'denied' | 'restricted' | 'unavailable'>
 */
-export const requestTrackingPermission = async (): Promise<string> => {
-  if (Platform.OS !== 'ios') {
-    return 'unavailable';
-  }
-
-  try {
-    // Dynamically require to avoid Android build issues
-    const trackingModule = require('react-native-tracking-transparency');
-
-    // Check if the module and method are available
-    if (!trackingModule || typeof trackingModule.requestTrackingPermission !== 'function') {
-      console.warn('⚠️ [ATT] Tracking transparency module not properly linked');
+export const requestTrackingPermission = async (onResponse?: () => void): Promise<string> => {
+  if (Platform.OS === 'android') {
+    try {
+      const status = await requestAndroidTrackingPermission(onResponse);
+      return status;
+    } catch (error) {
+      console.warn('⚠️ [Android Tracking] Failed to request tracking permission:', error);
       return 'unavailable';
     }
-
-    const status = await trackingModule.requestTrackingPermission();
-
-    console.log('📊 [ATT] Tracking permission status:', status);
-    return status;
-  } catch (error) {
-    console.warn('⚠️ [ATT] Failed to request tracking permission:', error);
-    return 'unavailable';
   }
+
+  if (Platform.OS === 'ios') {
+    try {
+      // Dynamically require to avoid Android build issues
+      const trackingModule = require('react-native-tracking-transparency');
+
+      // Check if the module and method are available
+      if (!trackingModule || typeof trackingModule.requestTrackingPermission !== 'function') {
+        console.warn('⚠️ [ATT] Tracking transparency module not properly linked');
+        return 'unavailable';
+      }
+
+      // First check current status to see if user already responded
+      const currentStatus = await trackingModule.getTrackingStatus();
+      console.log('📊 [ATT] Current tracking status:', currentStatus);
+
+      // If user already responded (not 'not-determined'), don't show dialog again
+      // but still mark as responded and enable tracking if authorized
+      if (currentStatus !== 'not-determined' && currentStatus !== 'unavailable') {
+        console.log('📊 [ATT] User already responded to tracking permission');
+
+        // Enable Facebook tracking if authorized
+        if (currentStatus === 'authorized') {
+          await enableFacebookTracking();
+        }
+
+        // Mark as responded
+        onResponse?.();
+        return currentStatus;
+      }
+
+      // User hasn't been asked yet, show the dialog
+      const status = await trackingModule.requestTrackingPermission();
+
+      console.log('📊 [ATT] Tracking permission status:', status);
+
+      // Enable Facebook tracking if authorized
+      if (status === 'authorized') {
+        await enableFacebookTracking();
+      }
+
+      // Call the callback after user responds
+      onResponse?.();
+
+      return status;
+    } catch (error) {
+      console.warn('⚠️ [ATT] Failed to request tracking permission:', error);
+      return 'unavailable';
+    }
+  }
+
+  return 'unavailable';
 };
 
 /**
