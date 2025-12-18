@@ -91,6 +91,12 @@ export const requestTrackingPermission = async (onResponse?: () => void): Promis
       const currentStatus = await trackingModule.getTrackingStatus();
       console.log('📊 [ATT] Current tracking status:', currentStatus);
 
+      // Handle restricted status (user has disabled tracking globally in iOS Settings)
+      if (currentStatus === 'restricted') {
+        onResponse?.();
+        return currentStatus;
+      }
+
       // If user already responded (not 'not-determined'), don't show dialog again
       // but still mark as responded and enable tracking if authorized
       if (currentStatus !== 'not-determined' && currentStatus !== 'unavailable') {
@@ -107,9 +113,22 @@ export const requestTrackingPermission = async (onResponse?: () => void): Promis
       }
 
       // User hasn't been asked yet, show the dialog
+      console.log('📊 [ATT] Attempting to show ATT prompt...');
       const status = await trackingModule.requestTrackingPermission();
 
-      console.log('📊 [ATT] Tracking permission status:', status);
+      console.log('📊 [ATT] Tracking permission result:', status);
+
+      // Log detailed explanation based on result
+      if (status === 'restricted') {
+        console.warn('⚠️ [ATT] Result is RESTRICTED. User has "Allow Apps to Request to Track" disabled in iOS Settings.');
+        console.warn('⚠️ [ATT] To fix: Settings → Privacy & Security → Tracking → Enable "Allow Apps to Request to Track"');
+      } else if (status === 'denied') {
+        console.log('📊 [ATT] User tapped "Ask App Not to Track"');
+      } else if (status === 'authorized') {
+        console.log('📊 [ATT] User tapped "Allow"');
+      } else if (status === 'unavailable') {
+        console.warn('⚠️ [ATT] ATT is unavailable on this device (iOS < 14.5 or other restriction)');
+      }
 
       // Enable Facebook tracking if authorized
       if (status === 'authorized') {
