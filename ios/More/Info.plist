@@ -91,7 +91,7 @@
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array/>
 	<key>NSPrivacyTracking</key>
-	<false/>
+	<true/>
 	<key>NSUserNotificationUsageDescription</key>
 	<string>Notifications may include alerts, sounds and icon badges. These can be configured in settings.</string>
 	<key>UIAppFonts</key>
