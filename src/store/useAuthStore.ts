@@ -101,8 +101,6 @@ export const useAuthStore = create<AuthStoreState>()(
                     idToken: result.idToken,
                     tokenType: result.tokenType,
                   },
-                  // Clear the old authCookie so a new one will be fetched with the refreshed tokens
-                  authCookie: undefined,
                 });
 
                 // Force persistence to ensure new refresh token is saved immediately
@@ -135,6 +133,7 @@ export const useAuthStore = create<AuthStoreState>()(
           tokens: state.tokens,
           isAuthenticated: state.isAuthenticated,
           isExternalAccount: state.isExternalAccount,
+          authCookie: state.authCookie,
         }),
       },
     ),

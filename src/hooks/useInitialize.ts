@@ -74,8 +74,6 @@ const useInitialize = () => {
     setFavourites,
   } = useEventStore();
   const attRequestedRef = useRef(false);
-  // Extract accessToken as a primitive to use in effect dependency
-  const accessToken = tokens?.accessToken;
 
   const [isRefetching, setIsRefetching] = useState(false);
 
@@ -427,19 +425,27 @@ const useInitialize = () => {
           getNotificationsCount({ userId: notificationId });
         }
 
-        // Retry auth cookie fetch if previous attempt failed
-        const { tokens: currentTokens, isAuthenticated: currentlyAuthenticated } = useAuthStore.getState();
-        if (
-          currentlyAuthenticated &&
-          currentTokens?.accessToken &&
-          lastFetchedAccessTokenRef.current !== currentTokens.accessToken &&
-          !cookieFetchInProgressRef.current
-        ) {
-          console.log('🔄 Retrying auth cookie fetch on foreground');
+        // Check if we need to fetch/renew the auth cookie
+        // This handles cases where the cookie is missing or was never fetched
+        const { tokens: currentTokens, isAuthenticated: currentlyAuthenticated, authCookie: currentAuthCookie } = useAuthStore.getState();
+
+        // Only fetch cookie if:
+        // 1. User is authenticated
+        // 2. Has access token
+        // 3. Cookie is missing (undefined or null)
+        // Note: We don't refetch on token refresh because the backend doesn't accept refreshed tokens
+        // The existing cookie remains valid even after token refresh (it's session-based)
+        const needsCookieFetch = !currentAuthCookie && currentlyAuthenticated && currentTokens?.accessToken;
+
+        if (needsCookieFetch && !cookieFetchInProgressRef.current) {
+          console.log('🔄 Auth cookie missing - fetching from backend');
           cookieFetchInProgressRef.current = true;
 
           try {
+            // Wait for any ongoing token refresh to complete
             await waitForRefresh();
+
+            // Get the latest tokens after waiting
             const latestTokens = useAuthStore.getState().tokens;
             if (latestTokens?.accessToken) {
               const cookie = await getAuthCookie({
@@ -450,9 +456,11 @@ const useInitialize = () => {
 
               setAuthCookie(cookie);
               lastFetchedAccessTokenRef.current = latestTokens.accessToken;
+              console.log('✅ Auth cookie fetched and stored successfully');
             }
           } catch (error) {
-            lastFetchedAccessTokenRef.current = null;
+            console.error('❌ Failed to fetch auth cookie on foreground:', error);
+            // Don't retry immediately - will retry on next foreground event
           } finally {
             cookieFetchInProgressRef.current = false;
           }
@@ -462,62 +470,75 @@ const useInitialize = () => {
 
     return () => subscription.remove();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [notificationId, lastFetchedAccessTokenRef.current]);
+  }, [notificationId]);
 
+  // This effect ONLY fetches cookie when missing (on login or app start)
+  // It does NOT depend on accessToken to avoid race conditions during token refresh
   useEffect(() => {
-    // Skip if not authenticated or no access token
-    if (!isAuthenticated || !accessToken) {
-      // Clear the refs when logged out so we fetch again on next login
-      if (!isAuthenticated) {
-        lastFetchedAccessTokenRef.current = null;
-        cookieFetchInProgressRef.current = false;
-      }
+    // Clear refs when logged out
+    if (!isAuthenticated) {
+      lastFetchedAccessTokenRef.current = null;
+      cookieFetchInProgressRef.current = false;
       return;
     }
 
-    // Prevent duplicate fetches for the same access token (most important check)
-    if (lastFetchedAccessTokenRef.current === accessToken) {
+    // Get current state from store
+    const { authCookie: currentCookie, tokens: currentTokens } = useAuthStore.getState();
+
+    // Skip if we already have a cookie or already fetching
+    if (currentCookie || cookieFetchInProgressRef.current) {
       return;
     }
 
-    // Prevent concurrent fetches
-    if (cookieFetchInProgressRef.current) {
+    // Skip if no tokens available
+    if (!currentTokens?.accessToken) {
       return;
     }
 
-    // Mark fetch as in progress to prevent race conditions
+    // Mark as in progress to prevent concurrent fetches
     cookieFetchInProgressRef.current = true;
+    console.log('🔄 Auth cookie missing - fetching from backend');
 
     const fetchAuthCookie = async () => {
       try {
-        // Wait for any ongoing token refresh to complete before fetching the cookie
+        // Wait for any ongoing token refresh to complete
         await waitForRefresh();
 
-        // Get the latest tokens after waiting (in case they were refreshed)
-        const latestTokens = useAuthStore.getState().tokens;
-        if (latestTokens?.accessToken) {
+        // Get the latest state after waiting
+        const latestState = useAuthStore.getState();
+
+        // Double-check cookie doesn't exist (another effect might have fetched it)
+        if (latestState.authCookie) {
+          console.log('⏭️ Auth cookie already exists, skipping fetch');
+          return;
+        }
+
+        if (latestState.tokens?.accessToken) {
+          console.log('📡 Calling getUserCookie API');
           const cookie = await getAuthCookie({
-            AccessToken: latestTokens.accessToken,
-            IdToken: latestTokens.idToken,
-            RefreshToken: latestTokens.refreshToken,
+            AccessToken: latestState.tokens.accessToken,
+            IdToken: latestState.tokens.idToken,
+            RefreshToken: latestState.tokens.refreshToken,
           });
 
-          // Success - store the cookie and mark as fetched
+          // Success - store the cookie
           setAuthCookie(cookie);
-          lastFetchedAccessTokenRef.current = accessToken ?? null;
+          lastFetchedAccessTokenRef.current = latestState.tokens.accessToken;
+          console.log('✅ Auth cookie fetched and stored successfully');
         }
       } catch (error) {
-        // Error - clear the marker to allow retry on next foreground
+        console.error('❌ Failed to fetch auth cookie:', error);
+        // Don't retry automatically - will retry on next app foreground
         lastFetchedAccessTokenRef.current = null;
       } finally {
-        // Reset the in-progress flag after completion
+        // Reset the in-progress flag
         cookieFetchInProgressRef.current = false;
       }
     };
 
     fetchAuthCookie();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAuthenticated, accessToken]);
+  }, [isAuthenticated]);
 
   useEffect(() => {
     const loading =
