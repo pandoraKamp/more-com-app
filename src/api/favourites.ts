@@ -1,5 +1,5 @@
 import { useAuthStore, useEventStore, useUserStore } from '@store';
-import axios from 'axios';
+import httpClient from './httpClient';
 import Config from 'react-native-config';
 
 export const getFavourites = async () => {
@@ -10,13 +10,13 @@ export const getFavourites = async () => {
   }
 
   try {
-    const response = await axios.get(`${Config.BASE_URL_HOME_API}/_api/favourites`, {
+    const response = await httpClient.get(`${Config.BASE_URL_HOME_API}/_api/favourites`, {
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },
     });
     return response.data;
-  } catch (error) {
+  } catch (error: any) {
     console.error('API error:', error.response?.data || error.message);
     throw error;
   }
@@ -34,7 +34,7 @@ export const addFavourite = async (eventId: number) => {
   if (!cmsNodeId) throw new Error('Event not found');
 
   try {
-    const response = await axios.post(
+    const response = await httpClient.post(
       `${Config.BASE_URL_HOME_API}/_api/favourites/${cmsNodeId}`,
       null,
       {
@@ -44,7 +44,7 @@ export const addFavourite = async (eventId: number) => {
       }
     );
     return response.data;
-  } catch (error) {
+  } catch (error: any) {
     console.error('API error:', error.response?.data || error.message);
     throw error;
   }
@@ -62,13 +62,13 @@ export const deleteFavourite = async (eventId: number) => {
   if (!cmsNodeId) throw new Error('Event not found');
 
   try {
-    const response = await axios.delete(`${Config.BASE_URL_HOME_API}/_api/favourites/${cmsNodeId}`, {
+    const response = await httpClient.delete(`${Config.BASE_URL_HOME_API}/_api/favourites/${cmsNodeId}`, {
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },
     });
     return response.data;
-  } catch (error) {
+  } catch (error: any) {
     console.error('API error:', error.response?.data || error.message);
     throw error;
   }
