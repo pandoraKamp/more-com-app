@@ -46,6 +46,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   const isAdjustingRef = useRef(false);
   const initialAnimationCompleteRef = useRef(false);
   const isMarkerPressRef = useRef(false);
+  const justPressedMarkerRef = useRef(false);
 
   const SCREEN_HEIGHT = Dimensions.get('window').height;
   const SCREEN_WIDTH = Dimensions.get('window').width;
@@ -92,10 +93,8 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   }, []);
 
   const handleRegionChangeGeneric = (latitude, longitude, latitudeDelta, longitudeDelta) => {
-    // Calculate visible area and exclude markers behind the carousel
-    // The carousel occupies the bottom portion of the screen
-
-    const carouselScreenPercentage = CAROUSEL_ZONE_HEIGHT / SCREEN_HEIGHT;
+    // Calculate visible area
+    // Only exclude markers behind the carousel if carousel is actually visible
 
     // Full screen bounds
     const latMin = latitude - latitudeDelta / 2; // Bottom of visible screen
@@ -103,13 +102,15 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     const lngMin = longitude - longitudeDelta / 2;
     const lngMax = longitude + longitudeDelta / 2;
 
-    // Exclude the bottom area where carousel sits
-    // Reduce the visible lat range by the carousel percentage
-    const carouselLatRange = latitudeDelta * carouselScreenPercentage;
+    // Calculate effective min latitude based on carousel visibility
+    let effectiveLatMin = latMin;
 
-    // Only include markers that are clearly visible above the carousel
-    // No buffer - if marker is behind carousel, exclude it completely
-    const effectiveLatMin = latMin + carouselLatRange;
+    // Only exclude bottom area if carousel is visible (selectedEventId exists)
+    if (selectedEventId) {
+      const carouselScreenPercentage = CAROUSEL_ZONE_HEIGHT / SCREEN_HEIGHT;
+      const carouselLatRange = latitudeDelta * carouselScreenPercentage;
+      effectiveLatMin = latMin + carouselLatRange;
+    }
 
     const visibleEventIds = events.ids.filter((eventId) => {
       const event = events.byId[eventId];
@@ -122,7 +123,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       if (!venue) {
         return false;
       }
-      // Use effectiveLatMin to exclude markers behind carousel
+      // Use effectiveLatMin (includes full screen if carousel hidden, excludes bottom if visible)
       const isVisible =
         venue.latitude >= effectiveLatMin &&
         venue.latitude <= latMax &&
@@ -208,9 +209,11 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     // Only clear selection if the selected event is truly not visible
     // Don't clear during:
     // 1. Map adjustments (edge marker centering)
-    // 2. When the selected event just became not visible (might be temporary during animation)
+    // 2. Marker press (user just tapped a marker)
+    // 3. When the selected event just became not visible (might be temporary during animation)
     const shouldClearSelection =
       !isAdjustingRef.current &&
+      !isMarkerPressRef.current &&
       finalVisible.length > 0 &&
       selectedEventId &&
       !finalVisible.includes(selectedEventId) &&
@@ -219,6 +222,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
 
     if (shouldClearSelection) {
       setSelectedEventId(null);
+      setShowEvents(false);
     }
 
     setVisibleEvents(finalVisible);
@@ -650,14 +654,66 @@ const renderCluster = (cluster) => {
       // Set flag to prevent clearing visible events during recalculation
       isMarkerPressRef.current = true;
 
+      // Set flag to prevent onMapPress from clearing selection
+      justPressedMarkerRef.current = true;
+      setTimeout(() => {
+        justPressedMarkerRef.current = false;
+      }, 100);
+
       // Clear the swipe flag immediately - user has stopped swiping and tapped a marker
       if (props.isUserSwipingRef?.current) {
         console.log('[CustomMap] 🛑 Clearing swipe flag - user tapped marker');
         props.isUserSwipingRef.current = false;
       }
 
+      // Check if marker is in carousel zone (bottom area) and needs to be moved up
+      const event = events.byId[eventId];
+      const venue = event?.venueId ? venues.byId[event.venueId] : null;
+
+      if (venue && currentRegionRef.current && ref && typeof ref !== 'function' && ref.current) {
+        const { latitude, longitude, latitudeDelta } = currentRegionRef.current;
+        const markerLat = Number(venue.latitude);
+        const latMin = latitude - latitudeDelta / 2;
+
+        // Calculate carousel zone threshold
+        const carouselScreenPercentage = CAROUSEL_ZONE_HEIGHT / SCREEN_HEIGHT;
+        const carouselLatRange = latitudeDelta * carouselScreenPercentage;
+        const carouselZoneTop = latMin + carouselLatRange;
+
+        // If marker is in carousel zone (bottom area), move map up to center it better
+        if (markerLat < carouselZoneTop) {
+          console.log('[CustomMap] 📍 Marker in carousel zone - adjusting map position');
+
+          // Move the map so the marker is centered above the carousel
+          const newLatitude = markerLat + (carouselLatRange / 2);
+
+          (ref.current as any).animateToRegion(
+            {
+              latitude: newLatitude,
+              longitude,
+              latitudeDelta,
+              longitudeDelta: currentRegionRef.current.longitudeDelta,
+            },
+            300, // Quick 300ms animation
+          );
+
+          // Wait for animation to complete, then open carousel
+          setTimeout(() => {
+            setSelectedEventId(eventId);
+            setShowEvents(true);
+          }, 350);
+
+          // Clear the flag after animation and carousel open
+          setTimeout(() => {
+            isMarkerPressRef.current = false;
+          }, 850);
+
+          return; // Exit early - carousel will open after animation
+        }
+      }
+
+      // Marker is not in carousel zone, open carousel immediately
       // If the tapped event is not in visibleEvents yet, trigger immediate recalculation
-      // This ensures the carousel has the correct list before selecting
       if (!props.visibleEvents.includes(eventId) && currentRegionRef.current) {
         console.log('[CustomMap] ⚠️ Tapped event not in visibleEvents, forcing immediate recalculation');
 
@@ -679,8 +735,20 @@ const renderCluster = (cluster) => {
         isMarkerPressRef.current = false;
       }, 500);
     },
-    [setSelectedEventId, setShowEvents, props.visibleEvents, events.byId, venues.byId, ref],
+    [setSelectedEventId, setShowEvents, props.visibleEvents, events.byId, venues.byId, ref, CAROUSEL_ZONE_HEIGHT, SCREEN_HEIGHT],
   );
+
+  const onMapPress = useCallback((event: any) => {
+    // Don't clear selection if a marker was just pressed
+    if (justPressedMarkerRef.current) {
+      console.log('[CustomMap] 🔘 Ignoring map press - marker was just pressed');
+      return;
+    }
+
+    console.log('[CustomMap] 🗺️ Map pressed - clearing selection');
+    setSelectedEventId(null);
+    setShowEvents(false);
+  }, [setSelectedEventId, setShowEvents]);
 
   // Initialize currentRegionRef when userLocation loads
   // Don't calculate visible events here - let handleRegionChange do it after map animation
@@ -722,6 +790,7 @@ const renderCluster = (cluster) => {
       renderCluster={renderCluster}
       onRegionChangeComplete={handleRegionChange}
       onMapReady={handleMapReady}
+      onPress={onMapPress}
       rotateEnabled={false}
       spiralEnabled={false}
       clusteringEnabled={true}

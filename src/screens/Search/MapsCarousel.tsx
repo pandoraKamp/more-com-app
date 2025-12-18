@@ -236,7 +236,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
   }, [selectedEventId, visibleEvents]);
 
   return (
-    <View style={[styles.floatingList, { height: CAROUSEL_HEIGHT, bottom: bottom + 40 }]} pointerEvents="box-none">
+    <View style={[styles.floatingList, { height: CAROUSEL_HEIGHT, bottom: bottom + 40 }]}>
       {visibleEvents.length === 1 ? (
         renderSingleItem({ item: visibleEvents[0] })
       ) : (
