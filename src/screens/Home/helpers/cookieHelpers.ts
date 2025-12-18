@@ -81,12 +81,13 @@ export const setupCookies = async (
     );
 
     // On Android, flush cookies to ensure they're written to disk
-    // Add a small delay to ensure cookies are fully synced to WebView's cookie store
+    // Add a delay to ensure cookies are fully synced to WebView's cookie store
     // This prevents race conditions where WebView reloads before cookies are available
     if (Platform.OS === 'android') {
       await CookieManager.flush();
-      // Wait for cookies to fully sync (critical on slower devices)
-      await new Promise(resolve => setTimeout(resolve, 100));
+      // Wait for cookies to fully sync (critical on slower/real devices)
+      // Increased from 100ms to 300ms to ensure reliability on all devices
+      await new Promise(resolve => setTimeout(resolve, 300));
     }
   } catch (error) {
     console.error('Error setting up cookies:', error);
@@ -109,7 +110,8 @@ export const clearAuthCookies = async (): Promise<void> => {
 };
 
 /**
- * Generates the injected JavaScript for iOS to set cookies
+ * Generates the injected JavaScript to set cookies before content loads
+ * Used on both iOS and Android to ensure cookies are immediately available
  * @param authCookie - The authentication cookie value
  * @param accessToken - The access token
  */
@@ -117,23 +119,24 @@ export const generateCookieInjectionScript = (
   authCookie: string | undefined,
   accessToken: string | undefined,
 ): string | undefined => {
-  if (Platform.OS !== 'ios') {
-    return undefined;
-  }
-
   return `
-    // Set cookies via JavaScript for iOS since sharedCookiesEnabled is false
+    // Set cookies via JavaScript to ensure they're immediately available
+    // iOS: Required since sharedCookiesEnabled is false
+    // Android: Supplements sharedCookiesEnabled to avoid sync delays
     (function() {
-      document.cookie = "AcceptedCookies=1; domain=${Config.COOKIE_DOMAIN}; path=/";
-      ${
-        authCookie && accessToken
-          ? `
-      document.cookie = "${Config.AUTH_COOKIE}=${authCookie}; domain=${Config.COOKIE_DOMAIN}; path=/; secure=true";
-      document.cookie = "${Config.AUTH_TOKEN}=${accessToken}; domain=${Config.COOKIE_DOMAIN}; path=/; secure=true";
-      `
-          : 'console.log("No auth cookies to set");'
+      try {
+        document.cookie = "AcceptedCookies=1; domain=${Config.COOKIE_DOMAIN}; path=/";
+        ${
+          authCookie && accessToken
+            ? `
+        document.cookie = "${Config.AUTH_COOKIE}=${authCookie}; domain=${Config.COOKIE_DOMAIN}; path=/; secure";
+        document.cookie = "${Config.AUTH_TOKEN}=${accessToken}; domain=${Config.COOKIE_DOMAIN}; path=/; secure";
+        `
+            : '// No auth cookies to set'
+        }
+      } catch (e) {
+        console.error('Error setting cookies:', e);
       }
-      console.log('Cookies set:', document.cookie);
     })();
     true;
   `;

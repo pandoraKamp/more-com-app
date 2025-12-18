@@ -238,15 +238,9 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const setupCookiesWithCache = async (clearAllFirst = false) => {
     try {
       if (clearAllFirst) {
-        await CookieManager.clearAll(true);
+        webViewRef.current?.clearCache(true);
       }
       await setupCookies(authCookie, tokens?.accessToken, clearAllFirst);
-
-      if (Platform.OS === 'android') {
-        // Force WebView reload to pick up cookies
-        setWebViewKey((prev) => prev + 1);
-      }
-
       setCookiesReady(true);
     } catch (error) {
       setCookiesReady(true);
@@ -296,13 +290,8 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         setCookiesReady(false);
         setupCookiesWithCache(true);
       } else {
-        // User logged in or token refreshed - update cookies and reload WebView
-        const userJustLoggedIn = !wasLoggedIn && isLoggedIn;
-        if (userJustLoggedIn && Platform.OS === 'ios') {
-          // On iOS, increment WebView key to apply new cookies via injection
-          setWebViewKey((prevKey) => prevKey + 1);
-        }
-
+        // User logged in or token refreshed - update cookies
+        // Don't reload WebView here to avoid interrupting navigation flow
         setupCookiesWithCache(false);
       }
     }
@@ -330,12 +319,42 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
     // Wait for ActionSheet to fully dismiss before starting OAuth
     // This is critical on iOS - OAuth browser can't open while ActionSheet is dismissing
     setTimeout(() => {
-      login().then(() => {
-        // After successful login, wait for cookies to be set then navigate
-        // The setupCookies effect will trigger and set cookiesReady
-        if (reservationUrl) {
-          navigateToUrl(webViewRef, reservationUrl, 500);
+      login().then(async () => {
+        console.log('[Login] Login successful, waiting for authCookie...');
+
+        // Wait for authCookie to be fetched from backend (max 5 seconds)
+        let attempts = 0;
+        const maxAttempts = 50; // 50 * 100ms = 5 seconds max
+
+        while (attempts < maxAttempts) {
+          const freshAuthCookie = useAuthStore.getState().authCookie;
+          const freshAccessToken = useAuthStore.getState().tokens?.accessToken;
+
+          if (freshAuthCookie && freshAccessToken) {
+            console.log('[Login] ✅ Auth cookie available, setting up cookies...');
+
+            // Setup cookies
+            await setupCookiesWithCache(false);
+
+            console.log('[Login] Navigating to:', reservationUrl);
+
+            // Navigate to reservation with explicit cookie injection
+            if (reservationUrl) {
+              navigateToUrl(webViewRef, reservationUrl, 0, {
+                authCookie: freshAuthCookie,
+                accessToken: freshAccessToken,
+              });
+            }
+            return;
+          }
+
+          // Wait 100ms before checking again
+          await new Promise(resolve => setTimeout(resolve, 100));
+          attempts++;
         }
+
+        // Timeout - cookie not available after 5 seconds
+        console.error('[Login] ❌ Timeout waiting for authCookie');
       });
     }, 500);
   };
@@ -367,7 +386,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         setReservationUrl(url);
         loginRef.current?.show();
       },
-      onLoginRequired: () => {
+      onLoginRequired: async () => {
         // Store the current URL before login
         const urlBeforeLogin = currentUrl;
 
@@ -377,14 +396,34 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
 
           setBlockChallengeNavigation(true);
           login()
-            .then(() => {
-              setupCookiesWithCache(false).then(() => {
-                setTimeout(() => {
+            .then(async () => {
+              // Wait for authCookie to be fetched from backend (max 5 seconds)
+              let attempts = 0;
+              const maxAttempts = 50;
+
+              while (attempts < maxAttempts) {
+                const freshAuthCookie = useAuthStore.getState().authCookie;
+                const freshAccessToken = useAuthStore.getState().tokens?.accessToken;
+
+                if (freshAuthCookie && freshAccessToken) {
+                  // Setup cookies
+                  await setupCookiesWithCache(false);
+
                   setBlockChallengeNavigation(false);
-                  // Navigate back to the original URL instead of reloading
-                  navigateToUrl(webViewRef, urlBeforeLogin, 0);
-                }, 800);
-              });
+                  // Navigate back to the original URL with cookie injection
+                  navigateToUrl(webViewRef, urlBeforeLogin, 0, {
+                    authCookie: freshAuthCookie,
+                    accessToken: freshAccessToken,
+                  });
+                  return;
+                }
+
+                await new Promise(resolve => setTimeout(resolve, 100));
+                attempts++;
+              }
+
+              setBlockChallengeNavigation(false);
+              console.error('[Login] ❌ Timeout waiting for authCookie');
             })
             .catch(() => {
               setBlockChallengeNavigation(false);
@@ -672,14 +711,28 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
                 // Trigger login flow
                 setBlockChallengeNavigation(true);
                 login()
-                  .then(() => {
-                    setupCookiesWithCache(false).then(() => {
-                      setTimeout(() => {
+                  .then(async () => {
+                    // Wait for authCookie to be fetched from backend
+                    let attempts = 0;
+                    const maxAttempts = 50;
+
+                    while (attempts < maxAttempts) {
+                      const freshAuthCookie = useAuthStore.getState().authCookie;
+
+                      if (freshAuthCookie) {
+                        await setupCookiesWithCache(false);
                         setBlockChallengeNavigation(false);
-                        // Use platform-specific navigation after login
+                        // Reload WebView after login - cookies will be injected via injectedJavaScriptBeforeContentLoaded
                         webViewRef.current?.reload();
-                      }, 800);
-                    });
+                        return;
+                      }
+
+                      await new Promise(resolve => setTimeout(resolve, 100));
+                      attempts++;
+                    }
+
+                    setBlockChallengeNavigation(false);
+                    console.error('[Login] ❌ Timeout waiting for authCookie');
                   })
                   .catch(() => {
                     setBlockChallengeNavigation(false);
