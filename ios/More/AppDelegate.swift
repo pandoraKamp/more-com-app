@@ -40,12 +40,6 @@ class AppDelegate: RCTAppDelegate, RNAppAuthAuthorizationFlowManager {
 
     let result = super.application(application, didFinishLaunchingWithOptions: launchOptions)
 
-    // Configure Facebook SDK settings
-    // Set advertiser tracking to disabled (no ATT prompt will be shown)
-    Settings.shared.isAdvertiserTrackingEnabled = false
-    Settings.shared.isAdvertiserIDCollectionEnabled = true
-    Settings.shared.isAutoLogAppEventsEnabled = true
-
     // Initialize BootSplash
     if let rootView = self.window.rootViewController?.view {
       RNBootSplash.initWithStoryboard("BootSplash", rootView: rootView)
@@ -58,6 +52,11 @@ class AppDelegate: RCTAppDelegate, RNAppAuthAuthorizationFlowManager {
   override func application(_ app: UIApplication,
                             open url: URL,
                             options: [UIApplication.OpenURLOptionsKey : Any] = [:]) -> Bool {
+    // Handle Facebook URLs first
+    if ApplicationDelegate.shared.application(app, open: url, options: options) {
+      return true
+    }
+
     if let delegate = authorizationFlowManagerDelegate,
        delegate.resumeExternalUserAgentFlow(with: url) {
       return true
