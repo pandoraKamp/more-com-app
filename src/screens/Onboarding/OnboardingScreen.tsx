@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: Theme.colors.darkBlue[900],
+    backgroundColor: Theme.colors.purple[500],
   },
   lottie: {
     width: '100%',

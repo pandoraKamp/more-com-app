@@ -40,8 +40,11 @@ class AppDelegate: RCTAppDelegate, RNAppAuthAuthorizationFlowManager {
 
     let result = super.application(application, didFinishLaunchingWithOptions: launchOptions)
 
-    // Set window background color to match RootNavigation (darkBlue[900])
-    self.window.backgroundColor = UIColor(red: 13/255, green: 12/255, blue: 28/255, alpha: 1.0)
+    // Configure Facebook SDK settings
+    // Set advertiser tracking to disabled (no ATT prompt will be shown)
+    Settings.shared.isAdvertiserTrackingEnabled = false
+    Settings.shared.isAdvertiserIDCollectionEnabled = true
+    Settings.shared.isAutoLogAppEventsEnabled = true
 
     // Initialize BootSplash
     if let rootView = self.window.rootViewController?.view {
