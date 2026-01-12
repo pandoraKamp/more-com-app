@@ -13,6 +13,7 @@ import useInitialize from './src/hooks/useInitialize';
 export default function InitializationWrapper({ children }: PropsWithChildren) {
   const { selectedLanguage } = useUserStore();
   const [isSplashDone, setIsSplashDone] = useState(false);
+  const [isSplashReady, setIsSplashReady] = useState(false);
   const { user } = useInitialize();
   const ref = useRef<LottieView>(null);
 
@@ -24,7 +25,7 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
         customAttributes: {
           language_override: userLocale,
           selected_country: userLocale,
-          Website: 'More'
+          Website: 'More',
         },
       });
     } catch (error) {
@@ -60,19 +61,12 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
     })();
   }, [user, updateUserParameters, selectedLanguage]);
 
-  // Hide bootsplash and start lottie animation once component mounts
+  // Hide bootsplash and start lottie animation once SplashScreen is ready
   useEffect(() => {
-    // Small delay to ensure React has rendered the SplashScreen first
-    const timer = setTimeout(() => {
-      if (Platform.OS === 'ios') {
-        RNBootSplash.hide({ fade: true })?.then(() => ref?.current?.play());
-      } else {
-        // Android: hide boot splash immediately
-        RNBootSplash.hide({ fade: true });
-      }
-    }, 100);
-    return () => clearTimeout(timer);
-  }, []);
+    if (isSplashReady) {
+      RNBootSplash.hide({ fade: true })?.then(() => ref?.current?.play());
+    }
+  }, [isSplashReady]);
 
-  return isSplashDone ? <>{children}</> : <SplashScreen ref={ref} onAnimationFinish={() => setIsSplashDone(true)} />;
+  return isSplashDone ? <>{children}</> : <SplashScreen ref={ref} onReady={() => setIsSplashReady(true)} onAnimationFinish={() => setIsSplashDone(true)} />;
 }
