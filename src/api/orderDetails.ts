@@ -1,0 +1,258 @@
+import { useAuthStore } from '@store';
+import axios from 'axios';
+import Config from 'react-native-config';
+import type {
+  OrderDetails,
+  OrderTicket,
+  OrderProduct,
+  OrderPayment,
+  StreamingInfo,
+  OrderStatusInfo,
+  OrderLayoutInfo,
+  OrderProducersInfo,
+} from '../types/orderDetails';
+
+/**
+ * Fetches complete order details including event info, policies, and metadata
+ * Endpoint: GET /api/Orders/get-order-details
+ */
+export const getOrderDetails = async (contentId: string): Promise<OrderDetails> => {
+  const accessToken = useAuthStore.getState().tokens?.accessToken;
+
+  if (!accessToken) {
+    throw new Error('Access token is missing');
+  }
+
+  try {
+    const response = await axios.get<OrderDetails>(`${Config.BASE_URL_HOME_API}/_api/orders/get-order-details`, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+      params: {
+        contentId,
+      },
+    });
+    return response.data;
+  } catch (error: any) {
+    console.error('[OrderDetails API] Error fetching order details:', error.response?.data || error.message);
+    throw error;
+  }
+};
+
+/**
+ * Fetches all tickets for an order
+ * Endpoint: GET /api/Orders/OrderTickets/{contentId}
+ */
+export const getOrderTickets = async (contentId: string): Promise<OrderTicket[]> => {
+  const accessToken = useAuthStore.getState().tokens?.accessToken;
+
+  if (!accessToken) {
+    throw new Error('Access token is missing');
+  }
+
+  try {
+    const response = await axios.post<OrderTicket[]>(
+      `${Config.BASE_URL_HOME_API}/_api/orders/get-order-tickets`,
+      JSON.stringify(contentId),
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+      },
+    );
+    return response.data;
+  } catch (error: any) {
+    console.error('[OrderDetails API] Error fetching tickets:', error.response?.data || error.message);
+    throw error;
+  }
+};
+
+/**
+ * Fetches all products for an order
+ * Endpoint: GET /api/Orders/OrderProducts/{contentId}
+ */
+export const getOrderProducts = async (contentId: string): Promise<OrderProduct[]> => {
+  const accessToken = useAuthStore.getState().tokens?.accessToken;
+
+  if (!accessToken) {
+    throw new Error('Access token is missing');
+  }
+
+  try {
+    const response = await axios.post<OrderProduct[]>(
+      `${Config.BASE_URL_HOME_API}/_api/orders/get-order-products`,
+      JSON.stringify(contentId),
+
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+      },
+    );
+    return response.data;
+  } catch (error: any) {
+    console.error('[OrderDetails API] Error fetching products:', error.response?.data || error.message);
+    throw error;
+  }
+};
+
+/**
+ * Fetches payment and billing information including receipts
+ * Endpoint: GET /api/Orders/OrderPayment/{contentId}
+ */
+export const getOrderPayment = async (contentId: string): Promise<OrderPayment> => {
+  const accessToken = useAuthStore.getState().tokens?.accessToken;
+
+  if (!accessToken) {
+    throw new Error('Access token is missing');
+  }
+
+  try {
+    const response = await axios.post<OrderPayment>(
+      `${Config.BASE_URL_HOME_API}/_api/orders/get-order-payment/`,
+      contentId,
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+      },
+    );
+    return response.data;
+  } catch (error: any) {
+    console.error('[OrderDetails API] Error fetching payment info:', error.response?.data || error.message);
+    throw error;
+  }
+};
+
+/**
+ * Fetches streaming information for streaming events
+ * Endpoint: GET /api/Orders/StreamingInfo/{contentId}
+ * Only call this if orderDetails.isStreaming === true
+ */
+export const getStreamingInfo = async (contentId: string): Promise<StreamingInfo> => {
+  const accessToken = useAuthStore.getState().tokens?.accessToken;
+
+  if (!accessToken) {
+    throw new Error('Access token is missing');
+  }
+
+  try {
+    const response = await axios.post<StreamingInfo>(
+      `${Config.BASE_URL_HOME_API}/_api/orders/get-StreamingInfo`,
+      contentId,
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+      },
+    );
+    return response.data;
+  } catch (error: any) {
+    console.error('[OrderDetails API] Error fetching streaming info:', error.response?.data || error.message);
+    throw error;
+  }
+};
+
+/**
+ * Checks the current status of an order
+ * Endpoint: GET /api/Orders/OrderStatus/{contentId}
+ */
+export const getOrderStatus = async (contentId: string): Promise<OrderStatusInfo | null> => {
+  const accessToken = useAuthStore.getState().tokens?.accessToken;
+
+  if (!accessToken) {
+    throw new Error('Access token is missing');
+  }
+
+  try {
+    const response = await axios.get<OrderStatusInfo>(`${Config.BASE_URL_HOME_API}/_api/orders/get-order-status`, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+      params: {
+        contentId,
+      },
+    });
+    return response.data;
+  } catch (error: any) {
+    console.error('[OrderDetails API] Error fetching order status:', error.response?.data || error.message);
+    // Return null if order not found
+    if (error.response?.status === 404) {
+      return null;
+    }
+    throw error;
+  }
+};
+
+/**
+ * Fetches producers associated with an order
+ * Endpoint: POST /api/playdetails/getProducers
+ */
+export const getProducers = async (eventGroupCode: string, producerId: number): Promise<OrderProducersInfo | null> => {
+  const accessToken = useAuthStore.getState().tokens?.accessToken;
+
+  if (!accessToken) {
+    throw new Error('Access token is missing');
+  }
+
+  try {
+    const response = await axios.post<OrderProducersInfo>(
+      `${Config.BASE_URL_HOME_API}/_api/playdetails/getProducers`,
+      {
+        eventGroupCode,
+        producerId,
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+      },
+    );
+    return response.data;
+  } catch (error: any) {
+    console.error('[OrderDetails API] Error fetching order producers:', error.response?.data || error.message);
+    // Return null if order not found
+    if (error.response?.status === 404) {
+      return null;
+    }
+    throw error;
+  }
+};
+
+/**
+ * Fetches event properties associated with an order
+ * Endpoint: POST /api/playdetails/getEventProperties
+ */
+export const getEventProperties = async (eventId: number): Promise<OrderProducersInfo | null> => {
+  const accessToken = useAuthStore.getState().tokens?.accessToken;
+
+  if (!accessToken) {
+    throw new Error('Access token is missing');
+  }
+
+  try {
+    const response = await axios.post<OrderProducersInfo>(
+      `${Config.BASE_URL_HOME_API}/_api/playdetails/getEventProperties`,
+      eventId,
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+      },
+    );
+    return response.data;
+  } catch (error: any) {
+    console.error('[OrderDetails API] Error fetching event properties:', error.response?.data || error.message);
+    // Return null if order not found
+    if (error.response?.status === 404) {
+      return null;
+    }
+    throw error;
+  }
+};

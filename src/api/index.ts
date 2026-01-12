@@ -6,6 +6,16 @@ import { getCount, getAll, getById, sendFcmToken, deleteFcmToken } from './notif
 import { fetchEventSettings } from './home';
 import { fetchSearchResults } from './search';
 import { addFavourite, deleteFavourite, getFavourites } from './favourites';
+import {
+  getOrderDetails,
+  getOrderTickets,
+  getOrderProducts,
+  getOrderStatus,
+  getProducers,
+  getOrderPayment,
+  getStreamingInfo,
+  getEventProperties,
+} from './orderDetails';
 
 export {
   login,
@@ -18,6 +28,14 @@ export {
   renewPassword,
   linkUnregistered,
   getOrders,
+  getOrderDetails,
+  getOrderTickets,
+  getOrderProducts,
+  getOrderStatus,
+  getOrderPayment,
+  getStreamingInfo,
+  getProducers,
+  getEventProperties,
   getUserCookie,
   getCount,
   getAll,
