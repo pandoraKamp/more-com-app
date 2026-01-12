@@ -94,8 +94,18 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
 
   const onPressHandler = () => {
     if (order.type === ORDER_TYPE.ENTERTAINMENT) {
-      setCurrentUrl(`${Config.MINI_SITE_URL}/${selectedCode}${order.orderHistoryPath}`);
-      navigation.navigate('OrderDetails');
+      // Extract contentId from orderHistoryPath (e.g., /order-details/abc-123)
+      const orderIdMatch = order.orderHistoryPath.match(/order-details\/([^&]+)/);
+      const contentId = orderIdMatch ? orderIdMatch[1] : null;
+
+      if (contentId) {
+        // Navigate to native order details screen
+        navigation.navigate('OrderDetailsScreen', { contentId });
+      } else {
+        // Fallback to WebView if contentId extraction fails
+        setCurrentUrl(`${Config.MINI_SITE_URL}/${selectedCode}${order.orderHistoryPath}`);
+        navigation.navigate('OrderDetails');
+      }
     } else if (order.type === ORDER_TYPE.FERRY) {
       Linking.openURL(`${'https://travel.more.com/'}/${selectedCode}/${order.orderHistoryPath}`);
     }
