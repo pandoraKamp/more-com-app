@@ -1,0 +1,176 @@
+import React from 'react';
+import { View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
+import { useRoute } from '@react-navigation/native';
+import { Theme } from '@theme';
+import Container from '@components/Container';
+import Spacer from '@components/Spacer';
+import { useQuery } from '@tanstack/react-query';
+import {
+  getEventProperties,
+  getOrderDetails,
+  getOrderPayment,
+  getOrderProducts,
+  getOrderStatus,
+  getOrderTickets,
+  getProducers,
+  getStreamingInfo,
+} from '@api';
+import {
+  mapOrderDetails,
+  mapOrderTickets,
+  mapOrderProducts,
+  mapOrderPayment,
+  mapStreamingInfo,
+  mapOrderStatus,
+  mapOrderProducersInfo,
+  mapEventProperties,
+} from '../../mappings/getOrderDetails';
+import { useOrdersStore } from '@store';
+
+const OrderDetailsScreen = () => {
+  const route = useRoute();
+  const { contentId } = route.params as { contentId: string };
+  const orderDetails = useOrdersStore()?.orderDetails;
+  // Get store setters
+  const {
+    setOrderDetails,
+    setOrderTickets,
+    setOrderProducts,
+    setOrderPayment,
+    setOrderStreamingVideo,
+    setOrderStatus,
+    setOrderProducers,
+    setEventProperties,
+  } = useOrdersStore();
+
+  const { isLoading, isError, error } = useQuery({
+    queryKey: ['orderDetails', contentId],
+    queryFn: () => getOrderDetails(contentId),
+    select: mapOrderDetails,
+    enabled: !!contentId,
+    retry: 2,
+    onSuccess: (data) => {
+      setOrderDetails(data);
+    },
+  });
+
+  const {} = useQuery({
+    queryKey: ['orderTickets', contentId],
+    queryFn: () => getOrderTickets(contentId),
+    select: mapOrderTickets,
+    enabled: !!contentId,
+    retry: 2,
+    onSuccess: (data) => {
+      setOrderTickets(data);
+    },
+  });
+
+  const {} = useQuery({
+    queryKey: ['orderProducts', contentId],
+    queryFn: () => getOrderProducts(contentId),
+    select: mapOrderProducts,
+    enabled: !!contentId,
+    retry: 2,
+    onSuccess: (data) => {
+      setOrderProducts(data);
+    },
+  });
+
+  const {} = useQuery({
+    queryKey: ['streamingInfo', contentId],
+    queryFn: () => getStreamingInfo(contentId),
+    select: mapStreamingInfo,
+    enabled: !!contentId && orderDetails?.isStreaming,
+    retry: 2,
+    onSuccess: (data) => {
+      setOrderStreamingVideo(data);
+    },
+  });
+
+  const {} = useQuery({
+    queryKey: ['orderStatus', contentId],
+    queryFn: () => getOrderStatus(contentId),
+    select: mapOrderStatus,
+    enabled: !!contentId,
+    retry: 2,
+    onSuccess: (data) => {
+      setOrderStatus(data);
+    },
+  });
+
+  const {} = useQuery({
+    queryKey: ['orderPayment', contentId],
+    queryFn: () => getOrderPayment(contentId),
+    select: mapOrderPayment,
+    enabled: !!contentId,
+    retry: 2,
+    onSuccess: (data) => {
+      setOrderPayment(data);
+    },
+  });
+
+  const {} = useQuery({
+    queryKey: ['orderProducers', contentId],
+    queryFn: () => getProducers(orderDetails?.eventGroupCode, orderDetails?.producerId),
+    select: mapOrderProducersInfo,
+    enabled: !!orderDetails?.eventGroupCode && !!orderDetails?.producerId,
+    retry: 2,
+    onSuccess: (data) => {
+      setOrderProducers(data);
+    },
+  });
+
+  const {} = useQuery({
+    queryKey: ['eventProperties', contentId],
+    queryFn: () => getEventProperties(orderDetails?.eventId),
+    select: mapEventProperties,
+    enabled: !!orderDetails?.eventGroupCode && !!orderDetails?.producerId,
+    retry: 2,
+    onSuccess: (data) => {
+      setEventProperties(data);
+    },
+  });
+
+  return (
+    <Container>
+      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+        <View style={styles.content}>
+          <Spacer spacing={16} />
+          <Text style={styles.subtitle}>{orderDetails?.eventName}</Text>
+          <Spacer spacing={24} />
+        </View>
+      </ScrollView>
+    </Container>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  content: {
+    padding: 16,
+  },
+  title: {
+    fontFamily: Theme.fonts.fontFamily.bold,
+    fontSize: Theme.fonts.fontSize.h2,
+    color: Theme.colors.darkBlue[900],
+  },
+  subtitle: {
+    fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.body2,
+    color: Theme.colors.darkBlue[700],
+  },
+  placeholder: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 60,
+  },
+  placeholderText: {
+    fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.body2,
+    color: Theme.colors.darkBlue[600],
+  },
+});
+
+export default OrderDetailsScreen;
