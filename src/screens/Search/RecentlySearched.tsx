@@ -95,11 +95,15 @@ const RecentlySearched = () => {
     venues,
     recentlySearchedEvents,
     recentlySearchedVenues,
+    recentlySearchedArtists,
     setRecentlySearchedVenues,
     setRecentlySearchedEvents,
+    setRecentlySearchedArtists,
   } = useEventStore();
   const { width: screenWidth } = Dimensions.get('window');
   const placeholderImage = require('../../../assets/images/placeholder.png');
+  const placeholder_location_image = require('../../../assets/images/location_placeholder.png');
+  const placeholder_artist_image = require('../../../assets/images/artist_placeholder.png');
   const navigation = useNavigation();
   const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
   const filteredEvents = useMemo(
@@ -107,13 +111,18 @@ const RecentlySearched = () => {
     [recentlySearchedEvents, events],
   );
 
-  const handleNavigateToEventOrVenue = useCallback(
+  const handleNavigateToEvent = useCallback(
     (url: string) => {
       setCurrentUrl(`${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${url}`);
       navigation.navigate('EventDetails');
     },
     [selectedCountry, selectedLanguage],
   );
+
+  const handleNavigateToVenueOrArtist = useCallback((url: string) => {
+    setCurrentUrl(`${Config.MINI_SITE_URL}${url}`);
+    navigation.navigate('EventDetails');
+  }, []);
 
   const handleDelete = useCallback(
     (item: number | { resultId: number }) => {
@@ -138,7 +147,7 @@ const RecentlySearched = () => {
             handleDelete(item);
           }}
         >
-          <Pressable style={styles.swipeableCard} onPress={() => handleNavigateToEventOrVenue(url)}>
+          <Pressable style={styles.swipeableCard} onPress={() => handleNavigateToEvent(url)}>
             <FastImage source={{ uri: event?.imageUrl }} style={styles.image} defaultSource={placeholderImage} />
             <Spacer spacing={8} horizontal />
             <View>
@@ -160,7 +169,7 @@ const RecentlySearched = () => {
         </SwipeableItem>
       );
     },
-    [events, handleDelete, handleNavigateToEventOrVenue, placeholderImage, screenWidth, venues, selectedLanguage.code],
+    [events, handleDelete, handleNavigateToEvent, placeholderImage, screenWidth, venues, selectedLanguage.code],
   );
 
   const renderVenueItem = useCallback(
@@ -183,10 +192,10 @@ const RecentlySearched = () => {
           <Pressable
             style={styles.swipeableCard}
             onPress={() => {
-              handleNavigateToEventOrVenue(url);
+              handleNavigateToVenueOrArtist(url);
             }}
           >
-            <Image style={styles.image} source={placeholderImage} />
+            <Image style={styles.image} source={placeholder_location_image} />
             <Spacer spacing={8} horizontal />
             <View>
               <View style={{ flex: 1, width: screenWidth - 32 - 40 - 8, paddingRight: 8 }}>
@@ -205,7 +214,42 @@ const RecentlySearched = () => {
         </SwipeableItem>
       );
     },
-    [venues, handleDelete, handleNavigateToEventOrVenue, placeholderImage, screenWidth],
+    [venues, handleDelete, handleNavigateToEvent, placeholderImage, screenWidth],
+  );
+
+  const renderArtistItem = useCallback(
+    ({ item }: { item: any }) => {
+      // item is now a Result object with { title, description, url, resultId, type, code }
+      const artist = typeof item === 'number' ? null : item;
+      if (!artist) return null;
+      const url = artist.url;
+      const artistName = artist.title;
+
+      return (
+        <SwipeableItem
+          onDelete={() => {
+            Keyboard.dismiss();
+            handleDelete(item);
+          }}
+        >
+          <Pressable
+            style={styles.swipeableCard}
+            onPress={() => {
+              handleNavigateToVenueOrArtist(url);
+            }}
+          >
+            <Image style={styles.image} source={placeholder_artist_image} />
+            <Spacer spacing={8} horizontal />
+            <View style={{ flex: 1, width: screenWidth - 32 - 40 - 8, paddingRight: 8 }}>
+              <Text style={styles.title} numberOfLines={2}>
+                {artistName}
+              </Text>
+            </View>
+          </Pressable>
+        </SwipeableItem>
+      );
+    },
+    [handleDelete, handleNavigateToEvent],
   );
 
   const Title = useMemo(
@@ -242,6 +286,7 @@ const RecentlySearched = () => {
               onPress={() => {
                 setRecentlySearchedEvents([]);
                 setRecentlySearchedVenues([]);
+                setRecentlySearchedArtists([]);
               }}
               label={t('Clear all')}
               outline
@@ -266,8 +311,14 @@ const RecentlySearched = () => {
       style={{ flex: 1 }}
       keyExtractor={(item) => (typeof item === 'number' ? item?.toString() : item?.resultId?.toString())}
       showsVerticalScrollIndicator={false}
-      data={[...filteredEvents, ...recentlySearchedVenues].slice(0, 30)}
-      renderItem={({ item }) => (typeof item === 'number' ? renderEventItem({ item }) : renderVenueItem({ item }))}
+      data={[...filteredEvents, ...recentlySearchedVenues, ...recentlySearchedArtists].slice(0, 30)}
+      renderItem={({ item }) =>
+        recentlySearchedEvents.includes(item)
+          ? renderEventItem({ item })
+          : recentlySearchedVenues.some((result) => result.resultId === item.resultId)
+          ? renderVenueItem({ item })
+          : renderArtistItem({ item })
+      }
       ListEmptyComponent={EmptyState}
       ListHeaderComponent={Title}
       ItemSeparatorComponent={Separator}

@@ -36,6 +36,7 @@ const SearchScreen = () => {
     setRecentlySearchedVenues,
     recentlySearchedEvents,
     setRecentlySearchedEvents,
+    setRecentlySearchedArtists,
   } = useEventStore();
   const isFocused = useIsFocused();
   const navigation = useNavigation();
@@ -44,6 +45,7 @@ const SearchScreen = () => {
   const [searchPhrase, setSearchPhrase] = useState<string>(null);
   const [filteredEvents, setFilteredEvents] = useState<Result[]>([]);
   const [filteredVenues, setFilteredVenues] = useState<Result[]>([]);
+  const [filteredArtists, setFilteredArtists] = useState<Result[]>([]);
   const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
@@ -56,9 +58,13 @@ const SearchScreen = () => {
     onSuccess: (result: SearchResponse) => {
       setFilteredEvents(result.results?.events ?? []);
       setFilteredVenues(result.results?.venues ?? []);
+      setFilteredArtists(result.results?.artists ?? []);
       logEvent('search_event', {
         query: searchPhrase,
-        results_count: (result.results?.events?.length ?? 0) + (result.results?.venues?.length ?? 0),
+        results_count:
+          (result.results?.events?.length ?? 0) +
+          (result.results?.venues?.length ?? 0) +
+          (result.results?.artists?.length ?? 0),
       });
     },
     onError: (error) => {
@@ -66,6 +72,7 @@ const SearchScreen = () => {
       setSearchPhrase('');
       setFilteredEvents([]);
       setFilteredVenues([]);
+      setFilteredArtists([]);
     },
   });
 
@@ -227,6 +234,35 @@ const SearchScreen = () => {
       },
     [filteredVenues, recentlySearchedVenues],
   );
+  const renderArtistItem = useMemo(
+    () =>
+      ({ result }: { result: Result }) => {
+        if (!result) return;
+
+        return (
+          <Pressable
+            style={styles.venueContainer}
+            onPress={() => {
+              setCurrentUrl(`${Config.MINI_SITE_URL}${result.url}`);
+              setRecentlySearchedArtists((prev) =>
+                prev.some((v) => v.resultId === result?.resultId) ? prev : [result, ...prev],
+              );
+              handleNavigateToEventOrVenue();
+            }}
+          >
+            <View style={styles.row}>
+              <Text style={[styles.title, { maxWidth: '75%' }]} numberOfLines={2}>
+                {result?.title}
+              </Text>
+              <Pressable onPress={() => {}} style={styles.buttonContainer}>
+                <Text style={styles.title}>{t('Follow')}</Text>
+              </Pressable>
+            </View>
+          </Pressable>
+        );
+      },
+    [filteredArtists],
+  );
 
   const Separator = useMemo(
     () => () => {
@@ -274,13 +310,18 @@ const SearchScreen = () => {
             sections={[
               { id: 'events', title: t('Events'), data: filteredEvents },
               { id: 'venues', title: t('Venues'), data: filteredVenues },
+              { id: 'artists', title: t('Artists'), data: filteredArtists },
             ]}
             keyboardShouldPersistTaps={'handled'}
             stickySectionHeadersEnabled={false}
             showsVerticalScrollIndicator={false}
             renderSectionHeader={({ section }) => renderSectionHeader({ section })}
             renderItem={({ item, section }) =>
-              section.id === 'events' ? renderEventItem({ result: item }) : renderVenueItem({ result: item })
+              section.id === 'events'
+                ? renderEventItem({ result: item })
+                : section.id === 'venues'
+                ? renderVenueItem({ result: item })
+                : renderArtistItem({ result: item })
             }
             ItemSeparatorComponent={Separator}
             ListFooterComponent={Footer}
@@ -325,6 +366,19 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 8,
     justifyContent: 'space-between',
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  buttonContainer: {
+    borderColor: Theme.colors.grey[500],
+    borderWidth: 1,
+    borderRadius: 24,
+    paddingLeft: 16,
+    paddingRight: 12,
+    paddingVertical: 8,
   },
 });
 
