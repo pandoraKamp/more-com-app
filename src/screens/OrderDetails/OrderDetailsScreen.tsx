@@ -1,10 +1,8 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
+import { StyleSheet, ScrollView } from 'react-native';
 import { useRoute } from '@react-navigation/native';
-import { Theme } from '@theme';
-import Container from '@components/Container';
-import Spacer from '@components/Spacer';
 import { useQuery } from '@tanstack/react-query';
+
 import {
   getEventProperties,
   getOrderDetails,
@@ -26,6 +24,13 @@ import {
   mapEventProperties,
 } from '../../mappings/getOrderDetails';
 import { useOrdersStore } from '@store';
+
+import OrderDetailsHeader from './OrderDetailsHeader';
+import OrderDetails from './OrderDetails';
+import Container from '@components/Container';
+import Spacer from '@components/Spacer';
+
+import { Theme } from '@theme';
 
 const OrderDetailsScreen = () => {
   const route = useRoute();
@@ -133,12 +138,15 @@ const OrderDetailsScreen = () => {
 
   return (
     <Container>
+      <OrderDetailsHeader title={orderDetails?.eventName} />
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-        <View style={styles.content}>
-          <Spacer spacing={16} />
-          <Text style={styles.subtitle}>{orderDetails?.eventName}</Text>
-          <Spacer spacing={24} />
-        </View>
+        <OrderDetails
+          orderNo={orderDetails?.id}
+          tickets={orderDetails?.totalTickets}
+          products={orderDetails?.totalProducts}
+          status={orderDetails?.status}
+        />
+        <Spacer spacing={24} />
       </ScrollView>
     </Container>
   );
@@ -152,7 +160,7 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   title: {
-    fontFamily: Theme.fonts.fontFamily.bold,
+    fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.h2,
     color: Theme.colors.darkBlue[900],
   },
