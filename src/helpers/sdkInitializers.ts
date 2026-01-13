@@ -6,6 +6,7 @@ import Config from 'react-native-config';
 import { Platform } from 'react-native';
 
 import { initializeCampaignTracking, logEventWithAttribution } from '@utils/CampaignAttribution';
+import { trackGoogleAdsInstall } from '@utils/GoogleAdsTracking';
 
 // MMKV storage for Meta SDK
 const metaStorage = new MMKV({
@@ -80,20 +81,23 @@ export const initializeAnalytics = async (userName?: string) => {
     const hasOpened = analyticsStorage.getBoolean('first_open_analytics_done');
     if (!hasOpened) {
       // Log custom first launch event (first_open is auto-tracked by Firebase)
+      await logEventWithAttribution('app_first_launch');
+      analyticsStorage.set('first_open_analytics_done', true);
+
+      // Track Google Ads install conversion on first open
+      await trackGoogleAdsInstall();
+
       if (__DEV__) {
         console.log('📊 [Firebase Analytics] Event logged: app_first_launch (with campaign attribution)');
-      } else {
-        await logEventWithAttribution('app_first_launch');
       }
-      analyticsStorage.set('first_open_analytics_done', true);
     }
 
     // Log custom app launch event with campaign attribution
     // (Firebase auto-tracks app_open, but we want to add campaign data)
+    await logEventWithAttribution('app_launch');
+
     if (__DEV__) {
       console.log('📊 [Firebase Analytics] Event logged: app_launch (with campaign attribution)');
-    } else {
-      await logEventWithAttribution('app_launch');
     }
 
     // Set user properties for better segmentation
@@ -150,31 +154,36 @@ export const initializeFacebookSDK = () => {
 
     const loadAndLogEvents = async () => {
       try {
-        const { AppEventsLogger } = await import('react-native-fbsdk-next');
+        // Use require instead of dynamic import for React Native compatibility
+        const { AppEventsLogger, Settings } = require('react-native-fbsdk-next');
+
+        // Initialize the SDK first (CRITICAL for iOS tracking)
+        Settings.initializeSDK();
 
         if (__DEV__) {
-          console.log('🔵 [Meta SDK] Event logged: fb_mobile_activate_app');
-        } else {
-          AppEventsLogger.logEvent('fb_mobile_activate_app');
+          console.log('🔵 [Meta SDK] iOS: SDK initialized successfully');
+          console.log('🔵 [Meta SDK] iOS: Auto-activation enabled via native Settings.isAutoLogAppEventsEnabled');
         }
 
+        // Note: activateApp is called automatically by the native SDK when isAutoLogAppEventsEnabled = true
+        // We set this in AppDelegate.swift, so no need to call it from JS
+
+        // Log first_open event only on first app launch
         const hasOpened = metaStorage.getBoolean('first_open_done');
         if (!hasOpened) {
+          AppEventsLogger.logEvent('first_open');
+          metaStorage.set('first_open_done', true);
+
           if (__DEV__) {
             console.log('🔵 [Meta SDK] Event logged: first_open');
-          } else {
-            AppEventsLogger.logEvent('first_open');
           }
-          metaStorage.set('first_open_done', true);
         }
 
         if (__DEV__) {
           console.log('🔵 [Meta SDK] Configuration complete ✓');
         }
       } catch (error) {
-        if (__DEV__) {
-          console.error('🔴 [Meta SDK] Error loading Facebook SDK:', error);
-        }
+        console.error('🔴 [Meta SDK] Error loading Facebook SDK:', error);
       }
     };
 

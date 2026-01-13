@@ -2,11 +2,10 @@ import { PropsWithChildren, useCallback, useEffect, useRef, useState } from 'rea
 import Intercom from '@intercom/intercom-react-native';
 import RNBootSplash from 'react-native-bootsplash';
 import LottieView from 'lottie-react-native';
-import { Platform, View, StyleSheet } from 'react-native';
+import { Platform } from 'react-native';
 
 import { useUserStore } from '@store';
 import { getUserLocale } from '@utils/localizationUtils';
-import { Theme } from '@theme';
 
 import SplashScreen from '@screens/SplashScreen';
 import useInitialize from './src/hooks/useInitialize';
@@ -14,6 +13,7 @@ import useInitialize from './src/hooks/useInitialize';
 export default function InitializationWrapper({ children }: PropsWithChildren) {
   const { selectedLanguage } = useUserStore();
   const [isSplashDone, setIsSplashDone] = useState(false);
+  const [isSplashReady, setIsSplashReady] = useState(false);
   const { user } = useInitialize();
   const ref = useRef<LottieView>(null);
 
@@ -25,7 +25,7 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
         customAttributes: {
           language_override: userLocale,
           selected_country: userLocale,
-          Website: 'More'
+          Website: 'More',
         },
       });
     } catch (error) {
@@ -61,31 +61,12 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
     })();
   }, [user, updateUserParameters, selectedLanguage]);
 
-  // Hide bootsplash and start lottie animation once component mounts
+  // Hide bootsplash and start lottie animation once SplashScreen is ready
   useEffect(() => {
-    // Small delay to ensure React has rendered the SplashScreen first
-    const timer = setTimeout(() => {
-      if (Platform.OS === 'ios') {
-        RNBootSplash.hide({ fade: true })?.then(() => ref?.current?.play());
-      } else {
-        // Android: hide boot splash immediately
-        RNBootSplash.hide({ fade: true });
-      }
-    }, 100);
-    return () => clearTimeout(timer);
-  }, []);
+    if (isSplashReady) {
+      RNBootSplash.hide({ fade: true })?.then(() => ref?.current?.play());
+    }
+  }, [isSplashReady]);
 
-  // Wrap everything in a View with darkBlue background to prevent white flash during transitions
-  return (
-    <View style={styles.wrapper}>
-      {isSplashDone ? <>{children}</> : <SplashScreen ref={ref} onAnimationFinish={() => setIsSplashDone(true)} />}
-    </View>
-  );
+  return isSplashDone ? <>{children}</> : <SplashScreen ref={ref} onReady={() => setIsSplashReady(true)} onAnimationFinish={() => setIsSplashDone(true)} />;
 }
-
-const styles = StyleSheet.create({
-  wrapper: {
-    flex: 1,
-    backgroundColor: Theme.colors.darkBlue[900],
-  },
-});

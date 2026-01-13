@@ -40,9 +40,6 @@ class AppDelegate: RCTAppDelegate, RNAppAuthAuthorizationFlowManager {
 
     let result = super.application(application, didFinishLaunchingWithOptions: launchOptions)
 
-    // Set window background color to match RootNavigation (darkBlue[900])
-    self.window.backgroundColor = UIColor(red: 13/255, green: 12/255, blue: 28/255, alpha: 1.0)
-
     // Initialize BootSplash
     if let rootView = self.window.rootViewController?.view {
       RNBootSplash.initWithStoryboard("BootSplash", rootView: rootView)
@@ -55,6 +52,11 @@ class AppDelegate: RCTAppDelegate, RNAppAuthAuthorizationFlowManager {
   override func application(_ app: UIApplication,
                             open url: URL,
                             options: [UIApplication.OpenURLOptionsKey : Any] = [:]) -> Bool {
+    // Handle Facebook URLs first
+    if ApplicationDelegate.shared.application(app, open: url, options: options) {
+      return true
+    }
+
     if let delegate = authorizationFlowManagerDelegate,
        delegate.resumeExternalUserAgentFlow(with: url) {
       return true
