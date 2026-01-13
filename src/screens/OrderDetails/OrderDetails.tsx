@@ -23,7 +23,7 @@ const Tickets = ({ tickets, products }: { tickets: number; products: number }) =
     <View style={styles.simpleRow}>
       <Text style={styles.ticket}>{tickets}</Text>
       <Spacer spacing={2} horizontal />
-      <MoreIcons name={'multiple-tickets'} size={24 * fontScale} color={Theme.colors.purple[500]} />
+      <MoreIcons name={tickets > 1 ? 'multiple-tickets' : 'profile-ticket'} size={24 * fontScale} color={Theme.colors.purple[500]} />
       {products > 0 && (
         <>
           <Spacer spacing={8} horizontal />
