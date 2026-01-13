@@ -107,7 +107,7 @@ export const handleExternalLink = (
 
   // Block login/challenge pages when user is not authenticated
   // This triggers the app's login flow instead of showing the web login page
-  if ((url.includes('Challenge')) && !authCookie) {
+  if (url.includes('Challenge') && !authCookie) {
     console.log('Blocking login/challenge URL:', url);
     if (onLoginRequired) {
       onLoginRequired();
@@ -135,6 +135,16 @@ export const handleExternalLink = (
   }
 
   if (url.includes('physical-spots')) {
+    Linking.openURL(url);
+    return false;
+  }
+
+  if (
+    url.includes('spotify.app.link') ||
+    url.includes('instagram.com') ||
+    url.includes('tiktok.com') ||
+    url.includes('facebook.com')
+  ) {
     Linking.openURL(url);
     return false;
   }
