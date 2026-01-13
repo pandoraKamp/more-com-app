@@ -358,7 +358,7 @@ const useEventStore = create(
         eventSettings: state.eventSettings,
         recentlySearchedEvents: state.recentlySearchedEvents,
         recentlySearchedVenues: state.recentlySearchedVenues,
-        recentlySearchesdArtists: state.recentlySearchedArtists,
+        recentlySearchedArtists: state.recentlySearchedArtists,
       }),
     },
   ),
