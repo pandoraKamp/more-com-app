@@ -1,8 +1,10 @@
 import React from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useT } from '@transifex/react';
 import dayjs from 'dayjs';
 import DashedLine from 'react-native-dashed-line';
+import { useNavigation } from '@react-navigation/native';
+import Config from 'react-native-config';
 
 import { useOrdersStore, useUserStore } from '@store';
 
@@ -51,12 +53,31 @@ const TicketCard = ({ ticket }: { ticket: OrderTicket }) => {
   const t = useT();
   const screenWidth = useWindowDimensions().width;
   const isCancelled = ticket.status === ORDER_STATUS.CANCELLED;
+  const isCompleted = ticket.status === ORDER_STATUS.COMPLETED;
+  const navigation = useNavigation();
+  const orderDetails = useOrdersStore()?.orderDetails;
+  const setCurrentUrl = useUserStore()?.setCurrentUrl;
+  const language = useUserStore()?.selectedLanguage;
+  const country = useUserStore()?.selectedCountry;
+
   return (
     <ItemCard isCancelled={isCancelled}>
       <ItemHeader imageUrl={ticket.imageUrl}>
-        <Text style={styles.ticketTitle} numberOfLines={2}>
-          {ticket.title}
-        </Text>
+        <Pressable
+          onPress={() => {
+            setCurrentUrl(
+              `${Config.MINI_SITE_URL}/${country?.toLowerCase()}-${language?.code?.toLowerCase()}/tickets${
+                orderDetails?.eventUrl
+              }`,
+            );
+            navigation.navigate('OrderDetails');
+          }}
+          style={({ pressed }) => ({ opacity: pressed ? 0.5 : 1 })}
+        >
+          <Text style={styles.ticketTitle} numberOfLines={2}>
+            {ticket.title}
+          </Text>
+        </Pressable>
         <View style={{ flexGrow: 1 }} />
         <OrderListItemRow
           title={
@@ -94,7 +115,7 @@ const TicketCard = ({ ticket }: { ticket: OrderTicket }) => {
       <Text style={styles.sectionTitle}>
         {t('Price')} <Text style={styles.ticketText}>{ticket.price}</Text>
       </Text>
-      {!isCancelled && (
+      {isCompleted ? (
         <>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
@@ -115,7 +136,7 @@ const TicketCard = ({ ticket }: { ticket: OrderTicket }) => {
           <CalendarButton />
           <Spacer spacing={8} />
         </>
-      )}
+      ) : null}
     </ItemCard>
   );
 };
