@@ -1,5 +1,5 @@
 import { useAuthStore } from '@store';
-import axios from 'axios';
+import httpClient from './httpClient';
 import Config from 'react-native-config';
 import type {
   OrderDetails,
@@ -24,7 +24,7 @@ export const getOrderDetails = async (contentId: string): Promise<OrderDetails> 
   }
 
   try {
-    const response = await axios.get<OrderDetails>(`${Config.BASE_URL_HOME_API}/_api/orders/get-order-details`, {
+    const response = await httpClient.get<OrderDetails>(`${Config.BASE_URL_HOME_API}/_api/orders/get-order-details`, {
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },
@@ -51,9 +51,9 @@ export const getOrderTickets = async (contentId: string): Promise<OrderTicket[]>
   }
 
   try {
-    const response = await axios.post<OrderTicket[]>(
+    const response = await httpClient.post<OrderTicket[]>(
       `${Config.BASE_URL_HOME_API}/_api/orders/get-order-tickets`,
-      JSON.stringify(contentId),
+      contentId,
       {
         headers: {
           Authorization: `Bearer ${accessToken}`,
@@ -80,10 +80,9 @@ export const getOrderProducts = async (contentId: string): Promise<OrderProduct[
   }
 
   try {
-    const response = await axios.post<OrderProduct[]>(
+    const response = await httpClient.post<OrderProduct[]>(
       `${Config.BASE_URL_HOME_API}/_api/orders/get-order-products`,
-      JSON.stringify(contentId),
-
+      contentId,
       {
         headers: {
           Authorization: `Bearer ${accessToken}`,
@@ -110,7 +109,7 @@ export const getOrderPayment = async (contentId: string): Promise<OrderPayment> 
   }
 
   try {
-    const response = await axios.post<OrderPayment>(
+    const response = await httpClient.post<OrderPayment>(
       `${Config.BASE_URL_HOME_API}/_api/orders/get-order-payment/`,
       contentId,
       {
@@ -140,7 +139,7 @@ export const getStreamingInfo = async (contentId: string): Promise<StreamingInfo
   }
 
   try {
-    const response = await axios.post<StreamingInfo>(
+    const response = await httpClient.post<StreamingInfo>(
       `${Config.BASE_URL_HOME_API}/_api/orders/get-StreamingInfo`,
       contentId,
       {
@@ -169,7 +168,7 @@ export const getOrderStatus = async (contentId: string): Promise<OrderStatusInfo
   }
 
   try {
-    const response = await axios.get<OrderStatusInfo>(`${Config.BASE_URL_HOME_API}/_api/orders/get-order-status`, {
+    const response = await httpClient.get<OrderStatusInfo>(`${Config.BASE_URL_HOME_API}/_api/orders/get-order-status`, {
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },
@@ -200,7 +199,7 @@ export const getProducers = async (eventGroupCode: string, producerId: number): 
   }
 
   try {
-    const response = await axios.post<OrderProducersInfo>(
+    const response = await httpClient.post<OrderProducersInfo>(
       `${Config.BASE_URL_HOME_API}/_api/playdetails/getProducers`,
       {
         eventGroupCode,
@@ -236,7 +235,7 @@ export const getEventProperties = async (eventId: number): Promise<OrderProducer
   }
 
   try {
-    const response = await axios.post<OrderProducersInfo>(
+    const response = await httpClient.post<OrderProducersInfo>(
       `${Config.BASE_URL_HOME_API}/_api/playdetails/getEventProperties`,
       eventId,
       {
