@@ -21,8 +21,10 @@ const ProductCard = ({ product }: ProductCardProps) => {
   const t = useT();
   const screenWidth = useWindowDimensions().width;
   const isCancelled = product.status === ORDER_STATUS.CANCELLED;
+  const isPending = product.status === ORDER_STATUS.PENDING || product.status === ORDER_STATUS.IN_PROGRESS;
+
   return (
-    <ItemCard isCancelled={isCancelled}>
+    <ItemCard isCancelled={isCancelled} isPending={isPending}>
       <ItemHeader imageUrl={product.imageUrl}>
         <Text style={styles.productTitle} numberOfLines={3}>
           {product.title}

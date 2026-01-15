@@ -10,33 +10,29 @@ const OrderDetailsHeader = ({
   title,
   canGoBack = true,
   rightIcon,
+  rightIconOnPress
 }: {
   title?: string;
   canGoBack?: boolean;
   rightIcon?: string;
+  rightIconOnPress?: () => void;
 }) => {
   const navigation = useNavigation();
+
   return (
     <View style={styles.container}>
-      <View style={styles.leftContainer}>
-        {canGoBack ? (
-          <IconButton
-            name={'chevron-left'}
-            size={24}
-            color={Theme.colors.darkBlue[900]}
-            onPress={() => navigation.goBack()}
-          />
-        ) : null}
-      </View>
-      <Text style={styles.title} numberOfLines={1}>{title ?? ''}</Text>
-      <View style={styles.rightContainer}>
+      {canGoBack ? (
         <IconButton
-          name={rightIcon ?? ''}
+          name={'chevron-left'}
           size={24}
           color={Theme.colors.darkBlue[900]}
           onPress={() => navigation.goBack()}
         />
-      </View>
+      ) : null}
+      <Text style={styles.title} numberOfLines={1}>
+        {title ?? ''}
+      </Text>
+      <IconButton name={rightIcon ?? 'context'} size={24} color={Theme.colors.darkBlue[900]} onPress={rightIconOnPress} />
     </View>
   );
 };
@@ -44,13 +40,11 @@ const OrderDetailsHeader = ({
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
     width: '100%',
     alignItems: 'center',
     paddingVertical: 24,
     paddingHorizontal: 16,
-  },
-  leftContainer: {
-    flex: 1,
   },
   title: {
     color: Theme.colors.darkBlue[900],
@@ -58,9 +52,6 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body2,
     maxWidth: '70%',
-  },
-  rightContainer: {
-    flex: 1,
   },
 });
 

@@ -29,9 +29,11 @@ import OrderDetailsHeader from './OrderDetailsHeader';
 import OrderDetails from './OrderDetails';
 import Container from '@components/Container';
 import Spacer from '@components/Spacer';
-
 import TicketCarousel from './TicketCarousel';
 import ProductCarousel from './ProductCarousel';
+import PendingWarning from './PendingWarning';
+
+import { ORDER_STATUS } from '../../constants/orderDetails';
 
 const OrderDetailsScreen = () => {
   const route = useRoute();
@@ -39,6 +41,8 @@ const OrderDetailsScreen = () => {
   const orderDetails = useOrdersStore()?.orderDetails;
   const orderTickets = useOrdersStore()?.orderTickets;
   const orderProducts = useOrdersStore()?.orderProducts;
+  const isPending = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.PENDING;
+
   // Get store setters
   const {
     setOrderDetails,
@@ -139,9 +143,12 @@ const OrderDetailsScreen = () => {
     },
   });
 
+  const handleShare = async () => {
+  };
+
   return (
     <Container hasHorizontalPadding={false}>
-      <OrderDetailsHeader title={orderDetails?.eventName} />
+      <OrderDetailsHeader title={orderDetails?.eventName} rightIconOnPress={handleShare} />
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
         <OrderDetails
           orderNo={orderDetails?.id}
@@ -150,6 +157,7 @@ const OrderDetailsScreen = () => {
           status={orderDetails?.status}
         />
         <Spacer spacing={24} />
+        {isPending ? <PendingWarning /> : null}
         {orderTickets && orderTickets.length > 0 && <TicketCarousel tickets={orderTickets} />}
         {orderProducts && orderProducts.length > 0 && (
           <>

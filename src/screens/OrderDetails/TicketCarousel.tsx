@@ -53,6 +53,7 @@ const TicketCard = ({ ticket }: { ticket: OrderTicket }) => {
   const t = useT();
   const screenWidth = useWindowDimensions().width;
   const isCancelled = ticket.status === ORDER_STATUS.CANCELLED;
+  const isPending = ticket.status === ORDER_STATUS.PENDING || ticket.status === ORDER_STATUS.IN_PROGRESS;
   const isCompleted = ticket.status === ORDER_STATUS.COMPLETED;
   const navigation = useNavigation();
   const orderDetails = useOrdersStore()?.orderDetails;
@@ -61,7 +62,7 @@ const TicketCard = ({ ticket }: { ticket: OrderTicket }) => {
   const country = useUserStore()?.selectedCountry;
 
   return (
-    <ItemCard isCancelled={isCancelled}>
+    <ItemCard isCancelled={isCancelled} isPending={isPending}>
       <ItemHeader imageUrl={ticket.imageUrl}>
         <Pressable
           onPress={() => {
