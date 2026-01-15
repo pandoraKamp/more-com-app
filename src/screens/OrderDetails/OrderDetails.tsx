@@ -23,7 +23,11 @@ const Tickets = ({ tickets, products }: { tickets: number; products: number }) =
     <View style={styles.simpleRow}>
       <Text style={styles.ticket}>{tickets}</Text>
       <Spacer spacing={2} horizontal />
-      <MoreIcons name={tickets > 1 ? 'multiple-tickets' : 'profile-ticket'} size={24 * fontScale} color={Theme.colors.purple[500]} />
+      <MoreIcons
+        name={tickets > 1 ? 'multiple-tickets' : 'profile-ticket'}
+        size={24 * fontScale}
+        color={Theme.colors.purple[500]}
+      />
       {products > 0 && (
         <>
           <Spacer spacing={8} horizontal />
@@ -61,17 +65,19 @@ const OrderStatus = ({ status, tickets, products }: { status: string; tickets: n
 const OrderDetails = ({ orderNo, tickets, products, status }: OrderDetailsProps) => {
   const t = useT();
   return (
-    <View style={styles.orderDetailsContainer}>
-      <View style={styles.row}>
-        <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
-        <OrderStatus status={status} tickets={tickets} products={products} />
+    <View style={{ paddingHorizontal: 16 }}>
+      <View style={styles.orderDetailsContainer}>
+        <View style={styles.row}>
+          <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
+          <OrderStatus status={status} tickets={tickets} products={products} />
+        </View>
+        {status === ORDER_STATUS.PENDING ? (
+          <>
+            <Spacer spacing={4} />
+            <Tickets tickets={tickets} products={products} />
+          </>
+        ) : null}
       </View>
-      {status === ORDER_STATUS.PENDING ? (
-        <>
-          <Spacer spacing={4} />
-          <Tickets tickets={tickets} products={products} />
-        </>
-      ) : null}
     </View>
   );
 };

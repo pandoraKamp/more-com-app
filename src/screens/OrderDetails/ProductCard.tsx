@@ -1,0 +1,80 @@
+import React from 'react';
+import { StyleSheet, Text, useWindowDimensions } from 'react-native';
+import { useT } from '@transifex/react';
+import DashedLine from 'react-native-dashed-line';
+
+import Spacer from '@components/Spacer';
+import ItemCard from '@components/ItemCard';
+import ItemHeader from '@components/ItemHeader';
+
+import { OrderProduct } from '../../types/orderDetails';
+import BarcodeDisplay from './BarcodeDisplay';
+
+import { Theme } from '@theme';
+import { ORDER_STATUS } from '../../constants/orderDetails';
+
+interface ProductCardProps {
+  product: OrderProduct;
+}
+
+const ProductCard = ({ product }: ProductCardProps) => {
+  const t = useT();
+  const screenWidth = useWindowDimensions().width;
+  const isCancelled = product.status === ORDER_STATUS.CANCELLED;
+  return (
+    <ItemCard isCancelled={isCancelled}>
+      <ItemHeader imageUrl={product.imageUrl}>
+        <Text style={styles.productTitle} numberOfLines={3}>
+          {product.title}
+        </Text>
+      </ItemHeader>
+      <Spacer spacing={8} />
+      <Text style={styles.sectionTitle}>
+        {t('Price')} <Text style={styles.productText}>{product.price}</Text>
+      </Text>
+      {product.deliveryInformation ? (
+        <>
+          <Spacer spacing={4} />
+          <Text style={styles.sectionTitle}>
+            {t('Delivery options')} <Text style={styles.productText}>{product.deliveryInformation}</Text>
+          </Text>
+        </>
+      ) : null}
+      {!isCancelled ? (
+        <>
+          <Spacer spacing={8} />
+          <Spacer spacing={8} />
+          <DashedLine
+            dashLength={10}
+            dashGap={10}
+            dashColor={Theme.colors.grey[600]}
+            style={{ maxWidth: screenWidth - 32 }}
+          />
+          <Spacer spacing={8} />
+          <BarcodeDisplay value={product.barcode} />
+        </>
+      ) : null}
+    </ItemCard>
+  );
+};
+
+const styles = StyleSheet.create({
+  productText: {
+    fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.body2,
+    color: Theme.colors.darkBlue[900],
+  },
+  productTitle: {
+    flex: 1,
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontSize: Theme.fonts.fontSize.body2,
+    color: Theme.colors.darkBlue[900],
+  },
+  sectionTitle: {
+    fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.body2,
+    color: Theme.colors.grey[700],
+  },
+});
+
+export default ProductCard;

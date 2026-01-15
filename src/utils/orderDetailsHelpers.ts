@@ -1,0 +1,161 @@
+import { Platform, Share, Linking, Alert } from 'react-native';
+import RNCalendarEvents from 'react-native-calendar-events';
+import dayjs from 'dayjs';
+import type { OrderDetails } from '../types/orderDetails';
+
+/**
+ * Add event to device calendar
+ */
+export const addToCalendar = async (orderDetails: OrderDetails) => {
+  try {
+    // Request calendar permissions
+    const permission = await RNCalendarEvents.requestPermissions();
+
+    if (permission !== 'authorized') {
+      Alert.alert(
+        'Calendar Permission',
+        'Please enable calendar access in Settings to add this event.',
+      );
+      return;
+    }
+
+    const startDate = dayjs(orderDetails.eventDateTime).toISOString();
+    // Assume 3-hour duration if not specified
+    const endDate = dayjs(orderDetails.eventDateTime).add(3, 'hours').toISOString();
+
+    const eventConfig = {
+      title: orderDetails.eventName,
+      startDate,
+      endDate,
+      location: `${orderDetails.venueName}, ${orderDetails.venueAddress}, ${orderDetails.venueCity}`,
+      notes: `Order ID: ${orderDetails.id}\nOrganizer: ${orderDetails.producerName}`,
+      alarms: [
+        { date: -60 * 24 }, // 1 day before
+        { date: -60 * 2 },  // 2 hours before
+      ],
+    };
+
+    const eventId = await RNCalendarEvents.saveEvent(orderDetails.eventName, eventConfig);
+
+    if (eventId) {
+      Alert.alert(
+        'Success',
+        'Event added to your calendar!',
+      );
+    }
+  } catch (error) {
+    console.error('[Calendar] Error adding to calendar:', error);
+    Alert.alert(
+      'Error',
+      'Could not add event to calendar. Please try again.',
+    );
+  }
+};
+
+/**
+ * Share order details
+ */
+export const shareOrder = async (orderDetails: OrderDetails, tickets: any[]) => {
+  try {
+    const ticketCount = tickets.length;
+    const totalTickets = ticketCount > 1 ? `${ticketCount} tickets` : '1 ticket';
+
+    const message = `
+🎟️ ${orderDetails.eventName}
+
+📅 ${orderDetails.customDate} at ${orderDetails.customTime}
+📍 ${orderDetails.venueName}
+${orderDetails.venueAddress}, ${orderDetails.venueCity}
+
+🎫 ${totalTickets}
+🆔 Order: ${orderDetails.id}
+
+Organized by ${orderDetails.producerName}
+    `.trim();
+
+    const result = await Share.share({
+      message,
+      title: `My Tickets - ${orderDetails.eventName}`,
+    });
+
+    if (result.action === Share.sharedAction) {
+      console.log('[Share] Order shared successfully');
+    }
+  } catch (error) {
+    console.error('[Share] Error sharing order:', error);
+    Alert.alert(
+      'Error',
+      'Could not share order details. Please try again.',
+    );
+  }
+};
+
+/**
+ * Open venue location in Google Maps
+ */
+export const openInGoogleMaps = (orderDetails: OrderDetails) => {
+  const address = `${orderDetails.venueName}, ${orderDetails.venueAddress}, ${orderDetails.venueCity}`;
+  const encodedAddress = encodeURIComponent(address);
+
+  const scheme = Platform.select({
+    ios: 'maps:0,0?q=',
+    android: 'geo:0,0?q=',
+  });
+
+  const url = Platform.select({
+    ios: `${scheme}${encodedAddress}`,
+    android: `${scheme}${encodedAddress}`,
+  });
+
+  Linking.canOpenURL(url!)
+    .then((supported) => {
+      if (supported) {
+        return Linking.openURL(url!);
+      } else {
+        // Fallback to Google Maps web
+        const webUrl = `https://www.google.com/maps/search/?api=1&query=${encodedAddress}`;
+        return Linking.openURL(webUrl);
+      }
+    })
+    .catch((error) => {
+      console.error('[Maps] Error opening maps:', error);
+      Alert.alert(
+        'Error',
+        'Could not open maps. Please try again.',
+      );
+    });
+};
+
+/**
+ * Get Google Maps static image URL for embedded preview
+ */
+export const getGoogleMapsStaticImage = (
+  orderDetails: OrderDetails,
+  width: number = 600,
+  height: number = 300,
+): string => {
+  const address = `${orderDetails.venueName}, ${orderDetails.venueAddress}, ${orderDetails.venueCity}`;
+  const encodedAddress = encodeURIComponent(address);
+  const apiKey = 'YOUR_GOOGLE_MAPS_API_KEY'; // TODO: Add to environment config
+
+  // Google Maps Static API
+  return `https://maps.googleapis.com/maps/api/staticmap?center=${encodedAddress}&zoom=15&size=${width}x${height}&markers=color:red%7C${encodedAddress}&key=${apiKey}`;
+};
+
+/**
+ * Get Google Maps embed URL for WebView
+ */
+export const getGoogleMapsEmbedUrl = (orderDetails: OrderDetails): string => {
+  const address = `${orderDetails.venueName}, ${orderDetails.venueAddress}, ${orderDetails.venueCity}`;
+  const encodedAddress = encodeURIComponent(address);
+
+  // Google Maps Embed API (requires API key in production)
+  return `https://www.google.com/maps/embed/v1/place?key=YOUR_GOOGLE_MAPS_API_KEY&q=${encodedAddress}`;
+};
+
+/**
+ * Format address for display
+ */
+export const formatVenueAddress = (orderDetails: OrderDetails): string => {
+  return `${orderDetails.venueName}\n${orderDetails.venueAddress}\n${orderDetails.venueCity}, ${orderDetails.venueArea}`;
+};

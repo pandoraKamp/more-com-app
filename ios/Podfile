@@ -26,6 +26,8 @@ setup_permissions([
   'Notifications',
   'FaceID',
   'BluetoothPeripheral',
+  'Calendars',
+  'Reminders',
 ])
 
 # Force use_frameworks for Swift pods compatibility (Firebase Crashlytics)

@@ -1,13 +1,13 @@
 import React, { useCallback, useRef, useState } from 'react';
 import { Dimensions, StyleSheet, View } from 'react-native';
 import Carousel from 'react-native-reanimated-carousel';
-import AnimatedDotsCarousel from 'react-native-animated-dots-carousel';
 import { useIsFocused } from '@react-navigation/native';
 import Config from 'react-native-config';
 
 import { useEventStore, useUserStore } from '@store';
 
 import Spacer from '@components/Spacer';
+import CarouselDots from '@components/CarouselDots';
 import CarouselItem from './CarouselItem';
 import CarouselItemSkeleton from './CarouselItemSkeleton';
 
@@ -103,49 +103,12 @@ const HomeCarousel = (props: Props) => {
         }}
       />
       <Spacer spacing={8} />
-      {events.ids.length > 1 ? (
-        <View style={styles.dotsContainer}>
-          <AnimatedDotsCarousel
-            length={isLoading ? 0 : data.length}
-            currentIndex={currentIndex}
-            maxIndicators={3}
-            interpolateOpacityAndColor={true}
-            activeIndicatorConfig={styles.activeDots}
-            inactiveIndicatorConfig={styles.inactiveDots}
-            decreasingDots={[
-              {
-                config: styles.mediumDots,
-                quantity: 2,
-              },
-              {
-                config: styles.smallDots,
-                quantity: 1,
-              },
-            ]}
-          />
-        </View>
-      ) : null}
+      <CarouselDots length={isLoading ? 0 : data.length} currentIndex={currentIndex} />
       <Spacer spacing={24} />
     </>
   );
 };
 
-const styles = StyleSheet.create({
-  dotsContainer: { alignItems: 'center' },
-  activeDots: {
-    color: Theme.colors.purple[500],
-    margin: 3.33,
-    opacity: 1,
-    size: 6.66,
-  },
-  inactiveDots: {
-    color: Theme.colors.grey[600],
-    margin: 3.33,
-    opacity: 1,
-    size: 6.66,
-  },
-  mediumDots: { color: Theme.colors.grey[600], margin: 3.33, opacity: 1, size: 4.44 },
-  smallDots: { color: Theme.colors.grey[600], margin: 3.33, opacity: 1, size: 2.22 },
-});
+const styles = StyleSheet.create({});
 
 export default HomeCarousel;

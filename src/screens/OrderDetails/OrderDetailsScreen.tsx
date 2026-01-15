@@ -30,12 +30,15 @@ import OrderDetails from './OrderDetails';
 import Container from '@components/Container';
 import Spacer from '@components/Spacer';
 
-import { Theme } from '@theme';
+import TicketCarousel from './TicketCarousel';
+import ProductCarousel from './ProductCarousel';
 
 const OrderDetailsScreen = () => {
   const route = useRoute();
   const { contentId } = route.params as { contentId: string };
   const orderDetails = useOrdersStore()?.orderDetails;
+  const orderTickets = useOrdersStore()?.orderTickets;
+  const orderProducts = useOrdersStore()?.orderProducts;
   // Get store setters
   const {
     setOrderDetails,
@@ -137,7 +140,7 @@ const OrderDetailsScreen = () => {
   });
 
   return (
-    <Container>
+    <Container hasHorizontalPadding={false}>
       <OrderDetailsHeader title={orderDetails?.eventName} />
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
         <OrderDetails
@@ -147,6 +150,14 @@ const OrderDetailsScreen = () => {
           status={orderDetails?.status}
         />
         <Spacer spacing={24} />
+        {orderTickets && orderTickets.length > 0 && <TicketCarousel tickets={orderTickets} />}
+        {orderProducts && orderProducts.length > 0 && (
+          <>
+            <Spacer spacing={24} />
+            <ProductCarousel products={orderProducts} />
+          </>
+        )}
+        <Spacer spacing={44} />
       </ScrollView>
     </Container>
   );
@@ -155,29 +166,6 @@ const OrderDetailsScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  content: {
-    padding: 16,
-  },
-  title: {
-    fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.h2,
-    color: Theme.colors.darkBlue[900],
-  },
-  subtitle: {
-    fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body2,
-    color: Theme.colors.darkBlue[700],
-  },
-  placeholder: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 60,
-  },
-  placeholderText: {
-    fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body2,
-    color: Theme.colors.darkBlue[600],
   },
 });
 

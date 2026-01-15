@@ -1,0 +1,31 @@
+import React, { ReactNode } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { Theme } from '@theme';
+
+interface ItemCardProps {
+  isCancelled: boolean;
+  children: ReactNode;
+}
+
+/**
+ * Shared card container component for tickets and products
+ * Provides consistent styling across all item types
+ */
+const ItemCard = ({ children, isCancelled }: ItemCardProps) => {
+  return <View style={[styles.cardContainer, isCancelled && styles.cancelledContainer]}>{children}</View>;
+};
+
+const styles = StyleSheet.create({
+  cardContainer: {
+    padding: 8,
+    borderRadius: 8,
+    backgroundColor: Theme.colors.white,
+  },
+  cancelledContainer: {
+    borderColor: Theme.colors.red[500],
+    borderWidth: 1,
+  },
+});
+
+export default ItemCard;
