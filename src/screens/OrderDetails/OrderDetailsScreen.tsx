@@ -25,13 +25,14 @@ import {
 } from '../../mappings/getOrderDetails';
 import { useOrdersStore } from '@store';
 
-import OrderDetailsHeader from './OrderDetailsHeader';
+import Spacer from '@components/Spacer';
 import OrderDetails from './OrderDetails';
 import Container from '@components/Container';
-import Spacer from '@components/Spacer';
 import TicketCarousel from './TicketCarousel';
 import ProductCarousel from './ProductCarousel';
 import PendingWarning from './PendingWarning';
+import ServiceFeeWarning from './ServiceFeeWarning';
+import OrderDetailsHeader from './OrderDetailsHeader';
 
 import { ORDER_STATUS } from '../../constants/orderDetails';
 
@@ -42,6 +43,7 @@ const OrderDetailsScreen = () => {
   const orderTickets = useOrdersStore()?.orderTickets;
   const orderProducts = useOrdersStore()?.orderProducts;
   const isPending = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.PENDING;
+  const isUnpaidServiceFee = useOrdersStore()?.orderDetails?.isUnpaidServiceFee;
 
   // Get store setters
   const {
@@ -143,20 +145,15 @@ const OrderDetailsScreen = () => {
     },
   });
 
-  const handleShare = async () => {
-  };
+  const handleShare = async () => {};
 
   return (
     <Container hasHorizontalPadding={false}>
       <OrderDetailsHeader title={orderDetails?.eventName} rightIconOnPress={handleShare} />
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-        <OrderDetails
-          orderNo={orderDetails?.id}
-          tickets={orderDetails?.totalTickets}
-          products={orderDetails?.totalProducts}
-          status={orderDetails?.status}
-        />
+        <OrderDetails />
         <Spacer spacing={24} />
+        {isUnpaidServiceFee ? <ServiceFeeWarning /> : null}
         {isPending ? <PendingWarning /> : null}
         {orderTickets && orderTickets.length > 0 && <TicketCarousel tickets={orderTickets} />}
         {orderProducts && orderProducts.length > 0 && (

@@ -1,20 +1,13 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { T, useT } from '@transifex/react';
 
-import { useUserStore } from '@store';
+import { useOrdersStore, useUserStore } from '@store';
 
 import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
 import { ORDER_STATUS } from '../../constants/orderDetails';
-
-type OrderDetailsProps = {
-  orderNo: string;
-  status: string;
-  tickets: number;
-  products: number;
-};
 
 const Tickets = ({ tickets, products }: { tickets: number; products: number }) => {
   const { fontScale } = useUserStore();
@@ -57,13 +50,25 @@ const OrderStatus = ({ status, tickets, products }: { status: string; tickets: n
           <Text style={styles.whiteText}>{t('Pending payment')}</Text>
         </View>
       );
+    case ORDER_STATUS.IN_PROGRESS:
+      return (
+        <View style={styles.pendingContainer}>
+          <Text style={styles.whiteText}>{t('Pending payment')}</Text>
+        </View>
+      );
     default:
       return null;
   }
 };
 
-const OrderDetails = ({ orderNo, tickets, products, status }: OrderDetailsProps) => {
+const OrderDetails = () => {
   const t = useT();
+  const status = useOrdersStore()?.orderDetails?.status || '';
+  const orderNo = useOrdersStore()?.orderDetails?.id || '';
+  const tickets = useOrdersStore()?.orderTickets?.length || 0;
+  const products = useOrdersStore()?.orderProducts?.length || 0;
+  const isPending = status === ORDER_STATUS.PENDING || status === ORDER_STATUS.IN_PROGRESS;
+
   return (
     <View style={{ paddingHorizontal: 16 }}>
       <View style={styles.orderDetailsContainer}>
@@ -71,7 +76,7 @@ const OrderDetails = ({ orderNo, tickets, products, status }: OrderDetailsProps)
           <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
           <OrderStatus status={status} tickets={tickets} products={products} />
         </View>
-        {status === ORDER_STATUS.PENDING ? (
+        {isPending ? (
           <>
             <Spacer spacing={4} />
             <Tickets tickets={tickets} products={products} />
