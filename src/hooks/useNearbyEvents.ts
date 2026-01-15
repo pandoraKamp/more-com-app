@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
-import { Platform } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { AppState, Platform } from 'react-native';
 import Geolocation from 'react-native-geolocation-service';
 import { check, PERMISSIONS, RESULTS } from 'react-native-permissions';
 import { useEventStore } from '@store';
+import { useFocusEffect } from '@react-navigation/native';
 
 const INITIAL_RADIUS_KM = 5;
 const MAX_RADIUS_KM = 30;
@@ -205,18 +206,62 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
     }
   }, [userLocation, shouldFetch, events.ids, venues.ids]);
 
-  // Check permission on mount
+  // Function to fetch and update location if changed
+  const updateLocationIfChanged = useCallback(async () => {
+    const granted = await checkPermission();
+    if (granted) {
+      Geolocation.getCurrentPosition(
+        (position) => {
+          const newLocation = {
+            latitude: Number(position.coords.latitude),
+            longitude: Number(position.coords.longitude),
+          };
+
+          // Only update if location changed (check with small threshold for GPS drift)
+          const locationChanged = !userLocation ||
+            Math.abs(userLocation.latitude - newLocation.latitude) > 0.0001 ||
+            Math.abs(userLocation.longitude - newLocation.longitude) > 0.0001;
+
+          if (locationChanged) {
+            console.log('[NearbyEvents] Location changed:', newLocation);
+            setUserLocation(newLocation);
+            setError(null);
+          } else {
+            console.log('[NearbyEvents] Location unchanged, skipping recalculation');
+          }
+        },
+        (err) => {
+          console.error('Error getting location:', err);
+          setError('Unable to get your location');
+          setLoading(false);
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 },
+      );
+    } else {
+      setLoading(false);
+    }
+  }, [userLocation]);
+
+  // Check location when screen comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      updateLocationIfChanged();
+    }, [updateLocationIfChanged])
+  );
+
+  // Check location when app comes to foreground
   useEffect(() => {
-    const init = async () => {
-      const granted = await checkPermission();
-      if (granted) {
-        await getUserLocation();
-      } else {
-        setLoading(false);
+    const subscription = AppState.addEventListener('change', (nextAppState) => {
+      if (nextAppState === 'active') {
+        console.log('[NearbyEvents] App came to foreground, checking location');
+        updateLocationIfChanged();
       }
+    });
+
+    return () => {
+      subscription.remove();
     };
-    init();
-  }, []);
+  }, [updateLocationIfChanged]);
 
   const refetch = () => {
     setShouldFetch((prev) => prev + 1);
