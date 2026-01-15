@@ -9,11 +9,15 @@ import { useEventStore, useUserStore } from '@store';
 import { Theme } from '@theme';
 import Spacer from '@components/Spacer';
 import HomeCard from './HomeCard';
+import FastImage from 'react-native-fast-image';
 
 type NearbyEventsSectionProps = {
   onPressHeart: (id: number) => void;
   isLoading: boolean;
 };
+
+const left_blur = require('../../../assets/images/left_blur.png');
+const  right_blur = require('../../../assets/images/right_blur.png');
 
 const LocationPermissionBanner = ({ onRequestPermission }: { onRequestPermission: () => void }) => {
   const t = useT();
@@ -120,6 +124,16 @@ const NearbyEventsSection = (props: NearbyEventsSectionProps) => {
 
   return (
     <>
+      <FastImage
+        source={left_blur}
+        style={styles.leftBlur}
+        resizeMode={FastImage.resizeMode.cover}
+      />
+      <FastImage
+        source={right_blur}
+        style={styles.rightBlur}
+        resizeMode={FastImage.resizeMode.cover}
+      />
       <FlatList
         data={eventIds}
         renderItem={renderItem}
@@ -176,6 +190,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
   },
+  leftBlur: { width: 200, height: 350, left: 0, top: -40, position: 'absolute' },
+  rightBlur: { width: 280, height: 300, right: 0, top: 0, position: 'absolute' },
 });
 
 export default NearbyEventsSection;

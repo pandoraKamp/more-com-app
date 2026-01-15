@@ -4,11 +4,13 @@ import NearbyEventsSection from './NearbyEventsSection';
 import HomeSectionHeader from './HomeSectionHeader';
 import { useNearbyEvents } from '../../hooks/useNearbyEvents';
 import { Text, View } from 'react-native';
+import FastImage from 'react-native-fast-image';
 
 type NearbyEventsWrapperProps = {
   onPressHeart: (id: number) => void;
   isLoading?: boolean;
 };
+const marker = require('../../../assets/images/marker.png');
 
 const NearbyEventsWrapper = ({ onPressHeart, isLoading }: NearbyEventsWrapperProps) => {
   const t = useT();
@@ -21,13 +23,10 @@ const NearbyEventsWrapper = ({ onPressHeart, isLoading }: NearbyEventsWrapperPro
         <Text>{t('Location permission is required to show nearby events.')}</Text>
       </View>
     );
-  } 
+  }
   // Hide entire section (including header) if no events and permission is granted
-  const shouldHideSection =
-    !loading &&
-    !isLoading &&
-    (!nearbyEvents || nearbyEvents.length === 0);
-  
+  const shouldHideSection = !loading && !isLoading && (!nearbyEvents || nearbyEvents.length === 0);
+
   if (shouldHideSection) {
     return null;
   }
@@ -35,7 +34,10 @@ const NearbyEventsWrapper = ({ onPressHeart, isLoading }: NearbyEventsWrapperPro
   // Show section with header for: loading, no permission, or when events exist
   return (
     <>
-      <HomeSectionHeader id="nearby" title={t('Near You')} isLoading={isLoading || false} />
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <HomeSectionHeader id="nearby" title={t('Near me')} isLoading={isLoading || false} />
+        <FastImage source={marker} style={{ width: 28, height: 36, marginLeft: -24, top:-4 }} />
+      </View>
       <NearbyEventsSection onPressHeart={onPressHeart} isLoading={isLoading} />
     </>
   );
