@@ -23,19 +23,43 @@ export const addToCalendar = async (orderDetails: OrderDetails) => {
     // Assume 3-hour duration if not specified
     const endDate = dayjs(orderDetails.eventDateTime).add(3, 'hours').toISOString();
 
-    const eventConfig = {
-      title: orderDetails.eventName,
+    // Android requires a calendar ID - get the primary calendar
+    let calendarId: string | undefined;
+    if (Platform.OS === 'android') {
+      const calendars = await RNCalendarEvents.findCalendars();
+      // Find primary calendar or first available calendar
+      const primaryCalendar = calendars.find(cal => cal.isPrimary) || calendars[0];
+      if (!primaryCalendar) {
+        Alert.alert(
+          'Error',
+          'No calendar found on your device. Please set up a calendar first.',
+        );
+        return;
+      }
+      calendarId = primaryCalendar.id;
+    }
+
+    const eventConfig: any = {
       startDate,
       endDate,
       location: `${orderDetails.venueName}, ${orderDetails.venueAddress}, ${orderDetails.venueCity}`,
       notes: `Order ID: ${orderDetails.id}\nOrganizer: ${orderDetails.producerName}`,
       alarms: [
-        { date: -60 * 24 }, // 1 day before
-        { date: -60 * 2 },  // 2 hours before
+        { date: -1440 }, // 1 day before (1440 minutes)
+        { date: -120 },  // 2 hours before (120 minutes)
       ],
     };
 
+    // Add calendar ID for Android
+    if (calendarId) {
+      eventConfig.calendarId = calendarId;
+    }
+
+    console.log('[Calendar] Saving event with config:', JSON.stringify(eventConfig, null, 2));
+
     const eventId = await RNCalendarEvents.saveEvent(orderDetails.eventName, eventConfig);
+
+    console.log('[Calendar] Event created with ID:', eventId);
 
     if (eventId) {
       Alert.alert(
