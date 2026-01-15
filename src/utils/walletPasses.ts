@@ -128,8 +128,6 @@ export const addAllToAppleWallet = async (contentId: string): Promise<void> => {
 
     const tempFilePath = `${RNFS.TemporaryDirectoryPath}/tickets_bundle_${contentId}.pkpass`;
 
-    console.log(`[Wallet] Downloading pass bundle from: ${url}`);
-
     const downloadResult = await RNFS.downloadFile({
       fromUrl: url,
       toFile: tempFilePath,
@@ -168,7 +166,7 @@ export const addAllToAppleWallet = async (contentId: string): Promise<void> => {
 
 /**
  * Add a single ticket to Google Pay
- * Uses native Google Wallet API with JWT tokens
+ * Opens the backend URL which handles the Google Wallet redirect flow
  *
  * @param contentId - Order/reservation GUID
  * @param ticketId - Individual ticket ID
@@ -179,82 +177,21 @@ export const addToGooglePay = async (contentId: string, ticketId: number): Promi
     return;
   }
 
-  const accessToken = useAuthStore.getState().tokens?.accessToken;
   const url = `${Config.MINI_SITE_URL}/_api/ticket-management/GetGooglePayPass/${contentId}/${ticketId}`;
+  const canAddPass = await RNWalletManager.canAddPasses();
 
-  try {
-    if (!RNWalletManager) {
-      console.error('[Wallet] Native wallet manager not available');
-      throw new Error('Google Pay native module not available. Please rebuild the app.');
-    }
-
-    console.log(`[Wallet] Fetching Google Pay JWT from: ${url}`);
-
-    // Fetch the JWT token from the backend
-    const response = await fetch(url, {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
-    });
-
-    if (!response.ok) {
-      throw new Error(`Failed to fetch Google Pay JWT: ${response.status}`);
-    }
-
-    const jwt = await response.text();
-    console.log(`[Wallet] Got JWT, adding to Google Wallet`);
-
-    // Use native module to add pass to Google Wallet
-    await RNWalletManager.addPassToGoogleWallet(jwt);
-
-    console.log('[Wallet] ✅ Pass added to Google Pay successfully');
-  } catch (error) {
-    console.error('[Wallet] Failed to add to Google Pay:', error);
-    throw error;
-  }
-};
-
-/**
- * Add all tickets for an order to Google Pay
- * Uses backend endpoint that handles multiple tickets and returns JWT
- *
- * @param contentId - Order/reservation GUID
- */
-export const addAllToGooglePay = async (contentId: string): Promise<void> => {
-  if (Platform.OS !== 'android') {
-    console.warn('[Wallet] Google Pay is only available on Android');
+  if (!canAddPass) {
+    console.warn('[Wallet] Google Pay not available on this device');
+    await Linking.openURL(url);
     return;
   }
 
-  const accessToken = useAuthStore.getState().tokens?.accessToken;
-  const url = `${Config.MINI_SITE_URL}/_api/ticket-management/GetGooglePayPass/${contentId}`;
-
   try {
-    if (!RNWalletManager) {
-      console.error('[Wallet] Native wallet manager not available');
-      throw new Error('Google Pay native module not available. Please rebuild the app.');
-    }
-
-    console.log(`[Wallet] Fetching Google Pay bundle JWT from: ${url}`);
-
-    const response = await fetch(url, {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
-    });
-
-    if (!response.ok) {
-      throw new Error(`Failed to fetch Google Pay JWT: ${response.status}`);
-    }
-
-    const jwt = await response.text();
-    console.log(`[Wallet] Got JWT, adding bundle to Google Wallet`);
-
-    await RNWalletManager.addPassToGoogleWallet(jwt);
-
-    console.log('[Wallet] ✅ All passes added to Google Pay successfully');
+    // Google Pay works by opening a URL that redirects to Google's service
+    await RNWalletManager.addPassFromUrl(url);
   } catch (error) {
-    console.error('[Wallet] Failed to add bundle to Google Pay:', error);
+    await Linking.openURL(url);
+    console.error('[Wallet] Failed to open Google Pay:', error);
     throw error;
   }
 };
@@ -286,10 +223,7 @@ export const canAddPasses = async (): Promise<boolean> => {
  * @param passTypeIdentifier - Pass type ID
  * @param serialNumber - Pass serial number
  */
-export const hasPassInWallet = async (
-  passTypeIdentifier: string,
-  serialNumber: string
-): Promise<boolean> => {
+export const hasPassInWallet = async (passTypeIdentifier: string, serialNumber: string): Promise<boolean> => {
   if (Platform.OS !== 'ios') {
     return false;
   }

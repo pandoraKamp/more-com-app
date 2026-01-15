@@ -177,6 +177,9 @@ dependencies {
     // Facebook SDK for Android (required by react-native-fbsdk-next)
     implementation 'com.facebook.android:facebook-android-sdk:17.0.2'
 
+    // Google Pay
+    implementation "com.google.android.gms:play-services-wallet:19.5.0"
+
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
     implementation project(':react-native-image-picker')
