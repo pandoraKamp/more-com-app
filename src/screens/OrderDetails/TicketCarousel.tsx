@@ -83,9 +83,11 @@ const TicketCard = ({ ticket }: { ticket: OrderTicket }) => {
         <OrderListItemRow
           title={
             ticket.customTime
-              ? `${dayjs(ticket.eventDateTime).locale(selectedLanguage?.code).format('ddd, DD MMM YYYY')}, ${
-                  ticket.customTime
-                }`
+              ? ticket?.customDate
+                ? `${ticket?.customDate}, ${ticket.customTime}`
+                : `${dayjs(ticket.eventDateTime).locale(selectedLanguage?.code).format('ddd, DD MMM YYYY')}, ${
+                    ticket.customTime
+                  }`
               : dayjs(ticket.eventDateTime).locale(selectedLanguage?.code).format('ddd, DD MMM YYYY hh:mm')
           }
           icon={'calendar'}
