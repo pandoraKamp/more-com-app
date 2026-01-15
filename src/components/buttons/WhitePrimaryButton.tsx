@@ -68,11 +68,11 @@ const createStyles = (mode: ColorSchemeName, isDisabled: boolean) =>
       flexDirection: 'row',
       justifyContent: 'center',
       width: '100%',
-      backgroundColor: isDisabled ? Theme.colors.darkBlue[50] : Theme.colors.grey[200],
+      backgroundColor: isDisabled ? Theme.colors.darkBlue[50] : Theme.colors.white,
     },
     containerFitContent: {
       borderWidth: 1,
-      backgroundColor: isDisabled ? Theme.colors.darkBlue[50] : Theme.colors.grey[200],
+      backgroundColor: isDisabled ? Theme.colors.darkBlue[50] : Theme.colors.white,
       borderColor: Theme.colors.grey[500],
       paddingVertical: 8,
       paddingHorizontal: 16,
