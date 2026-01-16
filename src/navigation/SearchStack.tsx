@@ -12,6 +12,7 @@ import FiltersScreen from '@screens/Search/FiltersScreen';
 import LocationSearchScreen from '@screens/Search/LocationSearchScreen';
 import RegionScreen from '@screens/Search/RegionScreen';
 import VenueScreen from '@screens/Search/VenueScreen';
+import OrderDetailsScreen from '@screens/OrderDetails/OrderDetailsScreen';
 
 import { SORTING_VALUES } from '../constants/search';
 import { useEventStore } from '@store';
@@ -124,6 +125,7 @@ const SearchStack = () => {
             animation: 'none',
           }}
         />
+        <Stack.Screen name="OrderDetailsScreen" component={OrderDetailsScreen} options={{ animation: 'none' }} />
         <Stack.Screen
           name="FiltersScreen"
           component={FiltersScreen}

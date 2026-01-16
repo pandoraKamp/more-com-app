@@ -71,7 +71,8 @@ const TicketCard = ({ ticket }: { ticket: OrderTicket }) => {
                 orderDetails?.eventUrl
               }`,
             );
-            navigation.navigate('OrderDetails');
+            // @ts-ignore - EventDetails exists in OrdersStack
+            navigation.navigate('EventDetails');
           }}
           style={({ pressed }) => ({ opacity: pressed ? 0.5 : 1 })}
         >

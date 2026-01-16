@@ -30,7 +30,7 @@ export default function OrdersStack() {
         }}
       />
       <Stack.Screen
-        name="OrderDetails"
+        name="EventDetails"
         component={EventDetailsScreen}
         options={{
           animation: 'none',

@@ -442,32 +442,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         .replace(/\/$/, ''); // Remove trailing slash
     };
 
-    // If coming from checkout and on order-details, navigate to Home tab
-    if (isFromCheckout && currentUrl.includes('order-details')) {
-      // Get the root navigator (tab navigator) by going up through parents
-      let rootNav = navigation;
-      while (rootNav.getParent()) {
-        rootNav = rootNav.getParent();
-      }
-
-      // If we're in OrdersStack, pop to the root Orders screen first
-      if (isInOrdersStack) {
-        navigation.popToTop();
-      }
-
-      // Navigate to HomeStack
-      rootNav.navigate('HomeStack', { screen: 'Home' });
-
-      return true;
-    }
-
-    if (
-      currentUrl === url ||
-      normalizeUrl(currentUrl) === normalizeUrl(url) ||
-      currentUrl.includes('order-details') ||
-      currentUrl.includes('queue.more.com') ||
-      currentUrl === 'https://travel.more.com/aktoploika'
-    ) {
+    if (currentUrl === url || normalizeUrl(currentUrl) === normalizeUrl(url) || currentUrl.includes('queue.more.com')) {
       navigation.goBack();
       return true;
     }
@@ -776,16 +751,27 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
               navigationHistory.current.shift();
             }
 
-            // Intercept navigation to order-details and redirect to native screen
-            if (e.url.includes('/order-details')) {
-              const orderIdMatch = e.url.match(/order-details\/([^&]+)/);
-              const contentId = orderIdMatch ? orderIdMatch[1] : null;
-              if (contentId) {
-                console.log('[Navigation] Intercepting order details, navigating to native screen:', contentId);
-                webViewRef.current?.stopLoading();
-                navigation.navigate('OrderDetailsScreen', { contentId });
-                return;
-              }
+            // Intercept navigation to order-details and order-history with guid
+            let contentId = null;
+
+            // Check for order-history with guid parameter (only if it has ?g=)
+            if (e.url.includes('order-history') && e.url.includes('?g=')) {
+              const orderHistoryMatch = e.url.match(/[?&]g=([a-f0-9-]+)/i);
+              contentId = orderHistoryMatch ? orderHistoryMatch[1] : null;
+            }
+            // Check for order-details in path
+            else if (e.url.includes('/order-details')) {
+              const orderDetailsMatch = e.url.match(/order-details\/([a-f0-9-]+)/i);
+              contentId = orderDetailsMatch ? orderDetailsMatch[1] : null;
+            }
+
+            if (contentId) {
+              console.log('[Navigation] Intercepting order details, navigating to native screen:', contentId);
+              webViewRef.current?.stopLoading();
+              navigation.navigate('OrderDetailsScreen', { contentId });
+              setCurrentUrl(url);
+              setShowLoader(false);
+              return;
             }
 
             // Track if we've navigated to any non-order-details page
