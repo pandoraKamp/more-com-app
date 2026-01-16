@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 import { ORDER_STATUS, ORDER_TYPE } from '../constants/orders';
 import { EntertainmentOrder, EntertainmentOrderDTO, Entity, FerryOrder, FerryOrderDTO } from '../types/orders';
+import { sortOrdersByEventDate } from '../utils/orderSortingHelpers';
 
 type ResponseOrders = {
   Pagination: {
@@ -34,31 +35,11 @@ export const mapOrderHistory = (orders: ResponseOrders, isPast: boolean = false)
   const combinedById = { ...entertainmentOrders.byId, ...ferryOrders.byId };
   const combinedIds = [...entertainmentOrders.allIds, ...ferryOrders.allIds];
 
-  // Sort all orders by event date
-  const sortedIds = combinedIds.sort((a, b) => {
-    const orderA = combinedById[a];
-    const orderB = combinedById[b];
+  // Sort all orders by event date using shared helper
+  const sortedIds = sortOrdersByEventDate(combinedIds, combinedById, isPast);
 
-    const dateA = new Date(orderA.eventDate);
-    const dateB = new Date(orderB.eventDate);
-
-    // For past orders: oldest first (dateA - dateB)
-    // For active orders: newest first (dateB - dateA)
-    return isPast ? dateB.getTime() - dateA.getTime() : dateA.getTime() - dateB.getTime();
-  });
-
-  // Sort season tickets by event date (only for active orders)
-  const sortedSeasonIds = seasonTickets.allIds.sort((a, b) => {
-    const orderA = seasonTickets.byId[a];
-    const orderB = seasonTickets.byId[b];
-
-    const dateA = new Date(orderA.eventDate);
-    const dateB = new Date(orderB.eventDate);
-
-    // For past orders: oldest first (dateA - dateB)
-    // For active orders: newest first (dateB - dateA)
-    return isPast ? dateB.getTime() - dateA.getTime() : dateA.getTime() - dateA.getTime();
-  });
+  // Sort season tickets by event date using shared helper (only for active orders)
+  const sortedSeasonIds = sortOrdersByEventDate(seasonTickets.allIds, seasonTickets.byId, isPast);
 
   return {
     regularOrders: {

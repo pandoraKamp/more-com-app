@@ -1,5 +1,8 @@
 import { EntertainmentOrder, Entity, FerryOrder } from 'types/orders';
 import { create } from 'zustand';
+import { createJSONStorage, persist, StateStorage } from 'zustand/middleware';
+import { MMKV } from 'react-native-mmkv';
+import { reactotronZustand } from '../config/ReactotronZustand';
 
 import {
   OrderDetails,
@@ -12,14 +15,32 @@ import {
   EventProperties,
 } from 'types/orderDetails';
 
+const ordersStorage = new MMKV({
+  id: 'orders-storage',
+  encryptionKey: 'to_be_replaced',
+});
+
+const mmkvStorage: StateStorage = {
+  setItem: (name, value) => {
+    return ordersStorage.set(name, value);
+  },
+  getItem: (name) => {
+    const value = ordersStorage.getString(name);
+    return value ?? null;
+  },
+  removeItem: (name) => {
+    return ordersStorage.delete(name);
+  },
+};
+
 type OrdersStore = {
   seasonTickets: Entity<EntertainmentOrder>;
-  setSeasonTickets: (tick: EntertainmentOrder | FerryOrder) => void;
+  setSeasonTickets: (tick: Entity<EntertainmentOrder>) => void;
   activeTickets: Entity<EntertainmentOrder | FerryOrder>;
-  setActiveTickets: (tick: EntertainmentOrder | FerryOrder) => void;
+  setActiveTickets: (tick: Entity<EntertainmentOrder | FerryOrder>) => void;
   selectedOrderUrl: string;
   pastTickets: Entity<EntertainmentOrder | FerryOrder>;
-  setPastTickets: (tick: EntertainmentOrder | FerryOrder) => void;
+  setPastTickets: (tick: Entity<EntertainmentOrder | FerryOrder>) => void;
   setSelecteOrderUrl: (selectedOrderUrl: string) => void;
   clearUserData: () => void;
 
@@ -51,66 +72,100 @@ type OrdersStore = {
   clearOrderDetails: () => void;
 };
 
-export const useOrdersStore = create<OrdersStore>()((set) => ({
-  seasonTickets: { byId: {}, allIds: [] },
-  setSeasonTickets: (tick) => set({ seasonTickets: tick }),
-  activeTickets: { byId: {}, allIds: [] },
-  setActiveTickets: (tick) => set({ activeTickets: tick }),
-  pastTickets: { byId: {}, allIds: [] },
-  setPastTickets: (tick) => set({ pastTickets: tick }),
-  selectedOrderUrl: '',
-  setSelecteOrderUrl: (url) => set({ selectedOrderUrl: url }),
+export const useOrdersStore = create<OrdersStore>()(
+  persist(
+    reactotronZustand(
+      (set) => ({
+        seasonTickets: { byId: {}, allIds: [] } as any,
+        setSeasonTickets: (tick) => set({ seasonTickets: tick }),
+        activeTickets: { byId: {}, allIds: [] } as any,
+        setActiveTickets: (tick) => set({ activeTickets: tick }),
+        pastTickets: { byId: {}, allIds: [] } as any,
+        setPastTickets: (tick) => set({ pastTickets: tick }),
+        selectedOrderUrl: '',
+        setSelecteOrderUrl: (url) => set({ selectedOrderUrl: url }),
 
-  // Order Details state slices
-  orderDetails: null,
-  setOrderDetails: (orderDetails) => set({ orderDetails }),
+        // Order Details state slices
+        orderDetails: null,
+        setOrderDetails: (orderDetails) => set({ orderDetails }),
 
-  orderTickets: [],
-  setOrderTickets: (tickets) => set({ orderTickets: tickets }),
+        orderTickets: [],
+        setOrderTickets: (tickets) => set({ orderTickets: tickets }),
 
-  orderProducts: [],
-  setOrderProducts: (products) => set({ orderProducts: products }),
+        orderProducts: [],
+        setOrderProducts: (products) => set({ orderProducts: products }),
 
-  orderProducers: null,
-  setOrderProducers: (producers) => set({ orderProducers: producers }),
+        orderProducers: null,
+        setOrderProducers: (producers) => set({ orderProducers: producers }),
 
-  orderPayment: null,
-  setOrderPayment: (payment) => set({ orderPayment: payment }),
+        orderPayment: null,
+        setOrderPayment: (payment) => set({ orderPayment: payment }),
 
-  orderStreamingVideo: null,
-  setOrderStreamingVideo: (streaming) => set({ orderStreamingVideo: streaming }),
+        orderStreamingVideo: null,
+        setOrderStreamingVideo: (streaming) => set({ orderStreamingVideo: streaming }),
 
-  orderStatus: null,
-  setOrderStatus: (status) => set({ orderStatus: status }),
+        orderStatus: null,
+        setOrderStatus: (status) => set({ orderStatus: status }),
 
-  eventProperties: null,
-  setEventProperties: (properties) => set({ eventProperties: properties }),
+        eventProperties: null,
+        setEventProperties: (properties) => set({ eventProperties: properties }),
 
-  clearOrderDetails: () =>
-    set({
-      orderDetails: null,
-      orderTickets: [],
-      orderProducts: [],
-      orderProducers: null,
-      orderPayment: null,
-      orderStreamingVideo: null,
-      orderStatus: null,
-      eventProperties: null,
-    }),
+        clearOrderDetails: () =>
+          set({
+            orderDetails: null,
+            orderTickets: [],
+            orderProducts: [],
+            orderProducers: null,
+            orderPayment: null,
+            orderStreamingVideo: null,
+            orderStatus: null,
+            eventProperties: null,
+          }),
 
-  clearUserData: () =>
-    set({
-      seasonTickets: { byId: {}, allIds: [] },
-      activeTickets: { byId: {}, allIds: [] },
-      pastTickets: { byId: {}, allIds: [] },
-      selectedOrderUrl: '',
-      orderDetails: null,
-      orderTickets: [],
-      orderProducts: [],
-      orderProducers: null,
-      orderPayment: null,
-      orderStreamingVideo: null,
-      orderStatus: null,
-      eventProperties: null,
-    }),
-}));
+        clearUserData: () => {
+          // Clear persisted storage
+          ordersStorage.clearAll();
+          // Clear state
+          set({
+            seasonTickets: { byId: {}, allIds: [] } as any,
+            activeTickets: { byId: {}, allIds: [] } as any,
+            pastTickets: { byId: {}, allIds: [] } as any,
+            selectedOrderUrl: '',
+            orderDetails: null,
+            orderTickets: [],
+            orderProducts: [],
+            orderProducers: null,
+            orderPayment: null,
+            orderStreamingVideo: null,
+            orderStatus: null,
+            eventProperties: null,
+          });
+        },
+      }),
+      'Orders Store',
+    ),
+    {
+      name: 'orders-store',
+      storage: createJSONStorage(() => mmkvStorage),
+      onRehydrateStorage: () => {
+        console.log('orders hydration starts');
+        return (_state, error) => {
+          if (error) {
+            console.log('an error happened during orders hydration', error);
+          } else {
+            console.log('orders hydration finished');
+          }
+        };
+      },
+      partialize: ({
+        seasonTickets,
+        activeTickets,
+        pastTickets,
+      }) => ({
+        seasonTickets,
+        activeTickets,
+        pastTickets,
+      }),
+    },
+  ),
+);

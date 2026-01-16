@@ -8,6 +8,7 @@ import { useOrdersStore, useUserStore } from '@store';
 import { fetchUser, getOrders, linkUnregistered } from '@api';
 import { mapOrderHistory } from '../../mappings/getOrderHistory';
 import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
+import { sortOrdersByEventDate } from '../../utils/orderSortingHelpers';
 
 import Header from './Header';
 import Container from '@components/Container';
@@ -88,15 +89,30 @@ const OrderHistory = ({ navigation }) => {
 
       const prev = isPast ? pastTickets : activeTickets;
 
-      // Merge regular orders with pagination support
-      // Reset on page 1 (e.g., during pull-to-refresh), otherwise merge with existing
-      const merged =
-        page === 1
-          ? mappedData.regularOrders
-          : {
-              byId: { ...prev.byId, ...mappedData.regularOrders.byId },
-              allIds: [...new Set([...prev.allIds, ...mappedData.regularOrders.allIds])],
-            };
+      // Smart merge strategy:
+      // - On page 1: Use fresh data from server as source of truth
+      // - On page > 1: Keep existing data and add new page data, then sort by date
+      // This ensures status updates and active/past transitions are reflected
+      let merged;
+      if (page === 1) {
+        merged = {
+          // Page 1: Use fresh server data (already sorted by API)
+          byId: mappedData.regularOrders.byId,
+          allIds: mappedData.regularOrders.allIds,
+        };
+      } else {
+        // Page > 1: Merge with existing data and sort by date
+        const mergedById = { ...prev.byId, ...mappedData.regularOrders.byId };
+        const mergedIds = [...new Set([...prev.allIds, ...mappedData.regularOrders.allIds])];
+
+        // Sort by eventDate using shared helper
+        const sortedIds = sortOrdersByEventDate(mergedIds, mergedById, isPast);
+
+        merged = {
+          byId: mergedById,
+          allIds: sortedIds,
+        };
+      }
 
       if (isPast) {
         // For past orders: regularOrders already contains ALL tickets (season + regular)
@@ -107,14 +123,30 @@ const OrderHistory = ({ navigation }) => {
 
         // Handle season tickets separately for active orders
         if (mappedData.seasonTickets.allIds.length > 0) {
+          let seasonMerged;
           if (page === 1) {
-            setSeasonTickets(mappedData.seasonTickets as any);
+            seasonMerged = {
+              // Page 1: Use fresh server data (already sorted by API)
+              byId: mappedData.seasonTickets.byId,
+              allIds: mappedData.seasonTickets.allIds,
+            };
           } else {
-            setSeasonTickets({
-              byId: { ...seasonTickets.byId, ...mappedData.seasonTickets.byId },
-              allIds: [...new Set([...seasonTickets.allIds, ...mappedData.seasonTickets.allIds])],
-            } as any);
+            // Page > 1: Merge with existing and sort by date
+            const mergedById = { ...seasonTickets.byId, ...mappedData.seasonTickets.byId };
+            const mergedIds = [...new Set([...seasonTickets.allIds, ...mappedData.seasonTickets.allIds])];
+
+            // Sort by eventDate using shared helper
+            const sortedIds = sortOrdersByEventDate(mergedIds, mergedById, isPast);
+
+            seasonMerged = {
+              byId: mergedById,
+              allIds: sortedIds,
+            };
           }
+          setSeasonTickets(seasonMerged as any);
+        } else if (page === 1) {
+          // If no season tickets on page 1, clear them
+          setSeasonTickets({ byId: {}, allIds: [] } as any);
         }
       }
 
@@ -161,7 +193,14 @@ const OrderHistory = ({ navigation }) => {
         ? seasonTickets.allIds.length === 0 && activeTickets.allIds.length === 0
         : activeTickets.allIds.length === 0
       : pastTickets.allIds.length === 0;
-  const tabLoading = linkLoading || (ordersLoading && noData);
+
+  // Only show skeleton when there's no persisted data for the current tab
+  // (This happens on initial load, not during pagination/refresh)
+  const hasPersistedData =
+    selectedMode === ORDER_TYPES.ACTIVE
+      ? activeTickets.allIds.length > 0 || seasonTickets.allIds.length > 0
+      : pastTickets.allIds.length > 0;
+  const tabLoading = linkLoading && !hasPersistedData;
 
   const fetchMoreOrders = () => {
     if (!hasMore || ordersLoading || refreshing) return;
@@ -227,6 +266,12 @@ const OrderHistory = ({ navigation }) => {
       <Spacer spacing={16} />
       <OrderHistorySkeleton />
     </View>
+  );
+
+  // Minimal footer for pagination - just spacing, no skeletons for already-fetched orders
+  const PaginationFooter = useMemo(
+    () => () => <Spacer spacing={tabBarHeight + 74} />,
+    [tabBarHeight],
   );
 
   const onSwitchPress = (orderType: string) => {
