@@ -34,6 +34,7 @@ import ProductCarousel from './ProductCarousel';
 import PendingWarning from './PendingWarning';
 import ServiceFeeWarning from './ServiceFeeWarning';
 import OrderDetailsHeader from './OrderDetailsHeader';
+import StreamingSection from './StreamingSection';
 
 import { ORDER_STATUS } from '../../constants/orderDetails';
 
@@ -45,6 +46,7 @@ const OrderDetailsScreen = () => {
   const orderProducts = useOrdersStore()?.orderProducts;
   const isPending = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.PENDING;
   const isUnpaidServiceFee = useOrdersStore()?.orderDetails?.isUnpaidServiceFee;
+  const isSteaming = useOrdersStore()?.orderDetails?.isStreaming;
 
   // Get store setters
   const {
@@ -156,6 +158,7 @@ const OrderDetailsScreen = () => {
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
         <OrderDetails />
         <Spacer spacing={24} />
+        {isSteaming ? <StreamingSection /> : null}
         {isUnpaidServiceFee ? <ServiceFeeWarning /> : null}
         {isPending ? <PendingWarning /> : null}
         {orderTickets && orderTickets.length > 0 && <TicketCarousel tickets={orderTickets} />}
