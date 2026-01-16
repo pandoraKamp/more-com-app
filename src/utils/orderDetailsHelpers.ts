@@ -83,23 +83,20 @@ export const shareOrder = async (orderDetails: OrderDetails, tickets: any[]) => 
   try {
     const ticketCount = tickets.length;
     const totalTickets = ticketCount > 1 ? `${ticketCount} tickets` : '1 ticket';
-
+    const contentId = tickets.some(ticket => ticket.contentId);
     const message = `
-🎟️ ${orderDetails.eventName}
-
+🎟️ My Tickets - ${orderDetails.eventName}
 📅 ${orderDetails.customDate} at ${orderDetails.customTime}
 📍 ${orderDetails.venueName}
 ${orderDetails.venueAddress}, ${orderDetails.venueCity}
-
 🎫 ${totalTickets}
 🆔 Order: ${orderDetails.id}
-
 Organized by ${orderDetails.producerName}
     `.trim();
 
     const result = await Share.share({
       message,
-      title: `My Tickets - ${orderDetails.eventName}`,
+      url: `https://more.com/order-details/${contentId}`,
     });
 
     if (result.action === Share.sharedAction) {

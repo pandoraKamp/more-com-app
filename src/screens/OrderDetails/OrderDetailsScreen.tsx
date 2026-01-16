@@ -24,6 +24,7 @@ import {
   mapEventProperties,
 } from '../../mappings/getOrderDetails';
 import { useOrdersStore } from '@store';
+import { shareOrder } from '@utils/orderDetailsHelpers';
 
 import Spacer from '@components/Spacer';
 import OrderDetails from './OrderDetails';
@@ -145,7 +146,9 @@ const OrderDetailsScreen = () => {
     },
   });
 
-  const handleShare = async () => {};
+  const handleShare = () => {
+    shareOrder(orderDetails, orderTickets || []);
+  };
 
   return (
     <Container hasHorizontalPadding={false}>
