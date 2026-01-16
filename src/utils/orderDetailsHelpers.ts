@@ -83,7 +83,7 @@ export const shareOrder = async (orderDetails: OrderDetails, tickets: any[]) => 
   try {
     const ticketCount = tickets.length;
     const totalTickets = ticketCount > 1 ? `${ticketCount} tickets` : '1 ticket';
-    const contentId = tickets.some(ticket => ticket.contentId);
+    const contentId = tickets[0]?.contentId;
     const message = `
 🎟️ My Tickets - ${orderDetails.eventName}
 📅 ${orderDetails.customDate} at ${orderDetails.customTime}
