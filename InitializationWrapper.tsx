@@ -2,7 +2,6 @@ import { PropsWithChildren, useCallback, useEffect, useRef, useState } from 'rea
 import Intercom from '@intercom/intercom-react-native';
 import RNBootSplash from 'react-native-bootsplash';
 import LottieView from 'lottie-react-native';
-import { Platform } from 'react-native';
 
 import { useUserStore } from '@store';
 import { getUserLocale } from '@utils/localizationUtils';
