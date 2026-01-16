@@ -35,6 +35,7 @@ import PendingWarning from './PendingWarning';
 import ServiceFeeWarning from './ServiceFeeWarning';
 import OrderDetailsHeader from './OrderDetailsHeader';
 import StreamingSection from './StreamingSection';
+import MoreInfoSection from './MoreInfoSection';
 
 import { ORDER_STATUS } from '../../constants/orderDetails';
 
@@ -168,7 +169,9 @@ const OrderDetailsScreen = () => {
             <ProductCarousel products={orderProducts} />
           </>
         )}
-        <Spacer spacing={44} />
+        <Spacer spacing={24} />
+        <MoreInfoSection />
+        <Spacer spacing={56} />
       </ScrollView>
     </Container>
   );
