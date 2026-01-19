@@ -10,7 +10,7 @@ import { set } from 'react-hook-form';
 import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import ManageOrder from './ManageOrder';
-import CancellationPolicy from './CancelationPolicy';
+import CancellationPolicy from './CancellationPolicy';
 import UsefulInformation from './UsefulInformation';
 import Billing from './Billing';
 import Organizer from './Organizer';
