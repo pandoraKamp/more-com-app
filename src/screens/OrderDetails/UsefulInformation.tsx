@@ -4,7 +4,7 @@ import { useOrdersStore } from '@store';
 import { Theme } from '@theme';
 import { useT } from '@transifex/react';
 import { ACCESSIBILITY_OPTIONS } from '../../constants/search';
-import { StyleSheet, Text, View, Linking, ScrollView, useWindowDimensions, Platform } from 'react-native';
+import { StyleSheet, Text, View, Linking, ScrollView, Platform } from 'react-native';
 import WebView from 'react-native-webview';
 
 const UsefulInformation = () => {
@@ -36,38 +36,46 @@ const UsefulInformation = () => {
         </Text>
       </View>
       <Spacer spacing={8} />
-      <View style={styles.sectionContainer}>
-        <View style={styles.row}>
-          <MoreIcons name={'heart1'} size={24} />
-          <Spacer spacing={4} horizontal />
-          <Text style={styles.semiboldText}>{t('Intermission')}</Text>
-        </View>
-        <Spacer spacing={4} />
-        <Text style={[styles.normalText, { left: 4 }]}>
-          {eventProperties?.intermission} {t('min')}
-        </Text>
-      </View>
-      <Spacer spacing={8} />
-      <View style={styles.sectionContainer}>
-        <View style={styles.row}>
-          <MoreIcons name={'heart1'} size={24} />
-          <Spacer spacing={4} horizontal />
-          <Text style={styles.semiboldText}>{t('Accessibility')}</Text>
-        </View>
-        <Spacer spacing={4} />
-        {Object.values(ACCESSIBILITY_OPTIONS)
-          .filter((option) => eventProperties?.accessibility & option.bit)
-          .map((result) => (
-            <View style={{ flexDirection: 'row' }}>
-              <MoreIcons name={'check'} color={Theme.colors.green[500]} size={24} />
+      {eventProperties?.intermission !== 0 ? (
+        <>
+          <View style={styles.sectionContainer}>
+            <View style={styles.row}>
+              <MoreIcons name={'heart1'} size={24} />
               <Spacer spacing={4} horizontal />
-              <Text style={styles.normalText} key={result.id}>
-                {result.text}
-              </Text>
+              <Text style={styles.semiboldText}>{t('Intermission')}</Text>
             </View>
-          ))}
-      </View>
-      <Spacer spacing={8} />
+            <Spacer spacing={4} />
+            <Text style={[styles.normalText, { left: 4 }]}>
+              {eventProperties?.intermission} {t('min')}
+            </Text>
+          </View>
+          <Spacer spacing={8} />
+        </>
+      ) : null}
+      {eventProperties?.accessibility !== 0 ? (
+        <>
+          <View style={styles.sectionContainer}>
+            <View style={styles.row}>
+              <MoreIcons name={'heart1'} size={24} />
+              <Spacer spacing={4} horizontal />
+              <Text style={styles.semiboldText}>{t('Accessibility')}</Text>
+            </View>
+            <Spacer spacing={4} />
+            {Object.values(ACCESSIBILITY_OPTIONS)
+              .filter((option) => eventProperties?.accessibility & option.bit)
+              .map((result) => (
+                <View style={{ flexDirection: 'row' }}>
+                  <MoreIcons name={'check'} color={Theme.colors.green[500]} size={24} />
+                  <Spacer spacing={4} horizontal />
+                  <Text style={styles.normalText} key={result.id}>
+                    {result.text}
+                  </Text>
+                </View>
+              ))}
+          </View>
+          <Spacer spacing={8} />
+        </>
+      ) : null}
       <View style={styles.sectionContainer}>
         <View style={styles.row}>
           <MoreIcons name={'heart1'} size={24} />

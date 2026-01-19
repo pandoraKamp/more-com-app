@@ -128,7 +128,7 @@ const OrderDetailsScreen = () => {
   });
 
   const {} = useQuery({
-    queryKey: ['orderProducers', contentId],
+    queryKey: ['orderProducers', orderDetails?.eventGroupCode, orderDetails?.producerId],
     queryFn: () => getProducers(orderDetails?.eventGroupCode, orderDetails?.producerId),
     select: mapOrderProducersInfo,
     enabled: !!orderDetails?.eventGroupCode && !!orderDetails?.producerId,
@@ -139,10 +139,10 @@ const OrderDetailsScreen = () => {
   });
 
   const {} = useQuery({
-    queryKey: ['eventProperties', contentId],
+    queryKey: ['eventProperties', orderDetails?.eventId],
     queryFn: () => getEventProperties(orderDetails?.eventId),
     select: mapEventProperties,
-    enabled: !!orderDetails?.eventGroupCode && !!orderDetails?.producerId,
+    enabled: !!orderDetails?.eventId,
     retry: 2,
     onSuccess: (data) => {
       setEventProperties(data);
