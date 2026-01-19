@@ -13,14 +13,14 @@ import ManageOrder from './ManageOrder';
 import CancellationPolicy from './CancellationPolicy';
 import UsefulInformation from './UsefulInformation';
 import Billing from './Billing';
-import Organizer from './Organizer';
+import Organiser from './Organiser';
 
 const enum MoreInfoOptions {
   Manage = 'manage',
   Cancel = 'cancel',
   Info = 'info',
   Billing = 'billing',
-  Organizer = 'organizer',
+  Organiser = 'organiser',
 }
 
 const MoreOptionsPressable = ({ label, onPress }: { label: string; onPress: () => void }) => {
@@ -68,8 +68,8 @@ const MoreOptionsSection = () => {
     actionSheetRef.current?.show();
   };
 
-  const onPressOrganizer = () => {
-    setCurrentSelected(MoreInfoOptions.Organizer);
+  const onPressOrganiser = () => {
+    setCurrentSelected(MoreInfoOptions.Organiser);
     actionSheetRef.current?.show();
   };
 
@@ -79,7 +79,7 @@ const MoreOptionsSection = () => {
       <MoreOptionsPressable label={t('Ticket cancellation and change policy')} onPress={onPressCancelOrder} />
       <MoreOptionsPressable label={t('Useful information')} onPress={onPressInfo} />
       <MoreOptionsPressable label={t('Βilling')} onPress={onPressBilling} />
-      <MoreOptionsPressable label={t('Organizer')} onPress={onPressOrganizer} />
+      <MoreOptionsPressable label={t('Organiser')} onPress={onPressOrganiser} />
       <Spacer spacing={12} />
       <Text style={styles.footerText}>{t('Reservation date')}</Text>
       <Spacer spacing={2} />
@@ -92,7 +92,7 @@ const MoreOptionsSection = () => {
             {currentSelected === MoreInfoOptions.Cancel ? <CancellationPolicy /> : null}
             {currentSelected === MoreInfoOptions.Info ? <UsefulInformation /> : null}
             {currentSelected === MoreInfoOptions.Billing ? <Billing /> : null}
-            {currentSelected === MoreInfoOptions.Organizer ? <Organizer /> : null}
+            {currentSelected === MoreInfoOptions.Organiser ? <Organiser /> : null}
           </View>
         </ActionSheet>
       </View>
