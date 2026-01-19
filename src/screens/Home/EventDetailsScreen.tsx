@@ -84,7 +84,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const initialUrl = useMemo(() => {
     // If we have route params (deep link), construct the URL from them
     if (urlFromRoute) {
-      const routeUrl = urlFromRoute.includes('order-details')
+      const routeUrl = isOrderUrl(urlFromRoute)
         ? `${Config.MINI_SITE_URL}/${urlFromRoute}`
         : `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedCode}/tickets/${urlFromRoute}`;
 
@@ -119,8 +119,11 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const [webViewKey, setWebViewKey] = useState(0);
   const [showError, setShowError] = useState(false);
   const [isFromCheckout, setIsFromCheckout] = useState(false);
+  // Helper function to check if URL is order-related (order-details or order-history)
+  const isOrderUrl = (urlToCheck: string | undefined) =>
+    urlToCheck?.includes('order-details') || urlToCheck?.includes('order-history');
   // Track if we've navigated to a non-order-details page in this session
-  const hasVisitedNonOrderDetails = useRef(!url?.includes('order-details'));
+  const hasVisitedNonOrderDetails = useRef(!isOrderUrl(url));
   // Track if we're in the OrdersStack (route name is 'OrderDetails')
   const isInOrdersStack = route?.name === 'OrderDetails';
   const previousAuthCookie = useRef<string | undefined>(authCookie);
@@ -153,7 +156,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
 
   // Reset hasVisitedNonOrderDetails and isFromCheckout when the initial url changes
   useEffect(() => {
-    hasVisitedNonOrderDetails.current = !url?.includes('order-details');
+    hasVisitedNonOrderDetails.current = !isOrderUrl(url);
     setIsFromCheckout(false);
   }, [url]);
 
@@ -456,8 +459,8 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         .replace(/\/$/, ''); // Remove trailing slash
     };
 
-    // If coming from checkout and on order-details, navigate to Home tab
-    if (isFromCheckout && currentUrl.includes('order-details')) {
+    // If coming from checkout and on order-details or order-history, navigate to Home tab
+    if (isFromCheckout && isOrderUrl(currentUrl)) {
       // Get the root navigator (tab navigator) by going up through parents
       let rootNav = navigation;
       while (rootNav.getParent()) {
@@ -478,7 +481,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
     if (
       currentUrl === url ||
       normalizeUrl(currentUrl) === normalizeUrl(url) ||
-      currentUrl.includes('order-details') ||
+      isOrderUrl(currentUrl) ||
       currentUrl.includes('queue.more.com') ||
       currentUrl === 'https://travel.more.com/aktoploika'
     ) {
@@ -542,7 +545,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
     }
   };
 
-  const backgroundColor = currentUrl.includes('order-details') ? '#F5F5F5' : Theme.colors.white;
+  const backgroundColor = isOrderUrl(currentUrl) ? '#F5F5F5' : Theme.colors.white;
 
   return (
     <View
@@ -790,27 +793,27 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
               navigationHistory.current.shift();
             }
 
-            // Track if we've navigated to any non-order-details page
-            if (!e.url.includes('order-details')) {
+            // Track if we've navigated to any non-order page
+            if (!isOrderUrl(e.url)) {
               hasVisitedNonOrderDetails.current = true;
             }
 
-            // Detect if we're navigating to order-details from a checkout flow
-            // Only set isFromCheckout if coming from payment/order-history pages (actual checkout)
-            const wasNotOnOrderDetails = !currentUrl.includes('order-details');
-            const isNowOnOrderDetails = e.url.includes('order-details');
-            const isComingFromPayment = currentUrl.includes('payment') || currentUrl.includes('order-history');
+            // Detect if we're navigating to order-details/order-history from a checkout flow
+            // Only set isFromCheckout if coming from payment pages (actual checkout)
+            const wasNotOnOrderPage = !isOrderUrl(currentUrl);
+            const isNowOnOrderPage = isOrderUrl(e.url);
+            const isComingFromPayment = currentUrl.includes('payment');
 
             if (
-              wasNotOnOrderDetails &&
-              isNowOnOrderDetails &&
+              wasNotOnOrderPage &&
+              isNowOnOrderPage &&
               isComingFromPayment &&
               hasVisitedNonOrderDetails.current
             ) {
               setIsFromCheckout(true);
             }
 
-            // Don't reset isFromCheckout when navigating away from order-details
+            // Don't reset isFromCheckout when navigating away from order pages
             // It will be reset when the screen loses focus or when a new session starts
 
             setCurrentUrl(e.url);
