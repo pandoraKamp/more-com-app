@@ -1,11 +1,14 @@
-import { MoreIcons } from '@components/icons';
-import Spacer from '@components/Spacer';
-import { useOrdersStore } from '@store';
-import { Theme } from '@theme';
-import { useT } from '@transifex/react';
-import { ACCESSIBILITY_OPTIONS } from '../../constants/search';
 import { StyleSheet, Text, View, Linking, ScrollView, Platform } from 'react-native';
+import { useT } from '@transifex/react';
 import WebView from 'react-native-webview';
+
+import { useOrdersStore } from '@store';
+
+import Spacer from '@components/Spacer';
+import { MoreIcons } from '@components/icons';
+
+import { Theme } from '@theme';
+import { ACCESSIBILITY_OPTIONS } from '../../constants/search';
 
 const UsefulInformation = () => {
   const t = useT();
