@@ -114,9 +114,7 @@ const styles = StyleSheet.create({
   },
   sectionContainer: {
     borderRadius: 8,
-    paddingTop: 8,
-    paddingHorizontal: 8,
-    paddingBottom: 12,
+    padding: 8,
     borderWidth: 1,
     borderColor: Theme.colors.grey[500],
   },

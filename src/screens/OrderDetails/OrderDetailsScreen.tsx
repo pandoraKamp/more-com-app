@@ -46,9 +46,9 @@ const OrderDetailsScreen = () => {
   const orderTickets = useOrdersStore()?.orderTickets;
   const orderProducts = useOrdersStore()?.orderProducts;
   const isPending = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.PENDING;
+  const isCancelled = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.CANCELLED;
   const isUnpaidServiceFee = useOrdersStore()?.orderDetails?.isUnpaidServiceFee;
   const isSteaming = useOrdersStore()?.orderDetails?.isStreaming;
-
   // Get store setters
   const {
     setOrderDetails,
@@ -159,7 +159,7 @@ const OrderDetailsScreen = () => {
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
         <OrderDetails />
         <Spacer spacing={24} />
-        {isSteaming ? <StreamingSection /> : null}
+        {isSteaming && !isCancelled ? <StreamingSection /> : null}
         {isUnpaidServiceFee ? <ServiceFeeWarning /> : null}
         {isPending ? <PendingWarning /> : null}
         {orderTickets && orderTickets.length > 0 && <TicketCarousel tickets={orderTickets} />}
