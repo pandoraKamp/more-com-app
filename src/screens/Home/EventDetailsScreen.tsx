@@ -238,7 +238,12 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const setupCookiesWithCache = async (clearAllFirst = false) => {
     try {
       if (clearAllFirst) {
-        webViewRef.current?.clearCache(true);
+        await CookieManager.clearAll(true);
+        if (Platform.OS === 'ios') {
+          // On iOS, increment WebView key to force fresh instance after clearing cookies
+          // This is critical because sharedCookiesEnabled is false, so cookies persist in WebView's data store
+          setWebViewKey((prevKey) => prevKey + 1);
+        }
       }
       await setupCookies(authCookie, tokens?.accessToken, clearAllFirst);
       setCookiesReady(true);
@@ -290,8 +295,14 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         setCookiesReady(false);
         setupCookiesWithCache(true);
       } else {
-        // User logged in or token refreshed - update cookies
-        // Don't reload WebView here to avoid interrupting navigation flow
+        // User logged in or token refreshed - update cookies and reload WebView
+        const userJustLoggedIn = !wasLoggedIn && isLoggedIn;
+        if (userJustLoggedIn && Platform.OS === 'ios') {
+          // On iOS, increment WebView key to apply new cookies via injection
+          // This is critical because sharedCookiesEnabled is false
+          setWebViewKey((prevKey) => prevKey + 1);
+        }
+
         setupCookiesWithCache(false);
       }
     }
