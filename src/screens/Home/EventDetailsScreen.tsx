@@ -238,8 +238,11 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const setupCookiesWithCache = async (clearAllFirst = false) => {
     try {
       if (clearAllFirst) {
-        await CookieManager.clearAll(true);
+        if (Platform.OS === 'android') {
+          webViewRef?.current?.clearCache(true);
+        }
         if (Platform.OS === 'ios') {
+          await CookieManager.clearAll(true);
           // On iOS, increment WebView key to force fresh instance after clearing cookies
           // This is critical because sharedCookiesEnabled is false, so cookies persist in WebView's data store
           setWebViewKey((prevKey) => prevKey + 1);
@@ -360,7 +363,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
           }
 
           // Wait 100ms before checking again
-          await new Promise(resolve => setTimeout(resolve, 100));
+          await new Promise((resolve) => setTimeout(resolve, 100));
           attempts++;
         }
 
@@ -429,7 +432,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
                   return;
                 }
 
-                await new Promise(resolve => setTimeout(resolve, 100));
+                await new Promise((resolve) => setTimeout(resolve, 100));
                 attempts++;
               }
 
@@ -738,7 +741,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
                         return;
                       }
 
-                      await new Promise(resolve => setTimeout(resolve, 100));
+                      await new Promise((resolve) => setTimeout(resolve, 100));
                       attempts++;
                     }
 
