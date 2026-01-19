@@ -14,6 +14,7 @@ import CancellationPolicy from './CancellationPolicy';
 import UsefulInformation from './UsefulInformation';
 import Billing from './Billing';
 import Organiser from './Organiser';
+import { ORDER_STATUS } from '../../constants/orderDetails';
 
 const enum MoreInfoOptions {
   Manage = 'manage',
@@ -40,6 +41,8 @@ const MoreOptionsPressable = ({ label, onPress }: { label: string; onPress: () =
 const MoreOptionsSection = () => {
   const t = useT();
   const reservationDateTime = useOrdersStore()?.orderDetails?.reservationDateTime;
+  const isPending = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.PENDING;
+  const inProgress = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.IN_PROGRESS;
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const [currentSelected, setCurrentSelected] = useState<MoreInfoOptions | null>(null);
 
@@ -78,7 +81,7 @@ const MoreOptionsSection = () => {
       <MoreOptionsPressable label={t('Manage your order')} onPress={onPressManageOrder} />
       <MoreOptionsPressable label={t('Ticket cancellation and change policy')} onPress={onPressCancelOrder} />
       <MoreOptionsPressable label={t('Useful information')} onPress={onPressInfo} />
-      <MoreOptionsPressable label={t('Βilling')} onPress={onPressBilling} />
+      {!isPending && !inProgress ? <MoreOptionsPressable label={t('Βilling')} onPress={onPressBilling} /> : null}
       <MoreOptionsPressable label={t('Organiser')} onPress={onPressOrganiser} />
       <Spacer spacing={12} />
       <Text style={styles.footerText}>{t('Reservation date')}</Text>

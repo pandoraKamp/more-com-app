@@ -148,3 +148,91 @@ export const downloadAndPrintCashPaymentPDF = async (
     Alert.alert('Error', 'Failed to print the payment receipt. Please try again.');
   }
 };
+
+/**
+ * Generates the receipt PDF URL based on the ASPX endpoint
+ * Used for tickets receipt, service fee receipt, and donation receipt
+ */
+export const getReceiptPdfUrl = (contentId: string, travelBaseUrl?: string): string => {
+  const baseUrl = travelBaseUrl || Config.BASE_URL_HOME_API;
+  return `${baseUrl}/cmstemplates/vivatravelaspx/data/common/invoiceDownload.ashx?g=${contentId}`;
+};
+
+/**
+ * Generates the MyData invoice PDF URL
+ * Used for payment receipts from MyData invoicing system
+ */
+export const getInvoicePdfUrl = (url: string, baseUrl?: string): string => {
+  const apiBase = baseUrl || Config.BASE_URL_HOME_API;
+  return `${apiBase}/${url}`;
+};
+
+
+/**
+ * Downloads and opens a receipt PDF
+ * Generic function for all receipt types (tickets, service fee, donation)
+ */
+export const downloadAndOpenReceipt = async (
+  url: string,
+  receiptType: 'ticket' | 'service_fee' | 'donation' | 'payment',
+): Promise<void> => {
+  try {
+    const filename = `${receiptType}_receipt_${Date.now()}`;
+
+    console.log('[Receipt Download] Starting download from:', url);
+
+    // Download the PDF
+    const filePath = await downloadPDF(url, filename);
+
+    // Open the PDF
+    await printPDF(filePath);
+
+    // Clean up the file after a delay
+    setTimeout(async () => {
+      try {
+        await ReactNativeBlobUtil.fs.unlink(filePath);
+        console.log('[PDF Cleanup] Deleted temporary file:', filePath);
+      } catch (error) {
+        console.error('[PDF Cleanup] Error deleting file:', error);
+      }
+    }, 10000);
+  } catch (error) {
+    console.error(`[Receipt] Error downloading ${receiptType} receipt:`, error);
+    Alert.alert('Error', `Failed to download the ${receiptType.replace('_', ' ')} receipt. Please try again.`);
+  }
+};
+
+/**
+ * Downloads and shares a receipt PDF
+ * Generic function for sharing all receipt types
+ */
+export const downloadAndShareReceipt = async (
+  url: string,
+  receiptType: 'ticket' | 'service_fee' | 'donation' | 'payment',
+): Promise<void> => {
+  try {
+    const filename = `${receiptType}_receipt_${Date.now()}`;
+
+    console.log('[Receipt Share] Starting download from:', url);
+
+    // Download the PDF
+    const filePath = await downloadPDF(url, filename);
+
+    // Share the PDF
+    const title = `${receiptType.replace('_', ' ')} Receipt`;
+    await sharePDF(filePath, title);
+
+    // Clean up the file after sharing
+    setTimeout(async () => {
+      try {
+        await ReactNativeBlobUtil.fs.unlink(filePath);
+        console.log('[PDF Cleanup] Deleted temporary file:', filePath);
+      } catch (error) {
+        console.error('[PDF Cleanup] Error deleting file:', error);
+      }
+    }, 5000);
+  } catch (error) {
+    console.error(`[Receipt] Error sharing ${receiptType} receipt:`, error);
+    Alert.alert('Error', `Failed to share the ${receiptType.replace('_', ' ')} receipt. Please try again.`);
+  }
+};
