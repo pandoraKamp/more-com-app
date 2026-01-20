@@ -27,13 +27,12 @@ const DownloadPDF = ({ label, onPress }: { label: string; onPress: () => void })
 const Billing = () => {
   const t = useT();
   const orderPayment = useOrdersStore()?.orderPayment;
-  const orderDetails = useOrdersStore()?.orderDetails;
   const hasDownloadablePdf = orderPayment?.hasTicketsReceiptPdf || orderPayment?.hasServiceFeeReceiptPdf;
   const [showPdfOptions, setShowPdfOptions] = useState(false);
 
   const handleDownloadReceipt = async (receiptType: 'ticket' | 'service_fee' | 'donation') => {
-    if (!orderPayment?.ticketsReceiptUrl || !orderDetails?.travelBaseUrl) {
-      console.error('[Billing] Missing required data for PDF download');
+    if (!orderPayment) {
+      console.error('[Billing] No order payment details available');
       return;
     }
 
@@ -57,7 +56,6 @@ const Billing = () => {
       console.error(`[Billing] No URL found for ${receiptType} receipt`);
       return;
     }
-
 
     // Download and share the receipt
     await downloadAndShareReceipt(url, receiptType);
