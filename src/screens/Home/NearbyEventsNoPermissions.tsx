@@ -1,0 +1,62 @@
+import { PrimaryButton } from '@components/buttons';
+import { Theme } from '@theme';
+import { useT } from '@transifex/react';
+import { useNearbyEvents } from '../../hooks/useNearbyEvents';
+import { StyleSheet, View } from 'react-native';
+import FastImage from 'react-native-fast-image';
+import { Text } from 'react-native-gesture-handler';
+import Spacer from '@components/Spacer';
+
+const left_blur = require('../../../assets/images/left_blur.png');
+const right_blur = require('../../../assets/images/right_blur.png');
+const banner = require('../../../assets/images/no_permissions_banner.png');
+
+const NearbyEventsNoPermissions = () => {
+  const t = useT();
+  const { requestPermission } = useNearbyEvents();
+  return (
+    <>
+      <FastImage source={left_blur} style={styles.leftBlur} resizeMode={FastImage.resizeMode.cover} />
+      <FastImage source={right_blur} style={styles.rightBlur} resizeMode={FastImage.resizeMode.cover} />
+      <FastImage source={banner} style={styles.banner} resizeMode={FastImage.resizeMode.cover} />
+      <View style={styles.bannerContainer}>
+        <Spacer spacing={8} />
+        <Text style={styles.bannerTitle}>{t('Diconver events near you.')}</Text>
+        <Spacer spacing={8} />
+        <Text style={styles.bannerSubtitle}>{t('Turn on location services. Your city has plans for you.')}</Text>
+        <Spacer spacing={16} />
+        <PrimaryButton
+          primaryLabel={t('Enable Location')}
+          onPress={requestPermission}
+          fitContent
+          containerStyle={styles.bannerButton}
+        />
+      </View>
+    </>
+  );
+};
+
+const styles = StyleSheet.create({
+  bannerContainer: {
+    marginHorizontal: 16,
+    justifyContent: 'center',
+    height: 280,
+    width: 221,
+  },
+  bannerTitle: {
+    fontSize: Theme.fonts.fontSize.h6,
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    color: Theme.colors.darkBlue[900],
+  },
+  bannerSubtitle: {
+    fontSize: Theme.fonts.fontSize.body1,
+    fontFamily: Theme.fonts.fontFamily.normal,
+    color: Theme.colors.darkBlue[900],
+  },
+  bannerButton: { alignSelf: 'flex-start', paddingHorizontal: 16 },
+  leftBlur: { width: 120, height: 260, left: 0, top: -60, position: 'absolute' },
+  rightBlur: { width: 320, height: 380, right: 0, top: -20, position: 'absolute' },
+  banner: { width: 150, height: 260, right: 0, top: 10, position: 'absolute' },
+});
+
+export default NearbyEventsNoPermissions;

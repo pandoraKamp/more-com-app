@@ -17,47 +17,16 @@ type NearbyEventsSectionProps = {
 };
 
 const left_blur = require('../../../assets/images/left_blur.png');
-const  right_blur = require('../../../assets/images/right_blur.png');
-
-const LocationPermissionBanner = ({ onRequestPermission }: { onRequestPermission: () => void }) => {
-  const t = useT();
-
-  return (
-    <>
-      <View style={styles.bannerContainer}>
-        <View style={styles.bannerContent}>
-          {/* @ts-ignore */}
-          <MoreIcons name="map-marker-radius" size={24} color={Theme.colors.purple[500]} />
-          <View style={styles.bannerTextContainer}>
-            <Text style={styles.bannerTitle}>{t('Enable Location')}</Text>
-            <Text style={styles.bannerSubtitle}>
-              {t('Allow location access to see events happening near you')}
-            </Text>
-          </View>
-        </View>
-        <TouchableOpacity style={styles.bannerButton} onPress={onRequestPermission}>
-          <Text style={styles.bannerButtonText}>{t('Enable')}</Text>
-        </TouchableOpacity>
-      </View>
-      <Spacer spacing={24} />
-    </>
-  );
-};
+const right_blur = require('../../../assets/images/right_blur.png');
 
 const NearbyEventsSection = (props: NearbyEventsSectionProps) => {
   const { onPressHeart, isLoading: eventsLoading } = props;
   const { selectedLanguage, selectedCountry } = useUserStore();
-  const { events, favourites } = useEventStore.getState();
-  const {
-    nearbyEvents,
-    loading,
-    hasLocationPermission,
-    requestPermission,
-  } = useNearbyEvents();
+  const { events, favourites } = useEventStore();
+  const { nearbyEvents, loading, hasLocationPermission } = useNearbyEvents();
 
   const renderItem = useCallback(
     ({ item }: { item: string }) => {
-      // Get fresh state inside render to avoid stale closures
       const event = events.byId[item];
       if (!event) return null;
 
@@ -77,7 +46,7 @@ const NearbyEventsSection = (props: NearbyEventsSectionProps) => {
         />
       );
     },
-    [onPressHeart, selectedCountry, selectedLanguage, favourites, events],
+    [onPressHeart, selectedCountry, selectedLanguage, favourites.ids, events.byId],
   );
 
   const Separator = useMemo(
@@ -94,23 +63,22 @@ const NearbyEventsSection = (props: NearbyEventsSectionProps) => {
     [],
   );
 
-  // Show banner if location permission is denied
-  if (hasLocationPermission === false) {
-    return <LocationPermissionBanner onRequestPermission={requestPermission} />;
-  }
-
   // Show loading skeleton if still checking permission or loading
   if (loading || eventsLoading || hasLocationPermission === null) {
     return (
-      <View style={{ flexDirection: 'row' }}>
-        <HeaderFooter />
-        <HomeCard isLoading={true} />
-        <Separator />
-        <HomeCard isLoading={true} />
-        <Separator />
-        <HomeCard isLoading={true} />
+      <>
+        <View style={{ flexDirection: 'row' }}>
+          <FastImage source={left_blur} style={styles.leftBlur} resizeMode={FastImage.resizeMode.cover} />
+          <FastImage source={right_blur} style={styles.rightBlur} resizeMode={FastImage.resizeMode.cover} />
+          <HeaderFooter />
+          <HomeCard isLoading={true} />
+          <Separator />
+          <HomeCard isLoading={true} />
+          <Separator />
+          <HomeCard isLoading={true} />
+        </View>
         <Spacer spacing={24} />
-      </View>
+      </>
     );
   }
 
@@ -124,16 +92,8 @@ const NearbyEventsSection = (props: NearbyEventsSectionProps) => {
 
   return (
     <>
-      <FastImage
-        source={left_blur}
-        style={styles.leftBlur}
-        resizeMode={FastImage.resizeMode.cover}
-      />
-      <FastImage
-        source={right_blur}
-        style={styles.rightBlur}
-        resizeMode={FastImage.resizeMode.cover}
-      />
+      <FastImage source={left_blur} style={styles.leftBlur} resizeMode={FastImage.resizeMode.cover} />
+      <FastImage source={right_blur} style={styles.rightBlur} resizeMode={FastImage.resizeMode.cover} />
       <FlatList
         data={eventIds}
         renderItem={renderItem}
@@ -190,8 +150,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
   },
-  leftBlur: { width: 200, height: 350, left: 0, top: -40, position: 'absolute' },
-  rightBlur: { width: 280, height: 300, right: 0, top: 0, position: 'absolute' },
+  leftBlur: { width: 100, height: 260, left: 0, top: -40, position: 'absolute' },
+  rightBlur: { width: 250, height: 300, right: 0, top: 20, position: 'absolute' },
 });
 
 export default NearbyEventsSection;

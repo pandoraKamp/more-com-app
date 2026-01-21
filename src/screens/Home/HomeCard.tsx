@@ -26,9 +26,8 @@ type HomeCardProps = {
 const HomeCard = (props: HomeCardProps) => {
   const { id, imageUrl, title, dates, venue, isFavorite, isLoading, url, onPressHeart } = props;
   const { venues } = useEventStore();
-  const { fontScale, selectedLanguage } = useUserStore();
+  const { fontScale, selectedLanguage, setCurrentUrl } = useUserStore();
   const navigation = useNavigation();
-  const { setCurrentUrl } = useUserStore();
   const placeholderImage = require('../../../assets/images/placeholder.png');
   const date = useMemo(() => getEventDate(dates, selectedLanguage.code), [dates, selectedLanguage.code]);
 
@@ -39,7 +38,7 @@ const HomeCard = (props: HomeCardProps) => {
 
   return isLoading ? (
     <SkeletonContent
-      containerStyle={[styles.container, { height: 227 }]}
+      containerStyle={styles.container}
       isLoading={true}
       boneColor={Theme.colors.grey[600]}
       useNativeDriver={false}
@@ -73,10 +72,10 @@ const HomeCard = (props: HomeCardProps) => {
       <Text style={styles.title} numberOfLines={2}>
         {title}
       </Text>
-      <View style={{ flexGrow: 1 }} />
-      <Text style={[styles.caption, { color: Theme.colors.purple[500] }]}>{date}</Text>
+      <View style={styles.spacer} />
+      <Text style={[styles.caption, styles.dateText]}>{date}</Text>
       <Spacer spacing={2} />
-      <Text style={[styles.caption, { color: Theme.colors.grey[900] }]} numberOfLines={1}>
+      <Text style={[styles.caption, styles.venueText]} numberOfLines={1}>
         {venue ? venue : venues.byId?.[venue]?.name}
       </Text>
     </Pressable>
@@ -86,6 +85,7 @@ const HomeCard = (props: HomeCardProps) => {
 const styles = StyleSheet.create({
   container: {
     width: 239,
+    height: 227,
     borderRadius: 8,
     paddingTop: 8,
     paddingHorizontal: 8,
@@ -118,10 +118,19 @@ const styles = StyleSheet.create({
     color: Theme.colors.darkBlue[900],
     includeFontPadding: false,
   },
+  spacer: {
+    flexGrow: 1,
+  },
   caption: {
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.caption,
     includeFontPadding: false,
+  },
+  dateText: {
+    color: Theme.colors.purple[500],
+  },
+  venueText: {
+    color: Theme.colors.grey[900],
   },
 });
 export default memo(HomeCard);
