@@ -255,3 +255,37 @@ export const getEventProperties = async (eventId: number): Promise<OrderProducer
     throw error;
   }
 };
+
+/**
+ * Cancels selected tickets for an order
+ * Endpoint: POST /_api/ticket-management/cancel
+ * Note: Email validation is handled by the backend using the access token
+ */
+export const cancelTickets = async (ticketIds: number[]): Promise<void> => {
+  const accessToken = useAuthStore.getState().tokens?.accessToken;
+
+  if (!accessToken) {
+    throw new Error('Access token is missing');
+  }
+
+  if (!ticketIds || ticketIds.length === 0) {
+    throw new Error('No ticket IDs provided for cancellation');
+  }
+
+  try {
+    const response = await httpClient.post<void>(
+      `${Config.BASE_URL_HOME_API}/_api/ticket-management/cancel`,
+      { ticketIds },
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+      },
+    );
+    return response.data;
+  } catch (error: any) {
+    console.error('[OrderDetails API] Error cancelling tickets:', error.response?.data || error.message);
+    throw error;
+  }
+};

@@ -15,6 +15,7 @@ import {
   getOrderPayment,
   getStreamingInfo,
   getEventProperties,
+  cancelTickets,
 } from './orderDetails';
 
 export {
@@ -36,6 +37,7 @@ export {
   getStreamingInfo,
   getProducers,
   getEventProperties,
+  cancelTickets,
   getUserCookie,
   getCount,
   getAll,
