@@ -2,6 +2,7 @@ import { Platform, Alert } from 'react-native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import Share from 'react-native-share';
 import Config from 'react-native-config';
+import { useAuthStore } from '@store';
 
 /**
  * Generates the cash payment receipt PDF URL
@@ -14,6 +15,7 @@ export const getCashPaymentPdfUrl = (contentId: string, travelBaseUrl?: string):
 
 /**
  * Downloads a PDF from a URL and returns the local file path
+ * Includes authentication headers for authenticated endpoints
  */
 export const downloadPDF = async (url: string, filename: string): Promise<string> => {
   try {
@@ -24,21 +26,60 @@ export const downloadPDF = async (url: string, filename: string): Promise<string
     console.log('[PDF Download] Starting download from:', url);
     console.log('[PDF Download] Saving to:', filePath);
 
+    // Get authentication from store
+    const authCookie = useAuthStore.getState().authCookie;
+
+    // Build headers with authentication
+    // ASP.NET .ashx handlers use session cookies, not Bearer tokens
+    const headers: Record<string, string> = {};
+
+    if (authCookie) {
+      headers['Cookie'] = authCookie;
+      console.log('[PDF Download] Using auth cookie:', authCookie.substring(0, 50) + '...');
+    } else {
+      console.warn('[PDF Download] No auth cookie found - request may fail');
+    }
+
+    console.log('[PDF Download] Using auth headers:', Object.keys(headers));
+
     const response = await ReactNativeBlobUtil.config({
       path: filePath,
       fileCache: true,
-    }).fetch('GET', url);
+    }).fetch('GET', url, headers);
 
     const statusCode = response.info().status;
+    const contentType = response.info().headers['Content-Type'] || response.info().headers['content-type'];
 
     if (statusCode === 200) {
-      console.log('[PDF Download] Download successful:', filePath);
+      // Validate that we actually got a PDF
+      if (contentType && !contentType.includes('application/pdf')) {
+        // Not a PDF - might be HTML error page
+
+        // Read first 500 characters to see what we got
+        const content = await ReactNativeBlobUtil.fs.readFile(filePath, 'utf8');
+        const preview = content.substring(0, 500);
+
+        // Clean up the bad file
+        await ReactNativeBlobUtil.fs.unlink(filePath);
+
+        throw new Error(
+          `Server returned ${contentType} instead of PDF. The endpoint may require different authentication.`,
+        );
+      }
+
+      // Check file size
+      const stat = await ReactNativeBlobUtil.fs.stat(filePath);
+
+      if (stat.size < 100) {
+        const content = await ReactNativeBlobUtil.fs.readFile(filePath, 'utf8');
+        await ReactNativeBlobUtil.fs.unlink(filePath);
+      }
+
       return filePath;
     } else {
       throw new Error(`Failed to download PDF. Status code: ${statusCode}`);
     }
   } catch (error) {
-    console.error('[PDF Download] Error downloading PDF:', error);
     throw error;
   }
 };
@@ -73,14 +114,19 @@ export const sharePDF = async (filePath: string, title: string = 'Cash Payment R
 export const printPDF = async (filePath: string): Promise<void> => {
   try {
     if (Platform.OS === 'ios') {
-      // On iOS, open the PDF with share sheet which includes print option
-      await ReactNativeBlobUtil.ios.openDocument(filePath);
+      // On iOS, use Share API which includes print option
+      const shareOptions = {
+        title: 'Print',
+        url: filePath,
+        type: 'application/pdf',
+        failOnCancel: false,
+      };
+      await Share.open(shareOptions);
     } else {
       // On Android, open the PDF with default PDF viewer
       await ReactNativeBlobUtil.android.actionViewIntent(filePath, 'application/pdf');
     }
-  } catch (error) {
-    console.error('[PDF Print] Error opening PDF:', error);
+  } catch (error: any) {
     throw error;
   }
 };
@@ -88,10 +134,7 @@ export const printPDF = async (filePath: string): Promise<void> => {
 /**
  * Downloads and shares the cash payment receipt PDF
  */
-export const downloadAndShareCashPaymentPDF = async (
-  contentId: string,
-  travelBaseUrl?: string,
-): Promise<void> => {
+export const downloadAndShareCashPaymentPDF = async (contentId: string, travelBaseUrl?: string): Promise<void> => {
   try {
     const url = getCashPaymentPdfUrl(contentId, travelBaseUrl);
     const filename = `cash_payment_receipt_${contentId}`;
@@ -120,10 +163,7 @@ export const downloadAndShareCashPaymentPDF = async (
 /**
  * Downloads and prints the cash payment receipt PDF
  */
-export const downloadAndPrintCashPaymentPDF = async (
-  contentId: string,
-  travelBaseUrl?: string,
-): Promise<void> => {
+export const downloadAndPrintCashPaymentPDF = async (contentId: string, travelBaseUrl?: string): Promise<void> => {
   try {
     const url = getCashPaymentPdfUrl(contentId, travelBaseUrl);
     const filename = `cash_payment_receipt_${contentId}`;
@@ -133,19 +173,8 @@ export const downloadAndPrintCashPaymentPDF = async (
 
     // Open for printing
     await printPDF(filePath);
-
-    // Clean up the file after a delay
-    setTimeout(async () => {
-      try {
-        await ReactNativeBlobUtil.fs.unlink(filePath);
-        console.log('[PDF Cleanup] Deleted temporary file:', filePath);
-      } catch (error) {
-        console.error('[PDF Cleanup] Error deleting file:', error);
-      }
-    }, 10000);
   } catch (error) {
     console.error('[PDF] Error in downloadAndPrintCashPaymentPDF:', error);
-    Alert.alert('Error', 'Failed to print the payment receipt. Please try again.');
   }
 };
 
@@ -166,7 +195,6 @@ export const getInvoicePdfUrl = (url: string, baseUrl?: string): string => {
   const apiBase = baseUrl || Config.BASE_URL_HOME_API;
   return `${apiBase}/${url}`;
 };
-
 
 /**
  * Downloads and opens a receipt PDF
@@ -213,8 +241,6 @@ export const downloadAndShareReceipt = async (
   try {
     const filename = `${receiptType}_receipt_${Date.now()}`;
 
-    console.log('[Receipt Share] Starting download from:', url);
-
     // Download the PDF
     const filePath = await downloadPDF(url, filename);
 
@@ -222,17 +248,103 @@ export const downloadAndShareReceipt = async (
     const title = `${receiptType.replace('_', ' ')} Receipt`;
     await sharePDF(filePath, title);
 
-    // Clean up the file after sharing
-    setTimeout(async () => {
-      try {
-        await ReactNativeBlobUtil.fs.unlink(filePath);
-        console.log('[PDF Cleanup] Deleted temporary file:', filePath);
-      } catch (error) {
-        console.error('[PDF Cleanup] Error deleting file:', error);
-      }
-    }, 5000);
   } catch (error) {
     console.error(`[Receipt] Error sharing ${receiptType} receipt:`, error);
-    Alert.alert('Error', `Failed to share the ${receiptType.replace('_', ' ')} receipt. Please try again.`);
+  }
+};
+
+
+export const getTicketPdfUrl = (orderId: string, travelBaseUrl: string, ticketId?: string): string => {
+  if (ticketId) {
+    // Individual ticket URL (ASPX line 935-945)
+    return `${travelBaseUrl}/CMSTemplates/VivaTravelASPX/data/common/theater-ticket.ashx?g=${orderId}&t=${ticketId}`;
+  }
+  // All tickets URL (ASPX line 372-374)
+  return `${travelBaseUrl}/CMSTemplates/VivaTravelASPX/data/common/theater-ticket.ashx?g=${orderId}`;
+};
+
+
+export const getProductPdfUrl = (orderId: string, tellerBaseUrl: string, productId?: number): string => {
+  if (productId) {
+    // Individual product URL (ASPX line 1048)
+    return `${tellerBaseUrl}/data/pub/products.ashx?orderId=${orderId}&productId=${productId}`;
+  }
+  // All products URL (ASPX line 408)
+  return `${tellerBaseUrl}/data/pub/products.ashx?orderId=${orderId}`;
+};
+
+
+const downloadPrintAndCleanup = async (url: string, filename: string): Promise<void> => {
+  const filePath = await downloadPDF(url, filename);
+  await printPDF(filePath);
+};
+
+const downloadShareAndCleanup = async (url: string, filename: string): Promise<void> => {
+  const filePath = await downloadPDF(url, filename);
+  await sharePDF(filePath, filename);
+};
+
+
+export const downloadAndPrintTickets = async (
+  contentId: string,
+  travelBaseUrl: string,
+  selectedTicketIds: string,
+  printAll: boolean,
+): Promise<void> => {
+  try {
+    if (printAll) {
+      // Print all tickets in one PDF
+      const url = getTicketPdfUrl(contentId, travelBaseUrl);
+      await downloadPrintAndCleanup(url, `tickets_${contentId}`);
+    } else {
+      // Print selected tickets individually
+      const url = getTicketPdfUrl(contentId, travelBaseUrl, selectedTicketIds);
+      await downloadPrintAndCleanup(url, `ticket_${contentId}_${selectedTicketIds}`);
+    }
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const downloadAndShareTickets = async (
+  contentId: string,
+  travelBaseUrl: string,
+  selectedTicketIds: string,
+  shareAll: boolean,
+): Promise<void> => {
+  try {
+    if (shareAll) {
+      // Share all tickets in one PDF
+      const url = getTicketPdfUrl(contentId, travelBaseUrl);
+      await downloadShareAndCleanup(url, `tickets_${contentId}`);
+    } else {
+      // Share selected tickets individually
+      const url = getTicketPdfUrl(contentId, travelBaseUrl, selectedTicketIds);
+      await downloadShareAndCleanup(url, `ticket_${contentId}_${selectedTicketIds}`);
+    }
+  } catch (error) {
+    throw error;
+  }
+};
+
+
+export const downloadAndPrintProducts = async (
+  orderId: string,
+  tellerBaseUrl: string,
+  selectedProductIds: string,
+  printAll: boolean,
+): Promise<void> => {
+  try {
+    if (printAll) {
+      // Print all products in one PDF
+      const url = getProductPdfUrl(orderId, tellerBaseUrl);
+      await downloadPrintAndCleanup(url, `products_${orderId}`);
+    } else {
+      // Print selected products individually
+      const url = getProductPdfUrl(orderId, tellerBaseUrl, Number(selectedProductIds));
+      await downloadPrintAndCleanup(url, `product_${orderId}_${selectedProductIds}`);
+    }
+  } catch (error) {
+    throw error;
   }
 };

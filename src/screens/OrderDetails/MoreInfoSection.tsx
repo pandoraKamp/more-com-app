@@ -1,19 +1,22 @@
-import Divider from '@components/Divider';
-import { MoreIcons } from '@components/icons';
-import Spacer from '@components/Spacer';
-import { useOrdersStore } from '@store';
-import { Theme } from '@theme';
-import { useT } from '@transifex/react';
 import dayjs from 'dayjs';
+import { useT } from '@transifex/react';
 import { useRef, useState } from 'react';
-import { set } from 'react-hook-form';
-import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
-import ManageOrder from './ManageOrder';
-import CancellationPolicy from './CancellationPolicy';
-import UsefulInformation from './UsefulInformation';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+
+import { useOrdersStore } from '@store';
+
 import Billing from './Billing';
 import Organiser from './Organiser';
+import Spacer from '@components/Spacer';
+import ManageOrder from './ManageOrder';
+import Divider from '@components/Divider';
+import { MoreIcons } from '@components/icons';
+import UsefulInformation from './UsefulInformation';
+import CancellationPolicy from './CancellationPolicy';
+
+import { Theme } from '@theme';
 import { ORDER_STATUS } from '../../constants/orderDetails';
 
 const enum MoreInfoOptions {
@@ -43,8 +46,10 @@ const MoreOptionsSection = () => {
   const reservationDateTime = useOrdersStore()?.orderDetails?.reservationDateTime;
   const isPending = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.PENDING;
   const inProgress = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.IN_PROGRESS;
+  const isCancelled = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.CANCELLED;
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const [currentSelected, setCurrentSelected] = useState<MoreInfoOptions | null>(null);
+  const top = useSafeAreaInsets()?.top;
 
   const onDismiss = () => {
     actionSheetRef.current?.hide();
@@ -78,17 +83,24 @@ const MoreOptionsSection = () => {
 
   return (
     <View style={styles.container}>
-      <MoreOptionsPressable label={t('Manage your order')} onPress={onPressManageOrder} />
+      {!isCancelled ? <MoreOptionsPressable label={t('Manage your order')} onPress={onPressManageOrder} /> : null}
       <MoreOptionsPressable label={t('Ticket cancellation and change policy')} onPress={onPressCancelOrder} />
       <MoreOptionsPressable label={t('Useful information')} onPress={onPressInfo} />
-      {!isPending && !inProgress ? <MoreOptionsPressable label={t('Βilling')} onPress={onPressBilling} /> : null}
+      {!isPending && !inProgress ? <MoreOptionsPressable label={t('Billing')} onPress={onPressBilling} /> : null}
       <MoreOptionsPressable label={t('Organiser')} onPress={onPressOrganiser} />
       <Spacer spacing={12} />
       <Text style={styles.footerText}>{t('Reservation date')}</Text>
       <Spacer spacing={2} />
       <Text style={styles.semiboldText}>{dayjs(reservationDateTime).format('DD MMM YYYY, HH:mm')}</Text>
       <View style={{ width: '100%' }}>
-        <ActionSheet ref={actionSheetRef} gestureEnabled={false} indicatorStyle={styles.indicator} onClose={onDismiss}>
+        <ActionSheet
+          ref={actionSheetRef}
+          gestureEnabled={false}
+          indicatorStyle={styles.indicator}
+          onClose={onDismiss}
+          snapPoints={[100]}
+          safeAreaInsets={{ top, bottom: 0, left: 0, right: 0 }}
+        >
           <Spacer spacing={20} />
           <View style={[styles.actionSheetContainer, { maxHeight: useWindowDimensions()?.height - 200 }]}>
             {currentSelected === MoreInfoOptions.Manage ? <ManageOrder /> : null}

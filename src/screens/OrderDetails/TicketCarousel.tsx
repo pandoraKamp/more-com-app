@@ -18,6 +18,7 @@ import OrderListItemRow from '@screens/Orders/OrderListItemRow';
 import BarcodeDisplay from './BarcodeDisplay';
 import WalletButtons from './WalletButtons';
 import CalendarButton from './CalendarButton';
+import TicketDetails from './TicketDetails';
 
 import { Theme } from '@theme';
 import { OrderTicket } from '../../types/orderDetails';
@@ -96,29 +97,7 @@ const TicketCard = ({ ticket }: { ticket: OrderTicket }) => {
         <OrderListItemRow title={ticket.location} icon={'location-marker'} />
       </ItemHeader>
       <Spacer spacing={8} />
-      {ticket.nameSurname !== '' ? (
-        <>
-          <Text style={styles.sectionTitle}>
-            {t('Full Name')} <Text style={styles.ticketText}>{ticket.nameSurname}</Text>
-          </Text>
-          <Spacer spacing={4} />
-        </>
-      ) : null}
-      <Text style={styles.sectionTitle}>
-        {t('Zone/Discount')} <Text style={styles.ticketText}>{ticket.zone}</Text>
-      </Text>
-      <Spacer spacing={4} />
-      <Text style={styles.sectionTitle}>
-        {t('Section')} <Text style={styles.ticketText}>{ticket.section}</Text>
-      </Text>
-      <Spacer spacing={4} />
-      <Text style={styles.sectionTitle}>
-        {t('Row/Seat')} <Text style={styles.ticketText}>{ticket.rowSeat}</Text>
-      </Text>
-      <Spacer spacing={4} />
-      <Text style={styles.sectionTitle}>
-        {t('Price')} <Text style={styles.ticketText}>{ticket.price}</Text>
-      </Text>
+      <TicketDetails ticket={ticket} />
       {isCompleted ? (
         <>
           <Spacer spacing={8} />
