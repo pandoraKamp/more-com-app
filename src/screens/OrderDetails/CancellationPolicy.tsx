@@ -1,17 +1,35 @@
+import { useT } from '@transifex/react';
 import { Text, View, Platform, StyleSheet } from 'react-native';
+
+import { useOrdersStore } from '@store';
+
 import Spacer from '@components/Spacer';
+import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
-import { useT } from '@transifex/react';
-import { MoreIcons } from '@components/icons';
-import { useOrdersStore } from '@store';
-import dayjs from 'dayjs';
 
 const CancellationPolicy = () => {
   const t = useT();
   const allowCancel = useOrdersStore()?.orderDetails?.allowCancel;
-  const cancelUntil = dayjs(useOrdersStore()?.orderDetails?.cancelUntil).format('DD MMM YYYY');
   const allowUpdate = useOrdersStore()?.orderDetails?.allowUpdate;
+  const cancellationPolicy = useOrdersStore()?.orderDetails?.cancellationPolicy;
+
+  const getCancellationPolicyText = (policy: number | undefined) => {
+    switch (policy) {
+      case 0:
+        return t('Cancellations are not allowed.');
+      case 1:
+        return t('Cancellations are allowed. Please contact the organizer.');
+      case 2:
+        return t('Cancellations are allowed any time before the event.');
+      case 3:
+        return t('Cancellations are allowed up to 7 days before the event.');
+      case 4:
+        return t('Cancellations are allowed up to 14 days before the event.');
+      default:
+        return t('Cancellations are not allowed.');
+    }
+  };
 
   return (
     <View>
@@ -24,14 +42,7 @@ const CancellationPolicy = () => {
           size={24}
         />
         <Spacer spacing={4} horizontal />
-        {allowCancel ? (
-          <Text style={styles.normalText}>
-            {t('Cancellations are allowed by')}
-            <Text style={styles.semiboldText}> {cancelUntil}</Text>
-          </Text>
-        ) : (
-          <Text style={styles.normalText}>{t('No cancellations allowed')}</Text>
-        )}
+        <Text style={styles.normalText}>{getCancellationPolicyText(cancellationPolicy)}</Text>
       </View>
       <Spacer spacing={4} />
       <View style={styles.row}>
@@ -65,6 +76,7 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
   },
   normalText: {
+    flex: 1,
     color: Theme.colors.darkBlue[900],
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
