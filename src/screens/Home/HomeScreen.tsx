@@ -25,6 +25,7 @@ import EmptyState from './EmptyState';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 import LoginPrompt from './LoginPrompt';
 import MapsBanner from './MapsBanner';
+import NearbyEventsWrapper from './NearbyEventsWrapper';
 
 import { artSections, getCountries } from '../../constants/home';
 
@@ -57,7 +58,7 @@ const HomeScreen = () => {
     refetchAllData,
     setFavourites,
   } = useEventStore();
-  const { logout, isAuthenticated } = useAuthStore();
+  const { isAuthenticated } = useAuthStore();
   const eventsById = events.byId as any;
   const popularEvents = useMemo(
     () => events.ids.filter((eventId) => eventsById[eventId]?.isPopular).slice(0, 20),
@@ -127,6 +128,9 @@ const HomeScreen = () => {
     () =>
       ({ title, id, categoryId, events }: { title: string; id: string; categoryId?: number; events: string[] }) => {
         {
+          if (id === 'nearby') {
+            return null;
+          }
           if (events?.length === 0 && !showSkeleton) return null;
           return id === 'carousel' || id === 'banner' ? null : (
             <HomeSectionHeader id={id} title={title} isLoading={showSkeleton} categoryId={categoryId} />
@@ -148,6 +152,9 @@ const HomeScreen = () => {
   const renderItem = useMemo(
     () =>
       ({ id, events }: { id: string; events: any }) => {
+        if (id === 'nearby') {
+          return <NearbyEventsWrapper onPressHeart={onHeartPress} isLoading={showSkeleton} />;
+        }
         return artSections.includes(id) ? (
           <HomeArtsSection sectionEvents={events} onPressHeart={onHeartPress} isLoading={showSkeleton} />
         ) : (
@@ -210,6 +217,7 @@ const HomeScreen = () => {
             sections={[
               { id: 'carousel', title: '', data: [''] },
               { id: 'popular', title: t('Popular'), data: [''], events: popularEvents },
+              { id: 'nearby', title: t('Near You'), data: [''], events: [] },
               { id: 'featured', title: t('Featured'), data: [''], events: featuredEvents },
               { id: 'recently_added', title: t('Recently added'), data: [''], events: recentlyAddedEvents },
               { id: 'banner', title: '', data: [''] },

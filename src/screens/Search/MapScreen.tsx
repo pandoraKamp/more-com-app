@@ -16,49 +16,14 @@ const MapScreen = ({ navigation, route }: any) => {
   const redirectUrl = route?.params?.redirectUrl;
   const mapRef = useRef(null);
   const isProgrammaticScrollRef = useRef(false);
-  const isAdjustingMapRef = useRef(false);
-  const hasInitialSelectionRef = useRef(false);
-  const isAutoSelectingRef = useRef(false);
   const isUserSwipingRef = useRef(false);
   const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
   const [visibleEvents, setVisibleEvents] = useState<number[]>([]);
-  const [showEvents, setShowEvents] = useState(true);
+  const [showEvents, setShowEvents] = useState(false);
   const { isHuaweiDevice } = useUserStore();
   const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(null);
   const [isMapReady, setIsMapReady] = useState(false);
   const { top } = useSafeAreaInsets();
-
-  // Auto-select first event when visible events change
-  useEffect(() => {
-    // Don't auto-select during map adjustments to avoid confusing the user
-    if (isAdjustingMapRef.current) {
-      return;
-    }
-
-    // Don't show events/carousel until user location has been loaded
-    // This prevents carousel from appearing with Greece events, then disappearing when zooming to user location
-    if (!userLocation) {
-      return;
-    }
-
-    if (visibleEvents.length > 0) {
-      // Auto-select when no event is selected, or when current selection is not visible
-      if (!selectedEventId || !visibleEvents.includes(selectedEventId)) {
-        // Mark that this is an auto-selection (not user-initiated from carousel)
-        isAutoSelectingRef.current = true;
-        // Auto-select first event and show carousel
-        setSelectedEventId(visibleEvents[0]);
-        setShowEvents(true);
-        hasInitialSelectionRef.current = true;
-      }
-    } else {
-      // No visible events, clear selection
-      if (selectedEventId) {
-        setSelectedEventId(null);
-        setShowEvents(false);
-      }
-    }
-  }, [visibleEvents, userLocation]);
 
   useEffect(() => {
     requestLocationPermission(getUserLocation, undefined, true);

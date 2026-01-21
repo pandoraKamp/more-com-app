@@ -1,16 +1,16 @@
+import { memo, useMemo } from 'react';
 import { Dimensions, Pressable, StyleSheet, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import { useNavigation } from '@react-navigation/native';
 
 import { useEventStore, useUserStore } from '@store';
+import { getEventDate } from '../../mappings/getEvents';
 
 import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
-import { memo, useMemo } from 'react';
-import { getEventDate } from '../../mappings/getEvents';
 
 type HomeCardProps = {
   id: number;

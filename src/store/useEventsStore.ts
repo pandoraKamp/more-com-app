@@ -67,6 +67,7 @@ type EventStoreState = {
   selectedTags: string[];
   recentlySearchedEvents: number[];
   recentlySearchedVenues: Result[];
+  recentlySearchedArtists: Result[];
   selectedCategory: string;
   keyWords: {
     byId: {};
@@ -76,6 +77,7 @@ type EventStoreState = {
   setKeywords: (keywords: Entity<KeywordEntity>) => void;
   setSelectedCategory: (categoryId: string) => void;
   setRecentlySearchedEvents: (eventIds: number[]) => void;
+  setRecentlySearchedArtists: (artists: Result[] | ((prev: Result[]) => Result[])) => void;
   setHomeEvents: (homeEvents: Entity<HomeEventEntity>) => void;
   setCarouselEvents: (carouselEvents: Entity<CarouselEventEntity>) => void;
   setHomeVenues: (homeVenues: Entity<HomeVenueEntity>) => void;
@@ -228,6 +230,11 @@ const useEventStore = create(
         set((state) => ({
           recentlySearchedVenues: typeof venues === 'function' ? venues(state.recentlySearchedVenues) : venues,
         })),
+      recentlySearchedArtists: [],
+      setRecentlySearchedArtists: (artists: Result[] | ((prev: Result[]) => Result[])) =>
+        set((state) => ({
+          recentlySearchedArtists: typeof artists === 'function' ? artists(state.recentlySearchedArtists) : artists,
+        })),
       selectedKeyWord: null,
       setSelectedKeyWord: (title) => set({ selectedKeyWord: title }),
       selectedCity: null,
@@ -351,6 +358,7 @@ const useEventStore = create(
         eventSettings: state.eventSettings,
         recentlySearchedEvents: state.recentlySearchedEvents,
         recentlySearchedVenues: state.recentlySearchedVenues,
+        recentlySearchedArtists: state.recentlySearchedArtists,
       }),
     },
   ),

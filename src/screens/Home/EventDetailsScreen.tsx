@@ -84,7 +84,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const initialUrl = useMemo(() => {
     // If we have route params (deep link), construct the URL from them
     if (urlFromRoute) {
-      const routeUrl = urlFromRoute.includes('order-details')
+      const routeUrl = isOrderUrl(urlFromRoute)
         ? `${Config.MINI_SITE_URL}/${urlFromRoute}`
         : `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedCode}/tickets/${urlFromRoute}`;
 
@@ -119,8 +119,11 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const [webViewKey, setWebViewKey] = useState(0);
   const [showError, setShowError] = useState(false);
   const [isFromCheckout, setIsFromCheckout] = useState(false);
+  // Helper function to check if URL is order-related (order-details or order-history)
+  const isOrderUrl = (urlToCheck: string | undefined) =>
+    urlToCheck?.includes('order-details') || urlToCheck?.includes('order-history');
   // Track if we've navigated to a non-order-details page in this session
-  const hasVisitedNonOrderDetails = useRef(!url?.includes('order-details'));
+  const hasVisitedNonOrderDetails = useRef(!isOrderUrl(url));
   // Track if we're in the OrdersStack (route name is 'OrderDetails')
   const isInOrdersStack = route?.name === 'OrderDetails';
   const previousAuthCookie = useRef<string | undefined>(authCookie);
@@ -153,7 +156,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
 
   // Reset hasVisitedNonOrderDetails and isFromCheckout when the initial url changes
   useEffect(() => {
-    hasVisitedNonOrderDetails.current = !url?.includes('order-details');
+    hasVisitedNonOrderDetails.current = !isOrderUrl(url);
     setIsFromCheckout(false);
   }, [url]);
 
@@ -238,7 +241,15 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const setupCookiesWithCache = async (clearAllFirst = false) => {
     try {
       if (clearAllFirst) {
-        webViewRef.current?.clearCache(true);
+        if (Platform.OS === 'android') {
+          webViewRef?.current?.clearCache(true);
+        }
+        if (Platform.OS === 'ios') {
+          await CookieManager.clearAll(true);
+          // On iOS, increment WebView key to force fresh instance after clearing cookies
+          // This is critical because sharedCookiesEnabled is false, so cookies persist in WebView's data store
+          setWebViewKey((prevKey) => prevKey + 1);
+        }
       }
       await setupCookies(authCookie, tokens?.accessToken, clearAllFirst);
       setCookiesReady(true);
@@ -290,8 +301,14 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         setCookiesReady(false);
         setupCookiesWithCache(true);
       } else {
-        // User logged in or token refreshed - update cookies
-        // Don't reload WebView here to avoid interrupting navigation flow
+        // User logged in or token refreshed - update cookies and reload WebView
+        const userJustLoggedIn = !wasLoggedIn && isLoggedIn;
+        if (userJustLoggedIn && Platform.OS === 'ios') {
+          // On iOS, increment WebView key to apply new cookies via injection
+          // This is critical because sharedCookiesEnabled is false
+          setWebViewKey((prevKey) => prevKey + 1);
+        }
+
         setupCookiesWithCache(false);
       }
     }
@@ -349,6 +366,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
           }
 
           // Wait 100ms before checking again
+          await new Promise((resolve) => setTimeout(resolve, 100));
           await new Promise((resolve) => setTimeout(resolve, 100));
           attempts++;
         }
@@ -442,7 +460,32 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         .replace(/\/$/, ''); // Remove trailing slash
     };
 
-    if (currentUrl === url || normalizeUrl(currentUrl) === normalizeUrl(url) || currentUrl.includes('queue.more.com')) {
+    // If coming from checkout and on order-details or order-history, navigate to Home tab
+    if (isFromCheckout && isOrderUrl(currentUrl)) {
+      // Get the root navigator (tab navigator) by going up through parents
+      let rootNav = navigation;
+      while (rootNav.getParent()) {
+        rootNav = rootNav.getParent();
+      }
+
+      // If we're in OrdersStack, pop to the root Orders screen first
+      if (isInOrdersStack) {
+        navigation.popToTop();
+      }
+
+      // Navigate to HomeStack
+      rootNav.navigate('HomeStack', { screen: 'Home' });
+
+      return true;
+    }
+
+    if (
+      currentUrl === url ||
+      normalizeUrl(currentUrl) === normalizeUrl(url) ||
+      isOrderUrl(currentUrl) ||
+      currentUrl.includes('queue.more.com') ||
+      currentUrl === 'https://travel.more.com/aktoploika'
+    ) {
       navigation.goBack();
       return true;
     }
@@ -503,7 +546,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
     }
   };
 
-  const backgroundColor = currentUrl.includes('order-details') ? '#F5F5F5' : Theme.colors.white;
+  const backgroundColor = isOrderUrl(currentUrl) ? '#F5F5F5' : Theme.colors.white;
 
   return (
     <View
@@ -774,27 +817,50 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
               return;
             }
 
-            // Track if we've navigated to any non-order-details page
-            if (!e.url.includes('order-details')) {
+            // Intercept navigation to order-details and order-history with guid
+            let contentId = null;
+
+            // Check for order-history with guid parameter (only if it has ?g=)
+            if (e.url.includes('order-history') && e.url.includes('?g=')) {
+              const orderHistoryMatch = e.url.match(/[?&]g=([a-f0-9-]+)/i);
+              contentId = orderHistoryMatch ? orderHistoryMatch[1] : null;
+            }
+            // Check for order-details in path
+            else if (e.url.includes('/order-details')) {
+              const orderDetailsMatch = e.url.match(/order-details\/([a-f0-9-]+)/i);
+              contentId = orderDetailsMatch ? orderDetailsMatch[1] : null;
+            }
+
+            if (contentId) {
+              console.log('[Navigation] Intercepting order details, navigating to native screen:', contentId);
+              webViewRef.current?.stopLoading();
+              navigation.navigate('OrderDetailsScreen', { contentId });
+              setCurrentUrl(url);
+              setShowLoader(false);
+              return;
+            }
+
+            // Track if we've navigated to any non-order page
+            if (!isOrderUrl(e.url)) {
               hasVisitedNonOrderDetails.current = true;
             }
 
-            // Detect if we're navigating to order-details from a checkout flow
-            // Only set isFromCheckout if coming from payment/order-history pages (actual checkout)
-            const wasNotOnOrderDetails = !currentUrl.includes('order-details');
-            const isNowOnOrderDetails = e.url.includes('order-details');
-            const isComingFromPayment = currentUrl.includes('payment') || currentUrl.includes('order-history');
+            // Detect if we're navigating to order-details/order-history from a checkout flow
+            // Only set isFromCheckout if coming from payment pages (actual checkout)
+            const wasNotOnOrderPage = !isOrderUrl(currentUrl);
+            const isNowOnOrderPage = isOrderUrl(e.url);
+            const isComingFromPayment = currentUrl.includes('payment');
 
             if (
-              wasNotOnOrderDetails &&
-              isNowOnOrderDetails &&
+              wasNotOnOrderPage &&
+              isNowOnOrderPage &&
               isComingFromPayment &&
               hasVisitedNonOrderDetails.current
             ) {
               setIsFromCheckout(true);
             }
 
-            // Don't reset isFromCheckout when navigating away from order-details
+            // Don't reset isFromCheckout when navigating away from order pages
             // It will be reset when the screen loses focus or when a new session starts
 
             setCurrentUrl(e.url);
