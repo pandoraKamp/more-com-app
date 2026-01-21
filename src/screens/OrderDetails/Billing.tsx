@@ -71,6 +71,15 @@ const Billing = () => {
               <Text style={styles.normalText}>{t('Tickets charge')}</Text>
               <Text style={styles.normalText}>{orderPayment?.ticketsAmount}</Text>
             </View>
+            {orderPayment?.productsAmount ? (
+              <>
+                <Spacer spacing={8} />
+                <View style={styles.row}>
+                  <Text style={styles.normalText}>{t('Products charge')}</Text>
+                  <Text style={styles.normalText}>{orderPayment?.productsAmount}</Text>
+                </View>
+              </>
+            ) : null}
             {orderPayment?.serviceFee ? (
               <>
                 <Spacer spacing={8} />
