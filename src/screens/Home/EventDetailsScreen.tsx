@@ -817,29 +817,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
               return;
             }
 
-            // Intercept navigation to order-details and order-history with guid
-            let contentId = null;
-
-            // Check for order-history with guid parameter (only if it has ?g=)
-            if (e.url.includes('order-history') && e.url.includes('?g=')) {
-              const orderHistoryMatch = e.url.match(/[?&]g=([a-f0-9-]+)/i);
-              contentId = orderHistoryMatch ? orderHistoryMatch[1] : null;
-            }
-            // Check for order-details in path
-            else if (e.url.includes('/order-details')) {
-              const orderDetailsMatch = e.url.match(/order-details\/([a-f0-9-]+)/i);
-              contentId = orderDetailsMatch ? orderDetailsMatch[1] : null;
-            }
-
-            if (contentId) {
-              console.log('[Navigation] Intercepting order details, navigating to native screen:', contentId);
-              webViewRef.current?.stopLoading();
-              navigation.navigate('OrderDetailsScreen', { contentId });
-              setCurrentUrl(url);
-              setShowLoader(false);
-              return;
-            }
-
             // Track if we've navigated to any non-order page
             if (!isOrderUrl(e.url)) {
               hasVisitedNonOrderDetails.current = true;
