@@ -2,8 +2,12 @@ import dayjs from 'dayjs';
 import { useT } from '@transifex/react';
 import { Linking, Pressable, StyleSheet, Text, View, ActivityIndicator } from 'react-native';
 import { useState } from 'react';
+import { Config } from 'react-native-config';
+import { useNavigation } from '@react-navigation/native';
 
-import { useOrdersStore } from '@store';
+import { useOrdersStore, useUserStore } from '@store';
+import { getPaymentUrl } from '@utils/orderDetailsHelpers';
+import { downloadAndPrintCashPaymentPDF, downloadAndShareCashPaymentPDF } from '@utils/pdfHelpers';
 
 import Spacer from '@components/Spacer';
 import Divider from '@components/Divider';
@@ -11,7 +15,6 @@ import { MoreIcons } from '@components/icons';
 import { PrimaryButton } from '@components/buttons';
 
 import { Theme } from '@theme';
-import { downloadAndPrintCashPaymentPDF, downloadAndShareCashPaymentPDF } from '@utils/pdfHelpers';
 
 const PressableText = ({
   icon,
@@ -38,8 +41,15 @@ const PressableText = ({
           <Text
             style={[
               styles.buttonText,
-              { color: isLoading ? Theme.colors.grey[600] : pressed ? Theme.colors.purple[900] : Theme.colors.purple[500] },
-            ]}>
+              {
+                color: isLoading
+                  ? Theme.colors.grey[600]
+                  : pressed
+                  ? Theme.colors.purple[900]
+                  : Theme.colors.purple[500],
+              },
+            ]}
+          >
             {t(label)}
           </Text>
         </>
@@ -56,13 +66,15 @@ const PendingWarning = () => {
   const payWithCashCode = orderDetails?.payWithCashCode;
   const contentId = orderDetails?.id || '';
   const travelBaseUrl = orderDetails?.travelBaseUrl;
-
+  const setCurrentUrl = useUserStore()?.setCurrentUrl;
   const [isPrinting, setIsPrinting] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
+  const [isPaymentLoading, setIsPaymentLoading] = useState(false);
+  const navigation = useNavigation();
 
   const handlePressOTRO = () => {
     // Handle press event for "viva spot"
-    Linking.openURL('https://www.more.com/el/physical-spots/');
+    Linking.openURL(`${Config.BASE_URL_HOME}/el/physical-spots/`);
   };
 
   const handlePrint = async () => {
@@ -81,6 +93,14 @@ const PendingWarning = () => {
     } finally {
       setIsSharing(false);
     }
+  };
+
+  const handlePayNow = () => {
+    const ticketContentId = orderDetails?.requestKey?.toLowerCase() || '';
+    const paymentUrl = getPaymentUrl(ticketContentId);
+    setIsPaymentLoading(true);
+    setCurrentUrl(paymentUrl);
+    navigation.navigate('EventDetails');
   };
 
   return (
@@ -115,9 +135,10 @@ const PendingWarning = () => {
           <Spacer spacing={8} />
           <PrimaryButton
             primaryLabel={t('Pay now')}
-            onPress={() => {}}
+            onPress={handlePayNow}
             fitContent={true}
             containerStyle={{ alignSelf: 'flex-start' }}
+            isDisabled={isPaymentLoading}
           />
           <Spacer spacing={8} />
           <Spacer spacing={6} />

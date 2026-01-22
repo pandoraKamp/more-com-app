@@ -1,6 +1,8 @@
+import dayjs from 'dayjs';
+import Config from 'react-native-config';
 import { Platform, Share, Linking, Alert } from 'react-native';
 import RNCalendarEvents from 'react-native-calendar-events';
-import dayjs from 'dayjs';
+
 import type { OrderDetails } from '../types/orderDetails';
 
 /**
@@ -179,4 +181,21 @@ export const getGoogleMapsEmbedUrl = (orderDetails: OrderDetails): string => {
  */
 export const formatVenueAddress = (orderDetails: OrderDetails): string => {
   return `${orderDetails.venueName}\n${orderDetails.venueAddress}\n${orderDetails.venueCity}, ${orderDetails.venueArea}`;
+};
+
+/**
+ * Constructs payment URL for pending orders
+ * Based on ASPX implementation: ../../_api/reservations/handle-donation/{transactionId}
+ */
+export const getPaymentUrl = (contentId: string): string => {
+  return `${Config.BASE_URL_HOME}/pay/${contentId}`;
+};
+
+
+/**
+ * Constructs service fee payment URL
+ * Based on ASPX implementation: ../../_api/reservations/handle-service-fee/{transactionId}
+ */
+export const getServiceFeePaymentUrl = (transactionId: string): string => {
+  return `${Config.BASE_URL_HOME}/_api/reservations/handle-service-fee/${transactionId}`;
 };

@@ -72,6 +72,8 @@ const OrderDetailsScreen = () => {
     onSuccess: (data) => {
       setOrderDetails(data);
     },
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: 'always',
   });
 
   const {} = useQuery({
@@ -83,6 +85,8 @@ const OrderDetailsScreen = () => {
     onSuccess: (data) => {
       setOrderTickets(data);
     },
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: 'always',
   });
 
   const {} = useQuery({
@@ -94,6 +98,8 @@ const OrderDetailsScreen = () => {
     onSuccess: (data) => {
       setOrderProducts(data);
     },
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: 'always',
   });
 
   const {} = useQuery({
@@ -105,6 +111,8 @@ const OrderDetailsScreen = () => {
     onSuccess: (data) => {
       setOrderStreamingVideo(data);
     },
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: 'always',
   });
 
   const {} = useQuery({
@@ -116,6 +124,8 @@ const OrderDetailsScreen = () => {
     onSuccess: (data) => {
       setOrderStatus(data);
     },
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: 'always',
   });
 
   const {} = useQuery({
@@ -127,6 +137,8 @@ const OrderDetailsScreen = () => {
     onSuccess: (data) => {
       setOrderPayment(data);
     },
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: 'always',
   });
 
   const {} = useQuery({
@@ -138,6 +150,8 @@ const OrderDetailsScreen = () => {
     onSuccess: (data) => {
       setOrderProducers(data);
     },
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: 'always',
   });
 
   const {} = useQuery({
@@ -149,6 +163,8 @@ const OrderDetailsScreen = () => {
     onSuccess: (data) => {
       setEventProperties(data);
     },
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: 'always',
   });
 
   const handleShare = () => {
@@ -166,12 +182,7 @@ const OrderDetailsScreen = () => {
         {isPending ? <PendingWarning /> : null}
         {hasDelayedTicketDelivery && !isCancelled && !isPending ? <DelayedTicketDeliveryWarning /> : null}
         {orderTickets && orderTickets.length > 0 && <TicketCarousel tickets={orderTickets} />}
-        {orderProducts && orderProducts.length > 0 && (
-          <>
-            <Spacer spacing={24} />
-            <ProductCarousel products={orderProducts} />
-          </>
-        )}
+        {orderProducts && orderProducts.length > 0 && <ProductCarousel products={orderProducts} />}
         <Spacer spacing={24} />
         <MoreInfoSection />
         <Spacer spacing={56} />

@@ -1,12 +1,31 @@
-import WhitePrimaryButton from '@components/buttons/WhitePrimaryButton';
-import { MoreIcons } from '@components/icons';
-import Spacer from '@components/Spacer';
-import { Theme } from '@theme';
+import { useState } from 'react';
 import { useT } from '@transifex/react';
 import { StyleSheet, Text, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+
+import { useOrdersStore, useUserStore } from '@store';
+import { getServiceFeePaymentUrl } from '@utils/orderDetailsHelpers';
+
+import Spacer from '@components/Spacer';
+import { MoreIcons } from '@components/icons';
+import WhitePrimaryButton from '@components/buttons/WhitePrimaryButton';
+
+import { Theme } from '@theme';
 
 const ServiceFeeWarning = () => {
   const t = useT();
+  const navigation = useNavigation();
+  const [isPaymentLoading, setIsPaymentLoading] = useState(false);
+  const setCurrentUrl = useUserStore()?.setCurrentUrl;
+  const orderPayment = useOrdersStore()?.orderPayment;
+
+  const handlePayServiceFee = async () => {
+    const ticketContentId = orderPayment?.id || '';
+    const paymentUrl = getServiceFeePaymentUrl(ticketContentId);
+    setIsPaymentLoading(true);
+    setCurrentUrl(paymentUrl);
+    navigation.navigate('EventDetails');
+  };
 
   return (
     <View style={styles.container}>
@@ -24,9 +43,10 @@ const ServiceFeeWarning = () => {
           <Spacer spacing={8} />
           <WhitePrimaryButton
             primaryLabel={t('Pay now')}
-            onPress={() => {}}
+            onPress={handlePayServiceFee}
             fitContent={true}
             containerStyle={{ alignSelf: 'flex-start' }}
+            isDisabled={isPaymentLoading}
           />
         </View>
       </View>

@@ -44,7 +44,12 @@ const ProductCarousel = ({ products }: { products: OrderProduct[] }) => {
 
   const keyExtractor = (item: OrderProduct, index: number) => `product-${index}-${item.barcode}`;
 
-  const HeaderComponent = <ProductTitle totalProducts={products.length} currentProduct={currentProduct} />;
+  const HeaderComponent = (
+    <>
+      <Spacer spacing={24} />
+      <ProductTitle totalProducts={products.length} currentProduct={currentProduct} />
+    </>
+  );
 
   return (
     <ItemCarousel
