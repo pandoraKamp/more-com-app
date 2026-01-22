@@ -5,7 +5,14 @@ import { linkUnregistered, getOrders } from './orders';
 import { getCount, getAll, getById, sendFcmToken, deleteFcmToken } from './notifications';
 import { fetchEventSettings } from './home';
 import { fetchSearchResults } from './search';
-import { addFavourite, deleteFavourite, getFavourites } from './favourites';
+import {
+  addFavourite,
+  deleteFavourite,
+  getFavourites,
+  getFavouriteArtist,
+  addFavouriteArtist,
+  deleteFavouriteArtist,
+} from './favourites';
 
 export {
   login,
@@ -29,4 +36,7 @@ export {
   getFavourites,
   addFavourite,
   deleteFavourite,
+  getFavouriteArtist,
+  addFavouriteArtist,
+  deleteFavouriteArtist,
 };

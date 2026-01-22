@@ -17,6 +17,7 @@ import Spacer from '@components/Spacer';
 import SearchBox from './SearchBox';
 import RecentlySearched from './RecentlySearched';
 import GenericCard from './GenericCard';
+import ArtistItem from './ArtistItem';
 import Container from '@components/Container';
 import LoginPrompt from '@screens/Home/LoginPrompt';
 import SearchScreenSkeleton from './SearchScreenSkeleton';
@@ -237,11 +238,11 @@ const SearchScreen = () => {
   const renderArtistItem = useMemo(
     () =>
       ({ result }: { result: Result }) => {
-        if (!result) return;
+        if (!result) return null;
 
         return (
-          <Pressable
-            style={styles.venueContainer}
+          <ArtistItem
+            result={result}
             onPress={() => {
               setCurrentUrl(`${Config.MINI_SITE_URL}${result.url}`);
               setRecentlySearchedArtists((prev) =>
@@ -249,19 +250,11 @@ const SearchScreen = () => {
               );
               handleNavigateToEventOrVenue();
             }}
-          >
-            <View style={styles.row}>
-              <Text style={[styles.title, { maxWidth: '75%' }]} numberOfLines={2}>
-                {result?.title}
-              </Text>
-              <Pressable onPress={() => {}} style={styles.buttonContainer}>
-                <Text style={styles.title}>{t('Follow')}</Text>
-              </Pressable>
-            </View>
-          </Pressable>
+            onAuthRequired={() => favsRef.current?.show()}
+          />
         );
       },
-    [filteredArtists],
+    [filteredArtists, setCurrentUrl, setRecentlySearchedArtists, handleNavigateToEventOrVenue],
   );
 
   const Separator = useMemo(
