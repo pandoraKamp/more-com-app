@@ -1,6 +1,7 @@
 import { useAuthStore, useEventStore, useUserStore } from '@store';
 import httpClient from './httpClient';
 import Config from 'react-native-config';
+import CookieManager from '@react-native-cookies/cookies';
 
 export const getFavourites = async () => {
   const accessToken = useAuthStore.getState().tokens?.accessToken;
@@ -34,15 +35,11 @@ export const addFavourite = async (eventId: number) => {
   if (!cmsNodeId) throw new Error('Event not found');
 
   try {
-    const response = await httpClient.post(
-      `${Config.BASE_URL_HOME_API}/_api/favourites/${cmsNodeId}`,
-      null,
-      {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      }
-    );
+    const response = await httpClient.post(`${Config.BASE_URL_HOME_API}/_api/favourites/${cmsNodeId}`, null, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
     return response.data;
   } catch (error: any) {
     console.error('API error:', error.response?.data || error.message);
@@ -66,6 +63,108 @@ export const deleteFavourite = async (eventId: number) => {
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },
+    });
+    return response.data;
+  } catch (error: any) {
+    console.error('API error:', error.response?.data || error.message);
+    throw error;
+  }
+};
+
+export const getFavouriteArtist = async (nodeId: number) => {
+  const { authCookie, tokens } = useAuthStore.getState();
+
+  if (!tokens?.accessToken) {
+    throw new Error('Authentication required. Please log in again.');
+  }
+
+  // Set auth cookie in native CookieManager
+  if (authCookie) {
+    await CookieManager.set(Config.BASE_URL_HOME_API, {
+      name: Config.AUTH_COOKIE,
+      value: authCookie,
+      domain: Config.COOKIE_DOMAIN,
+      path: '/',
+      secure: true,
+      httpOnly: true,
+    });
+  }
+
+  // Build cookie header for fetch
+  const headers = { Cookie: `${Config.AUTH_COOKIE}=${authCookie}` };
+
+  try {
+    const response = await httpClient.get(`${Config.BASE_URL_HOME_API}/_api/artists/${nodeId}/follow`, {
+      headers,
+      withCredentials: true,
+    });
+    return response.data;
+  } catch (error: any) {
+    console.error('API error:', error.response?.data || error.message);
+    throw error;
+  }
+};
+
+export const addFavouriteArtist = async (nodeId: number) => {
+  const { authCookie, tokens } = useAuthStore.getState();
+
+  if (!tokens?.accessToken) {
+    throw new Error('Authentication required. Please log in again.');
+  }
+
+  // Set auth cookie in native CookieManager
+  if (authCookie) {
+    await CookieManager.set(Config.BASE_URL_HOME_API, {
+      name: Config.AUTH_COOKIE,
+      value: authCookie,
+      domain: Config.COOKIE_DOMAIN,
+      path: '/',
+      secure: true,
+      httpOnly: true,
+    });
+  }
+
+  // Build cookie header for fetch
+  const headers = { Cookie: `${Config.AUTH_COOKIE}=${authCookie}` };
+
+  try {
+    const response = await httpClient.post(`${Config.BASE_URL_HOME_API}/_api/artists/${nodeId}/follow`, null, {
+      headers,
+      withCredentials: true,
+    });
+    return response.data;
+  } catch (error: any) {
+    console.error('API error:', error.response?.data || error.message);
+    throw error;
+  }
+};
+
+export const deleteFavouriteArtist = async (nodeId: number) => {
+  const { authCookie, tokens } = useAuthStore.getState();
+
+  if (!tokens?.accessToken) {
+    throw new Error('Authentication required. Please log in again.');
+  }
+
+  // Set auth cookie in native CookieManager
+  if (authCookie) {
+    await CookieManager.set(Config.BASE_URL_HOME_API, {
+      name: Config.AUTH_COOKIE,
+      value: authCookie,
+      domain: Config.COOKIE_DOMAIN,
+      path: '/',
+      secure: true,
+      httpOnly: true,
+    });
+  }
+
+  // Build cookie header for fetch
+  const headers = { Cookie: `${Config.AUTH_COOKIE}=${authCookie}` };
+
+  try {
+    const response = await httpClient.delete(`${Config.BASE_URL_HOME_API}/_api/artists/${nodeId}/follow`, {
+      headers,
+      withCredentials: true,
     });
     return response.data;
   } catch (error: any) {

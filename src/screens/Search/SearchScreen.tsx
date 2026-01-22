@@ -5,7 +5,7 @@ import { useIsFocused, useNavigation } from '@react-navigation/native';
 import Config from 'react-native-config';
 import Toast from 'react-native-toast-message';
 import { ActionSheetRef } from 'react-native-actions-sheet';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { useAuthStore, useUserStore } from '@store';
 import useEventStore from '../../store/useEventsStore';
@@ -17,6 +17,7 @@ import Spacer from '@components/Spacer';
 import SearchBox from './SearchBox';
 import RecentlySearched from './RecentlySearched';
 import GenericCard from './GenericCard';
+import ArtistItem from './ArtistItem';
 import Container from '@components/Container';
 import LoginPrompt from '@screens/Home/LoginPrompt';
 import SearchScreenSkeleton from './SearchScreenSkeleton';
@@ -28,6 +29,7 @@ import { Result, SearchResponse } from '../../types/events';
 
 const SearchScreen = () => {
   const t = useT();
+  const queryClient = useQueryClient();
   const {
     events,
     venues,
@@ -134,6 +136,20 @@ const SearchScreen = () => {
     }
   }, [isFocused]);
 
+  // Refetch artist follow statuses when navigating back to this screen
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('focus', () => {
+      if (isAuthenticated && filteredArtists.length > 0) {
+        // Invalidate all artist follow status queries to refetch them
+        queryClient.invalidateQueries({
+          queryKey: ['artistFollowStatus'],
+        });
+      }
+    });
+
+    return unsubscribe;
+  }, [navigation, isAuthenticated, filteredArtists.length, queryClient]);
+
   const renderSectionHeader = useMemo(
     () =>
       ({ section }: { section: { title: string; id: string; data: Result[] } }) => {
@@ -237,11 +253,11 @@ const SearchScreen = () => {
   const renderArtistItem = useMemo(
     () =>
       ({ result }: { result: Result }) => {
-        if (!result) return;
+        if (!result) return null;
 
         return (
-          <Pressable
-            style={styles.venueContainer}
+          <ArtistItem
+            result={result}
             onPress={() => {
               setCurrentUrl(`${Config.MINI_SITE_URL}${result.url}`);
               setRecentlySearchedArtists((prev) =>
@@ -249,19 +265,11 @@ const SearchScreen = () => {
               );
               handleNavigateToEventOrVenue();
             }}
-          >
-            <View style={styles.row}>
-              <Text style={[styles.title, { maxWidth: '75%' }]} numberOfLines={2}>
-                {result?.title}
-              </Text>
-              <Pressable onPress={() => {}} style={styles.buttonContainer}>
-                <Text style={styles.title}>{t('Follow')}</Text>
-              </Pressable>
-            </View>
-          </Pressable>
+            onAuthRequired={() => favsRef.current?.show()}
+          />
         );
       },
-    [filteredArtists],
+    [filteredArtists, setCurrentUrl, setRecentlySearchedArtists, handleNavigateToEventOrVenue],
   );
 
   const Separator = useMemo(
