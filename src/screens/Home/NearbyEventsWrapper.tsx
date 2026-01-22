@@ -20,12 +20,13 @@ const NearbyEventsWrapper = ({ onPressHeart, isLoading }: NearbyEventsWrapperPro
   const t = useT();
   const lottieRef = React.useRef<LottieView>(null);
   const { nearbyEvents, loading, hasLocationPermission } = useNearbyEvents();
-  // const isLoading = true;
+
+  // Declaratively trigger animation when loading completes and we have events
   useEffect(() => {
-    if (lottieRef.current) {
+    if (!loading && !isLoading && nearbyEvents.length > 0 && lottieRef.current) {
       lottieRef.current.play();
     }
-  }, []);
+  }, [loading, isLoading, nearbyEvents.length]);
 
   if (!loading && !hasLocationPermission) {
     // Show banner if no permission

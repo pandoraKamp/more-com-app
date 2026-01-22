@@ -2,8 +2,9 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import Geolocation from 'react-native-geolocation-service';
 import { check, PERMISSIONS, RESULTS } from 'react-native-permissions';
-import { useEventStore } from '@store';
 import { useFocusEffect } from '@react-navigation/native';
+
+import { useEventStore } from '@store';
 
 const INITIAL_RADIUS_KM = 5;
 const MAX_RADIUS_KM = 30;
@@ -36,9 +37,7 @@ const haversineDistance = (lat1: number, lon1: number, lat2: number, lon2: numbe
   const dLat = toRad(lat2 - lat1);
   const dLon = toRad(lon2 - lon1);
 
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
 
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return R * c;
@@ -58,9 +57,7 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
   // Check location permission
   const checkPermission = async (): Promise<boolean> => {
     const permission =
-      Platform.OS === 'ios'
-        ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE
-        : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
+      Platform.OS === 'ios' ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
 
     const result = await check(permission);
     const granted = result === RESULTS.GRANTED;
@@ -114,9 +111,7 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
   };
 
   // Find nearby events with incremental radius search
-  const findNearbyEvents = (
-    location: { latitude: number; longitude: number },
-  ): NearbyEvent[] => {
+  const findNearbyEvents = (location: { latitude: number; longitude: number }): NearbyEvent[] => {
     const eventsById = events.byId as any;
     const venuesById = venues.byId as any;
 
@@ -158,12 +153,7 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
             return null;
           }
 
-          const distance = haversineDistance(
-            location.latitude,
-            location.longitude,
-            venue.latitude,
-            venue.longitude,
-          );
+          const distance = haversineDistance(location.latitude, location.longitude, venue.latitude, venue.longitude);
 
           return {
             eventId: Number(eventId),
@@ -189,11 +179,8 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
     }
 
     console.log('[NearbyEvents] Final result:', foundEvents.length, 'events');
-
     // Sort by distance and limit to MAX_EVENTS
-    return foundEvents
-      .sort((a, b) => a.distance - b.distance)
-      .slice(0, MAX_EVENTS);
+    return foundEvents.sort((a, b) => a.distance - b.distance).slice(0, MAX_EVENTS);
   };
 
   // Fetch nearby events when location is available
@@ -218,7 +205,8 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
           };
 
           // Only update if location changed (check with small threshold for GPS drift)
-          const locationChanged = !userLocation ||
+          const locationChanged =
+            !userLocation ||
             Math.abs(userLocation.latitude - newLocation.latitude) > 0.0001 ||
             Math.abs(userLocation.longitude - newLocation.longitude) > 0.0001;
 
@@ -246,7 +234,7 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
   useFocusEffect(
     useCallback(() => {
       updateLocationIfChanged();
-    }, [updateLocationIfChanged])
+    }, [updateLocationIfChanged]),
   );
 
   // Check location when app comes to foreground
