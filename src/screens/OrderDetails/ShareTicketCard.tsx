@@ -64,7 +64,20 @@ const ShareTicketCard = ({
               </View>
             </>
           ) : null}
-          {mode === 'cancel' && isCancelled ? <View style={styles.cancelledContainer}></View> : null}
+          {mode === 'cancel' && isCancelled ? (
+            <>
+              <Spacer spacing={8} />
+              <View style={styles.wrappingRow}>
+                <View style={styles.cancelledContainer}>
+                  <MoreIcons name="check" color={Theme.colors.darkBlue[900]} size={16} />
+                  <Text style={styles.captionText}>{t('Canceled')}</Text>
+                </View>
+                <View style={styles.noRefundContainer}>
+                  <Text style={styles.captionText}>{t('No refund')}</Text>
+                </View>
+              </View>
+            </>
+          ) : null}
         </View>
       </Pressable>
       <Spacer spacing={16} />
@@ -98,13 +111,21 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.caption,
   },
   cancelledContainer: {
-    backgroundColor: Theme.colors.red[300],
+    backgroundColor: Theme.colors.yellow[50],
+    borderRadius: 24,
+    paddingVertical: 2,
+    paddingHorizontal: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  refundContainer: {
+    backgroundColor: Theme.colors.orange[500],
     borderRadius: 24,
     paddingVertical: 2,
     paddingHorizontal: 8,
   },
-  refundContainer: {
-    backgroundColor: Theme.colors.orange[500],
+  noRefundContainer: {
+    backgroundColor: Theme.colors.orange[100],
     borderRadius: 24,
     paddingVertical: 2,
     paddingHorizontal: 8,

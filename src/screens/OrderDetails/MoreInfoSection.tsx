@@ -83,7 +83,7 @@ const MoreOptionsSection = () => {
 
   return (
     <View style={styles.container}>
-      {!isCancelled ? <MoreOptionsPressable label={t('Manage your order')} onPress={onPressManageOrder} /> : null}
+      {!isCancelled && !isPending && !inProgress ? <MoreOptionsPressable label={t('Manage your order')} onPress={onPressManageOrder} /> : null}
       <MoreOptionsPressable label={t('Ticket cancellation and change policy')} onPress={onPressCancelOrder} />
       <MoreOptionsPressable label={t('Useful information')} onPress={onPressInfo} />
       {!isPending && !inProgress ? <MoreOptionsPressable label={t('Billing')} onPress={onPressBilling} /> : null}

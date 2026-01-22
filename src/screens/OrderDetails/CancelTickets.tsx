@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useT } from '@transifex/react';
 import { Pressable } from 'react-native-gesture-handler';
 import { Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useMutation } from '@tanstack/react-query';
 
 import { useOrdersStore } from '@store';
 import { cancelTickets } from '@api';
@@ -24,8 +25,15 @@ const CancelTickets = ({ onClose }: CancelTicketsProps) => {
   const [selectedTickets, setSelectedTickets] = useState<number[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [step, setStep] = useState(0); // 0: selection, 1: confirmation
-
-  // Only allow selection of tickets with status 'CO' (Completed/Active)
+  const { mutate: cancelTicket } = useMutation({
+    mutationFn: cancelTickets,
+    onSuccess: (result: any) => {
+      console.log('Tickets cancelled successfully:', result);
+    },
+    onError: (err) => {
+      console.error('Error cancelling tickets:', err);
+    },
+  });
   const cancellableTickets = tickets.filter((ticket) => ticket.status === 'CO');
 
   const handleTicketPress = (ticketId: number | 'all') => {
@@ -59,7 +67,7 @@ const CancelTickets = ({ onClose }: CancelTicketsProps) => {
         .map((ticket) => ticket.id);
 
       // Call the cancel API
-      await cancelTickets(ticketIdsToCancel);
+      cancelTicket(ticketIdsToCancel);
 
       // Refresh order details and tickets
     } catch (error: any) {
@@ -118,10 +126,10 @@ const CancelTickets = ({ onClose }: CancelTicketsProps) => {
                 : t('Are you sure you want to cancel the selected free tickets?')}
             </Text>
             <Spacer spacing={16} />
-            {hasRefundableTickets && (
+            {hasRefundableTickets ? (
               <>
                 <Text style={styles.refundAmount}>
-                  {t('Refund Amount')}: €{calculateRefundAmount()}
+                  {t('Refund Amount')}: {calculateRefundAmount()}€
                 </Text>
                 <Spacer spacing={8} />
                 <Text style={styles.refundNote}>
@@ -131,11 +139,10 @@ const CancelTickets = ({ onClose }: CancelTicketsProps) => {
                 <Text style={styles.refundNote}>{t('Please allow 5-10 business days for the refund to appear')}</Text>
                 <Spacer spacing={24} />
               </>
-            )}
+            ) : null}
           </View>
         )}
       </ScrollView>
-
       <View style={styles.buttonContainer}>
         {step === 0 ? (
           <PrimaryButton
@@ -147,7 +154,7 @@ const CancelTickets = ({ onClose }: CancelTicketsProps) => {
         ) : (
           <View style={styles.confirmationButtons}>
             <View style={styles.buttonWrapper}>
-              <SecondaryButton label={t('Go back')} onPress={() => setStep(0)} isDisabled={isLoading} />
+              <SecondaryButton label={t('Cancel')} onPress={() => setStep(0)} isDisabled={isLoading} />
             </View>
             <Spacer spacing={16} horizontal />
             <View style={styles.buttonWrapper}>
