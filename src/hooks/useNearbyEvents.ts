@@ -8,7 +8,7 @@ import { useFocusEffect } from '@react-navigation/native';
 const INITIAL_RADIUS_KM = 5;
 const MAX_RADIUS_KM = 30;
 const RADIUS_INCREMENT_KM = 5;
-const MIN_EVENTS = 1;
+const MIN_EVENTS = 2;
 const MAX_EVENTS = 30;
 
 type NearbyEvent = {
