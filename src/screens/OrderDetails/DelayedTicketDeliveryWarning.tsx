@@ -1,0 +1,77 @@
+import { useT } from '@transifex/react';
+import { StyleSheet, Text, View } from 'react-native';
+
+import Spacer from '@components/Spacer';
+
+import { Theme } from '@theme';
+
+const DelayedTicketDeliveryWarning: React.FC = () => {
+  const t = useT();
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.warningContainer}>
+        <Text style={styles.semiboldText}>{t('Delayed Ticket Delivery')}</Text>
+        <Spacer spacing={4} />
+        <Text style={styles.normalText}>{t('You will get your tickets before the event starts.')}</Text>
+      </View>
+      <Spacer spacing={16} />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    paddingHorizontal: 16,
+  },
+  warningContainer: {
+    flex: 1,
+    backgroundColor: Theme.colors.purple[50],
+    paddingVertical: 8,
+    paddingLeft: 8,
+    paddingRight: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: Theme.colors.purple[500],
+  },
+  payContainer: {
+    padding: 8,
+    borderRadius: 8,
+  },
+  button: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  buttonText: {
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontSize: Theme.fonts.fontSize.body2,
+  },
+  semiboldText: {
+    color: Theme.colors.darkBlue[900],
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontSize: Theme.fonts.fontSize.body2,
+  },
+  normalText: {
+    flex: 1,
+    color: Theme.colors.darkBlue[900],
+    fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.body2,
+  },
+  purpleText: {
+    flex: 1,
+    color: Theme.colors.purple[500],
+    fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.body2,
+  },
+  greyText: {
+    flex: 1,
+    color: Theme.colors.darkBlue[300],
+    fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.body2,
+  },
+});
+
+export default DelayedTicketDeliveryWarning;
