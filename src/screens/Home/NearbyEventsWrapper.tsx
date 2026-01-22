@@ -42,8 +42,8 @@ const NearbyEventsWrapper = ({ onPressHeart, isLoading }: NearbyEventsWrapperPro
   return (
     <>
       <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: isLoading ? -16 : 0 }}>
-        <HomeSectionHeader id="nearby" title={t('Near me')} isLoading={isLoading || false} />
-        {!isLoading ?<LottieView loop source={marker} style={styles.marker} ref={lottieRef} />:null}
+        <HomeSectionHeader id="nearby" title={t('Near me')} isLoading={isLoading || loading} />
+        {!isLoading && !loading ? <LottieView loop source={marker} style={styles.marker} ref={lottieRef} /> : null}
       </View>
       <NearbyEventsSection onPressHeart={onPressHeart} isLoading={isLoading} />
     </>
