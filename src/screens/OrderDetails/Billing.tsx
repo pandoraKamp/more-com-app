@@ -15,7 +15,7 @@ const DownloadPDF = ({ label, onPress }: { label: string; onPress: () => void })
   return (
     <>
       <Pressable style={[styles.simpleRow, { paddingVertical: 4 }]} onPress={onPress}>
-        <MoreIcons name={'context'} color={Theme.colors.darkBlue[900]} size={24} />
+        <MoreIcons name={'download'} color={Theme.colors.darkBlue[900]} size={24} />
         <Spacer spacing={4} horizontal />
         <Text style={styles.normalText}>{label}</Text>
       </Pressable>
@@ -104,7 +104,7 @@ const Billing = () => {
                 {({ pressed }) => (
                   <>
                     <MoreIcons
-                      name={'context'}
+                      name={'download'}
                       color={pressed ? Theme.colors.purple[900] : Theme.colors.purple[500]}
                       size={24}
                     />

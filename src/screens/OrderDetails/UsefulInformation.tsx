@@ -29,7 +29,7 @@ const UsefulInformation = () => {
       <Spacer spacing={16} />
       <View style={styles.sectionContainer}>
         <View style={styles.row}>
-          <MoreIcons name={'heart1'} size={24} />
+          <MoreIcons name={'clock'} size={24} />
           <Spacer spacing={4} horizontal />
           <Text style={styles.semiboldText}>{t('Event Duration')}</Text>
         </View>
@@ -43,7 +43,7 @@ const UsefulInformation = () => {
         <>
           <View style={styles.sectionContainer}>
             <View style={styles.row}>
-              <MoreIcons name={'heart1'} size={24} />
+              <MoreIcons name={'intermission'} size={24} />
               <Spacer spacing={4} horizontal />
               <Text style={styles.semiboldText}>{t('Intermission')}</Text>
             </View>
@@ -59,7 +59,7 @@ const UsefulInformation = () => {
         <>
           <View style={styles.sectionContainer}>
             <View style={styles.row}>
-              <MoreIcons name={'heart1'} size={24} />
+              <MoreIcons name={'accessibility'} size={24} />
               <Spacer spacing={4} horizontal />
               <Text style={styles.semiboldText}>{t('Accessibility')}</Text>
             </View>
@@ -81,7 +81,7 @@ const UsefulInformation = () => {
       ) : null}
       <View style={styles.sectionContainer}>
         <View style={styles.row}>
-          <MoreIcons name={'heart1'} size={24} />
+          <MoreIcons name={'seating'} size={24} />
           <Spacer spacing={4} horizontal />
           <Text style={styles.semiboldText}>{t('Seating Options')}</Text>
         </View>
@@ -93,7 +93,7 @@ const UsefulInformation = () => {
       <Spacer spacing={8} />
       <View style={styles.sectionContainer}>
         <View style={styles.row}>
-          <MoreIcons name={'heart1'} size={24} />
+          <MoreIcons name={'parking'} size={24} />
           <Spacer spacing={4} horizontal />
           <Text style={styles.semiboldText}>{t('Parking')}</Text>
         </View>
@@ -106,7 +106,7 @@ const UsefulInformation = () => {
       {eventProperties?.venueMapUrl && (
         <View style={styles.sectionContainer}>
           <View style={styles.row}>
-            <MoreIcons name={'heart1'} size={24} />
+            <MoreIcons name={'location-marker'} size={24} />
             <Spacer spacing={4} horizontal />
             <Text style={styles.semiboldText}>{t('Venue location')}</Text>
           </View>

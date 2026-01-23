@@ -13,6 +13,7 @@ interface WalletButtonsProps {
 }
 
 const apple_icon = require('../../../assets/images/apple-wallet.png');
+const google_icon = require('../../../assets/images/Google-wallet.png');
 
 const WalletButtons: React.FC<WalletButtonsProps> = ({ contentId, ticketId, status }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -81,7 +82,7 @@ const WalletButtons: React.FC<WalletButtonsProps> = ({ contentId, ticketId, stat
         style={styles.googlePayButton}
         activeOpacity={0.7}
       >
-        <FastImage source={apple_icon} style={{ width: 25, height: 19 }} />
+        <FastImage source={google_icon} style={{ width: 25, height: 19 }} />
         <Spacer spacing={6} horizontal />
         <Text style={styles.buttonLabel}>{t('Add to Google Wallet')}</Text>
         {isLoading ? (

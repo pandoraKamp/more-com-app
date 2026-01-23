@@ -35,7 +35,7 @@ const StreamingSection = () => {
           <View style={styles.codeContainer}>
             <Text style={styles.normalText}>{accessCode}</Text>
             <Spacer spacing={4} horizontal />
-            <IconButton name="copy" onPress={copyToClipboard} />
+            <IconButton name="copy" onPress={copyToClipboard} size={24}/>
           </View>
           <Spacer spacing={16} horizontal />
           <PrimaryButton primaryLabel={t('Watch online')} onPress={handleWatchOnlinePress} fitContent />

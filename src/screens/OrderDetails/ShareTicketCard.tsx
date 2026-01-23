@@ -37,7 +37,7 @@ const ShareTicketCard = ({
         <MoreIcons
           name={isSelected ? 'checkbox-true' : 'checkbox-false'}
           color={isSelected ? Theme.colors.purple[500] : Theme.colors.grey[600]}
-          size={24}
+          size={20}
         />
         {mode !== 'release' ? (
           <>

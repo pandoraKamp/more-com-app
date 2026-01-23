@@ -47,32 +47,32 @@ const ManageOrder = () => {
       <Spacer spacing={16} />
       <ManageOrderOption
         label={t('Share tickets separately')}
-        icon={'context'}
+        icon={'export'}
         onPress={() => setSelectedMode(MODES.SHARE_TICKETS)}
       />
       <ManageOrderOption
         label={t('Print tickets')}
-        icon={'images'}
+        icon={'print'}
         onPress={() => setSelectedMode(MODES.PRINT_TICKETS)}
       />
       {hasProducts ? (
         <ManageOrderOption
           label={t('Print products')}
-          icon={'images'}
+          icon={'print'}
           onPress={() => setSelectedMode(MODES.PRINT_PRODUCTS)}
         />
       ) : null}
       {canCancel ? (
         <ManageOrderOption
           label={t('Cancel tickets')}
-          icon={'cross'}
+          icon={'x-circle'}
           onPress={() => setSelectedMode(MODES.CANCEL_TICKETS)}
         />
       ) : null}
       {isReleaseSeatAllowed ? (
         <ManageOrderOption
           label={t('Release seat')}
-          icon={'cross'}
+          icon={'x-circle'}
           onPress={() => setSelectedMode(MODES.RELEASE_SEAT)}
         />
       ) : null}

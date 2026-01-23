@@ -164,9 +164,9 @@ const PendingWarning = () => {
           </Text>
           <Spacer spacing={4} />
           <View style={styles.row}>
-            <PressableText label="Print" icon="images" onPress={handlePrint} isLoading={isPrinting} />
+            <PressableText label="Print" icon="print" onPress={handlePrint} isLoading={isPrinting} />
             <Spacer spacing={24} horizontal />
-            <PressableText label="Share" icon="context" onPress={handleShare} isLoading={isSharing} />
+            <PressableText label="Share" icon="export" onPress={handleShare} isLoading={isSharing} />
           </View>
         </View>
       </View>

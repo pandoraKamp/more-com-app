@@ -52,7 +52,6 @@ const TicketTitle = ({ totalTickets, currentTicket }: { totalTickets: number; cu
 
 const TicketCard = ({ ticket }: { ticket: OrderTicket }) => {
   const { selectedLanguage } = useUserStore();
-  const t = useT();
   const screenWidth = useWindowDimensions().width;
   const isCancelled = ticket.status === ORDER_STATUS.CANCELLED;
   const isPending = ticket.status === ORDER_STATUS.PENDING || ticket.status === ORDER_STATUS.IN_PROGRESS;
