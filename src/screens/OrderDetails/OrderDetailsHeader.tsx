@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
 import { IconButton } from '@components/buttons';
 
@@ -10,14 +11,27 @@ const OrderDetailsHeader = ({
   title,
   canGoBack = true,
   rightIcon,
-  rightIconOnPress
+  isLoading,
+  rightIconOnPress,
 }: {
   title?: string;
   canGoBack?: boolean;
+  isLoading: boolean;
   rightIcon?: string;
   rightIconOnPress?: () => void;
 }) => {
   const navigation = useNavigation();
+
+  if (isLoading || !title) {
+    return (
+      <SkeletonContent
+        containerStyle={[styles.container, { justifyContent: 'center' }]}
+        isLoading={true}
+        boneColor={Theme.colors.grey[600]}
+        layout={[{ key: 'switch', width: 234, height: 16, borderRadius: 4 }]}
+      />
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -32,7 +46,12 @@ const OrderDetailsHeader = ({
       <Text style={styles.title} numberOfLines={1}>
         {title ?? ''}
       </Text>
-      <IconButton name={rightIcon ?? 'context'} size={24} color={Theme.colors.darkBlue[900]} onPress={rightIconOnPress} />
+      <IconButton
+        name={rightIcon ?? 'context'}
+        size={24}
+        color={Theme.colors.darkBlue[900]}
+        onPress={rightIconOnPress}
+      />
     </View>
   );
 };

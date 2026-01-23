@@ -14,6 +14,7 @@ import ItemCard from '@components/ItemCard';
 import ItemHeader from '@components/ItemHeader';
 import { MoreIcons } from '@components/icons';
 import OrderListItemRow from '@screens/Orders/OrderListItemRow';
+import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
 import BarcodeDisplay from './BarcodeDisplay';
 import WalletButtons from './WalletButtons';
@@ -124,13 +125,34 @@ const TicketCard = ({ ticket }: { ticket: OrderTicket }) => {
   );
 };
 
-const TicketCarousel = ({ tickets }: { tickets: OrderTicket[] }) => {
+const TicketCarousel = ({ tickets, isLoading }: { tickets: OrderTicket[]; isLoading: boolean }) => {
+  const { width } = useWindowDimensions();
   const [currentTicket, setCurrentTicket] = React.useState(1);
-
   const renderTicket = (ticket: OrderTicket) => <TicketCard ticket={ticket} />;
-
   const keyExtractor = (item: OrderTicket, index: number) => `ticket-${index}-${item.barcode}`;
 
+  if (isLoading) {
+    return (
+      <SkeletonContent
+        containerStyle={[{ paddingHorizontal: 16 }]}
+        isLoading={true}
+        boneColor={Theme.colors.grey[600]}
+        layout={[
+          { key: 'title', width: 100, height: 24, borderRadius: 4 },
+          { key: 'spacer', width: 0, height: 16, borderRadius: 4 },
+          { key: 'card', width: width - 32, height: 400, borderRadius: 8 },
+        ]}
+      />
+    );
+  }
+
+  // If not loading, but no tickets, return null to avoid rendering empty carousel
+  if (!tickets || tickets.length === 0) {
+    return null;
+  }
+
+  // Render HeaderComponent here, because if tickets is empty, totalTickets should be 0.
+  // And it will be rendered conditionally above.
   const HeaderComponent = <TicketTitle totalTickets={tickets.length} currentTicket={currentTicket} />;
 
   return (

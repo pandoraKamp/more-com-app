@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
 import { useOrdersStore } from '@store';
 
@@ -27,8 +28,27 @@ const enum MoreInfoOptions {
   Organiser = 'organiser',
 }
 
-const MoreOptionsPressable = ({ label, onPress }: { label: string; onPress: () => void }) => {
-  return (
+const MoreOptionsPressable = ({
+  label,
+  isLoading,
+  onPress,
+}: {
+  label: string;
+  isLoading: boolean;
+  onPress: () => void;
+}) => {
+  return isLoading ? (
+    <>
+      <SkeletonContent
+        isLoading={isLoading}
+        layout={[{ key: 'text', width: 200, height: 24 }]}
+        containerStyle={{ flex: 1 }}
+      />
+      <Spacer spacing={10} />
+      <Divider color={Theme.colors.darkBlue[50]} />
+      <Spacer spacing={10} />
+    </>
+  ) : (
     <>
       <Pressable onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
         <Text style={styles.normalText}>{label}</Text>
@@ -41,9 +61,30 @@ const MoreOptionsPressable = ({ label, onPress }: { label: string; onPress: () =
   );
 };
 
-const MoreOptionsSection = () => {
+const ReservationDateTime = ({ isLoading }: { isLoading: boolean }) => {
   const t = useT();
   const reservationDateTime = useOrdersStore()?.orderDetails?.reservationDateTime;
+  return isLoading ? (
+    <SkeletonContent
+      isLoading={isLoading}
+      layout={[
+        { key: 'text', width: 100, height: 16 },
+        { key: 'spacer', width: 0, height: 2 },
+        { key: 'text2', width: 110, height: 16 },
+      ]}
+      containerStyle={{ flex: 1 }}
+    />
+  ) : (
+    <>
+      <Text style={styles.footerText}>{t('Reservation date')}</Text>
+      <Spacer spacing={2} />
+      <Text style={styles.semiboldText}>{dayjs(reservationDateTime).format('DD MMM YYYY, HH:mm')}</Text>
+    </>
+  );
+};
+
+const MoreOptionsSection = ({ isLoading }: { isLoading: boolean }) => {
+  const t = useT();
   const isPending = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.PENDING;
   const inProgress = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.IN_PROGRESS;
   const isCancelled = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.CANCELLED;
@@ -83,15 +124,21 @@ const MoreOptionsSection = () => {
 
   return (
     <View style={styles.container}>
-      {!isCancelled && !isPending && !inProgress ? <MoreOptionsPressable label={t('Manage your order')} onPress={onPressManageOrder} /> : null}
-      <MoreOptionsPressable label={t('Ticket cancellation and change policy')} onPress={onPressCancelOrder} />
-      <MoreOptionsPressable label={t('Useful information')} onPress={onPressInfo} />
-      {!isPending && !inProgress && !isCancelled ? <MoreOptionsPressable label={t('Billing')} onPress={onPressBilling} /> : null}
-      <MoreOptionsPressable label={t('Organiser')} onPress={onPressOrganiser} />
+      {!isCancelled && !isPending && !inProgress ? (
+        <MoreOptionsPressable label={t('Manage your order')} onPress={onPressManageOrder} isLoading={isLoading} />
+      ) : null}
+      <MoreOptionsPressable
+        label={t('Ticket cancellation and change policy')}
+        onPress={onPressCancelOrder}
+        isLoading={isLoading}
+      />
+      <MoreOptionsPressable label={t('Useful information')} onPress={onPressInfo} isLoading={isLoading} />
+      {!isPending && !inProgress && !isCancelled ? (
+        <MoreOptionsPressable label={t('Billing')} onPress={onPressBilling} isLoading={isLoading} />
+      ) : null}
+      <MoreOptionsPressable label={t('Organiser')} onPress={onPressOrganiser} isLoading={isLoading} />
       <Spacer spacing={12} />
-      <Text style={styles.footerText}>{t('Reservation date')}</Text>
-      <Spacer spacing={2} />
-      <Text style={styles.semiboldText}>{dayjs(reservationDateTime).format('DD MMM YYYY, HH:mm')}</Text>
+      <ReservationDateTime isLoading={isLoading} />
       <View style={{ width: '100%' }}>
         <ActionSheet
           ref={actionSheetRef}

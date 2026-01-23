@@ -1,5 +1,6 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { T, useT } from '@transifex/react';
+import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
 import { useOrdersStore, useUserStore } from '@store';
 
@@ -61,13 +62,27 @@ const OrderStatus = ({ status, tickets, products }: { status: string; tickets: n
   }
 };
 
-const OrderDetails = () => {
+const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
   const t = useT();
-  const status = useOrdersStore()?.orderDetails?.status || '';
-  const orderNo = useOrdersStore()?.orderDetails?.id || '';
+  const { width } = useWindowDimensions();
+  const orderDetails = useOrdersStore()?.orderDetails; // Get the object directly
+  const status = orderDetails?.status || '';
+  const orderNo = orderDetails?.id || '';
   const tickets = useOrdersStore()?.orderTickets?.length || 0;
   const products = useOrdersStore()?.orderProducts?.length || 0;
-  const isPending = status === ORDER_STATUS.PENDING || status === ORDER_STATUS.IN_PROGRESS;
+  const hasUnpaidServiceFee = orderDetails?.isUnpaidServiceFee || false;
+  const isPending = status === ORDER_STATUS.PENDING || (status === ORDER_STATUS.IN_PROGRESS && hasUnpaidServiceFee);
+
+  if (isLoading || !orderDetails) {
+    return (
+      <SkeletonContent
+        containerStyle={[{ paddingHorizontal: 16 }]}
+        isLoading={true}
+        boneColor={Theme.colors.grey[600]}
+        layout={[{ key: 'switch', width: width - 32, height: 40, borderRadius: 4 }]}
+      />
+    );
+  }
 
   return (
     <View style={{ paddingHorizontal: 16 }}>
