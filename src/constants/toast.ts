@@ -53,3 +53,13 @@ export const SearchToastTypes = {
     visibilityTime: 3000,
   },
 };
+
+export const OrderDetailsToastTypes = {
+  [TOAST_TYPES.ERROR]: {
+    type: TOAST_TYPES.ERROR,
+    text1: 'Something went wrong. Please try again.',
+    position: TOAST_POSITIONS.TOP as 'top',
+    topOffset: Platform.select({ ios: 84, android: 50 }),
+    visibilityTime: 3000,
+  },
+};
