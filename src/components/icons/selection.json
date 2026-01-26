@@ -149,11 +149,11 @@
         "isMulticolor": false,
         "isMulticolor2": false,
         "colorPermutations": { "131228125525525513333331": [{}, {}] },
-        "tags": ["intermition"],
+        "tags": ["intermission"],
         "grid": 0
       },
       "attrs": [{}, {}],
-      "properties": { "order": 29, "id": 5, "name": "intermition", "prevSize": 32, "code": 59710 },
+      "properties": { "order": 29, "id": 5, "name": "intermission", "prevSize": 32, "code": 59710 },
       "setIdx": 3,
       "setId": 1,
       "iconIdx": 5
