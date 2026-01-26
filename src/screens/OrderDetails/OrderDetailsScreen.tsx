@@ -182,7 +182,7 @@ const OrderDetailsScreen = ({ navigation }) => {
     refetchOnWindowFocus: 'always',
   });
 
-  const {} = useQuery({
+  const { isLoading: isProducersLoading, isFetching: isProducersFetching } = useQuery({
     queryKey: ['orderProducers', orderDetails?.eventGroupCode, orderDetails?.producerId],
     queryFn: () => getProducers(orderDetails?.eventGroupCode, orderDetails?.producerId),
     select: mapOrderProducersInfo,
@@ -195,7 +195,7 @@ const OrderDetailsScreen = ({ navigation }) => {
     refetchOnWindowFocus: 'always',
   });
 
-  const {} = useQuery({
+  const { isLoading: isEventPropertiesLoading, isFetching: isEventPropertiesFetching } = useQuery({
     queryKey: ['eventProperties', orderDetails?.eventId],
     queryFn: () => getEventProperties(orderDetails?.eventId),
     select: mapEventProperties,
@@ -214,7 +214,7 @@ const OrderDetailsScreen = ({ navigation }) => {
     const isOrderInProgress = orderDetails?.status === ORDER_STATUS.IN_PROGRESS;
 
     // Keep showing skeleton until:
-    // 1. All queries have finished loading AND refetching
+    // 1. All queries have finished loading AND refetching (including dependent queries)
     // 2. Order status is COMPLETED (with fresh data from the refetch)
     // 3. We're not in the middle of a transition
     const allQueriesSettled =
@@ -223,20 +223,24 @@ const OrderDetailsScreen = ({ navigation }) => {
       !isProductsLoading &&
       !isOrderDetailsFetching &&
       !isTicketsFetching &&
-      !isProductsFetching;
+      !isProductsFetching &&
+      !isProducersLoading &&
+      !isProducersFetching &&
+      !isEventPropertiesLoading &&
+      !isEventPropertiesFetching;
 
     // If all queries settled and order is completed, mark transition as done
     if (allQueriesSettled && isOrderCompleted && isTransitioningRef.current) {
       isTransitioningRef.current = false;
     }
 
-    const shouldHideSkeleton = allQueriesSettled && isOrderCompleted && !isTransitioningRef.current;
-
-    if (shouldHideSkeleton) {
-      setShowSkeleton(false);
-    } else if (isOrderInProgress || !allQueriesSettled || isTransitioningRef.current) {
-      // Keep showing skeleton if still polling, queries loading, refetching, or transitioning
+    // Update skeleton state based on conditions
+    if (isOrderInProgress || !allQueriesSettled || isTransitioningRef.current) {
       setShowSkeleton(true);
+    } else {
+      // All queries settled and not transitioning - hide skeleton regardless of order status
+      // (works for completed, cancelled, pending orders)
+      setShowSkeleton(false);
     }
   }, [
     isOrderDetailsLoading,
@@ -245,6 +249,10 @@ const OrderDetailsScreen = ({ navigation }) => {
     isOrderDetailsFetching,
     isTicketsFetching,
     isProductsFetching,
+    isProducersLoading,
+    isProducersFetching,
+    isEventPropertiesLoading,
+    isEventPropertiesFetching,
     orderDetails?.status,
   ]);
 
