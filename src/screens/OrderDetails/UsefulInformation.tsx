@@ -1,18 +1,52 @@
 import { StyleSheet, Text, View, Linking, ScrollView, Platform } from 'react-native';
 import { useT } from '@transifex/react';
 import WebView from 'react-native-webview';
+import { useQuery } from '@tanstack/react-query';
+import Toast from 'react-native-toast-message';
 
 import { useOrdersStore } from '@store';
+import { getEventProperties } from '@api';
+import { mapEventProperties } from '../../mappings/getOrderDetails';
 
 import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
 import { ACCESSIBILITY_OPTIONS } from '../../constants/search';
+import { OrderDetailsToastTypes } from '../../constants/toast';
+import { TOAST_TYPES } from '@components/toasts/toastTypes';
+import UsefulInformationSkeleton from './UsefulInformationSkeleton';
 
-const UsefulInformation = () => {
+const UsefulInformation = ({ onClose }: { onClose: () => void }) => {
   const t = useT();
+  const orderDetails = useOrdersStore()?.orderDetails;
   const eventProperties = useOrdersStore()?.eventProperties;
+  const setEventProperties = useOrdersStore((state) => state.setEventProperties);
+
+  const { isLoading } = useQuery({
+    queryKey: ['eventProperties', orderDetails?.eventId],
+    queryFn: () => {
+      if (!orderDetails?.eventId) {
+        throw new Error('No event ID');
+      }
+      return getEventProperties(orderDetails.eventId);
+    },
+    select: mapEventProperties,
+    enabled: !!orderDetails?.eventId && !eventProperties,
+    retry: 2,
+    onSuccess: (data) => {
+      setEventProperties(data);
+    },
+    onError: () => {
+      onClose();
+      Toast.show(OrderDetailsToastTypes[TOAST_TYPES.ERROR]);
+    },
+  });
+
+  // Show skeleton while loading
+  if (!eventProperties || isLoading) {
+    return <UsefulInformationSkeleton />;
+  }
 
   const handleWebViewNavigation = (request: any) => {
     // If user clicks "Open in Google Maps" or any external link

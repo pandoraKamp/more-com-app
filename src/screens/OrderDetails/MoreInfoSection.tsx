@@ -97,6 +97,10 @@ const MoreOptionsSection = ({ isLoading }: { isLoading: boolean }) => {
     setCurrentSelected(null);
   };
 
+  const handleCloseDrawer = () => {
+    onDismiss();
+  };
+
   const onPressManageOrder = () => {
     setCurrentSelected(MoreInfoOptions.Manage);
     actionSheetRef.current?.show();
@@ -152,7 +156,7 @@ const MoreOptionsSection = ({ isLoading }: { isLoading: boolean }) => {
           <View style={[styles.actionSheetContainer, { maxHeight: useWindowDimensions()?.height - 200 }]}>
             {currentSelected === MoreInfoOptions.Manage ? <ManageOrder /> : null}
             {currentSelected === MoreInfoOptions.Cancel ? <CancellationPolicy /> : null}
-            {currentSelected === MoreInfoOptions.Info ? <UsefulInformation /> : null}
+            {currentSelected === MoreInfoOptions.Info ? <UsefulInformation onClose={handleCloseDrawer} /> : null}
             {currentSelected === MoreInfoOptions.Billing ? <Billing /> : null}
             {currentSelected === MoreInfoOptions.Organiser ? <Organiser /> : null}
           </View>
