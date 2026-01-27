@@ -158,7 +158,7 @@ const MoreOptionsSection = ({ isLoading }: { isLoading: boolean }) => {
             {currentSelected === MoreInfoOptions.Cancel ? <CancellationPolicy /> : null}
             {currentSelected === MoreInfoOptions.Info ? <UsefulInformation onClose={handleCloseDrawer} /> : null}
             {currentSelected === MoreInfoOptions.Billing ? <Billing /> : null}
-            {currentSelected === MoreInfoOptions.Organiser ? <Organiser /> : null}
+            {currentSelected === MoreInfoOptions.Organiser ? <Organiser onClose={handleCloseDrawer} /> : null}
           </View>
         </ActionSheet>
       </View>
