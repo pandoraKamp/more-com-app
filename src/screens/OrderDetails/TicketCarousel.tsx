@@ -132,16 +132,59 @@ const TicketCarousel = ({ tickets, isLoading }: { tickets: OrderTicket[]; isLoad
 
   if (isLoading) {
     return (
-      <SkeletonContent
-        containerStyle={[{ paddingHorizontal: 16 }]}
-        isLoading={true}
-        boneColor={Theme.colors.grey[600]}
-        layout={[
-          { key: 'title', width: 100, height: 24, borderRadius: 4 },
-          { key: 'spacer', width: 0, height: 16, borderRadius: 4 },
-          { key: 'card', width: width - 32, height: 400, borderRadius: 8 },
-        ]}
-      />
+      <View style={{ paddingHorizontal: 16 }}>
+        <SkeletonContent
+          containerStyle={[{ flex: 1 }]}
+          isLoading={true}
+          boneColor={Theme.colors.grey[600]}
+          layout={[{ key: 'title', width: 124, height: 24, borderRadius: 4, marginBottom: 16 }]}
+        />
+        <View style={styles.container}>
+          <View style={styles.simpleRow}>
+            <SkeletonContent
+              containerStyle={{ left: 0 }}
+              isLoading={true}
+              boneColor={Theme.colors.grey[600]}
+              layout={[{ key: 'image', width: 84, height: 84, borderRadius: 4 }]}
+            />
+            <Spacer spacing={8} horizontal />
+            <View>
+              <SkeletonContent
+                containerStyle={{ left: 0 }}
+                isLoading={true}
+                boneColor={Theme.colors.grey[600]}
+                layout={[{ key: 'title', width: 176, height: 16, borderRadius: 4 }]}
+              />
+              <View style={{ flexGrow: 1 }} />
+              <SkeletonContent
+                containerStyle={{ left: 0 }}
+                isLoading={true}
+                boneColor={Theme.colors.grey[600]}
+                layout={[{ key: 'subtitle1', width: 176, height: 16, borderRadius: 4 }]}
+              />
+              <Spacer spacing={4} />
+              <SkeletonContent
+                containerStyle={{ left: 0 }}
+                isLoading={true}
+                boneColor={Theme.colors.grey[600]}
+                layout={[{ key: 'subtitle2', width: 176, height: 16, borderRadius: 4 }]}
+              />
+            </View>
+          </View>
+          <Spacer spacing={16} />
+          <SkeletonContent
+            containerStyle={{ left: 0 }}
+            isLoading={true}
+            boneColor={Theme.colors.grey[600]}
+            layout={[
+              { key: 'label1', width: 176, height: 16, borderRadius: 4, marginBottom: 4 },
+              { key: 'label2', width: 176, height: 16, borderRadius: 4, marginBottom: 4 },
+              { key: 'label3', width: 176, height: 16, borderRadius: 4, marginBottom: 4 },
+              { key: 'label4', width: 176, height: 16, borderRadius: 4, marginBottom: 4 },
+            ]}
+          />
+        </View>
+      </View>
     );
   }
 
@@ -167,6 +210,11 @@ const TicketCarousel = ({ tickets, isLoading }: { tickets: OrderTicket[]; isLoad
 };
 
 const styles = StyleSheet.create({
+  container: {
+    padding: 8,
+    borderRadius: 8,
+    backgroundColor: Theme.colors.white,
+  },
   ticketText: {
     flex: 1,
     fontFamily: Theme.fonts.fontFamily.normal,

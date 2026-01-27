@@ -75,12 +75,14 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
 
   if (isLoading || !orderDetails) {
     return (
-      <SkeletonContent
-        containerStyle={[{ paddingHorizontal: 16 }]}
-        isLoading={true}
-        boneColor={Theme.colors.grey[600]}
-        layout={[{ key: 'switch', width: width - 32, height: 40, borderRadius: 4 }]}
-      />
+      <View style={{ paddingHorizontal: 16 }}>
+        <SkeletonContent
+          containerStyle={styles.orderDetailsContainer}
+          isLoading={true}
+          boneColor={Theme.colors.grey[600]}
+          layout={[{ key: 'switch', width: 176, height: 24, borderRadius: 4 }]}
+        />
+      </View>
     );
   }
 

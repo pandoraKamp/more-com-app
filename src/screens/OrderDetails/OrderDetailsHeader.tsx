@@ -24,12 +24,21 @@ const OrderDetailsHeader = ({
 
   if (isLoading || !title) {
     return (
-      <SkeletonContent
-        containerStyle={[styles.container, { justifyContent: 'center' }]}
-        isLoading={true}
-        boneColor={Theme.colors.grey[600]}
-        layout={[{ key: 'switch', width: 234, height: 16, borderRadius: 4 }]}
-      />
+      <View style={styles.container}>
+        <IconButton
+          name={'chevron-left'}
+          size={24}
+          color={Theme.colors.darkBlue[900]}
+          onPress={() => navigation.goBack()}
+        />
+        <SkeletonContent
+          containerStyle={[{ left: 0 }]}
+          isLoading={true}
+          boneColor={Theme.colors.grey[600]}
+          layout={[{ key: 'switch', width: 176, height: 16, borderRadius: 4 }]}
+        />
+        <View />
+      </View>
     );
   }
 

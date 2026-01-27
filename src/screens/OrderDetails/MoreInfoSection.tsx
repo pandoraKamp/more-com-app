@@ -28,27 +28,24 @@ const enum MoreInfoOptions {
   Organiser = 'organiser',
 }
 
-const MoreOptionsPressable = ({
-  label,
-  isLoading,
-  onPress,
-}: {
-  label: string;
-  isLoading: boolean;
-  onPress: () => void;
-}) => {
-  return isLoading ? (
+const MoreOptionsSkeleton = () => {
+  return (
     <>
       <SkeletonContent
-        isLoading={isLoading}
-        layout={[{ key: 'text', width: 200, height: 24 }]}
+        isLoading={true}
+        layout={[{ key: 'text', width: 176, height: 16 }]}
+        boneColor={Theme.colors.grey[600]}
         containerStyle={{ flex: 1 }}
       />
       <Spacer spacing={10} />
       <Divider color={Theme.colors.darkBlue[50]} />
       <Spacer spacing={10} />
     </>
-  ) : (
+  );
+};
+
+const MoreOptionsPressable = ({ label, onPress }: { label: string; onPress: () => void }) => {
+  return (
     <>
       <Pressable onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
         <Text style={styles.normalText}>{label}</Text>
@@ -64,17 +61,22 @@ const MoreOptionsPressable = ({
 const ReservationDateTime = ({ isLoading }: { isLoading: boolean }) => {
   const t = useT();
   const reservationDateTime = useOrdersStore()?.orderDetails?.reservationDateTime;
-  return isLoading ? (
-    <SkeletonContent
-      isLoading={isLoading}
-      layout={[
-        { key: 'text', width: 100, height: 16 },
-        { key: 'spacer', width: 0, height: 2 },
-        { key: 'text2', width: 110, height: 16 },
-      ]}
-      containerStyle={{ flex: 1 }}
-    />
-  ) : (
+
+  if (isLoading) {
+    return (
+      <SkeletonContent
+        isLoading={isLoading}
+        layout={[
+          { key: 'text', width: 176, height: 16, marginBottom: 4 },
+          { key: 'text2', width: 176, height: 16 },
+        ]}
+        boneColor={Theme.colors.grey[600]}
+        containerStyle={{ flex: 1 }}
+      />
+    );
+  }
+
+  return (
     <>
       <Text style={styles.footerText}>{t('Reservation date')}</Text>
       <Spacer spacing={2} />
@@ -91,7 +93,7 @@ const MoreOptionsSection = ({ isLoading, contentId }: { isLoading: boolean; cont
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const [currentSelected, setCurrentSelected] = useState<MoreInfoOptions | null>(null);
   const top = useSafeAreaInsets()?.top;
-
+  const windowHeight = useWindowDimensions()?.height;
   const onDismiss = () => {
     actionSheetRef.current?.hide();
     setCurrentSelected(null);
@@ -126,21 +128,31 @@ const MoreOptionsSection = ({ isLoading, contentId }: { isLoading: boolean; cont
     actionSheetRef.current?.show();
   };
 
+  if (isLoading) {
+    return (
+      <View style={styles.container}>
+        <MoreOptionsSkeleton />
+        <MoreOptionsSkeleton />
+        <MoreOptionsSkeleton />
+        <MoreOptionsSkeleton />
+        <MoreOptionsSkeleton />
+        <Spacer spacing={12} />
+        <ReservationDateTime isLoading={true} />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       {!isCancelled && !isPending && !inProgress ? (
-        <MoreOptionsPressable label={t('Manage your order')} onPress={onPressManageOrder} isLoading={isLoading} />
+        <MoreOptionsPressable label={t('Manage your order')} onPress={onPressManageOrder} />
       ) : null}
-      <MoreOptionsPressable
-        label={t('Ticket cancellation and change policy')}
-        onPress={onPressCancelOrder}
-        isLoading={isLoading}
-      />
-      <MoreOptionsPressable label={t('Useful information')} onPress={onPressInfo} isLoading={isLoading} />
+      <MoreOptionsPressable label={t('Ticket cancellation and change policy')} onPress={onPressCancelOrder} />
+      <MoreOptionsPressable label={t('Useful information')} onPress={onPressInfo} />
       {!isPending && !inProgress && !isCancelled ? (
-        <MoreOptionsPressable label={t('Billing')} onPress={onPressBilling} isLoading={isLoading} />
+        <MoreOptionsPressable label={t('Billing')} onPress={onPressBilling} />
       ) : null}
-      <MoreOptionsPressable label={t('Organiser')} onPress={onPressOrganiser} isLoading={isLoading} />
+      <MoreOptionsPressable label={t('Organiser')} onPress={onPressOrganiser} />
       <Spacer spacing={12} />
       <ReservationDateTime isLoading={isLoading} />
       <View style={{ width: '100%' }}>
@@ -153,7 +165,7 @@ const MoreOptionsSection = ({ isLoading, contentId }: { isLoading: boolean; cont
           safeAreaInsets={{ top, bottom: 0, left: 0, right: 0 }}
         >
           <Spacer spacing={20} />
-          <View style={[styles.actionSheetContainer, { maxHeight: useWindowDimensions()?.height - 200 }]}>
+          <View style={[styles.actionSheetContainer, { maxHeight: windowHeight - 200 }]}>
             {currentSelected === MoreInfoOptions.Manage ? <ManageOrder /> : null}
             {currentSelected === MoreInfoOptions.Cancel ? <CancellationPolicy /> : null}
             {currentSelected === MoreInfoOptions.Info ? <UsefulInformation onClose={handleCloseDrawer} /> : null}
