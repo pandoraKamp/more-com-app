@@ -1,15 +1,22 @@
 import { useState } from 'react';
 import { useT } from '@transifex/react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useQuery } from '@tanstack/react-query';
+import Toast from 'react-native-toast-message';
+import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
 import { useOrdersStore } from '@store';
-import { downloadAndShareReceipt, getInvoicePdfUrl, normalizeReceiptUrl } from '@utils/pdfHelpers';
+import { downloadAndShareReceipt, getInvoicePdfUrl } from '@utils/pdfHelpers';
+import { getOrderPayment } from '@api';
+import { mapOrderPayment } from '../../mappings/getOrderDetails';
 
 import Spacer from '@components/Spacer';
 import Divider from '@components/Divider';
 import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
+import { OrderDetailsToastTypes } from '../../constants/toast';
+import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
 const DownloadPDF = ({ label, onPress }: { label: string; onPress: () => void }) => {
   return (
@@ -24,11 +31,72 @@ const DownloadPDF = ({ label, onPress }: { label: string; onPress: () => void })
   );
 };
 
-const Billing = () => {
+const Billing = ({ contentId, onClose }: { contentId: string; onClose: () => void }) => {
   const t = useT();
   const orderPayment = useOrdersStore()?.orderPayment;
+  const setOrderPayment = useOrdersStore((state) => state.setOrderPayment);
   const hasDownloadablePdf = orderPayment?.hasTicketsReceiptPdf || orderPayment?.hasServiceFeeReceiptPdf;
   const [showPdfOptions, setShowPdfOptions] = useState(false);
+
+  const { isLoading } = useQuery({
+    queryKey: ['orderPayment', contentId],
+    queryFn: () => getOrderPayment(contentId),
+    select: mapOrderPayment,
+    enabled: !!contentId && !orderPayment,
+    retry: 2,
+    onSuccess: (data) => {
+      setOrderPayment(data);
+    },
+    onError: () => {
+      onClose();
+      Toast.show(OrderDetailsToastTypes[TOAST_TYPES.ERROR]);
+    },
+  });
+
+  // Show skeleton while loading
+  if (isLoading || !orderPayment) {
+    return (
+      <View style={{ width: '100%' }}>
+        <SkeletonContent
+          isLoading={true}
+          boneColor={Theme.colors.grey[300]}
+          containerStyle={{ width: '100%' }}
+          layout={[{ key: 'title', width: 124, height: 24, marginBottom: 16 }]}
+        />
+        <View style={styles.sectionContainer}>
+          <SkeletonContent
+            isLoading={true}
+            boneColor={Theme.colors.grey[300]}
+            containerStyle={styles.row}
+            layout={[
+              { key: 'section', width: 216, height: 16, marginBottom: 8 },
+              { key: 'button', width: 57, height: 16 },
+            ]}
+          />
+          <SkeletonContent
+            isLoading={true}
+            boneColor={Theme.colors.grey[300]}
+            containerStyle={styles.row}
+            layout={[
+              { key: 'section', width: 216, height: 16, marginBottom: 8 },
+              { key: 'button', width: 57, height: 16, marginBottom: 8 },
+            ]}
+          />
+          <Divider />
+          <SkeletonContent
+            isLoading={true}
+            boneColor={Theme.colors.grey[300]}
+            containerStyle={styles.row}
+            layout={[
+              { key: 'section', width: 216, height: 16, marginTop: 16 },
+              { key: 'button', width: 57, height: 16, marginTop: 16 },
+            ]}
+          />
+        </View>
+        <Spacer spacing={Platform.OS === 'ios' ? 48 : 32} />
+      </View>
+    );
+  }
 
   const handleDownloadReceipt = async (receiptType: 'ticket' | 'service_fee' | 'donation') => {
     if (!orderPayment) {

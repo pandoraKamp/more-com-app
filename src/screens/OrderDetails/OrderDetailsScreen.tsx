@@ -368,7 +368,7 @@ const OrderDetailsScreen = ({ navigation }) => {
         <TicketCarousel tickets={orderTickets || []} isLoading={showSkeleton} />
         {orderProducts && orderProducts.length > 0 ? <ProductCarousel products={orderProducts} /> : null}
         <Spacer spacing={24} />
-        <MoreInfoSection isLoading={showSkeleton} />
+        <MoreInfoSection isLoading={showSkeleton} contentId={contentId} />
         <Spacer spacing={56} />
       </ScrollView>
     </Container>

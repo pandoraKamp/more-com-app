@@ -83,7 +83,7 @@ const ReservationDateTime = ({ isLoading }: { isLoading: boolean }) => {
   );
 };
 
-const MoreOptionsSection = ({ isLoading }: { isLoading: boolean }) => {
+const MoreOptionsSection = ({ isLoading, contentId }: { isLoading: boolean; contentId: string }) => {
   const t = useT();
   const isPending = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.PENDING;
   const inProgress = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.IN_PROGRESS;
@@ -157,7 +157,7 @@ const MoreOptionsSection = ({ isLoading }: { isLoading: boolean }) => {
             {currentSelected === MoreInfoOptions.Manage ? <ManageOrder /> : null}
             {currentSelected === MoreInfoOptions.Cancel ? <CancellationPolicy /> : null}
             {currentSelected === MoreInfoOptions.Info ? <UsefulInformation onClose={handleCloseDrawer} /> : null}
-            {currentSelected === MoreInfoOptions.Billing ? <Billing /> : null}
+            {currentSelected === MoreInfoOptions.Billing ? <Billing contentId={contentId} onClose={handleCloseDrawer} /> : null}
             {currentSelected === MoreInfoOptions.Organiser ? <Organiser onClose={handleCloseDrawer} /> : null}
           </View>
         </ActionSheet>
