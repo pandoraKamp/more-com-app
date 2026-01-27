@@ -34,7 +34,7 @@ const ManageOrderOption = ({ label, icon, onPress }: { label: string; icon: stri
   );
 };
 
-const ManageOrder = () => {
+const ManageOrder = ({ onClose }: { onClose: () => void }) => {
   const t = useT();
   const canCancel = useOrdersStore()?.orderDetails?.allowCancel ?? false;
   const isReleaseSeatAllowed = useOrdersStore()?.orderDetails?.isReleaseSeatAllowed ?? false;
@@ -79,13 +79,12 @@ const ManageOrder = () => {
       <Spacer spacing={Platform.OS === 'ios' ? 48 : 32} />
     </>
   ) : selectedMode === MODES.SHARE_TICKETS ? (
-    <ShareTickets />
+    <ShareTickets onClose={onClose}/>
   ) : selectedMode === MODES.PRINT_TICKETS ? (
-    <PrintTickets mode={'tickets'} />
+    <PrintTickets mode={'tickets'} onClose={onClose} />
   ) : selectedMode === MODES.PRINT_PRODUCTS ? (
-    <PrintTickets mode={'products'} />
+    <PrintTickets mode={'products'} onClose={onClose} />
   ) : selectedMode === MODES.CANCEL_TICKETS ? (
-    // Lazy load CancelTickets component
     <CancelTickets />
   ) : null;
 };

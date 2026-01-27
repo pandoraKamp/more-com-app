@@ -166,7 +166,7 @@ const MoreOptionsSection = ({ isLoading, contentId }: { isLoading: boolean; cont
         >
           <Spacer spacing={20} />
           <View style={[styles.actionSheetContainer, { maxHeight: windowHeight - 200 }]}>
-            {currentSelected === MoreInfoOptions.Manage ? <ManageOrder /> : null}
+            {currentSelected === MoreInfoOptions.Manage ? <ManageOrder onClose={handleCloseDrawer}/> : null}
             {currentSelected === MoreInfoOptions.Cancel ? <CancellationPolicy /> : null}
             {currentSelected === MoreInfoOptions.Info ? <UsefulInformation onClose={handleCloseDrawer} /> : null}
             {currentSelected === MoreInfoOptions.Billing ? <Billing contentId={contentId} onClose={handleCloseDrawer} /> : null}

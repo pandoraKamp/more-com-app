@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useT } from '@transifex/react';
+import Toast from 'react-native-toast-message';
 import { Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { useOrdersStore } from '@store';
@@ -11,8 +12,10 @@ import ShareTicketCard from './ShareTicketCard';
 
 import { Theme } from '@theme';
 import { ORDER_STATUS } from '../../constants/orderDetails';
+import { TOAST_TYPES } from '@components/toasts/toastTypes';
+import { OrderDetailsToastTypes } from '../../constants/toast';
 
-const ShareTickets = () => {
+const ShareTickets = ({ onClose }: { onClose: () => void }) => {
   const t = useT();
   const tickets = useOrdersStore()?.orderTickets ?? [];
   const [selectedTickets, setSelectedTickets] = useState<Number[]>([]);
@@ -40,8 +43,8 @@ const ShareTickets = () => {
 
       await downloadAndShareTickets(contentId, travelBaseUrl, selectedIds, printAll);
     } catch (error) {
-      console.error('[Print] Error printing:', error);
-      // Error already handled in helper functions, no need to show another alert
+      onClose();
+      Toast.show(OrderDetailsToastTypes[TOAST_TYPES.ERROR]);
     } finally {
       setIsLoading(false);
     }

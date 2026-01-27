@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useT } from '@transifex/react';
 import { Pressable } from 'react-native-gesture-handler';
-import { Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View, Alert } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import Toast from 'react-native-toast-message';
 
 import { useOrdersStore } from '@store';
 import { downloadAndPrintTickets, downloadAndPrintProducts } from '@utils/pdfHelpers';
@@ -12,8 +13,10 @@ import ShareTicketCard from './ShareTicketCard';
 
 import { Theme } from '@theme';
 import { ORDER_STATUS } from '../../constants/orderDetails';
+import { OrderDetailsToastTypes } from '../../constants/toast';
+import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
-const PrintTickets = ({ mode }: { mode: 'tickets' | 'products' }) => {
+const PrintTickets = ({ mode, onClose }: { mode: 'tickets' | 'products'; onClose: () => void }) => {
   const t = useT();
   const tickets = useOrdersStore()?.orderTickets ?? [];
   const products = useOrdersStore()?.orderProducts ?? [];
@@ -58,7 +61,8 @@ const PrintTickets = ({ mode }: { mode: 'tickets' | 'products' }) => {
         await downloadAndPrintProducts(contentId, tellerBaseUrl, selectedIds, printAll);
       }
     } catch (error) {
-      console.error('[Print] Error printing:', error);
+      onClose();
+      Toast.show(OrderDetailsToastTypes[TOAST_TYPES.ERROR]);
     } finally {
       setIsLoading(false);
     }
