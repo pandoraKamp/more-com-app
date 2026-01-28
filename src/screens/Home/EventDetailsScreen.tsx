@@ -55,6 +55,8 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const { selectedLanguage, selectedCountry } = useUserStore();
   const selectedCode = useMemo(() => selectedLanguage.code, [selectedLanguage]);
   const { setFavourites } = useEventStore();
+  const isOrderUrl = (urlToCheck: string | undefined) =>
+    urlToCheck?.includes('order-details') || urlToCheck?.includes('order-history');
   // Get event ID from route params (from deep link)
   const urlFromRoute = useMemo(() => {
     if (!route?.params) return undefined;
@@ -119,9 +121,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const [webViewKey, setWebViewKey] = useState(0);
   const [showError, setShowError] = useState(false);
   const [isFromCheckout, setIsFromCheckout] = useState(false);
-  // Helper function to check if URL is order-related (order-details or order-history)
-  const isOrderUrl = (urlToCheck: string | undefined) =>
-    urlToCheck?.includes('order-details') || urlToCheck?.includes('order-history');
   // Track if we've navigated to a non-order-details page in this session
   const hasVisitedNonOrderDetails = useRef(!isOrderUrl(url));
   // Track if we're in the OrdersStack (route name is 'OrderDetails')
@@ -828,12 +827,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
             const isNowOnOrderPage = isOrderUrl(e.url);
             const isComingFromPayment = currentUrl.includes('payment');
 
-            if (
-              wasNotOnOrderPage &&
-              isNowOnOrderPage &&
-              isComingFromPayment &&
-              hasVisitedNonOrderDetails.current
-            ) {
+            if (wasNotOnOrderPage && isNowOnOrderPage && isComingFromPayment && hasVisitedNonOrderDetails.current) {
               setIsFromCheckout(true);
             }
 
