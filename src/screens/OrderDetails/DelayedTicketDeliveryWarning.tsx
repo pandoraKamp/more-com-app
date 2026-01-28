@@ -4,16 +4,26 @@ import { StyleSheet, Text, View } from 'react-native';
 import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
+import { MoreIcons } from '@components/icons';
 
-const DelayedTicketDeliveryWarning: React.FC = () => {
+const DelayedTicketDeliveryWarning = ({ isLoading = true }: { isLoading: boolean }) => {
   const t = useT();
+
+  if (isLoading) {
+    return null;
+  }
 
   return (
     <View style={styles.container}>
       <View style={styles.warningContainer}>
-        <Text style={styles.semiboldText}>{t('Delayed Ticket Delivery')}</Text>
-        <Spacer spacing={4} />
-        <Text style={styles.normalText}>{t('You will get your tickets before the event starts.')}</Text>
+        <View style={{ height: 24, width: 24, justifyContent: 'center' }}>
+          <MoreIcons name={'c-check-4'} color={Theme.colors.purple[700]} size={13} />
+        </View>
+        <View>
+          <Text style={styles.semiboldText}>{t('Delayed Ticket Delivery')}</Text>
+          <Spacer spacing={4} />
+          <Text style={styles.normalText}>{t('You will get your tickets before the event starts.')}</Text>
+        </View>
       </View>
       <Spacer spacing={16} />
     </View>
@@ -27,6 +37,7 @@ const styles = StyleSheet.create({
   },
   warningContainer: {
     flex: 1,
+    flexDirection: 'row',
     backgroundColor: Theme.colors.purple[50],
     paddingVertical: 8,
     paddingLeft: 8,

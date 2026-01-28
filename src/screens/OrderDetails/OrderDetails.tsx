@@ -35,6 +35,15 @@ const Tickets = ({ tickets, products }: { tickets: number; products: number }) =
 };
 const OrderStatus = ({ status, tickets, products }: { status: string; tickets: number; products: number }) => {
   const t = useT();
+  const hasDelayedTicketDelivery = useOrdersStore()?.eventProperties?.ticketDeliveryDelay ?? false;
+
+  if (status === ORDER_STATUS.COMPLETED && hasDelayedTicketDelivery) {
+    return (
+      <View style={styles.delayedContainer}>
+        <Text style={styles.whiteText}>{t('Delayed ticket delivery')}</Text>
+      </View>
+    );
+  }
 
   switch (status) {
     case ORDER_STATUS.COMPLETED:
@@ -72,6 +81,7 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
   const products = useOrdersStore()?.orderProducts?.length || 0;
   const hasUnpaidServiceFee = orderDetails?.isUnpaidServiceFee || false;
   const isPending = status === ORDER_STATUS.PENDING || (status === ORDER_STATUS.IN_PROGRESS && hasUnpaidServiceFee);
+  const hasDelayedTicketDelivery = useOrdersStore()?.eventProperties?.ticketDeliveryDelay ?? false;
 
   if (isLoading || !orderDetails) {
     return (
@@ -93,7 +103,7 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
           <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
           <OrderStatus status={status} tickets={tickets} products={products} />
         </View>
-        {isPending ? (
+        {isPending || hasDelayedTicketDelivery ? (
           <>
             <Spacer spacing={4} />
             <Tickets tickets={tickets} products={products} />
@@ -141,6 +151,12 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     paddingHorizontal: 8,
     backgroundColor: Theme.colors.orange[500],
+  },
+  delayedContainer: {
+    borderRadius: 4,
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+    backgroundColor: Theme.colors.purple[700],
   },
   whiteText: {
     fontFamily: Theme.fonts.fontFamily.normal,
