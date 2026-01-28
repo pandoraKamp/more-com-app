@@ -49,13 +49,19 @@
                 <data android:scheme="morecom" />
             </intent-filter>
 
-            <!-- Universal links -->
+            <!-- Universal links for ticket event pages -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="more.com" />
-                <data android:scheme="https" android:host="www.more.com" />
+                <data android:scheme="https" android:host="more.com" android:pathPattern="/tickets/.*/.*" />
+                <data android:scheme="https" android:host="more.com" android:pathPattern="/..-../tickets/.*/.*" />
+                <data android:scheme="https" android:host="www.more.com" android:pathPattern="/tickets/.*/.*" />
+                <data android:scheme="https" android:host="www.more.com" android:pathPattern="/..-../tickets/.*/.*" />
+                <data android:scheme="https" android:host="preview.more.com" android:pathPattern="/tickets/.*/.*" />
+                <data android:scheme="https" android:host="preview.more.com" android:pathPattern="/..-../tickets/.*/.*" />
+                <data android:scheme="https" android:host="preview-moreapp.more.com" android:pathPattern="/tickets/.*/.*" />
+                <data android:scheme="https" android:host="preview-moreapp.more.com" android:pathPattern="/..-../tickets/.*/.*" />
             </intent-filter>
 
             <meta-data
