@@ -65,7 +65,6 @@ const OrderDetailsScreen = ({ navigation }) => {
   const isStreaming = useOrdersStore()?.orderDetails?.isStreaming;
   const hasProducts = (useOrdersStore()?.orderDetails?.productsCount ?? 0) > 0;
   const hasDelayedTicketDelivery = useOrdersStore()?.eventProperties?.ticketDeliveryDelay ?? false;
-  const [showSkeleton, setShowSkeleton] = useState(true);
   const [isError, setIsError] = useState(false);
   // Track previous status to detect changes (for triggering refetch when status changes)
   const previousStatusRef = useRef<string | null>(null);
@@ -73,11 +72,10 @@ const OrderDetailsScreen = ({ navigation }) => {
   const isTransitioningRef = useRef(false);
   const clearOrderDetails = useOrdersStore((state) => state.clearOrderDetails);
 
-  // When contentId changes, reset loading state and clear store
+  // When contentId changes, reset refs
   useEffect(() => {
-    setShowSkeleton(true);
-    isTransitioningRef.current = false; // Reset transitioning state for new order
-    previousStatusRef.current = null; // Reset previous status
+    isTransitioningRef.current = false;
+    previousStatusRef.current = null;
   }, [contentId]);
 
   // Get store setters
@@ -94,7 +92,6 @@ const OrderDetailsScreen = ({ navigation }) => {
 
   const {
     isLoading: isOrderDetailsLoading,
-    isFetching: isOrderDetailsFetching,
     isError: isOrderDetailsError,
     refetch: refetchOrderDetails,
   } = useQuery({
@@ -110,7 +107,6 @@ const OrderDetailsScreen = ({ navigation }) => {
     },
     onError: () => {
       setIsError(true);
-      setShowSkeleton(false);
     },
     refetchOnMount: 'always',
     refetchOnWindowFocus: 'always',
@@ -119,7 +115,6 @@ const OrderDetailsScreen = ({ navigation }) => {
 
   const {
     isLoading: isTicketsLoading,
-    isFetching: isTicketsFetching,
     isError: isTicketsError,
     refetch: refetchTickets,
   } = useQuery({
@@ -134,7 +129,6 @@ const OrderDetailsScreen = ({ navigation }) => {
     },
     onError: () => {
       setIsError(true);
-      setShowSkeleton(false);
     },
     refetchOnMount: 'always',
     refetchOnWindowFocus: 'always',
@@ -143,7 +137,6 @@ const OrderDetailsScreen = ({ navigation }) => {
 
   const {
     isLoading: isProductsLoading,
-    isFetching: isProductsFetching,
     isError: isProductsError,
   } = useQuery({
     queryKey: ['orderProducts', contentId],
@@ -163,7 +156,6 @@ const OrderDetailsScreen = ({ navigation }) => {
 
   const {
     isLoading: isStreamingLoading,
-    isFetching: isStreamingFetching,
     isError: isStreamingError,
   } = useQuery({
     queryKey: ['streamingInfo', contentId],
@@ -183,7 +175,6 @@ const OrderDetailsScreen = ({ navigation }) => {
 
   const {
     isLoading: isOrderStatusLoading,
-    isFetching: isOrderStatusFetching,
     isError: isOrderStatusError,
   } = useQuery({
     queryKey: ['orderStatus', contentId],
@@ -218,7 +209,6 @@ const OrderDetailsScreen = ({ navigation }) => {
 
   const {
     isLoading: isPaymentLoading,
-    isFetching: isPaymentFetching,
     isError: isPaymentError,
   } = useQuery({
     queryKey: ['orderPayment', contentId],
@@ -238,7 +228,6 @@ const OrderDetailsScreen = ({ navigation }) => {
 
   const {
     isLoading: isProducersLoading,
-    isFetching: isProducersFetching,
     isError: isProducersError,
   } = useQuery({
     queryKey: ['orderProducers', orderDetails?.eventGroupCode, orderDetails?.producerId],
@@ -258,7 +247,6 @@ const OrderDetailsScreen = ({ navigation }) => {
 
   const {
     isLoading: isEventPropertiesLoading,
-    isFetching: isEventPropertiesFetching,
     isError: isEventPropertiesError,
   } = useQuery({
     queryKey: ['eventProperties', orderDetails?.eventId],
@@ -280,20 +268,23 @@ const OrderDetailsScreen = ({ navigation }) => {
   const isOrderCompleted = orderDetails?.status === ORDER_STATUS.COMPLETED;
   const isOrderInProgress = orderDetails?.status === ORDER_STATUS.IN_PROGRESS;
 
-  // If a secondary query has errored, consider it settled (don't wait for it)
-  // Secondary queries are optional/conditional, so they're settled if disabled, completed, or errored
-  const isProductsSettled = (!isProductsLoading && !isProductsFetching) || isProductsError || !hasProducts;
-  const isStreamingSettled = (!isStreamingLoading && !isStreamingFetching) || isStreamingError || !orderDetails?.isStreaming;
-  const isOrderStatusSettled = (!isOrderStatusLoading && !isOrderStatusFetching) || isOrderStatusError;
-  const isPaymentSettled = (!isPaymentLoading && !isPaymentFetching) || isPaymentError;
-  const isProducersSettled = (!isProducersLoading && !isProducersFetching) || isProducersError || !orderDetails?.eventGroupCode || !orderDetails?.producerId;
-  const isEventPropertiesSettled = (!isEventPropertiesLoading && !isEventPropertiesFetching) || isEventPropertiesError || !orderDetails?.eventId;
+  // Use isLoading (not isFetching) so background refetches don't show skeletons again.
+  // isLoading = true only when there is no cached data yet.
+  // If a secondary query has errored or is disabled, consider it settled.
+  const isProductsSettled = !isProductsLoading || isProductsError || !hasProducts;
+  const isStreamingSettled = !isStreamingLoading || isStreamingError || !orderDetails?.isStreaming;
+  const isOrderStatusSettled = !isOrderStatusLoading || isOrderStatusError;
+  const isPaymentSettled = !isPaymentLoading || isPaymentError;
+  const isProducersSettled =
+    !isProducersLoading || isProducersError || !orderDetails?.eventGroupCode || !orderDetails?.producerId;
+  const isEventPropertiesSettled = !isEventPropertiesLoading || isEventPropertiesError || !orderDetails?.eventId;
+
+  // Primary queries must have loaded before we can evaluate dependent queries
+  const hasPrimaryData = !!orderDetails && !isOrderDetailsLoading;
 
   const allQueriesSettled =
-    !isOrderDetailsLoading &&
+    hasPrimaryData &&
     !isTicketsLoading &&
-    !isOrderDetailsFetching &&
-    !isTicketsFetching &&
     isProductsSettled &&
     isStreamingSettled &&
     isOrderStatusSettled &&
@@ -301,27 +292,20 @@ const OrderDetailsScreen = ({ navigation }) => {
     isProducersSettled &&
     isEventPropertiesSettled;
 
-  // Determine if we should show skeleton based on order status and query states
-  const shouldShowSkeleton = isOrderInProgress || !allQueriesSettled || isTransitioningRef.current;
-
-  // Update skeleton state when it changes
-  useEffect(() => {
-    setShowSkeleton(shouldShowSkeleton);
-  }, [shouldShowSkeleton]);
-
   // Mark transition as done when all queries settled and order is completed
-  useEffect(() => {
-    if (allQueriesSettled && isOrderCompleted && isTransitioningRef.current) {
-      isTransitioningRef.current = false;
-    }
-  }, [allQueriesSettled, isOrderCompleted]);
+  if (allQueriesSettled && isOrderCompleted && isTransitioningRef.current) {
+    isTransitioningRef.current = false;
+  }
+
+  // Derived loading state — no useState needed
+  const isLoading = isOrderInProgress || !allQueriesSettled || isTransitioningRef.current;
 
   // Refetch all order queries when screen comes into focus
   useEffect(() => {
     const unsubscribeFocus = navigation.addListener('focus', () => {
       invalidateAllOrderQueries(contentId, queryClient);
     });
-    const unsubscribeBlur = navigation.addListener('blur', () => {
+    const unsubscribeBlur = navigation.addListener('beforeRemove', () => {
       clearOrderDetails();
       removeAllOrderQueries(contentId, orderDetails, queryClient);
     });
@@ -330,7 +314,7 @@ const OrderDetailsScreen = ({ navigation }) => {
       unsubscribeFocus();
       unsubscribeBlur();
     };
-  }, [navigation, queryClient, contentId, clearOrderDetails, orderDetails]);
+  }, [navigation, queryClient]);
 
   const handleShare = () => {
     shareOrder(orderDetails, orderTickets || []);
@@ -338,7 +322,6 @@ const OrderDetailsScreen = ({ navigation }) => {
 
   const handleRetry = () => {
     setIsError(false);
-    setShowSkeleton(true);
     refetchOrderDetails();
     refetchTickets();
   };
@@ -357,18 +340,20 @@ const OrderDetailsScreen = ({ navigation }) => {
 
   return (
     <Container hasHorizontalPadding={false}>
-      <OrderDetailsHeader title={orderDetails?.eventName} rightIconOnPress={handleShare} isLoading={showSkeleton} />
+      <OrderDetailsHeader title={orderDetails?.eventName} rightIconOnPress={handleShare} isLoading={isLoading} />
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-        <OrderDetails isLoading={showSkeleton} />
+        <OrderDetails isLoading={isLoading} />
         <Spacer spacing={24} />
         {isStreaming && !isCancelled ? <StreamingSection /> : null}
         {isUnpaidServiceFee ? <ServiceFeeWarning /> : null}
         {isPending ? <PendingWarning /> : null}
-        {hasDelayedTicketDelivery && !isCancelled && !isPending ? <DelayedTicketDeliveryWarning /> : null}
-        <TicketCarousel tickets={orderTickets || []} isLoading={showSkeleton} />
+        {hasDelayedTicketDelivery && !isCancelled && !isPending ? (
+          <DelayedTicketDeliveryWarning isLoading={isLoading} />
+        ) : null}
+        <TicketCarousel tickets={orderTickets || []} isLoading={isLoading} />
         {orderProducts && orderProducts.length > 0 ? <ProductCarousel products={orderProducts} /> : null}
         <Spacer spacing={24} />
-        <MoreInfoSection isLoading={showSkeleton} contentId={contentId} />
+        <MoreInfoSection isLoading={isLoading} contentId={contentId} />
         <Spacer spacing={56} />
       </ScrollView>
     </Container>
