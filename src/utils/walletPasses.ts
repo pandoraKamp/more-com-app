@@ -6,7 +6,12 @@
 import { Linking, Platform } from 'react-native';
 import RNFS from 'react-native-fs';
 import Config from 'react-native-config';
+import Toast from 'react-native-toast-message';
+
 import { useAuthStore } from '@store';
+
+import { TOAST_TYPES } from '@components/toasts/toastTypes';
+import { OrderDetailsToastTypes } from '../constants/toast';
 
 // Safe import of the native wallet manager
 let RNWalletManager: any = null;
@@ -14,6 +19,7 @@ try {
   RNWalletManager = require('react-native-wallet-manager').default;
 } catch (error) {
   console.warn('[Wallet] Native wallet manager not available:', error);
+  Toast.show({ ...OrderDetailsToastTypes[TOAST_TYPES.INFO], text1: 'Wallet functionality is limited on this device.' });
 }
 
 /**
@@ -54,8 +60,6 @@ export const addToAppleWallet = async (contentId: string, ticketId: number): Pro
     // Download .pkpass file to temp directory
     const tempFilePath = `${RNFS.TemporaryDirectoryPath}/ticket_${ticketId}.pkpass`;
 
-    console.log(`[Wallet] Downloading pass from: ${url}`);
-
     const downloadResult = await RNFS.downloadFile({
       fromUrl: url,
       toFile: tempFilePath,
@@ -65,12 +69,16 @@ export const addToAppleWallet = async (contentId: string, ticketId: number): Pro
     }).promise;
 
     if (downloadResult.statusCode === 200) {
-      console.log(`[Wallet] Pass downloaded successfully to: ${tempFilePath}`);
+      if (await hasPassInWallet(ticketId)) {
+        await RNFS.unlink(tempFilePath).catch(() => {});
+        Toast.show({
+          ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS],
+          text1: 'Ticket is already in your Apple Wallet.',
+        });
+        return;
+      }
 
-      // Add pass to Apple Wallet using the correct method
-      await RNWalletManager.showAddPassControllerFromFile(tempFilePath);
-
-      console.log('[Wallet] ✅ Pass added to Apple Wallet successfully');
+      const wasAdded = await RNWalletManager.addPassFromUrl(`file://${tempFilePath}`);
 
       // Clean up temp file
       try {
@@ -78,6 +86,13 @@ export const addToAppleWallet = async (contentId: string, ticketId: number): Pro
         console.log('[Wallet] Temp file cleaned up');
       } catch (cleanupError) {
         console.warn('[Wallet] Failed to clean up temp file:', cleanupError);
+      }
+
+      if (wasAdded) {
+        Toast.show({
+          ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS],
+          text1: 'Ticket added to Apple Wallet successfully.',
+        });
       }
     } else {
       throw new Error(`Download failed with status: ${downloadResult.statusCode}`);
@@ -139,14 +154,19 @@ export const addAllToAppleWallet = async (contentId: string): Promise<void> => {
     if (downloadResult.statusCode === 200) {
       console.log(`[Wallet] Pass bundle downloaded successfully`);
 
-      await RNWalletManager.showAddPassControllerFromFile(tempFilePath);
-
-      console.log('[Wallet] ✅ All passes added to Apple Wallet successfully');
+      const wasAdded = await RNWalletManager.addPassFromUrl(`file://${tempFilePath}`);
 
       try {
         await RNFS.unlink(tempFilePath);
       } catch (cleanupError) {
         console.warn('[Wallet] Failed to clean up temp file:', cleanupError);
+      }
+
+      if (wasAdded) {
+        Toast.show({
+          ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS],
+          text1: 'Tickets added to Apple Wallet successfully.',
+        });
       }
     } else {
       throw new Error(`Download failed with status: ${downloadResult.statusCode}`);
@@ -219,11 +239,10 @@ export const canAddPasses = async (): Promise<boolean> => {
 };
 
 /**
- * Check if a specific pass already exists in Apple Wallet
- * @param passTypeIdentifier - Pass type ID
- * @param serialNumber - Pass serial number
+ * Check if a specific ticket pass already exists in Apple Wallet
+ * @param ticketId - Individual ticket ID (used as serial number)
  */
-export const hasPassInWallet = async (passTypeIdentifier: string, serialNumber: string): Promise<boolean> => {
+export const hasPassInWallet = async (ticketId: number): Promise<boolean> => {
   if (Platform.OS !== 'ios') {
     return false;
   }
@@ -233,7 +252,7 @@ export const hasPassInWallet = async (passTypeIdentifier: string, serialNumber: 
   }
 
   try {
-    const hasPass = await RNWalletManager.hasPass(passTypeIdentifier, serialNumber);
+    const hasPass = await RNWalletManager.hasPass('pass.com.more.moreapp', String(ticketId));
     return hasPass;
   } catch (error) {
     console.error('[Wallet] Error checking if pass exists:', error);

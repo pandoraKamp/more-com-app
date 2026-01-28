@@ -55,6 +55,12 @@ export const SearchToastTypes = {
 };
 
 export const OrderDetailsToastTypes = {
+  [TOAST_TYPES.SUCCESS]: {
+    type: TOAST_TYPES.SUCCESS,
+    position: TOAST_POSITIONS.TOP as 'top',
+    topOffset: Platform.select({ ios: 72, android: 50 }),
+    visibilityTime: 3000,
+  },
   [TOAST_TYPES.ERROR]: {
     type: TOAST_TYPES.ERROR,
     text1: 'Something went wrong. Please try again.',

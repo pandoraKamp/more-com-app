@@ -1,9 +1,12 @@
 import dayjs from 'dayjs';
 import Config from 'react-native-config';
+import Toast from 'react-native-toast-message';
 import { Platform, Share, Linking, Alert } from 'react-native';
 import RNCalendarEvents from 'react-native-calendar-events';
 
 import type { OrderDetails } from '../types/orderDetails';
+import { OrderDetailsToastTypes } from '../constants/toast';
+import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
 /**
  * Add event to device calendar
@@ -14,10 +17,10 @@ export const addToCalendar = async (orderDetails: OrderDetails) => {
     const permission = await RNCalendarEvents.requestPermissions();
 
     if (permission !== 'authorized') {
-      Alert.alert(
-        'Calendar Permission',
-        'Please enable calendar access in Settings to add this event.',
-      );
+      Toast.show({
+        ...OrderDetailsToastTypes[TOAST_TYPES.ERROR],
+        text1: 'Calendar permission not granted.',
+      });
       return;
     }
 
@@ -30,12 +33,12 @@ export const addToCalendar = async (orderDetails: OrderDetails) => {
     if (Platform.OS === 'android') {
       const calendars = await RNCalendarEvents.findCalendars();
       // Find primary calendar or first available calendar
-      const primaryCalendar = calendars.find(cal => cal.isPrimary) || calendars[0];
+      const primaryCalendar = calendars.find((cal) => cal.isPrimary) || calendars[0];
       if (!primaryCalendar) {
-        Alert.alert(
-          'Error',
-          'No calendar found on your device. Please set up a calendar first.',
-        );
+        Toast.show({
+          ...OrderDetailsToastTypes[TOAST_TYPES.ERROR],
+          text1: 'No calendar found on your device. Please set up a calendar first.',
+        });
         return;
       }
       calendarId = primaryCalendar.id;
@@ -48,7 +51,7 @@ export const addToCalendar = async (orderDetails: OrderDetails) => {
       notes: `Order ID: ${orderDetails.id}\nOrganizer: ${orderDetails.producerName}`,
       alarms: [
         { date: -1440 }, // 1 day before (1440 minutes)
-        { date: -120 },  // 2 hours before (120 minutes)
+        { date: -120 }, // 2 hours before (120 minutes)
       ],
     };
 
@@ -64,17 +67,16 @@ export const addToCalendar = async (orderDetails: OrderDetails) => {
     console.log('[Calendar] Event created with ID:', eventId);
 
     if (eventId) {
-      Alert.alert(
-        'Success',
-        'Event added to your calendar!',
-      );
+      Toast.show({
+        ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS],
+        text1: 'Event added to your calendar successfully.',
+      });
     }
   } catch (error) {
-    console.error('[Calendar] Error adding to calendar:', error);
-    Alert.alert(
-      'Error',
-      'Could not add event to calendar. Please try again.',
-    );
+    Toast.show({
+      ...OrderDetailsToastTypes[TOAST_TYPES.ERROR],
+      text1: error.message || 'Failed to add event to calendar.',
+    });
   }
 };
 
@@ -102,14 +104,13 @@ Organized by ${orderDetails.producerName}
     });
 
     if (result.action === Share.sharedAction) {
-      console.log('[Share] Order shared successfully');
+      Toast.show({
+        ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS],
+        text1: 'Order details shared successfully.',
+      });
     }
   } catch (error) {
-    console.error('[Share] Error sharing order:', error);
-    Alert.alert(
-      'Error',
-      'Could not share order details. Please try again.',
-    );
+    Toast.show(OrderDetailsToastTypes[TOAST_TYPES.ERROR]);
   }
 };
 
@@ -142,10 +143,7 @@ export const openInGoogleMaps = (orderDetails: OrderDetails) => {
     })
     .catch((error) => {
       console.error('[Maps] Error opening maps:', error);
-      Alert.alert(
-        'Error',
-        'Could not open maps. Please try again.',
-      );
+      Alert.alert('Error', 'Could not open maps. Please try again.');
     });
 };
 
@@ -190,7 +188,6 @@ export const formatVenueAddress = (orderDetails: OrderDetails): string => {
 export const getPaymentUrl = (contentId: string): string => {
   return `${Config.BASE_URL_HOME}/pay/${contentId}`;
 };
-
 
 /**
  * Constructs service fee payment URL
