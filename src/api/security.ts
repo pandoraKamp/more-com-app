@@ -1,6 +1,8 @@
-import { useAuthStore } from '@store';
 import axios from 'axios';
 import Config from 'react-native-config';
+
+import { useAuthStore } from '@store';
+import { logEvent, formatApiErrorParams } from '../helpers/analyticsHelper';
 
 export const otpIssue = async () => {
   const accessToken = useAuthStore.getState().tokens?.accessToken;
@@ -16,13 +18,18 @@ export const otpIssue = async () => {
     type: 5,
   };
 
-  const response = await axios.post(`${Config.BASE_URL_LOGIN}/api/Otp/Issue`, payload, {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
+  try {
+    const response = await axios.post(`${Config.BASE_URL_LOGIN}/api/Otp/Issue`, payload, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
 
-  return response.data;
+    return response.data;
+  } catch (error: any) {
+    logEvent('otp_issue_failed', formatApiErrorParams(error));
+    throw error;
+  }
 };
 
 export const renewPassword = async ({ newPassword, otp }: { newPassword: string; otp: string }) => {
@@ -35,10 +42,15 @@ export const renewPassword = async ({ newPassword, otp }: { newPassword: string;
     NewPassword: newPassword,
     Otp: otp,
   };
-  const response = await axios.post(`${Config.BASE_URL_LOGIN}/api/Users/Password`, payload, {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-  return response.data;
+  try {
+    const response = await axios.post(`${Config.BASE_URL_LOGIN}/api/Users/Password`, payload, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+    return response.data;
+  } catch (error: any) {
+    logEvent('change_password_failed', formatApiErrorParams(error));
+    throw error;
+  }
 };

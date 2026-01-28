@@ -1,7 +1,9 @@
-import { useAuthStore, useEventStore, useUserStore } from '@store';
-import httpClient from './httpClient';
 import Config from 'react-native-config';
 import CookieManager from '@react-native-cookies/cookies';
+
+import { useAuthStore, useEventStore } from '@store';
+import httpClient from './httpClient';
+import { logEvent, formatApiErrorParams } from '../helpers/analyticsHelper';
 
 export const getFavourites = async () => {
   const accessToken = useAuthStore.getState().tokens?.accessToken;
@@ -18,6 +20,7 @@ export const getFavourites = async () => {
     });
     return response.data;
   } catch (error: any) {
+    logEvent('get_favorites_failed', formatApiErrorParams(error));
     console.error('API error:', error.response?.data || error.message);
     throw error;
   }
@@ -42,6 +45,7 @@ export const addFavourite = async (eventId: number) => {
     });
     return response.data;
   } catch (error: any) {
+    logEvent('add_favorite_failed', formatApiErrorParams(error, { eventId, cmsNodeId }));
     console.error('API error:', error.response?.data || error.message);
     throw error;
   }
@@ -66,6 +70,7 @@ export const deleteFavourite = async (eventId: number) => {
     });
     return response.data;
   } catch (error: any) {
+    logEvent('delete_favorite_failed', formatApiErrorParams(error, { eventId, cmsNodeId }));
     console.error('API error:', error.response?.data || error.message);
     throw error;
   }

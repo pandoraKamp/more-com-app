@@ -1,6 +1,8 @@
-import { useAuthStore, useUserStore } from '@store';
 import axios from 'axios';
 import Config from 'react-native-config';
+
+import { useAuthStore, useUserStore } from '@store';
+import { logEvent, formatApiErrorParams } from '../helpers/analyticsHelper';
 
 export const linkUnregistered = async () => {
   const accessToken = useAuthStore.getState().tokens?.accessToken;
@@ -22,7 +24,8 @@ export const linkUnregistered = async () => {
       },
     });
     return response.data;
-  } catch (error) {
+  } catch (error: any) {
+    logEvent('link_unregistered_orders_failed', formatApiErrorParams(error, { email, mobile }));
     console.error('API error:', error.response?.data || error.message);
     throw error;
   }

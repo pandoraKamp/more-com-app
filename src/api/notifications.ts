@@ -1,7 +1,10 @@
-import { useAuthStore, useUserStore } from '@store';
 import axios from 'axios';
-import { NotificationEntity } from 'types/notifications';
 import Config from 'react-native-config';
+
+import { useAuthStore, useUserStore } from '@store';
+import { logEvent, formatApiErrorParams } from '../helpers/analyticsHelper';
+
+import { NotificationEntity } from 'types/notifications';
 
 type Count = {
   unreadCount: number;
@@ -25,7 +28,8 @@ export const getCount = async ({ userId }: { userId: string }) => {
       },
     });
     return response.data;
-  } catch (error) {
+  } catch (error: any) {
+    logEvent('get_count_failed', formatApiErrorParams(error, { userId }));
     console.log('failed to fetch notification count', error);
   }
 };
@@ -61,7 +65,8 @@ export const getAll = async ({ userId }: { userId: string }) => {
       },
     });
     return response.data;
-  } catch (error) {
+  } catch (error: any) {
+    logEvent('get_all_failed', formatApiErrorParams(error, { userId }));
     console.log('failed to fetch notification count', error);
   }
 };
@@ -87,7 +92,8 @@ export const getById = async ({ userId, notificationId }: { userId: string; noti
       },
     });
     return response.data;
-  } catch (error) {
+  } catch (error: any) {
+    logEvent('get_by_id_failed', formatApiErrorParams(error, { userId, notificationId }));
     console.log('failed to fetch notification count', error);
   }
 };
