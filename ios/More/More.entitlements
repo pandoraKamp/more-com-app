@@ -4,5 +4,16 @@
 <dict>
 	<key>aps-environment</key>
 	<string>development</string>
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:more.com</string>
+		<string>applinks:www.more.com</string>
+		<string>applinks:preview.more.com</string>
+		<string>applinks:preview-moreapp.more.com</string>
+	</array>
+	<key>com.apple.developer.pass-type-identifiers</key>
+	<array>
+		<string>$(TeamIdentifierPrefix)pass.com.more.moreapp</string>
+	</array>
 </dict>
 </plist>
