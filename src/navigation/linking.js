@@ -3,6 +3,37 @@ export const linking = {
 
   // Custom getStateFromPath to handle dynamic deep links with unknown number of segments
   getStateFromPath: (path, config) => {
+    // Handle order-details deep links: search/event/order-details/{contentId}
+    // Redirects to OrderDetailsScreen in OrdersStack
+    const orderDetailsMatch = path.match(/^\/?search\/event\/order-details\/([^/?]+)/);
+    if (orderDetailsMatch) {
+      const contentId = orderDetailsMatch[1];
+      return {
+        routes: [
+          {
+            name: 'App',
+            state: {
+              routes: [
+                {
+                  name: 'OrdersStack',
+                  state: {
+                    routes: [
+                      {
+                        name: 'OrderDetailsScreen',
+                        params: {
+                          contentId,
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      };
+    }
+
     // Generic handler for event deep links with any number of path segments
     // Matches: search/event/{any number of segments} (with or without leading slash)
     // Example: /search/event/happenings/children/christmas/paramythoxora-powered-by-unboxholics
