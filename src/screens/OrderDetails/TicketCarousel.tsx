@@ -20,6 +20,7 @@ import BarcodeDisplay from './BarcodeDisplay';
 import WalletButtons from './WalletButtons';
 import CalendarButton from './CalendarButton';
 import TicketDetails from './TicketDetails';
+import GovBarcode from './GovBarcode';
 
 import { Theme } from '@theme';
 import { OrderTicket } from '../../types/orderDetails';
@@ -29,38 +30,67 @@ const TicketTitle = ({ totalTickets, currentTicket }: { totalTickets: number; cu
   const t = useT();
   const cancelledTicketsCount = useOrdersStore()?.orderDetails?.cancelledTicketsCount || 0;
   const isCancelled = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.CANCELLED;
+  const tickets = useOrdersStore()?.orderTickets || [];
+  const pendingGovTickets = tickets.filter((ticket: OrderTicket) => ticket.govStatus === ORDER_STATUS.PENDING).length;
+  const hasCancelledTickets = !isCancelled && cancelledTicketsCount > 0;
 
   return (
-    <View style={[styles.simpleRow, { paddingHorizontal: 16 }]}>
-      <MoreIcons name={'profile-ticket'} size={24} color={Theme.colors.darkBlue[900]} />
-      <Spacer spacing={4} horizontal />
-      <Text style={styles.ticketText}>
-        {t('Tickets')} ({currentTicket}/{totalTickets})
-      </Text>
-      {!isCancelled && cancelledTicketsCount > 0 && (
-        <View style={styles.cancelledContainer}>
-          <Text style={styles.cancelledText}>
-            {cancelledTicketsCount === 1
-              ? `${cancelledTicketsCount} ${t('cancelled ticket')}`
-              : `${cancelledTicketsCount} ${t('cancelled tickets')}`}
+    <View style={{ paddingHorizontal: 16 }}>
+      <View style={[styles.simpleRow, { justifyContent: 'space-between' }]}>
+        <View style={styles.simpleRow}>
+          <MoreIcons name={'profile-ticket'} size={24} color={Theme.colors.darkBlue[900]} />
+          <Spacer spacing={4} horizontal />
+          <Text style={styles.ticketText}>
+            {t('Tickets')} ({currentTicket}/{totalTickets})
           </Text>
         </View>
-      )}
+        {hasCancelledTickets ? (
+          <View style={styles.cancelledContainer}>
+            <Text style={styles.cancelledText}>
+              {cancelledTicketsCount === 1
+                ? `${cancelledTicketsCount} ${t('cancelled ticket')}`
+                : `${cancelledTicketsCount} ${t('cancelled tickets')}`}
+            </Text>
+          </View>
+        ) : null}
+        {!hasCancelledTickets && pendingGovTickets > 0 ? (
+          <View style={styles.simpleRow}>
+            <MoreIcons name={'clock'} size={24} color={Theme.colors.orange[500]} />
+            <Spacer spacing={4} horizontal />
+            <Text style={styles.pendingGovText}>
+              {pendingGovTickets === 1
+                ? `${pendingGovTickets}/${totalTickets} ${t('requires verification')}`
+                : `${pendingGovTickets}/${totalTickets} ${t('require verification')}`}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+      {hasCancelledTickets && pendingGovTickets > 0 ? (
+        <View style={[styles.simpleRow, { marginTop: 2 }]}>
+          <MoreIcons name={'clock'} size={24} color={Theme.colors.orange[500]} />
+          <Spacer spacing={4} horizontal />
+          <Text style={styles.pendingGovText}>
+            {pendingGovTickets === 1
+              ? `${pendingGovTickets}/${totalTickets} ${t('requires verification')}`
+              : `${pendingGovTickets}/${totalTickets} ${t('require verification')}`}
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 };
 
 const TicketCard = ({ ticket }: { ticket: OrderTicket }) => {
-  const { selectedLanguage } = useUserStore();
   const screenWidth = useWindowDimensions().width;
   const isCancelled = ticket.status === ORDER_STATUS.CANCELLED;
   const isPending = ticket.status === ORDER_STATUS.PENDING || ticket.status === ORDER_STATUS.IN_PROGRESS;
   const isCompleted = ticket.status === ORDER_STATUS.COMPLETED;
   const navigation = useNavigation();
   const orderDetails = useOrdersStore()?.orderDetails;
-  const setCurrentUrl = useUserStore()?.setCurrentUrl;
-  const language = useUserStore()?.selectedLanguage;
+  const language = useUserStore()?.selectedLanguage?.code;
   const country = useUserStore()?.selectedCountry;
+  const setCurrentUrl = useUserStore()?.setCurrentUrl;
+  const isGov = useOrdersStore()?.orderDetails?.isGovWalletEnabled ?? false;
 
   return (
     <ItemCard isCancelled={isCancelled} isPending={isPending}>
@@ -68,7 +98,7 @@ const TicketCard = ({ ticket }: { ticket: OrderTicket }) => {
         <Pressable
           onPress={() => {
             setCurrentUrl(
-              `${Config.MINI_SITE_URL}/${country?.toLowerCase()}-${language?.code?.toLowerCase()}/tickets${
+              `${Config.MINI_SITE_URL}/${country?.toLowerCase()}-${language?.toLowerCase()}/tickets${
                 orderDetails?.eventUrl
               }`,
             );
@@ -87,10 +117,8 @@ const TicketCard = ({ ticket }: { ticket: OrderTicket }) => {
             ticket.customTime
               ? ticket?.customDate
                 ? `${ticket?.customDate}, ${ticket.customTime}`
-                : `${dayjs(ticket.eventDateTime).locale(selectedLanguage?.code).format('ddd, DD MMM YYYY')}, ${
-                    ticket.customTime
-                  }`
-              : dayjs(ticket.eventDateTime).locale(selectedLanguage?.code).format('ddd, DD MMM YYYY hh:mm')
+                : `${dayjs(ticket.eventDateTime).locale(language).format('ddd, DD MMM YYYY')}, ${ticket.customTime}`
+              : dayjs(ticket.eventDateTime).locale(language).format('ddd, DD MMM YYYY hh:mm')
           }
           icon={'calendar'}
         />
@@ -98,7 +126,7 @@ const TicketCard = ({ ticket }: { ticket: OrderTicket }) => {
       </ItemHeader>
       <Spacer spacing={8} />
       <TicketDetails ticket={ticket} />
-      {isCompleted ? (
+      {isCompleted && !isGov ? (
         <>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
@@ -118,6 +146,22 @@ const TicketCard = ({ ticket }: { ticket: OrderTicket }) => {
           ) : null}
           <CalendarButton />
           <Spacer spacing={8} />
+        </>
+      ) : null}
+      {isGov ? (
+        <>
+          <Spacer spacing={8} />
+          <Spacer spacing={8} />
+          <DashedLine
+            dashLength={10}
+            dashGap={10}
+            dashColor={Theme.colors.grey[600]}
+            style={{ maxWidth: screenWidth - 32 }}
+          />
+          <Spacer spacing={8} />
+          <CalendarButton />
+          <Spacer spacing={16} />
+          <GovBarcode ticketId={ticket.id} status={ticket.govStatus}/>
         </>
       ) : null}
     </ItemCard>
@@ -216,7 +260,6 @@ const styles = StyleSheet.create({
     backgroundColor: Theme.colors.white,
   },
   ticketText: {
-    flex: 1,
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
@@ -246,6 +289,11 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.white,
+  },
+  pendingGovText: {
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontSize: Theme.fonts.fontSize.body2,
+    color: Theme.colors.orange[500],
   },
 });
 

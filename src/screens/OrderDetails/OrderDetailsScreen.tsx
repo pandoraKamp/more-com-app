@@ -50,6 +50,7 @@ import ErrorScreen from '@components/errorHandling/ErrorScreen';
 import { ORDER_STATUS } from '../../constants/orderDetails';
 import { OrderDetailsToastTypes } from '../../constants/toast';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
+import GovWalletBanner from './GovWalletBanner';
 
 const OrderDetailsScreen = ({ navigation }) => {
   const t = useT();
@@ -65,6 +66,7 @@ const OrderDetailsScreen = ({ navigation }) => {
   const isStreaming = useOrdersStore()?.orderDetails?.isStreaming;
   const hasProducts = (useOrdersStore()?.orderDetails?.productsCount ?? 0) > 0;
   const hasDelayedTicketDelivery = useOrdersStore()?.eventProperties?.ticketDeliveryDelay ?? false;
+  const hasGovWallet = useOrdersStore()?.orderDetails?.isGovWalletEnabled ?? false;
   const [isError, setIsError] = useState(false);
   // Track previous status to detect changes (for triggering refetch when status changes)
   const previousStatusRef = useRef<string | null>(null);
@@ -344,6 +346,7 @@ const OrderDetailsScreen = ({ navigation }) => {
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
         <OrderDetails isLoading={isLoading} />
         <Spacer spacing={24} />
+        {hasGovWallet ? <GovWalletBanner /> : null}
         {isStreaming && !isCancelled ? <StreamingSection /> : null}
         {isUnpaidServiceFee ? <ServiceFeeWarning /> : null}
         {isPending ? <PendingWarning /> : null}
