@@ -40,17 +40,17 @@ const MapsBanner = forwardRef((props: MapsBannerProps, ref) => {
       <TouchableOpacity
         onPress={handleNavigation}
         activeOpacity={0.7}
-        style={[styles.container, { maxWidth: screenWidth - 32 }]}
+        style={[styles.container, { maxWidth: screenWidth - 32, maxHeight: 146 * fontScale }]}
       >
         <LottieView ref={ref} source={gradient} loop autoPlay={false} resizeMode="cover" style={styles.animation} />
         <View style={styles.animationContainer}>
           <Text style={styles.bannerTitle} numberOfLines={1}>
             {t('Discover events near you')}
           </Text>
-          <Text style={[styles.bannerSubtitle, { top: 20 * fontScale }]} numberOfLines={2}>
+          <Text style={[styles.bannerSubtitle, { top: 24 * fontScale }]} numberOfLines={2}>
             {t('Open the map to explore whats happening around you and never miss out again.')}
           </Text>
-          <View style={{ top: 100 * fontScale }}>
+          <View style={{ top: 124 * fontScale }}>
             <Text
               style={[
                 styles.discoverEventsButton,
@@ -75,7 +75,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     overflow: 'hidden',
     width: '100%',
-    height: 300,
     left: 16,
   },
   animationContainer: { position: 'absolute', top: 16, left: 16, right: 32 },
@@ -86,16 +85,20 @@ const styles = StyleSheet.create({
   discoverEventsButton: {
     flex: 1,
     fontFamily: Theme.fonts.fontFamily.semibold,
-    color: Theme.colors.purple[500],
+    color: Theme.colors.purple[900],
     fontSize: Theme.fonts.fontSize.body2,
     lineHeight: 16,
     zIndex: 1,
     position: 'absolute',
+    backgroundColor: Theme.colors.white,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    borderRadius: 24,
   },
   bannerSubtitle: {
     flex: 1,
     fontFamily: Theme.fonts.fontFamily.normal,
-    color: Theme.colors.darkBlue[900],
+    color: Theme.colors.white,
     fontSize: Theme.fonts.fontSize.body2,
     zIndex: 1,
     position: 'absolute',
@@ -103,7 +106,7 @@ const styles = StyleSheet.create({
   bannerTitle: {
     flex: 1,
     fontFamily: Theme.fonts.fontFamily.semibold,
-    color: Theme.colors.darkBlue[900],
+    color: Theme.colors.white,
     fontSize: Theme.fonts.fontSize.body1,
     zIndex: 1,
     position: 'absolute',
