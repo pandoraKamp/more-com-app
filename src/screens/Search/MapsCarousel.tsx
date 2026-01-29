@@ -102,11 +102,19 @@ const MapsCarousel = (props: MapsCarouselProps) => {
       // Mark that we're doing a programmatic scroll
       isProgrammaticScrollingRef.current = true;
 
+      // Clear any pending scroll timers
+      if (scrollTimerRef.current) {
+        clearTimeout(scrollTimerRef.current);
+      }
+      if (scrollFlagTimerRef.current) {
+        clearTimeout(scrollFlagTimerRef.current);
+      }
+
       // When events changed, delay the scroll slightly to ensure carousel has processed the new data
       const scrollDelay = eventsChanged ? 100 : 0;
 
-      setTimeout(() => {
-        if (ref.current) {
+      scrollTimerRef.current = setTimeout(() => {
+        if (ref.current && isMountedRef.current) {
           (ref.current as any).scrollTo({ index, animated: false });
 
           // Update refs to track this scroll
@@ -115,8 +123,10 @@ const MapsCarousel = (props: MapsCarouselProps) => {
         }
 
         // Clear the flag after scroll completes
-        setTimeout(() => {
-          isProgrammaticScrollingRef.current = false;
+        scrollFlagTimerRef.current = setTimeout(() => {
+          if (isMountedRef.current) {
+            isProgrammaticScrollingRef.current = false;
+          }
         }, 300);
       }, scrollDelay);
     }
@@ -209,18 +219,38 @@ const MapsCarousel = (props: MapsCarouselProps) => {
   const swipingRef = externalIsUserSwipingRef || localIsUserSwipingRef;
   // Keep the original name for backward compatibility
   const isUserSwipingRef = swipingRef;
-  let swipeIdleTimer: ReturnType<typeof setTimeout> | null = null;
+  const swipeIdleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isProgrammaticScrollingRef = useRef(false);
   const lastScrolledIndexRef = useRef<number>(-1);
   const lastScrolledEventIdRef = useRef<number | null>(null);
   const prevVisibleEventsRef = useRef<number[]>(visibleEvents);
+  const scrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const scrollFlagTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isMountedRef = useRef(true);
+
+  // Cleanup timers on unmount
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (swipeIdleTimerRef.current) {
+        clearTimeout(swipeIdleTimerRef.current);
+      }
+      if (scrollTimerRef.current) {
+        clearTimeout(scrollTimerRef.current);
+      }
+      if (scrollFlagTimerRef.current) {
+        clearTimeout(scrollFlagTimerRef.current);
+      }
+    };
+  }, []);
 
   // Mark "swiping" whenever progress changes; clear a moment after it stops.
   const onProgressChange = useCallback(
     (_offsetProgress: number, _absoluteProgress: number) => {
       swipingRef.current = true;
-      if (swipeIdleTimer) clearTimeout(swipeIdleTimer);
-      swipeIdleTimer = setTimeout(() => {
+      if (swipeIdleTimerRef.current) clearTimeout(swipeIdleTimerRef.current);
+      swipeIdleTimerRef.current = setTimeout(() => {
         swipingRef.current = false;
       }, 600); // Extended to 600ms for smooth completion
     },

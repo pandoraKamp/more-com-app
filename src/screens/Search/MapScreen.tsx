@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { InteractionManager, Platform, StyleSheet, View } from 'react-native';
 import Geolocation from 'react-native-geolocation-service';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -24,9 +24,38 @@ const MapScreen = ({ navigation, route }: any) => {
   const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(null);
   const [isMapReady, setIsMapReady] = useState(false);
   const { top } = useSafeAreaInsets();
+  const isMountedRef = useRef(true);
+  const animationTimerRef = useRef<NodeJS.Timeout | null>(null);
+  // Delay map render on Android to prevent NullPointerException during screen transitions
+  const [isScreenReady, setIsScreenReady] = useState(Platform.OS !== 'android');
 
   useEffect(() => {
+    isMountedRef.current = true;
     requestLocationPermission(getUserLocation, undefined, true);
+
+    // On Android, wait for screen transition to complete before rendering the map
+    // This prevents NullPointerException in react-native-screens when navigating back quickly
+    if (Platform.OS === 'android') {
+      const interactionHandle = InteractionManager.runAfterInteractions(() => {
+        if (isMountedRef.current) {
+          setIsScreenReady(true);
+        }
+      });
+      return () => {
+        isMountedRef.current = false;
+        interactionHandle.cancel();
+        if (animationTimerRef.current) {
+          clearTimeout(animationTimerRef.current);
+        }
+      };
+    }
+
+    return () => {
+      isMountedRef.current = false;
+      if (animationTimerRef.current) {
+        clearTimeout(animationTimerRef.current);
+      }
+    };
   }, []);
 
   // Animate to user location when both map is ready AND location is obtained
@@ -34,14 +63,16 @@ const MapScreen = ({ navigation, route }: any) => {
     if (isMapReady && userLocation && mapRef.current) {
       console.log('Both map ready and location available, animating to user location');
       // Small delay to ensure everything is ready
-      setTimeout(() => {
-        animateToUserLocation(userLocation.latitude, userLocation.longitude);
+      animationTimerRef.current = setTimeout(() => {
+        if (isMountedRef.current && mapRef.current) {
+          animateToUserLocation(userLocation.latitude, userLocation.longitude);
+        }
       }, 300);
     }
   }, [isMapReady, userLocation]);
 
   const animateToUserLocation = (latitude: number, longitude: number) => {
-    if (mapRef.current) {
+    if (mapRef.current && isMountedRef.current) {
       const region = {
         latitude,
         longitude,
@@ -53,7 +84,7 @@ const MapScreen = ({ navigation, route }: any) => {
       // Use animateToRegion with a callback to ensure it completes
       (mapRef.current as any).animateToRegion(region, 1000);
     } else {
-      console.log('mapRef.current is null, cannot animate');
+      console.log('mapRef.current is null or component unmounted, cannot animate');
     }
   };
 
@@ -95,19 +126,21 @@ const MapScreen = ({ navigation, route }: any) => {
         />
       </View>
       <View style={{ flex: 1 }}>
-        <CustomMap
-          ref={mapRef}
-          userLocation={userLocation}
-          visibleEvents={visibleEvents}
-          setVisibleEvents={setVisibleEvents}
-          selectedEventId={selectedEventId}
-          setSelectedEventId={setSelectedEventId}
-          setShowEvents={setShowEvents}
-          isProgrammaticScrollRef={isProgrammaticScrollRef}
-          isUserSwipingRef={isUserSwipingRef}
-          isHuaweiDevice={isHuaweiDevice}
-          onMapReady={handleMapReady}
-        />
+        {isScreenReady ? (
+          <CustomMap
+            ref={mapRef}
+            userLocation={userLocation}
+            visibleEvents={visibleEvents}
+            setVisibleEvents={setVisibleEvents}
+            selectedEventId={selectedEventId}
+            setSelectedEventId={setSelectedEventId}
+            setShowEvents={setShowEvents}
+            isProgrammaticScrollRef={isProgrammaticScrollRef}
+            isUserSwipingRef={isUserSwipingRef}
+            isHuaweiDevice={isHuaweiDevice}
+            onMapReady={handleMapReady}
+          />
+        ) : null}
         {showEvents && visibleEvents.length > 0 ? (
           <MapsCarousel
             selectedEventId={selectedEventId}
