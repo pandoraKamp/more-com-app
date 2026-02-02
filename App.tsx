@@ -73,7 +73,7 @@ function App(): React.JSX.Element {
     setFontScale,
   } = useUserStore();
   const appState = useRef(AppState.currentState);
-  const [isConnected, setIsConnected] = useState<boolean | null>(true);
+  const [isConnected, setIsConnected] = useState<boolean | null>(null);
   const lastRefreshAttempt = useRef<number>(0);
   const lastDataRefetch = useRef<number>(0);
   const { isRefetching, refetchAllData } = useEventStore();
@@ -82,6 +82,16 @@ function App(): React.JSX.Element {
   const toastConfig = getToastConfig(t);
   // Monitor network connection with reachability check
   useEffect(() => {
+    // Fetch initial state immediately (important for iOS offline startup)
+    NetInfo.fetch().then((state) => {
+      // On iOS, isConnected can be null initially while the system determines connectivity
+      // Only update if we have a definitive answer, otherwise let the listener handle it
+      if (state.isConnected !== null) {
+        const hasConnection = state.isConnected && state.isInternetReachable !== false;
+        setIsConnected(hasConnection);
+      }
+    });
+
     const unsubscribe = NetInfo.addEventListener((state) => {
       // Consider truly connected only if both connected AND internet is reachable
       // If isInternetReachable is null (unknown), we give benefit of the doubt
@@ -274,7 +284,7 @@ function App(): React.JSX.Element {
             <InitializationWrapper>
               <View style={styles.container}>
                 <StatusBar barStyle="dark-content" backgroundColor={'transparent'} translucent />
-                {!isConnected ? <NoInternetScreen /> : <RootNavigator />}
+                {isConnected === false ? <NoInternetScreen /> : <RootNavigator />}
               </View>
             </InitializationWrapper>
           </Host>
