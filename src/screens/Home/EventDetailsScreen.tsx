@@ -130,6 +130,9 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const isInOrdersStack = route?.name === 'OrderDetails';
   const previousAuthCookie = useRef<string | undefined>(authCookie);
   const scrollY = useRef(0);
+  const justResumedFromBackground = useRef(false);
+  const expectedUrlOnResume = useRef<string | null>(null);
+  const initialEventUrl = useRef<string>(url); // Store the initial event URL when screen opens
   const buttonTranslateY = useRef(new Animated.Value(0)).current;
   const t = useT();
   const isNavigatingBack = useRef(false);
@@ -819,6 +822,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
             // It will be reset when the screen loses focus or when a new session starts
 
             setCurrentUrl(e.url);
+            setStoreUrl(e.url); // Persist to store so URL survives component remounts
             setCanGoBack(e.canGoBack);
           }}
         />
