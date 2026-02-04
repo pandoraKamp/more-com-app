@@ -124,32 +124,27 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
 
     // Incrementally widen search radius until we have enough events or hit max radius
     while (foundEvents.length < MIN_EVENTS && currentRadius <= MAX_RADIUS_KM) {
-      console.log('[NearbyEvents] Searching with radius:', currentRadius, 'km');
 
       // Map events to their venues with distances
       const eventsWithDistance = events.ids
         .map((eventId: any) => {
           const event = eventsById[eventId];
           if (!event) {
-            console.log('[NearbyEvents] Event not found:', eventId);
             return null;
           }
 
           // Get venue ID from the event - it should be in event.venueId
           const venueId = event.venueId;
           if (!venueId) {
-            console.log('[NearbyEvents] Event has no venueId:', eventId, event);
             return null;
           }
 
           const venue = venuesById[venueId];
           if (!venue) {
-            console.log('[NearbyEvents] Venue not found:', venueId);
             return null;
           }
 
           if (!venue.latitude || !venue.longitude) {
-            console.log('[NearbyEvents] Venue missing coordinates:', venueId, venue);
             return null;
           }
 
