@@ -1,4 +1,4 @@
-import analytics from '@react-native-firebase/analytics';
+import { getAnalytics, logEvent as firebaseLogEvent } from '@react-native-firebase/analytics';
 
 const MAX_PARAM_VALUE_LENGTH = 100;
 
@@ -44,7 +44,7 @@ export const logEvent = async (eventName: string, params?: { [key: string]: any 
     if (__DEV__) {
       console.log(`[Firebase Analytics] Event logged: ${eventName}`, params || {});
     } else {
-      await analytics().logEvent(eventName, params);
+      await firebaseLogEvent(getAnalytics(), eventName, params);
     }
   } catch (error) {
     if (__DEV__) {
