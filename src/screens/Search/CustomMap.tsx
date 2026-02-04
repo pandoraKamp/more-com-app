@@ -15,6 +15,7 @@ import { appleMapType, customMapStyle } from '../../constants/mapStyles';
 type CustomMapProps = {
   userLocation: { latitude: number; longitude: number } | null;
   visibleEvents: number[];
+  filteredEventIds?: number[];
   isHuaweiDevice: boolean;
   carouselRef?: React.RefObject<<T>(props: React.PropsWithChildren<T>) => JSX.Element>;
   isProgrammaticScrollRef: React.RefObject<boolean>;
@@ -36,6 +37,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     selectedEventId,
     setSelectedEventId,
     onMapReady,
+    filteredEventIds,
   } = props;
   const superClusterRef = useRef(null);
   const currentRegionRef = useRef<any>(null);
@@ -100,8 +102,12 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   const EDGE_THRESHOLD = 0.2;
 
   const points = useMemo(() => {
-    const result = events.ids.flatMap((eventId) => {
+    const eventIdsToShow = filteredEventIds ?? events.ids;
+
+    // Use filtered event IDs if provided, otherwise use all events
+    return eventIdsToShow.flatMap((eventId) => {
       const event = events.byId?.[eventId];
+      if (!event) return [];
       if (event.tags?.includes(TAG_TITLES.streaming)) return [];
 
       if (event?.venueIds && event.venueIds.length > 1) {
@@ -143,10 +149,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
         };
       }
     });
-
-    // Filter out any null/undefined values
-    return result.filter((p): p is NonNullable<typeof p> => p != null);
-  }, []);
+  }, [filteredEventIds, events.ids, events.byId, venues.byId]);
 
   const handleRegionChangeGeneric = (
     latitude,
@@ -176,8 +179,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     // This prevents markers behind the carousel from being included in visible events
     // Use explicit null/undefined check to handle eventId = 0
     const shouldExcludeCarouselZone =
-      (effectiveSelectedEventId !== null && effectiveSelectedEventId !== undefined) ||
-      isMarkerPressRef.current;
+      (effectiveSelectedEventId !== null && effectiveSelectedEventId !== undefined) || isMarkerPressRef.current;
 
     if (shouldExcludeCarouselZone) {
       const carouselScreenPercentage = CAROUSEL_ZONE_HEIGHT / SCREEN_HEIGHT;
@@ -221,7 +223,13 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
 
     // DEBUG: Log how many events were found in bounds
     if (overrideSelectedEventId !== undefined && overrideSelectedEventId !== null) {
-      console.log(`[handleRegionChangeGeneric] visibleEventIds after bounds filter: count=${visibleEventIds.length}, includes override=${visibleEventIds.includes(overrideSelectedEventId)}, clusterEvents=${clusterEventIdsRef.current.join(',')}`);
+      console.log(
+        `[handleRegionChangeGeneric] visibleEventIds after bounds filter: count=${
+          visibleEventIds.length
+        }, includes override=${visibleEventIds.includes(
+          overrideSelectedEventId,
+        )}, clusterEvents=${clusterEventIdsRef.current.join(',')}`,
+      );
     }
 
     const visibleSet = new Set(visibleEventIds);
@@ -687,7 +695,6 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   }, [userLocation]);
 
   const renderMarkers = () => {
-
     // Let the clustering library handle all markers - it optimizes rendering internally
     let markersWithImages = 0;
     let markersWithoutImages = 0;
@@ -699,9 +706,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
 
       // For multi-venue events: require both eventId AND venueId to match
       // For single-venue events: just match eventId
-      const isSelected =
-        selectedEventId === eventId &&
-        (!isMultiVenue || selectedVenueId === venueId);
+      const isSelected = selectedEventId === eventId && (!isMultiVenue || selectedVenueId === venueId);
 
       const imageUrl = event?.imageUrl;
 
@@ -801,9 +806,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       if (!eventId && feature.geometry?.coordinates) {
         const [lng, lat] = feature.geometry.coordinates;
         const match = points.find(
-          (p) =>
-            Math.abs(p.coordinates.latitude - lat) < 0.0001 &&
-            Math.abs(p.coordinates.longitude - lng) < 0.0001,
+          (p) => Math.abs(p.coordinates.latitude - lat) < 0.0001 && Math.abs(p.coordinates.longitude - lng) < 0.0001,
         );
         if (match) {
           eventId = match.eventId;

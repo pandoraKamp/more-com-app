@@ -1,6 +1,16 @@
 import { useMemo } from 'react';
 import dayjs, { Dayjs } from 'dayjs';
-import { Entity, EventEntity, VenueEntity } from '../types/events';
+import { EventEntity, VenueEntity } from '../types/events';
+
+type EventsStore = {
+  byId: Record<number, EventEntity>;
+  ids: number[];
+};
+
+type VenuesStore = {
+  byId: Record<number, VenueEntity>;
+  ids: number[];
+};
 
 type AccessibilityFilters = {
   hasWheelchair: boolean;
@@ -18,12 +28,12 @@ type AccessibilityFilters = {
 
 type UseFilteredEventsParams = {
   shouldFilter: boolean;
-  events: Entity<EventEntity>;
-  venues: Entity<VenueEntity>;
-  categoryId: number;
+  events: EventsStore;
+  venues: VenuesStore;
+  categoryId: string | number;
   isAllEvents: boolean;
-  selectedSubCategoryIds: number[];
-  selectedAreas: string[];
+  selectedSubCategoryIds: (string | number)[];
+  selectedAreas: (string | number)[];
   range: { startDate: Dayjs; endDate: Dayjs };
   hasSelectedNearMe: boolean;
   nearbyVenues: number[];
@@ -31,7 +41,8 @@ type UseFilteredEventsParams = {
   hasSelectedParking: boolean | null;
   hasSelectedSeats: boolean;
   tags: string[];
-  eventSettings: Entity<any>;
+  eventSettings: { byId: Record<number, any>; ids: number[] };
+  eventIds?: number[]; // Optional subset of IDs to filter (e.g., visible map events)
 };
 
 export function useFilteredEvents({
@@ -50,7 +61,8 @@ export function useFilteredEvents({
   hasSelectedSeats,
   tags,
   eventSettings,
-}: UseFilteredEventsParams): string[] {
+  eventIds,
+}: UseFilteredEventsParams): number[] {
   // Memoize expensive Set creations
   const nearbyVenueSet = useMemo(() => new Set(nearbyVenues), [nearbyVenues]);
   const selectedAreaSet = useMemo(() => new Set(selectedAreas), [selectedAreas]);
@@ -58,9 +70,11 @@ export function useFilteredEvents({
   const tagsSet = useMemo(() => new Set(tags), [tags]);
 
   return useMemo(() => {
-    console.log('🔍 [useFilteredEvents] shouldFilter:', shouldFilter);
+    // Use eventIds if provided (e.g., for MapScreen), otherwise use all events
+    const idsToFilter = eventIds ?? events.ids;
+
     if (!shouldFilter) {
-      return events.ids;
+      return idsToFilter;
     }
 
     // Compute filter flags inside useMemo so they update correctly
@@ -70,7 +84,7 @@ export function useFilteredEvents({
     const hasAccessibilityFilter = Object.values(selectedAccessibility).some((val) => val === true);
     const hasTagsFilter = tags.length > 0;
 
-    const filteredIds = events.ids.filter((id) => {
+    const filteredIds = idsToFilter.filter((id) => {
       const event = events.byId[id];
       if (!event) return false;
 
@@ -183,6 +197,7 @@ export function useFilteredEvents({
     return filteredIds;
   }, [
     shouldFilter,
+    eventIds,
     events.ids,
     events.byId,
     venues.byId,

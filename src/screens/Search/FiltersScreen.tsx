@@ -22,6 +22,7 @@ import LocationFilter from './LocationFilter';
 import AccessibilityFilter from './AccessibilityFilter';
 import SortingFilter from './SortingFilter';
 import FilterTags from './FilterTags';
+import MapFilterCategories from './MapFilterCategories';
 import ButtonPair from '@components/buttons/ButtonPair';
 
 import { FORM_FIELDS, SORTING_VALUES } from '../../constants/search';
@@ -57,6 +58,10 @@ const FiltersScreen = ({ navigation, route }: any) => {
   ]);
 
   const [expandedFilter, setExpandedFilter] = useState<string | null>(null);
+
+  // Map filter: single category selection (local state, not persisted in store)
+  const initialMapCategory = route?.params?.selectedMapCategory || null;
+  const [selectedMapCategory, setSelectedMapCategory] = useState<string | null>(initialMapCategory);
 
   // Store the form values when screen first opens (represents currently applied filters)
   const initialValuesRef = useRef<any>(null);
@@ -107,16 +112,24 @@ const FiltersScreen = ({ navigation, route }: any) => {
       sorting: SORTING_VALUES.POPULARITY,
       selectedTags: [],
     });
-     setIsCategoryFiltering(true);
-  }, [reset]);
+    if (redirectUrl === 'MapScreen') {
+      setSelectedMapCategory(null);
+    }
+    setIsCategoryFiltering(true);
+  }, [reset, redirectUrl]);
 
   const handleSearch = useCallback(() => {
     handleSubmit(() => {})();
     // Update the initial values ref to reflect newly applied filters
     initialValuesRef.current = getValues();
     setIsCategoryFiltering(true);
-    navigation.goBack();
-  }, [handleSubmit, getValues, navigation, setIsCategoryFiltering]);
+    if (redirectUrl === 'MapScreen') {
+      // Navigate back to MapScreen with selected category
+      navigation.navigate('MapScreen', { selectedMapCategory });
+    } else {
+      navigation.goBack();
+    }
+  }, [handleSubmit, getValues, navigation, setIsCategoryFiltering, redirectUrl, selectedMapCategory]);
 
   const handleLocationSearch = useCallback(() => {
     navigation.navigate('LocationSearchScreen');
@@ -135,49 +148,51 @@ const FiltersScreen = ({ navigation, route }: any) => {
   }, [navigation, formState?.isDirty, reset]);
 
   return (
-    <Container containerStyle={styles.container}>
+    <Container containerStyle={styles.container} hasHorizontalPadding={false}>
       <Header title={t('Filters')} canGoBack={true} goBackDestination={redirectUrl} />
-      <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1 }}>
-        {tags.length > 0 ? <FilterTags /> : null}
-        <FiltersExpandable
-          label={t('When')}
-          selectedValue={selectedDates}
-          defaultValue={'Anytime'}
-          expanded={expandedFilter === 'when'}
-          onToggle={() => setExpandedFilter(expandedFilter === 'when' ? null : 'when')}
-        >
-          <FilterCalendar />
-        </FiltersExpandable>
-        <Spacer spacing={8} />
-        <FiltersExpandable
-          label={t('Where')}
-          selectedValue={hasSelectedNearMe ? t('Near me') : formattedAreas}
-          defaultValue={'Anywhere'}
-          expanded={expandedFilter === 'where'}
-          onToggle={() => setExpandedFilter(expandedFilter === 'where' ? null : 'where')}
-        >
-          <LocationFilter onPress={handleLocationSearch} />
-        </FiltersExpandable>
-        <Spacer spacing={8} />
-        <FiltersExpandable
-          label={t('Facilities')}
-          selectedValue={formattedAccessibility}
-          defaultValue={formattedAccessibility ?? 'Any'}
-          expanded={expandedFilter === 'facilities'}
-          onToggle={() => setExpandedFilter(expandedFilter === 'facilities' ? null : 'facilities')}
-        >
-          <AccessibilityFilter />
-        </FiltersExpandable>
-        <Spacer spacing={8} />
-        <FiltersExpandable
-          label={t('Sorting')}
-          selectedValue={t(formattedSorting)}
-          defaultValue={'Default'}
-          expanded={expandedFilter === 'sorting'}
-          onToggle={() => setExpandedFilter(expandedFilter === 'sorting' ? null : 'sorting')}
-        >
-          <SortingFilter />
-        </FiltersExpandable>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        {redirectUrl === 'MapScreen' ? <MapFilterCategories /> : tags.length > 0 ? <FilterTags /> : null}
+        <View style={{ flex: 1, paddingRight: 16 }}>
+          <FiltersExpandable
+            label={t('When')}
+            selectedValue={selectedDates}
+            defaultValue={'Anytime'}
+            expanded={expandedFilter === 'when'}
+            onToggle={() => setExpandedFilter(expandedFilter === 'when' ? null : 'when')}
+          >
+            <FilterCalendar />
+          </FiltersExpandable>
+          <Spacer spacing={8} />
+          <FiltersExpandable
+            label={t('Where')}
+            selectedValue={hasSelectedNearMe ? t('Near me') : formattedAreas}
+            defaultValue={'Anywhere'}
+            expanded={expandedFilter === 'where'}
+            onToggle={() => setExpandedFilter(expandedFilter === 'where' ? null : 'where')}
+          >
+            <LocationFilter onPress={handleLocationSearch} />
+          </FiltersExpandable>
+          <Spacer spacing={8} />
+          <FiltersExpandable
+            label={t('Facilities')}
+            selectedValue={formattedAccessibility}
+            defaultValue={formattedAccessibility ?? 'Any'}
+            expanded={expandedFilter === 'facilities'}
+            onToggle={() => setExpandedFilter(expandedFilter === 'facilities' ? null : 'facilities')}
+          >
+            <AccessibilityFilter />
+          </FiltersExpandable>
+          <Spacer spacing={8} />
+          <FiltersExpandable
+            label={t('Sorting')}
+            selectedValue={t(formattedSorting)}
+            defaultValue={'Default'}
+            expanded={expandedFilter === 'sorting'}
+            onToggle={() => setExpandedFilter(expandedFilter === 'sorting' ? null : 'sorting')}
+          >
+            <SortingFilter />
+          </FiltersExpandable>
+        </View>
       </ScrollView>
       <View style={styles.buttonContainer}>
         <ButtonPair
@@ -195,10 +210,11 @@ const FiltersScreen = ({ navigation, route }: any) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Theme.colors.white },
+  container: { flex: 1, backgroundColor: Theme.colors.white, paddingLeft: 16 },
   buttonContainer: {
     paddingTop: 24,
     marginBottom: Platform.OS === 'ios' ? 48 : 32,
+    paddingRight: 16,
   },
 });
 
