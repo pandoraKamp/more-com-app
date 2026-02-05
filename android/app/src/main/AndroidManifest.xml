@@ -77,6 +77,19 @@
                 <data android:scheme="https" android:host="preview.more.com" android:pathPattern="/..-../venues/.*" />
             </intent-filter>
 
+            <!-- Universal links for artist pages -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="more.com" android:pathPattern="/artists/.*" />
+                <data android:scheme="https" android:host="more.com" android:pathPattern="/..-../artists/.*" />
+                <data android:scheme="https" android:host="www.more.com" android:pathPattern="/artists/.*" />
+                <data android:scheme="https" android:host="www.more.com" android:pathPattern="/..-../artists/.*" />
+                <data android:scheme="https" android:host="preview.more.com" android:pathPattern="/artists/.*" />
+                <data android:scheme="https" android:host="preview.more.com" android:pathPattern="/..-../artists/.*" />
+            </intent-filter>
+
             <!-- Universal links for homescreen (root and locale paths) -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
