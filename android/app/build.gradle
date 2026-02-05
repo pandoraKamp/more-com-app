@@ -162,7 +162,7 @@ android {
 
 // Skip AAR metadata check to avoid build hanging
 tasks.whenTaskAdded { task ->
-    if (task.name == 'checkReleaseAarMetadata') {
+    if (task.name == 'checkReleaseAarMetadata' || task.name == 'checkDebugAarMetadata') {
         task.enabled = false
     }
 }
