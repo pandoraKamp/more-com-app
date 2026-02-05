@@ -41,14 +41,72 @@ export const linking = {
       '/tickets/test',
       '/tickets/demo',
       '/tickets/ticketing-platform',
+      '/tickets/physical-spots',
     ];
 
     const normalizedPath = path.toLowerCase();
     const isExcluded = excludedPatterns.some((pattern) => normalizedPath.includes(pattern.toLowerCase()));
 
     if (isExcluded) {
-      console.log('🚫 Path excluded, letting browser handle:', path);
-      return undefined; // Return undefined to let the browser handle it
+      console.log('🚫 Path excluded, opening in browser:', path);
+      const { Platform } = require('react-native');
+      if (Platform.OS === 'android') {
+        // Use Chrome Custom Tabs - stays in-app, no deep link loop
+        const fullUrl = `https://www.more.com${path}`;
+        const InAppBrowser = require('react-native-inappbrowser-reborn').default;
+        InAppBrowser.open(fullUrl, {
+          showTitle: true,
+          enableUrlBarHiding: true,
+          enableDefaultShare: true,
+        }).catch((err) => {
+          console.error('Failed to open URL in browser:', err);
+        });
+      }
+      // Return home screen state so user sees something if they switch back
+      return {
+        routes: [
+          {
+            name: 'App',
+            state: {
+              routes: [{ name: 'HomeStack', state: { routes: [{ name: 'Home' }] } }],
+            },
+          },
+        ],
+      };
+    }
+
+    // Handle venue URLs: /{locale}/venues/{venue-slug} OR /venues/{venue-slug}
+    // Example: /gr-el/venues/gagarin-205/ or /venues/gagarin-205/
+    const localizedVenueMatch = path.match(/^\/?[a-z]{2}-[a-z]{2}\/venues\/(.+?)(?:\?.*)?$/i);
+    const nonLocalizedVenueMatch = path.match(/^\/?venues\/(.+?)(?:\?.*)?$/i);
+    const venueMatch = localizedVenueMatch || nonLocalizedVenueMatch;
+
+    if (venueMatch) {
+      const venueSlug = venueMatch[1].replace(/\/$/, ''); // Remove trailing slash
+      console.log('🔗 Venue URL → navigating to EventDetails with venue:', venueSlug);
+
+      return {
+        routes: [
+          {
+            name: 'App',
+            state: {
+              routes: [
+                {
+                  name: 'SearchStack',
+                  state: {
+                    routes: [
+                      {
+                        name: 'EventDetails',
+                        params: { category: 'venues', eventGroupId: venueSlug },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      };
     }
 
     // Handle web URLs: /{locale}/tickets/{category}/... OR /tickets/{category}/...
@@ -191,6 +249,34 @@ export const linking = {
       } else {
         console.warn('🔗 Event deep link has no segments');
       }
+    }
+
+    // Handle root path or locale-only paths (e.g., /, /gr-el/, /gr-en/)
+    // These should open the homescreen
+    const rootOrLocaleMatch = path.match(/^\/?([a-z]{2}-[a-z]{2})?\/?$/i);
+    if (rootOrLocaleMatch) {
+      console.log('🔗 Root or locale-only path → navigating to Home');
+      return {
+        routes: [
+          {
+            name: 'App',
+            state: {
+              routes: [
+                {
+                  name: 'HomeStack',
+                  state: {
+                    routes: [
+                      {
+                        name: 'Home',
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      };
     }
 
     // Use default behavior from React Navigation for other paths
