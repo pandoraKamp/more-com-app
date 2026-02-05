@@ -50,19 +50,68 @@
                 <data android:scheme="morecom" />
             </intent-filter>
 
-            <!-- Universal links for ticket event pages -->
+            <!-- Universal links for ticket event pages - specific categories only -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="more.com" android:pathPattern="/tickets/.*/.*" />
-                <data android:scheme="https" android:host="more.com" android:pathPattern="/..-../tickets/.*/.*" />
-                <data android:scheme="https" android:host="www.more.com" android:pathPattern="/tickets/.*/.*" />
-                <data android:scheme="https" android:host="www.more.com" android:pathPattern="/..-../tickets/.*/.*" />
-                <data android:scheme="https" android:host="preview.more.com" android:pathPattern="/tickets/.*/.*" />
-                <data android:scheme="https" android:host="preview.more.com" android:pathPattern="/..-../tickets/.*/.*" />
-                <data android:scheme="https" android:host="preview-moreapp.more.com" android:pathPattern="/tickets/.*/.*" />
-                <data android:scheme="https" android:host="preview-moreapp.more.com" android:pathPattern="/..-../tickets/.*/.*" />
+                <data android:scheme="https" />
+                <data android:host="more.com" />
+                <data android:host="www.more.com" />
+                <data android:host="preview.more.com" />
+                <data android:host="preview-moreapp.more.com" />
+                <!-- Non-localized paths: /tickets/{category}/ -->
+                <data android:pathPrefix="/tickets/children/" />
+                <data android:pathPrefix="/tickets/christmas/" />
+                <data android:pathPrefix="/tickets/cinema/" />
+                <data android:pathPrefix="/tickets/cinemas/" />
+                <data android:pathPrefix="/tickets/conference/" />
+                <data android:pathPrefix="/tickets/dance/" />
+                <data android:pathPrefix="/tickets/festival/" />
+                <data android:pathPrefix="/tickets/happenings/" />
+                <data android:pathPrefix="/tickets/museums/" />
+                <data android:pathPrefix="/tickets/music/" />
+                <data android:pathPrefix="/tickets/seminar/" />
+                <data android:pathPrefix="/tickets/sports/" />
+                <data android:pathPrefix="/tickets/standupcomedy/" />
+                <data android:pathPrefix="/tickets/streaming/" />
+                <data android:pathPrefix="/tickets/subscriptions/" />
+                <data android:pathPrefix="/tickets/theater/" />
+                <data android:pathPrefix="/tickets/valentinesday/" />
+                <data android:pathPrefix="/tickets/walk/" />
+                <data android:pathPrefix="/tickets/workshop/" />
+            </intent-filter>
+
+            <!-- Universal links for localized ticket paths: /{locale}/tickets/{category}/ -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="more.com" />
+                <data android:host="www.more.com" />
+                <data android:host="preview.more.com" />
+                <data android:host="preview-moreapp.more.com" />
+                <!-- Localized paths use pathPattern to match /{locale}/tickets/{category}/ -->
+                <data android:pathPattern="/..-../tickets/children/.*" />
+                <data android:pathPattern="/..-../tickets/christmas/.*" />
+                <data android:pathPattern="/..-../tickets/cinema/.*" />
+                <data android:pathPattern="/..-../tickets/cinemas/.*" />
+                <data android:pathPattern="/..-../tickets/conference/.*" />
+                <data android:pathPattern="/..-../tickets/dance/.*" />
+                <data android:pathPattern="/..-../tickets/festival/.*" />
+                <data android:pathPattern="/..-../tickets/happenings/.*" />
+                <data android:pathPattern="/..-../tickets/museums/.*" />
+                <data android:pathPattern="/..-../tickets/music/.*" />
+                <data android:pathPattern="/..-../tickets/seminar/.*" />
+                <data android:pathPattern="/..-../tickets/sports/.*" />
+                <data android:pathPattern="/..-../tickets/standupcomedy/.*" />
+                <data android:pathPattern="/..-../tickets/streaming/.*" />
+                <data android:pathPattern="/..-../tickets/subscriptions/.*" />
+                <data android:pathPattern="/..-../tickets/theater/.*" />
+                <data android:pathPattern="/..-../tickets/valentinesday/.*" />
+                <data android:pathPattern="/..-../tickets/walk/.*" />
+                <data android:pathPattern="/..-../tickets/workshop/.*" />
             </intent-filter>
 
             <!-- Universal links for venue pages -->
