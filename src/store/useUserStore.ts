@@ -148,6 +148,7 @@ export const useUserStore = create<UserStore>()(
         hasAcceptedNotifications,
         quickPin,
         hasRespondedToTracking,
+        currentUrl,
       }) => ({
         selectedLanguage,
         selectedCountry,
@@ -161,6 +162,7 @@ export const useUserStore = create<UserStore>()(
         hasAcceptedNotifications,
         quickPin,
         hasRespondedToTracking,
+        currentUrl,
       }),
     },
   ),

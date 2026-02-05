@@ -141,8 +141,10 @@ export const handleExternalLink = (
 
   if (
     url.includes('spotify.app.link') ||
+    url.includes('open.spotify.com/artist') ||
     url.includes('instagram.com') ||
     url.includes('tiktok.com') ||
+    url.includes('youtube.com') ||
     url.includes('facebook.com')
   ) {
     Linking.openURL(url);

@@ -1,9 +1,11 @@
 import { Platform } from 'react-native';
 import Config from 'react-native-config';
 import { prefetchConfiguration, authorize, refresh, revoke } from 'react-native-app-auth';
+
 import httpClient from './httpClient';
 import { useUserStore } from '@store';
 import handleDeleteVisitorToken from '../helpers/deleteToken';
+import { logEvent, formatApiErrorParams } from '../helpers/analyticsHelper';
 
 const config = {
   issuer: Config.AUTH_ISSUER,
@@ -103,18 +105,23 @@ export const getUserCookie = async ({
     refreshToken: RefreshToken,
   };
 
-  const response = await httpClient.post(`${Config.BASE_URL_HOME_API}/_api/onboarding/token-signin`, payload, {});
+  try {
+    const response = await httpClient.post(`${Config.BASE_URL_HOME_API}/_api/onboarding/token-signin`, payload, {});
 
-  // Validate the response - if it's HTML (login page), the auth failed
-  const data = response.data;
-  console.log('getUserCookie response type:', typeof data, 'starts with:', typeof data === 'string' ? data.substring(0, 50) : 'not a string');
+    // Validate the response - if it's HTML (login page), the auth failed
+    const data = response.data;
+    console.log('getUserCookie response type:', typeof data, 'starts with:', typeof data === 'string' ? data.substring(0, 50) : 'not a string');
 
-  if (typeof data === 'string') {
-    const trimmedData = data.trim();
-    // Check for HTML response (indicates auth failure with redirect to login)
-    if (trimmedData.startsWith('<!DOCTYPE') || trimmedData.startsWith('<html')) {
-      throw new Error('Authentication failed: received login page instead of auth cookie');
+    if (typeof data === 'string') {
+      const trimmedData = data.trim();
+      // Check for HTML response (indicates auth failure with redirect to login)
+      if (trimmedData.startsWith('<!DOCTYPE') || trimmedData.startsWith('<html')) {
+        throw new Error('Authentication failed: received login page instead of auth cookie');
+      }
     }
+    return response.data;
+  } catch (error: any) {
+    logEvent('get_cookie_failed', formatApiErrorParams(error, payload));
+    throw error;
   }
-  return response.data;
 };

@@ -1,5 +1,5 @@
-import crashlytics from '@react-native-firebase/crashlytics';
-import analytics from '@react-native-firebase/analytics';
+import { getCrashlytics, log, setAttribute, setUserId as setCrashlyticsUserId, setCrashlyticsCollectionEnabled } from '@react-native-firebase/crashlytics';
+import { getAnalytics, setAnalyticsCollectionEnabled, setUserId as setAnalyticsUserId } from '@react-native-firebase/analytics';
 import * as Clarity from '@microsoft/react-native-clarity';
 import { MMKV } from 'react-native-mmkv';
 import Config from 'react-native-config';
@@ -25,33 +25,29 @@ const analyticsStorage = new MMKV({
  */
 export const initializeCrashlytics = async (userName?: string) => {
   try {
+    const crashlyticsInstance = getCrashlytics();
+
     // Disable Crashlytics in debug builds to avoid polluting production dashboard
     if (__DEV__) {
-      await crashlytics().setCrashlyticsCollectionEnabled(false);
+      await setCrashlyticsCollectionEnabled(crashlyticsInstance, false);
       console.log('🚫 Crashlytics collection disabled in development mode');
       return;
     }
 
-    // Enable Crashlytics collection only in production builds
+    // Enable Crashlytics collection in production builds
     // Once set to true, all reports are automatically sent
-    const isEnabled = crashlytics().isCrashlyticsCollectionEnabled;
-
-    if (!isEnabled) {
-      await crashlytics().setCrashlyticsCollectionEnabled(true);
-      console.log('✅ Crashlytics collection enabled - reports will be sent automatically');
-    } else {
-      console.log('✅ Crashlytics already enabled - reports are sent automatically');
-    }
+    await setCrashlyticsCollectionEnabled(crashlyticsInstance, true);
+    console.log('✅ Crashlytics collection enabled - reports will be sent automatically');
 
     // Log some test data to verify Crashlytics is working
-    crashlytics().log('App started successfully');
-    crashlytics().setAttribute('app_version', '1.1');
-    crashlytics().setAttribute('environment', 'production');
+    log(crashlyticsInstance, 'App started successfully');
+    setAttribute(crashlyticsInstance, 'app_version', '1.1');
+    setAttribute(crashlyticsInstance, 'environment', 'production');
 
     // Set user identifier if logged in
     if (userName) {
-      crashlytics().setUserId(userName);
-      crashlytics().log(`User logged in: ${userName}`);
+      setCrashlyticsUserId(crashlyticsInstance, userName);
+      log(crashlyticsInstance, `User logged in: ${userName}`);
     }
 
     console.log('✅ Crashlytics initialized successfully');
@@ -67,8 +63,10 @@ export const initializeCrashlytics = async (userName?: string) => {
  */
 export const initializeAnalytics = async (userName?: string) => {
   try {
+    const analyticsInstance = getAnalytics();
+
     // Enable Analytics collection
-    await analytics().setAnalyticsCollectionEnabled(true);
+    await setAnalyticsCollectionEnabled(analyticsInstance, true);
     console.log('✅ Firebase Analytics collection enabled');
 
     // Initialize campaign tracking (must be done before logging events)
@@ -102,7 +100,7 @@ export const initializeAnalytics = async (userName?: string) => {
 
     // Set user properties for better segmentation
     if (userName && !__DEV__) {
-      await analytics().setUserId(userName);
+      await setAnalyticsUserId(analyticsInstance, userName);
       console.log(`📊 [Firebase Analytics] User ID set: ${userName}`);
     }
 

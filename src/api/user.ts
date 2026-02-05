@@ -1,7 +1,10 @@
-import { useAuthStore } from '@store';
-import { User } from '@types';
 import axios from 'axios';
 import Config from 'react-native-config';
+
+import { useAuthStore } from '@store';
+import { logEvent, formatApiErrorParams } from '../helpers/analyticsHelper';
+
+import { User } from '@types';
 
 export const fetchUser = async () => {
   const accessToken = useAuthStore.getState().tokens?.accessToken;
@@ -16,7 +19,8 @@ export const fetchUser = async () => {
     },
   });
   return response.data;
-  } catch (error) {
+  } catch (error: any) {
+    logEvent('get_user_failed', formatApiErrorParams(error));
     console.log('failed to fetch user', error)
   }
 };
@@ -53,7 +57,8 @@ export const updateUser = async (user?: Partial<User>, imageUri?: string) => {
     });
 
     return response.data;
-  } catch (error) {
+  } catch (error: any) {
+    logEvent('update_user_failed', formatApiErrorParams(error, payload));
     throw new Error('Failed to update user');
   }
 };
@@ -71,7 +76,8 @@ export const deleteUser = async () => {
     },
   });
   return response.data;
-  } catch (error) {
+  } catch (error: any) {
+    logEvent('delete_user_failed', formatApiErrorParams(error));
     console.log('failed to delete user', error);
     throw error;
   }

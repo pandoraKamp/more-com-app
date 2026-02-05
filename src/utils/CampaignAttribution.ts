@@ -1,4 +1,4 @@
-import analytics from '@react-native-firebase/analytics';
+import { getAnalytics, logEvent, setUserProperty } from '@react-native-firebase/analytics';
 import { Linking } from 'react-native';
 import { MMKV } from 'react-native-mmkv';
 
@@ -138,6 +138,8 @@ export const getSavedCampaignParams = (): CampaignParams | null => {
  */
 export const logCampaignAttribution = async (params: CampaignParams) => {
   try {
+    const analyticsInstance = getAnalytics();
+
     // Prepare parameters - ensure all values are strings and names follow Firebase rules
     const eventParams: { [key: string]: string } = {};
 
@@ -152,7 +154,7 @@ export const logCampaignAttribution = async (params: CampaignParams) => {
     if (params.creative_id) eventParams.creative_id = params.creative_id;
 
     // Log campaign details event with properly formatted params
-    await analytics().logEvent('campaign_details', eventParams);
+    await logEvent(analyticsInstance, 'campaign_details', eventParams);
 
     if (__DEV__) {
       console.log('📊 [Campaign Attribution] Event logged to Firebase:');
@@ -162,13 +164,13 @@ export const logCampaignAttribution = async (params: CampaignParams) => {
 
     // Set user properties for campaign attribution
     if (params.utm_source) {
-      await analytics().setUserProperty('first_utm_source', params.utm_source);
+      await setUserProperty(analyticsInstance, 'first_utm_source', params.utm_source);
     }
     if (params.utm_campaign) {
-      await analytics().setUserProperty('first_utm_campaign', params.utm_campaign);
+      await setUserProperty(analyticsInstance, 'first_utm_campaign', params.utm_campaign);
     }
     if (params.campaign_id) {
-      await analytics().setUserProperty('first_campaign_id', params.campaign_id);
+      await setUserProperty(analyticsInstance, 'first_campaign_id', params.campaign_id);
     }
 
     if (__DEV__) {
@@ -246,6 +248,7 @@ export const logEventWithAttribution = async (
   eventParams?: { [key: string]: any }
 ) => {
   try {
+    const analyticsInstance = getAnalytics();
     const campaignParams = getSavedCampaignParams();
 
     // Format campaign parameters for Firebase Analytics
@@ -267,7 +270,7 @@ export const logEventWithAttribution = async (
       ...formattedCampaignParams,
     };
 
-    await analytics().logEvent(eventName, enrichedParams);
+    await logEvent(analyticsInstance, eventName, enrichedParams);
 
     if (__DEV__) {
       console.log(`📊 [Campaign Attribution] Event with attribution: ${eventName}`);

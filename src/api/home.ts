@@ -1,7 +1,10 @@
+import Config from 'react-native-config';
+
 import { useUserStore } from '@store';
 import httpClient from './httpClient';
+import { logEvent, formatApiErrorParams } from '../helpers/analyticsHelper';
+
 import { EventGroupResponse, HomeEventEntity } from '../types/events';
-import Config from 'react-native-config';
 
 export const fetchHomeEvents = async () => {
   const language = useUserStore.getState().selectedLanguage?.code || 'en';
@@ -15,7 +18,8 @@ export const fetchHomeEvents = async () => {
       },
     });
     return response.data;
-  } catch (error) {
+  } catch (error: any) {
+    logEvent('get_home_events_failed', formatApiErrorParams(error));
     console.log('failed to fetch homeEvents', error);
   }
 };
@@ -32,7 +36,8 @@ export const fetchCarouselEvents = async () => {
       },
     });
     return response.data;
-  } catch (error) {
+  } catch (error: any) {
+    logEvent('get_carousel_events_failed', formatApiErrorParams(error));
     console.log('failed to fetch carouselEvents', error);
   }
 };
@@ -49,7 +54,8 @@ export const fetchEventGroups = async () => {
       },
     });
     return response.data;
-  } catch (error) {
+  } catch (error: any) {
+    logEvent('get_event_groups_failed', formatApiErrorParams(error));
     throw error;
   }
 };
@@ -66,7 +72,8 @@ export const fetchEventSettings = async () => {
       },
     });
     return response.data;
-  } catch (error) {
+  } catch (error: any) {
+    logEvent('get_event_settings_failed', formatApiErrorParams(error));
     throw error;
   }
 };
@@ -83,7 +90,8 @@ export const fetchHomeVenues = async () => {
       },
     });
     return response.data;
-  } catch (error) {
+  } catch (error: any) {
+    logEvent('get_home_venues_failed', formatApiErrorParams(error));
     throw error;
   }
 };
@@ -99,7 +107,8 @@ export const fetchVenues = async () => {
       },
     });
     return response.data;
-  } catch (error) {
+  } catch (error: any) {
+    logEvent('get_venues_failed', formatApiErrorParams(error));
     throw error;
   }
 };
@@ -115,7 +124,8 @@ export const fetchKeywords = async () => {
       },
     });
     return response.data;
-  } catch (error) {
+  } catch (error: any) {
+    logEvent('get_home_keywords_failed', formatApiErrorParams(error));
     console.log(error);
   }
 };

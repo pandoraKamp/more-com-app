@@ -47,6 +47,10 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   const initialAnimationCompleteRef = useRef(false);
   const isMarkerPressRef = useRef(false);
   const justPressedMarkerRef = useRef(false);
+  const isMountedRef = useRef(true);
+  const swipeCheckIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const miscTimersRef = useRef<NodeJS.Timeout[]>([]);
+  const isAnimatingRef = useRef(false); // Prevents concurrent animateToRegion calls
 
   const SCREEN_HEIGHT = Dimensions.get('window').height;
   const SCREEN_WIDTH = Dimensions.get('window').width;
@@ -57,7 +61,9 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   const handleMapReady = () => {
     // Wait one frame so the GL surface is actually mounted
     requestAnimationFrame(() => {
-      setMapIsReallyReady(true);
+      if (isMountedRef.current) {
+        setMapIsReallyReady(true);
+      }
     });
 
     onMapReady?.();
@@ -242,9 +248,12 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     // This prevents edge marker adjustments from interfering with the initial zoom animation
     if (!initialAnimationCompleteRef.current) {
       // Wait a bit longer on first load to ensure animation completes
-      setTimeout(() => {
-        initialAnimationCompleteRef.current = true;
+      const timer = setTimeout(() => {
+        if (isMountedRef.current) {
+          initialAnimationCompleteRef.current = true;
+        }
       }, 1500); // Wait 1.5s to ensure initial 1s animation from MapScreen completes
+      miscTimersRef.current.push(timer);
     }
 
     // Reset the last adjusted event when map region changes (but not during adjustment)
@@ -260,7 +269,9 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
 
     // Debounce to avoid too many updates - reduced to 50ms for faster response
     regionChangeTimerRef.current = setTimeout(() => {
-      handleRegionChangeGeneric(latitude, longitude, latitudeDelta, longitudeDelta);
+      if (isMountedRef.current) {
+        handleRegionChangeGeneric(latitude, longitude, latitudeDelta, longitudeDelta);
+      }
     }, 50);
   };
 
@@ -319,8 +330,10 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       }
 
       // Apply the subtle adjustment
-      if (ref.current && (newLat !== latitude || newLng !== longitude)) {
+      // Skip if another animation is in progress to prevent IllegalStateException
+      if (ref.current && isMountedRef.current && !isAnimatingRef.current && (newLat !== latitude || newLng !== longitude)) {
         isAdjustingRef.current = true;
+        isAnimatingRef.current = true;
 
         const newRegion = {
           latitude: newLat,
@@ -331,10 +344,14 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
 
         (ref.current as any).animateToRegion(newRegion, 200); // Quick 200ms animation
 
-        // Reset flag after animation completes
-        setTimeout(() => {
-          isAdjustingRef.current = false;
+        // Reset flags after animation completes
+        const timer = setTimeout(() => {
+          if (isMountedRef.current) {
+            isAdjustingRef.current = false;
+            isAnimatingRef.current = false;
+          }
         }, 400); // 200ms animation + 200ms buffer
+        miscTimersRef.current.push(timer);
       }
     },
     [events.byId, venues.byId, EDGE_THRESHOLD, userLocation],
@@ -369,10 +386,25 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     if (props.isUserSwipingRef?.current) {
       console.log('[CustomMap] ⏸️ User is swiping - will adjust map when swiping stops');
 
+      // Clear any existing swipe check interval
+      if (swipeCheckIntervalRef.current) {
+        clearInterval(swipeCheckIntervalRef.current);
+      }
+
       // Poll until swiping stops, then adjust
-      const checkInterval = setInterval(() => {
+      swipeCheckIntervalRef.current = setInterval(() => {
+        if (!isMountedRef.current) {
+          if (swipeCheckIntervalRef.current) {
+            clearInterval(swipeCheckIntervalRef.current);
+            swipeCheckIntervalRef.current = null;
+          }
+          return;
+        }
         if (!props.isUserSwipingRef?.current) {
-          clearInterval(checkInterval);
+          if (swipeCheckIntervalRef.current) {
+            clearInterval(swipeCheckIntervalRef.current);
+            swipeCheckIntervalRef.current = null;
+          }
           console.log('[CustomMap] ✅ Swiping stopped, now adjusting map');
           lastAdjustedEventIdRef.current = selectedEventId;
           adjustMapForEdgeMarker(selectedEventId);
@@ -380,12 +412,20 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       }, 100);
 
       // Cleanup: clear interval after 2 seconds max
-      setTimeout(() => clearInterval(checkInterval), 2000);
+      const cleanupTimer = setTimeout(() => {
+        if (swipeCheckIntervalRef.current) {
+          clearInterval(swipeCheckIntervalRef.current);
+          swipeCheckIntervalRef.current = null;
+        }
+      }, 2000);
+      miscTimersRef.current.push(cleanupTimer);
       return;
     }
 
     // Debounce to wait for carousel to settle (300ms)
     adjustmentTimerRef.current = setTimeout(() => {
+      if (!isMountedRef.current) return;
+
       // Double-check user isn't swiping before adjusting
       if (props.isUserSwipingRef?.current) {
         console.log('[CustomMap] ⏸️ Aborting map adjustment - user started swiping');
@@ -656,9 +696,12 @@ const renderCluster = (cluster) => {
 
       // Set flag to prevent onMapPress from clearing selection
       justPressedMarkerRef.current = true;
-      setTimeout(() => {
-        justPressedMarkerRef.current = false;
+      const justPressedTimer = setTimeout(() => {
+        if (isMountedRef.current) {
+          justPressedMarkerRef.current = false;
+        }
       }, 100);
+      miscTimersRef.current.push(justPressedTimer);
 
       // Clear the swipe flag immediately - user has stopped swiping and tapped a marker
       if (props.isUserSwipingRef?.current) {
@@ -687,26 +730,44 @@ const renderCluster = (cluster) => {
           // Move the map so the marker is centered above the carousel
           const newLatitude = markerLat + (carouselLatRange / 2);
 
-          (ref.current as any).animateToRegion(
-            {
-              latitude: newLatitude,
-              longitude,
-              latitudeDelta,
-              longitudeDelta: currentRegionRef.current.longitudeDelta,
-            },
-            300, // Quick 300ms animation
-          );
+          // Skip if another animation is in progress to prevent IllegalStateException
+          if (isMountedRef.current && !isAnimatingRef.current) {
+            isAnimatingRef.current = true;
+            (ref.current as any).animateToRegion(
+              {
+                latitude: newLatitude,
+                longitude,
+                latitudeDelta,
+                longitudeDelta: currentRegionRef.current.longitudeDelta,
+              },
+              300, // Quick 300ms animation
+            );
+
+            // Reset animation lock after animation completes
+            const animationLockTimer = setTimeout(() => {
+              if (isMountedRef.current) {
+                isAnimatingRef.current = false;
+              }
+            }, 350);
+            miscTimersRef.current.push(animationLockTimer);
+          }
 
           // Wait for animation to complete, then open carousel
-          setTimeout(() => {
-            setSelectedEventId(eventId);
-            setShowEvents(true);
+          const openCarouselTimer = setTimeout(() => {
+            if (isMountedRef.current) {
+              setSelectedEventId(eventId);
+              setShowEvents(true);
+            }
           }, 350);
+          miscTimersRef.current.push(openCarouselTimer);
 
           // Clear the flag after animation and carousel open
-          setTimeout(() => {
-            isMarkerPressRef.current = false;
+          const clearFlagTimer = setTimeout(() => {
+            if (isMountedRef.current) {
+              isMarkerPressRef.current = false;
+            }
           }, 850);
+          miscTimersRef.current.push(clearFlagTimer);
 
           return; // Exit early - carousel will open after animation
         }
@@ -731,9 +792,12 @@ const renderCluster = (cluster) => {
       setShowEvents(true);
 
       // Clear the flag after a brief delay to allow recalculation to complete
-      setTimeout(() => {
-        isMarkerPressRef.current = false;
+      const recalcTimer = setTimeout(() => {
+        if (isMountedRef.current) {
+          isMarkerPressRef.current = false;
+        }
       }, 500);
+      miscTimersRef.current.push(recalcTimer);
     },
     [setSelectedEventId, setShowEvents, props.visibleEvents, events.byId, venues.byId, ref, CAROUSEL_ZONE_HEIGHT, SCREEN_HEIGHT],
   );
@@ -757,6 +821,25 @@ const renderCluster = (cluster) => {
       currentRegionRef.current = userLocation;
     }
   }, [userLocation]);
+
+  // Cleanup all timers on unmount to prevent IllegalStateException on Android
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (regionChangeTimerRef.current) {
+        clearTimeout(regionChangeTimerRef.current);
+      }
+      if (adjustmentTimerRef.current) {
+        clearTimeout(adjustmentTimerRef.current);
+      }
+      if (swipeCheckIntervalRef.current) {
+        clearInterval(swipeCheckIntervalRef.current);
+      }
+      miscTimersRef.current.forEach((timer) => clearTimeout(timer));
+      miscTimersRef.current = [];
+    };
+  }, []);
 
   if (isHuaweiDevice) {
     return (
