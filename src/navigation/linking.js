@@ -75,6 +75,42 @@ export const linking = {
       };
     }
 
+    // Handle artist URLs: /{locale}/artists/{artist-slug} OR /artists/{artist-slug}
+    // Example: /gr-el/artists/nalyssa-green/ or /artists/nalyssa-green/
+    const localizedArtistMatch = path.match(/^\/?[a-z]{2}-[a-z]{2}\/artists\/(.+?)(?:\?.*)?$/i);
+    const nonLocalizedArtistMatch = path.match(/^\/?artists\/(.+?)(?:\?.*)?$/i);
+    const artistMatch = localizedArtistMatch || nonLocalizedArtistMatch;
+
+    if (artistMatch) {
+      const artistSlug = artistMatch[1].replace(/\/$/, ''); // Remove trailing slash
+      console.log('🔗 Artist URL → navigating to EventDetails with artist:', artistSlug);
+
+      return {
+        routes: [
+          {
+            name: 'App',
+            state: {
+              routes: [
+                {
+                  name: 'SearchStack',
+                  state: {
+                    routes: [
+                      {
+                        name: 'EventDetails',
+                        params: {
+                          artist: artistSlug,
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      };
+    }
+
     // Handle venue URLs: /{locale}/venues/{venue-slug} OR /venues/{venue-slug}
     // Example: /gr-el/venues/gagarin-205/ or /venues/gagarin-205/
     const localizedVenueMatch = path.match(/^\/?[a-z]{2}-[a-z]{2}\/venues\/(.+?)(?:\?.*)?$/i);
