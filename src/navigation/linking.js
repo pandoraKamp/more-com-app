@@ -14,6 +14,33 @@ export const linking = {
     const orderDetailsMatch = path.match(/^\/?search\/event\/order-details\/([^/?]+)/);
     if (orderDetailsMatch) {
       const contentId = orderDetailsMatch[1];
+      console.log('🔗 Order details deep link → contentId:', contentId);
+      return {
+        routes: [
+          {
+            name: 'App',
+            state: {
+              routes: [
+                {
+                  name: 'OrdersStack',
+                  state: {
+                    routes: [
+                      {
+                        name: 'OrderDetailsScreen',
+                        params: {
+                          contentId,
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      };
+    }
+
     console.log('🔗 Incoming path:', path);
 
     // Android "Bouncer" - exclude paths that should open in browser
@@ -97,13 +124,13 @@ export const linking = {
             state: {
               routes: [
                 {
-                  name: 'OrdersStack',
+                  name: 'SearchStack',
                   state: {
                     routes: [
                       {
-                        name: 'OrderDetailsScreen',
+                        name: 'EventDetails',
                         params: {
-                          contentId,
+                          venue: venueSlug,
                         },
                       },
                     ],
