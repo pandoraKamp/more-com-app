@@ -177,22 +177,67 @@ const ExploreScreen = ({ route, navigation }: any) => {
   }, [isAuthenticated]);
 
   const Footer = useCallback(() => <Spacer spacing={74 + tabBarHeight} />, [tabBarHeight]);
-  // Set category from deep link on mount
-  useEffect(() => {
-    if (categoryIdFromRoute && categoryIdFromRoute !== categoryId) {
-      setSelectedCategory(categoryIdFromRoute);
-    }
-  }, [categoryIdFromRoute]);
 
-  // Set filters from deep link parameters on mount, when params change, or when screen gains focus
+  // Track last applied deeplink params to detect changes (EVP-10560)
+  const lastAppliedParamsRef = useRef<{
+    categoryId?: string;
+    selectedTag?: string;
+    selectedCity?: string;
+    selectedKeyWord?: string;
+    subCategoryIds?: string[];
+  }>({});
+
+  // Set category and filters from deep link parameters when params change or when screen gains focus
   useEffect(() => {
-    // Only apply params when screen is focused AND we have route params from deeplink
+    // Only apply params when screen is focused
     if (!isFocused) {
       return;
     }
 
-    // Apply route params to store when screen is focused
-    // This ensures params are re-applied even when navigating back with same params
+    // Check if params have changed since last application
+    const paramsChanged =
+      categoryIdFromRoute !== lastAppliedParamsRef.current.categoryId ||
+      selectedTagFromRoute !== lastAppliedParamsRef.current.selectedTag ||
+      selectedCityFromRoute !== lastAppliedParamsRef.current.selectedCity ||
+      selectedKeyWordFromRoute !== lastAppliedParamsRef.current.selectedKeyWord ||
+      JSON.stringify(subCategoryIdsFromRoute) !== JSON.stringify(lastAppliedParamsRef.current.subCategoryIds);
+
+    // Only process if params have actually changed
+    if (!paramsChanged) {
+      return;
+    }
+
+    // Check if we have any deeplink params defined (category or filters)
+    const hasDeeplinkParams =
+      categoryIdFromRoute !== undefined ||
+      selectedTagFromRoute !== undefined ||
+      selectedCityFromRoute !== undefined ||
+      selectedKeyWordFromRoute !== undefined ||
+      (subCategoryIdsFromRoute !== undefined && Array.isArray(subCategoryIdsFromRoute) && subCategoryIdsFromRoute.length > 0);
+
+    // When deeplink params are present and have changed, reset all filters first
+    // to ensure only the new deeplink params are applied (EVP-10560)
+    if (hasDeeplinkParams) {
+      resetFilters();
+      // Show loading skeleton while new filters are being applied
+      setIsCategoryFiltering(true);
+    }
+
+    // Update last applied params tracking
+    lastAppliedParamsRef.current = {
+      categoryId: categoryIdFromRoute,
+      selectedTag: selectedTagFromRoute,
+      selectedCity: selectedCityFromRoute,
+      selectedKeyWord: selectedKeyWordFromRoute,
+      subCategoryIds: subCategoryIdsFromRoute,
+    };
+
+    // Set category from deep link
+    if (categoryIdFromRoute && categoryIdFromRoute !== categoryId) {
+      setSelectedCategory(categoryIdFromRoute);
+    }
+
+    // Apply filter params to store when screen is focused
     if (selectedTagFromRoute !== undefined) {
       setSelectedTags([selectedTagFromRoute]);
     }
@@ -211,14 +256,19 @@ const ExploreScreen = ({ route, navigation }: any) => {
     }
   }, [
     isFocused,
+    categoryIdFromRoute,
+    categoryId,
     selectedTagFromRoute,
     selectedCityFromRoute,
     selectedKeyWordFromRoute,
     subCategoryIdsFromRoute,
+    setSelectedCategory,
     setSelectedTags,
     setSelectedCity,
     setSelectedKeyWord,
     setSelectedSubCategoryIds,
+    resetFilters,
+    setIsCategoryFiltering,
   ]);
 
   // Restore previous category when navigating back
@@ -400,6 +450,13 @@ const ExploreScreen = ({ route, navigation }: any) => {
     }
   }, [paginatedEvents.length]);
 
+  // Clear category filtering immediately when data arrives (EVP-10560)
+  useEffect(() => {
+    if (isCategoryFiltering && paginatedEvents.length > 0) {
+      setIsCategoryFiltering(false);
+    }
+  }, [isCategoryFiltering, paginatedEvents.length, setIsCategoryFiltering]);
+
   // Clear filtering state when FlatList has finished rendering the new content
   const handleContentSizeChange = useCallback(() => {
     if (isCategoryFiltering) {
@@ -438,10 +495,10 @@ const ExploreScreen = ({ route, navigation }: any) => {
             setIsCategoryFiltering(false);
           }
         } else {
-          // General filter changes (from FiltersScreen) - clear after a short delay
-          // to ensure filtering has completed
+          // General filter changes (from FiltersScreen) or deeplink changes
+          // Only clear after timeout if we have data, otherwise rely on handleContentSizeChange
           const timeoutId = setTimeout(() => {
-            if (isCategoryFiltering) {
+            if (isCategoryFiltering && paginatedEvents.length > 0) {
               setIsCategoryFiltering(false);
             }
           }, 500);
@@ -539,7 +596,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
                 keyExtractor={keyExtractor}
                 renderItem={renderItem}
                 getItemLayout={getItemLayout}
-                ListEmptyComponent={EmptyState}
+                ListEmptyComponent={isCategoryFiltering ? null : EmptyState}
                 ListHeaderComponent={AnimatedSpacer}
                 onEndReached={() => setPage((p) => p + 1)}
                 onEndReachedThreshold={0.5}
