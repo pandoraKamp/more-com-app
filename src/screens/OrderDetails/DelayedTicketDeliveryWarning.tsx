@@ -1,15 +1,19 @@
 import { useT } from '@transifex/react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { useOrdersStore } from '@store';
+
 import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
 import { MoreIcons } from '@components/icons';
+import { OrderTicket } from 'types/orderDetails';
 
 const DelayedTicketDeliveryWarning = ({ isLoading = true }: { isLoading: boolean }) => {
   const t = useT();
+  const hasUndeliveredTicket = useOrdersStore().orderTickets?.some((ticket: OrderTicket) => ticket.barcode === '');
 
-  if (isLoading) {
+  if (!hasUndeliveredTicket || isLoading) {
     return null;
   }
 

@@ -1,5 +1,5 @@
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { T, useT } from '@transifex/react';
+import { StyleSheet, Text, View } from 'react-native';
+import { useT } from '@transifex/react';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
 import { useOrdersStore, useUserStore } from '@store';
@@ -9,6 +9,7 @@ import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
 import { ORDER_STATUS } from '../../constants/orderDetails';
+import { OrderTicket } from '../../types/orderDetails';
 
 const Tickets = ({ tickets, products }: { tickets: number; products: number }) => {
   const { fontScale } = useUserStore();
@@ -36,8 +37,10 @@ const Tickets = ({ tickets, products }: { tickets: number; products: number }) =
 const OrderStatus = ({ status, tickets, products }: { status: string; tickets: number; products: number }) => {
   const t = useT();
   const hasDelayedTicketDelivery = useOrdersStore()?.eventProperties?.ticketDeliveryDelay ?? false;
+  const hasUndeliveredTicket = useOrdersStore().orderTickets?.some((ticket: OrderTicket) => ticket.barcode === '');
+  const showDelayedTicketWarning = hasDelayedTicketDelivery && hasUndeliveredTicket;
 
-  if (status === ORDER_STATUS.COMPLETED && hasDelayedTicketDelivery) {
+  if (status === ORDER_STATUS.COMPLETED && showDelayedTicketWarning) {
     return (
       <View style={styles.delayedContainer}>
         <Text style={styles.whiteText}>{t('Delayed ticket delivery')}</Text>
@@ -73,8 +76,7 @@ const OrderStatus = ({ status, tickets, products }: { status: string; tickets: n
 
 const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
   const t = useT();
-  const { width } = useWindowDimensions();
-  const orderDetails = useOrdersStore()?.orderDetails; // Get the object directly
+  const orderDetails = useOrdersStore()?.orderDetails;
   const status = orderDetails?.status || '';
   const orderNo = orderDetails?.id || '';
   const tickets = useOrdersStore()?.orderTickets?.length || 0;
@@ -82,6 +84,8 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
   const hasUnpaidServiceFee = orderDetails?.isUnpaidServiceFee || false;
   const isPending = status === ORDER_STATUS.PENDING || (status === ORDER_STATUS.IN_PROGRESS && hasUnpaidServiceFee);
   const hasDelayedTicketDelivery = useOrdersStore()?.eventProperties?.ticketDeliveryDelay ?? false;
+  const hasUndeliveredTicket = useOrdersStore().orderTickets?.some((ticket: OrderTicket) => ticket.barcode === '');
+  const showDelayedTicketWarning = hasDelayedTicketDelivery && hasUndeliveredTicket;
 
   if (isLoading || !orderDetails) {
     return (
@@ -103,7 +107,7 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
           <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
           <OrderStatus status={status} tickets={tickets} products={products} />
         </View>
-        {isPending || hasDelayedTicketDelivery ? (
+        {isPending || showDelayedTicketWarning ? (
           <>
             <Spacer spacing={4} />
             <Tickets tickets={tickets} products={products} />
