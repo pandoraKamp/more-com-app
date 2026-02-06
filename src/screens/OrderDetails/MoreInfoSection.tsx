@@ -159,12 +159,11 @@ const MoreOptionsSection = ({ isLoading, contentId }: { isLoading: boolean; cont
         <ActionSheet
           ref={actionSheetRef}
           gestureEnabled={false}
-          indicatorStyle={styles.indicator}
           onClose={onDismiss}
           snapPoints={[100]}
           safeAreaInsets={{ top, bottom: 0, left: 0, right: 0 }}
         >
-          <Spacer spacing={20} />
+          <Spacer spacing={24} />
           <View style={[styles.actionSheetContainer, { maxHeight: windowHeight - 200 }]}>
             {currentSelected === MoreInfoOptions.Manage ? <ManageOrder onClose={handleCloseDrawer}/> : null}
             {currentSelected === MoreInfoOptions.Cancel ? <CancellationPolicy /> : null}
@@ -208,12 +207,6 @@ const styles = StyleSheet.create({
     color: Theme.colors.darkBlue[200],
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
-  },
-  indicator: {
-    marginTop: 16,
-    width: 48,
-    height: 4,
-    backgroundColor: Theme.colors.darkBlue[200],
   },
 });
 
