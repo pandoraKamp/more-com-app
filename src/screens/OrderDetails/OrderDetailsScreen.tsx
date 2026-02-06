@@ -46,11 +46,12 @@ import StreamingSection from './StreamingSection';
 import MoreInfoSection from './MoreInfoSection';
 import DelayedTicketDeliveryWarning from './DelayedTicketDeliveryWarning';
 import ErrorScreen from '@components/errorHandling/ErrorScreen';
+import GovWalletBanner from './GovWalletBanner';
+import MasterCard from './MasterCard';
 
 import { ORDER_STATUS } from '../../constants/orderDetails';
 import { OrderDetailsToastTypes } from '../../constants/toast';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
-import GovWalletBanner from './GovWalletBanner';
 
 const OrderDetailsScreen = ({ navigation }) => {
   const t = useT();
@@ -63,10 +64,12 @@ const OrderDetailsScreen = ({ navigation }) => {
   const isPending = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.PENDING;
   const isCancelled = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.CANCELLED;
   const isUnpaidServiceFee = useOrdersStore()?.orderDetails?.isUnpaidServiceFee;
+  0;
   const isStreaming = useOrdersStore()?.orderDetails?.isStreaming;
   const hasProducts = (useOrdersStore()?.orderDetails?.productsCount ?? 0) > 0;
   const hasDelayedTicketDelivery = useOrdersStore()?.eventProperties?.ticketDeliveryDelay ?? false;
   const hasGovWallet = useOrdersStore()?.orderDetails?.isGovWalletEnabled ?? false;
+  const hasMasterCardCoupon = useOrdersStore()?.orderDetails?.hasMastercardCoupon ?? false;
   const [isError, setIsError] = useState(false);
   // Track previous status to detect changes (for triggering refetch when status changes)
   const previousStatusRef = useRef<string | null>(null);
@@ -283,6 +286,13 @@ const OrderDetailsScreen = ({ navigation }) => {
 
   // Derived loading state — no useState needed
   const isLoading = isOrderInProgress || !allQueriesSettled || isTransitioningRef.current;
+  const showGovBanner = !isLoading && hasGovWallet;
+  const showStreamingBanner = !isLoading && isStreaming && !isCancelled;
+  const showServiceFeeWarning = !isLoading && isUnpaidServiceFee;
+  const showPendingWarning = !isLoading && isPending;
+  const showDelayedTicketBanner = hasDelayedTicketDelivery && !isCancelled && !isPending;
+  const showProductsCarousel = orderProducts && orderProducts.length > 0;
+  const showMastercardBanner = !isLoading && hasMasterCardCoupon;
 
   // Refetch all order queries when screen comes into focus
   useEffect(() => {
@@ -328,15 +338,14 @@ const OrderDetailsScreen = ({ navigation }) => {
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
         <OrderDetails isLoading={isLoading} />
         <Spacer spacing={24} />
-        {!isLoading && hasGovWallet ? <GovWalletBanner /> : null}
-        {!isLoading && isStreaming && !isCancelled ? <StreamingSection /> : null}
-        {!isLoading && isUnpaidServiceFee ? <ServiceFeeWarning /> : null}
-        {!isLoading && isPending ? <PendingWarning /> : null}
-        {hasDelayedTicketDelivery && !isCancelled && !isPending ? (
-          <DelayedTicketDeliveryWarning isLoading={isLoading} />
-        ) : null}
+        {showMastercardBanner ? <MasterCard isLoading={isLoading} /> : null}
+        {showGovBanner ? <GovWalletBanner /> : null}
+        {showStreamingBanner ? <StreamingSection /> : null}
+        {showServiceFeeWarning ? <ServiceFeeWarning /> : null}
+        {showPendingWarning ? <PendingWarning /> : null}
+        {showDelayedTicketBanner ? <DelayedTicketDeliveryWarning isLoading={isLoading} /> : null}
         <TicketCarousel tickets={orderTickets || []} isLoading={isLoading} />
-        {orderProducts && orderProducts.length > 0 ? <ProductCarousel products={orderProducts} /> : null}
+        {showProductsCarousel ? <ProductCarousel products={orderProducts} /> : null}
         <Spacer spacing={24} />
         <MoreInfoSection isLoading={isLoading} contentId={contentId} />
         <Spacer spacing={56} />
