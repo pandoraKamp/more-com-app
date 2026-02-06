@@ -137,10 +137,7 @@ const OrderDetailsScreen = ({ navigation }) => {
     refetchIntervalInBackground: false,
   });
 
-  const {
-    isLoading: isProductsLoading,
-    isError: isProductsError,
-  } = useQuery({
+  const { isLoading: isProductsLoading, isError: isProductsError } = useQuery({
     queryKey: ['orderProducts', contentId],
     queryFn: () => getOrderProducts(contentId),
     select: mapOrderProducts,
@@ -156,10 +153,7 @@ const OrderDetailsScreen = ({ navigation }) => {
     refetchOnWindowFocus: 'always',
   });
 
-  const {
-    isLoading: isStreamingLoading,
-    isError: isStreamingError,
-  } = useQuery({
+  const { isLoading: isStreamingLoading, isError: isStreamingError } = useQuery({
     queryKey: ['streamingInfo', contentId],
     queryFn: () => getStreamingInfo(contentId),
     select: mapStreamingInfo,
@@ -175,10 +169,7 @@ const OrderDetailsScreen = ({ navigation }) => {
     refetchOnWindowFocus: 'always',
   });
 
-  const {
-    isLoading: isOrderStatusLoading,
-    isError: isOrderStatusError,
-  } = useQuery({
+  const { isLoading: isOrderStatusLoading, isError: isOrderStatusError } = useQuery({
     queryKey: ['orderStatus', contentId],
     queryFn: () => getOrderStatus(contentId),
     select: mapOrderStatus,
@@ -209,10 +200,7 @@ const OrderDetailsScreen = ({ navigation }) => {
     refetchIntervalInBackground: false,
   });
 
-  const {
-    isLoading: isPaymentLoading,
-    isError: isPaymentError,
-  } = useQuery({
+  const { isLoading: isPaymentLoading, isError: isPaymentError } = useQuery({
     queryKey: ['orderPayment', contentId],
     queryFn: () => getOrderPayment(contentId),
     select: mapOrderPayment,
@@ -228,10 +216,7 @@ const OrderDetailsScreen = ({ navigation }) => {
     refetchOnWindowFocus: 'always',
   });
 
-  const {
-    isLoading: isProducersLoading,
-    isError: isProducersError,
-  } = useQuery({
+  const { isLoading: isProducersLoading, isError: isProducersError } = useQuery({
     queryKey: ['orderProducers', orderDetails?.eventGroupCode, orderDetails?.producerId],
     queryFn: () => getProducers(orderDetails?.eventGroupCode, orderDetails?.producerId),
     select: mapOrderProducersInfo,
@@ -247,10 +232,7 @@ const OrderDetailsScreen = ({ navigation }) => {
     refetchOnWindowFocus: 'always',
   });
 
-  const {
-    isLoading: isEventPropertiesLoading,
-    isError: isEventPropertiesError,
-  } = useQuery({
+  const { isLoading: isEventPropertiesLoading, isError: isEventPropertiesError } = useQuery({
     queryKey: ['eventProperties', orderDetails?.eventId],
     queryFn: () => getEventProperties(orderDetails?.eventId),
     select: mapEventProperties,
@@ -346,10 +328,10 @@ const OrderDetailsScreen = ({ navigation }) => {
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
         <OrderDetails isLoading={isLoading} />
         <Spacer spacing={24} />
-        {hasGovWallet ? <GovWalletBanner /> : null}
-        {isStreaming && !isCancelled ? <StreamingSection /> : null}
-        {isUnpaidServiceFee ? <ServiceFeeWarning /> : null}
-        {isPending ? <PendingWarning /> : null}
+        {!isLoading && hasGovWallet ? <GovWalletBanner /> : null}
+        {!isLoading && isStreaming && !isCancelled ? <StreamingSection /> : null}
+        {!isLoading && isUnpaidServiceFee ? <ServiceFeeWarning /> : null}
+        {!isLoading && isPending ? <PendingWarning /> : null}
         {hasDelayedTicketDelivery && !isCancelled && !isPending ? (
           <DelayedTicketDeliveryWarning isLoading={isLoading} />
         ) : null}
