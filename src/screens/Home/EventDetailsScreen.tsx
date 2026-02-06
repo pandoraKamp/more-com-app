@@ -64,7 +64,19 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const urlFromRoute = useMemo(() => {
     if (!route?.params) return undefined;
 
-    const { category, eventGroupId } = route.params;
+    const { category, eventGroupId, artist, venue } = route.params;
+
+    // Handle artist deep links
+    if (artist) {
+      return { type: 'artist', slug: artist };
+    }
+
+    // Handle venue deep links
+    if (venue) {
+      return { type: 'venue', slug: venue };
+    }
+
+    // Handle ticket/event deep links
     if (!category || !eventGroupId) return undefined;
 
     let eventId: string;
@@ -79,8 +91,8 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
       return undefined;
     }
 
-    return `${category}/${eventId}`;
-  }, [route?.params?.category, route?.params?.eventGroupId]);
+    return { type: 'event', path: `${category}/${eventId}` };
+  }, [route?.params?.category, route?.params?.eventGroupId, route?.params?.artist, route?.params?.venue]);
 
   // Track the last route params we processed to detect new deep links
   const lastProcessedRouteParams = useRef<string | undefined>(undefined);
@@ -89,16 +101,30 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const initialUrl = useMemo(() => {
     // If we have route params (deep link), construct the URL from them
     if (urlFromRoute) {
-      const routeUrl = isOrderUrl(urlFromRoute)
-        ? `${Config.MINI_SITE_URL}/${urlFromRoute}`
-        : `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedCode}/tickets/${urlFromRoute}`;
+      const locale = `${selectedCountry.toLowerCase()}-${selectedCode}`;
+      let routeUrl: string;
+      let routeKey: string;
+
+      if (urlFromRoute.type === 'artist') {
+        routeUrl = `${Config.MINI_SITE_URL}/${locale}/artists/${urlFromRoute.slug}/`;
+        routeKey = `artist:${urlFromRoute.slug}`;
+      } else if (urlFromRoute.type === 'venue') {
+        routeUrl = `${Config.MINI_SITE_URL}/${locale}/venues/${urlFromRoute.slug}/`;
+        routeKey = `venue:${urlFromRoute.slug}`;
+      } else {
+        // type === 'event'
+        routeUrl = isOrderUrl(urlFromRoute.path)
+          ? `${Config.MINI_SITE_URL}/${urlFromRoute.path}`
+          : `${Config.MINI_SITE_URL}/${locale}/tickets/${urlFromRoute.path}`;
+        routeKey = `event:${urlFromRoute.path}`;
+      }
 
       // Check if this is a NEW deep link (route params changed)
-      const isNewDeepLink = lastProcessedRouteParams.current !== urlFromRoute;
+      const isNewDeepLink = lastProcessedRouteParams.current !== routeKey;
 
       if (isNewDeepLink) {
         // New deep link - use it and update the tracker
-        lastProcessedRouteParams.current = urlFromRoute;
+        lastProcessedRouteParams.current = routeKey;
         return routeUrl;
       }
 
@@ -198,19 +224,18 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   // Update currentUrl when initialUrl changes (e.g., when navigating to a different event)
   useEffect(() => {
     if (initialUrl) {
-      // Helper function to normalize URL for comparison
-      const normalizeUrl = (urlString: string) => {
-        return urlString
-          .replace(/\/tickets\//, '/') // Remove /tickets/ segment
-          .replace(/#.*$/, '') // Remove hash fragment
-          .replace(/\/$/, ''); // Remove trailing slash
+      // Helper function to get the content path from URL (everything after the locale)
+      const getContentPath = (urlString: string) => {
+        // Extract path after locale (e.g., /gr-el/tickets/music/event -> /tickets/music/event)
+        const match = urlString.match(/\/[a-z]{2}-[a-z]{2}(\/.*?)(?:\?|#|$)/i);
+        return match ? match[1].replace(/\/$/, '') : urlString.replace(/\/$/, '');
       };
 
-      const normalizedInitialUrl = normalizeUrl(initialUrl);
-      const normalizedCurrentUrl = normalizeUrl(currentUrl);
+      const initialContentPath = getContentPath(initialUrl);
+      const currentContentPath = getContentPath(currentUrl);
 
-      // If the normalized URLs are different, it's a new event
-      if (normalizedInitialUrl !== normalizedCurrentUrl) {
+      // If the content paths are different, it's a new event/artist/venue
+      if (initialContentPath !== currentContentPath) {
         // Reset navigation tracking flags when navigating to a new event
         shouldExitOnNextBack.current = false;
         wasOnReservationPage.current = false;
