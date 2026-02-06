@@ -1,11 +1,16 @@
+import { useCallback } from 'react';
+import { useT } from '@transifex/react';
+import Toast from 'react-native-toast-message';
+import Clipboard from '@react-native-clipboard/clipboard';
+import { Linking, StyleSheet, Text, View } from 'react-native';
+
+import { useOrdersStore } from '@store';
+
 import { IconButton, PrimaryButton } from '@components/buttons';
 import Spacer from '@components/Spacer';
-import { useOrdersStore } from '@store';
 import { Theme } from '@theme';
-import { useT } from '@transifex/react';
-import { useCallback } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
-import Clipboard from '@react-native-clipboard/clipboard';
+import { OrderDetailsToastTypes } from '../../constants/toast';
+import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
 const StreamingSection = () => {
   const t = useT();
@@ -22,6 +27,10 @@ const StreamingSection = () => {
   const copyToClipboard = useCallback(() => {
     if (accessCode) {
       Clipboard.setString(accessCode);
+      Toast.show({
+        ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS],
+        text1: t('Copied'),
+      });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accessCode]);
@@ -35,7 +44,7 @@ const StreamingSection = () => {
           <View style={styles.codeContainer}>
             <Text style={styles.normalText}>{accessCode}</Text>
             <Spacer spacing={4} horizontal />
-            <IconButton name="copy" onPress={copyToClipboard} size={24}/>
+            <IconButton name="copy" onPress={copyToClipboard} size={24} />
           </View>
           <Spacer spacing={16} horizontal />
           <PrimaryButton primaryLabel={t('Watch online')} onPress={handleWatchOnlinePress} fitContent />
