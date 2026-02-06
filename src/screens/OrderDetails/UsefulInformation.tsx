@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View, Linking, ScrollView, Platform } from 'react-native';
+import { StyleSheet, Text, View, Linking, ScrollView, Platform, Dimensions } from 'react-native';
+import RenderHTML from 'react-native-render-html';
 import { useT } from '@transifex/react';
 import WebView from 'react-native-webview';
 import { useQuery } from '@tanstack/react-query';
@@ -10,15 +11,16 @@ import { mapEventProperties } from '../../mappings/getOrderDetails';
 
 import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
+import UsefulInformationSkeleton from './UsefulInformationSkeleton';
 
 import { Theme } from '@theme';
 import { ACCESSIBILITY_OPTIONS } from '../../constants/search';
 import { OrderDetailsToastTypes } from '../../constants/toast';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
-import UsefulInformationSkeleton from './UsefulInformationSkeleton';
 
 const UsefulInformation = ({ onClose }: { onClose: () => void }) => {
   const t = useT();
+  const { width } = Dimensions.get('window');
   const orderDetails = useOrdersStore()?.orderDetails;
   const eventProperties = useOrdersStore()?.eventProperties;
   const setEventProperties = useOrdersStore((state) => state.setEventProperties);
@@ -136,6 +138,34 @@ const UsefulInformation = ({ onClose }: { onClose: () => void }) => {
           {eventProperties?.hasParking ? t('Available') : t('Not available')}
         </Text>
       </View>
+      {eventProperties?.accessInfo ? (
+        <>
+          <Spacer spacing={8} />
+          <View style={styles.sectionContainer}>
+            <View style={styles.row}>
+              <MoreIcons name={'access'} size={24} />
+              <Spacer spacing={4} horizontal />
+              <Text style={styles.semiboldText}>{t('Access to venue')}</Text>
+            </View>
+            <Spacer spacing={4} />
+            <RenderHTML
+              contentWidth={width - 32}
+              source={{ html: decodeURIComponent(eventProperties.accessInfo) }}
+              baseStyle={{
+                color: Theme.colors.darkBlue[900],
+                fontFamily: Theme.fonts.fontFamily.normal,
+                fontSize: Theme.fonts.fontSize.body2,
+                paddingLeft: 4,
+              }}
+              tagsStyles={{
+                p: { margin: 0, padding: 0 },
+                body: { margin: 0, padding: 0 },
+              }}
+              systemFonts={[Theme.fonts.fontFamily.normal, Theme.fonts.fontFamily.semibold]}
+            />
+          </View>
+        </>
+      ) : null}
       <Spacer spacing={8} />
       {eventProperties?.venueMapUrl && (
         <View style={styles.sectionContainer}>
