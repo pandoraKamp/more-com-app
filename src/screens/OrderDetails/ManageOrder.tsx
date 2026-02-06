@@ -24,7 +24,7 @@ const MODES = {
 const ManageOrderOption = ({ label, icon, onPress }: { label: string; icon: string; onPress: () => void }) => {
   return (
     <>
-      <Pressable style={styles.simpleRow} onPress={onPress}>
+      <Pressable style={({pressed}) => [styles.simpleRow, pressed && styles.pressed]} onPress={onPress}>
         <MoreIcons name={icon} color={Theme.colors.darkBlue[900]} size={24} />
         <Spacer spacing={4} horizontal />
         <Text style={styles.normalText}>{label}</Text>
@@ -93,7 +93,11 @@ const styles = StyleSheet.create({
   simpleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 4,
+    padding: 4,
+  },
+  pressed: {
+    backgroundColor: Theme.colors.purple[50],
+    borderRadius: 8,
   },
   semiboldText: {
     color: Theme.colors.darkBlue[900],
