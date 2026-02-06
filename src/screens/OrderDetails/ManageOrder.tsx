@@ -6,8 +6,7 @@ import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useOrdersStore } from '@store';
 
 import Spacer from '@components/Spacer';
-import PrintTickets from './PrintTickets';
-import ShareTickets from './ShareTickets';
+import ExportTickets from './ExportTickets';
 import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
@@ -15,8 +14,7 @@ import CancelTickets from './CancelTickets';
 
 const MODES = {
   SHARE_TICKETS: 'share_tickets',
-  PRINT_TICKETS: 'print_tickets',
-  PRINT_PRODUCTS: 'print_products',
+  SHARE_PRODUCTS: 'share_products',
   CANCEL_TICKETS: 'cancel_tickets',
   RELEASE_SEAT: 'release_seat',
 } as const;
@@ -24,7 +22,7 @@ const MODES = {
 const ManageOrderOption = ({ label, icon, onPress }: { label: string; icon: string; onPress: () => void }) => {
   return (
     <>
-      <Pressable style={({pressed}) => [styles.simpleRow, pressed && styles.pressed]} onPress={onPress}>
+      <Pressable style={({ pressed }) => [styles.simpleRow, pressed && styles.pressed]} onPress={onPress}>
         <MoreIcons name={icon} color={Theme.colors.darkBlue[900]} size={24} />
         <Spacer spacing={4} horizontal />
         <Text style={styles.normalText}>{label}</Text>
@@ -39,27 +37,22 @@ const ManageOrder = ({ onClose }: { onClose: () => void }) => {
   const canCancel = useOrdersStore()?.orderDetails?.allowCancel ?? false;
   const isReleaseSeatAllowed = useOrdersStore()?.orderDetails?.isReleaseSeatAllowed ?? false;
   const hasProducts = (useOrdersStore()?.orderDetails?.productsCount ?? 0) > 0;
+  const productsCount = useOrdersStore()?.orderDetails?.productsCount ?? 0;
+  const ticketsCount = useOrdersStore()?.orderDetails?.ticketsCount ?? 0;
   const [selectedMode, setSelectedMode] = useState<string | null>(null);
+  const ticketsTitle = ticketsCount > 1 ? t('Share tickets separately') : t('Share ticket');
+  const productsTitle = productsCount > 1 ? t('Share products separately') : t('Share product');
 
   return !selectedMode ? (
     <>
       <Text style={styles.semiboldText}>{t('Manage your order')}</Text>
       <Spacer spacing={16} />
-      <ManageOrderOption
-        label={t('Share tickets separately')}
-        icon={'export'}
-        onPress={() => setSelectedMode(MODES.SHARE_TICKETS)}
-      />
-      <ManageOrderOption
-        label={t('Print tickets')}
-        icon={'print'}
-        onPress={() => setSelectedMode(MODES.PRINT_TICKETS)}
-      />
+      <ManageOrderOption label={ticketsTitle} icon={'export'} onPress={() => setSelectedMode(MODES.SHARE_TICKETS)} />
       {hasProducts ? (
         <ManageOrderOption
-          label={t('Print products')}
-          icon={'print'}
-          onPress={() => setSelectedMode(MODES.PRINT_PRODUCTS)}
+          label={productsTitle}
+          icon={'export'}
+          onPress={() => setSelectedMode(MODES.SHARE_PRODUCTS)}
         />
       ) : null}
       {canCancel ? (
@@ -69,21 +62,19 @@ const ManageOrder = ({ onClose }: { onClose: () => void }) => {
           onPress={() => setSelectedMode(MODES.CANCEL_TICKETS)}
         />
       ) : null}
-      {isReleaseSeatAllowed ? (
+      {/* {isReleaseSeatAllowed ? (
         <ManageOrderOption
           label={t('Release seat')}
           icon={'x-circle'}
           onPress={() => setSelectedMode(MODES.RELEASE_SEAT)}
         />
-      ) : null}
+      ) : null} */}
       <Spacer spacing={Platform.OS === 'ios' ? 48 : 32} />
     </>
   ) : selectedMode === MODES.SHARE_TICKETS ? (
-    <ShareTickets onClose={onClose}/>
-  ) : selectedMode === MODES.PRINT_TICKETS ? (
-    <PrintTickets mode={'tickets'} onClose={onClose} />
-  ) : selectedMode === MODES.PRINT_PRODUCTS ? (
-    <PrintTickets mode={'products'} onClose={onClose} />
+    <ExportTickets mode={'tickets'} title={ticketsTitle} onClose={onClose} />
+  ) : selectedMode === MODES.SHARE_PRODUCTS ? (
+    <ExportTickets mode={'products'} title={productsTitle} onClose={onClose} />
   ) : selectedMode === MODES.CANCEL_TICKETS ? (
     <CancelTickets />
   ) : null;

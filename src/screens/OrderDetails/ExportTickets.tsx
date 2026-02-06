@@ -5,7 +5,7 @@ import { Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } fro
 import Toast from 'react-native-toast-message';
 
 import { useOrdersStore } from '@store';
-import { downloadAndPrintTickets, downloadAndPrintProducts } from '@utils/pdfHelpers';
+import { downloadAndShareTickets, downloadAndShareProducts } from '@utils/pdfHelpers';
 
 import Spacer from '@components/Spacer';
 import { PrimaryButton } from '@components/buttons';
@@ -16,7 +16,15 @@ import { ORDER_STATUS } from '../../constants/orderDetails';
 import { OrderDetailsToastTypes } from '../../constants/toast';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
-const PrintTickets = ({ mode, onClose }: { mode: 'tickets' | 'products'; onClose: () => void }) => {
+const ExportTickets = ({
+  mode,
+  title,
+  onClose,
+}: {
+  mode: 'tickets' | 'products';
+  title: string;
+  onClose: () => void;
+}) => {
   const t = useT();
   const tickets = useOrdersStore()?.orderTickets ?? [];
   const products = useOrdersStore()?.orderProducts ?? [];
@@ -56,9 +64,9 @@ const PrintTickets = ({ mode, onClose }: { mode: 'tickets' | 'products'; onClose
       const printAll = selectedTickets.length === itemsToDisplay.length;
 
       if (mode === 'tickets') {
-        await downloadAndPrintTickets(contentId, travelBaseUrl, selectedIds, printAll);
+        await downloadAndShareTickets(contentId, travelBaseUrl, selectedIds, printAll);
       } else if (mode === 'products') {
-        await downloadAndPrintProducts(contentId, tellerBaseUrl, selectedIds, printAll);
+        await downloadAndShareProducts(contentId, tellerBaseUrl, selectedIds, printAll);
       }
     } catch (error) {
       onClose();
@@ -74,18 +82,20 @@ const PrintTickets = ({ mode, onClose }: { mode: 'tickets' | 'products'; onClose
         contentContainerStyle={[styles.scrollView, { minHeight: useWindowDimensions().height }]}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.semiboldText}>{t('Print your ' + mode)}</Text>
+        <Text style={styles.semiboldText}>{title}</Text>
         <Spacer spacing={16} />
         {itemsToDisplay?.length > 1 ? (
-          <Pressable onPress={handleTicketPress.bind(null, 'all')}>
-            {({ pressed }) => (
-              <Text style={pressed ? styles.pressedText : styles.pressableText}>
-                {selectedTickets.length === itemsToDisplay.length ? t('Unselect all') : t('Select all')}
-              </Text>
-            )}
-          </Pressable>
+          <>
+            <Pressable onPress={handleTicketPress.bind(null, 'all')}>
+              {({ pressed }) => (
+                <Text style={pressed ? styles.pressedText : styles.pressableText}>
+                  {selectedTickets.length === itemsToDisplay.length ? t('Unselect all') : t('Select all')}
+                </Text>
+              )}
+            </Pressable>
+            <Spacer spacing={24} />
+          </>
         ) : null}
-        <Spacer spacing={24} />
         {itemsToDisplay.map((item) => {
           if (item.status === ORDER_STATUS.CANCELLED) {
             return null;
@@ -102,7 +112,7 @@ const PrintTickets = ({ mode, onClose }: { mode: 'tickets' | 'products'; onClose
       </ScrollView>
       <View style={styles.buttonContainer}>
         <PrimaryButton
-          primaryLabel={t('Print ' + mode)}
+          primaryLabel={t('Share')}
           onPress={handlePrint}
           isDisabled={selectedTickets.length === 0}
           isLoading={isLoading}
@@ -153,4 +163,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default PrintTickets;
+export default ExportTickets;
