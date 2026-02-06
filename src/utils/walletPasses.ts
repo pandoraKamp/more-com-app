@@ -19,7 +19,7 @@ try {
   RNWalletManager = require('react-native-wallet-manager').default;
 } catch (error) {
   console.warn('[Wallet] Native wallet manager not available:', error);
-  Toast.show({ ...OrderDetailsToastTypes[TOAST_TYPES.INFO], text1: 'Wallet functionality is limited on this device.' });
+  Toast.show({ ...OrderDetailsToastTypes[TOAST_TYPES.ERROR], text1: 'Wallet functionality is limited on this device.' });
 }
 
 /**
@@ -72,8 +72,8 @@ export const addToAppleWallet = async (contentId: string, ticketId: number): Pro
       if (await hasPassInWallet(ticketId)) {
         await RNFS.unlink(tempFilePath).catch(() => {});
         Toast.show({
-          ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS],
-          text1: 'Ticket is already in your Apple Wallet.',
+          ...OrderDetailsToastTypes[TOAST_TYPES.ERROR],
+          text1: 'Tickets are already in your Wallet.',
         });
         return;
       }
@@ -91,7 +91,7 @@ export const addToAppleWallet = async (contentId: string, ticketId: number): Pro
       if (wasAdded) {
         Toast.show({
           ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS],
-          text1: 'Ticket added to Apple Wallet successfully.',
+          text1: 'Ticket successfully added to Wallet.',
         });
       }
     } else {
