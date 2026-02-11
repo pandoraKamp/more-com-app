@@ -151,7 +151,8 @@ const useInitialize = () => {
     queryKey: ['user'],
     queryFn: fetchUser,
     retry: 2,
-    enabled: isAuthenticated && !appUser?.id,
+    staleTime: 0, 
+    enabled: isAuthenticated,
   });
 
   // Update user store when data is fetched (declarative approach)
@@ -440,7 +441,8 @@ const useInitialize = () => {
   useEffect(() => {
     const subscription = AppState.addEventListener('change', async (nextAppState) => {
       if (nextAppState === 'active') {
-        // force manual rehydration
+        // force manual rehydration for both stores
+        await useAuthStore?.persist?.rehydrate?.();
         await useUserStore?.persist?.rehydrate?.();
 
         // Fetch notification count when app comes to foreground

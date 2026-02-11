@@ -136,6 +136,7 @@ export const useUserStore = create<UserStore>()(
         };
       },
       partialize: ({
+        user,
         selectedLanguage,
         selectedCountry,
         hasCompletedOnboarding,
@@ -150,6 +151,7 @@ export const useUserStore = create<UserStore>()(
         hasRespondedToTracking,
         currentUrl,
       }) => ({
+        user,
         selectedLanguage,
         selectedCountry,
         hasCompletedOnboarding,
@@ -167,3 +169,8 @@ export const useUserStore = create<UserStore>()(
     },
   ),
 );
+
+// Trigger rehydration on module load (handles Android hot reload)
+if (useUserStore.persist?.rehydrate) {
+  useUserStore.persist.rehydrate();
+}

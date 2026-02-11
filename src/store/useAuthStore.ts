@@ -8,6 +8,7 @@ import { login, logout, refreshUserToken } from '@api';
 import { reactotronZustand } from '../config/ReactotronZustand';
 
 import { getClaims } from '../helpers/decodeToken';
+import useEventStore from './useEventsStore';
 import { Claims } from '../types/authentication';
 
 const authStorage = new MMKV({
@@ -72,6 +73,7 @@ export const useAuthStore = create<AuthStoreState>()(
 
             if (result) {
               set({ isAuthenticated: false, isExternalAccount: false, tokens: undefined, authCookie: undefined });
+              // Note: Favorites are cleared by SignOutButton component
             }
           }
         },
@@ -113,6 +115,8 @@ export const useAuthStore = create<AuthStoreState>()(
 
                 if (logout_result) {
                   set({ isAuthenticated: false, isExternalAccount: false, tokens: undefined, authCookie: undefined });
+                  // Clear favorites when token refresh fails
+                  useEventStore.getState().setFavourites({ byId: {}, ids: [] });
                 }
               }
             } catch (error) {
@@ -129,6 +133,19 @@ export const useAuthStore = create<AuthStoreState>()(
       {
         name: 'auth-storage',
         storage: createJSONStorage(() => mmkvStorage),
+        onRehydrateStorage: () => {
+          console.log('Auth store hydration starts');
+          return (state, error) => {
+            if (error) {
+              console.log('Auth store hydration error:', error);
+            } else {
+              console.log('Auth store hydration finished:', {
+                isAuthenticated: state?.isAuthenticated,
+                hasTokens: !!state?.tokens,
+              });
+            }
+          };
+        },
         partialize: (state) => ({
           tokens: state.tokens,
           isAuthenticated: state.isAuthenticated,
@@ -139,3 +156,8 @@ export const useAuthStore = create<AuthStoreState>()(
     ),
   ),
 );
+
+// Trigger rehydration on module load (handles Android hot reload)
+if (useAuthStore.persist?.rehydrate) {
+  useAuthStore.persist.rehydrate();
+}
