@@ -53,7 +53,7 @@ const SearchScreen = () => {
 
   const {
     mutate: search,
-    isLoading,
+    isPending: isLoading,
     isIdle,
   } = useMutation({
     mutationFn: fetchSearchResults,

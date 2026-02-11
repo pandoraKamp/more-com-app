@@ -1,10 +1,9 @@
+import { useAuthStore, useUserStore } from '@store';
+import { User } from '@types';
 import axios from 'axios';
 import Config from 'react-native-config';
 
-import { useAuthStore } from '@store';
 import { logEvent, formatApiErrorParams } from '../helpers/analyticsHelper';
-
-import { User } from '@types';
 
 export const fetchUser = async () => {
   const accessToken = useAuthStore.getState().tokens?.accessToken;
@@ -13,15 +12,18 @@ export const fetchUser = async () => {
     return undefined;
   }
   try {
-      const response = await axios.get<User>(`${Config.BASE_URL_LOGIN}/api/Users`, {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-  return response.data;
-  } catch (error: any) {
-    logEvent('get_user_failed', formatApiErrorParams(error));
-    console.log('failed to fetch user', error)
+    const response = await axios.get<User>(`${Config.BASE_URL_LOGIN}/api/Users`, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+
+    // Declaratively set user in store when fetched
+    useUserStore.getState().setUser(response.data);
+
+    return response.data;
+  } catch (error) {
+    console.log('failed to fetch user', error);
   }
 };
 

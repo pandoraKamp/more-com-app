@@ -35,22 +35,28 @@ import { mapUserData } from '../../../mappings/getUser';
 const countries = require('./components/CountriesList/countries.json') as Country[];
 
 const MyProfile = ({ route }) => {
-  const { setUser } = useUserStore();
+  const { setUser, user: storeUser } = useUserStore();
   const { data: user, refetch } = useQuery({
     queryKey: ['user'],
     queryFn: fetchUser,
     retry: 2,
-    onSuccess: (data) => {
-      setUser(mapUserData(data));
-    },
   });
+
+  // Update store when user data changes (declarative approach)
+  useEffect(() => {
+    if (user) {
+      setUser(mapUserData(user));
+    }
+  }, [user, setUser]);
+
   const {
     mutate,
     status: updateUserStatus,
-    isLoading,
+    isPending: isLoading,
     isError: isApiError,
     isSuccess,
-  } = useMutation<Partial<User>, Error, Partial<User>>((user) => updateUser(user), {
+  } = useMutation({
+    mutationFn: (userData: Partial<User>) => updateUser(userData),
     onSuccess: () => {
       refetch();
       Toast.show(ProfileToastTypes['success']);

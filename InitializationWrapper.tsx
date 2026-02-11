@@ -2,7 +2,7 @@ import { PropsWithChildren, useCallback, useEffect, useRef, useState } from 'rea
 import Intercom from '@intercom/intercom-react-native';
 import RNBootSplash from 'react-native-bootsplash';
 import LottieView from 'lottie-react-native';
-import { Platform } from 'react-native';
+import { InteractionManager } from 'react-native';
 
 import { useUserStore } from '@store';
 import { getUserLocale } from '@utils/localizationUtils';
@@ -34,31 +34,36 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
   }, [selectedLanguage]);
 
   // If we have an active user on launch set Intercom user
+  // Defer to prevent ANR on app startup (especially on Samsung devices)
   useEffect(() => {
-    (async () => {
-      if (user) {
-        try {
-          await Intercom.logout();
-          await Intercom.loginUserWithUserAttributes({
-            email: user.email,
-            userId: user.id,
-            name: user.firstName,
-          });
+    const task = InteractionManager.runAfterInteractions(() => {
+      (async () => {
+        if (user) {
+          try {
+            await Intercom.logout();
+            await Intercom.loginUserWithUserAttributes({
+              email: user.email,
+              userId: user.id,
+              name: user.firstName,
+            });
 
-          await updateUserParameters();
-        } catch (error) {
-          await updateUserParameters();
+            await updateUserParameters();
+          } catch (error) {
+            await updateUserParameters();
+          }
+        } else {
+          try {
+            await Intercom.logout();
+            await Intercom.loginUnidentifiedUser();
+            await updateUserParameters();
+          } catch (error) {
+            console.log(error);
+          }
         }
-      } else {
-        try {
-          await Intercom.logout();
-          await Intercom.loginUnidentifiedUser();
-          await updateUserParameters();
-        } catch (error) {
-          console.log(error);
-        }
-      }
-    })();
+      })();
+    });
+
+    return () => task.cancel();
   }, [user, updateUserParameters, selectedLanguage]);
 
   // Hide bootsplash and start lottie animation once SplashScreen is ready

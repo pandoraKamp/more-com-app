@@ -144,19 +144,20 @@ const useInitialize = () => {
     setError(false);
   }, []);
 
-  const {} = useQuery({
+  const { data: fetchedUser } = useQuery({
     queryKey: ['user'],
     queryFn: fetchUser,
     retry: 2,
     enabled: isAuthenticated && !appUser?.id,
-    onSuccess: (data) => {
-      setUser(mapUserData(data));
-    },
-    onError: () => {
-      console.log('error fetching user');
-    },
   });
-  const { mutate: getEventSettings, isLoading: eventSettingsLoading } = useMutation({
+
+  // Update user store when data is fetched (declarative approach)
+  useEffect(() => {
+    if (fetchedUser) {
+      setUser(mapUserData(fetchedUser));
+    }
+  }, [fetchedUser, setUser]);
+  const { mutate: getEventSettings, isPending: eventSettingsLoading } = useMutation({
     mutationFn: fetchEventSettings,
     onSuccess: (result: EventSettingsResponse) => {
       const eventSettings = mapEventSettings(result);
@@ -182,7 +183,7 @@ const useInitialize = () => {
       inFlightCallsRef.current.delete('favourites');
     },
   });
-  const { mutate: getEventGroups, isLoading: eventGroupsLoading } = useMutation({
+  const { mutate: getEventGroups, isPending: eventGroupsLoading } = useMutation({
     mutationFn: fetchEventGroups,
     onSuccess: (result: EventGroupResponse) => {
       const mappedEvents = mapEventGroups(result);
@@ -217,7 +218,7 @@ const useInitialize = () => {
     onSuccess: (result: any) => {},
     onError: () => {},
   });
-  const { mutate: getVenues, isLoading: venuesLoading } = useMutation({
+  const { mutate: getVenues, isPending: venuesLoading } = useMutation({
     mutationFn: fetchVenues,
     onSuccess: (result) => {
       const { venueAreas, venueCities, venues } = mapVenueData(result);
@@ -235,7 +236,7 @@ const useInitialize = () => {
       inFlightCallsRef.current.delete('venues');
     },
   });
-  const { mutate: getHomeEvents, isLoading: homeEventsLoading } = useMutation({
+  const { mutate: getHomeEvents, isPending: homeEventsLoading } = useMutation({
     mutationFn: fetchHomeEvents,
     onSuccess: (result: HomeEventEntity[]) => {
       setHomeEvents(mapHomeEventData(result));
@@ -248,7 +249,7 @@ const useInitialize = () => {
       inFlightCallsRef.current.delete('homeEvents');
     },
   });
-  const { mutate: getCarouselEvents, isLoading: carouselEventsLoading } = useMutation({
+  const { mutate: getCarouselEvents, isPending: carouselEventsLoading } = useMutation({
     mutationFn: fetchCarouselEvents,
     onSuccess: (result: CarouselResponse[]) => {
       setCarouselEvents(mapCarouselEventData(result));
@@ -260,7 +261,7 @@ const useInitialize = () => {
       inFlightCallsRef.current.delete('carouselEvents');
     },
   });
-  const { mutate: getHomeKeywords, isLoading: keywordsLoading } = useMutation({
+  const { mutate: getHomeKeywords, isPending: keywordsLoading } = useMutation({
     mutationFn: fetchKeywords,
     onSuccess: (result: KeywordResponse) => {
       setKeywords(mapKeywordsData(result));
@@ -272,7 +273,7 @@ const useInitialize = () => {
       inFlightCallsRef.current.delete('homeKeywords');
     },
   });
-  const { mutate: getHomeVenues, isLoading: homeVenuesLoading } = useMutation({
+  const { mutate: getHomeVenues, isPending: homeVenuesLoading } = useMutation({
     mutationFn: fetchHomeVenues,
     onSuccess: (result: HomeVenueResponse) => {
       setHomeVenues(mapHomeVenueData(result));

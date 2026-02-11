@@ -47,19 +47,19 @@ const ClusterMarker = React.memo(
       loadEndCalledRef.current = false;
     }, [imageUrl]);
 
-    // Immediate callback for cached images and fallback timeout
-    // This is critical for deeplink scenarios where images might be cached or slow to load
+    // Fallback timeout for images that take too long or fail to load
+    // Critical for low-end Android devices with slow network
+    // Increased to 500ms to give sufficient time for image loading
     useEffect(() => {
       if (imageUrl && !loadEndCalledRef.current) {
-        // For cached images, call immediately
-        const immediateTimeout = setTimeout(() => {
+        const fallbackTimeout = setTimeout(() => {
           if (!loadEndCalledRef.current) {
             loadEndCalledRef.current = true;
             onLoadEnd?.();
           }
-        }, 100); // Very short delay to allow onLoad to fire first if it's going to
+        }, 500); // 500ms allows time for slow networks while preventing indefinite tracking
 
-        return () => clearTimeout(immediateTimeout);
+        return () => clearTimeout(fallbackTimeout);
       }
     }, [imageUrl, onLoadEnd]);
 
@@ -102,7 +102,7 @@ const ClusterMarker = React.memo(
             source={{ uri: imageUrl, priority: FastImage.priority.high }}
             style={{ height: size, width: size, borderRadius }}
             resizeMode={FastImage.resizeMode.cover}
-            onLoad={handleLoadEnd}
+            onLoadEnd={handleLoadEnd}
             onError={handleError}
           />
         ) : null}

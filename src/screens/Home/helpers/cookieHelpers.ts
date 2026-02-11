@@ -47,7 +47,7 @@ export const setupCookies = async (
       if (Platform.OS === 'android') {
         await CookieManager.flush();
         // Wait for cookies to fully sync
-        await new Promise(resolve => setTimeout(resolve, 100));
+        await new Promise(resolve => setTimeout(resolve, 50));
       }
 
       return;
@@ -85,9 +85,9 @@ export const setupCookies = async (
     // This prevents race conditions where WebView reloads before cookies are available
     if (Platform.OS === 'android') {
       await CookieManager.flush();
-      // Wait for cookies to fully sync (critical on slower/real devices)
-      // Increased from 100ms to 300ms to ensure reliability on all devices
-      await new Promise(resolve => setTimeout(resolve, 300));
+      // Wait for cookies to fully sync - reduced to 150ms for better perceived performance
+      // while still ensuring reliability on most devices
+      await new Promise(resolve => setTimeout(resolve, 150));
     }
   } catch (error) {
     console.error('Error setting up cookies:', error);

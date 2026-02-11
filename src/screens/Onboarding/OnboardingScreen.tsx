@@ -23,6 +23,7 @@ const OnboardingScreen = ({ navigation }) => {
   const { top } = useSafeAreaInsets();
   const { hasAcceptedTerms, hasCompletedLocationStep, hasCompletedNotificationStep } = useUserStore();
   const isFocused = useIsFocused();
+  const sheetShownRef = useRef(false);
 
   const FIRST_STEP = !hasAcceptedTerms;
   const SECOND_STEP = hasAcceptedTerms && !hasCompletedLocationStep;
@@ -57,10 +58,24 @@ const OnboardingScreen = ({ navigation }) => {
       }).start(() => {
         lottieRef.current?.play();
         actionSheetRef?.current?.show();
+        sheetShownRef.current = true;
       });
     }, 300);
 
-    return () => clearTimeout(id);
+    // Safety timeout: Force show ActionSheet after 2 seconds if it hasn't shown
+    // This prevents users from being stuck on onboarding screen on devices where
+    // Lottie animation or ActionSheet rendering fails (e.g., Redmi 12, Xiaomi devices)
+    const safetyTimeout = setTimeout(() => {
+      if (!sheetShownRef.current) {
+        actionSheetRef?.current?.show();
+        sheetShownRef.current = true;
+      }
+    }, 2000);
+
+    return () => {
+      clearTimeout(id);
+      clearTimeout(safetyTimeout);
+    };
   }, [fade]);
 
   return (

@@ -5,6 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import Config from 'react-native-config';
 
 import { useUserStore } from '@store';
+import { safeNavigate } from '../../helpers/safeNavigation';
 
 import Spacer from '@components/Spacer';
 import OrderDetails from './OrderDetails';
@@ -95,7 +96,7 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
   const onPressHandler = () => {
     if (order.type === ORDER_TYPE.ENTERTAINMENT) {
       setCurrentUrl(`${Config.MINI_SITE_URL}/${selectedCode}${order.orderHistoryPath}`);
-      navigation.navigate('OrderDetails');
+      safeNavigate(navigation, 'OrderDetails');
     } else if (order.type === ORDER_TYPE.FERRY) {
       Linking.openURL(`${'https://travel.more.com/'}/${selectedCode}/${order.orderHistoryPath}`);
     }

@@ -26,14 +26,14 @@ export function useHeartToggle({ onAuthRequired, onError }: Options = {}) {
   const {
     mutate: addFavouriteEvent,
     isError: addError,
-    isLoading: addLoading,
+    isPending: addLoading,
   } = useMutation({
     mutationFn: addFavourite,
   });
   const {
     mutate: deleteFavouriteEvent,
     isError: deleteError,
-    isLoading: deleteLoading,
+    isPending: deleteLoading,
   } = useMutation({
     mutationFn: deleteFavourite,
   });
@@ -76,6 +76,6 @@ export function useHeartToggle({ onAuthRequired, onError }: Options = {}) {
     }
   };
 
-  const isLoading = addLoading || deleteLoading;
-  return { onHeartPress, isError, isLoading };
+  const isPending = addLoading || deleteLoading;
+  return { onHeartPress, isError, isPending };
 }

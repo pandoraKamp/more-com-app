@@ -466,11 +466,9 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       const imageUrl = event?.imageUrl;
       const hasLoaded = loadedMarkers.has(eventId);
 
-      // On Android, changing the key forces a fresh render when image loads
-      // This is necessary because tracksViewChanges alone doesn't trigger proper re-renders
-      const markerKey = Platform.OS === 'android'
-        ? `marker-${eventId}-${isSelected ? 'selected' : 'default'}-${hasLoaded ? 'loaded' : 'loading'}`
-        : `marker-${eventId}-${isSelected ? 'selected' : 'default'}`;
+      // Use stable keys to prevent unmount/remount race conditions that cause
+      // "child already has parent" crashes on Android. tracksViewChanges handles re-renders.
+      const markerKey = `marker-${eventId}-${isSelected ? 'selected' : 'default'}`;
 
       // Always use dynamic tracking: true until loaded, then false
       // This allows images to render on Android while still optimizing performance
@@ -487,11 +485,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
           onPress={() => onMarkerPress(eventId)}
           hitSlop={{ top: 10, left: 10, right: 10, bottom: 10 }}
         >
-          <EventMarker
-            selected={isSelected}
-            imageUrl={imageUrl}
-            onLoadEnd={() => handleMarkerLoadEnd(eventId)}
-          />
+          <EventMarker selected={isSelected} imageUrl={imageUrl} onLoadEnd={() => handleMarkerLoadEnd(eventId)} />
         </Marker>
       );
     });
@@ -510,116 +504,125 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     });
   }, []);
 
-const renderCluster = (cluster) => {
-  const { id, geometry, onPress, properties } = cluster;
-  const pointCount = properties.point_count;
-  const coordinate = {
-    latitude: geometry.coordinates[1],
-    longitude: geometry.coordinates[0],
-  };
+  const renderCluster = (cluster) => {
+    const { id, geometry, onPress, properties } = cluster;
+    const pointCount = properties.point_count;
+    const coordinate = {
+      latitude: geometry.coordinates[1],
+      longitude: geometry.coordinates[0],
+    };
 
-  let leaves = [];
-  try {
-    if (superClusterRef.current) {
-      // getLeaves may throw if the cluster is outdated; keep try/catch
-      leaves = superClusterRef.current.getLeaves(id, Infinity) || [];
-    }
-  } catch (e) {
-    console.warn('[CustomMap] renderCluster: getLeaves failed for id', id, e);
-    leaves = [];
-  }
-
-  // helper: try to extract eventId from any likely shape
-  const extractEventIdFromFeature = (feature) => {
-    if (!feature) return null;
-    // common location in your code: properties.eventId
-    if (feature.properties?.eventId) return feature.properties.eventId;
-    // sometimes eventId placed directly at top-level
-    if (feature.eventId) return feature.eventId;
-    // some cluster/feature shapes have `properties.identifier` like 'event-12345'
-    const ident = feature.properties?.identifier || feature.identifier;
-    if (ident && typeof ident === 'string') {
-      const m = ident.match(/event-(\d+)/);
-      if (m) return Number(m[1]);
-    }
-    return null;
-  };
-
-  // Try to get an event id from leaves first
-  let leafEventId: number | null = null;
-  if (leaves.length > 0) {
-    for (let i = 0; i < leaves.length; i++) {
-      const maybe = extractEventIdFromFeature(leaves[i]);
-      if (maybe) {
-        leafEventId = maybe;
-        break;
+    let leaves = [];
+    try {
+      if (superClusterRef.current) {
+        // getLeaves may throw if the cluster is outdated; keep try/catch
+        leaves = superClusterRef.current.getLeaves(id, Infinity) || [];
       }
+    } catch (e) {
+      console.warn('[CustomMap] renderCluster: getLeaves failed for id', id, e);
+      leaves = [];
     }
-  }
 
-  // If no eventId in leaves, try cluster.properties
-  if (!leafEventId) {
-    leafEventId = extractEventIdFromFeature({ properties, identifier: properties?.identifier });
-  }
+    // helper: try to extract eventId from any likely shape
+    const extractEventIdFromFeature = (feature) => {
+      if (!feature) return null;
+      // common location in your code: properties.eventId
+      if (feature.properties?.eventId) return feature.properties.eventId;
+      // sometimes eventId placed directly at top-level
+      if (feature.eventId) return feature.eventId;
+      // some cluster/feature shapes have `properties.identifier` like 'event-12345'
+      const ident = feature.properties?.identifier || feature.identifier;
+      if (ident && typeof ident === 'string') {
+        const m = ident.match(/event-(\d+)/);
+        if (m) return Number(m[1]);
+      }
+      return null;
+    };
 
-  // Last-resort: coordinate matching against points array (approx equality)
-  if (!leafEventId && leaves.length > 0 === false) {
-    // If there are no leaves, try to find a matching point by coordinate
-    const match = points.find(
-      (p) =>
-        Math.abs(p.coordinates.latitude - coordinate.latitude) < 0.0001 &&
-        Math.abs(p.coordinates.longitude - coordinate.longitude) < 0.0001,
-    );
-    if (match) leafEventId = match.eventId;
-  }
-
-  // Check if selected event is in this cluster
-  const isClusterSelected = leaves.some((leaf: any) => {
-    const maybe = extractEventIdFromFeature(leaf);
-    if (maybe && selectedEventId === maybe) return true;
-
-    // fallback: coordinate match for the selectedEvent
-    if (selectedEventId) {
-      const selectedPoint = points.find((p) => p.eventId === selectedEventId);
-      if (selectedPoint) {
-        const leafCoord = leaf.geometry?.coordinates || leaf.properties?.coordinates;
-        if (leafCoord && leafCoord.length >= 2) {
-          return (
-            Math.abs(leafCoord[1] - selectedPoint.coordinates.latitude) < 0.0001 &&
-            Math.abs(leafCoord[0] - selectedPoint.coordinates.longitude) < 0.0001
-          );
+    // Try to get an event id from leaves first
+    let leafEventId: number | null = null;
+    if (leaves.length > 0) {
+      for (let i = 0; i < leaves.length; i++) {
+        const maybe = extractEventIdFromFeature(leaves[i]);
+        if (maybe) {
+          leafEventId = maybe;
+          break;
         }
       }
     }
-    return false;
-  });
 
-  const allSameVenue =
-    leaves.length > 0 &&
-    leaves.every(
-      (leaf: any) =>
-        leaf.properties?.coordinate?.latitude === leaves[0]?.properties?.coordinate?.latitude &&
-        leaf.properties?.coordinate?.longitude === leaves[0]?.properties?.coordinate?.longitude,
-    );
-
-  const onClusterPress = () => {
-    console.log('[CustomMap] Cluster pressed: id', id, 'pointCount', pointCount, 'leaves', leaves.length, 'leafEventId', leafEventId);
-
-    // If all leaves share same venue or we were able to extract an eventId, treat as marker press
-    if (allSameVenue && leaves.length > 0) {
-      const eventId = extractEventIdFromFeature(leaves[0]) || leafEventId;
-      if (eventId) {
-        onMarkerPress(eventId);
-        return;
-      }
+    // If no eventId in leaves, try cluster.properties
+    if (!leafEventId) {
+      leafEventId = extractEventIdFromFeature({ properties, identifier: properties?.identifier });
     }
 
-    // If this cluster is effectively a single marker (pointCount <= 1 or we found an eventId), try marker press
-    if (pointCount <= 1 || leafEventId) {
-      if (leafEventId) {
-        onMarkerPress(leafEventId);
-        return;
+    // Last-resort: coordinate matching against points array (approx equality)
+    if (!leafEventId && leaves.length > 0 === false) {
+      // If there are no leaves, try to find a matching point by coordinate
+      const match = points.find(
+        (p) =>
+          Math.abs(p.coordinates.latitude - coordinate.latitude) < 0.0001 &&
+          Math.abs(p.coordinates.longitude - coordinate.longitude) < 0.0001,
+      );
+      if (match) leafEventId = match.eventId;
+    }
+
+    // Check if selected event is in this cluster
+    const isClusterSelected = leaves.some((leaf: any) => {
+      const maybe = extractEventIdFromFeature(leaf);
+      if (maybe && selectedEventId === maybe) return true;
+
+      // fallback: coordinate match for the selectedEvent
+      if (selectedEventId) {
+        const selectedPoint = points.find((p) => p.eventId === selectedEventId);
+        if (selectedPoint) {
+          const leafCoord = leaf.geometry?.coordinates || leaf.properties?.coordinates;
+          if (leafCoord && leafCoord.length >= 2) {
+            return (
+              Math.abs(leafCoord[1] - selectedPoint.coordinates.latitude) < 0.0001 &&
+              Math.abs(leafCoord[0] - selectedPoint.coordinates.longitude) < 0.0001
+            );
+          }
+        }
       }
+      return false;
+    });
+
+    const allSameVenue =
+      leaves.length > 0 &&
+      leaves.every(
+        (leaf: any) =>
+          leaf.properties?.coordinate?.latitude === leaves[0]?.properties?.coordinate?.latitude &&
+          leaf.properties?.coordinate?.longitude === leaves[0]?.properties?.coordinate?.longitude,
+      );
+
+    const onClusterPress = () => {
+      console.log(
+        '[CustomMap] Cluster pressed: id',
+        id,
+        'pointCount',
+        pointCount,
+        'leaves',
+        leaves.length,
+        'leafEventId',
+        leafEventId,
+      );
+
+      // If all leaves share same venue or we were able to extract an eventId, treat as marker press
+      if (allSameVenue && leaves.length > 0) {
+        const eventId = extractEventIdFromFeature(leaves[0]) || leafEventId;
+        if (eventId) {
+          onMarkerPress(eventId);
+          return;
+        }
+      }
+
+      // If this cluster is effectively a single marker (pointCount <= 1 or we found an eventId), try marker press
+      if (pointCount <= 1 || leafEventId) {
+        if (leafEventId) {
+          onMarkerPress(leafEventId);
+          return;
+        }
 
       // fallback: try parsing properties.identifier
       const parsedFromProps = (() => {
@@ -648,39 +651,38 @@ const renderCluster = (cluster) => {
       }
     }
 
-    // Otherwise, treat it as a real cluster and expand
-    onPress(cluster);
+      // Otherwise, treat it as a real cluster and expand
+      onPress(cluster);
+    };
+
+    const clusterImageUrl = events.byId?.[leafEventId || '']?.imageUrl;
+    const clusterId = `${id}-${isClusterSelected}`;
+    const hasLoaded = loadedClusters.has(clusterId);
+
+    // Use stable keys to prevent unmount/remount race conditions that cause
+    // "child already has parent" crashes on Android. tracksViewChanges handles re-renders.
+    const clusterKey = `cluster-${clusterId}`;
+
+    const shouldTrackChanges = !hasLoaded;
+
+    return (
+      <Marker
+        key={clusterKey}
+        coordinate={coordinate}
+        onPress={onClusterPress}
+        tracksViewChanges={shouldTrackChanges}
+        hitSlop={{ top: 10, left: 10, right: 10, bottom: 10 }}
+      >
+        <ClusterMarker
+          pointCount={pointCount}
+          selected={isClusterSelected}
+          key={`cluster-marker-${clusterId}`}
+          imageUrl={clusterImageUrl}
+          onLoadEnd={() => handleClusterLoadEnd(clusterId)}
+        />
+      </Marker>
+    );
   };
-
-  const clusterImageUrl = events.byId?.[leafEventId || '']?.imageUrl;
-  const clusterId = `${id}-${isClusterSelected}`;
-  const hasLoaded = loadedClusters.has(clusterId);
-
-  const clusterKey = Platform.OS === 'android'
-    ? `cluster-${clusterId}-${hasLoaded ? 'loaded' : 'loading'}`
-    : `cluster-${clusterId}`;
-
-  const shouldTrackChanges = !hasLoaded;
-
-  return (
-    <Marker
-      key={clusterKey}
-      coordinate={coordinate}
-      onPress={onClusterPress}
-      tracksViewChanges={shouldTrackChanges}
-      hitSlop={{ top: 10, left: 10, right: 10, bottom: 10 }}
-    >
-      <ClusterMarker
-        pointCount={pointCount}
-        selected={isClusterSelected}
-        key={`cluster-marker-${clusterId}`}
-        imageUrl={clusterImageUrl}
-        onLoadEnd={() => handleClusterLoadEnd(clusterId)}
-      />
-    </Marker>
-  );
-};
-
 
   const onMarkerPress = useCallback(
     (eventId: number) => {
