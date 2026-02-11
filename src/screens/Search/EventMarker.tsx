@@ -1,7 +1,8 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { StyleSheet, View, Platform } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withSpring, withSequence } from 'react-native-reanimated';
 import FastImage from 'react-native-fast-image';
+import Svg, { Image as SvgImage } from 'react-native-svg';
 
 import { Theme } from '@theme';
 
@@ -37,16 +38,18 @@ const EventMarker = React.memo(
     }, [imageUrl]);
 
     // Fallback timeout for images that take too long or fail to load
-    // Critical for low-end Android devices with slow network
-    // Increased to 500ms to give sufficient time for image loading
+    // This ensures tracksViewChanges gets disabled even if onLoad never fires
     useEffect(() => {
       if (imageUrl && !loadEndCalledRef.current) {
+        // Reduced timeout to prevent memory buildup from prolonged bitmap tracking
+        // 1000ms should be sufficient for most images; slower ones may show placeholder
+        const timeout = Platform.OS === 'android' ? 1000 : 500;
         const fallbackTimeout = setTimeout(() => {
           if (!loadEndCalledRef.current) {
             loadEndCalledRef.current = true;
             onLoadEnd?.();
           }
-        }, 500); // 500ms allows time for slow networks while preventing indefinite tracking
+        }, timeout);
 
         return () => clearTimeout(fallbackTimeout);
       }
@@ -71,7 +74,16 @@ const EventMarker = React.memo(
     const handleLoadEnd = () => {
       if (!loadEndCalledRef.current) {
         loadEndCalledRef.current = true;
-        onLoadEnd?.();
+        // On Android, delay the callback to give the native MapView bitmap time to update
+        // FastImage.onLoadEnd fires when JS knows the image is loaded, but the
+        // Android MapView marker bitmap needs additional time to re-render
+        if (Platform.OS === 'android') {
+          setTimeout(() => {
+            onLoadEnd?.();
+          }, 300);
+        } else {
+          onLoadEnd?.();
+        }
       }
     };
 
@@ -84,17 +96,48 @@ const EventMarker = React.memo(
       }
     };
 
+    const imageStyle = {
+      height: size,
+      width: size,
+      borderRadius: borderRadius,
+      position: 'absolute' as const,
+      top: 0,
+      left: 0,
+    };
+
+    const renderImage = () => {
+      if (!imageUrl) return null;
+
+      if (Platform.OS === 'android') {
+        return (
+          <Svg width={size} height={size} style={{ position: 'absolute', top: 0, left: 0 }}>
+            <SvgImage
+              href={{ uri: imageUrl }}
+              x={0}
+              y={0}
+              width={size}
+              height={size}
+              preserveAspectRatio="xMidYMid slice"
+              onLoad={handleLoadEnd}
+            />
+          </Svg>
+        );
+      }
+
+      return (
+        <FastImage
+          source={{ uri: imageUrl, priority: FastImage.priority.high }}
+          style={imageStyle}
+          resizeMode={FastImage.resizeMode.cover}
+          onLoadEnd={handleLoadEnd}
+          onError={handleError}
+        />
+      );
+    };
+
     return (
       <MarkerContainer style={Platform.OS === 'ios' ? [...containerStyle, animatedStyle] : containerStyle}>
-        {imageUrl ? (
-          <FastImage
-            source={{ uri: imageUrl, priority: FastImage.priority.high }}
-            style={{ height: size, width: size, borderRadius: borderRadius }}
-            resizeMode={FastImage.resizeMode.cover}
-            onLoadEnd={handleLoadEnd}
-            onError={handleError}
-          />
-        ) : null}
+        {renderImage()}
       </MarkerContainer>
     );
   },
