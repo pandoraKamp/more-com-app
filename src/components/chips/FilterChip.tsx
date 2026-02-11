@@ -25,7 +25,7 @@ const FilterChip = (props: Props) => {
     setIsCategoryOptional,
     setSelectedSubCategoryIds,
     setSelectedKeyWord,
-    setSelectedCity,
+    setSelectedCities,
     setSelectedTags,
   } = useEventStore();
 
@@ -56,7 +56,7 @@ const FilterChip = (props: Props) => {
       navigation.navigate('ExploreScreen');
       setSelectedKeyWord(title);
       setSelectedCategory('all');
-      setSelectedCity(areaId);
+      setSelectedCities([areaId]);
     }
   };
 

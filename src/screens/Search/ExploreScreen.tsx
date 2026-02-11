@@ -73,10 +73,12 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const venues = useEventStore((state) => state.venues);
   const favourites = useEventStore((state) => state.favourites);
   const selectedTags = useEventStore((state) => state.selectedTags);
-  const selectedCityFromStore = useEventStore((state) => state.selectedCity);
+  const selectedCitiesFromStore = useEventStore((state) => state.selectedCities);
   const selectedKeyWordFromStore = useEventStore((state) => state.selectedKeyWord);
   // Use route params as fallback until store updates
-  const selectedCity = selectedCityFromStore ?? (selectedCityFromRoute ? Number(selectedCityFromRoute) : null);
+  const selectedCitiesFromParams = selectedCitiesFromStore.length > 0
+    ? selectedCitiesFromStore
+    : (selectedCityFromRoute ? [Number(selectedCityFromRoute)] : []);
   const selectedKeyWord = selectedKeyWordFromStore ?? selectedKeyWordFromRoute;
   const categories = useEventStore((state) => state.categories);
   const subCategoryIds = useMemo(() => categories.byId[categoryId]?.subCategories || [], [categoryId, categories.byId]);
@@ -85,7 +87,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const resetFilters = useEventStore((state) => state.resetFilters);
   const setSelectedCategory = useEventStore((state) => state.setSelectedCategory);
   const setSelectedTags = useEventStore((state) => state.setSelectedTags);
-  const setSelectedCity = useEventStore((state) => state.setSelectedCity);
+  const setSelectedCities = useEventStore((state) => state.setSelectedCities);
   const setSelectedKeyWord = useEventStore((state) => state.setSelectedKeyWord);
   const setSelectedSubCategoryIds = useEventStore((state) => state.setSelectedSubCategoryIds);
 
@@ -130,10 +132,10 @@ const ExploreScreen = ({ route, navigation }: any) => {
 
   const selectedCities = useMemo(
     () =>
-      shouldRunFiltering && selectedCity
-        ? [...selectedAreas, ...selectedVenueIds, selectedCity]
+      shouldRunFiltering && selectedCitiesFromParams.length > 0
+        ? [...selectedAreas, ...selectedVenueIds, ...selectedCitiesFromParams]
         : [...selectedAreas, ...selectedVenueIds],
-    [shouldRunFiltering, selectedAreas, selectedVenueIds, selectedCity],
+    [shouldRunFiltering, selectedAreas, selectedVenueIds, selectedCitiesFromParams],
   );
   const scrollY = useSharedValue(0);
   const listPaddingTop = useSharedValue(HEADER_HEIGHT + top);
@@ -242,7 +244,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
       setSelectedTags([selectedTagFromRoute]);
     }
     if (selectedCityFromRoute !== undefined) {
-      setSelectedCity(Number(selectedCityFromRoute));
+      setSelectedCities([Number(selectedCityFromRoute)]);
     }
     if (selectedKeyWordFromRoute !== undefined) {
       setSelectedKeyWord(selectedKeyWordFromRoute);
@@ -264,7 +266,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
     subCategoryIdsFromRoute,
     setSelectedCategory,
     setSelectedTags,
-    setSelectedCity,
+    setSelectedCities,
     setSelectedKeyWord,
     setSelectedSubCategoryIds,
     resetFilters,

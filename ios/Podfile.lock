@@ -3066,6 +3066,8 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
+  - RNInAppBrowser (3.7.0):
+    - React-Core
   - RNLocalize (3.6.1):
     - boost
     - DoubleConversion
@@ -3566,6 +3568,7 @@ DEPENDENCIES:
   - "RNFBMessaging (from `../node_modules/@react-native-firebase/messaging`)"
   - RNFS (from `../node_modules/react-native-fs`)
   - RNGestureHandler (from `../node_modules/react-native-gesture-handler`)
+  - RNInAppBrowser (from `../node_modules/react-native-inappbrowser-reborn`)
   - RNLocalize (from `../node_modules/react-native-localize`)
   - RNPermissions (from `../node_modules/react-native-permissions`)
   - RNReanimated (from `../node_modules/react-native-reanimated`)
@@ -3817,6 +3820,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-fs"
   RNGestureHandler:
     :path: "../node_modules/react-native-gesture-handler"
+  RNInAppBrowser:
+    :path: "../node_modules/react-native-inappbrowser-reborn"
   RNLocalize:
     :path: "../node_modules/react-native-localize"
   RNPermissions:
@@ -3966,6 +3971,7 @@ SPEC CHECKSUMS:
   RNFBMessaging: 980f267ecf3c0fffec2edc5a78c84f7b93d88299
   RNFS: 4ac0f0ea233904cb798630b3c077808c06931688
   RNGestureHandler: c6f6f26fef9654b198c2e91445b7cf9ddfa31c05
+  RNInAppBrowser: e36d6935517101ccba0e875bac8ad7b0cb655364
   RNLocalize: 1f585c9f1c4ede63f44b1618d2b3ec711cd49983
   RNPermissions: 2cfa688d0decedfdb15d73f44c2cf9b90a40788c
   RNReanimated: 14dc457f3fb5ba3e75904a6274b38dfcedde09e4

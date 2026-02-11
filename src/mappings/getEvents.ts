@@ -1,5 +1,7 @@
 import dayjs from 'dayjs';
 
+import Config from 'react-native-config';
+
 import {
   CategoryRelations,
   Entity,
@@ -14,6 +16,8 @@ import {
   KeywordResponse,
   CarouselResponse,
   EventSettingsResponse,
+  SearchTileEntity,
+  SearchTileResponse,
 } from '../types/events';
 
 /**
@@ -517,4 +521,40 @@ export const filterTagsWithEvents = (tags: string[], eventGroups?: EventGroupRes
   sortByMinPopularity(filteredTags, tagMinPopularity);
 
   return filteredTags;
+};
+
+export const mapSearchTilesData = (tiles: SearchTileResponse): Entity<SearchTileEntity> => {
+  const finalTiles: Entity<SearchTileEntity> = {
+    byId: {},
+    ids: [],
+  };
+
+  if (!tiles || tiles.length === 0) return finalTiles;
+
+  const cdnBaseUrl = 'https://preview-cdn.viva.gr' ;
+
+  // Sort tiles by sortOrder
+  const sortedTiles = [...tiles].sort((a, b) => a.sortOrder - b.sortOrder);
+
+  for (let i = 0; i < sortedTiles.length; i++) {
+    const tile = sortedTiles[i];
+    const params = parseQueryParams(tile.mobileLinkUrl);
+    const tagsParam = params['tags'];
+    const areaIdParam = params['areaId'];
+
+    finalTiles.byId[tile.id] = {
+      id: tile.id,
+      title: tile.title,
+      mobileLinkUrl: tile.mobileLinkUrl,
+      imageUrl: `${cdnBaseUrl}${tile.imageUrl}`,
+      filters: {
+        tags: tagsParam ? tagsParam.split(',') : [],
+        areaIds: areaIdParam ? areaIdParam.split(',').map((id) => parseInt(id, 10)) : [],
+      },
+    };
+
+    finalTiles.ids.push(tile.id);
+  }
+
+  return finalTiles;
 };

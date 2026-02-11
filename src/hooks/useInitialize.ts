@@ -15,6 +15,7 @@ import {
   mapHomeEventData,
   mapHomeVenueData,
   mapKeywordsData,
+  mapSearchTilesData,
   mapSubCategoriesData,
   mapVenueData,
   filterTagsWithEvents,
@@ -27,6 +28,7 @@ import {
   fetchHomeEvents,
   fetchHomeVenues,
   fetchKeywords,
+  fetchSearchTiles,
   fetchVenues,
 } from '../api/home';
 import { deleteFcmToken, sendFcmToken } from '../api/notifications';
@@ -66,6 +68,7 @@ const useInitialize = () => {
     setHomeEvents,
     setCarouselEvents,
     setKeywords,
+    setSearchTiles,
     setEventGroupData,
     setVenueData,
     setEventSettings,
@@ -273,6 +276,20 @@ const useInitialize = () => {
       inFlightCallsRef.current.delete('homeKeywords');
     },
   });
+  const { mutate: getSearchTiles } = useMutation({
+    mutationFn: fetchSearchTiles,
+    onSuccess: (result) => {
+      if (result) {
+        setSearchTiles(mapSearchTilesData(result));
+      }
+      markAsFetched('searchTiles');
+      inFlightCallsRef.current.delete('searchTiles');
+    },
+    onError: (error) => {
+      markAsFetched('searchTiles');
+      inFlightCallsRef.current.delete('searchTiles');
+    },
+  });
   const { mutate: getHomeVenues, isPending: homeVenuesLoading } = useMutation({
     mutationFn: fetchHomeVenues,
     onSuccess: (result: HomeVenueResponse) => {
@@ -326,6 +343,11 @@ const useInitialize = () => {
     if (!hasBeenFetched('homeKeywords') && !inFlightCallsRef.current.has('homeKeywords')) {
       inFlightCallsRef.current.add('homeKeywords');
       getHomeKeywords();
+    }
+
+    if (!hasBeenFetched('searchTiles') && !inFlightCallsRef.current.has('searchTiles')) {
+      inFlightCallsRef.current.add('searchTiles');
+      getSearchTiles();
     }
 
     if (!hasBeenFetched('venues') && !inFlightCallsRef.current.has('venues')) {
@@ -585,6 +607,7 @@ const useInitialize = () => {
     getHomeEvents();
     getCarouselEvents();
     getHomeKeywords();
+    getSearchTiles();
     getVenues();
     getEventGroups();
     getEventSettings();
@@ -606,6 +629,7 @@ const useInitialize = () => {
     getHomeEvents,
     getCarouselEvents,
     getHomeKeywords,
+    getSearchTiles,
     getVenues,
     getEventGroups,
     getNotificationsCount,
