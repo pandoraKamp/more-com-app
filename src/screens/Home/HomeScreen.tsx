@@ -25,12 +25,13 @@ import EmptyState from './EmptyState';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 import LoginPrompt from './LoginPrompt';
 import MapsBanner from './MapsBanner';
+import Spacer from '@components/Spacer';
+import SafeView from '@components/SafeView';
 
 import { artSections, getCountries } from '../../constants/home';
 
 import { HomeToastTypes } from '../../constants/toast';
 import { Theme } from '@theme';
-import Spacer from '@components/Spacer';
 
 const HomeScreen = () => {
   const t = useT();
@@ -200,8 +201,8 @@ const HomeScreen = () => {
   }
 
   return (
-    <View style={styles.container}>
-      <View style={{ flex: 1 }}>
+    <SafeView style={styles.container}>
+      <SafeView style={{ flex: 1 }}>
         {selectedCountry === 'GR' ? (
           <SectionList
             ref={sectionRef}
@@ -296,8 +297,8 @@ const HomeScreen = () => {
         )}
         <CountrySelectModal ref={actionSheetRef} onDismiss={closeCountryModal} />
         <LoginPrompt ref={favsRef} onDismiss={() => favsRef?.current?.hide()} />
-      </View>
-    </View>
+      </SafeView>
+    </SafeView>
   );
 };
 

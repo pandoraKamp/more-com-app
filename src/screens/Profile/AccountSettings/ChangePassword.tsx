@@ -30,7 +30,8 @@ const ChangePassword = ({ navigation }) => {
   const toastConfig = getToastConfig(t);
   const [passwordLength, setPasswordLength] = useState(0);
 
-  const { mutate, isLoading } = useMutation(otpIssue, {
+  const { mutate, isPending: isLoading } = useMutation({
+    mutationFn: otpIssue,
     onSuccess: () => {
       navigation.navigate(PROFILE_ROUTES.OTP);
     },

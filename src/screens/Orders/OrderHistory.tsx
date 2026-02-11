@@ -49,7 +49,7 @@ const OrderHistory = ({ navigation }) => {
   // pull-to-refresh flag
   const [refreshing, setRefreshing] = useState(false);
   const [prefix, mobile] = user?.phonenumber?.split(' ') ?? [];
-  const {} = useQuery({
+  useQuery({
     queryKey: ['user'],
     queryFn: fetchUser,
     retry: 2,
@@ -57,24 +57,22 @@ const OrderHistory = ({ navigation }) => {
   });
   const {
     isError,
-    isLoading: linkLoading,
-    isInitialLoading: linkingInitialLoading,
+    isPending: linkLoading,
+    isFetching: linkingInitialLoading,
   } = useQuery({
+    queryKey: ['linkUnregistered', mobile],
     queryFn: linkUnregistered,
     retry: 2,
     enabled: !!mobile,
-    onError: (err) => {
-      console.log({ err });
-    },
   });
 
   const {
     mutate: fetchOrders,
     mutateAsync: fetchOrdersAsync, // for pull-to-refresh
     isError: ordersError,
-    isLoading: ordersLoading,
-    isIdle: ordersIdle,
-  } = useMutation(({ isPast, page }: { isPast: boolean; page: number }) => getOrders({ isPast, page }), {
+    isPending: ordersLoading,
+  } = useMutation({
+    mutationFn: ({ isPast, page }: { isPast: boolean; page: number }) => getOrders({ isPast, page }),
     onSuccess: (data, variables) => {
       const page = variables.page;
       const isPast = variables.isPast;
@@ -154,7 +152,7 @@ const OrderHistory = ({ navigation }) => {
   );
 
   const isInitialLoading =
-    (linkLoading || linkingInitialLoading || ordersLoading || ordersIdle) &&
+    (linkLoading || linkingInitialLoading || ordersLoading) &&
     orders.allIds.length === 0 &&
     seasonTickets.allIds.length === 0;
   const noData =

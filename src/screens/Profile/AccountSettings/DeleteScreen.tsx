@@ -33,7 +33,8 @@ const DeleteScreen = ({ navigation }) => {
   const { setNotificationId } = useNotificationsStore();
   const { clearUserData } = useOrdersStore();
 
-  const { mutate: deleteMoreUser, isLoading } = useMutation(deleteUser, {
+  const { mutate: deleteMoreUser, isPending: isLoading } = useMutation({
+    mutationFn: deleteUser,
     onSuccess: async () => {
       setShowLoader(true);
 

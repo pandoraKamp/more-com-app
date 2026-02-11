@@ -20,24 +20,23 @@ const OTPScreen = ({ navigation }) => {
   const [isError, setIsError] = useState(false);
   const { getValues, setValue } = useFormContext();
   const newPassword = useMemo(() => getValues('newPassword'), [getValues]);
-  const { mutate: updatePassword, isLoading } = useMutation(
-    ({ newPassword, otp }) => renewPassword({ newPassword, otp }),
-    {
-      retry: 2,
-      onSuccess: () => {
-        navigation.navigate(PROFILE_ROUTES.ACCOUNT_SETTINGS, { status: StatusType.SUCCESS });
-      },
-      onError: (error) => {
-        if (error?.response?.data === 'Invalid') {
-          setIsError(true);
-          setOtp('');
-        } else {
-          navigation.navigate(PROFILE_ROUTES.ACCOUNT_SETTINGS, { status: StatusType.ERROR });
-        }
-      },
+  const { mutate: updatePassword, isPending: isLoading } = useMutation({
+    mutationFn: ({ newPassword, otp }: { newPassword: string; otp: string }) => renewPassword({ newPassword, otp }),
+    retry: 2,
+    onSuccess: () => {
+      navigation.navigate(PROFILE_ROUTES.ACCOUNT_SETTINGS, { status: StatusType.SUCCESS });
     },
-  );
-  const { mutate: sendNewOtp } = useMutation(otpIssue, {
+    onError: (error: any) => {
+      if (error?.response?.data === 'Invalid') {
+        setIsError(true);
+        setOtp('');
+      } else {
+        navigation.navigate(PROFILE_ROUTES.ACCOUNT_SETTINGS, { status: StatusType.ERROR });
+      }
+    },
+  });
+  const { mutate: sendNewOtp } = useMutation({
+    mutationFn: otpIssue,
     onError: () => {
       navigation.navigate(PROFILE_ROUTES.ACCOUNT_SETTINGS, { status: StatusType.ERROR });
     },
