@@ -231,7 +231,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
     } else {
       setShowLoader(false);
     }
-  }, [cookiesReady, webViewLoading, webViewReady, showError]);
+  }, [cookiesReady, webViewLoading, showError]);
 
   const ticketsUrl = useMemo(() => {
     return `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedCode}/tickets/`;
@@ -681,7 +681,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         onBackPress={onHeaderBackButtonPress}
         isFromCheckout={isFromCheckout}
       />
-      {cookiesReady && !showError && webViewReady ? (
+      {cookiesReady && !showError ? (
         <WebView
           key={webViewKey}
           bounces={false}
