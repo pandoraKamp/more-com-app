@@ -21,7 +21,7 @@ const NearbyEventsNoPermissions = () => {
       <FastImage source={banner} style={styles.banner} resizeMode={FastImage.resizeMode.cover} />
       <View style={styles.bannerContainer}>
         <Spacer spacing={8} />
-        <Text style={styles.bannerTitle}>{t('Diconver events near you.')}</Text>
+        <Text style={styles.bannerTitle}>{t('Discover events near you.')}</Text>
         <Spacer spacing={8} />
         <Text style={styles.bannerSubtitle}>{t('Turn on location services. Your city has plans for you.')}</Text>
         <Spacer spacing={16} />
