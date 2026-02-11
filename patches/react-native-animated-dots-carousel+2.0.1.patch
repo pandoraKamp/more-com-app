@@ -47,16 +47,17 @@ index e91f902..7aa2beb 100644
          ]}
        >
 -        <View style={{ height: rest.activeIndicatorConfig.size }}>
-+        <View style={{ height: rest.activeIndicatorConfig.size + (rest.activeIndicatorConfig.margin * 2), overflow: 'visible' }}>
++        <View style={{ height: (rest.activeIndicatorConfig?.size ?? 12) + ((rest.activeIndicatorConfig?.margin ?? 2) * 2), overflow: 'visible' }}>
            <CarouselDots {...rest} />
          </View>
        </View>
 @@ -334,7 +334,8 @@ const CarouselDotsWrapper = ({
        style={{
          height:
-           rest.activeIndicatorConfig.size +
+-          rest.activeIndicatorConfig.size +
 -          (rest.activeIndicatorConfig.borderWidth || 0),
-+          (rest.activeIndicatorConfig.borderWidth || 2),
++          (rest.activeIndicatorConfig?.size ?? 12) +
++          ((rest.activeIndicatorConfig?.borderWidth ?? 0) || 2),
 +        overflow: 'visible',
        }}
      >

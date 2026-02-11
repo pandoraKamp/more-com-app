@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 import { BottomSheetModal, BottomSheetModalProvider } from '@gorhom/bottom-sheet';
-import DatePicker from 'react-native-date-picker';
+import DatePicker, { DatePickerProps } from 'react-native-date-picker';
 import { useT } from '@transifex/react';
 
 import { parseDate } from '../helpers/formUtils';
@@ -76,7 +76,8 @@ export default function DatePickerModal({
           style={{ alignSelf: 'center' }}
           maximumDate={new Date()}
           minimumDate={new Date('1900-02-01')}
-           theme={'light'}
+          theme={'light'}
+          {...(Platform.OS === 'android' && { androidVariant: 'nativeAndroid' } as Partial<DatePickerProps>)}
         />
       </BottomSheetModal>
     </BottomSheetModalProvider>

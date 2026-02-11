@@ -8,6 +8,7 @@ import { useOrdersStore, useUserStore } from '@store';
 import { fetchUser, getOrders, linkUnregistered } from '@api';
 import { mapOrderHistory } from '../../mappings/getOrderHistory';
 import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
+import { safeNavigate } from '../../helpers/safeNavigation';
 
 import Header from './Header';
 import Container from '@components/Container';
@@ -17,6 +18,7 @@ import OrdersEmptyState from './OrdersEmptyState';
 import OrderHistoryCard from './OrderHistoryCard';
 import OrderHistorySkeleton from './OrderHistorySkeleton';
 import Error from '@components/errorHandling/Error';
+import SafeView from '@components/SafeView';
 
 import { Theme } from '@theme';
 import { ORDER_TYPES } from '../../constants/orders';
@@ -220,13 +222,13 @@ const OrderHistory = ({ navigation }) => {
   );
 
   const Loader = () => (
-    <View>
+    <SafeView>
       <OrderHistorySkeleton />
       <Spacer spacing={16} />
       <OrderHistorySkeleton />
       <Spacer spacing={16} />
       <OrderHistorySkeleton />
-    </View>
+    </SafeView>
   );
 
   const onSwitchPress = (orderType: string) => {
@@ -247,7 +249,7 @@ const OrderHistory = ({ navigation }) => {
           title={t('Mobile number missing')}
           subtitle={t('To view your orders, add to your profile the mobile number used to book your tickets.')}
           label={t('Go to profile')}
-          onPressTryAgain={() => navigation.navigate('ProfileStack', { screen: PROFILE_ROUTES.MY_PROFILE })}
+          onPressTryAgain={() => safeNavigate(navigation, 'ProfileStack', { screen: PROFILE_ROUTES.MY_PROFILE })}
         />
       </Container>
     );
@@ -283,41 +285,43 @@ const OrderHistory = ({ navigation }) => {
       ) : noData && !ordersLoading ? (
         <OrdersEmptyState selected={selectedMode.toLowerCase()} onPress={onRefresh} />
       ) : (
-        <SectionList
-          key={`orders-${selectedMode}`} // only remount when switching modes, not on pagination
-          style={{ flexGrow: 1 }}
-          showsVerticalScrollIndicator={false}
-          stickySectionHeadersEnabled={false}
-          sections={[
-            ...(selectedMode === ORDER_TYPES.ACTIVE && hasSeasonActive
-              ? [
-                  {
-                    id: 1,
-                    title: t('Season tickets'),
-                    length: activeResponse?.pagination?.seasonOrderCount,
-                    data: seasonTickets?.allIds || [],
-                  },
-                ]
-              : []),
-            {
-              id: 2,
-              title: t('Tickets'),
-              length: orders?.allIds?.length,
-              data: orders?.allIds || [],
-            },
-          ]}
-          renderItem={({ item, section }) => (section.id === 1 ? renderSeasonItem({ item }) : renderItem({ item }))}
-          renderSectionFooter={hasMore && ordersLoading ? SectionSeparator : Separator}
-          renderSectionHeader={({ section: { title, length } }) => renderSectionHeader({ title, length })}
-          ListEmptyComponent={EmptyState}
-          ItemSeparatorComponent={Separator}
-          ListFooterComponent={hasMore && ordersLoading ? Loader : Footer}
-          onEndReached={fetchMoreOrders}
-          onEndReachedThreshold={0.5}
-          // Pull-to-refresh
-          refreshing={refreshing}
-          onRefresh={onRefresh}
-        />
+        <SafeView style={{ flex: 1 }}>
+          <SectionList
+            key={`orders-${selectedMode}`} // only remount when switching modes, not on pagination
+            style={{ flexGrow: 1 }}
+            showsVerticalScrollIndicator={false}
+            stickySectionHeadersEnabled={false}
+            sections={[
+              ...(selectedMode === ORDER_TYPES.ACTIVE && hasSeasonActive
+                ? [
+                    {
+                      id: 1,
+                      title: t('Season tickets'),
+                      length: activeResponse?.pagination?.seasonOrderCount,
+                      data: seasonTickets?.allIds || [],
+                    },
+                  ]
+                : []),
+              {
+                id: 2,
+                title: t('Tickets'),
+                length: orders?.allIds?.length,
+                data: orders?.allIds || [],
+              },
+            ]}
+            renderItem={({ item, section }) => (section.id === 1 ? renderSeasonItem({ item }) : renderItem({ item }))}
+            renderSectionFooter={hasMore && ordersLoading ? SectionSeparator : Separator}
+            renderSectionHeader={({ section: { title, length } }) => renderSectionHeader({ title, length })}
+            ListEmptyComponent={EmptyState}
+            ItemSeparatorComponent={Separator}
+            ListFooterComponent={hasMore && ordersLoading ? Loader : Footer}
+            onEndReached={fetchMoreOrders}
+            onEndReachedThreshold={0.5}
+            // Pull-to-refresh
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+          />
+        </SafeView>
       )}
     </Container>
   );

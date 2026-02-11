@@ -11,6 +11,8 @@ import { MoreIcons } from '@components/icons';
 import { Theme } from '@theme';
 import { navigationEvents, NAVIGATION_EVENTS } from './navigationEvents';
 import { useAuthStore, useEventStore } from '@store';
+import { safeNavigate } from '../helpers/safeNavigation';
+import { logUserAction } from '../helpers/breadcrumbs';
 
 // Screens
 import LoginPromptScreen from '@screens/LoginPromptScreen';
@@ -36,7 +38,15 @@ const Stack = createNativeStackNavigator();
 
 export const AuthenticatedNavigator = ({ isAuthenticated, children, tabName }) => {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <Stack.Navigator
+      screenOptions={{
+        headerShown: false,
+        // Freeze screens when not focused to prevent ScreenStack.onUpdate crashes
+        // This is critical for Samsung devices where aggressive memory management
+        // can cause race conditions during screen transitions
+        freezeOnBlur: true,
+      }}
+    >
       {isAuthenticated ? (
         children
       ) : (
@@ -120,6 +130,8 @@ export default function MainNavigator() {
       initialRouteName="Home"
       screenOptions={({ route }) => ({
         tabBarHideOnKeyboard: true,
+        // Freeze inactive screens to prevent ScreenStack.onUpdate crashes on Android
+        freezeOnBlur: true,
         tabBarStyle: [
           styles.tabBarContainer,
           tabBarVisibility(route, isAuthenticated),
@@ -154,10 +166,10 @@ export default function MainNavigator() {
 
             if (hasMultipleScreens) {
               e.preventDefault();
-              // Navigate to HomeStack and reset to Home screen
-              navigation.navigate('HomeStack', {
+              // Navigate to HomeStack and reset to Home screen using safe navigation
+              safeNavigate(navigation, 'HomeStack', {
                 screen: 'Home',
-              });
+              }, { skipFocusCheck: true });
             }
 
             navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: 'HomeStack' });
@@ -184,9 +196,9 @@ export default function MainNavigator() {
         listeners={({ navigation, route }) => ({
           tabPress: (e) => {
             e.preventDefault();
-            navigation.navigate('SearchStack', {
+            safeNavigate(navigation, 'SearchStack', {
               screen: 'Search',
-            });
+            }, { skipFocusCheck: true });
             navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: route.name });
           },
         })}
@@ -204,6 +216,8 @@ export default function MainNavigator() {
         }}
         listeners={({ navigation, route }: any) => ({
           tabPress: (e: any) => {
+            // Log Orders tab press for crash monitoring
+            logUserAction('Tapped Orders tab', { tab: 'Orders' });
             navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: route.name });
           },
         })}
@@ -234,10 +248,10 @@ export default function MainNavigator() {
             if (shouldReset) {
               e.preventDefault();
 
-              // Navigate to ProfileStack and reset to Profile screen
-              navigation.navigate('ProfileStack', {
+              // Navigate to ProfileStack and reset to Profile screen using safe navigation
+              safeNavigate(navigation, 'ProfileStack', {
                 screen: PROFILE_ROUTES.PROFILE,
-              });
+              }, { skipFocusCheck: true });
             }
 
             navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: 'ProfileStack' });

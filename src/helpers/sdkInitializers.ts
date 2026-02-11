@@ -19,17 +19,19 @@ const analyticsStorage = new MMKV({
 });
 
 /**
- * Initialize Firebase Crashlytics
+ * Initialize Firebase Crashlytics with enhanced performance monitoring
  * Disables collection in development mode to avoid polluting production dashboard
- * Sets user information if available
+ * Sets user information and device attributes for better issue segmentation
+ *
+ * @returns Correlation data (deviceId and sessionId) to pass to Clarity initialization
  */
-export const initializeCrashlytics = async (userName?: string) => {
+export const initializeCrashlytics = async (userName?: string): Promise<{ deviceId: string; sessionId: string } | null> => {
   try {
     // Disable Crashlytics in debug builds to avoid polluting production dashboard
     if (__DEV__) {
       await crashlytics().setCrashlyticsCollectionEnabled(false);
       console.log('🚫 Crashlytics collection disabled in development mode');
-      return;
+      return null;
     }
 
     // Enable Crashlytics collection only in production builds
@@ -43,10 +45,28 @@ export const initializeCrashlytics = async (userName?: string) => {
       console.log('✅ Crashlytics already enabled - reports are sent automatically');
     }
 
-    // Log some test data to verify Crashlytics is working
+    // Import enhanced monitoring utilities
+    const { setDeviceAttributes, startANRDetection, trackSessionQuality } = require('./performanceMonitoring');
+    const { initializeSessionCorrelation } = require('./sessionCorrelation');
+
+    // Initialize session correlation (links Crashlytics with Clarity)
+    // Returns deviceId and sessionId to pass to Clarity
+    const correlationData = await initializeSessionCorrelation();
+
+    // Set comprehensive device attributes for better segmentation
+    await setDeviceAttributes();
+
+    // Track session quality metrics
+    await trackSessionQuality();
+
+    // Start ANR detection (monitors main thread health)
+    startANRDetection();
+
+    // Log app startup
     crashlytics().log('App started successfully');
-    crashlytics().setAttribute('app_version', '1.1');
+    crashlytics().setAttribute('app_version', '1.1.4'); // Use actual version
     crashlytics().setAttribute('environment', 'production');
+    crashlytics().setAttribute('platform', Platform.OS);
 
     // Set user identifier if logged in
     if (userName) {
@@ -54,9 +74,14 @@ export const initializeCrashlytics = async (userName?: string) => {
       crashlytics().log(`User logged in: ${userName}`);
     }
 
-    console.log('✅ Crashlytics initialized successfully');
+    console.log('✅ Crashlytics initialized successfully with enhanced monitoring');
+
+    // Return correlation data for Clarity initialization
+    return correlationData;
   } catch (error) {
     console.error('❌ Error initializing Crashlytics:', error);
+    crashlytics().log(`❌ Error initializing Crashlytics: ${error}`);
+    return null;
   }
 };
 
@@ -196,28 +221,80 @@ export const initializeFacebookSDK = () => {
 };
 
 /**
- * Initialize Microsoft Clarity
+ * Initialize Microsoft Clarity with enhanced session tracking
  * Only initializes in production mode when project ID is available
- * Sets custom user ID if provided
+ * Sets custom user ID and device tags for better session analysis
+ *
+ * @param correlationData - Object containing deviceId and sessionId from session correlation
+ * @param userName - Optional username for authenticated users
+ * @param forceEnableInDev - Force initialization in development mode (for testing)
  */
-export const initializeClarity = (userName?: string) => {
+export const initializeClarity = async (
+  correlationData?: { deviceId: string; sessionId: string } | null,
+  userName?: string,
+  forceEnableInDev: boolean = false
+) => {
   const projectId = Config.CLARITY_APP_ID;
 
-  // Only initialize Clarity if projectId is available and not in development
-  if (!__DEV__ && projectId) {
+  // Check if we should initialize (production OR dev mode testing enabled)
+  const shouldInitialize = (!__DEV__ || forceEnableInDev) && projectId;
+
+  if (shouldInitialize) {
     try {
       const clarityConfig = {
         logLevel: Clarity.LogLevel.Verbose,
+        // Note: disableOnLowEndDevices removed - now configured in Clarity dashboard
       };
-      Clarity.initialize(projectId, clarityConfig);
-      Clarity.startNewSession((sessionId) => {
-        if (userName) {
-          Clarity.setCustomUserId(userName);
-        }
+
+      // Register callback BEFORE initializing (so it catches the session start)
+      Clarity.startNewSession(async (claritySessionId) => {
+        console.log(`📹 Clarity session started: ${claritySessionId}`);
+
+        // Link Clarity session with Crashlytics for correlation
+        const { linkClaritySession } = require('./sessionCorrelation');
+        linkClaritySession(claritySessionId, projectId); // Pass project ID for URL construction
+
+        // Import device tagging utility
+        const { setDeviceAttributes } = require('./performanceMonitoring');
+
+        // Set initial session tags
+        Clarity.setCustomTag('app_version', '1.1.4');
+        Clarity.setCustomTag('platform', Platform.OS);
+        Clarity.setCustomTag('session_start', new Date().toISOString());
+
+        // Set device attributes (also sets Clarity tags)
+        await setDeviceAttributes();
       });
-      console.log('✅ Clarity initialized successfully');
+
+      // Initialize Clarity AFTER registering the callback
+      Clarity.initialize(projectId, clarityConfig);
+
+      // CRITICAL: Set user ID and session tags IMMEDIATELY after initialization
+      // This ensures they're attached to the session from the very beginning
+      if (correlationData) {
+        const { deviceId, sessionId } = correlationData;
+
+        // Set user ID (MUST be set before session starts recording)
+        Clarity.setCustomUserId(deviceId);
+        crashlytics().log(`✅ Clarity User ID set: ${deviceId}`);
+        console.log(`👤 Clarity User ID set immediately after init: ${deviceId}`);
+
+        // Set session correlation tags
+        Clarity.setCustomTag('session_id', sessionId);
+        Clarity.setCustomTag('user_id', deviceId);
+        Clarity.setCustomTag('session_start_time', new Date().toISOString());
+
+        console.log(`🔗 Clarity tags set: session_id=${sessionId}, user_id=${deviceId}`);
+      } else if (userName) {
+        // Fallback: Use userName if correlation data not available
+        Clarity.setCustomUserId(userName);
+        console.log(`👤 Clarity User ID set (fallback): ${userName}`);
+      }
+
+      console.log('✅ Clarity initialized successfully with enhanced tracking and user correlation');
     } catch (error) {
       console.error('❌ Error initializing Clarity:', error);
+      crashlytics().log(`❌ Error initializing Clarity: ${error}`);
     }
   } else if (__DEV__) {
     console.log('Clarity tracking disabled in development mode');

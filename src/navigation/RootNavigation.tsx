@@ -7,6 +7,8 @@ import messaging from '@react-native-firebase/messaging';
 
 import { handleNotificationNavigation } from '../helpers/deeplinkHelpers';
 import { logEvent } from '../helpers/analyticsHelper';
+import { navigationRef, trackNavigationStateChange } from '../helpers/navigationTracking';
+import { logLifecycleEvent } from '../helpers/breadcrumbs';
 
 import MainNavigator from './MainNavigator';
 import OnboardingStack from './OnboardingStack';
@@ -20,7 +22,6 @@ export default function RootNavigator() {
   const hasCompletedOnboarding = useUserStore((s) => s.hasCompletedOnboarding);
   // wait for zustand-persist hydration before deciding the initial route
   const [hydrated, setHydrated] = React.useState(useUserStore.persist.hasHydrated());
-  const navigationRef = useRef<any>(null);
   const pendingNotificationRef = useRef<any>(null);
 
   useEffect(() => {
@@ -58,6 +59,8 @@ export default function RootNavigator() {
 
   // Handle pending notification after navigation is ready
   const handleNavigationReady = React.useCallback(() => {
+    logLifecycleEvent('active');
+
     if (pendingNotificationRef.current) {
       // Use immediate navigation since we're in the onReady callback
       handleNotificationNavigation(navigationRef, pendingNotificationRef.current, true);
@@ -74,6 +77,7 @@ export default function RootNavigator() {
       linking={linking as any}
       fallback={<View style={{ flex: 1, backgroundColor: Theme.colors.purple[500] }} />}
       onReady={handleNavigationReady}
+      onStateChange={trackNavigationStateChange}
     >
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {hasCompletedOnboarding ? (

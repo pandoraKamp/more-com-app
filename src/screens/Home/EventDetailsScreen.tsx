@@ -2,7 +2,7 @@ import { WebView } from 'react-native-webview';
 import CookieManager from '@react-native-cookies/cookies';
 import Config from 'react-native-config';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, AppState, AppStateStatus, BackHandler, Platform, StyleSheet, View } from 'react-native';
+import { Animated, AppState, AppStateStatus, BackHandler, Platform, StyleSheet, Text, View } from 'react-native';
 import { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionSheetRef } from 'react-native-actions-sheet';
@@ -124,6 +124,30 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const [webViewKey, setWebViewKey] = useState(0);
   const [showError, setShowError] = useState(false);
   const [isFromCheckout, setIsFromCheckout] = useState(false);
+  // Track if WebView is ready to render (used to delay render after key change on Android)
+  // This prevents DeadObjectException crashes on Samsung devices when remounting WebView
+  const [webViewReady, setWebViewReady] = useState(true);
+
+  // Safely remount WebView with a delay to prevent DeadObjectException on Android
+  // Samsung devices with aggressive memory management can crash if WebView is remounted
+  // too quickly after the render process terminates
+  const safeRemountWebView = (callback?: () => void) => {
+    if (Platform.OS === 'android') {
+      setWebViewReady(false);
+      // Delay allows Android to fully clean up the old WebView process
+      setTimeout(() => {
+        setWebViewKey((prevKey) => prevKey + 1);
+        // Additional delay before marking ready to ensure new instance is stable
+        setTimeout(() => {
+          setWebViewReady(true);
+          callback?.();
+        }, 100);
+      }, 150);
+    } else {
+      setWebViewKey((prevKey) => prevKey + 1);
+      callback?.();
+    }
+  };
   // Track if we've navigated to a non-order-details page in this session
   const hasVisitedNonOrderDetails = useRef(!isOrderUrl(url));
   // Track if we're in the OrdersStack (route name is 'OrderDetails')
@@ -183,10 +207,26 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
 
     if (shouldShowLoader) {
       setShowLoader(true);
+
+      // Safety timeout: hide loader after 10 seconds even if loading isn't complete
+      // This prevents the loader from showing indefinitely if something goes wrong
+      const timeout = setTimeout(() => {
+        if (!cookiesReady || webViewLoading) {
+          console.warn('Loader timeout: Hiding loader after 10 seconds', { cookiesReady, webViewLoading });
+          setShowLoader(false);
+          // Force cookies ready if it's stuck
+          if (!cookiesReady) {
+            console.warn('Forcing cookiesReady to true after timeout');
+            setCookiesReady(true);
+          }
+        }
+      }, 10000);
+
+      return () => clearTimeout(timeout);
     } else {
       setShowLoader(false);
     }
-  }, [cookiesReady, webViewLoading]);
+  }, [cookiesReady, webViewLoading, webViewReady, showError]);
 
   const ticketsUrl = useMemo(() => {
     return `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedCode}/tickets/`;
@@ -266,13 +306,18 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
     setCookiesReady(false);
 
     // Always clear all cookies on mount to ensure no stale auth data
-    CookieManager.clearAll(true).then(() => {
-      // Increment WebView key to force fresh instance
-      if (Platform.OS === 'ios') {
-        setWebViewKey((prevKey) => prevKey + 1);
-      }
-      setupCookiesWithCache(true);
-    });
+    CookieManager.clearAll(true)
+      .then(() => {
+        // Increment WebView key to force fresh instance
+        if (Platform.OS === 'ios') {
+          setWebViewKey((prevKey) => prevKey + 1);
+        }
+        setupCookiesWithCache(true);
+      })
+      .catch((error) => {
+        // Still try to setup cookies even if clear fails
+        setupCookiesWithCache(true);
+      });
   }, []);
 
   useEffect(() => {
@@ -290,11 +335,10 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         webViewRef.current?.clearCache(true);
         // Force WebView to remount by changing its key
         // This is critical on iOS where cookies can persist in the WebView data store
-        setWebViewKey((prevKey) => {
-          const newKey = prevKey + 1;
-          return newKey;
+        // Use safeRemountWebView on Android to prevent DeadObjectException crashes
+        safeRemountWebView(() => {
+          setupCookiesWithCache(true);
         });
-        setupCookiesWithCache(true);
       });
     } else if (cookiesReady) {
       // Normal auth change (login or token refresh)
@@ -533,7 +577,47 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
     );
   };
 
-  const handleError = () => {
+  const handleError = (syntheticEvent?: any) => {
+    // Enhanced error handling to prevent showing errors for recoverable issues
+    // Samsung devices can throw Resources$NotFoundException for internal WebView resources
+    // which don't affect the user experience - these should not show error screens
+
+    if (syntheticEvent) {
+      const { nativeEvent } = syntheticEvent;
+      const errorDescription = nativeEvent?.description || '';
+
+      // Ignore internal WebView resource errors (Samsung-specific)
+      if (
+        errorDescription.includes('Resources$NotFoundException') ||
+        errorDescription.includes('Resource ID #0x') ||
+        errorDescription.includes('chromium-') ||
+        (errorDescription.includes('WebView') && errorDescription.includes('resource'))
+      ) {
+        console.warn('[WebView] Ignoring internal resource error:', errorDescription);
+        setWebViewLoading(false);
+        return;
+      }
+
+      // Only show error for critical failures
+      if (
+        errorDescription.includes('ERR_INTERNET_DISCONNECTED') ||
+        errorDescription.includes('ERR_NAME_NOT_RESOLVED') ||
+        errorDescription.includes('ERR_CONNECTION') ||
+        nativeEvent.didCrash === true
+      ) {
+        console.error('[WebView] Critical error:', errorDescription);
+        setShowError(true);
+        setWebViewLoading(false);
+        return;
+      }
+
+      // For other errors, log but don't show error screen
+      console.warn('[WebView] Non-critical error:', errorDescription);
+      setWebViewLoading(false);
+      return;
+    }
+
+    // Fallback for errors without nativeEvent
     setShowError(true);
     setWebViewLoading(false);
   };
@@ -541,8 +625,34 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const handleHttpError = (syntheticEvent: any) => {
     const { nativeEvent } = syntheticEvent;
 
-    // Show error for server errors (5xx) and client errors (4xx except 404 which is handled separately)
-    if (nativeEvent.statusCode >= 400) {
+    // Only show error for critical HTTP errors affecting the main page
+    // Don't show errors for:
+    // - Resource loading failures (images, fonts, etc.)
+    // - Third-party script failures
+    // - Analytics/tracking failures
+
+    const url = nativeEvent.url || '';
+    const statusCode = nativeEvent.statusCode;
+
+    // Ignore errors for non-page resources
+    if (
+      url.includes('.jpg') ||
+      url.includes('.png') ||
+      url.includes('.gif') ||
+      url.includes('.css') ||
+      url.includes('.js') ||
+      url.includes('.woff') ||
+      url.includes('.svg') ||
+      url.includes('analytics') ||
+      url.includes('tracking')
+    ) {
+      console.warn(`[WebView] HTTP ${statusCode} for resource: ${url}`);
+      return;
+    }
+
+    // Show error for server errors (5xx) and critical client errors (4xx) on main page
+    if (statusCode >= 500 || (statusCode >= 400 && statusCode !== 404)) {
+      console.error(`[WebView] HTTP ${statusCode} for main page: ${url}`);
       handleError();
     }
   };
@@ -567,7 +677,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         onBackPress={onHeaderBackButtonPress}
         isFromCheckout={isFromCheckout}
       />
-      {cookiesReady && !showError && (
+      {cookiesReady && !showError && webViewReady ? (
         <WebView
           key={webViewKey}
           bounces={false}
@@ -806,12 +916,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
             const isNowOnOrderPage = isOrderUrl(e.url);
             const isComingFromPayment = currentUrl.includes('payment');
 
-            if (
-              wasNotOnOrderPage &&
-              isNowOnOrderPage &&
-              isComingFromPayment &&
-              hasVisitedNonOrderDetails.current
-            ) {
+            if (wasNotOnOrderPage && isNowOnOrderPage && isComingFromPayment && hasVisitedNonOrderDetails.current) {
               setIsFromCheckout(true);
             }
 
@@ -822,7 +927,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
             setCanGoBack(e.canGoBack);
           }}
         />
-      )}
+      ) : null}
       {showError ? (
         <ErrorScreen
           title={t('Oops! Something went wrong while loading the app.')}
