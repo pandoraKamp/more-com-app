@@ -53,7 +53,10 @@ const HomeCard = (props: HomeCardProps) => {
       ]}
     />
   ) : (
-    <Pressable style={styles.container} onPress={handleCardPress}>
+    <Pressable
+      style={[styles.container, { height: fontScale > 1 ? 227 + 24 * fontScale : 227 }]}
+      onPress={handleCardPress}
+    >
       <FastImage source={{ uri: imageUrl }} style={styles.image} defaultSource={placeholderImage} />
       <Pressable
         style={[styles.favoriteButton, { height: 24 * fontScale, width: 24 * fontScale, borderRadius: 12 * fontScale }]}
@@ -85,7 +88,6 @@ const HomeCard = (props: HomeCardProps) => {
 const styles = StyleSheet.create({
   container: {
     width: 239,
-    height: 227,
     borderRadius: 8,
     paddingTop: 8,
     paddingHorizontal: 8,
