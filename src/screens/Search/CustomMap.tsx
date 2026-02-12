@@ -3,6 +3,7 @@ import { Platform, StyleSheet, Dimensions } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import MapView from 'react-native-map-clustering';
 import { Marker } from 'react-native-maps';
+import FastImage from 'react-native-fast-image';
 
 import { useEventStore } from '@store';
 
@@ -59,6 +60,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   const [mapIsReallyReady, setMapIsReallyReady] = React.useState(false);
   const [loadedMarkers, setLoadedMarkers] = React.useState<Set<number>>(new Set());
   const [loadedClusters, setLoadedClusters] = React.useState<Set<string>>(new Set());
+  const [imagesPreloaded, setImagesPreloaded] = React.useState(Platform.OS !== 'android');
 
   // Reset loaded markers when screen regains focus (e.g., returning from EventDetails)
   // This ensures markers re-render their images instead of showing stale/missing content
@@ -66,6 +68,10 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     useCallback(() => {
       setLoadedMarkers(new Set());
       setLoadedClusters(new Set());
+      // On Android, reset preload state to trigger re-preloading
+      if (Platform.OS === 'android') {
+        setImagesPreloaded(false);
+      }
     }, []),
   );
 
@@ -108,6 +114,37 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       };
     });
   }, []);
+
+  // Pre-cache event images on Android BEFORE rendering markers
+  // Uses FastImage.preload which shares the same Glide cache as FastImage rendering
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    if (points.length === 0) {
+      setImagesPreloaded(true);
+      return;
+    }
+
+    const imageUrls = points
+      .map((point) => events.byId?.[point.eventId]?.imageUrl)
+      .filter((url): url is string => !!url);
+
+    if (imageUrls.length === 0) {
+      setImagesPreloaded(true);
+      return;
+    }
+
+    // Use FastImage.preload - it uses Glide cache which FastImage rendering also uses
+    const imageSources = imageUrls.map((uri) => ({ uri }));
+    FastImage.preload(imageSources);
+
+    // Give time for preload to complete, then enable markers
+    // FastImage.preload doesn't return a promise, so we use a timeout
+    setTimeout(() => {
+      if (isMountedRef.current) {
+        setImagesPreloaded(true);
+      }
+    }, 1500); // 1.5 seconds for preload
+  }, [points, events.byId]);
 
   // Periodically clean up loadedMarkers/loadedClusters to free memory
   // Only keep track of markers that are currently visible
@@ -534,8 +571,13 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   }, []);
 
   const renderMarkers = () => {
+    // On Android, don't render markers until images are preloaded
+    // This ensures images are in native cache when marker bitmaps are captured
+    if (Platform.OS === 'android' && !imagesPreloaded) {
+      return [];
+    }
+
     // Let the clustering library handle all markers - it optimizes rendering internally
-    // The tracksViewChanges fix addresses memory issues without filtering markers
     return points.map((point, index) => {
       const { eventId, coordinates } = point;
       const isSelected = selectedEventId === eventId;
@@ -543,27 +585,28 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       const imageUrl = event?.imageUrl;
       const hasLoaded = loadedMarkers.has(eventId);
 
-      // Include selection in key to force proper re-render with new size
-      const markerKey = `marker-${eventId}-${isSelected ? 'selected' : 'default'}`;
+      // Use stable key without selection state for proper clustering behavior
+      const markerKey = `marker-${eventId}`;
 
-      // Disable tracking after the image loads for better performance.
-      // On Android, the marker bitmap may freeze before the image renders, but
-      // keeping tracksViewChanges=true causes severe memory issues (OOM crashes).
-      // The fallback timeout in EventMarker ensures we eventually stop tracking.
-      const shouldTrackChanges = !hasLoaded;
+      // Disable tracking after load, but re-enable when selected to update visual
+      const shouldTrackChanges = !hasLoaded || isSelected;
 
       return (
         <Marker
           key={markerKey}
           coordinate={coordinates}
           identifier={`event-${eventId}`}
-          zIndex={index}
+          zIndex={isSelected ? 1000 : index}
           tracksViewChanges={shouldTrackChanges}
           tracksInfoWindowChanges={false}
           onPress={() => onMarkerPress(eventId)}
           hitSlop={{ top: 10, left: 10, right: 10, bottom: 10 }}
         >
-          <EventMarker selected={isSelected} imageUrl={imageUrl} onLoadEnd={() => handleMarkerLoadEnd(eventId)} />
+          <EventMarker
+            selected={isSelected}
+            imageUrl={imageUrl}
+            onLoadEnd={() => handleMarkerLoadEnd(eventId)}
+          />
         </Marker>
       );
     });
@@ -583,6 +626,11 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   }, []);
 
   const renderCluster = (cluster) => {
+    // On Android, don't render clusters until images are preloaded
+    if (Platform.OS === 'android' && !imagesPreloaded) {
+      return null;
+    }
+
     const { id, geometry, onPress, properties } = cluster;
     const pointCount = properties.point_count;
     const coordinate = {
@@ -738,22 +786,23 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       }
 
       // Otherwise, treat it as a real cluster and expand (zoom in)
-      onPress(cluster);
+      console.log('[CustomMap] Expanding cluster - calling onPress');
+      onPress();
     };
 
     const clusterImageUrl = events.byId?.[leafEventId || '']?.imageUrl;
-    const clusterId = `${id}-${isClusterSelected}`;
+    // Use stable cluster ID without selection state for proper clustering behavior
+    const clusterId = String(id);
+
     const hasLoaded = loadedClusters.has(clusterId);
 
-    // Include selection in key to force proper re-render with new size
-    const clusterKey = `cluster-${clusterId}`;
-
-    // Disable tracking after the image loads to prevent memory issues
-    const shouldTrackChanges = !hasLoaded;
+    // Disable tracking after load to help clustering work properly
+    // Re-enable briefly when selection changes to update visual
+    const shouldTrackChanges = !hasLoaded || isClusterSelected;
 
     return (
       <Marker
-        key={clusterKey}
+        key={`cluster-${clusterId}`}
         coordinate={coordinate}
         onPress={onClusterPress}
         tracksViewChanges={shouldTrackChanges}
@@ -762,7 +811,6 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
         <ClusterMarker
           pointCount={pointCount}
           selected={isClusterSelected}
-          key={`cluster-marker-${clusterId}`}
           imageUrl={clusterImageUrl}
           onLoadEnd={() => handleClusterLoadEnd(clusterId)}
         />
@@ -986,6 +1034,12 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       customMapStyle={Platform.OS === 'android' ? customMapStyle : []}
       mapType={Platform.OS === 'ios' ? appleMapType : 'standard'}
       userInterfaceStyle="light"
+      // Clustering parameters to improve reliability on Android
+      radius={Platform.OS === 'android' ? 60 : 40}
+      maxZoom={16}
+      minZoom={1}
+      extent={512}
+      minPoints={2}
     >
       {mapIsReallyReady ? renderMarkers() : null}
       {renderUserMarker}

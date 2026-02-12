@@ -2,7 +2,6 @@ import React, { useEffect, useRef } from 'react';
 import Animated, { useSharedValue, useAnimatedStyle, withSpring, withSequence } from 'react-native-reanimated';
 import { StyleSheet, Text, View, Platform } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import Svg, { Image as SvgImage } from 'react-native-svg';
 
 import { Theme } from '@theme';
 
@@ -19,7 +18,6 @@ const ClusterMarker = React.memo(
     onLoadEnd?: () => void;
   }) => {
     const scale = useSharedValue(1);
-    const is3Digit = pointCount.toString().length === 3;
     const size = selected ? 56 : 40;
     const borderRadius = size / 2;
     const loadEndCalledRef = useRef(false);
@@ -107,37 +105,25 @@ const ClusterMarker = React.memo(
 
     const ClusterContainer = Platform.OS === 'ios' ? Animated.View : View;
 
+    // Image fills the content area inside the border
+    const borderWidth = 2;
+    const innerSize = size - borderWidth * 2;
+    const innerRadius = innerSize / 2;
+
     const imageStyle = {
-      height: size,
-      width: size,
-      borderRadius,
-      position: 'absolute' as const,
-      top: 0,
-      left: 0,
+      height: innerSize,
+      width: innerSize,
+      borderRadius: innerRadius,
     };
 
     const renderImage = () => {
       if (!imageUrl) return null;
 
-      if (Platform.OS === 'android') {
-        return (
-          <Svg width={size} height={size} style={{ position: 'absolute', top: 0, left: 0 }}>
-            <SvgImage
-              href={{ uri: imageUrl }}
-              x={0}
-              y={0}
-              width={size}
-              height={size}
-              preserveAspectRatio="xMidYMid slice"
-              onLoad={handleLoadEnd}
-            />
-          </Svg>
-        );
-      }
-
+      // Use FastImage on both platforms - it shares Glide cache with FastImage.preload on Android
+      // This ensures preloaded images are available when markers render
       return (
         <FastImage
-          source={{ uri: imageUrl, priority: FastImage.priority.high }}
+          source={{ uri: imageUrl, priority: FastImage.priority.high, cache: FastImage.cacheControl.immutable }}
           style={imageStyle}
           resizeMode={FastImage.resizeMode.cover}
           onLoadEnd={handleLoadEnd}
@@ -149,7 +135,7 @@ const ClusterMarker = React.memo(
     return (
       <ClusterContainer style={Platform.OS === 'ios' ? [...containerStyle, animatedStyle] : containerStyle}>
         {renderImage()}
-        <View style={[styles.overlay, { height: size, width: size, borderRadius }]} />
+        <View style={[styles.overlay, { height: innerSize, width: innerSize, borderRadius: innerRadius }]} />
         <Text style={styles.clusterText} allowFontScaling={false}>{pointCount}</Text>
       </ClusterContainer>
     );
