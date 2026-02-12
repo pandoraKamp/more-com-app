@@ -1,5 +1,6 @@
 import React from 'react';
-import { Image, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+import FastImage from 'react-native-fast-image';
 
 import { SearchTileEntity } from '../../types/events';
 
@@ -18,7 +19,11 @@ const SearchTile = React.memo(({ tile, onPress }: SearchTileProps) => {
       style={({ pressed }) => [styles.tile, { width: tileWidth }, pressed && { opacity: 0.6 }]}
       onPress={onPress}
     >
-      <Image source={{ uri: tile.imageUrl }} style={styles.image} resizeMode="cover" />
+      <FastImage
+        source={{ uri: tile.imageUrl, priority: FastImage.priority.high }}
+        style={styles.image}
+        resizeMode={FastImage.resizeMode.cover}
+      />
     </Pressable>
   );
 }, propsAreEqual);
