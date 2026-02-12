@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, Pressable } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
 import { Theme } from '@theme';
@@ -9,7 +9,7 @@ import { useEventStore, useUserStore } from '@store';
 import { useNavigation } from '@react-navigation/native';
 import { useMemo, memo } from 'react';
 import { getEventDate } from '../../mappings/getEvents';
-import { Pressable } from 'react-native-gesture-handler';
+
 
 type HomeCardProps = {
   id?: number;

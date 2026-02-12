@@ -1,8 +1,7 @@
 import { memo } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, Pressable } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
-import { Pressable } from 'react-native-gesture-handler';
 
 import CarouselItemSkeleton from './CarouselItemSkeleton';
 import { useUserStore } from '@store';

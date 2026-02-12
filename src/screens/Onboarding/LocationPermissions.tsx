@@ -7,7 +7,6 @@ import { requestLocationPermission } from '../../helpers/permissions';
 import { useUserStore } from '@store';
 
 import { PrimaryButton } from '@components/buttons';
-import SecondaryButton from '@components/buttons/SecondaryButton';
 import Spacer from '@components/Spacer';
 import CountrySelect from './CountrySelect';
 

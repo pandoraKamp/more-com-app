@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
-import { StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { StyleSheet, Text, useColorScheme, View, Pressable } from 'react-native';
 import { useT } from '@transifex/react';
 import { Theme } from '@theme';
-import { Pressable } from 'react-native-gesture-handler';
+
 
 type Props = {
   label: string;
