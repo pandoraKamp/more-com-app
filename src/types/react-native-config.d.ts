@@ -10,6 +10,7 @@ declare module 'react-native-config' {
     BASE_URL_LOGIN: string;
     BASE_URL_HOME: string;
     BASE_URL_HOME_API: string;
+    CDN_BASE_URL: string;
     AUTH_COOKIE: string;
     AUTH_TOKEN: string;
     COOKIE_DOMAIN: string;

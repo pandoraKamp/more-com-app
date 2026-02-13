@@ -531,8 +531,6 @@ export const mapSearchTilesData = (tiles: SearchTileResponse): Entity<SearchTile
 
   if (!tiles || tiles.length === 0) return finalTiles;
 
-  const cdnBaseUrl = 'https://preview-cdn.viva.gr' ;
-
   // Sort tiles by sortOrder
   const sortedTiles = [...tiles].sort((a, b) => a.sortOrder - b.sortOrder);
 
@@ -546,7 +544,7 @@ export const mapSearchTilesData = (tiles: SearchTileResponse): Entity<SearchTile
       id: tile.id,
       title: tile.title,
       mobileLinkUrl: tile.mobileLinkUrl,
-      imageUrl: `${cdnBaseUrl}${tile.imageUrl}`,
+      imageUrl: `${Config.CDN_BASE_URL}${tile.imageUrl}`,
       filters: {
         tags: tagsParam ? tagsParam.split(',') : [],
         areaIds: areaIdParam ? areaIdParam.split(',').map((id) => parseInt(id, 10)) : [],
