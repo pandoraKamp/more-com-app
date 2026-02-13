@@ -61,6 +61,8 @@
                 <data android:host="preview.more.com" />
                 <data android:host="preview-moreapp.more.com" />
                 <!-- Non-localized paths: /tickets/{category}/ -->
+                <data android:pathPrefix="/tickets/child/" />
+                <data android:pathPrefix="/tickets/city/" />
                 <data android:pathPrefix="/tickets/children/" />
                 <data android:pathPrefix="/tickets/christmas/" />
                 <data android:pathPrefix="/tickets/cinema/" />
@@ -71,8 +73,10 @@
                 <data android:pathPrefix="/tickets/happenings/" />
                 <data android:pathPrefix="/tickets/museums/" />
                 <data android:pathPrefix="/tickets/music/" />
+                <data android:pathPrefix="/tickets/offers/" />
                 <data android:pathPrefix="/tickets/seminar/" />
                 <data android:pathPrefix="/tickets/sports/" />
+                <data android:pathPrefix="/tickets/stand-up-comedy/" />
                 <data android:pathPrefix="/tickets/standupcomedy/" />
                 <data android:pathPrefix="/tickets/streaming/" />
                 <data android:pathPrefix="/tickets/subscriptions/" />
@@ -93,6 +97,8 @@
                 <data android:host="preview.more.com" />
                 <data android:host="preview-moreapp.more.com" />
                 <!-- Localized paths use pathPattern to match /{locale}/tickets/{category}/ -->
+                <data android:pathPattern="/..-../tickets/child/.*" />
+                <data android:pathPattern="/..-../tickets/city/.*" />
                 <data android:pathPattern="/..-../tickets/children/.*" />
                 <data android:pathPattern="/..-../tickets/christmas/.*" />
                 <data android:pathPattern="/..-../tickets/cinema/.*" />
@@ -103,8 +109,10 @@
                 <data android:pathPattern="/..-../tickets/happenings/.*" />
                 <data android:pathPattern="/..-../tickets/museums/.*" />
                 <data android:pathPattern="/..-../tickets/music/.*" />
+                <data android:pathPattern="/..-../tickets/offers/.*" />
                 <data android:pathPattern="/..-../tickets/seminar/.*" />
                 <data android:pathPattern="/..-../tickets/sports/.*" />
+                <data android:pathPattern="/..-../tickets/stand-up-comedy/.*" />
                 <data android:pathPattern="/..-../tickets/standupcomedy/.*" />
                 <data android:pathPattern="/..-../tickets/streaming/.*" />
                 <data android:pathPattern="/..-../tickets/subscriptions/.*" />
@@ -112,6 +120,25 @@
                 <data android:pathPattern="/..-../tickets/valentinesday/.*" />
                 <data android:pathPattern="/..-../tickets/walk/.*" />
                 <data android:pathPattern="/..-../tickets/workshop/.*" />
+            </intent-filter>
+
+            <!-- Universal links for tags URLs: /tickets/?tags=... (exact path match, query params handled by app) -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="more.com" android:path="/tickets/" />
+                <data android:scheme="https" android:host="more.com" android:path="/tickets" />
+                <data android:scheme="https" android:host="more.com" android:pathPattern="/..-../tickets/" />
+                <data android:scheme="https" android:host="more.com" android:pathPattern="/..-../tickets" />
+                <data android:scheme="https" android:host="www.more.com" android:path="/tickets/" />
+                <data android:scheme="https" android:host="www.more.com" android:path="/tickets" />
+                <data android:scheme="https" android:host="www.more.com" android:pathPattern="/..-../tickets/" />
+                <data android:scheme="https" android:host="www.more.com" android:pathPattern="/..-../tickets" />
+                <data android:scheme="https" android:host="preview.more.com" android:path="/tickets/" />
+                <data android:scheme="https" android:host="preview.more.com" android:path="/tickets" />
+                <data android:scheme="https" android:host="preview.more.com" android:pathPattern="/..-../tickets/" />
+                <data android:scheme="https" android:host="preview.more.com" android:pathPattern="/..-../tickets" />
             </intent-filter>
 
             <!-- Universal links for venue pages -->
@@ -138,6 +165,32 @@
                 <data android:scheme="https" android:host="www.more.com" android:pathPattern="/..-../artists/.*" />
                 <data android:scheme="https" android:host="preview.more.com" android:pathPattern="/artists/.*" />
                 <data android:scheme="https" android:host="preview.more.com" android:pathPattern="/..-../artists/.*" />
+            </intent-filter>
+
+            <!-- Universal links for order details pages -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="more.com" android:pathPattern="/order-details/.*" />
+                <data android:scheme="https" android:host="more.com" android:pathPattern="/..-../order-details/.*" />
+                <data android:scheme="https" android:host="www.more.com" android:pathPattern="/order-details/.*" />
+                <data android:scheme="https" android:host="www.more.com" android:pathPattern="/..-../order-details/.*" />
+                <data android:scheme="https" android:host="preview.more.com" android:pathPattern="/order-details/.*" />
+                <data android:scheme="https" android:host="preview.more.com" android:pathPattern="/..-../order-details/.*" />
+            </intent-filter>
+
+            <!-- Universal links for user account page -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="more.com" android:pathPrefix="/user/account" />
+                <data android:scheme="https" android:host="more.com" android:pathPattern="/..-../user/account/?" />
+                <data android:scheme="https" android:host="www.more.com" android:pathPrefix="/user/account" />
+                <data android:scheme="https" android:host="www.more.com" android:pathPattern="/..-../user/account/?" />
+                <data android:scheme="https" android:host="preview.more.com" android:pathPrefix="/user/account" />
+                <data android:scheme="https" android:host="preview.more.com" android:pathPattern="/..-../user/account/?" />
             </intent-filter>
 
             <!-- Universal links for homescreen (root and locale paths) -->
