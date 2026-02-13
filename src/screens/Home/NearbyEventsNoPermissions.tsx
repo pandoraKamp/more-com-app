@@ -21,9 +21,13 @@ const NearbyEventsNoPermissions = () => {
       <FastImage source={banner} style={styles.banner} resizeMode={FastImage.resizeMode.cover} />
       <View style={styles.bannerContainer}>
         <Spacer spacing={8} />
-        <Text style={styles.bannerTitle}>{t('Discover events near you.')}</Text>
+        <Text style={styles.bannerTitle} numberOfLines={2}>
+          {t('Discover events near you.')}
+        </Text>
         <Spacer spacing={8} />
-        <Text style={styles.bannerSubtitle}>{t('Turn on location services. Your city has plans for you.')}</Text>
+        <Text style={styles.bannerSubtitle} numberOfLines={2}>
+          {t('Turn on location services. Your city has plans for you.')}
+        </Text>
         <Spacer spacing={16} />
         <PrimaryButton
           primaryLabel={t('Enable Location')}
@@ -40,8 +44,8 @@ const styles = StyleSheet.create({
   bannerContainer: {
     marginHorizontal: 16,
     justifyContent: 'center',
-    height: 280,
     width: 221,
+    minHeight: 280
   },
   bannerTitle: {
     fontSize: Theme.fonts.fontSize.h6,
@@ -56,7 +60,7 @@ const styles = StyleSheet.create({
   bannerButton: { alignSelf: 'flex-start', paddingHorizontal: 16 },
   leftBlur: { width: 120, height: 260, left: 0, top: -60, position: 'absolute' },
   rightBlur: { width: 320, height: 380, right: 0, top: -20, position: 'absolute' },
-  banner: { width: 150, height: 260, right: 0, top: 10, position: 'absolute' },
+  banner: { width: 128, height: 227, right: 0, top: 10, position: 'absolute' },
 });
 
 export default NearbyEventsNoPermissions;
