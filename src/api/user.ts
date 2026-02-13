@@ -23,6 +23,7 @@ export const fetchUser = async () => {
 
     return response.data;
   } catch (error) {
+    logEvent('get_user_failed', formatApiErrorParams(error));
     console.log('failed to fetch user', error);
   }
 };
