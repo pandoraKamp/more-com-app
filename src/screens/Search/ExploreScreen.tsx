@@ -25,7 +25,7 @@ import ExploreSkeleton from './EmploreSkeleton';
 import CategorySkeleton from './CategorySkeleton';
 
 import { Theme } from '@theme';
-import { FORM_FIELDS } from '../../constants/search';
+import { FORM_FIELDS, SORTING_VALUES } from '../../constants/search';
 import { HomeToastTypes } from '../../constants/toast';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
@@ -204,7 +204,57 @@ const ExploreScreen = ({ route, navigation }: any) => {
       selectedKeyWordFromRoute !== lastAppliedParamsRef.current.selectedKeyWord ||
       JSON.stringify(subCategoryIdsFromRoute) !== JSON.stringify(lastAppliedParamsRef.current.subCategoryIds);
 
-    // Only process if params have actually changed
+    // Check if we have any deeplink filter params (not just category)
+    const hasFilterParams =
+      selectedTagFromRoute !== undefined ||
+      selectedCityFromRoute !== undefined ||
+      selectedKeyWordFromRoute !== undefined ||
+      (subCategoryIdsFromRoute !== undefined && Array.isArray(subCategoryIdsFromRoute) && subCategoryIdsFromRoute.length > 0);
+
+    // Check if form has any non-default filter values
+    const hasFormFilters =
+      tags.length > 0 ||
+      selectedAreas.length > 0 ||
+      selectedVenueIds.length > 0 ||
+      hasSelectedNearMe ||
+      range?.startDate !== null ||
+      range?.endDate !== null ||
+      Object.values(selectedAccessibility).some((v) => v === true) ||
+      hasSelectedParking !== null ||
+      hasSelectedSeats !== null ||
+      sorting !== SORTING_VALUES.POPULARITY;
+
+    // If no filter params in route but form has values from manual filter selection,
+    // clear them to prevent silent persistence (but not when coming back from FiltersScreen or EventDetails)
+    if (!hasFilterParams && hasFormFilters && !cameFromSameStackRef.current) {
+      reset({
+        range: { startDate: null, endDate: null },
+        selectedChipId: null,
+        selectedAreas: [],
+        selectedVenueIds: [],
+        selectedNearMe: false,
+        userCoords: { altitude: null, latitude: null },
+        selectedAccessibility: {
+          hasWheelchair: false,
+          hasRestroom: false,
+          hasRamps: false,
+          hasEmergencyExits: false,
+          hasElevator: false,
+          hasParking: false,
+          hasHearingAid: false,
+          hasVisualAid: false,
+          hasCompanion: false,
+          hasServiceDogsAllowed: false,
+          hasSubtitles: false,
+        },
+        hasSelectedParking: null,
+        hasSelectedSeats: null,
+        sorting: SORTING_VALUES.POPULARITY,
+        selectedTags: [],
+      });
+    }
+
+    // Only process deeplink params if they have actually changed
     if (!paramsChanged) {
       return;
     }
@@ -221,6 +271,32 @@ const ExploreScreen = ({ route, navigation }: any) => {
     // to ensure only the new deeplink params are applied (EVP-10560)
     if (hasDeeplinkParams) {
       resetFilters();
+      // Also reset form's filter fields to prevent stale manual filters from persisting
+      reset({
+        range: { startDate: null, endDate: null },
+        selectedChipId: null,
+        selectedAreas: [],
+        selectedVenueIds: [],
+        selectedNearMe: false,
+        userCoords: { altitude: null, latitude: null },
+        selectedAccessibility: {
+          hasWheelchair: false,
+          hasRestroom: false,
+          hasRamps: false,
+          hasEmergencyExits: false,
+          hasElevator: false,
+          hasParking: false,
+          hasHearingAid: false,
+          hasVisualAid: false,
+          hasCompanion: false,
+          hasServiceDogsAllowed: false,
+          hasSubtitles: false,
+        },
+        hasSelectedParking: null,
+        hasSelectedSeats: null,
+        sorting: SORTING_VALUES.POPULARITY,
+        selectedTags: [],
+      });
       // Show loading skeleton while new filters are being applied
       setIsCategoryFiltering(true);
     }
@@ -271,6 +347,8 @@ const ExploreScreen = ({ route, navigation }: any) => {
     setSelectedSubCategoryIds,
     resetFilters,
     setIsCategoryFiltering,
+    reset,
+    tags,
   ]);
 
   // Restore previous category when navigating back
