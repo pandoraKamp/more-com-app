@@ -1,7 +1,6 @@
 import { PrimaryButton } from '@components/buttons';
 import { Theme } from '@theme';
 import { useT } from '@transifex/react';
-import { useNearbyEvents } from '../../hooks/useNearbyEvents';
 import { StyleSheet, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { Text } from 'react-native-gesture-handler';
@@ -11,30 +10,34 @@ const left_blur = require('../../../assets/images/left_blur.png');
 const right_blur = require('../../../assets/images/right_blur.png');
 const banner = require('../../../assets/images/no_permissions_banner.png');
 
-const NearbyEventsNoPermissions = () => {
+type NearbyEventsNoPermissionsProps = {
+  onRequestPermission: () => void;
+};
+
+const NearbyEventsNoPermissions = ({ onRequestPermission }: NearbyEventsNoPermissionsProps) => {
   const t = useT();
-  const { requestPermission } = useNearbyEvents();
   return (
     <>
       <FastImage source={left_blur} style={styles.leftBlur} resizeMode={FastImage.resizeMode.cover} />
       <FastImage source={right_blur} style={styles.rightBlur} resizeMode={FastImage.resizeMode.cover} />
       <FastImage source={banner} style={styles.banner} resizeMode={FastImage.resizeMode.cover} />
       <View style={styles.bannerContainer}>
-        <Spacer spacing={8} />
-        <Text style={styles.bannerTitle} numberOfLines={2}>
-          {t('Discover events near you.')}
-        </Text>
-        <Spacer spacing={8} />
-        <Text style={styles.bannerSubtitle} numberOfLines={2}>
-          {t('Turn on location services. Your city has plans for you.')}
-        </Text>
-        <Spacer spacing={16} />
-        <PrimaryButton
-          primaryLabel={t('Enable Location')}
-          onPress={requestPermission}
-          fitContent
-          containerStyle={styles.bannerButton}
-        />
+        <View style={styles.subCantainer}>
+          <Text style={styles.bannerTitle} numberOfLines={2}>
+            {t('Discover events near you.')}
+          </Text>
+          <Spacer spacing={8} />
+          <Text style={styles.bannerSubtitle} numberOfLines={2}>
+            {t('Turn on location services. Your city has plans for you.')}
+          </Text>
+          <Spacer spacing={16} />
+          <PrimaryButton
+            primaryLabel={t('Enable Location')}
+            onPress={onRequestPermission}
+            fitContent
+            containerStyle={styles.bannerButton}
+          />
+        </View>
       </View>
     </>
   );
@@ -43,9 +46,12 @@ const NearbyEventsNoPermissions = () => {
 const styles = StyleSheet.create({
   bannerContainer: {
     marginHorizontal: 16,
+    minHeight: 280,
+  },
+  subCantainer: {
     justifyContent: 'center',
     width: 221,
-    minHeight: 280
+    minHeight: 227,
   },
   bannerTitle: {
     fontSize: Theme.fonts.fontSize.h6,

@@ -1,6 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useT } from '@transifex/react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, Image } from 'react-native';
 import LottieView from 'lottie-react-native';
 
 import { useNearbyEvents } from '../../hooks/useNearbyEvents';
@@ -8,6 +8,7 @@ import { useNearbyEvents } from '../../hooks/useNearbyEvents';
 import NearbyEventsSection from './NearbyEventsSection';
 import HomeSectionHeader from './HomeSectionHeader';
 import NearbyEventsNoPermissions from './NearbyEventsNoPermissions';
+import Spacer from '@components/Spacer';
 
 type NearbyEventsWrapperProps = {
   onPressHeart: (id: number) => void;
@@ -19,34 +20,51 @@ const marker = require('../../../assets/animations/marker.json');
 const NearbyEventsWrapper = ({ onPressHeart, isLoading }: NearbyEventsWrapperProps) => {
   const t = useT();
   const lottieRef = React.useRef<LottieView>(null);
-  const { nearbyEvents, loading, hasLocationPermission } = useNearbyEvents();
+  const { nearbyEvents, loading, hasLocationPermission, requestPermission } = useNearbyEvents();
 
-  // Declaratively trigger animation when loading completes and we have events
+  // Trigger animation when skeleton disappears and events are loaded
   useEffect(() => {
     if (!loading && !isLoading && nearbyEvents.length > 0 && lottieRef.current) {
-      lottieRef.current.play();
+      // Small delay to ensure LottieView is mounted
+      setTimeout(() => {
+        lottieRef.current?.play();
+      }, 100);
     }
   }, [loading, isLoading, nearbyEvents.length]);
 
-  if (!loading && !hasLocationPermission) {
-    // Show banner if no permission
-    return <NearbyEventsNoPermissions />;
-  }
-  // Hide entire section (including header) if no events and permission is granted
-  const shouldHideSection = !loading && !isLoading && (!nearbyEvents || nearbyEvents.length === 0);
+  const handleRequestPermission = async () => {
+    await requestPermission();
+  };
 
-  if (shouldHideSection) {
+  // If permission is granted and loading, show skeleton
+  if (hasLocationPermission && (loading || isLoading)) {
+    return (
+      <>
+        <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: isLoading ? -16 : 0 }}>
+          <HomeSectionHeader id="nearby" title={t('Near me')} isLoading={true} />
+        </View>
+        <NearbyEventsSection onPressHeart={onPressHeart} isLoading={true} />
+      </>
+    );
+  }
+
+  // If no permission, show the banner
+  if (!hasLocationPermission) {
+    return <NearbyEventsNoPermissions onRequestPermission={handleRequestPermission} />;
+  }
+
+  if (!nearbyEvents || nearbyEvents.length === 0) {
+    // No events found, hide the whole section
     return null;
   }
 
-  // Show section with header for: loading, no permission, or when events exist
   return (
     <>
-      <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: isLoading ? -16 : 0 }}>
-        <HomeSectionHeader id="nearby" title={t('Near me')} isLoading={isLoading || loading} />
-        {!isLoading && !loading ? <LottieView loop source={marker} style={styles.marker} ref={lottieRef} /> : null}
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <HomeSectionHeader id="nearby" title={t('Near me')} isLoading={false} />
+        <LottieView loop={false} autoPlay={false} source={marker} style={styles.marker} ref={lottieRef} />
       </View>
-      <NearbyEventsSection onPressHeart={onPressHeart} isLoading={isLoading} />
+      <NearbyEventsSection onPressHeart={onPressHeart} isLoading={false} />
     </>
   );
 };

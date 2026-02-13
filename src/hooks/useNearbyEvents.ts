@@ -28,6 +28,7 @@ type UseNearbyEventsReturn = {
   hasLocationPermission: boolean | null;
   requestPermission: () => Promise<void>;
   refetch: () => void;
+  requestingPermission: boolean;
 };
 
 const haversineDistance = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
@@ -50,6 +51,7 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
   const [hasLocationPermission, setHasLocationPermission] = useState<boolean | null>(null);
   const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(null);
   const [shouldFetch, setShouldFetch] = useState(0);
+  const [requestingPermission, setRequestingPermission] = useState(false);
 
   const events = useEventStore((state) => state.events);
   const venues = useEventStore((state) => state.venues);
@@ -67,16 +69,19 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
 
   // Request location permission
   const requestPermission = async (): Promise<void> => {
+    setRequestingPermission(true);
     const { requestLocationPermission } = require('../helpers/permissions');
     return new Promise((resolve) => {
       requestLocationPermission(
         async () => {
           setHasLocationPermission(true);
           await getUserLocation();
+          setRequestingPermission(false);
           resolve();
         },
         () => {
           setHasLocationPermission(false);
+          setRequestingPermission(false);
           resolve();
         },
         true,
@@ -257,5 +262,6 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
     hasLocationPermission,
     requestPermission,
     refetch,
+    requestingPermission,
   };
 };
