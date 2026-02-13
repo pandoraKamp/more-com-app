@@ -348,7 +348,6 @@ const ExploreScreen = ({ route, navigation }: any) => {
     resetFilters,
     setIsCategoryFiltering,
     reset,
-    tags,
   ]);
 
   // Restore previous category when navigating back
@@ -375,7 +374,6 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const cameFromFiltersRef = useRef(false);
   const isNavigatingAwayRef = useRef(false);
   const savedScrollPositionRef = useRef(0);
-  const shouldRestoreScrollRef = useRef(false);
 
   // Track when we navigate to EventDetails/Filters to avoid showing skeleton on return
   // Also hide content immediately when losing focus to prevent flash
@@ -384,20 +382,12 @@ const ExploreScreen = ({ route, navigation }: any) => {
       // Check if we're navigating to EventDetails or FiltersScreen
       setTimeout(() => {
         const state = navigation.getState();
-        console.log('🧭 Navigation state on blur:', JSON.stringify(state, null, 2));
 
         // Check directly in the current stack's routes
         const routes = state?.routes || [];
 
-        console.log(
-          '🔎 Routes:',
-          routes.map((r: any) => r.name),
-        );
-
         const hasEventDetails = routes.some((r: any) => r.name === 'EventDetails' || r.name === 'EventDetailsScreen');
         const hasFilters = routes.some((r: any) => r.name === 'FiltersScreen');
-
-        console.log('✓ Has EventDetails?', hasEventDetails, 'Has Filters?', hasFilters);
 
         if (hasEventDetails || hasFilters) {
           // Navigating to EventDetails/Filters - mark it so we don't show skeleton on return
@@ -406,7 +396,6 @@ const ExploreScreen = ({ route, navigation }: any) => {
           // Save current scroll position when navigating to EventDetails
           if (hasEventDetails) {
             savedScrollPositionRef.current = currentScrollOffset.current;
-            console.log('📍 Saving scroll position:', currentScrollOffset.current);
           }
         } else {
           // Leaving the stack completely
