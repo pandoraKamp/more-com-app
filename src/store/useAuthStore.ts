@@ -1,9 +1,7 @@
 import { AuthorizeResult } from 'react-native-app-auth';
 import { create } from 'zustand';
 import { StateStorage, persist, createJSONStorage } from 'zustand/middleware';
-import zustandFlipper from 'react-native-flipper-zustand';
 import { MMKV } from 'react-native-mmkv';
-import { initializeMMKVFlipper } from 'react-native-mmkv-flipper-plugin';
 import { login, logout, refreshUserToken } from '@api';
 import { reactotronZustand } from '../config/ReactotronZustand';
 
@@ -15,10 +13,6 @@ const authStorage = new MMKV({
   id: 'token-storage',
   encryptionKey: 'to_be_replaced',
 });
-
-if (__DEV__) {
-  initializeMMKVFlipper({ default: authStorage });
-}
 
 const mmkvStorage: StateStorage = {
   setItem: (name, value) => {
@@ -45,10 +39,9 @@ export type AuthStoreState = {
 };
 
 export const useAuthStore = create<AuthStoreState>()(
-  zustandFlipper(
-    persist(
-      reactotronZustand(
-        (set, get) => ({
+  persist(
+    reactotronZustand(
+      (set, get) => ({
         isAuthenticated: false,
         isExternalAccount: false,
         tokens: undefined,
@@ -134,15 +127,9 @@ export const useAuthStore = create<AuthStoreState>()(
         name: 'auth-storage',
         storage: createJSONStorage(() => mmkvStorage),
         onRehydrateStorage: () => {
-          console.log('Auth store hydration starts');
-          return (state, error) => {
+          return (error) => {
             if (error) {
               console.log('Auth store hydration error:', error);
-            } else {
-              console.log('Auth store hydration finished:', {
-                isAuthenticated: state?.isAuthenticated,
-                hasTokens: !!state?.tokens,
-              });
             }
           };
         },
@@ -154,7 +141,6 @@ export const useAuthStore = create<AuthStoreState>()(
         }),
       },
     ),
-  ),
 );
 
 // Trigger rehydration on module load (handles Android hot reload)
