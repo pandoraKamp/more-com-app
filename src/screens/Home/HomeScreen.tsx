@@ -258,7 +258,7 @@ const HomeScreen = () => {
                 onRefresh={refetchAllData}
                 tintColor={Theme.colors.purple[500]}
                 colors={[Theme.colors.purple[500]]}
-                progressViewOffset={safeAreaTop}
+                progressViewOffset={safeAreaTop + 24}
               />
             }
           />
@@ -298,7 +298,7 @@ const HomeScreen = () => {
                 onRefresh={refetchAllData}
                 tintColor={Theme.colors.purple[500]}
                 colors={[Theme.colors.purple[500]]}
-                progressViewOffset={safeAreaTop}
+                progressViewOffset={safeAreaTop + 24}
               />
             }
           />
