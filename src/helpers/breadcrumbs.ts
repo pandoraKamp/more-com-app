@@ -1,5 +1,10 @@
-import crashlytics from '@react-native-firebase/crashlytics';
+import { getApp } from '@react-native-firebase/app';
+import { getCrashlytics, log, setAttribute, setUserId } from '@react-native-firebase/crashlytics';
 import * as Clarity from '@microsoft/react-native-clarity';
+
+// Get crashlytics instance once using modular API
+const app = getApp();
+const crashlyticsInstance = getCrashlytics(app);
 
 /**
  * Breadcrumb Logging Helper
@@ -44,18 +49,18 @@ export const logBreadcrumb = (message: string, options: BreadcrumbOptions = {}) 
 
   // Log to Crashlytics (visible in Custom Logs)
   const emoji = getEmojiForCategory(category, level);
-  crashlytics().log(`${emoji} ${formattedMessage}`);
+  log(crashlyticsInstance, `${emoji} ${formattedMessage}`);
 
   // ONLY set critical attributes (not individual breadcrumb numbers)
   // This keeps the Keys tab clean
-  crashlytics().setAttribute('last_action', message.substring(0, 100));
-  crashlytics().setAttribute('last_action_time', timestamp);
-  crashlytics().setAttribute('last_action_category', category);
+  setAttribute(crashlyticsInstance, 'last_action', message.substring(0, 100));
+  setAttribute(crashlyticsInstance, 'last_action_time', timestamp);
+  setAttribute(crashlyticsInstance, 'last_action_category', category);
 
   // Log metadata if provided (in Custom Logs only, not as attributes)
   if (Object.keys(metadata).length > 0) {
     const metadataStr = JSON.stringify(metadata);
-    crashlytics().log(`   ↳ ${metadataStr}`);
+    log(crashlyticsInstance, `   ↳ ${metadataStr}`);
   }
 
   // Log to Clarity as custom tag for session filtering
@@ -111,7 +116,7 @@ export const logScreenView = (screenName: string, params?: Record<string, any>) 
   });
 
   // Set ONLY current screen as attribute (keep Keys tab clean)
-  crashlytics().setAttribute('current_screen', screenName);
+  setAttribute(crashlyticsInstance, 'current_screen', screenName);
   Clarity.setCustomTag('current_screen', screenName);
 };
 
@@ -202,16 +207,16 @@ export const printBreadcrumbHistory = () => {
  * Set user context (call after login)
  */
 export const setUserContext = (userId: string, email?: string, attributes?: Record<string, string>) => {
-  crashlytics().setUserId(userId);
-  crashlytics().log(`👤 User context set: ${userId} (${email || 'no email'})`);
+  setUserId(crashlyticsInstance, userId);
+  log(crashlyticsInstance, `👤 User context set: ${userId} (${email || 'no email'})`);
 
   if (email) {
-    crashlytics().setAttribute('user_email', email);
+    setAttribute(crashlyticsInstance, 'user_email', email);
   }
 
   if (attributes) {
     Object.entries(attributes).forEach(([key, value]) => {
-      crashlytics().setAttribute(`user_${key}`, value);
+      setAttribute(crashlyticsInstance, `user_${key}`, value);
     });
   }
 
@@ -225,8 +230,8 @@ export const setUserContext = (userId: string, email?: string, attributes?: Reco
  * Clear user context (call after logout)
  */
 export const clearUserContext = () => {
-  crashlytics().setUserId('');
-  crashlytics().log('👤 User logged out');
+  setUserId(crashlyticsInstance, '');
+  log(crashlyticsInstance, '👤 User logged out');
 
   Clarity.setCustomUserId('');
 
@@ -237,7 +242,7 @@ export const clearUserContext = () => {
  * Set custom attribute for filtering
  */
 export const setCustomAttribute = (key: string, value: string) => {
-  crashlytics().setAttribute(key, value);
+  setAttribute(crashlyticsInstance, key, value);
   Clarity.setCustomTag(key, value);
 };
 
@@ -246,7 +251,7 @@ export const setCustomAttribute = (key: string, value: string) => {
  */
 export const logFeatureFlag = (flagName: string, value: boolean | string) => {
   const valueStr = String(value);
-  crashlytics().setAttribute(`feature_${flagName}`, valueStr);
+  setAttribute(crashlyticsInstance, `feature_${flagName}`, valueStr);
   Clarity.setCustomTag(`feature_${flagName}`, valueStr);
   logBreadcrumb(`Feature flag: ${flagName} = ${valueStr}`, { category: 'state_change' });
 };
@@ -261,8 +266,8 @@ export const logBusinessEvent = (eventName: string, data?: Record<string, any>) 
   });
 
   // Set as attributes for filtering
-  crashlytics().setAttribute('last_business_event', eventName);
-  crashlytics().setAttribute('last_business_event_time', new Date().toISOString());
+  setAttribute(crashlyticsInstance, 'last_business_event', eventName);
+  setAttribute(crashlyticsInstance, 'last_business_event_time', new Date().toISOString());
 
   Clarity.setCustomTag('last_business_event', eventName);
 };

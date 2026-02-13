@@ -1,6 +1,6 @@
 import { Alert, Platform } from 'react-native';
 import { openSettings, PERMISSIONS, request, requestNotifications, RESULTS } from 'react-native-permissions';
-import messaging from '@react-native-firebase/messaging';
+import { getMessaging, getToken, requestPermission, registerDeviceForRemoteMessages, AuthorizationStatus } from '@react-native-firebase/messaging';
 import { useNotificationsStore } from '@store';
 
 export const requestLocationPermission = async (
@@ -142,15 +142,16 @@ export const requestNotificationPermission = async (
 
     if (permissionGranted) {
       try {
+        const messagingInstance = getMessaging();
         // Try Firebase messaging (works on Google Play devices)
-        await messaging().registerDeviceForRemoteMessages();
+        await registerDeviceForRemoteMessages(messagingInstance);
 
-        const authStatus = await messaging().requestPermission();
+        const authStatus = await requestPermission(messagingInstance);
         if (
-          authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
-          authStatus === messaging.AuthorizationStatus.PROVISIONAL
+          authStatus === AuthorizationStatus.AUTHORIZED ||
+          authStatus === AuthorizationStatus.PROVISIONAL
         ) {
-          const fcmToken = await messaging().getToken();
+          const fcmToken = await getToken(messagingInstance);
           const setFcmToken = useNotificationsStore.getState().setFcmToken;
           setFcmToken(fcmToken);
         } else {

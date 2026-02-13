@@ -1,7 +1,10 @@
-import crashlytics from '@react-native-firebase/crashlytics';
+import { getCrashlytics, log, setAttribute, setUserId, recordError } from '@react-native-firebase/crashlytics';
 import * as Clarity from '@microsoft/react-native-clarity';
 import { MMKV } from 'react-native-mmkv';
 import uuid from 'react-native-uuid';
+
+// Get crashlytics instance once using modular API
+const crashlyticsInstance = getCrashlytics();
 
 /**
  * Session Correlation Helper
@@ -76,18 +79,18 @@ export const initializeSessionCorrelation = async (): Promise<{ sessionId: strin
     try {
       deviceId = await DeviceInfo.getUniqueId();
       console.log(`📱 Device ID retrieved: ${deviceId}`);
-      crashlytics().log(`Device ID: ${deviceId || 'NULL'}`); // Log to Crashlytics dashboard
+      log(crashlyticsInstance, `Device ID: ${deviceId || 'NULL'}`); // Log to Crashlytics dashboard
     } catch (error) {
       const errorMsg = `Failed to get device ID: ${error}`;
       console.warn(errorMsg);
-      crashlytics().log(errorMsg);
+      log(crashlyticsInstance, errorMsg);
     }
 
     // Fallback: If getUniqueId() fails, try other methods
     if (!deviceId) {
       const warnMsg = 'getUniqueId() returned null, trying fallbacks';
       console.warn(`⚠️ ${warnMsg}`);
-      crashlytics().log(`⚠️ ${warnMsg}`);
+      log(crashlyticsInstance, `⚠️ ${warnMsg}`);
 
       try {
         // Try different methods
@@ -98,11 +101,11 @@ export const initializeSessionCorrelation = async (): Promise<{ sessionId: strin
 
         const fallbackMsg = `Fallback device ID: ${deviceId}`;
         console.log(`📱 ${fallbackMsg}`);
-        crashlytics().log(fallbackMsg);
+        log(crashlyticsInstance, fallbackMsg);
       } catch (e) {
         const failMsg = `All device ID methods failed: ${e}`;
         console.error(failMsg);
-        crashlytics().log(`❌ ${failMsg}`);
+        log(crashlyticsInstance, `❌ ${failMsg}`);
         deviceId = sessionId; // Use session ID as last resort
       }
     }
@@ -122,20 +125,20 @@ export const initializeSessionCorrelation = async (): Promise<{ sessionId: strin
     storage.set('current_session', JSON.stringify(currentSession));
 
     // Set in Crashlytics (primary correlation ID)
-    crashlytics().setAttribute('session_id', sessionId);
-    crashlytics().setAttribute('session_start_time', currentSession.startTime);
+    setAttribute(crashlyticsInstance, 'session_id', sessionId);
+    setAttribute(crashlyticsInstance, 'session_start_time', currentSession.startTime);
 
     if (deviceId) {
-      crashlytics().setUserId(deviceId); // Set consistent user ID
-      crashlytics().log(`✅ Crashlytics User ID set: ${deviceId}`);
+      setUserId(crashlyticsInstance, deviceId); // Set consistent user ID
+      log(crashlyticsInstance, `✅ Crashlytics User ID set: ${deviceId}`);
       console.log(`👤 Crashlytics User ID set: ${deviceId}`);
     } else {
       const noIdMsg = 'No device ID available for Crashlytics';
       console.warn(`⚠️ ${noIdMsg}`);
-      crashlytics().log(`⚠️ ${noIdMsg}`);
+      log(crashlyticsInstance, `⚠️ ${noIdMsg}`);
     }
 
-    crashlytics().log(`📊 Session: ${sessionId} | User: ${deviceId || 'NONE'}`);
+    log(crashlyticsInstance, `📊 Session: ${sessionId} | User: ${deviceId || 'NONE'}`);
 
     // NOTE: We do NOT set Clarity user ID or tags here because Clarity hasn't been initialized yet!
     // The deviceId and sessionId will be passed to initializeClarity() which will set them
@@ -173,7 +176,7 @@ export const linkClaritySession = (claritySessionId: string, clarityProjectId?: 
     storage.set('current_session', JSON.stringify(currentSession));
 
     // Cross-link: Set Clarity session ID in Crashlytics
-    crashlytics().setAttribute('clarity_session_id', claritySessionId);
+    setAttribute(crashlyticsInstance, 'clarity_session_id', claritySessionId);
 
     // Cross-link: Set our session ID in Clarity for easy searching
     Clarity.setCustomTag('crashlytics_session', currentSession.sessionId);
@@ -282,11 +285,11 @@ export const logCrashInSession = (crashType: 'crash' | 'anr' | 'error', errorMes
     const crashId = `${crashType}_${Date.now()}`;
 
     // Log to Crashlytics with correlation
-    crashlytics().setAttribute('crash_id', crashId);
-    crashlytics().setAttribute('crash_type', crashType);
-    crashlytics().setAttribute('total_crashes_in_session', currentSession.crashCount.toString());
-    crashlytics().setAttribute('total_errors_in_session', currentSession.errorCount.toString());
-    crashlytics().log(`💥 ${crashType.toUpperCase()}: ${errorMessage} (ID: ${crashId})`);
+    setAttribute(crashlyticsInstance, 'crash_id', crashId);
+    setAttribute(crashlyticsInstance, 'crash_type', crashType);
+    setAttribute(crashlyticsInstance, 'total_crashes_in_session', currentSession.crashCount.toString());
+    setAttribute(crashlyticsInstance, 'total_errors_in_session', currentSession.errorCount.toString());
+    log(crashlyticsInstance, `💥 ${crashType.toUpperCase()}: ${errorMessage} (ID: ${crashId})`);
 
     // Tag in Clarity for filtering
     Clarity.setCustomTag('crash_occurred', 'true');
@@ -379,15 +382,15 @@ export const logCorrelatedError = (
     const crashId = logCrashInSession('error', error.message);
 
     // Add correlation to error
-    crashlytics().setAttribute('error_severity', severity);
-    crashlytics().setAttribute('error_context', context);
+    setAttribute(crashlyticsInstance, 'error_severity', severity);
+    setAttribute(crashlyticsInstance, 'error_context', context);
 
     // Log with full stack trace
     if (severity === 'fatal') {
-      crashlytics().recordError(error, context);
+      recordError(crashlyticsInstance, error, context);
       Clarity.setCustomTag('fatal_error_occurred', 'true');
     } else {
-      crashlytics().log(`⚠️ ${severity.toUpperCase()}: ${context} - ${error.message}`);
+      log(crashlyticsInstance, `⚠️ ${severity.toUpperCase()}: ${context} - ${error.message}`);
     }
 
     return crashId;
@@ -429,7 +432,7 @@ export const endSession = () => {
 
   try {
     // Log session end
-    crashlytics().log(`📊 Session ended: ${currentSession.sessionId} (${currentSession.crashCount} crashes, ${currentSession.errorCount} errors)`);
+    log(crashlyticsInstance, `📊 Session ended: ${currentSession.sessionId} (${currentSession.crashCount} crashes, ${currentSession.errorCount} errors)`);
 
     Clarity.setCustomTag('session_ended', new Date().toISOString());
     Clarity.setCustomTag('total_crashes', currentSession.crashCount.toString());

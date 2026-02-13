@@ -60,10 +60,10 @@ export const initializeCrashlytics = async (userName?: string): Promise<{ device
     startANRDetection();
 
     // Log app startup
-    crashlyticsInstance.log('App started successfully');
-    crashlyticsInstance.setAttribute('app_version', getVersion()); // Use actual version
-    crashlyticsInstance.setAttribute('environment', 'production');
-    crashlyticsInstance.setAttribute('platform', Platform.OS);
+    log(crashlyticsInstance, 'App started successfully');
+    setAttribute(crashlyticsInstance, 'app_version', getVersion()); // Use actual version
+    setAttribute(crashlyticsInstance, 'environment', 'production');
+    setAttribute(crashlyticsInstance, 'platform', Platform.OS);
 
     // Set user identifier if logged in
     if (userName) {
@@ -274,7 +274,7 @@ export const initializeClarity = async (
 
         // Set user ID (MUST be set before session starts recording)
         Clarity.setCustomUserId(deviceId);
-        crashlytics().log(`✅ Clarity User ID set: ${deviceId}`);
+        log(getCrashlytics(), `✅ Clarity User ID set: ${deviceId}`);
         console.log(`👤 Clarity User ID set immediately after init: ${deviceId}`);
 
         // Set session correlation tags
@@ -292,7 +292,7 @@ export const initializeClarity = async (
       console.log('✅ Clarity initialized successfully with enhanced tracking and user correlation');
     } catch (error) {
       console.error('❌ Error initializing Clarity:', error);
-      crashlytics().log(`❌ Error initializing Clarity: ${error}`);
+      log(getCrashlytics(), `❌ Error initializing Clarity: ${error}`);
     }
   } else if (__DEV__) {
     console.log('Clarity tracking disabled in development mode');

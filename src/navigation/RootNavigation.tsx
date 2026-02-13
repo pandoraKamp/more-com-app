@@ -3,7 +3,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useUserStore } from '@store';
 import { View } from 'react-native';
-import messaging from '@react-native-firebase/messaging';
+import { getMessaging, onNotificationOpenedApp, getInitialNotification } from '@react-native-firebase/messaging';
 
 import { handleNotificationNavigation } from '../helpers/deeplinkHelpers';
 import { logEvent } from '../helpers/analyticsHelper';
@@ -31,8 +31,10 @@ export default function RootNavigator() {
 
   // Handle notification taps
   useEffect(() => {
+    const messagingInstance = getMessaging();
+
     // Handle notification tap when app is in background
-    const unsubscribeOnNotificationOpenedApp = messaging().onNotificationOpenedApp((remoteMessage) => {
+    const unsubscribeOnNotificationOpenedApp = onNotificationOpenedApp(messagingInstance, (remoteMessage) => {
       console.log('Notification caused app to open from background:', remoteMessage);
       logEvent('push_notification_open', {
         campaign_title: remoteMessage?.notification?.title || 'unknown',
@@ -41,8 +43,7 @@ export default function RootNavigator() {
     });
 
     // Handle notification tap when app was completely closed (killed state)
-    messaging()
-      .getInitialNotification()
+    getInitialNotification(messagingInstance)
       .then((remoteMessage) => {
         if (remoteMessage) {
           console.log('Notification caused app to open from quit state:', remoteMessage);

@@ -2,7 +2,7 @@ import { useEffect, useCallback, useRef, useMemo, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import { checkNotifications } from 'react-native-permissions';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import messaging from '@react-native-firebase/messaging';
+import { getMessaging, getToken, onMessage } from '@react-native-firebase/messaging';
 
 import { fetchUser, getFavourites, getUserCookie } from '@api';
 import { useAuthStore, useEventStore, useUserStore, useNotificationsStore } from '@store';
@@ -413,7 +413,7 @@ const useInitialize = () => {
       if (hasAcceptedNotifications && status === 'granted' && !fcmToken) {
         // User returned from settings!
         // Set up their fcm token
-        const token = await messaging().getToken();
+        const token = await getToken(getMessaging());
         setFcmToken(token);
         return;
       }
@@ -594,7 +594,7 @@ const useInitialize = () => {
   ]);
 
   useEffect(() => {
-    const unsubscribe = messaging().onMessage(async (remoteMessage) => {
+    const unsubscribe = onMessage(getMessaging(), async (remoteMessage) => {
       getNotificationsCount({ userId: notificationId });
     });
 

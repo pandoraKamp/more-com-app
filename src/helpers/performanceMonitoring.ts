@@ -1,6 +1,9 @@
-import crashlytics from '@react-native-firebase/crashlytics';
+import { getCrashlytics, log, setAttribute, recordError } from '@react-native-firebase/crashlytics';
 import * as Clarity from '@microsoft/react-native-clarity';
 import DeviceInfo from 'react-native-device-info';
+
+// Get crashlytics instance once using modular API
+const crashlyticsInstance = getCrashlytics();
 
 // Optional: Firebase Performance Monitoring (install with: yarn add @react-native-firebase/perf)
 let perf: any = null;
@@ -30,7 +33,7 @@ export const logNavigationBreadcrumb = (screenName: string, params?: any) => {
     navigationHistory = navigationHistory.slice(-MAX_BREADCRUMBS);
   }
 
-  crashlytics().log(breadcrumb);
+  log(crashlyticsInstance, breadcrumb);
 
   // Also log to Clarity for session replay context
   Clarity.setCustomTag('last_screen', screenName);
@@ -47,14 +50,14 @@ export const logPerformanceWarning = (
   if (__DEV__) return;
 
   if (duration > threshold) {
-    crashlytics().log(
+    log(crashlyticsInstance,
       `⚠️ SLOW OPERATION: ${operation} took ${duration}ms (threshold: ${threshold}ms)`
     );
-    crashlytics().setAttribute('last_slow_operation', operation);
-    crashlytics().setAttribute('last_slow_duration', duration.toString());
+    setAttribute(crashlyticsInstance, 'last_slow_operation', operation);
+    setAttribute(crashlyticsInstance, 'last_slow_duration', duration.toString());
 
     // Non-fatal error for tracking
-    crashlytics().recordError(
+    recordError(crashlyticsInstance,
       new Error(`Slow operation: ${operation} (${duration}ms)`),
       'performance_warning'
     );
@@ -81,15 +84,15 @@ export const logErrorWithContext = (
   const crashId = logCorrelatedError(error, context, 'error');
 
   // Add context breadcrumb
-  crashlytics().log(`Error in ${context}: ${error.message} (ID: ${crashId})`);
+  log(crashlyticsInstance, `Error in ${context}: ${error.message} (ID: ${crashId})`);
 
   // Set custom attributes
-  crashlytics().setAttribute('error_context', context);
-  crashlytics().setAttribute('error_screen', navigationHistory[navigationHistory.length - 1] || 'unknown');
+  setAttribute(crashlyticsInstance, 'error_context', context);
+  setAttribute(crashlyticsInstance, 'error_screen', navigationHistory[navigationHistory.length - 1] || 'unknown');
 
   if (additionalInfo) {
     Object.entries(additionalInfo).forEach(([key, value]) => {
-      crashlytics().setAttribute(
+      setAttribute(crashlyticsInstance,
         `error_${key}`,
         typeof value === 'string' ? value : JSON.stringify(value)
       );
@@ -97,10 +100,10 @@ export const logErrorWithContext = (
   }
 
   // Add navigation history
-  crashlytics().setAttribute('navigation_history', navigationHistory.join(' → '));
+  setAttribute(crashlyticsInstance, 'navigation_history', navigationHistory.join(' → '));
 
   // Record non-fatal error
-  crashlytics().recordError(error, context);
+  recordError(crashlyticsInstance, error, context);
 };
 
 /**
@@ -109,8 +112,8 @@ export const logErrorWithContext = (
 export const logUserAction = (action: string, metadata?: Record<string, any>) => {
   if (__DEV__) return;
 
-  const log = `Action: ${action}${metadata ? ` | ${JSON.stringify(metadata)}` : ''}`;
-  crashlytics().log(log);
+  const logMessage = `Action: ${action}${metadata ? ` | ${JSON.stringify(metadata)}` : ''}`;
+  log(crashlyticsInstance, logMessage);
 
   // Track in Clarity for session replay
   Clarity.setCustomTag('last_action', action);
@@ -146,15 +149,15 @@ export const setDeviceAttributes = async () => {
     ]);
 
     // Crashlytics attributes
-    crashlytics().setAttribute('device_brand', brand);
-    crashlytics().setAttribute('device_model', model);
-    crashlytics().setAttribute('device_id', deviceId);
-    crashlytics().setAttribute('os_version', systemVersion);
-    crashlytics().setAttribute('total_memory_mb', Math.round(totalMemory / 1024 / 1024).toString());
-    crashlytics().setAttribute('max_memory_mb', Math.round(maxMemory / 1024 / 1024).toString());
-    crashlytics().setAttribute('is_tablet', isTablet.toString());
-    crashlytics().setAttribute('carrier', carrier || 'unknown');
-    crashlytics().setAttribute('battery_level', Math.round(batteryLevel * 100).toString());
+    setAttribute(crashlyticsInstance, 'device_brand', brand);
+    setAttribute(crashlyticsInstance, 'device_model', model);
+    setAttribute(crashlyticsInstance, 'device_id', deviceId);
+    setAttribute(crashlyticsInstance, 'os_version', systemVersion);
+    setAttribute(crashlyticsInstance, 'total_memory_mb', Math.round(totalMemory / 1024 / 1024).toString());
+    setAttribute(crashlyticsInstance, 'max_memory_mb', Math.round(maxMemory / 1024 / 1024).toString());
+    setAttribute(crashlyticsInstance, 'is_tablet', isTablet.toString());
+    setAttribute(crashlyticsInstance, 'carrier', carrier || 'unknown');
+    setAttribute(crashlyticsInstance, 'battery_level', Math.round(batteryLevel * 100).toString());
 
     // Clarity session properties
     Clarity.setCustomUserId(`${brand}_${model}_${deviceId}`);
@@ -268,17 +271,17 @@ export const trackUserFlow = {
 
   encounteredException: (screen: string, action: string) => {
     trackClarityEvent('exception_encountered', { screen, action });
-    crashlytics().log(`User encountered exception on ${screen} during ${action}`);
+    log(crashlyticsInstance, `User encountered exception on ${screen} during ${action}`);
   },
 
   navigationBlocked: (from: string, to: string, reason: string) => {
     trackClarityEvent('navigation_blocked', { from, to, reason });
-    crashlytics().log(`Navigation blocked: ${from} → ${to} (${reason})`);
+    log(crashlyticsInstance, `Navigation blocked: ${from} → ${to} (${reason})`);
   },
 
   performanceIssue: (screen: string, issue: string) => {
     trackClarityEvent('performance_issue', { screen, issue });
-    crashlytics().log(`Performance issue on ${screen}: ${issue}`);
+    log(crashlyticsInstance, `Performance issue on ${screen}: ${issue}`);
   },
 };
 
@@ -303,7 +306,7 @@ export const trackSessionQuality = async () => {
 
     // Log to Crashlytics
     Object.entries(metrics).forEach(([key, value]) => {
-      crashlytics().setAttribute(key, value.toString());
+      setAttribute(crashlyticsInstance, key, value.toString());
     });
 
     // Tag in Clarity
@@ -313,11 +316,11 @@ export const trackSessionQuality = async () => {
 
     // Warn about low resources
     if (metrics.used_memory_mb > 500) {
-      crashlytics().log(`⚠️ High memory usage: ${metrics.used_memory_mb}MB`);
+      log(crashlyticsInstance, `⚠️ High memory usage: ${metrics.used_memory_mb}MB`);
     }
 
     if (metrics.battery_level < 15) {
-      crashlytics().log(`⚠️ Low battery: ${metrics.battery_level}%`);
+      log(crashlyticsInstance, `⚠️ Low battery: ${metrics.battery_level}%`);
     }
 
   } catch (error) {
@@ -345,12 +348,12 @@ export const startANRDetection = () => {
 
     if (timeSinceLastBeat > 500) {
       const screen = navigationHistory.length > 0 ? navigationHistory[navigationHistory.length - 1] : 'unknown';
-      crashlytics().log(`⚠️ Potential ANR detected: ${timeSinceLastBeat}ms since last heartbeat`);
-      crashlytics().setAttribute('potential_anr_duration', timeSinceLastBeat.toString());
+      log(crashlyticsInstance, `⚠️ Potential ANR detected: ${timeSinceLastBeat}ms since last heartbeat`);
+      setAttribute(crashlyticsInstance, 'potential_anr_duration', timeSinceLastBeat.toString());
 
       // Log what screen this happened on
       if (navigationHistory.length > 0) {
-        crashlytics().log(`ANR on: ${screen}`);
+        log(crashlyticsInstance, `ANR on: ${screen}`);
       }
     }
   }, 500);
