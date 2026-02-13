@@ -134,8 +134,7 @@ export const fetchSearchTiles = async () => {
   const country = useUserStore.getState().selectedCountry || 'GR';
 
   try {
-    // const response = await httpClient.get<SearchTileResponse>(`${Config.BASE_URL_HOME_API}/_api/home/tiles`, {
-    const response = await httpClient.get<SearchTileResponse>(`https:preview.more.com/_api/home/tiles`, {
+    const response = await httpClient.get<SearchTileResponse>(`${Config.BASE_URL_HOME_API}/_api/home/tiles`, {
       params: {
         country: country,
       },
