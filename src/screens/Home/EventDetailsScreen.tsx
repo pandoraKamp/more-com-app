@@ -167,6 +167,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const isNavigatingBack = useRef(false);
   const targetNormalizedUrl = useRef<string>('');
   const wasOnReservationPage = useRef(false);
+  const wasOnCheckoutPage = useRef(false);
   const shouldExitOnNextBack = useRef(false);
   const navigationHistory = useRef<Array<{ url: string; timestamp: number }>>([]);
   const lastReservationToEventTime = useRef<number>(0);
@@ -280,6 +281,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         // Reset navigation tracking flags when navigating to a new event
         shouldExitOnNextBack.current = false;
         wasOnReservationPage.current = false;
+        wasOnCheckoutPage.current = false;
         lastReservationToEventTime.current = 0;
         navigationHistory.current = [];
         isNavigatingBack.current = false;
@@ -299,14 +301,8 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
     }
   }, [initialUrl]);
 
-  useEffect(() => {
-    if (Platform.OS === 'android') {
-      const sub = BackHandler.addEventListener('hardwareBackPress', onHeaderBackButtonPress);
-      return () => {
-        sub.remove();
-      };
-    }
-  }, []);
+  // Ref to store the latest back handler and avoid stale closure
+  const onHeaderBackButtonPressRef = useRef<(() => boolean) | null>(null);
 
   // Update cookies whenever auth state changes
   const setupCookiesWithCache = async (clearAllFirst = false) => {
@@ -571,9 +567,11 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
       return true;
     }
 
+    // Check if we're back at the INITIAL URL that opened this screen (not current store URL)
+    // Use initialEventUrl.current which is set once on mount, not updated on every navigation
     if (
-      currentUrl === url ||
-      normalizeUrl(currentUrl) === normalizeUrl(url) ||
+      currentUrl === initialEventUrl.current ||
+      normalizeUrl(currentUrl) === normalizeUrl(initialEventUrl.current) ||
       isOrderUrl(currentUrl) ||
       currentUrl.includes('queue.more.com') ||
       currentUrl === 'https://travel.more.com/aktoploika'
@@ -603,6 +601,23 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
     navigation.goBack();
     return true;
   };
+
+  // Update ref with latest handler to avoid stale closure
+  onHeaderBackButtonPressRef.current = onHeaderBackButtonPress;
+
+  // Register Android hardware back button handler
+  useEffect(() => {
+    if (Platform.OS === 'android') {
+      const handler = () => {
+        // Call the latest version of the handler via ref
+        return onHeaderBackButtonPressRef.current?.() || false;
+      };
+      const sub = BackHandler.addEventListener('hardwareBackPress', handler);
+      return () => {
+        sub.remove();
+      };
+    }
+  }, []); // Empty deps - only register once, but ref always has latest handler
 
   const handleScroll = (event: any) => {
     const currentScrollY = Number(event.nativeEvent.data);
@@ -799,10 +814,23 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
 
             // If navigating back and we land on a reservation page, skip it automatically
             // (user has already canceled/completed the reservation)
-            if (isNavigatingBack.current && e.url.includes('/reservation/') && e.canGoBack) {
+            // BUT: Don't skip if we're coming back from checkout - user should see their reservation!
+            if (
+              isNavigatingBack.current &&
+              e.url.includes('/reservation/') &&
+              e.canGoBack &&
+              !wasOnCheckoutPage.current
+            ) {
               setTimeout(() => {
                 webViewRef.current?.goBack();
               }, 50);
+              return;
+            }
+
+            // If we land on reservation page after coming from checkout, STOP auto-navigation
+            if (isNavigatingBack.current && e.url.includes('/reservation/') && wasOnCheckoutPage.current) {
+              isNavigatingBack.current = false;
+              wasOnCheckoutPage.current = false;
               return;
             }
 
@@ -924,8 +952,20 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
 
             // Detect if we're returning from reservation page to event page (automatic redirect after cancel)
             // This happens when user cancels reservation and is automatically navigated back
+            // Exclude checkout/payment URLs as those are legitimate forward navigations, not cancellation
+            const isCheckoutUrl =
+              e.url.includes('vivapayments.com') ||
+              e.url.includes('viva.com') ||
+              e.url.includes('/payment') ||
+              e.url.includes('/checkout') ||
+              e.url.includes('pay.') ||
+              e.url.includes('/pay/');
+
             const isReturningFromReservation =
-              wasOnReservationPage.current && !e.url.includes('reservation') && !isNavigatingBack.current;
+              wasOnReservationPage.current &&
+              !e.url.includes('reservation') &&
+              !isNavigatingBack.current &&
+              !isCheckoutUrl;
 
             if (isReturningFromReservation) {
               const now = Date.now();
@@ -945,6 +985,9 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
 
             // Track current page type for next navigation
             wasOnReservationPage.current = e.url.includes('reservation');
+
+            // Track if we're on a checkout page (before starting back navigation)
+            wasOnCheckoutPage.current = isCheckoutUrl;
 
             // Track navigation history (keep only last 5 entries to detect loops)
             navigationHistory.current.push({ url: e.url, timestamp: Date.now() });
