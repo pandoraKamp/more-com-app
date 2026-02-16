@@ -347,18 +347,27 @@ export const linking = {
 
     // Handle web URLs: /{locale}/tickets/{category}/... OR /tickets/{category}/...
     // Matches both localized (e.g., /gr-el/tickets/music/...) and non-localized (e.g., /tickets/music/...)
+    // Also matches /tickets/ with no category (zero or more characters after tickets/)
     // Example: /gr-el/tickets/music/festival/release-athens-2026/megadeth/sepultura/
     // Example: /tickets/music/festival/release-athens-2026/megadeth/sepultura/
-    const localizedWebUrlMatch = path.match(/^\/?[a-z]{2}-[a-z]{2}\/tickets\/(.+?)(?:\?.*)?$/i);
-    const nonLocalizedWebUrlMatch = path.match(/^\/?tickets\/(.+?)(?:\?.*)?$/i);
+    // Example: /gr-el/tickets/ or /tickets/
+    const localizedWebUrlMatch = path.match(/^\/?[a-z]{2}-[a-z]{2}\/tickets\/(.*?)(?:\?.*)?$/i);
+    const nonLocalizedWebUrlMatch = path.match(/^\/?tickets\/(.*?)(?:\?.*)?$/i);
     const webUrlMatch = localizedWebUrlMatch || nonLocalizedWebUrlMatch;
 
     if (webUrlMatch) {
       const fullPath = webUrlMatch[1]; // everything after "tickets/"
       const segments = fullPath.split('/').filter(Boolean);
 
+      // Normalize category spelling variants (British → American)
+      // Apply this normalization early so it works for all segment lengths
+      const categoryNormalization = {
+        'theatre': 'theater',
+      };
+
       if (segments.length >= 2) {
-        const category = segments[0]; // e.g., "music"
+        const rawCategory = segments[0];
+        const category = categoryNormalization[rawCategory] || rawCategory; // e.g., "music"
         const eventGroupId = segments.slice(1).join('/'); // e.g., "festival/release-athens-2026/megadeth/sepultura"
 
         console.log('🔗 Web URL transformed → category:', category, 'eventGroupId:', eventGroupId);
@@ -387,7 +396,8 @@ export const linking = {
         };
       } else if (segments.length === 1) {
         // Only category, no event - go to explore with that category
-        const category = segments[0];
+        const rawCategory = segments[0];
+        const category = categoryNormalization[rawCategory] || rawCategory;
         console.log('🔗 Web URL (category only) → category:', category);
 
         return {
@@ -403,6 +413,32 @@ export const linking = {
                         {
                           name: 'ExploreScreen',
                           params: { categoryId: category },
+                        },
+                      ],
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        };
+      } else if (segments.length === 0) {
+        // No segments - just /tickets/ - go to explore with "all" category
+        console.log('🔗 Web URL (no category) → navigating to ExploreScreen with categoryId: all');
+
+        return {
+          routes: [
+            {
+              name: 'App',
+              state: {
+                routes: [
+                  {
+                    name: 'SearchStack',
+                    state: {
+                      routes: [
+                        {
+                          name: 'ExploreScreen',
+                          params: { categoryId: 'all' },
                         },
                       ],
                     },

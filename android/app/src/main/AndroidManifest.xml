@@ -81,6 +81,7 @@
                 <data android:pathPrefix="/tickets/streaming/" />
                 <data android:pathPrefix="/tickets/subscriptions/" />
                 <data android:pathPrefix="/tickets/theater/" />
+                <data android:pathPrefix="/tickets/theatre/" />
                 <data android:pathPrefix="/tickets/valentinesday/" />
                 <data android:pathPrefix="/tickets/walk/" />
                 <data android:pathPrefix="/tickets/workshop/" />
@@ -117,6 +118,7 @@
                 <data android:pathPattern="/..-../tickets/streaming/.*" />
                 <data android:pathPattern="/..-../tickets/subscriptions/.*" />
                 <data android:pathPattern="/..-../tickets/theater/.*" />
+                <data android:pathPattern="/..-../tickets/theatre/.*" />
                 <data android:pathPattern="/..-../tickets/valentinesday/.*" />
                 <data android:pathPattern="/..-../tickets/walk/.*" />
                 <data android:pathPattern="/..-../tickets/workshop/.*" />
