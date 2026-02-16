@@ -10,7 +10,6 @@ import { useNavigation } from '@react-navigation/native';
 import { useMemo, memo } from 'react';
 import { getEventDate } from '../../mappings/getEvents';
 
-
 type HomeCardProps = {
   id?: number;
   imageUrl?: string;
@@ -41,7 +40,6 @@ const HomeCard = (props: HomeCardProps) => {
       containerStyle={styles.container}
       isLoading={true}
       boneColor={Theme.colors.grey[600]}
-      useNativeDriver={false}
       layout={[
         { key: 'image', width: 223, height: 127, borderRadius: 8 },
         { key: 'spacer', width: 0, height: 8, borderRadius: 8 },
@@ -54,7 +52,7 @@ const HomeCard = (props: HomeCardProps) => {
     />
   ) : (
     <Pressable
-      style={[styles.container, { height: fontScale > 1 ? 227 + 24 * fontScale : 227 }]}
+      style={[styles.container, { height: fontScale > 1.2 ? 227 + 48 * fontScale : 227 }]}
       onPress={handleCardPress}
     >
       <FastImage source={{ uri: imageUrl }} style={styles.image} defaultSource={placeholderImage} />
