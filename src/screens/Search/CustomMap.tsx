@@ -92,6 +92,11 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   // - Bottom safe area: varies by device (~34px on iPhone with notch)
   // Total: ~190-200px to be safe
   const CAROUSEL_ZONE_HEIGHT = 200;
+  // Header occupies top area:
+  // - Safe area top (notch/dynamic island): varies by device
+  // - Search header height: ~50-60px
+  // Total: ~100-120px to be safe
+  const HEADER_ZONE_HEIGHT = 120;
   // Consider a marker at edge if it's in the outer 20% of visible screen
   const EDGE_THRESHOLD = 0.2;
 
@@ -416,13 +421,23 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
         return;
       }
 
-      // Apply a subtle 10% shift to bring edge markers more into view
+      // Apply a shift to bring edge markers more into view
       let newLat = latitude;
       let newLng = longitude;
 
       if (latPercentage > 1 - EDGE_THRESHOLD) {
         // Marker is at top or bottom edge
-        newLat = latitude + (latOffset > 0 ? latitudeDelta * 0.1 : -latitudeDelta * 0.1);
+        if (latOffset > 0) {
+          // Marker is at top edge - account for header height
+          // Calculate how much screen space the header takes up as a percentage
+          const headerScreenPercentage = HEADER_ZONE_HEIGHT / SCREEN_HEIGHT;
+          const headerLatRange = latitudeDelta * headerScreenPercentage;
+          // Shift map up to center marker while clearing header
+          newLat = latitude + headerLatRange + latitudeDelta * 0.05;
+        } else {
+          // Marker is at bottom edge - use standard shift
+          newLat = latitude - latitudeDelta * 0.1;
+        }
       }
 
       if (lngPercentage > 1 - EDGE_THRESHOLD) {
@@ -849,7 +864,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
         props.isUserSwipingRef.current = false;
       }
 
-      // Check if marker is in carousel zone (bottom area) and needs to be moved up
+      // Check if marker is in header zone (top area) or carousel zone (bottom area) and needs adjustment
       const event = events.byId[eventId];
       const venue = event?.venueId ? venues.byId[event.venueId] : null;
 
@@ -857,8 +872,70 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
         const { latitude, longitude, latitudeDelta } = currentRegionRef.current;
         const markerLat = Number(venue.latitude);
         const latMin = latitude - latitudeDelta / 2;
+        const latMax = latitude + latitudeDelta / 2;
 
-        // Calculate carousel zone threshold
+        // Calculate header zone threshold (top area)
+        const headerScreenPercentage = HEADER_ZONE_HEIGHT / SCREEN_HEIGHT;
+        const headerLatRange = latitudeDelta * headerScreenPercentage;
+        const headerZoneBottom = latMax - headerLatRange;
+
+        // Check if marker is in header zone (top area) first
+        if (markerLat > headerZoneBottom) {
+          console.log('[CustomMap] 📍 Marker in header zone - adjusting map position');
+
+          // Move the map so the marker is centered below the header
+          const newLatitude = markerLat - (headerLatRange / 2);
+
+          // Skip if another animation is in progress to prevent IllegalStateException
+          if (isMountedRef.current && !isAnimatingRef.current) {
+            isAnimatingRef.current = true;
+            (ref.current as any).animateToRegion(
+              {
+                latitude: newLatitude,
+                longitude,
+                latitudeDelta,
+                longitudeDelta: currentRegionRef.current.longitudeDelta,
+              },
+              300, // Quick 300ms animation
+            );
+
+            // Reset animation lock after animation completes
+            const animationLockTimer = setTimeout(() => {
+              if (isMountedRef.current) {
+                isAnimatingRef.current = false;
+              }
+            }, 350);
+            miscTimersRef.current.push(animationLockTimer);
+          }
+
+          // Wait for animation to complete, then open carousel
+          const openCarouselTimer = setTimeout(() => {
+            if (isMountedRef.current) {
+              setSelectedEventId(eventId);
+              setShowEvents(true);
+
+              // Force recalculation of visible events with the new selectedEventId
+              if (currentRegionRef.current) {
+                const { latitude, longitude, latitudeDelta, longitudeDelta } = currentRegionRef.current;
+                // Pass eventId as override since setState is async
+                handleRegionChangeGeneric(latitude, longitude, latitudeDelta, longitudeDelta, eventId);
+              }
+            }
+          }, 350);
+          miscTimersRef.current.push(openCarouselTimer);
+
+          // Clear the flag after animation and carousel open
+          const clearFlagTimer = setTimeout(() => {
+            if (isMountedRef.current) {
+              isMarkerPressRef.current = false;
+            }
+          }, 850);
+          miscTimersRef.current.push(clearFlagTimer);
+
+          return; // Exit early - carousel will open after animation
+        }
+
+        // Calculate carousel zone threshold (bottom area)
         const carouselScreenPercentage = CAROUSEL_ZONE_HEIGHT / SCREEN_HEIGHT;
         const carouselLatRange = latitudeDelta * carouselScreenPercentage;
         const carouselZoneTop = latMin + carouselLatRange;
