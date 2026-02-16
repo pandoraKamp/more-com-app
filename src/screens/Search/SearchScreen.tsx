@@ -48,6 +48,7 @@ const SearchScreen = () => {
   const [filteredEvents, setFilteredEvents] = useState<Result[]>([]);
   const [filteredVenues, setFilteredVenues] = useState<Result[]>([]);
   const [filteredArtists, setFilteredArtists] = useState<Result[]>([]);
+  const [refetchTrigger, setRefetchTrigger] = useState(0);
   const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
@@ -139,16 +140,18 @@ const SearchScreen = () => {
   // Refetch artist follow statuses when navigating back to this screen
   useEffect(() => {
     const unsubscribe = navigation.addListener('focus', () => {
-      if (isAuthenticated && filteredArtists.length > 0) {
-        // Invalidate all artist follow status queries to refetch them
-        queryClient.invalidateQueries({
+      if (isAuthenticated) {
+        // Remove all artist follow status cache to force refetch
+        queryClient.removeQueries({
           queryKey: ['artistFollowStatus'],
         });
+        // Trigger refetch in all ArtistItem components
+        setRefetchTrigger(prev => prev + 1);
       }
     });
 
     return unsubscribe;
-  }, [navigation, isAuthenticated, filteredArtists.length, queryClient]);
+  }, [navigation, isAuthenticated, queryClient]);
 
   const renderSectionHeader = useMemo(
     () =>
@@ -258,6 +261,7 @@ const SearchScreen = () => {
         return (
           <ArtistItem
             result={result}
+            refetchTrigger={refetchTrigger}
             onPress={() => {
               setCurrentUrl(`${Config.MINI_SITE_URL}${result.url}`);
               setRecentlySearchedArtists((prev) =>
@@ -269,7 +273,7 @@ const SearchScreen = () => {
           />
         );
       },
-    [filteredArtists, setCurrentUrl, setRecentlySearchedArtists, handleNavigateToEventOrVenue],
+    [filteredArtists, setCurrentUrl, setRecentlySearchedArtists, handleNavigateToEventOrVenue, refetchTrigger],
   );
 
   const Separator = useMemo(

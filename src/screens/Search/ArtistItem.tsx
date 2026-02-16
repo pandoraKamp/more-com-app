@@ -3,6 +3,7 @@ import Toast from 'react-native-toast-message';
 import React, { useState, useEffect } from 'react';
 import { Text, Pressable, View, StyleSheet } from 'react-native';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useIsFocused } from '@react-navigation/native';
 
 import { useAuthStore } from '@store';
 import { addFavouriteArtist, deleteFavouriteArtist } from '@api';
@@ -16,29 +17,44 @@ import { HomeToastTypes } from '../../constants/toast';
 
 interface ArtistItemProps {
   result: Result;
+  refetchTrigger?: number;
   onPress: () => void;
   onAuthRequired?: () => void;
 }
 
-const ArtistItem: React.FC<ArtistItemProps> = ({ result, onPress, onAuthRequired }) => {
+const ArtistItem: React.FC<ArtistItemProps> = ({ result, refetchTrigger, onPress, onAuthRequired }) => {
   const t = useT();
   const queryClient = useQueryClient();
+  const isFocused = useIsFocused();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const authCookie = useAuthStore((state) => state.authCookie);
 
-  const { data: followStatus, isLoading: isLoadingStatus } = useArtistFollowStatus(result.resultId);
+  const { mutate: fetchFollowStatus, data: followStatus, isPending: isLoadingStatus } = useArtistFollowStatus(result.resultId);
   const [isFollowing, setIsFollowing] = useState(false);
 
-  // Only show loading if authenticated (query is enabled)
+  // Fetch follow status when screen is focused and authenticated
+  // This ensures we refetch when returning from EventDetails after cache is cleared
+  useEffect(() => {
+    if (isFocused && isAuthenticated && authCookie && result.resultId) {
+      const cachedData = queryClient.getQueryData(['artistFollowStatus', result.resultId]);
+      if (cachedData === undefined) {
+        fetchFollowStatus();
+      }
+    }
+  }, [isFocused, isAuthenticated, authCookie, result.resultId, fetchFollowStatus, queryClient, refetchTrigger]);
+
+  // Only show loading if authenticated
   const isLoading = isAuthenticated && isLoadingStatus;
 
-  // Sync local state with API response
+  // Sync local state with API response only for this specific artist
   useEffect(() => {
-    if (followStatus !== undefined && followStatus !== null) {
+    if (followStatus !== undefined && followStatus !== null && typeof followStatus !== 'string') {
+      // Only update if we have valid data (not HTML/string response)
       setIsFollowing(!!followStatus);
     }
-  }, [followStatus, result.resultId]);
+  }, [followStatus]);
 
-  const { mutate: toggleFollow, isLoading: isToggling } = useMutation({
+  const { mutate: toggleFollow, isPending: isToggling } = useMutation({
     mutationFn: async (following: boolean) => {
       if (following) {
         return await deleteFavouriteArtist(result.resultId);
