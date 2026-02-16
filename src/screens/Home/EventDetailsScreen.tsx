@@ -150,6 +150,9 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const [webViewKey, setWebViewKey] = useState(0);
   const [showError, setShowError] = useState(false);
   const [isFromCheckout, setIsFromCheckout] = useState(false);
+  // Track if WebView is ready to render (used to delay render after key change on Android)
+  // This prevents DeadObjectException crashes on Samsung devices when remounting WebView
+  const [webViewReady, setWebViewReady] = useState(true);
   // Track if we've navigated to a non-order-details page in this session
   const hasVisitedNonOrderDetails = useRef(!isOrderUrl(url));
   // Track if we're in the OrdersStack (route name is 'OrderDetails')
@@ -167,6 +170,28 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const shouldExitOnNextBack = useRef(false);
   const navigationHistory = useRef<Array<{ url: string; timestamp: number }>>([]);
   const lastReservationToEventTime = useRef<number>(0);
+
+  // Safely remount WebView with a delay to prevent DeadObjectException on Android
+  // Samsung devices with aggressive memory management can crash if WebView is remounted
+  // too quickly after the render process terminates
+  const safeRemountWebView = (callback?: () => void) => {
+    if (Platform.OS === 'android') {
+      setWebViewReady(false);
+      // Delay allows Android to fully clean up the old WebView process
+      setTimeout(() => {
+        setWebViewKey((prevKey) => prevKey + 1);
+        // Additional delay before marking ready to ensure new instance is stable
+        setTimeout(() => {
+          setWebViewReady(true);
+          callback?.();
+        }, 100);
+      }, 150);
+    } else {
+      setWebViewKey((prevKey) => prevKey + 1);
+      callback?.();
+    }
+  };
+
   const { mutate: fetchFavourites, isLoading } = useMutation({
     mutationFn: getFavourites,
     onSuccess: (favourites: number[]) => {
@@ -293,7 +318,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         if (Platform.OS === 'ios') {
           await CookieManager.clearAll(true);
           // On iOS, increment WebView key to force fresh instance after clearing cookies
-          // This is critical because sharedCookiesEnabled is false, so cookies persist in WebView's data store
+          // WKWebView uses separate cookie store (WKHTTPCookieStore) that needs fresh instance
           setWebViewKey((prevKey) => prevKey + 1);
         }
       }
@@ -353,13 +378,19 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
       } else {
         // User logged in or token refreshed - update cookies and reload WebView
         const userJustLoggedIn = !wasLoggedIn && isLoggedIn;
-        if (userJustLoggedIn && Platform.OS === 'ios') {
-          // On iOS, increment WebView key to apply new cookies via injection
-          // This is critical because sharedCookiesEnabled is false
-          setWebViewKey((prevKey) => prevKey + 1);
-        }
 
-        setupCookiesWithCache(false);
+        // On iOS, setup cookies first, then remount WebView after delay
+        // This ensures cookies are synced to WKHTTPCookieStore before WebView loads
+        if (userJustLoggedIn && Platform.OS === 'ios') {
+          setupCookiesWithCache(false).then(() => {
+            // Wait for cookies to sync before remounting WebView
+            setTimeout(() => {
+              setWebViewKey((prevKey) => prevKey + 1);
+            }, 100);
+          });
+        } else {
+          setupCookiesWithCache(false);
+        }
       }
     }
 
@@ -402,6 +433,12 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
 
             // Setup cookies
             await setupCookiesWithCache(false);
+
+            // On iOS, add extra delay to ensure cookies sync to WKHTTPCookieStore
+            // This is critical for cookie persistence in WKWebView
+            if (Platform.OS === 'ios') {
+              await new Promise((resolve) => setTimeout(resolve, 200));
+            }
 
             console.log('[Login] Navigating to:', reservationUrl);
 
@@ -475,6 +512,12 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
                 if (freshAuthCookie && freshAccessToken) {
                   // Setup cookies
                   await setupCookiesWithCache(false);
+
+                  // On iOS, add extra delay to ensure cookies sync to WKHTTPCookieStore
+                  // This is critical for cookie persistence in WKWebView
+                  if (Platform.OS === 'ios') {
+                    await new Promise((resolve) => setTimeout(resolve, 200));
+                  }
 
                   setBlockChallengeNavigation(false);
                   // Navigate back to the original URL with cookie injection
@@ -681,7 +724,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         onBackPress={onHeaderBackButtonPress}
         isFromCheckout={isFromCheckout}
       />
-      {cookiesReady && !showError ? (
+      {cookiesReady && !showError && webViewReady ? (
         <WebView
           key={webViewKey}
           bounces={false}

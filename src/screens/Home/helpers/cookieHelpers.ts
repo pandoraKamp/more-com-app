@@ -54,6 +54,11 @@ export const setupCookies = async (
     }
 
     // Only set new cookies if we have valid auth data
+    // CRITICAL for iOS: Set explicit expiry dates to prevent cookie loss during memory cleanup
+    // Cookies without expiry dates can be lost on iOS due to WKWebView's process isolation
+    const expiryDate = new Date();
+    expiryDate.setDate(expiryDate.getDate() + 30); // 30 days from now
+
     await CookieManager.set(
       Config.MINI_SITE_URL,
       {
@@ -62,6 +67,7 @@ export const setupCookies = async (
         secure: true,
         domain: '.more.com',
         path: '/',
+        expires: expiryDate.toUTCString(),
         version: '1',
       },
       true,
@@ -75,19 +81,23 @@ export const setupCookies = async (
         secure: true,
         domain: '.more.com',
         path: '/',
+        expires: expiryDate.toUTCString(),
         version: '1',
       },
       true,
     );
 
-    // On Android, flush cookies to ensure they're written to disk
-    // Add a delay to ensure cookies are fully synced to WebView's cookie store
+    // Flush and sync cookies to ensure they're available in WebView
     // This prevents race conditions where WebView reloads before cookies are available
     if (Platform.OS === 'android') {
       await CookieManager.flush();
       // Wait for cookies to fully sync - reduced to 150ms for better perceived performance
       // while still ensuring reliability on most devices
       await new Promise(resolve => setTimeout(resolve, 150));
+    } else if (Platform.OS === 'ios') {
+      // iOS: Critical delay to ensure cookies sync to WKHTTPCookieStore
+      // WKWebView uses a separate cookie store that needs time to sync
+      await new Promise(resolve => setTimeout(resolve, 300));
     }
   } catch (error) {
     console.error('Error setting up cookies:', error);
@@ -121,16 +131,19 @@ export const generateCookieInjectionScript = (
 ): string | undefined => {
   return `
     // Set cookies via JavaScript to ensure they're immediately available
-    // iOS: Required since sharedCookiesEnabled is false
-    // Android: Supplements sharedCookiesEnabled to avoid sync delays
+    // Supplements sharedCookiesEnabled to ensure cookies are set before content loads
+    // CRITICAL for iOS: Include max-age to prevent cookie loss during memory cleanup
     (function() {
       try {
-        document.cookie = "AcceptedCookies=1; domain=${Config.COOKIE_DOMAIN}; path=/";
+        // Set cookies with max-age of 30 days (2592000 seconds)
+        // This prevents iOS WKWebView from losing cookies during process cleanup
+        // SameSite=None with Secure is required for cross-site cookie access on iOS
+        document.cookie = "AcceptedCookies=1; domain=${Config.COOKIE_DOMAIN}; path=/; max-age=2592000; SameSite=None; Secure";
         ${
           authCookie && accessToken
             ? `
-        document.cookie = "${Config.AUTH_COOKIE}=${authCookie}; domain=${Config.COOKIE_DOMAIN}; path=/; secure";
-        document.cookie = "${Config.AUTH_TOKEN}=${accessToken}; domain=${Config.COOKIE_DOMAIN}; path=/; secure";
+        document.cookie = "${Config.AUTH_COOKIE}=${authCookie}; domain=${Config.COOKIE_DOMAIN}; path=/; secure; max-age=2592000; SameSite=None";
+        document.cookie = "${Config.AUTH_TOKEN}=${accessToken}; domain=${Config.COOKIE_DOMAIN}; path=/; secure; max-age=2592000; SameSite=None";
         `
             : '// No auth cookies to set'
         }
