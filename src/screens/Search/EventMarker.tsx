@@ -1,33 +1,28 @@
 import React, { useEffect, useRef } from 'react';
 import { StyleSheet, View, Platform } from 'react-native';
-import Animated, { useSharedValue, useAnimatedStyle, withSpring, withSequence } from 'react-native-reanimated';
+import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing } from 'react-native-reanimated';
 import FastImage from 'react-native-fast-image';
 
 import { Theme } from '@theme';
 
 const EventMarker = React.memo(
   ({ selected, imageUrl, onLoadEnd }: { selected: boolean; imageUrl: string; onLoadEnd?: () => void }) => {
-    const size = selected ? 56 : 40;
-    const borderRadius = size / 2;
+    // On iOS: base size is 40px, scale animates to 1.4 when selected (40 * 1.4 = 56px)
+    // On Android: size changes directly from 40 to 56
+    const baseSize = 40;
+    const size = Platform.OS === 'ios' ? baseSize : (selected ? 56 : 40);
+    const borderRadius = Platform.OS === 'ios' ? baseSize / 2 : size / 2;
     const scale = useSharedValue(1);
     const loadEndCalledRef = useRef(false);
 
     useEffect(() => {
       if (Platform.OS === 'ios') {
-        if (selected) {
-          scale.value = withSequence(
-            withSpring(1.4, {
-              damping: 15,
-              stiffness: 150,
-            }),
-            withSpring(1, {
-              damping: 15,
-              stiffness: 150,
-            }),
-          );
-        } else {
-          scale.value = withSpring(1);
-        }
+        // Single smooth animation: 1.0 (40px) -> 1.4 (56px) when selected
+        // Using withTiming instead of withSpring to avoid bounce/overshoot
+        scale.value = withTiming(selected ? 1.4 : 1, {
+          duration: 200,
+          easing: Easing.out(Easing.ease),
+        });
       }
     }, [selected]);
 
