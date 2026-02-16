@@ -12,6 +12,7 @@ import DeviceInfo from 'react-native-device-info';
 import '@react-native-firebase/app'; // Initialize Firebase
 import { Host } from 'react-native-portalize';
 import Toast from 'react-native-toast-message';
+import { SheetProvider } from 'react-native-actions-sheet';
 
 import MemoryCache from '@utils/MemoryCache';
 import { configureLocale, configureLocaleSync } from '@utils/localizationUtils';
@@ -300,12 +301,14 @@ function App(): React.JSX.Element {
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
         <GestureHandlerRootView style={{ flex: 1 }}>
           <Host>
-            <InitializationWrapper>
-              <View style={styles.container}>
-                <StatusBar barStyle="dark-content" backgroundColor={'transparent'} translucent />
-                {isConnected === false ? <NoInternetScreen /> : <RootNavigator />}
-              </View>
-            </InitializationWrapper>
+            <SheetProvider>
+              <InitializationWrapper>
+                <View style={styles.container}>
+                  <StatusBar barStyle="dark-content" backgroundColor={'transparent'} translucent />
+                  {!isConnected ? <NoInternetScreen /> : <RootNavigator />}
+                </View>
+              </InitializationWrapper>
+            </SheetProvider>
           </Host>
           <Toast config={toastConfig} />
         </GestureHandlerRootView>

@@ -39,7 +39,7 @@ const LocationPremissions = () => {
         ref={actionSheetRef}
         onClose={() => actionSheetRef.current?.hide()}
         gestureEnabled={false}
-        indicatorStyle={styles.indicator}
+        useBottomSafeAreaPadding={false}
       >
         <View style={{ paddingHorizontal: 16 }}>
           <Spacer spacing={16} />

@@ -26,7 +26,7 @@ const DeleteAccount = forwardRef<
       indicatorStyle={styles.indicator}
       onClose={onDismiss}
       containerStyle={styles.container}
-      safeAreaInsets={{ top: 0, bottom: 0, left: 0, right: 0 }}
+      useBottomSafeAreaPadding={false}
     >
       <Spacer spacing={16} />
       <Text style={styles.title}>{t('Delete account')}</Text>

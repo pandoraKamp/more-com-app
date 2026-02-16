@@ -104,7 +104,7 @@ const ImagePicker = forwardRef<
 
   return (
     <View style={{ width: '100%' }}>
-      <ActionSheet ref={ref} gestureEnabled indicatorStyle={styles.indicator} onClose={onDismiss}>
+      <ActionSheet ref={ref} gestureEnabled indicatorStyle={styles.indicator} onClose={onDismiss} useBottomSafeAreaPadding={false}>
         {showClearPhotoVerification ? (
           <View style={styles.container}>
             <Spacer spacing={16} />

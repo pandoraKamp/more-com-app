@@ -91,7 +91,7 @@ const OnboardingScreen = ({ navigation }) => {
             closable={false}
             defaultOverlayOpacity={0}
             snapPoints={[100]}
-            safeAreaInsets={{ top, bottom: 0, left: 0, right: 0 }}
+            useBottomSafeAreaPadding={false}
             onClose={handleActionSheetClose}
           >
             {FIRST_STEP ? <Terms /> : null}

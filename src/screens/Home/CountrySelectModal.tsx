@@ -22,6 +22,7 @@ const CountrySelectModal = forwardRef<ActionSheetRef, CountrySelectModalProps>((
         indicatorStyle={styles.indicator}
         onClose={onDismiss}
         containerStyle={styles.container}
+        useBottomSafeAreaPadding={false}
       >
         <CountrySelect onDismiss={onDismiss} />
       </ActionSheet>
