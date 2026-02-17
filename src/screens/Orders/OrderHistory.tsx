@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { SectionList, Text, StyleSheet, View } from 'react-native';
 import { useT } from '@transifex/react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { useFocusEffect } from '@react-navigation/native';
 
 import { useOrdersStore, useUserStore } from '@store';
@@ -49,22 +49,32 @@ const OrderHistory = ({ navigation }) => {
   // pull-to-refresh flag
   const [refreshing, setRefreshing] = useState(false);
   const [prefix, mobile] = user?.phonenumber?.split(' ') ?? [];
-  useQuery({
-    queryKey: ['user'],
-    queryFn: fetchUser,
-    retry: 2,
-    enabled: !user?.id,
+
+  const { mutate: fetchUserMutation } = useMutation({
+    mutationFn: fetchUser,
+    onSuccess: (data) => {
+      setUser(data);
+    },
   });
+
   const {
+    mutate: linkUnregisteredMutation,
     isError,
     isPending: linkLoading,
-    isFetching: linkingInitialLoading,
-  } = useQuery({
-    queryKey: ['linkUnregistered', mobile],
-    queryFn: linkUnregistered,
-    retry: 2,
-    enabled: !!mobile,
+  } = useMutation({
+    mutationFn: linkUnregistered,
   });
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!user?.id) {
+        fetchUserMutation();
+      }
+      if (mobile) {
+        linkUnregisteredMutation();
+      }
+    }, [user?.id, mobile, fetchUserMutation, linkUnregisteredMutation]),
+  );
 
   const {
     mutate: fetchOrders,
@@ -152,7 +162,7 @@ const OrderHistory = ({ navigation }) => {
   );
 
   const isInitialLoading =
-    (linkLoading || linkingInitialLoading || ordersLoading) &&
+    (linkLoading || ordersLoading) &&
     orders.allIds.length === 0 &&
     seasonTickets.allIds.length === 0;
   const noData =

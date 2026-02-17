@@ -5,7 +5,7 @@ import { ActionSheetRef } from 'react-native-actions-sheet';
 import Toast from 'react-native-toast-message';
 import LottieView from 'lottie-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 
 import { getFavourites } from '@api';
 import { mapFavourites } from '../../mappings/getFavourites';
@@ -88,11 +88,9 @@ const HomeScreen = () => {
   const selected = useMemo(() => {
     return countries.find((country) => country.countryCode === selectedCountry);
   }, [selectedCountry, countries]);
-  const {} = useQuery({
-    queryKey: ['favourites'],
-    queryFn: getFavourites,
+  const { mutate: fetchFavourites } = useMutation({
+    mutationFn: getFavourites,
     retry: 2,
-    enabled: isAuthenticated,
     onSuccess: (favourites) => {
       const normalized = (mapFavourites(favourites) as { byId: any; ids: number[] } | undefined) ?? {
         byId: {},
@@ -104,6 +102,12 @@ const HomeScreen = () => {
       console.log('error fetching user');
     },
   });
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchFavourites();
+    }
+  }, [isAuthenticated, fetchFavourites]);
 
   const tabBarHeight = useBottomTabBarHeight();
 
