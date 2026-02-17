@@ -120,10 +120,6 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
     const eventsById = events.byId as any;
     const venuesById = venues.byId as any;
 
-    console.log('[NearbyEvents] Starting search with location:', location);
-    console.log('[NearbyEvents] Total events:', events.ids.length);
-    console.log('[NearbyEvents] Total venues:', venues.ids.length);
-
     let currentRadius = INITIAL_RADIUS_KM;
     let foundEvents: NearbyEvent[] = [];
 
@@ -166,11 +162,8 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
         })
         .filter((item: any): item is NearbyEvent => item !== null);
 
-      console.log('[NearbyEvents] Events with valid venues:', eventsWithDistance.length);
-
       // Filter by current radius
       foundEvents = eventsWithDistance.filter((event: any) => event.distance <= currentRadius);
-      console.log('[NearbyEvents] Events within', currentRadius, 'km:', foundEvents.length);
 
       // If we don't have enough events, increase radius
       if (foundEvents.length < MIN_EVENTS) {
@@ -178,7 +171,6 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
       }
     }
 
-    console.log('[NearbyEvents] Final result:', foundEvents.length, 'events');
     // Sort by distance and limit to MAX_EVENTS
     return foundEvents.sort((a, b) => a.distance - b.distance).slice(0, MAX_EVENTS);
   };
@@ -211,7 +203,6 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
             Math.abs(userLocation.longitude - newLocation.longitude) > 0.0001;
 
           if (locationChanged) {
-            console.log('[NearbyEvents] Location changed:', newLocation);
             setUserLocation(newLocation);
             setError(null);
           } else {
