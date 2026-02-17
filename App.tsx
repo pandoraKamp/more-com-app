@@ -25,7 +25,7 @@ import {
   initializeCrashlytics,
   initializeAnalytics,
   initializeFacebookSDK,
-  initializeClarity
+  initializeClarity,
 } from './src/helpers/sdkInitializers';
 import './src/config/dayjsConfig'; // Initialize dayjs with locales
 import { getToastConfig } from '@components/toasts/toastConfig';
@@ -305,7 +305,7 @@ function App(): React.JSX.Element {
               <InitializationWrapper>
                 <View style={styles.container}>
                   <StatusBar barStyle="dark-content" backgroundColor={'transparent'} translucent />
-                  {!isConnected ? <NoInternetScreen /> : <RootNavigator />}
+                  {isConnected === false ? <NoInternetScreen /> : <RootNavigator />}
                 </View>
               </InitializationWrapper>
             </SheetProvider>
