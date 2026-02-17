@@ -537,6 +537,8 @@ export const mapSearchTilesData = (tiles: SearchTileResponse): Entity<SearchTile
   for (let i = 0; i < sortedTiles.length; i++) {
     const tile = sortedTiles[i];
     const params = parseQueryParams(tile.mobileLinkUrl);
+    const categoryId = params['cat'] || null;
+    const subcatParam = params['subcat'];
     const tagsParam = params['tags'];
     const areaIdParam = params['areaId'];
 
@@ -548,6 +550,8 @@ export const mapSearchTilesData = (tiles: SearchTileResponse): Entity<SearchTile
       filters: {
         tags: tagsParam ? tagsParam.split(',') : [],
         areaIds: areaIdParam ? areaIdParam.split(',').map((id) => parseInt(id, 10)) : [],
+        categoryId,
+        subCategoryIds: subcatParam ? subcatParam.split(',') : [],
       },
     };
 

@@ -238,5 +238,7 @@ export type SearchTileEntity = {
   filters: {
     tags: string[];
     areaIds: number[];
+    categoryId: string | null;
+    subCategoryIds: string[];
   };
 };

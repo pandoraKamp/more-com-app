@@ -29,6 +29,7 @@ const SearchLandingScreen = () => {
   const setSelectedKeyWord = useEventStore()?.setSelectedKeyWord;
   const setSelectedTags = useEventStore()?.setSelectedTags;
   const setSelectedCities = useEventStore()?.setSelectedCities;
+  const setSelectedSubCategoryIds = useEventStore()?.setSelectedSubCategoryIds;
 
   const categories = useEventStore((state) => state.categories.ids);
   const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
@@ -53,7 +54,7 @@ const SearchLandingScreen = () => {
 
   const handleNavigateToTile = useCallback(
     (tile: SearchTileEntity) => {
-      const { tags, areaIds } = tile.filters;
+      const { tags, areaIds, categoryId, subCategoryIds } = tile.filters;
       setSelectedKeyWord(tile?.title);
 
       if (tags.length > 0) {
@@ -64,9 +65,19 @@ const SearchLandingScreen = () => {
         setSelectedCities(areaIds);
         setSelectedCategory('all');
         navigation.navigate('ExploreScreen', { redirectUrl: 'Search' });
+      } else if (categoryId) {
+        setSelectedCategory(categoryId);
+        if (subCategoryIds.length > 0) {
+          setSelectedSubCategoryIds(subCategoryIds);
+        }
+        navigation.navigate('ExploreScreen', { redirectUrl: 'Search' });
+      } else if (subCategoryIds.length > 0) {
+        setSelectedSubCategoryIds(subCategoryIds);
+        setSelectedCategory('all');
+        navigation.navigate('ExploreScreen', { redirectUrl: 'Search' });
       }
     },
-    [navigation, setSelectedCategory, setSelectedTags, setSelectedCities],
+    [navigation, setSelectedCategory, setSelectedTags, setSelectedCities, setSelectedSubCategoryIds],
   );
 
   const renderCategory = useCallback(

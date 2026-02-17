@@ -132,11 +132,13 @@ export const fetchKeywords = async () => {
 
 export const fetchSearchTiles = async () => {
   const country = useUserStore.getState().selectedCountry || 'GR';
-
+  const language = useUserStore.getState().selectedLanguage?.code || 'GR';
+  
   try {
     const response = await httpClient.get<SearchTileResponse>(`${Config.BASE_URL_HOME_API}/_api/home/tiles`, {
       params: {
         country: country,
+        lang: language
       },
     });
     return response.data;
