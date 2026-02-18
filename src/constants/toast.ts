@@ -6,14 +6,14 @@ export const ProfileToastTypes = {
     type: TOAST_TYPES.SUCCESS,
     text1: 'Your changes were successfully saved!',
     position: TOAST_POSITIONS.TOP,
-    topOffset: 26,
+    topOffset: Platform.select({ ios: 84, android: 50 }),
     visibilityTime: 3000,
   },
   [TOAST_TYPES.ERROR]: {
     type: TOAST_TYPES.ERROR,
     text1: 'Something went wrong. Please try again.',
     position: TOAST_POSITIONS.TOP,
-    topOffset: 26,
+    topOffset: Platform.select({ ios: 84, android: 50 }),
     visibilityTime: 3000,
   },
 };
@@ -22,14 +22,14 @@ export const SettingsToastTypes = {
     type: TOAST_TYPES.SUCCESS,
     text1: 'Language has been changed successfully!',
     position: TOAST_POSITIONS.TOP,
-    topOffset: 26,
+    topOffset: Platform.select({ ios: 84, android: 50 }),
     visibilityTime: 3000,
   },
   [TOAST_TYPES.ERROR]: {
     type: TOAST_TYPES.ERROR,
     text1: 'Something went wrong. Please try again.',
     position: TOAST_POSITIONS.TOP,
-    topOffset: 60,
+    topOffset: Platform.select({ ios: 84, android: 50 }),
     visibilityTime: 3000,
   },
 };
@@ -49,7 +49,7 @@ export const SearchToastTypes = {
     type: TOAST_TYPES.ERROR,
     text1: 'Something went wrong. Please try again.',
     position: TOAST_POSITIONS.TOP,
-    topOffset: 24,
+    topOffset: Platform.select({ ios: 84, android: 50 }),
     visibilityTime: 3000,
   },
 };
