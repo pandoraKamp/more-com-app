@@ -57,68 +57,55 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   const SCREEN_HEIGHT = Dimensions.get('window').height;
   const SCREEN_WIDTH = Dimensions.get('window').width;
   const [mapIsReallyReady, setMapIsReallyReady] = React.useState(false);
-  const [markerRefreshKey, setMarkerRefreshKey] = useState(0);
+  const [mapKey, setMapKey] = useState(0);
   const [forceTrackingMarkers, setForceTrackingMarkers] = useState<Set<number>>(new Set());
 
-  // Force markers to re-render when screen regains focus (e.g., returning from EventDetails)
+  // Force entire map to remount when screen regains focus (e.g., returning from EventDetails)
   useFocusEffect(
     useCallback(() => {
       if (Platform.OS !== 'android') return;
 
-      // On Android, Google Maps recycles marker views while the screen is in the background.
-      // The tracksViewChanges toggle alone is unreliable for restoring them. Instead we give
-      // every marker a new key (via markerRefreshKey), which forces React to unmount/remount
-      // the native marker views so Google Maps recreates their bitmaps from scratch.
-      setMarkerRefreshKey((prev) => prev + 1);
-
-      // After markers have remounted, nudge the region by a tiny epsilon so
-      // onRegionChangeComplete fires. react-native-map-clustering only reclusters in that
-      // callback; without it, old cluster markers overlap with the new individual markers.
-      const regionTimer = setTimeout(() => {
-        if (
-          isMountedRef.current &&
-          ref &&
-          typeof ref !== 'function' &&
-          ref.current &&
-          currentRegionRef.current &&
-          currentRegionRef.current.latitudeDelta
-        ) {
-          const r = currentRegionRef.current;
-          (ref.current as any).animateToRegion(
-            { ...r, latitudeDelta: r.latitudeDelta + 1e-6 },
-            1,
-          );
-        }
-      }, 100);
-      miscTimersRef.current.push(regionTimer);
+      // Force entire MapView to remount by changing its key
+      // This clears all cached markers and clusters
+      setMapKey((prev) => prev + 1);
     }, [events.ids]),
   );
 
-  // On Android, toggle tracksViewChanges off then on when selection changes
-  // This forces the native MapView to refresh the bitmap
+  // Ref for tracking refresh counters between renders
+  const markerRefreshCountersRef = useRef<Record<number, number>>({});
   const prevSelectedRef = useRef<number | null>(null);
-  useEffect(() => {
-    if (Platform.OS === 'android' && prevSelectedRef.current !== selectedEventId) {
-      const markersToRefresh = new Set<number>();
-      if (prevSelectedRef.current !== null) {
-        markersToRefresh.add(prevSelectedRef.current);
-      }
-      if (selectedEventId !== null) {
-        markersToRefresh.add(selectedEventId);
-      }
 
-      if (markersToRefresh.size > 0) {
-        // Briefly disable tracking, then re-enable
-        setForceTrackingMarkers(markersToRefresh);
-        const timer = setTimeout(() => {
-          if (isMountedRef.current) {
-            setForceTrackingMarkers(new Set());
-          }
-        }, 100);
-        miscTimersRef.current.push(timer);
-      }
+  // Compute refresh counters synchronously during render to avoid race conditions
+  // This ensures markers get new keys immediately when selection changes
+  const markerRefreshCounters = useMemo(() => {
+    if (Platform.OS !== 'android') return {};
+
+    const prev = markerRefreshCountersRef.current;
+
+    if (prevSelectedRef.current === selectedEventId) {
+      // No change, return existing counters
+      return prev;
     }
+
+    const updated = { ...prev };
+
+    // Increment counter for previously selected marker (being deselected)
+    if (prevSelectedRef.current !== null) {
+      const oldCounter = prev[prevSelectedRef.current] || 0;
+      updated[prevSelectedRef.current] = oldCounter + 1;
+    }
+
+    // Increment counter for newly selected marker
+    if (selectedEventId !== null) {
+      const newCounter = prev[selectedEventId] || 0;
+      updated[selectedEventId] = newCounter + 1;
+    }
+
+    // Store in ref for next render
+    markerRefreshCountersRef.current = updated;
     prevSelectedRef.current = selectedEventId;
+
+    return updated;
   }, [selectedEventId]);
 
   const handleMapReady = () => {
@@ -540,15 +527,17 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
 
   const renderMarkers = () => {
     // Let the clustering library handle all markers - it optimizes rendering internally
-    return points.map((point, index) => {
+    const markers = points.map((point, index) => {
       const { eventId, coordinates } = point;
       const isSelected = selectedEventId === eventId;
       const event = events?.byId[eventId];
       const imageUrl = event?.imageUrl;
 
-      const markerKey = `marker-${eventId}`;
-      // On Android, toggle tracksViewChanges to force bitmap refresh
-      const shouldTrack = Platform.OS === 'android' ? !forceTrackingMarkers.has(eventId) : true;
+      // Include refresh counter so marker remounts when selection state changes
+      const refreshCounter = markerRefreshCounters[eventId] || 0;
+      const markerKey = `marker-${eventId}-${mapKey}-${refreshCounter}`;
+      // Always enable tracking - let Android handle bitmap updates automatically
+      const shouldTrack = true;
 
       return (
         <Marker
@@ -569,6 +558,8 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
         </Marker>
       );
     });
+
+    return markers;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   };
 
@@ -732,16 +723,11 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       onPress();
     };
 
-    // On Android, check if any marker in this cluster needs tracking toggled
-    const shouldTrackCluster = Platform.OS === 'android'
-      ? !leaves.some((leaf: any) => {
-          const leafId = extractEventIdFromFeature(leaf);
-          return leafId !== null && forceTrackingMarkers.has(leafId);
-        })
-      : true;
+    // Always enable tracking - let Android handle bitmap updates automatically
+    const shouldTrackCluster = true;
 
     const clusterImageUrl = events.byId?.[leafEventId || '']?.imageUrl;
-    const clusterKey = `cluster-${id}`;
+    const clusterKey = `cluster-${id}-${mapKey}`;
 
     return (
       <Marker
@@ -828,7 +814,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
 
         console.log('[CustomMap] 📍 Centering map on marker');
 
-        // Skip if another animation is in progress to prevent IllegalStateException
+        // Re-enabled: Animate to center marker
         if (isMountedRef.current && !isAnimatingRef.current) {
           isAnimatingRef.current = true;
           (ref.current as any).animateToRegion(
@@ -863,7 +849,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
               handleRegionChangeGeneric(latitude, longitude, latitudeDelta, longitudeDelta, eventId);
             }
           }
-        }, 350);
+        }, 350); // Wait for animation to complete
         miscTimersRef.current.push(openCarouselTimer);
 
         // Clear the flag after animation and carousel open
@@ -960,6 +946,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
 
   return (
     <MapView
+      key={Platform.OS === 'android' ? `map-${mapKey}` : undefined}
       ref={ref}
       style={StyleSheet.absoluteFillObject}
       initialRegion={initialRegion}
