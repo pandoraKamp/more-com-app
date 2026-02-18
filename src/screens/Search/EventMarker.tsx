@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { StyleSheet, View, Platform } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing } from 'react-native-reanimated';
 import FastImage from 'react-native-fast-image';
+import Svg, { Image as SvgImage } from 'react-native-svg';
 
 import { Theme } from '@theme';
 
@@ -17,8 +18,6 @@ const EventMarker = React.memo(
 
     useEffect(() => {
       if (Platform.OS === 'ios') {
-        // Single smooth animation: 1.0 (40px) -> 1.4 (56px) when selected
-        // Using withTiming instead of withSpring to avoid bounce/overshoot
         scale.value = withTiming(selected ? 1.4 : 1, {
           duration: 200,
           easing: Easing.out(Easing.ease),
@@ -35,8 +34,6 @@ const EventMarker = React.memo(
     // This ensures tracksViewChanges gets disabled even if onLoad never fires
     useEffect(() => {
       if (imageUrl && !loadEndCalledRef.current) {
-        // Reduced timeout to prevent memory buildup from prolonged bitmap tracking
-        // 1000ms should be sufficient for most images; slower ones may show placeholder
         const timeout = Platform.OS === 'android' ? 1000 : 500;
         const fallbackTimeout = setTimeout(() => {
           if (!loadEndCalledRef.current) {
@@ -60,6 +57,7 @@ const EventMarker = React.memo(
         width: size,
         borderRadius: borderRadius,
         borderColor: selected ? Theme.colors.purple[500] : Theme.colors.white,
+        overflow: 'hidden' as const,
       },
     ];
 
@@ -68,9 +66,6 @@ const EventMarker = React.memo(
     const handleLoadEnd = () => {
       if (!loadEndCalledRef.current) {
         loadEndCalledRef.current = true;
-        // On Android, delay the callback to give the native MapView bitmap time to update
-        // FastImage.onLoadEnd fires when JS knows the image is loaded, but the
-        // Android MapView marker bitmap needs additional time to re-render
         if (Platform.OS === 'android') {
           setTimeout(() => {
             onLoadEnd?.();
@@ -83,14 +78,12 @@ const EventMarker = React.memo(
 
     const handleError = () => {
       console.log('Event marker image failed to load:', imageUrl);
-      // Still call onLoadEnd to stop tracking view changes
       if (!loadEndCalledRef.current) {
         loadEndCalledRef.current = true;
         onLoadEnd?.();
       }
     };
 
-    // Image fills the content area inside the border
     const borderWidth = 2;
     const innerSize = size - borderWidth * 2;
     const innerRadius = innerSize / 2;
@@ -104,11 +97,25 @@ const EventMarker = React.memo(
     const renderImage = () => {
       if (!imageUrl) return null;
 
-      // Use FastImage on both platforms - it shares Glide cache with FastImage.preload on Android
-      // This ensures preloaded images are available when markers render
+      if (Platform.OS === 'android') {
+        return (
+          <Svg width={size} height={size}>
+            <SvgImage
+              href={{ uri: imageUrl }}
+              x={0}
+              y={0}
+              width={size}
+              height={size}
+              preserveAspectRatio="xMidYMid slice"
+              onLoad={handleLoadEnd}
+            />
+          </Svg>
+        );
+      }
+
       return (
         <FastImage
-          source={{ uri: imageUrl, priority: FastImage.priority.high, cache: FastImage.cacheControl.immutable }}
+          source={{ uri: imageUrl, priority: FastImage.priority.high }}
           style={imageStyle}
           resizeMode={FastImage.resizeMode.cover}
           onLoadEnd={handleLoadEnd}
@@ -123,6 +130,8 @@ const EventMarker = React.memo(
       </MarkerContainer>
     );
   },
+  (prevProps, nextProps) =>
+    prevProps.selected === nextProps.selected && prevProps.imageUrl === nextProps.imageUrl,
 );
 
 const styles = StyleSheet.create({
@@ -130,7 +139,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
-    overflow: 'hidden',
   },
 });
 

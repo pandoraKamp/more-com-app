@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing } from 'react-native-reanimated';
 import { StyleSheet, Text, View, Platform } from 'react-native';
 import FastImage from 'react-native-fast-image';
+import Svg, { Image as SvgImage } from 'react-native-svg';
 
 import { Theme } from '@theme';
 
@@ -114,11 +115,25 @@ const ClusterMarker = React.memo(
     const renderImage = () => {
       if (!imageUrl) return null;
 
-      // Use FastImage on both platforms - it shares Glide cache with FastImage.preload on Android
-      // This ensures preloaded images are available when markers render
+      if (Platform.OS === 'android') {
+        return (
+          <Svg width={size} height={size}>
+            <SvgImage
+              href={{ uri: imageUrl }}
+              x={0}
+              y={0}
+              width={size}
+              height={size}
+              preserveAspectRatio="xMidYMid slice"
+              onLoad={handleLoadEnd}
+            />
+          </Svg>
+        );
+      }
+
       return (
         <FastImage
-          source={{ uri: imageUrl, priority: FastImage.priority.high, cache: FastImage.cacheControl.immutable }}
+          source={{ uri: imageUrl, priority: FastImage.priority.high }}
           style={imageStyle}
           resizeMode={FastImage.resizeMode.cover}
           onLoadEnd={handleLoadEnd}
@@ -158,6 +173,8 @@ const styles = StyleSheet.create({
   },
   clusterText: {
     position: 'absolute',
+    left: 0,
+    right: 0,
     color: Theme.colors.white,
     fontSize: Theme.fonts.fontSize.h6,
     fontFamily: Theme.fonts.fontFamily.semibold,
