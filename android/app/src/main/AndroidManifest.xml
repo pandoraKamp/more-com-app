@@ -188,11 +188,11 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="more.com" android:pathPrefix="/user/account" />
-                <data android:scheme="https" android:host="more.com" android:pathPattern="/..-../user/account/?" />
+                <data android:scheme="https" android:host="more.com" android:pathPattern="/..-../user/account.*" />
                 <data android:scheme="https" android:host="www.more.com" android:pathPrefix="/user/account" />
-                <data android:scheme="https" android:host="www.more.com" android:pathPattern="/..-../user/account/?" />
+                <data android:scheme="https" android:host="www.more.com" android:pathPattern="/..-../user/account.*" />
                 <data android:scheme="https" android:host="preview.more.com" android:pathPrefix="/user/account" />
-                <data android:scheme="https" android:host="preview.more.com" android:pathPattern="/..-../user/account/?" />
+                <data android:scheme="https" android:host="preview.more.com" android:pathPattern="/..-../user/account.*" />
             </intent-filter>
 
             <!-- Universal links for homescreen (root and locale paths) -->
