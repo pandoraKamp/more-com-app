@@ -91,6 +91,7 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
 
   // Get user location
   const getUserLocation = async (): Promise<void> => {
+    setLoading(true);
     try {
       Geolocation.getCurrentPosition(
         (position) => {
@@ -125,7 +126,6 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
 
     // Incrementally widen search radius until we have enough events or hit max radius
     while (foundEvents.length < MIN_EVENTS && currentRadius <= MAX_RADIUS_KM) {
-
       // Map events to their venues with distances
       const eventsWithDistance = events.ids
         .map((eventId: any) => {
