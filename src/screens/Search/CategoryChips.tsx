@@ -97,9 +97,6 @@ const CategoryChips = (props) => {
   }, [categories]);
 
   const handleAdd = (id: string) => {
-    // Show loading state immediately
-    setIsCategoryFiltering(true);
-
     // Update UI instantly
     setOptimisticIds((prev) => {
       if (prev.includes(id)) return prev;
@@ -114,21 +111,20 @@ const CategoryChips = (props) => {
       clearTimeout(timeoutRef.current);
     }
 
-    // Debounce store update significantly - only update after user is clearly done
+    // Debounce store update significantly - only update after user is clearly done.
+    // Show loading state right before the store update so the skeleton appears while
+    // the deferred filtering runs, and isn't immediately cleared by stale paginatedEvents.
     timeoutRef.current = setTimeout(() => {
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
+          setIsCategoryFiltering(true);
           setSelectedSubCategoryIds(latestIdsRef.current);
-          // Loading state will be cleared by ExploreScreen when filtering completes
         });
       });
     }, 800);
   };
 
   const handleRemove = (id: string) => {
-    // Show loading state immediately
-    setIsCategoryFiltering(true);
-
     // Update UI instantly
     setOptimisticIds((prev) => {
       const newIds = prev.filter((sid) => sid !== id);
@@ -141,12 +137,14 @@ const CategoryChips = (props) => {
       clearTimeout(timeoutRef.current);
     }
 
-    // Debounce store update significantly - only update after user is clearly done
+    // Debounce store update significantly - only update after user is clearly done.
+    // Show loading state right before the store update so the skeleton appears while
+    // the deferred filtering runs, and isn't immediately cleared by stale paginatedEvents.
     timeoutRef.current = setTimeout(() => {
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
+          setIsCategoryFiltering(true);
           setSelectedSubCategoryIds(latestIdsRef.current);
-          // Loading state will be cleared by ExploreScreen when filtering completes
         });
       });
     }, 800);

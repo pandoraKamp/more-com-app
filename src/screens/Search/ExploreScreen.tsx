@@ -519,12 +519,17 @@ const ExploreScreen = ({ route, navigation }: any) => {
     }
   }, [paginatedEvents.length]);
 
-  // Clear category filtering immediately when data arrives (EVP-10560)
+  // Clear category filtering when data arrives AND the deferred subcategory value has caught
+  // up with the current store value (i.e. filtering has actually run with the new IDs).
+  // Without the deferred check, this effect would fire immediately on old paginatedEvents
+  // (before the new subcategory filter has been applied) and hide the skeleton too early.
   useEffect(() => {
-    if (isCategoryFiltering && paginatedEvents.length > 0) {
+    const isDeferredReady =
+      JSON.stringify(deferredSelectedSubCategoryIds) === JSON.stringify(selectedSubCategoryIds);
+    if (isCategoryFiltering && isDeferredReady && paginatedEvents.length > 0) {
       setIsCategoryFiltering(false);
     }
-  }, [isCategoryFiltering, paginatedEvents.length, setIsCategoryFiltering]);
+  }, [isCategoryFiltering, paginatedEvents.length, deferredSelectedSubCategoryIds, selectedSubCategoryIds, setIsCategoryFiltering]);
 
   // Clear filtering state when FlatList has finished rendering the new content
   const handleContentSizeChange = useCallback(() => {
