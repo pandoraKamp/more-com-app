@@ -21,11 +21,12 @@ import ArtistItem from './ArtistItem';
 import Container from '@components/Container';
 import LoginPrompt from '@screens/Home/LoginPrompt';
 import SearchScreenSkeleton from './SearchScreenSkeleton';
-import { TOAST_TYPES } from '@components/toasts/toastTypes';
+import LoginPromptArtists from '@screens/Home/LoginPromptArtists';
 
 import { Theme } from '@theme';
 import { HomeToastTypes, SearchToastTypes } from '../../constants/toast';
 import { Result, SearchResponse } from '../../types/events';
+import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
 const SearchScreen = () => {
   const t = useT();
@@ -44,6 +45,7 @@ const SearchScreen = () => {
   const navigation = useNavigation();
   const inputRef = useRef<TextInput>(null);
   const favsRef = useRef<ActionSheetRef>(null);
+  const artistRef = useRef<ActionSheetRef>(null);
   const [searchPhrase, setSearchPhrase] = useState<string>(null);
   const [filteredEvents, setFilteredEvents] = useState<Result[]>([]);
   const [filteredVenues, setFilteredVenues] = useState<Result[]>([]);
@@ -90,6 +92,7 @@ const SearchScreen = () => {
       }
       setFilteredEvents([]);
       setFilteredVenues([]);
+      setFilteredArtists([]);
       return;
     }
 
@@ -124,6 +127,7 @@ const SearchScreen = () => {
   useEffect(() => {
     if (isAuthenticated) {
       favsRef?.current?.hide();
+      artistRef?.current?.hide();
     }
   }, [isAuthenticated]);
 
@@ -269,7 +273,7 @@ const SearchScreen = () => {
               );
               handleNavigateToEventOrVenue();
             }}
-            onAuthRequired={() => favsRef.current?.show()}
+            onAuthRequired={() => artistRef.current?.show()}
           />
         );
       },
@@ -294,7 +298,7 @@ const SearchScreen = () => {
     () => () => {
       return (
         <View style={{ paddingHorizontal: 16 }}>
-          <Text style={styles.sectionHeader}>{t(`No matches for '${searchPhrase}'`)}</Text>
+          <Text style={styles.sectionHeader}>{t(`No matches for '`)}{searchPhrase}{`'`}</Text>
         </View>
       );
     },
@@ -311,7 +315,7 @@ const SearchScreen = () => {
       <View style={{ flex: 1 }}>
         {!searchPhrase ? (
           <RecentlySearched />
-        ) : !isLoading && !isIdle && filteredEvents.length === 0 && filteredVenues.length === 0 ? (
+        ) : !isLoading && !isIdle && filteredEvents.length === 0 && filteredVenues.length === 0 && filteredArtists.length === 0 ? (
           <EmptyState />
         ) : searchPhrase && (isLoading || isIdle) ? (
           <SearchScreenSkeleton />
@@ -342,6 +346,7 @@ const SearchScreen = () => {
         )}
       </View>
       <LoginPrompt ref={favsRef} onDismiss={() => favsRef?.current?.hide()} />
+      <LoginPromptArtists ref={artistRef} onDismiss={() => artistRef?.current?.hide()} />
     </Container>
   );
 };

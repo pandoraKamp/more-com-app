@@ -29,7 +29,11 @@ const ArtistItem: React.FC<ArtistItemProps> = ({ result, refetchTrigger, onPress
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const authCookie = useAuthStore((state) => state.authCookie);
 
-  const { mutate: fetchFollowStatus, data: followStatus, isPending: isLoadingStatus } = useArtistFollowStatus(result.resultId);
+  const {
+    mutate: fetchFollowStatus,
+    data: followStatus,
+    isPending: isLoadingStatus,
+  } = useArtistFollowStatus(result.resultId);
   const [isFollowing, setIsFollowing] = useState(false);
 
   // Fetch follow status when screen is focused and authenticated
@@ -92,9 +96,7 @@ const ArtistItem: React.FC<ArtistItemProps> = ({ result, refetchTrigger, onPress
           {result?.title}
         </Text>
         <Pressable onPress={handleFollowPress} style={styles.buttonContainer} disabled={isLoading || isToggling}>
-          <Text style={styles.buttonText}>
-            {isLoading ? t('Loading...') : isFollowing ? t('Following') : t('Follow')}
-          </Text>
+          <Text style={styles.buttonText}>{isFollowing ? t('Following') : t('Follow')}</Text>
         </Pressable>
       </View>
     </Pressable>
