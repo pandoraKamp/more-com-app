@@ -58,7 +58,8 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   const SCREEN_WIDTH = Dimensions.get('window').width;
   const [mapIsReallyReady, setMapIsReallyReady] = React.useState(false);
   const [mapKey, setMapKey] = useState(0);
-  const [forceTrackingMarkers, setForceTrackingMarkers] = useState<Set<number>>(new Set());
+  const [markerRefreshCounter, setMarkerRefreshCounter] = useState(0);
+  const imageLoadTimersRef = useRef<NodeJS.Timeout[]>([]);
 
   // Force entire map to remount when screen regains focus (e.g., returning from EventDetails)
   useFocusEffect(
@@ -108,6 +109,27 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     return updated;
   }, [selectedEventId]);
 
+  // Schedule marker refreshes to pick up loaded images on Android
+  // Call this when map loads or when navigating to a new region
+  const scheduleMarkerRefresh = useCallback(() => {
+    if (Platform.OS !== 'android') return;
+
+    // Clear any existing timers
+    imageLoadTimersRef.current.forEach(timer => clearTimeout(timer));
+    imageLoadTimersRef.current = [];
+
+    // Schedule multiple refreshes to catch images that load at different speeds
+    const refreshIntervals = [1500, 3000, 5000]; // 1.5s, 3s, 5s
+    refreshIntervals.forEach((delay, index) => {
+      const timer = setTimeout(() => {
+        if (isMountedRef.current) {
+          setMarkerRefreshCounter(prev => prev + 1);
+        }
+      }, delay);
+      imageLoadTimersRef.current.push(timer);
+    });
+  }, []);
+
   const handleMapReady = () => {
     // Wait one frame so the GL surface is actually mounted
     requestAnimationFrame(() => {
@@ -117,6 +139,9 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     });
 
     onMapReady?.();
+
+    // Schedule initial marker refresh for Android
+    scheduleMarkerRefresh();
   };
 
   // Carousel occupies bottom area:
@@ -169,8 +194,11 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     // Use override if provided (for cases where state hasn't updated yet), otherwise use current selectedEventId
     const effectiveSelectedEventId = overrideSelectedEventId !== undefined ? overrideSelectedEventId : selectedEventId;
 
-    // Only exclude bottom area if carousel is visible (selectedEventId exists)
-    if (effectiveSelectedEventId) {
+    // Exclude bottom area (carousel zone) if:
+    // 1. Carousel is visible (selectedEventId exists), OR
+    // 2. A marker press is in progress (carousel is about to open)
+    // This prevents markers behind the carousel from being included in visible events
+    if (effectiveSelectedEventId || isMarkerPressRef.current) {
       const carouselScreenPercentage = CAROUSEL_ZONE_HEIGHT / SCREEN_HEIGHT;
       const carouselLatRange = latitudeDelta * carouselScreenPercentage;
       effectiveLatMin = latMin + carouselLatRange;
@@ -213,6 +241,12 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       newVisible: newVisible.length,
       previousTotal: props.visibleEvents.length,
     });
+
+    // If many new markers appeared, schedule a refresh to load their images
+    // This handles the case when user pans to a far region with uncached images
+    if (newVisible.length > 5) {
+      scheduleMarkerRefresh();
+    }
 
     // If no visible events found, clear them (unless we're in the middle of a map adjustment or marker press)
     if (visibleEventIds.length === 0) {
@@ -527,17 +561,26 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
 
   const renderMarkers = () => {
     // Let the clustering library handle all markers - it optimizes rendering internally
+    let markersWithImages = 0;
+    let markersWithoutImages = 0;
+
     const markers = points.map((point, index) => {
       const { eventId, coordinates } = point;
       const isSelected = selectedEventId === eventId;
       const event = events?.byId[eventId];
       const imageUrl = event?.imageUrl;
 
-      // Include refresh counter so marker remounts when selection state changes
-      const refreshCounter = markerRefreshCounters[eventId] || 0;
-      const markerKey = `marker-${eventId}-${mapKey}-${refreshCounter}`;
-      // Always enable tracking - let Android handle bitmap updates automatically
-      const shouldTrack = true;
+      // Count markers with/without images
+      if (imageUrl) markersWithImages++;
+      else markersWithoutImages++;
+
+      // Include refresh counters so marker remounts when selection state changes or after image load delay
+      const selectionRefreshCounter = markerRefreshCounters[eventId] || 0;
+      const markerKey = `marker-${eventId}-${mapKey}-${selectionRefreshCounter}-${markerRefreshCounter}`;
+
+      // On Android: Always track view changes to ensure images render properly
+      // On iOS: Disable tracking for performance (not needed due to different rendering)
+      const shouldTrack = Platform.OS === 'android';
 
       return (
         <Marker
@@ -649,35 +692,56 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
 
     // Check if all leaves are at the same venue (same coordinates)
     // Supercluster stores coordinates in geometry.coordinates as [longitude, latitude]
+    // Use a very small epsilon (~5 meters) to only group events at the exact same venue
+    // Larger values incorrectly group nearby-but-distinct venues
+    const SAME_VENUE_EPSILON = 0.00005;
     const firstLeafCoords = leaves[0]?.geometry?.coordinates;
+
+    // Calculate max distance from first leaf for debugging
+    let maxDistLng = 0;
+    let maxDistLat = 0;
+    leaves.forEach((leaf: any) => {
+      const coords = leaf.geometry?.coordinates;
+      if (coords && firstLeafCoords) {
+        const distLng = Math.abs(coords[0] - firstLeafCoords[0]);
+        const distLat = Math.abs(coords[1] - firstLeafCoords[1]);
+        if (distLng > maxDistLng) maxDistLng = distLng;
+        if (distLat > maxDistLat) maxDistLat = distLat;
+      }
+    });
+
     const allSameVenue =
       leaves.length > 0 &&
       firstLeafCoords &&
       leaves.every((leaf: any) => {
         const coords = leaf.geometry?.coordinates;
         if (!coords || !firstLeafCoords) return false;
-        // Compare with small epsilon for floating point precision
         return (
-          Math.abs(coords[0] - firstLeafCoords[0]) < 0.0001 &&
-          Math.abs(coords[1] - firstLeafCoords[1]) < 0.0001
+          Math.abs(coords[0] - firstLeafCoords[0]) < SAME_VENUE_EPSILON &&
+          Math.abs(coords[1] - firstLeafCoords[1]) < SAME_VENUE_EPSILON
         );
       });
 
     const onClusterPress = () => {
       console.log(
-        '[CustomMap] Cluster pressed: id',
-        id,
-        'pointCount',
-        pointCount,
-        'leaves',
-        leaves.length,
-        'leafEventId',
-        leafEventId,
+        '[CustomMap] Cluster pressed:',
+        {
+          id,
+          pointCount,
+          leavesLength: leaves.length,
+          leafEventId,
+          allSameVenue,
+          maxDistLng,
+          maxDistLat,
+          epsilon: SAME_VENUE_EPSILON,
+          firstLeafCoords,
+        }
       );
 
       // If all leaves share same venue or we were able to extract an eventId, treat as marker press
       if (allSameVenue && leaves.length > 0) {
         const eventId = extractEventIdFromFeature(leaves[0]) || leafEventId;
+        console.log('[CustomMap] Same venue cluster - treating as marker press, eventId:', eventId);
         if (eventId) {
           onMarkerPress(eventId);
           return;
@@ -720,14 +784,25 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
 
       // Otherwise, treat it as a real cluster and expand (zoom in)
       console.log('[CustomMap] Expanding cluster - calling onPress');
+
+      // Set flag to prevent onMapPress from interfering with cluster zoom
+      justPressedMarkerRef.current = true;
+      const timer = setTimeout(() => {
+        if (isMountedRef.current) {
+          justPressedMarkerRef.current = false;
+        }
+      }, 500);
+      miscTimersRef.current.push(timer);
+
       onPress();
     };
 
-    // Always enable tracking - let Android handle bitmap updates automatically
-    const shouldTrackCluster = true;
+    // On Android: Always track view changes to ensure images render properly
+    // On iOS: Disable tracking for performance (not needed due to different rendering)
+    const shouldTrackCluster = Platform.OS === 'android';
 
-    const clusterImageUrl = events.byId?.[leafEventId || '']?.imageUrl;
-    const clusterKey = `cluster-${id}-${mapKey}`;
+    const clusterImageUrl = leafEventId ? events.byId?.[leafEventId]?.imageUrl : undefined;
+    const clusterKey = `cluster-${id}-${mapKey}-${markerRefreshCounter}`;
 
     return (
       <Marker
@@ -764,35 +839,19 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       isMarkerPressRef.current = true;
 
       // Set flag to prevent onMapPress from clearing selection
+      // Extended to 500ms to cover the full animation (300ms) plus buffer
       justPressedMarkerRef.current = true;
       const justPressedTimer = setTimeout(() => {
         if (isMountedRef.current) {
           justPressedMarkerRef.current = false;
         }
-      }, 100);
+      }, 500);
       miscTimersRef.current.push(justPressedTimer);
 
       // Clear the swipe flag immediately - user has stopped swiping and tapped a marker
       if (props.isUserSwipingRef?.current) {
         console.log('[CustomMap] 🛑 Clearing swipe flag - user tapped marker');
         props.isUserSwipingRef.current = false;
-      }
-
-      // On Android, trigger bitmap refresh for both the previously selected and newly selected markers
-      // Do this BEFORE animation to ensure bitmaps are ready when animation completes
-      if (Platform.OS === 'android') {
-        const markersToRefresh = new Set<number>();
-        if (selectedEventId !== null && selectedEventId !== eventId) {
-          markersToRefresh.add(selectedEventId);
-        }
-        markersToRefresh.add(eventId);
-        setForceTrackingMarkers(markersToRefresh);
-        const refreshTimer = setTimeout(() => {
-          if (isMountedRef.current) {
-            setForceTrackingMarkers(new Set());
-          }
-        }, 150);
-        miscTimersRef.current.push(refreshTimer);
       }
 
       // Always center the map on the tapped marker
@@ -839,15 +898,17 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
         // Wait for animation to complete, then open carousel
         const openCarouselTimer = setTimeout(() => {
           if (isMountedRef.current) {
-            setSelectedEventId(eventId);
-            setShowEvents(true);
-
-            // Force recalculation of visible events with the new selectedEventId
+            // IMPORTANT: Recalculate visible events BEFORE opening carousel
+            // This ensures the carousel shows only markers visible above it
             if (currentRegionRef.current) {
               const { latitude, longitude, latitudeDelta, longitudeDelta } = currentRegionRef.current;
               // Pass eventId as override since setState is async
               handleRegionChangeGeneric(latitude, longitude, latitudeDelta, longitudeDelta, eventId);
             }
+
+            // Now open the carousel with the updated visible events
+            setSelectedEventId(eventId);
+            setShowEvents(true);
           }
         }, 350); // Wait for animation to complete
         miscTimersRef.current.push(openCarouselTimer);
@@ -929,6 +990,8 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       if (swipeCheckCleanupTimerRef.current) {
         clearTimeout(swipeCheckCleanupTimerRef.current);
       }
+      imageLoadTimersRef.current.forEach(timer => clearTimeout(timer));
+      imageLoadTimersRef.current = [];
       miscTimersRef.current.forEach((timer) => clearTimeout(timer));
       miscTimersRef.current = [];
     };
@@ -965,8 +1028,9 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       mapType={Platform.OS === 'ios' ? appleMapType : 'standard'}
       userInterfaceStyle="light"
       // Clustering parameters to improve reliability on Android
+      // maxZoom={20} keeps events at the same venue clustered even at high zoom
       radius={Platform.OS === 'android' ? 60 : 40}
-      maxZoom={16}
+      maxZoom={20}
       minZoom={1}
       extent={512}
       minPoints={2}

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing } from 'react-native-reanimated';
 import { StyleSheet, Text, View, Platform } from 'react-native';
 import FastImage from 'react-native-fast-image';
@@ -11,12 +11,10 @@ const ClusterMarker = React.memo(
     pointCount,
     selected,
     imageUrl,
-    onLoadEnd,
   }: {
     pointCount: number;
     selected: boolean;
     imageUrl: string;
-    onLoadEnd?: () => void;
   }) => {
     // On iOS: base size is 40px, scale animates to 1.4 when selected (40 * 1.4 = 56px)
     // On Android: size changes directly from 40 to 56
@@ -24,7 +22,6 @@ const ClusterMarker = React.memo(
     const scale = useSharedValue(1);
     const size = Platform.OS === 'ios' ? baseSize : (selected ? 56 : 40);
     const borderRadius = Platform.OS === 'ios' ? baseSize / 2 : size / 2;
-    const loadEndCalledRef = useRef(false);
 
     useEffect(() => {
       if (Platform.OS === 'ios') {
@@ -37,56 +34,9 @@ const ClusterMarker = React.memo(
       }
     }, [selected]);
 
-    // Reset loadEndCalled when imageUrl changes (e.g., when navigating back to screen)
-    useEffect(() => {
-      loadEndCalledRef.current = false;
-    }, [imageUrl]);
-
-    // Fallback timeout for images that take too long or fail to load
-    // This ensures tracksViewChanges gets disabled even if onLoad never fires
-    useEffect(() => {
-      if (imageUrl && !loadEndCalledRef.current) {
-        // Reduced timeout to prevent memory buildup from prolonged bitmap tracking
-        // 1000ms should be sufficient for most images; slower ones may show placeholder
-        const timeout = Platform.OS === 'android' ? 1000 : 500;
-        const fallbackTimeout = setTimeout(() => {
-          if (!loadEndCalledRef.current) {
-            loadEndCalledRef.current = true;
-            onLoadEnd?.();
-          }
-        }, timeout);
-
-        return () => clearTimeout(fallbackTimeout);
-      }
-    }, [imageUrl, onLoadEnd]);
-
     const animatedStyle = useAnimatedStyle(() => ({
       transform: [{ scale: scale.value }],
     }));
-
-    const handleLoadEnd = () => {
-      if (!loadEndCalledRef.current) {
-        loadEndCalledRef.current = true;
-        // On Android, delay the callback to give the native MapView bitmap time to update
-        // FastImage.onLoadEnd fires when JS knows the image is loaded, but the
-        // Android MapView marker bitmap needs additional time to re-render
-        if (Platform.OS === 'android') {
-          setTimeout(() => {
-            onLoadEnd?.();
-          }, 300);
-        } else {
-          onLoadEnd?.();
-        }
-      }
-    };
-
-    const handleError = () => {
-      // Still call onLoadEnd to stop tracking view changes
-      if (!loadEndCalledRef.current) {
-        loadEndCalledRef.current = true;
-        onLoadEnd?.();
-      }
-    };
 
     const containerStyle = [
       styles.cluster,
@@ -116,6 +66,7 @@ const ClusterMarker = React.memo(
       if (!imageUrl) return null;
 
       if (Platform.OS === 'android') {
+        // Use SvgImage on Android because FastImage doesn't render in markers
         return (
           <Svg width={size} height={size}>
             <SvgImage
@@ -125,19 +76,17 @@ const ClusterMarker = React.memo(
               width={size}
               height={size}
               preserveAspectRatio="xMidYMid slice"
-              onLoad={handleLoadEnd}
             />
           </Svg>
         );
       }
 
+      // Use FastImage on iOS for better caching and performance
       return (
         <FastImage
           source={{ uri: imageUrl, priority: FastImage.priority.high }}
           style={imageStyle}
           resizeMode={FastImage.resizeMode.cover}
-          onLoadEnd={handleLoadEnd}
-          onError={handleError}
         />
       );
     };
