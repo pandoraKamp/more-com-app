@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { Text } from 'react-native-gesture-handler';
 import Spacer from '@components/Spacer';
+import { useUserStore } from '@store';
 
 const left_blur = require('../../../assets/images/left_blur.png');
 const right_blur = require('../../../assets/images/right_blur.png');
@@ -16,6 +17,8 @@ type NearbyEventsNoPermissionsProps = {
 
 const NearbyEventsNoPermissions = ({ onRequestPermission }: NearbyEventsNoPermissionsProps) => {
   const t = useT();
+  const { fontScale } = useUserStore();
+
   return (
     <>
       <FastImage source={left_blur} style={styles.leftBlur} resizeMode={FastImage.resizeMode.cover} />
@@ -27,7 +30,7 @@ const NearbyEventsNoPermissions = ({ onRequestPermission }: NearbyEventsNoPermis
             {t('Discover events near you.')}
           </Text>
           <Spacer spacing={8} />
-          <Text style={styles.bannerSubtitle} numberOfLines={2}>
+          <Text style={styles.bannerSubtitle} numberOfLines={fontScale > 1.5 ? 2 : undefined}>
             {t('Turn on location services. Your city has plans for you.')}
           </Text>
           <Spacer spacing={16} />
