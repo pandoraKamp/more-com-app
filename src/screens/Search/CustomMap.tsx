@@ -190,6 +190,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       setVisibleEvents([]);
       if (effectiveSelectedEventId) {
         setSelectedEventId(null);
+        setShowEvents(false);
       }
       return;
     }
