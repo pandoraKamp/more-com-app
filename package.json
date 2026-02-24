@@ -64,7 +64,7 @@
     "react-native-linear-gradient": "^2.5.6",
     "react-native-localize": "^3.4.1",
     "react-native-map-clustering": "4.0.0",
-    "react-native-maps": "^1.27.1",
+    "react-native-maps": "1.27.1",
     "react-native-mmkv": "^3.3.0",
     "react-native-modal": "^13.0.1",
     "react-native-permissions": "^3.3.1",

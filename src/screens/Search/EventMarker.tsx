@@ -2,9 +2,9 @@ import React, { useEffect } from 'react';
 import { StyleSheet, View, Platform } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing } from 'react-native-reanimated';
 import FastImage from 'react-native-fast-image';
-import Svg, { Image as SvgImage } from 'react-native-svg';
 
 import { Theme } from '@theme';
+import { MarkerImage } from '@components/MarkerImage';
 
 const EventMarker = React.memo(
   ({ selected, imageUrl }: { selected: boolean; imageUrl: string }) => {
@@ -14,6 +14,7 @@ const EventMarker = React.memo(
     const size = Platform.OS === 'ios' ? baseSize : (selected ? 56 : 40);
     const borderRadius = Platform.OS === 'ios' ? baseSize / 2 : size / 2;
     const scale = useSharedValue(1);
+
 
     useEffect(() => {
       if (Platform.OS === 'ios') {
@@ -55,19 +56,8 @@ const EventMarker = React.memo(
       if (!imageUrl) return null;
 
       if (Platform.OS === 'android') {
-        // Use SvgImage on Android because FastImage doesn't render in markers
-        return (
-          <Svg width={size} height={size}>
-            <SvgImage
-              href={{ uri: imageUrl }}
-              x={0}
-              y={0}
-              width={size}
-              height={size}
-              preserveAspectRatio="xMidYMid slice"
-            />
-          </Svg>
-        );
+        // Use native MarkerImage for proper drawable rendering in markers
+        return <MarkerImage source={imageUrl} style={imageStyle} />;
       }
 
       // Use FastImage on iOS for better caching and performance

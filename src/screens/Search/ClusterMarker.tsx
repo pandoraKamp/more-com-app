@@ -2,31 +2,20 @@ import React, { useEffect } from 'react';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing } from 'react-native-reanimated';
 import { StyleSheet, Text, View, Platform } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import Svg, { Image as SvgImage } from 'react-native-svg';
 
 import { Theme } from '@theme';
+import { MarkerImage } from '@components/MarkerImage';
 
 const ClusterMarker = React.memo(
-  ({
-    pointCount,
-    selected,
-    imageUrl,
-  }: {
-    pointCount: number;
-    selected: boolean;
-    imageUrl: string;
-  }) => {
-    // On iOS: base size is 40px, scale animates to 1.4 when selected (40 * 1.4 = 56px)
-    // On Android: size changes directly from 40 to 56
-    const baseSize = 40;
+  ({ pointCount, selected, imageUrl }: { pointCount: number; selected: boolean; imageUrl: string }) => {
+    const baseSize = pointCount >= 1000 ? 60 : 40;
     const scale = useSharedValue(1);
-    const size = Platform.OS === 'ios' ? baseSize : (selected ? 56 : 40);
+    const size = Platform.OS === 'ios' ? baseSize : selected ? baseSize * 1.4 : baseSize;
     const borderRadius = Platform.OS === 'ios' ? baseSize / 2 : size / 2;
+
 
     useEffect(() => {
       if (Platform.OS === 'ios') {
-        // Single smooth animation: 1.0 (40px) -> 1.4 (56px) when selected
-        // Using withTiming instead of withSpring to avoid bounce/overshoot
         scale.value = withTiming(selected ? 1.4 : 1, {
           duration: 200,
           easing: Easing.out(Easing.ease),
@@ -51,7 +40,6 @@ const ClusterMarker = React.memo(
 
     const ClusterContainer = Platform.OS === 'ios' ? Animated.View : View;
 
-    // Image fills the content area inside the border
     const borderWidth = 2;
     const innerSize = size - borderWidth * 2;
     const innerRadius = innerSize / 2;
@@ -66,19 +54,8 @@ const ClusterMarker = React.memo(
       if (!imageUrl) return null;
 
       if (Platform.OS === 'android') {
-        // Use SvgImage on Android because FastImage doesn't render in markers
-        return (
-          <Svg width={size} height={size}>
-            <SvgImage
-              href={{ uri: imageUrl }}
-              x={0}
-              y={0}
-              width={size}
-              height={size}
-              preserveAspectRatio="xMidYMid slice"
-            />
-          </Svg>
-        );
+        // Use native MarkerImage for proper drawable rendering in markers
+        return <MarkerImage source={imageUrl} style={imageStyle} />;
       }
 
       // Use FastImage on iOS for better caching and performance
@@ -95,7 +72,9 @@ const ClusterMarker = React.memo(
       <ClusterContainer style={Platform.OS === 'ios' ? [...containerStyle, animatedStyle] : containerStyle}>
         {renderImage()}
         <View style={[styles.overlay, { height: innerSize, width: innerSize, borderRadius: innerRadius }]} />
-        <Text style={styles.clusterText} allowFontScaling={false}>{pointCount}</Text>
+        <Text style={styles.clusterText} allowFontScaling={false}>
+          {pointCount}
+        </Text>
       </ClusterContainer>
     );
   },

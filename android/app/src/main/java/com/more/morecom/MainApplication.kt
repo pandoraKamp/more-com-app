@@ -36,6 +36,8 @@ class MainApplication : Application(), ReactApplication {
             PackageList(this).packages.apply {
               // Add custom HTTP module for HMS compatibility
               add(HttpPackage())
+              // Add custom marker image view for map markers
+              add(MarkerImagePackage())
             }
  
         override fun getJSMainModuleName(): String = "index"
