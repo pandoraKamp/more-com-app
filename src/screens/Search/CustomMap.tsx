@@ -787,7 +787,8 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     const onClusterPress = () => {
       // If cluster can't expand further, treat it as a venue cluster
       if (leafEventId) {
-        onMarkerPress(leafEventId);
+        // Pass cluster's center coordinate so map centers on cluster position, not event's venue
+        onMarkerPress(leafEventId, coordinate);
         return;
       }
     };
@@ -825,8 +826,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   };
 
   const onMarkerPress = useCallback(
-    (eventId: number) => {
-
+    (eventId: number, clusterCoordinate?: { latitude: number; longitude: number }) => {
       // Debounce marker presses to prevent carousel flickering from rapid taps
       // If a marker was pressed very recently, ignore this press
       const now = Date.now();
@@ -861,14 +861,18 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
         props.isUserSwipingRef.current = false;
       }
 
-      // Always center the map on the tapped marker
+      // Always center the map on the tapped marker (or cluster center if provided)
       const event = events.byId[eventId];
       const venue = event?.venueId ? venues.byId[event.venueId] : null;
 
-      if (venue && venue.latitude != null && venue.longitude != null && currentRegionRef.current && ref && typeof ref !== 'function' && ref.current) {
+      // Use cluster coordinate if provided (for cluster taps), otherwise use event's venue
+      const targetLat = clusterCoordinate?.latitude ?? (venue?.latitude != null ? Number(venue.latitude) : null);
+      const targetLng = clusterCoordinate?.longitude ?? (venue?.longitude != null ? Number(venue.longitude) : null);
+
+      if (targetLat != null && targetLng != null && currentRegionRef.current && ref && typeof ref !== 'function' && ref.current) {
         const { latitudeDelta } = currentRegionRef.current;
-        const markerLat = Number(venue.latitude);
-        const markerLng = Number(venue.longitude);
+        const markerLat = targetLat;
+        const markerLng = targetLng;
 
         // Calculate the center point accounting for carousel at bottom
         // The visible area is reduced by the carousel height, so we offset the center upward

@@ -8,7 +8,7 @@ import { MarkerImage } from '@components/MarkerImage';
 
 const ClusterMarker = React.memo(
   ({ pointCount, selected, imageUrl }: { pointCount: number; selected: boolean; imageUrl: string }) => {
-    const baseSize = pointCount >= 1000 ? 60 : 40;
+    const baseSize = pointCount >= 1000 ? 60 : pointCount >= 100 ? 50 : 40;
     const scale = useSharedValue(1);
     const size = Platform.OS === 'ios' ? baseSize : selected ? baseSize * 1.4 : baseSize;
     const borderRadius = Platform.OS === 'ios' ? baseSize / 2 : size / 2;
