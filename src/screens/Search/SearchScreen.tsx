@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, TextInput, View, SectionList, Text, Pressable } from 'react-native';
+import { StyleSheet, TextInput, View, SectionList, Text, Pressable, Platform } from 'react-native';
 import { useT } from '@transifex/react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import Config from 'react-native-config';
@@ -126,8 +126,12 @@ const SearchScreen = () => {
 
   useEffect(() => {
     if (isAuthenticated) {
-      favsRef?.current?.hide();
-      artistRef?.current?.hide();
+      // Delay hiding on Android to prevent bounce when returning from external browser
+      const timeout = setTimeout(() => {
+        favsRef?.current?.hide();
+        artistRef?.current?.hide();
+      }, Platform.OS === 'android' ? 300 : 0);
+      return () => clearTimeout(timeout);
     }
   }, [isAuthenticated]);
 
