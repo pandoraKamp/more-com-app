@@ -9,11 +9,12 @@ import { useAuthStore } from '@store';
 import { addFavouriteArtist, deleteFavouriteArtist } from '@api';
 import { useArtistFollowStatus } from '../../hooks/useArtistFollowStatus';
 
-import { TOAST_TYPES } from '@components/toasts/toastTypes';
+import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
 import { Result } from '../../types/events';
 import { HomeToastTypes } from '../../constants/toast';
+import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
 interface ArtistItemProps {
   result: Result;
@@ -95,8 +96,22 @@ const ArtistItem: React.FC<ArtistItemProps> = ({ result, refetchTrigger, onPress
         <Text style={[styles.title, { maxWidth: '75%' }]} numberOfLines={2}>
           {result?.title}
         </Text>
-        <Pressable onPress={handleFollowPress} style={styles.buttonContainer} disabled={isLoading || isToggling}>
-          <Text style={styles.buttonText}>{isFollowing ? t('Following') : t('Follow')}</Text>
+        <Pressable
+          onPress={handleFollowPress}
+          style={[styles.buttonContainer, isFollowing && styles.following]}
+          disabled={isLoading || isToggling}
+        >
+          {isFollowing ? (
+            <MoreIcons
+              name="check"
+              size={20}
+              color={Theme.colors.purple[900]}
+              style={{ marginRight: 2, marginLeft: -6 }}
+            />
+          ) : null}
+          <Text style={[styles.buttonText, isFollowing ? styles.followingText : null]}>
+            {isFollowing ? t('Following') : t('Follow')}
+          </Text>
         </Pressable>
       </View>
     </Pressable>
@@ -120,6 +135,9 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
   },
+  following: {
+    backgroundColor: Theme.colors.grey[200],
+  },
   buttonContainer: {
     borderColor: Theme.colors.grey[500],
     borderWidth: 1,
@@ -127,11 +145,18 @@ const styles = StyleSheet.create({
     paddingLeft: 16,
     paddingRight: 12,
     paddingVertical: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   buttonText: {
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
+  },
+  followingText: {
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontSize: Theme.fonts.fontSize.body2,
+    color: Theme.colors.purple[900],
   },
 });
 
