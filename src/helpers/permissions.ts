@@ -1,7 +1,14 @@
-import { Alert, Platform } from 'react-native';
-import { openSettings, PERMISSIONS, request, requestNotifications, RESULTS } from 'react-native-permissions';
-import { getMessaging, getToken, requestPermission, registerDeviceForRemoteMessages, AuthorizationStatus } from '@react-native-firebase/messaging';
-import { useNotificationsStore } from '@store';
+import { Alert, AppState, Platform } from 'react-native';
+import { openSettings, check, PERMISSIONS, request, requestNotifications, RESULTS } from 'react-native-permissions';
+import {
+  getMessaging,
+  getToken,
+  requestPermission,
+  registerDeviceForRemoteMessages,
+  AuthorizationStatus,
+} from '@react-native-firebase/messaging';
+import { useNotificationsStore, useUserStore } from '@store';
+import { logEvent } from './analyticsHelper';
 
 export const requestLocationPermission = async (
   onPermissionsGranted: () => void,
@@ -17,6 +24,10 @@ export const requestLocationPermission = async (
   }
   const result = await request(permission);
   if (result === RESULTS.GRANTED) {
+    logEvent('location_permission_granted', {
+      platform: Platform.OS,
+      userId: useUserStore.getState().user?.id || 'unknown',
+    });
     onPermissionsGranted();
   } else if (result === RESULTS.BLOCKED) {
     // Permission permanently blocked - show alert to open settings
@@ -26,17 +37,54 @@ export const requestLocationPermission = async (
         'Location access is blocked. Please enable it in Settings to view the map with your current location.',
         [
           { text: 'Cancel', style: 'cancel', onPress: () => onDeny?.() },
-          { text: 'Open Settings', onPress: () => openSettings().then(() => onDeny?.()) },
+          {
+            text: 'Open Settings',
+            onPress: () => {
+              // Listen for app returning from settings
+              const subscription = AppState.addEventListener('change', async (nextAppState) => {
+                console.log('[Permissions] AppState changed:', nextAppState);
+                if (nextAppState === 'active') {
+                  subscription.remove();
+                  const newResult = await check(permission);
+                  console.log('[Permissions] Permission after settings:', newResult);
+                  if (newResult === RESULTS.GRANTED) {
+                    console.log('[Permissions] Logging granted event from settings flow');
+                    logEvent('location_permission_granted', {
+                      platform: Platform.OS,
+                      userId: useUserStore.getState().user?.id || 'unknown',
+                    });
+                    onPermissionsGranted();
+                  } else {
+                    console.log('[Permissions] Permission still not granted');
+                    onDeny?.();
+                  }
+                }
+              });
+              openSettings();
+            },
+          },
         ],
       );
+      logEvent('location_permission_denied', {
+        platform: Platform.OS,
+        userId: useUserStore.getState().user?.id || 'unknown',
+      });
     } else {
       onDeny?.();
     }
   } else if (result === RESULTS.DENIED || result === RESULTS.UNAVAILABLE) {
     onDeny?.();
+    logEvent('location_permission_denied', {
+      platform: Platform.OS,
+      userId: useUserStore.getState().user?.id || 'unknown',
+    });
   } else {
     console.log('Location permission not granted:', result);
     onDeny?.();
+    logEvent('location_permission_denied', {
+      platform: Platform.OS,
+      userId: useUserStore.getState().user?.id || 'unknown',
+    });
   }
 };
 
@@ -147,10 +195,7 @@ export const requestNotificationPermission = async (
         await registerDeviceForRemoteMessages(messagingInstance);
 
         const authStatus = await requestPermission(messagingInstance);
-        if (
-          authStatus === AuthorizationStatus.AUTHORIZED ||
-          authStatus === AuthorizationStatus.PROVISIONAL
-        ) {
+        if (authStatus === AuthorizationStatus.AUTHORIZED || authStatus === AuthorizationStatus.PROVISIONAL) {
           const fcmToken = await getToken(messagingInstance);
           const setFcmToken = useNotificationsStore.getState().setFcmToken;
           setFcmToken(fcmToken);
