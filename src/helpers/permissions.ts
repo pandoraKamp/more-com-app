@@ -10,6 +10,27 @@ import {
 import { useNotificationsStore, useUserStore } from '@store';
 import { logEvent } from './analyticsHelper';
 
+export const checkAndLogExistingLocationPermission = async () => {
+  const permission =
+    Platform.OS === 'ios' ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
+
+  const status = await check(permission);
+
+  if (status === RESULTS.GRANTED) {
+    logEvent('location_permission_granted', {
+      platform: Platform.OS,
+      userId: useUserStore.getState().user?.id || 'unknown',
+      source: 'existing_user',
+    });
+  } else {
+    logEvent('location_permission_denied', {
+      platform: Platform.OS,
+      userId: useUserStore.getState().user?.id || 'unknown',
+      source: 'existing_user',
+    });
+  }
+};
+
 export const requestLocationPermission = async (
   onPermissionsGranted: () => void,
   onDeny?: () => void,

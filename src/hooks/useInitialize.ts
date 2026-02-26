@@ -45,6 +45,7 @@ import {
 import { requestTrackingPermission } from '@utils/trackingPermissions';
 import { mapFavourites } from '../mappings/getFavourites';
 import { logEvent } from '../helpers/analyticsHelper';
+import { checkAndLogExistingLocationPermission } from '../helpers/permissions';
 
 const useInitialize = () => {
   const {
@@ -57,6 +58,8 @@ const useInitialize = () => {
     hasRespondedToTracking,
     setHasRespondedToTracking,
     hasCompletedOnboarding,
+    hasLoggedExistingLocationPermission,
+    setHasLoggedExistingLocationPermission,
   } = useUserStore();
   const { tokens, isAuthenticated, authCookie, setAuthCookie } = useAuthStore();
   const { notificationId, visitorNotificationId, fcmToken, setFcmToken, setNotificationId, setUnreadNotifications } =
@@ -116,6 +119,15 @@ const useInitialize = () => {
       return () => clearTimeout(timer);
     }
   }, [hasRespondedToTracking, setHasRespondedToTracking, hasCompletedOnboarding]);
+
+  // Log existing location permission status for existing users (one-time)
+  useEffect(() => {
+    if (hasCompletedOnboarding && !hasLoggedExistingLocationPermission) {
+      checkAndLogExistingLocationPermission().then(() => {
+        setHasLoggedExistingLocationPermission(true);
+      });
+    }
+  }, [hasCompletedOnboarding, hasLoggedExistingLocationPermission, setHasLoggedExistingLocationPermission]);
 
   // Clear the cache when locale changes
   useEffect(() => {
