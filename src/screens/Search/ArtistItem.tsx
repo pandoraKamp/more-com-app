@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     paddingLeft: 16,
     paddingRight: 12,
-    paddingVertical: 8,
+    height: 32,
     flexDirection: 'row',
     alignItems: 'center',
   },
