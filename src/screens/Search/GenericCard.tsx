@@ -1,8 +1,7 @@
-import { Dimensions, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { Dimensions, StyleSheet, Text, View, ViewStyle, Pressable } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import { useNavigation } from '@react-navigation/native';
-import { Pressable } from 'react-native-gesture-handler';
 
 import { useEventStore, useUserStore } from '@store';
 

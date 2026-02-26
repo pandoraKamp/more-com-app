@@ -59,7 +59,7 @@ export const NotificationSheet = forwardRef<ActionSheetRef, NotificatyionSheetPr
       indicatorStyle={styles.indicator}
       closable={false}
       keyboardHandlerEnabled={false}
-      safeAreaInsets={{ top: insets?.top, left: 0, right: 0, bottom: 0 }}
+      useBottomSafeAreaPadding={false}
     >
       <View style={[{ paddingHorizontal: 16, height: '100%' }]}>
         <BottomSheetHeader title={t('Notification')} hasBackButton={false} onClose={onDismiss} />

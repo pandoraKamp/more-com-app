@@ -21,7 +21,7 @@ const LoginPrompt = forwardRef<ActionSheetRef, LoginPromptProps>((props, ref) =>
 
   return (
     <View style={{ width: '100%' }}>
-      <ActionSheet ref={ref} gestureEnabled={false} indicatorStyle={styles.indicator} onClose={onDismiss}>
+      <ActionSheet ref={ref} gestureEnabled={false} indicatorStyle={styles.indicator} onClose={onDismiss} useBottomSafeAreaPadding={false}>
         <View style={styles.container}>
           <Spacer spacing={24} />
           <Image source={require('../../../assets/images/profile_3d.png')} resizeMode="contain" style={styles.image} />

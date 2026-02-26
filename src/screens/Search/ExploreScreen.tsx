@@ -25,7 +25,7 @@ import ExploreSkeleton from './EmploreSkeleton';
 import CategorySkeleton from './CategorySkeleton';
 
 import { Theme } from '@theme';
-import { FORM_FIELDS } from '../../constants/search';
+import { FORM_FIELDS, SORTING_VALUES } from '../../constants/search';
 import { HomeToastTypes } from '../../constants/toast';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
@@ -73,10 +73,12 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const venues = useEventStore((state) => state.venues);
   const favourites = useEventStore((state) => state.favourites);
   const selectedTags = useEventStore((state) => state.selectedTags);
-  const selectedCityFromStore = useEventStore((state) => state.selectedCity);
+  const selectedCitiesFromStore = useEventStore((state) => state.selectedCities);
   const selectedKeyWordFromStore = useEventStore((state) => state.selectedKeyWord);
   // Use route params as fallback until store updates
-  const selectedCity = selectedCityFromStore ?? (selectedCityFromRoute ? Number(selectedCityFromRoute) : null);
+  const selectedCitiesFromParams = selectedCitiesFromStore.length > 0
+    ? selectedCitiesFromStore
+    : (selectedCityFromRoute ? [Number(selectedCityFromRoute)] : []);
   const selectedKeyWord = selectedKeyWordFromStore ?? selectedKeyWordFromRoute;
   const categories = useEventStore((state) => state.categories);
   const subCategoryIds = useMemo(() => categories.byId[categoryId]?.subCategories || [], [categoryId, categories.byId]);
@@ -85,7 +87,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const resetFilters = useEventStore((state) => state.resetFilters);
   const setSelectedCategory = useEventStore((state) => state.setSelectedCategory);
   const setSelectedTags = useEventStore((state) => state.setSelectedTags);
-  const setSelectedCity = useEventStore((state) => state.setSelectedCity);
+  const setSelectedCities = useEventStore((state) => state.setSelectedCities);
   const setSelectedKeyWord = useEventStore((state) => state.setSelectedKeyWord);
   const setSelectedSubCategoryIds = useEventStore((state) => state.setSelectedSubCategoryIds);
 
@@ -130,10 +132,10 @@ const ExploreScreen = ({ route, navigation }: any) => {
 
   const selectedCities = useMemo(
     () =>
-      shouldRunFiltering && selectedCity
-        ? [...selectedAreas, ...selectedVenueIds, selectedCity]
+      shouldRunFiltering && selectedCitiesFromParams.length > 0
+        ? [...selectedAreas, ...selectedVenueIds, ...selectedCitiesFromParams]
         : [...selectedAreas, ...selectedVenueIds],
-    [shouldRunFiltering, selectedAreas, selectedVenueIds, selectedCity],
+    [shouldRunFiltering, selectedAreas, selectedVenueIds, selectedCitiesFromParams],
   );
   const scrollY = useSharedValue(0);
   const listPaddingTop = useSharedValue(HEADER_HEIGHT + top);
@@ -202,7 +204,57 @@ const ExploreScreen = ({ route, navigation }: any) => {
       selectedKeyWordFromRoute !== lastAppliedParamsRef.current.selectedKeyWord ||
       JSON.stringify(subCategoryIdsFromRoute) !== JSON.stringify(lastAppliedParamsRef.current.subCategoryIds);
 
-    // Only process if params have actually changed
+    // Check if we have any deeplink filter params (not just category)
+    const hasFilterParams =
+      selectedTagFromRoute !== undefined ||
+      selectedCityFromRoute !== undefined ||
+      selectedKeyWordFromRoute !== undefined ||
+      (subCategoryIdsFromRoute !== undefined && Array.isArray(subCategoryIdsFromRoute) && subCategoryIdsFromRoute.length > 0);
+
+    // Check if form has any non-default filter values
+    const hasFormFilters =
+      tags.length > 0 ||
+      selectedAreas.length > 0 ||
+      selectedVenueIds.length > 0 ||
+      hasSelectedNearMe ||
+      range?.startDate !== null ||
+      range?.endDate !== null ||
+      Object.values(selectedAccessibility).some((v) => v === true) ||
+      hasSelectedParking !== null ||
+      hasSelectedSeats !== null ||
+      sorting !== SORTING_VALUES.POPULARITY;
+
+    // If no filter params in route but form has values from manual filter selection,
+    // clear them to prevent silent persistence (but not when coming back from FiltersScreen or EventDetails)
+    if (!hasFilterParams && hasFormFilters && !cameFromSameStackRef.current) {
+      reset({
+        range: { startDate: null, endDate: null },
+        selectedChipId: null,
+        selectedAreas: [],
+        selectedVenueIds: [],
+        selectedNearMe: false,
+        userCoords: { altitude: null, latitude: null },
+        selectedAccessibility: {
+          hasWheelchair: false,
+          hasRestroom: false,
+          hasRamps: false,
+          hasEmergencyExits: false,
+          hasElevator: false,
+          hasParking: false,
+          hasHearingAid: false,
+          hasVisualAid: false,
+          hasCompanion: false,
+          hasServiceDogsAllowed: false,
+          hasSubtitles: false,
+        },
+        hasSelectedParking: null,
+        hasSelectedSeats: null,
+        sorting: SORTING_VALUES.POPULARITY,
+        selectedTags: [],
+      });
+    }
+
+    // Only process deeplink params if they have actually changed
     if (!paramsChanged) {
       return;
     }
@@ -219,6 +271,32 @@ const ExploreScreen = ({ route, navigation }: any) => {
     // to ensure only the new deeplink params are applied (EVP-10560)
     if (hasDeeplinkParams) {
       resetFilters();
+      // Also reset form's filter fields to prevent stale manual filters from persisting
+      reset({
+        range: { startDate: null, endDate: null },
+        selectedChipId: null,
+        selectedAreas: [],
+        selectedVenueIds: [],
+        selectedNearMe: false,
+        userCoords: { altitude: null, latitude: null },
+        selectedAccessibility: {
+          hasWheelchair: false,
+          hasRestroom: false,
+          hasRamps: false,
+          hasEmergencyExits: false,
+          hasElevator: false,
+          hasParking: false,
+          hasHearingAid: false,
+          hasVisualAid: false,
+          hasCompanion: false,
+          hasServiceDogsAllowed: false,
+          hasSubtitles: false,
+        },
+        hasSelectedParking: null,
+        hasSelectedSeats: null,
+        sorting: SORTING_VALUES.POPULARITY,
+        selectedTags: [],
+      });
       // Show loading skeleton while new filters are being applied
       setIsCategoryFiltering(true);
     }
@@ -242,7 +320,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
       setSelectedTags([selectedTagFromRoute]);
     }
     if (selectedCityFromRoute !== undefined) {
-      setSelectedCity(Number(selectedCityFromRoute));
+      setSelectedCities([Number(selectedCityFromRoute)]);
     }
     if (selectedKeyWordFromRoute !== undefined) {
       setSelectedKeyWord(selectedKeyWordFromRoute);
@@ -264,11 +342,12 @@ const ExploreScreen = ({ route, navigation }: any) => {
     subCategoryIdsFromRoute,
     setSelectedCategory,
     setSelectedTags,
-    setSelectedCity,
+    setSelectedCities,
     setSelectedKeyWord,
     setSelectedSubCategoryIds,
     resetFilters,
     setIsCategoryFiltering,
+    reset,
   ]);
 
   // Restore previous category when navigating back
@@ -295,7 +374,6 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const cameFromFiltersRef = useRef(false);
   const isNavigatingAwayRef = useRef(false);
   const savedScrollPositionRef = useRef(0);
-  const shouldRestoreScrollRef = useRef(false);
 
   // Track when we navigate to EventDetails/Filters to avoid showing skeleton on return
   // Also hide content immediately when losing focus to prevent flash
@@ -304,20 +382,12 @@ const ExploreScreen = ({ route, navigation }: any) => {
       // Check if we're navigating to EventDetails or FiltersScreen
       setTimeout(() => {
         const state = navigation.getState();
-        console.log('🧭 Navigation state on blur:', JSON.stringify(state, null, 2));
 
         // Check directly in the current stack's routes
         const routes = state?.routes || [];
 
-        console.log(
-          '🔎 Routes:',
-          routes.map((r: any) => r.name),
-        );
-
         const hasEventDetails = routes.some((r: any) => r.name === 'EventDetails' || r.name === 'EventDetailsScreen');
         const hasFilters = routes.some((r: any) => r.name === 'FiltersScreen');
-
-        console.log('✓ Has EventDetails?', hasEventDetails, 'Has Filters?', hasFilters);
 
         if (hasEventDetails || hasFilters) {
           // Navigating to EventDetails/Filters - mark it so we don't show skeleton on return
@@ -326,7 +396,6 @@ const ExploreScreen = ({ route, navigation }: any) => {
           // Save current scroll position when navigating to EventDetails
           if (hasEventDetails) {
             savedScrollPositionRef.current = currentScrollOffset.current;
-            console.log('📍 Saving scroll position:', currentScrollOffset.current);
           }
         } else {
           // Leaving the stack completely
@@ -450,12 +519,17 @@ const ExploreScreen = ({ route, navigation }: any) => {
     }
   }, [paginatedEvents.length]);
 
-  // Clear category filtering immediately when data arrives (EVP-10560)
+  // Clear category filtering when data arrives AND the deferred subcategory value has caught
+  // up with the current store value (i.e. filtering has actually run with the new IDs).
+  // Without the deferred check, this effect would fire immediately on old paginatedEvents
+  // (before the new subcategory filter has been applied) and hide the skeleton too early.
   useEffect(() => {
-    if (isCategoryFiltering && paginatedEvents.length > 0) {
+    const isDeferredReady =
+      JSON.stringify(deferredSelectedSubCategoryIds) === JSON.stringify(selectedSubCategoryIds);
+    if (isCategoryFiltering && isDeferredReady && paginatedEvents.length > 0) {
       setIsCategoryFiltering(false);
     }
-  }, [isCategoryFiltering, paginatedEvents.length, setIsCategoryFiltering]);
+  }, [isCategoryFiltering, paginatedEvents.length, deferredSelectedSubCategoryIds, selectedSubCategoryIds, setIsCategoryFiltering]);
 
   // Clear filtering state when FlatList has finished rendering the new content
   const handleContentSizeChange = useCallback(() => {

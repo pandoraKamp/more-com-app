@@ -1,10 +1,10 @@
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, Pressable } from 'react-native';
 
 import { MoreIcons } from '@components/icons';
 import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
-import { Pressable } from 'react-native-gesture-handler';
+
 
 type ImagePickerOptionProps = {
   iconName: string;

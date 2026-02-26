@@ -23,6 +23,12 @@ const Container = (props: ContainerProps) => {
         { paddingTop: insets.top },
         hasPaddingBottom ? { paddingBottom: Platform.OS === 'android' ? 32 : 48 } : {},
       ]}
+      // Prevent subview clipping optimization that causes IndexOutOfBounds
+      // when views are removed/re-added during scrolling or animations
+      removeClippedSubviews={false}
+      // Ensure View stays in hierarchy even if it has no styling
+      // Prevents view collapse that causes index shifts
+      collapsable={false}
     >
       <View style={{ flex: 1, paddingHorizontal: hasHorizontalPadding ? 16 : 0 }}>{children}</View>
     </View>

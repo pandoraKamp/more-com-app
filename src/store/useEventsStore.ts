@@ -10,6 +10,7 @@ import {
   HomeVenueEntity,
   KeywordEntity,
   Result,
+  SearchTileEntity,
   VenueEntity,
 } from '../types/events';
 
@@ -73,8 +74,10 @@ type EventStoreState = {
     byId: {};
     ids: string[];
   };
+  searchTiles: Entity<SearchTileEntity>;
   resetFilters: () => void;
   setKeywords: (keywords: Entity<KeywordEntity>) => void;
+  setSearchTiles: (searchTiles: Entity<SearchTileEntity>) => void;
   setSelectedCategory: (categoryId: string) => void;
   setRecentlySearchedEvents: (eventIds: number[]) => void;
   setRecentlySearchedArtists: (artists: Result[] | ((prev: Result[]) => Result[])) => void;
@@ -105,8 +108,8 @@ type EventStoreState = {
   setEventSettings: ({ eventSettings }: { eventSettings: Entity<any> }) => void;
   setSelectedTags: (tags: string[]) => void;
   setRecentlySearchedVenues: (venues: Result[] | ((prev: Result[]) => Result[])) => void;
-  selectedCity: string;
-  setSelectedCity: (city: number) => void;
+  selectedCities: number[];
+  setSelectedCities: (cities: number[]) => void;
   selectedKeyWord: string;
   setSelectedKeyWord: (title: string) => void;
   selectedSubCategoryIds: string[];
@@ -186,15 +189,17 @@ const useEventStore = create(
       recentlySearchedEvents: [],
       selectedCategory: 'all',
       keyWords: { byId: {}, ids: [] },
+      searchTiles: { byId: {}, ids: [] },
       resetFilters: () =>
         set({
           selectedKeyWord: null,
           selectedTags: [],
-          selectedCity: null,
+          selectedCities: [],
           selectedSubCategoryIds: [],
           isCategoryOptional: false,
         }),
       setKeywords: (keywords) => set({ keyWords: keywords }),
+      setSearchTiles: (searchTiles) => set({ searchTiles }),
       setSelectedCategory: (categoryId: string) => set({ selectedCategory: categoryId }),
       setHomeEvents: (homeEvents: Entity<HomeEventEntity>) => set({ homeEvents }),
       setCarouselEvents: (carouselEvents: Entity<CarouselEventEntity>) => set({ carouselEvents }),
@@ -237,8 +242,8 @@ const useEventStore = create(
         })),
       selectedKeyWord: null,
       setSelectedKeyWord: (title) => set({ selectedKeyWord: title }),
-      selectedCity: null,
-      setSelectedCity: (city) => set({ selectedCity: city }),
+      selectedCities: [],
+      setSelectedCities: (cities) => set({ selectedCities: cities }),
       selectedSubCategoryIds: [],
       setSelectedSubCategoryIds: (ids) => set({ selectedSubCategoryIds: ids }),
       isCategoryOptional: false,
@@ -330,8 +335,9 @@ const useEventStore = create(
           selectedTags: [],
           selectedCategory: 'all',
           keyWords: { byId: {}, ids: [] },
+          searchTiles: { byId: {}, ids: [] },
           selectedKeyWord: null,
-          selectedCity: null,
+          selectedCities: [],
           selectedSubCategoryIds: [],
           loading: true,
           error: null,
@@ -355,6 +361,7 @@ const useEventStore = create(
         homeVenues: state.homeVenues,
         tags: state.tags,
         keyWords: state.keyWords,
+        searchTiles: state.searchTiles,
         eventSettings: state.eventSettings,
         recentlySearchedEvents: state.recentlySearchedEvents,
         recentlySearchedVenues: state.recentlySearchedVenues,

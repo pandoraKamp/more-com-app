@@ -44,3 +44,12 @@
 -keepclassmembers,allowobfuscation class * {
   @com.google.gson.annotations.SerializedName <fields>;
 }
+
+# React Native Gesture Handler - prevent touch issues on Xiaomi/MIUI devices
+-keep class com.swmansion.gesturehandler.** { *; }
+-keep class com.swmansion.reanimated.** { *; }
+-dontwarn com.swmansion.gesturehandler.**
+-dontwarn com.swmansion.reanimated.**
+
+# React Native Screens - prevent navigation crashes
+-keep class com.swmansion.rnscreens.** { *; }

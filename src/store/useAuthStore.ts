@@ -1,23 +1,18 @@
 import { AuthorizeResult } from 'react-native-app-auth';
 import { create } from 'zustand';
 import { StateStorage, persist, createJSONStorage } from 'zustand/middleware';
-import zustandFlipper from 'react-native-flipper-zustand';
 import { MMKV } from 'react-native-mmkv';
-import { initializeMMKVFlipper } from 'react-native-mmkv-flipper-plugin';
 import { login, logout, refreshUserToken } from '@api';
 import { reactotronZustand } from '../config/ReactotronZustand';
 
 import { getClaims } from '../helpers/decodeToken';
+import useEventStore from './useEventsStore';
 import { Claims } from '../types/authentication';
 
 const authStorage = new MMKV({
   id: 'token-storage',
   encryptionKey: 'to_be_replaced',
 });
-
-if (__DEV__) {
-  initializeMMKVFlipper({ default: authStorage });
-}
 
 const mmkvStorage: StateStorage = {
   setItem: (name, value) => {
@@ -44,10 +39,9 @@ export type AuthStoreState = {
 };
 
 export const useAuthStore = create<AuthStoreState>()(
-  zustandFlipper(
-    persist(
-      reactotronZustand(
-        (set, get) => ({
+  persist(
+    reactotronZustand(
+      (set, get) => ({
         isAuthenticated: false,
         isExternalAccount: false,
         tokens: undefined,
@@ -72,6 +66,7 @@ export const useAuthStore = create<AuthStoreState>()(
 
             if (result) {
               set({ isAuthenticated: false, isExternalAccount: false, tokens: undefined, authCookie: undefined });
+              // Note: Favorites are cleared by SignOutButton component
             }
           }
         },
@@ -113,6 +108,8 @@ export const useAuthStore = create<AuthStoreState>()(
 
                 if (logout_result) {
                   set({ isAuthenticated: false, isExternalAccount: false, tokens: undefined, authCookie: undefined });
+                  // Clear favorites when token refresh fails
+                  useEventStore.getState().setFavourites({ byId: {}, ids: [] });
                 }
               }
             } catch (error) {
@@ -129,6 +126,13 @@ export const useAuthStore = create<AuthStoreState>()(
       {
         name: 'auth-storage',
         storage: createJSONStorage(() => mmkvStorage),
+        onRehydrateStorage: () => {
+          return (error) => {
+            if (error) {
+              console.log('Auth store hydration error:', error);
+            }
+          };
+        },
         partialize: (state) => ({
           tokens: state.tokens,
           isAuthenticated: state.isAuthenticated,
@@ -137,5 +141,9 @@ export const useAuthStore = create<AuthStoreState>()(
         }),
       },
     ),
-  ),
 );
+
+// Trigger rehydration on module load (handles Android hot reload)
+if (useAuthStore.persist?.rehydrate) {
+  useAuthStore.persist.rehydrate();
+}

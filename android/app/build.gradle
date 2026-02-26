@@ -87,8 +87,8 @@ android {
         applicationId "com.more.morecom"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 41
-        versionName "1.2"
+        versionCode 51
+        versionName "1.2.1"
         manifestPlaceholders = [
             appAuthRedirectScheme: 'io.identityserver.demo'
         ]
@@ -128,9 +128,9 @@ android {
     splits {
         abi {
             reset()
-            enable true
-            universalApk true
-            include "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
+            enable false  // Disabled for faster debug builds
+            universalApk false
+            include "arm64-v8a"  // Only build for modern devices during development
         }
     }
 
@@ -179,6 +179,8 @@ dependencies {
 
     // Google Pay
     implementation "com.google.android.gms:play-services-wallet:19.5.0"
+    // Glide for image loading in custom marker views
+    implementation 'com.github.bumptech.glide:glide:4.16.0'
 
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")

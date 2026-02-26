@@ -45,12 +45,15 @@ export const injectCookies = (
   const cookieScript = `
     (function() {
       try {
-        document.cookie = "AcceptedCookies=1; domain=${Config.COOKIE_DOMAIN}; path=/";
+        // Set cookies with max-age of 30 days (2592000 seconds)
+        // This prevents iOS WKWebView from losing cookies during process cleanup
+        // SameSite=None with Secure is required for cross-site cookie access on iOS
+        document.cookie = "AcceptedCookies=1; domain=${Config.COOKIE_DOMAIN}; path=/; max-age=2592000; SameSite=None; Secure";
         ${
           authCookie && accessToken
             ? `
-        document.cookie = "${Config.AUTH_COOKIE}=${authCookie}; domain=${Config.COOKIE_DOMAIN}; path=/; secure";
-        document.cookie = "${Config.AUTH_TOKEN}=${accessToken}; domain=${Config.COOKIE_DOMAIN}; path=/; secure";
+        document.cookie = "${Config.AUTH_COOKIE}=${authCookie}; domain=${Config.COOKIE_DOMAIN}; path=/; secure; max-age=2592000; SameSite=None";
+        document.cookie = "${Config.AUTH_TOKEN}=${accessToken}; domain=${Config.COOKIE_DOMAIN}; path=/; secure; max-age=2592000; SameSite=None";
         console.log('[WebView] Auth cookies injected');
         console.log('[WebView] Current cookies:', document.cookie);
         `

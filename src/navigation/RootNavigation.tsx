@@ -3,10 +3,12 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useUserStore } from '@store';
 import { View } from 'react-native';
-import messaging from '@react-native-firebase/messaging';
+import { getMessaging, onNotificationOpenedApp, getInitialNotification } from '@react-native-firebase/messaging';
 
 import { handleNotificationNavigation } from '../helpers/deeplinkHelpers';
 import { logEvent } from '../helpers/analyticsHelper';
+import { navigationRef, trackNavigationStateChange } from '../helpers/navigationTracking';
+import { logLifecycleEvent } from '../helpers/breadcrumbs';
 
 import MainNavigator from './MainNavigator';
 import OnboardingStack from './OnboardingStack';
@@ -20,7 +22,6 @@ export default function RootNavigator() {
   const hasCompletedOnboarding = useUserStore((s) => s.hasCompletedOnboarding);
   // wait for zustand-persist hydration before deciding the initial route
   const [hydrated, setHydrated] = React.useState(useUserStore.persist.hasHydrated());
-  const navigationRef = useRef<any>(null);
   const pendingNotificationRef = useRef<any>(null);
 
   useEffect(() => {
@@ -30,8 +31,10 @@ export default function RootNavigator() {
 
   // Handle notification taps
   useEffect(() => {
+    const messagingInstance = getMessaging();
+
     // Handle notification tap when app is in background
-    const unsubscribeOnNotificationOpenedApp = messaging().onNotificationOpenedApp((remoteMessage) => {
+    const unsubscribeOnNotificationOpenedApp = onNotificationOpenedApp(messagingInstance, (remoteMessage) => {
       console.log('Notification caused app to open from background:', remoteMessage);
       logEvent('push_notification_open', {
         campaign_title: remoteMessage?.notification?.title || 'unknown',
@@ -40,8 +43,7 @@ export default function RootNavigator() {
     });
 
     // Handle notification tap when app was completely closed (killed state)
-    messaging()
-      .getInitialNotification()
+    getInitialNotification(messagingInstance)
       .then((remoteMessage) => {
         if (remoteMessage) {
           console.log('Notification caused app to open from quit state:', remoteMessage);
@@ -58,6 +60,8 @@ export default function RootNavigator() {
 
   // Handle pending notification after navigation is ready
   const handleNavigationReady = React.useCallback(() => {
+    logLifecycleEvent('active');
+
     if (pendingNotificationRef.current) {
       // Use immediate navigation since we're in the onReady callback
       handleNotificationNavigation(navigationRef, pendingNotificationRef.current, true);
@@ -74,6 +78,7 @@ export default function RootNavigator() {
       linking={linking as any}
       fallback={<View style={{ flex: 1, backgroundColor: Theme.colors.purple[500] }} />}
       onReady={handleNavigationReady}
+      onStateChange={trackNavigationStateChange}
     >
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {hasCompletedOnboarding ? (

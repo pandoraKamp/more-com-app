@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, Pressable } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
 import { Theme } from '@theme';
@@ -9,7 +9,6 @@ import { useEventStore, useUserStore } from '@store';
 import { useNavigation } from '@react-navigation/native';
 import { useMemo, memo } from 'react';
 import { getEventDate } from '../../mappings/getEvents';
-import { Pressable } from 'react-native-gesture-handler';
 
 type HomeCardProps = {
   id?: number;
@@ -41,7 +40,6 @@ const HomeCard = (props: HomeCardProps) => {
       containerStyle={styles.container}
       isLoading={true}
       boneColor={Theme.colors.grey[600]}
-      useNativeDriver={false}
       layout={[
         { key: 'image', width: 223, height: 127, borderRadius: 8 },
         { key: 'spacer', width: 0, height: 8, borderRadius: 8 },
@@ -53,7 +51,10 @@ const HomeCard = (props: HomeCardProps) => {
       ]}
     />
   ) : (
-    <Pressable style={styles.container} onPress={handleCardPress}>
+    <Pressable
+      style={[styles.container, { height: fontScale > 1.2 ? 227 + 48 * fontScale : 227 }]}
+      onPress={handleCardPress}
+    >
       <FastImage source={{ uri: imageUrl }} style={styles.image} defaultSource={placeholderImage} />
       <Pressable
         style={[styles.favoriteButton, { height: 24 * fontScale, width: 24 * fontScale, borderRadius: 12 * fontScale }]}
@@ -85,7 +86,6 @@ const HomeCard = (props: HomeCardProps) => {
 const styles = StyleSheet.create({
   container: {
     width: 239,
-    height: 227,
     borderRadius: 8,
     paddingTop: 8,
     paddingHorizontal: 8,

@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { SectionList, Text, StyleSheet, View } from 'react-native';
 import { useT } from '@transifex/react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { useFocusEffect } from '@react-navigation/native';
 
 import { useOrdersStore, useUserStore } from '@store';
@@ -9,6 +9,7 @@ import { fetchUser, getOrders, linkUnregistered } from '@api';
 import { mapOrderHistory } from '../../mappings/getOrderHistory';
 import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
 import { sortOrdersByEventDate } from '../../utils/orderSortingHelpers';
+import { safeNavigate } from '../../helpers/safeNavigation';
 
 import Header from './Header';
 import Container from '@components/Container';
@@ -18,6 +19,7 @@ import OrdersEmptyState from './OrdersEmptyState';
 import OrderHistoryCard from './OrderHistoryCard';
 import OrderHistorySkeleton from './OrderHistorySkeleton';
 import Error from '@components/errorHandling/Error';
+import SafeView from '@components/SafeView';
 
 import { Theme } from '@theme';
 import { ORDER_TYPES } from '../../constants/orders';
@@ -48,32 +50,40 @@ const OrderHistory = ({ navigation }) => {
   // pull-to-refresh flag
   const [refreshing, setRefreshing] = useState(false);
   const [prefix, mobile] = user?.phonenumber?.split(' ') ?? [];
-  const {} = useQuery({
-    queryKey: ['user'],
-    queryFn: fetchUser,
-    retry: 2,
-    enabled: !user?.id,
-  });
-  const {
-    isError,
-    isLoading: linkLoading,
-    isInitialLoading: linkingInitialLoading,
-  } = useQuery({
-    queryFn: linkUnregistered,
-    retry: 2,
-    enabled: !!mobile,
-    onError: (err) => {
-      console.log({ err });
+
+  const { mutate: fetchUserMutation } = useMutation({
+    mutationFn: fetchUser,
+    onSuccess: (data) => {
+      setUser(data);
     },
   });
+
+  const {
+    mutate: linkUnregisteredMutation,
+    isError,
+    isPending: linkLoading,
+  } = useMutation({
+    mutationFn: linkUnregistered,
+  });
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!user?.id) {
+        fetchUserMutation();
+      }
+      if (mobile) {
+        linkUnregisteredMutation();
+      }
+    }, [user?.id, mobile, fetchUserMutation, linkUnregisteredMutation]),
+  );
 
   const {
     mutate: fetchOrders,
     mutateAsync: fetchOrdersAsync, // for pull-to-refresh
     isError: ordersError,
-    isLoading: ordersLoading,
-    isIdle: ordersIdle,
-  } = useMutation(({ isPast, page }: { isPast: boolean; page: number }) => getOrders({ isPast, page }), {
+    isPending: ordersLoading,
+  } = useMutation({
+    mutationFn: ({ isPast, page }: { isPast: boolean; page: number }) => getOrders({ isPast, page }),
     onSuccess: (data, variables) => {
       const page = variables.page;
       const isPast = variables.isPast;
@@ -184,7 +194,7 @@ const OrderHistory = ({ navigation }) => {
   );
 
   const isInitialLoading =
-    (linkLoading || linkingInitialLoading || ordersLoading || ordersIdle) &&
+    (linkLoading || ordersLoading) &&
     orders.allIds.length === 0 &&
     seasonTickets.allIds.length === 0;
   const noData =
@@ -239,8 +249,8 @@ const OrderHistory = ({ navigation }) => {
     [seasonTickets],
   );
 
-  const Separator = useCallback(() => <Spacer spacing={16} />, []);
-  const SectionSeparator = useCallback(() => <Spacer spacing={8} />, []);
+  const Separator = useCallback(() => <Spacer spacing={8} />, []);
+  const SectionSeparator = useCallback(() => <Spacer spacing={16} />, []);
   const Footer = useMemo(() => () => <Spacer spacing={tabBarHeight + 74} />, [tabBarHeight]);
 
   const renderSectionHeader = useMemo(
@@ -259,13 +269,13 @@ const OrderHistory = ({ navigation }) => {
   );
 
   const Loader = () => (
-    <View>
+    <SafeView>
       <OrderHistorySkeleton />
       <Spacer spacing={16} />
       <OrderHistorySkeleton />
       <Spacer spacing={16} />
       <OrderHistorySkeleton />
-    </View>
+    </SafeView>
   );
 
   // Minimal footer for pagination - just spacing, no skeletons for already-fetched orders
@@ -292,7 +302,7 @@ const OrderHistory = ({ navigation }) => {
           title={t('Mobile number missing')}
           subtitle={t('To view your orders, add to your profile the mobile number used to book your tickets.')}
           label={t('Go to profile')}
-          onPressTryAgain={() => navigation.navigate('ProfileStack', { screen: PROFILE_ROUTES.MY_PROFILE })}
+          onPressTryAgain={() => safeNavigate(navigation, 'ProfileStack', { screen: PROFILE_ROUTES.MY_PROFILE })}
         />
       </Container>
     );
@@ -313,6 +323,8 @@ const OrderHistory = ({ navigation }) => {
     );
   }
 
+  console.log({hasMore, ordersLoading})
+
   return (
     <Container>
       <Header title={t('Orders')} canGoBack={false} isLoading={isInitialLoading} />
@@ -328,41 +340,43 @@ const OrderHistory = ({ navigation }) => {
       ) : noData && !ordersLoading ? (
         <OrdersEmptyState selected={selectedMode.toLowerCase()} onPress={onRefresh} />
       ) : (
-        <SectionList
-          key={`orders-${selectedMode}`} // only remount when switching modes, not on pagination
-          style={{ flexGrow: 1 }}
-          showsVerticalScrollIndicator={false}
-          stickySectionHeadersEnabled={false}
-          sections={[
-            ...(selectedMode === ORDER_TYPES.ACTIVE && hasSeasonActive
-              ? [
-                  {
-                    id: 1,
-                    title: t('Season tickets'),
-                    length: activeResponse?.pagination?.seasonOrderCount,
-                    data: seasonTickets?.allIds || [],
-                  },
-                ]
-              : []),
-            {
-              id: 2,
-              title: t('Tickets'),
-              length: orders?.allIds?.length,
-              data: orders?.allIds || [],
-            },
-          ]}
-          renderItem={({ item, section }) => (section.id === 1 ? renderSeasonItem({ item }) : renderItem({ item }))}
-          renderSectionFooter={hasMore && ordersLoading ? SectionSeparator : Separator}
-          renderSectionHeader={({ section: { title, length } }) => renderSectionHeader({ title, length })}
-          ListEmptyComponent={EmptyState}
-          ItemSeparatorComponent={Separator}
-          ListFooterComponent={hasMore && ordersLoading ? Loader : Footer}
-          onEndReached={fetchMoreOrders}
-          onEndReachedThreshold={0.5}
-          // Pull-to-refresh
-          refreshing={refreshing}
-          onRefresh={onRefresh}
-        />
+        <SafeView style={{ flex: 1 }}>
+          <SectionList
+            key={`orders-${selectedMode}`} // only remount when switching modes, not on pagination
+            style={{ flexGrow: 1 }}
+            showsVerticalScrollIndicator={false}
+            stickySectionHeadersEnabled={false}
+            sections={[
+              ...(selectedMode === ORDER_TYPES.ACTIVE && hasSeasonActive
+                ? [
+                    {
+                      id: 1,
+                      title: t('Season tickets'),
+                      length: activeResponse?.pagination?.seasonOrderCount,
+                      data: seasonTickets?.allIds || [],
+                    },
+                  ]
+                : []),
+              {
+                id: 2,
+                title: t('Tickets'),
+                length: orders?.allIds?.length,
+                data: orders?.allIds || [],
+              },
+            ]}
+            renderItem={({ item, section }) => (section.id === 1 ? renderSeasonItem({ item }) : renderItem({ item }))}
+            renderSectionFooter={SectionSeparator}
+            renderSectionHeader={({ section: { title, length } }) => renderSectionHeader({ title, length })}
+            ListEmptyComponent={EmptyState}
+            ItemSeparatorComponent={Separator}
+            ListFooterComponent={hasMore && ordersLoading ? Loader : Footer}
+            onEndReached={fetchMoreOrders}
+            onEndReachedThreshold={0.5}
+            // Pull-to-refresh
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+          />
+        </SafeView>
       )}
     </Container>
   );

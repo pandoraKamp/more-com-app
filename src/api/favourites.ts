@@ -95,8 +95,16 @@ export const getFavouriteArtist = async (nodeId: number) => {
     });
   }
 
-  // Build cookie header for fetch
-  const headers = { Cookie: `${Config.AUTH_COOKIE}=${authCookie}` };
+  // Get all cookies from CookieManager and build cookie header
+  const cookies = await CookieManager.get(Config.BASE_URL_HOME_API);
+  const cookieHeader = Object.entries(cookies)
+    .map(([name, cookie]) => `${name}=${cookie.value}`)
+    .join('; ');
+
+  const headers = {
+    Authorization: `Bearer ${tokens.accessToken}`,
+    Cookie: cookieHeader,
+  };
 
   try {
     const response = await httpClient.get(`${Config.BASE_URL_HOME_API}/_api/artists/${nodeId}/follow`, {
@@ -129,8 +137,16 @@ export const addFavouriteArtist = async (nodeId: number) => {
     });
   }
 
-  // Build cookie header for fetch
-  const headers = { Cookie: `${Config.AUTH_COOKIE}=${authCookie}` };
+  // Get all cookies from CookieManager and build cookie header
+  const cookies = await CookieManager.get(Config.BASE_URL_HOME_API);
+  const cookieHeader = Object.entries(cookies)
+    .map(([name, cookie]) => `${name}=${cookie.value}`)
+    .join('; ');
+
+  const headers = {
+    Authorization: `Bearer ${tokens.accessToken}`,
+    Cookie: cookieHeader,
+  };
 
   try {
     const response = await httpClient.post(`${Config.BASE_URL_HOME_API}/_api/artists/${nodeId}/follow`, null, {
@@ -163,8 +179,16 @@ export const deleteFavouriteArtist = async (nodeId: number) => {
     });
   }
 
-  // Build cookie header for fetch
-  const headers = { Cookie: `${Config.AUTH_COOKIE}=${authCookie}` };
+  // Get all cookies from CookieManager and build cookie header
+  const cookies = await CookieManager.get(Config.BASE_URL_HOME_API);
+  const cookieHeader = Object.entries(cookies)
+    .map(([name, cookie]) => `${name}=${cookie.value}`)
+    .join('; ');
+
+  const headers = {
+    Authorization: `Bearer ${tokens.accessToken}`,
+    Cookie: cookieHeader,
+  };
 
   try {
     const response = await httpClient.delete(`${Config.BASE_URL_HOME_API}/_api/artists/${nodeId}/follow`, {

@@ -1,86 +1,31 @@
-import React, { useEffect, useRef } from 'react';
-import Animated, { useSharedValue, useAnimatedStyle, withSpring, withSequence } from 'react-native-reanimated';
+import React, { useEffect } from 'react';
+import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing } from 'react-native-reanimated';
 import { StyleSheet, Text, View, Platform } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
 import { Theme } from '@theme';
+import { MarkerImage } from '@components/MarkerImage';
 
 const ClusterMarker = React.memo(
-  ({
-    pointCount,
-    selected,
-    imageUrl,
-    onLoadEnd,
-  }: {
-    pointCount: number;
-    selected: boolean;
-    imageUrl: string;
-    onLoadEnd?: () => void;
-  }) => {
+  ({ pointCount, selected, imageUrl }: { pointCount: number; selected: boolean; imageUrl: string }) => {
+    const baseSize = pointCount >= 1000 ? 60 : pointCount >= 100 ? 50 : 40;
     const scale = useSharedValue(1);
-    const is3Digit = pointCount.toString().length === 3;
-    const size = selected ? 56 : 40;
-    const borderRadius = size / 2;
-    const loadEndCalledRef = useRef(false);
+    const size = Platform.OS === 'ios' ? baseSize : selected ? baseSize * 1.4 : baseSize;
+    const borderRadius = Platform.OS === 'ios' ? baseSize / 2 : size / 2;
+
 
     useEffect(() => {
       if (Platform.OS === 'ios') {
-        if (selected) {
-          scale.value = withSequence(
-            withSpring(1.4, {
-              damping: 15,
-              stiffness: 150,
-            }),
-            withSpring(1, {
-              damping: 15,
-              stiffness: 150,
-            }),
-          );
-        } else {
-          scale.value = withSpring(1);
-        }
+        scale.value = withTiming(selected ? 1.4 : 1, {
+          duration: 200,
+          easing: Easing.out(Easing.ease),
+        });
       }
     }, [selected]);
-
-    // Reset loadEndCalled when imageUrl changes (e.g., when navigating back to screen)
-    useEffect(() => {
-      loadEndCalledRef.current = false;
-    }, [imageUrl]);
-
-    // Immediate callback for cached images and fallback timeout
-    // This is critical for deeplink scenarios where images might be cached or slow to load
-    useEffect(() => {
-      if (imageUrl && !loadEndCalledRef.current) {
-        // For cached images, call immediately
-        const immediateTimeout = setTimeout(() => {
-          if (!loadEndCalledRef.current) {
-            loadEndCalledRef.current = true;
-            onLoadEnd?.();
-          }
-        }, 100); // Very short delay to allow onLoad to fire first if it's going to
-
-        return () => clearTimeout(immediateTimeout);
-      }
-    }, [imageUrl, onLoadEnd]);
 
     const animatedStyle = useAnimatedStyle(() => ({
       transform: [{ scale: scale.value }],
     }));
-
-    const handleLoadEnd = () => {
-      if (!loadEndCalledRef.current) {
-        loadEndCalledRef.current = true;
-        onLoadEnd?.();
-      }
-    };
-
-    const handleError = () => {
-      // Still call onLoadEnd to stop tracking view changes
-      if (!loadEndCalledRef.current) {
-        loadEndCalledRef.current = true;
-        onLoadEnd?.();
-      }
-    };
 
     const containerStyle = [
       styles.cluster,
@@ -95,19 +40,41 @@ const ClusterMarker = React.memo(
 
     const ClusterContainer = Platform.OS === 'ios' ? Animated.View : View;
 
+    const borderWidth = 2;
+    const innerSize = size - borderWidth * 2;
+    const innerRadius = innerSize / 2;
+
+    const imageStyle = {
+      height: innerSize,
+      width: innerSize,
+      borderRadius: innerRadius,
+    };
+
+    const renderImage = () => {
+      if (!imageUrl) return null;
+
+      if (Platform.OS === 'android') {
+        // Use native MarkerImage for proper drawable rendering in markers
+        return <MarkerImage source={imageUrl} style={imageStyle} />;
+      }
+
+      // Use FastImage on iOS for better caching and performance
+      return (
+        <FastImage
+          source={{ uri: imageUrl, priority: FastImage.priority.high }}
+          style={imageStyle}
+          resizeMode={FastImage.resizeMode.cover}
+        />
+      );
+    };
+
     return (
       <ClusterContainer style={Platform.OS === 'ios' ? [...containerStyle, animatedStyle] : containerStyle}>
-        {imageUrl ? (
-          <FastImage
-            source={{ uri: imageUrl, priority: FastImage.priority.high }}
-            style={{ height: size, width: size, borderRadius }}
-            resizeMode={FastImage.resizeMode.cover}
-            onLoad={handleLoadEnd}
-            onError={handleError}
-          />
-        ) : null}
-        <View style={[styles.overlay, { height: size, width: size, borderRadius }]} />
-        <Text style={styles.clusterText} allowFontScaling={false}>{pointCount}</Text>
+        {renderImage()}
+        <View style={[styles.overlay, { height: innerSize, width: innerSize, borderRadius: innerRadius }]} />
+        <Text style={styles.clusterText} allowFontScaling={false}>
+          {pointCount}
+        </Text>
       </ClusterContainer>
     );
   },
@@ -134,6 +101,8 @@ const styles = StyleSheet.create({
   },
   clusterText: {
     position: 'absolute',
+    left: 0,
+    right: 0,
     color: Theme.colors.white,
     fontSize: Theme.fonts.fontSize.h6,
     fontFamily: Theme.fonts.fontFamily.semibold,

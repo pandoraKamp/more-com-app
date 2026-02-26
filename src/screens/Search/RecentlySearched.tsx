@@ -1,9 +1,9 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { Dimensions, FlatList, Image, Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
 import FastImage from 'react-native-fast-image';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { cancelAnimation, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useNavigation } from '@react-navigation/native';
 import Config from 'react-native-config';
 
@@ -19,22 +19,23 @@ import { Theme } from '@theme';
 const SWIPE_THRESHOLD = -80;
 const SCREEN_WIDTH = Dimensions.get('window').width;
 
-const SwipeableItem = ({ children, onDelete }: { children: React.ReactNode; onDelete: () => void }) => {
+const SwipeableItem = ({ children, onDelete, itemId }: { children: React.ReactNode; onDelete: () => void; itemId: string | number }) => {
   const translateX = useSharedValue(0);
-  const itemHeight = useSharedValue(56);
-  const opacity = useSharedValue(1);
-  const isDeleting = useSharedValue(false);
+  const itemHeight = useSharedValue<number | null>(null);
+
+  useEffect(() => {
+    cancelAnimation(translateX);
+    translateX.value = withTiming(0, { duration: 0 });
+    itemHeight.value = null;
+  }, [itemId]);
 
   const handleDelete = useCallback(() => {
     onDelete();
   }, [onDelete]);
 
   const panGesture = Gesture.Pan()
-    .activeOffsetX([-10, 10000])
-    .failOffsetY([-10, 10])
-    .onStart(() => {
-      isDeleting.value = false;
-    })
+    .activeOffsetX([-10, 10])
+    .failOffsetY([-5, 5])
     .onUpdate((event) => {
       // Only allow left swipe
       if (event.translationX < 0) {
@@ -44,14 +45,14 @@ const SwipeableItem = ({ children, onDelete }: { children: React.ReactNode; onDe
     .onEnd((event) => {
       if (event.translationX < SWIPE_THRESHOLD || event.velocityX < -500) {
         // Swipe past threshold or fast swipe - slide off and delete
-        isDeleting.value = true;
-        translateX.value = withTiming(-SCREEN_WIDTH, { duration: 250 });
-        itemHeight.value = withTiming(0, { duration: 250 });
-        opacity.value = withTiming(0, { duration: 250 }, (finished) => {
+        translateX.value = withTiming(-SCREEN_WIDTH, { duration: 200 }, (finished) => {
           if (finished) {
             runOnJS(handleDelete)();
           }
         });
+        if (itemHeight.value !== null) {
+          itemHeight.value = withTiming(0, { duration: 200 });
+        }
       } else {
         // Snap back
         translateX.value = withSpring(0, { damping: 20, stiffness: 200 });
@@ -63,17 +64,24 @@ const SwipeableItem = ({ children, onDelete }: { children: React.ReactNode; onDe
     backgroundColor: Theme.colors.grey[300],
   }));
 
-  const containerStyle = useAnimatedStyle(() => ({
-    height: itemHeight.value,
-    opacity: opacity.value,
+  const deleteBackgroundStyle = useAnimatedStyle(() => ({
+    // Show bin when swiping left, hide when sliding off screen
+    opacity: translateX.value < 0 && translateX.value > -200
+      ? Math.min(-translateX.value / 80, 1)
+      : 0,
   }));
 
-  const deleteBackgroundStyle = useAnimatedStyle(() => ({
-    opacity: translateX.value < 0 ? Math.min(-translateX.value / 80, 1) : 0,
+  const containerStyle = useAnimatedStyle(() => ({
+    height: itemHeight.value !== null ? itemHeight.value : undefined,
+    overflow: 'hidden' as const,
   }));
 
   return (
-    <Animated.View style={containerStyle} style={{ overflow: 'hidden' }}>
+    <Animated.View style={containerStyle} onLayout={(e) => {
+      if (itemHeight.value === null) {
+        itemHeight.value = e.nativeEvent.layout.height;
+      }
+    }}>
       <View style={{ position: 'relative', overflow: 'hidden' }}>
         <Animated.View style={[styles.deleteBackground, deleteBackgroundStyle]}>
           <View style={styles.deleteButton}>
@@ -127,11 +135,15 @@ const RecentlySearched = () => {
   const handleDelete = useCallback(
     (item: number | { resultId: number }) => {
       const itemId = typeof item === 'number' ? item : item.resultId;
-      recentlySearchedEvents.includes(itemId)
-        ? setRecentlySearchedEvents((prev) => prev.filter((eventId) => eventId !== itemId))
-        : setRecentlySearchedVenues((prev) => prev.filter((venue) => venue.resultId !== itemId));
+      if (recentlySearchedEvents.includes(itemId)) {
+        setRecentlySearchedEvents(recentlySearchedEvents.filter((eventId) => eventId !== itemId));
+      } else if (recentlySearchedVenues.some((venue) => venue.resultId === itemId)) {
+        setRecentlySearchedVenues(recentlySearchedVenues.filter((venue) => venue.resultId !== itemId));
+      } else {
+        setRecentlySearchedArtists(recentlySearchedArtists.filter((artist) => artist.resultId !== itemId));
+      }
     },
-    [recentlySearchedEvents, setRecentlySearchedEvents, setRecentlySearchedVenues],
+    [recentlySearchedEvents, recentlySearchedVenues, recentlySearchedArtists, setRecentlySearchedEvents, setRecentlySearchedVenues, setRecentlySearchedArtists],
   );
 
   const renderEventItem = useCallback(
@@ -142,6 +154,7 @@ const RecentlySearched = () => {
       const date = getEventDate(event.dates, selectedLanguage.code);
       return (
         <SwipeableItem
+          itemId={item}
           onDelete={() => {
             Keyboard.dismiss();
             handleDelete(item);
@@ -184,6 +197,7 @@ const RecentlySearched = () => {
 
       return (
         <SwipeableItem
+          itemId={typeof item === 'number' ? item : item.resultId}
           onDelete={() => {
             Keyboard.dismiss();
             handleDelete(item);
@@ -227,6 +241,7 @@ const RecentlySearched = () => {
 
       return (
         <SwipeableItem
+          itemId={item.resultId}
           onDelete={() => {
             Keyboard.dismiss();
             handleDelete(item);

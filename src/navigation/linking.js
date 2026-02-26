@@ -57,7 +57,6 @@ export const linking = {
       '/tickets/bolivar',
       '/tickets/sports/basket',
       '/tickets/sports/football',
-      '/tickets/city/thessaloniki',
       '/tickets/new-feature',
       '/mainnavigation',
       '/feed/',
@@ -107,6 +106,34 @@ export const linking = {
       };
     }
 
+    // Handle user/account URLs: /{locale}/user/account/ OR /user/account/
+    // Example: /gr-el/user/account/ or /user/account/
+    const userAccountMatch = path.match(/^\/?([a-z]{2}-[a-z]{2}\/)?user\/account\/?(?:\?.*)?$/i);
+    if (userAccountMatch) {
+      console.log('🔗 User account URL → navigating to Profile tab');
+      return {
+        routes: [
+          {
+            name: 'App',
+            state: {
+              routes: [
+                {
+                  name: 'ProfileStack',
+                  state: {
+                    routes: [
+                      {
+                        name: 'Profile',
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      };
+    }
+
     // Handle artist URLs: /{locale}/artists/{artist-slug} OR /artists/{artist-slug}
     // Example: /gr-el/artists/nalyssa-green/ or /artists/nalyssa-green/
     const localizedArtistMatch = path.match(/^\/?[a-z]{2}-[a-z]{2}\/artists\/(.+?)(?:\?.*)?$/i);
@@ -131,6 +158,43 @@ export const linking = {
                         name: 'EventDetails',
                         params: {
                           artist: artistSlug,
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      };
+    }
+
+    // Handle order-details URLs: /{locale}/order-details/{orderId} OR /order-details/{orderId}
+    // Example: /gr-el/order-details/fadb1d3f-7244-420f-b551-0cc04e886ca6 or /order-details/fadb1d3f-7244-420f-b551-0cc04e886ca6
+    const localizedOrderMatch = path.match(/^\/?[a-z]{2}-[a-z]{2}\/order-details\/([^/?]+)\/?(?:\?.*)?$/i);
+    const nonLocalizedOrderMatch = path.match(/^\/?order-details\/([^/?]+)\/?(?:\?.*)?$/i);
+    const orderMatch = localizedOrderMatch || nonLocalizedOrderMatch;
+
+    if (orderMatch) {
+      const orderId = orderMatch[1].replace(/\/$/, ''); // Remove trailing slash
+      console.log('🔗 Order details URL → navigating to EventDetails with order:', orderId);
+
+      return {
+        routes: [
+          {
+            name: 'App',
+            state: {
+              routes: [
+                {
+                  name: 'SearchStack',
+                  state: {
+                    routes: [
+                      {
+                        name: 'EventDetails',
+                        params: {
+                          category: 'order-details',
+                          eventGroupId: orderId,
                         },
                       },
                     ],
@@ -179,20 +243,165 @@ export const linking = {
       };
     }
 
+    // Handle city URLs: /{locale}/tickets/city/{cityName}/ OR /tickets/city/{cityName}/
+    // Example: /gr-el/tickets/city/Thessaloniki/ or /tickets/city/Thessaloniki/
+    // Maps to ExploreScreen with selectedKeyWord (city name lowercase)
+    // Note: selectedCity ID mapping would need to be handled by the ExploreScreen or a lookup
+    const localizedCityMatch = path.match(/^\/?[a-z]{2}-[a-z]{2}\/tickets\/city\/([^/?]+)\/?(?:\?.*)?$/i);
+    const nonLocalizedCityMatch = path.match(/^\/?tickets\/city\/([^/?]+)\/?(?:\?.*)?$/i);
+    const cityMatch = localizedCityMatch || nonLocalizedCityMatch;
+
+    if (cityMatch) {
+      const cityName = cityMatch[1].replace(/\/$/, ''); // Remove trailing slash
+      console.log('🔗 City URL → navigating to ExploreScreen with city:', cityName);
+
+      return {
+        routes: [
+          {
+            name: 'App',
+            state: {
+              routes: [
+                {
+                  name: 'SearchStack',
+                  state: {
+                    routes: [
+                      {
+                        name: 'ExploreScreen',
+                        params: {
+                          categoryId: 'all',
+                          selectedKeyWord: cityName.toLowerCase(),
+                          // Note: selectedCity ID needs to be resolved by ExploreScreen or passed if known
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      };
+    }
+
+    // Handle tags URLs: /{locale}/tickets/?tags={tagName} OR /tickets/?tags={tagName}
+    // Example: /gr-el/tickets/?tags=valentinesday or /tickets/?tags=valentinesday
+    // Maps to ExploreScreen with selectedTag and selectedKeyWord
+    const localizedTagsMatch = path.match(/^\/?[a-z]{2}-[a-z]{2}\/tickets\/?\?.*tags=([^&]+)/i);
+    const nonLocalizedTagsMatch = path.match(/^\/?tickets\/?\?.*tags=([^&]+)/i);
+    const tagsMatch = localizedTagsMatch || nonLocalizedTagsMatch;
+
+    if (tagsMatch) {
+      const tagName = tagsMatch[1];
+      console.log('🔗 Tags URL → navigating to ExploreScreen with tag:', tagName);
+
+      return {
+        routes: [
+          {
+            name: 'App',
+            state: {
+              routes: [
+                {
+                  name: 'SearchStack',
+                  state: {
+                    routes: [
+                      {
+                        name: 'ExploreScreen',
+                        params: {
+                          categoryId: 'all',
+                          selectedTag: tagName,
+                          selectedKeyWord: tagName,
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      };
+    }
+
+    // Handle special category/landing pages that need custom mappings to ExploreScreen
+    // These must be checked BEFORE the generic webUrlMatch handler
+    const specialCategoryMappings = [
+      {
+        // /tickets/child/ → explore/all with children tag
+        pattern: /^\/?(?:[a-z]{2}-[a-z]{2}\/)?tickets\/child\/?(?:\?.*)?$/i,
+        params: { categoryId: 'all', selectedTag: 'children', selectedKeyWord: 'kids' },
+      },
+      {
+        // /tickets/stand-up-comedy/ → explore/standupcomedy
+        pattern: /^\/?(?:[a-z]{2}-[a-z]{2}\/)?tickets\/stand-up-comedy\/?(?:\?.*)?$/i,
+        params: { categoryId: 'standupcomedy', selectedKeyWord: 'standupcomedy' },
+      },
+      {
+        // /tickets/offers/ → explore/all with offer tag
+        pattern: /^\/?(?:[a-z]{2}-[a-z]{2}\/)?tickets\/offers\/?(?:\?.*)?$/i,
+        params: { categoryId: 'all', selectedTag: 'offer', selectedKeyWord: 'offers' },
+      },
+      {
+        // /tickets/music/techno-house-parties/ → explore/music with techno subcategories
+        pattern: /^\/?(?:[a-z]{2}-[a-z]{2}\/)?tickets\/music\/techno-house-parties\/?(?:\?.*)?$/i,
+        params: {
+          categoryId: 'music',
+          selectedKeyWord: 'techno',
+          subCategoryIds: ['musictechno', 'musicindustrial', 'musichouse', 'musictrance'],
+        },
+      },
+    ];
+
+    for (const mapping of specialCategoryMappings) {
+      if (mapping.pattern.test(path)) {
+        console.log('🔗 Special category URL → navigating to ExploreScreen with:', mapping.params);
+        return {
+          routes: [
+            {
+              name: 'App',
+              state: {
+                routes: [
+                  {
+                    name: 'SearchStack',
+                    state: {
+                      routes: [
+                        {
+                          name: 'ExploreScreen',
+                          params: mapping.params,
+                        },
+                      ],
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        };
+      }
+    }
+
     // Handle web URLs: /{locale}/tickets/{category}/... OR /tickets/{category}/...
     // Matches both localized (e.g., /gr-el/tickets/music/...) and non-localized (e.g., /tickets/music/...)
+    // Also matches /tickets/ with no category (zero or more characters after tickets/)
     // Example: /gr-el/tickets/music/festival/release-athens-2026/megadeth/sepultura/
     // Example: /tickets/music/festival/release-athens-2026/megadeth/sepultura/
-    const localizedWebUrlMatch = path.match(/^\/?[a-z]{2}-[a-z]{2}\/tickets\/(.+?)(?:\?.*)?$/i);
-    const nonLocalizedWebUrlMatch = path.match(/^\/?tickets\/(.+?)(?:\?.*)?$/i);
+    // Example: /gr-el/tickets/ or /tickets/
+    const localizedWebUrlMatch = path.match(/^\/?[a-z]{2}-[a-z]{2}\/tickets\/(.*?)(?:\?.*)?$/i);
+    const nonLocalizedWebUrlMatch = path.match(/^\/?tickets\/(.*?)(?:\?.*)?$/i);
     const webUrlMatch = localizedWebUrlMatch || nonLocalizedWebUrlMatch;
 
     if (webUrlMatch) {
       const fullPath = webUrlMatch[1]; // everything after "tickets/"
       const segments = fullPath.split('/').filter(Boolean);
 
+      // Normalize category spelling variants (British → American)
+      // Apply this normalization early so it works for all segment lengths
+      const categoryNormalization = {
+        'theatre': 'theater',
+      };
+
       if (segments.length >= 2) {
-        const category = segments[0]; // e.g., "music"
+        const rawCategory = segments[0];
+        const category = categoryNormalization[rawCategory] || rawCategory; // e.g., "music"
         const eventGroupId = segments.slice(1).join('/'); // e.g., "festival/release-athens-2026/megadeth/sepultura"
 
         console.log('🔗 Web URL transformed → category:', category, 'eventGroupId:', eventGroupId);
@@ -221,7 +430,8 @@ export const linking = {
         };
       } else if (segments.length === 1) {
         // Only category, no event - go to explore with that category
-        const category = segments[0];
+        const rawCategory = segments[0];
+        const category = categoryNormalization[rawCategory] || rawCategory;
         console.log('🔗 Web URL (category only) → category:', category);
 
         return {
@@ -237,6 +447,32 @@ export const linking = {
                         {
                           name: 'ExploreScreen',
                           params: { categoryId: category },
+                        },
+                      ],
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        };
+      } else if (segments.length === 0) {
+        // No segments - just /tickets/ - go to explore with "all" category
+        console.log('🔗 Web URL (no category) → navigating to ExploreScreen with categoryId: all');
+
+        return {
+          routes: [
+            {
+              name: 'App',
+              state: {
+                routes: [
+                  {
+                    name: 'SearchStack',
+                    state: {
+                      routes: [
+                        {
+                          name: 'ExploreScreen',
+                          params: { categoryId: 'all' },
                         },
                       ],
                     },

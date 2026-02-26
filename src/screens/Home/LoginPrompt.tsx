@@ -26,7 +26,7 @@ const LoginPrompt = forwardRef<ActionSheetRef, LoginPromptProps>((props, ref) =>
         gestureEnabled
         indicatorStyle={styles.indicator}
         onClose={onDismiss}
-        safeAreaInsets={{ top: 0, bottom: 0, left: 0, right: 0 }}
+        useBottomSafeAreaPadding={false}
       >
         <View style={styles.container}>
           <Spacer spacing={24} />

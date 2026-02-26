@@ -5,6 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import Config from 'react-native-config';
 
 import { useUserStore } from '@store';
+import { safeNavigate } from '../../helpers/safeNavigation';
 
 import Spacer from '@components/Spacer';
 import OrderDetails from './OrderDetails';

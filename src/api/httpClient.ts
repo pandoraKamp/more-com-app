@@ -183,14 +183,26 @@ const handle401Error = async <T = any>(
 
 export const httpClient = {
   get: async <T = any>(url: string, config?: AxiosRequestConfig): Promise<{ data: T }> => {
-    await handleTokenRefresh(url, config);
+    // Initialize config and headers if they don't exist
+    const requestConfig = config || {};
+    if (!requestConfig.headers) {
+      requestConfig.headers = {};
+    }
+
+    await handleTokenRefresh(url, requestConfig);
+
+    // Add authorization token if available and not skipped
+    const { tokens } = useAuthStore.getState();
+    if (tokens?.accessToken && !url?.includes('/token-signin') && !url?.includes('/oauth/')) {
+      requestConfig.headers.Authorization = `Bearer ${tokens.accessToken}`;
+    }
 
     if (isAndroid) {
       try {
         logNativeRequest('GET', url);
         const response = await NativeHttpClient.get<T>(url, {
-          headers: config?.headers as Record<string, string>,
-          params: config?.params as Record<string, any>,
+          headers: requestConfig.headers as Record<string, string>,
+          params: requestConfig.params as Record<string, any>,
         });
         logNativeResponse('GET', url, response);
         return response;
@@ -199,26 +211,38 @@ export const httpClient = {
         // Try to handle 401 and retry with native client
         return handle401Error(error, () =>
           NativeHttpClient.get<T>(url, {
-            headers: config?.headers as Record<string, string>,
-            params: config?.params as Record<string, any>,
+            headers: requestConfig.headers as Record<string, string>,
+            params: requestConfig.params as Record<string, any>,
           })
         ).catch((nativeError) => {
           console.log('Native HTTP failed, falling back to axios:', nativeError);
-          return axios.get<T>(url, config);
+          return axios.get<T>(url, requestConfig);
         });
       }
     }
-    return axios.get<T>(url, config);
+    return axios.get<T>(url, requestConfig);
   },
 
   post: async <T = any>(url: string, data?: any, config?: AxiosRequestConfig): Promise<{ data: T }> => {
-    await handleTokenRefresh(url, config);
+    // Initialize config and headers if they don't exist
+    const requestConfig = config || {};
+    if (!requestConfig.headers) {
+      requestConfig.headers = {};
+    }
+
+    await handleTokenRefresh(url, requestConfig);
+
+    // Add authorization token if available and not skipped
+    const { tokens } = useAuthStore.getState();
+    if (tokens?.accessToken && !url?.includes('/token-signin') && !url?.includes('/oauth/')) {
+      requestConfig.headers.Authorization = `Bearer ${tokens.accessToken}`;
+    }
 
     if (isAndroid) {
       try {
         logNativeRequest('POST', url, data);
         const response = await NativeHttpClient.post<T>(url, data, {
-          headers: config?.headers as Record<string, string>,
+          headers: requestConfig.headers as Record<string, string>,
         });
         logNativeResponse('POST', url, response);
         return response;
@@ -226,25 +250,37 @@ export const httpClient = {
         logNativeError('POST', url, error);
         return handle401Error(error, () =>
           NativeHttpClient.post<T>(url, data, {
-            headers: config?.headers as Record<string, string>,
+            headers: requestConfig.headers as Record<string, string>,
           })
         ).catch((nativeError) => {
           console.log('Native HTTP failed, falling back to axios:', nativeError);
-          return axios.post<T>(url, data, config);
+          return axios.post<T>(url, data, requestConfig);
         });
       }
     }
-    return axios.post<T>(url, data, config);
+    return axios.post<T>(url, data, requestConfig);
   },
 
   put: async <T = any>(url: string, data?: any, config?: AxiosRequestConfig): Promise<{ data: T }> => {
-    await handleTokenRefresh(url, config);
+    // Initialize config and headers if they don't exist
+    const requestConfig = config || {};
+    if (!requestConfig.headers) {
+      requestConfig.headers = {};
+    }
+
+    await handleTokenRefresh(url, requestConfig);
+
+    // Add authorization token if available and not skipped
+    const { tokens } = useAuthStore.getState();
+    if (tokens?.accessToken && !url?.includes('/token-signin') && !url?.includes('/oauth/')) {
+      requestConfig.headers.Authorization = `Bearer ${tokens.accessToken}`;
+    }
 
     if (isAndroid) {
       try {
         logNativeRequest('PUT', url, data);
         const response = await NativeHttpClient.put<T>(url, data, {
-          headers: config?.headers as Record<string, string>,
+          headers: requestConfig.headers as Record<string, string>,
         });
         logNativeResponse('PUT', url, response);
         return response;
@@ -252,25 +288,37 @@ export const httpClient = {
         logNativeError('PUT', url, error);
         return handle401Error(error, () =>
           NativeHttpClient.put<T>(url, data, {
-            headers: config?.headers as Record<string, string>,
+            headers: requestConfig.headers as Record<string, string>,
           })
         ).catch((nativeError) => {
           console.log('Native HTTP failed, falling back to axios:', nativeError);
-          return axios.put<T>(url, data, config);
+          return axios.put<T>(url, data, requestConfig);
         });
       }
     }
-    return axios.put<T>(url, data, config);
+    return axios.put<T>(url, data, requestConfig);
   },
 
   delete: async <T = any>(url: string, config?: AxiosRequestConfig): Promise<{ data: T }> => {
-    await handleTokenRefresh(url, config);
+    // Initialize config and headers if they don't exist
+    const requestConfig = config || {};
+    if (!requestConfig.headers) {
+      requestConfig.headers = {};
+    }
+
+    await handleTokenRefresh(url, requestConfig);
+
+    // Add authorization token if available and not skipped
+    const { tokens } = useAuthStore.getState();
+    if (tokens?.accessToken && !url?.includes('/token-signin') && !url?.includes('/oauth/')) {
+      requestConfig.headers.Authorization = `Bearer ${tokens.accessToken}`;
+    }
 
     if (isAndroid) {
       try {
         logNativeRequest('DELETE', url);
         const response = await NativeHttpClient.delete<T>(url, {
-          headers: config?.headers as Record<string, string>,
+          headers: requestConfig.headers as Record<string, string>,
         });
         logNativeResponse('DELETE', url, response);
         return response;
@@ -278,15 +326,15 @@ export const httpClient = {
         logNativeError('DELETE', url, error);
         return handle401Error(error, () =>
           NativeHttpClient.delete<T>(url, {
-            headers: config?.headers as Record<string, string>,
+            headers: requestConfig.headers as Record<string, string>,
           })
         ).catch((nativeError) => {
           console.log('Native HTTP failed, falling back to axios:', nativeError);
-          return axios.delete<T>(url, config);
+          return axios.delete<T>(url, requestConfig);
         });
       }
     }
-    return axios.delete<T>(url, config);
+    return axios.delete<T>(url, requestConfig);
   },
 };
 

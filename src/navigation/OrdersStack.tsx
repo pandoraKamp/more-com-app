@@ -27,6 +27,8 @@ export default function OrdersStack() {
         component={OrderHistory}
         options={{
           animation: 'none',
+          // Freeze screen when not focused to prevent ScreenStack crashes on Samsung devices
+          freezeOnBlur: true,
         }}
       />
       <Stack.Screen
@@ -34,6 +36,7 @@ export default function OrdersStack() {
         component={EventDetailsScreen}
         options={{
           animation: 'none',
+          freezeOnBlur: true,
         }}
       />
       <Stack.Screen

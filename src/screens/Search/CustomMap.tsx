@@ -1,12 +1,11 @@
-import React, { forwardRef, useCallback, useMemo, useRef, useEffect } from 'react';
+import React, { forwardRef, useCallback, useMemo, useRef, useEffect, useState } from 'react';
 import { Platform, StyleSheet, Dimensions } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import MapView from 'react-native-map-clustering';
 import { Marker } from 'react-native-maps';
-
 import { useEventStore } from '@store';
 
 import CustomUserMarker from '@screens/Search/CustomUserMarker';
-import HuaweiMap from './HuaweiMap';
 import EventMarker from './EventMarker';
 import ClusterMarker from './ClusterMarker';
 
@@ -49,14 +48,28 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   const justPressedMarkerRef = useRef(false);
   const isMountedRef = useRef(true);
   const swipeCheckIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const swipeCheckCleanupTimerRef = useRef<NodeJS.Timeout | null>(null);
   const miscTimersRef = useRef<NodeJS.Timeout[]>([]);
   const isAnimatingRef = useRef(false); // Prevents concurrent animateToRegion calls
+  const isClusterExpandingRef = useRef(false); // Prevents selection clear during cluster expansion
+  const clusterRenderCountRef = useRef(0); // DEBUG: Track cluster renders per region change
+  const lastRegionChangeTimeRef = useRef(0); // DEBUG: Track when region last changed
+  const justOpenedCarouselRef = useRef(false); // Prevents recalculation right after opening carousel
+  const justAdjustedMapRef = useRef(false); // Prevents recalculation right after map adjustment
+  const lastMarkerPressTimeRef = useRef(0); // Track last marker press time for debouncing
 
   const SCREEN_HEIGHT = Dimensions.get('window').height;
-  const SCREEN_WIDTH = Dimensions.get('window').width;
   const [mapIsReallyReady, setMapIsReallyReady] = React.useState(false);
-  const [loadedMarkers, setLoadedMarkers] = React.useState<Set<number>>(new Set());
-  const [loadedClusters, setLoadedClusters] = React.useState<Set<string>>(new Set());
+  const [mapKey, setMapKey] = useState(0);
+
+  // Force map re-render when screen regains focus after being in different stack
+  // This fixes markers not appearing when returning from HomeScreen
+  useFocusEffect(
+    useCallback(() => {
+      // Increment mapKey to force MapView remount
+      setMapKey((prev) => prev + 1);
+    }, [])
+  );
 
   const handleMapReady = () => {
     // Wait one frame so the GL surface is actually mounted
@@ -72,9 +85,15 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   // Carousel occupies bottom area:
   // - Carousel height: 110-120px (Platform dependent)
   // - Bottom offset: 40px
-  // - Bottom safe area: varies by device (~34px on iPhone with notch)
-  // Total: ~190-200px to be safe
-  const CAROUSEL_ZONE_HEIGHT = 200;
+  // - Bottom safe area: varies by device (~34px on iPhone with notch, can be 50+ on newer devices)
+  // - Extra buffer for safety: 70px
+  // Total: ~280px to be more conservative and prevent markers behind carousel from appearing
+  const CAROUSEL_ZONE_HEIGHT = 250;
+  // Header occupies top area:
+  // - Safe area top (notch/dynamic island): varies by device
+  // - Search header height: ~50-60px
+  // Total: ~100-120px to be safe
+  const HEADER_ZONE_HEIGHT = 120;
   // Consider a marker at edge if it's in the outer 20% of visible screen
   const EDGE_THRESHOLD = 0.2;
 
@@ -87,6 +106,8 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       const venueId = event.venueId;
       if (!venues.byId[venueId]) return [];
       const venue = venues.byId[venueId];
+      // Skip events with undefined coordinates
+      if (venue.latitude == null || venue.longitude == null) return [];
       return {
         eventId,
         venueId,
@@ -98,7 +119,13 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     });
   }, []);
 
-  const handleRegionChangeGeneric = (latitude, longitude, latitudeDelta, longitudeDelta) => {
+  const handleRegionChangeGeneric = (
+    latitude,
+    longitude,
+    latitudeDelta,
+    longitudeDelta,
+    overrideSelectedEventId?: number | null,
+  ) => {
     // Calculate visible area
     // Only exclude markers behind the carousel if carousel is actually visible
 
@@ -111,8 +138,19 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     // Calculate effective min latitude based on carousel visibility
     let effectiveLatMin = latMin;
 
-    // Only exclude bottom area if carousel is visible (selectedEventId exists)
-    if (selectedEventId) {
+    // Use override if provided (for cases where state hasn't updated yet), otherwise use current selectedEventId
+    const effectiveSelectedEventId = overrideSelectedEventId !== undefined ? overrideSelectedEventId : selectedEventId;
+
+    // Exclude bottom area (carousel zone) if:
+    // 1. Carousel is visible (selectedEventId exists), OR
+    // 2. A marker press is in progress (carousel is about to open)
+    // This prevents markers behind the carousel from being included in visible events
+    // Use explicit null/undefined check to handle eventId = 0
+    const shouldExcludeCarouselZone =
+      (effectiveSelectedEventId !== null && effectiveSelectedEventId !== undefined) ||
+      isMarkerPressRef.current;
+
+    if (shouldExcludeCarouselZone) {
       const carouselScreenPercentage = CAROUSEL_ZONE_HEIGHT / SCREEN_HEIGHT;
       const carouselLatRange = latitudeDelta * carouselScreenPercentage;
       effectiveLatMin = latMin + carouselLatRange;
@@ -126,7 +164,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       }
       const venueId = event.venueId;
       const venue = venues.byId[venueId];
-      if (!venue) {
+      if (!venue || venue.latitude == null || venue.longitude == null) {
         return false;
       }
       // Use effectiveLatMin (includes full screen if carousel hidden, excludes bottom if visible)
@@ -139,22 +177,9 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       return isVisible;
     });
 
-    console.log(`[CustomMap] 📍 Visible events calculation:`, {
-      totalEventsInStore: events.ids.length,
-      visibleCount: visibleEventIds.length,
-      visibleIds: visibleEventIds.slice(0, 5),
-      selectedEventId,
-    });
-
     const visibleSet = new Set(visibleEventIds);
     const stillVisible = props.visibleEvents.filter((id) => visibleSet.has(id));
     const newVisible = [...visibleSet].filter((id) => !stillVisible.includes(id));
-
-    console.log(`[CustomMap] 🔄 Events update:`, {
-      stillVisible: stillVisible.length,
-      newVisible: newVisible.length,
-      previousTotal: props.visibleEvents.length,
-    });
 
     // If no visible events found, clear them (unless we're in the middle of a map adjustment or marker press)
     if (visibleEventIds.length === 0) {
@@ -163,8 +188,9 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
         return;
       }
       setVisibleEvents([]);
-      if (selectedEventId) {
+      if (effectiveSelectedEventId) {
         setSelectedEventId(null);
+        setShowEvents(false);
       }
       return;
     }
@@ -216,27 +242,92 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     // Don't clear during:
     // 1. Map adjustments (edge marker centering)
     // 2. Marker press (user just tapped a marker)
-    // 3. When the selected event just became not visible (might be temporary during animation)
+    // 3. Animation in progress (map is moving)
     const shouldClearSelection =
       !isAdjustingRef.current &&
       !isMarkerPressRef.current &&
+      !isAnimatingRef.current &&
+      !isClusterExpandingRef.current &&
       finalVisible.length > 0 &&
-      selectedEventId &&
-      !finalVisible.includes(selectedEventId) &&
-      // Only clear if the selected event was also not visible in the previous frame
-      !props.visibleEvents.includes(selectedEventId);
+      effectiveSelectedEventId &&
+      !finalVisible.includes(effectiveSelectedEventId);
+
+    // Limit the number of events in crowded areas to prevent carousel flickering
+    // When there are too many events (large clusters), show only the closest ones to the selected event
+    // Reduced to 40 for smoother carousel performance and less flickering
+    const MAX_CAROUSEL_EVENTS = 40;
+    let limitedVisible = finalVisible;
+
+    if (finalVisible.length > MAX_CAROUSEL_EVENTS && effectiveSelectedEventId) {
+      // Find the selected event's venue to calculate distances
+      const selectedEvent = events.byId[effectiveSelectedEventId];
+      const selectedVenue = selectedEvent?.venueId ? venues.byId[selectedEvent.venueId] : null;
+
+      if (selectedVenue && selectedVenue.latitude != null && selectedVenue.longitude != null) {
+        const selectedLat = Number(selectedVenue.latitude);
+        const selectedLng = Number(selectedVenue.longitude);
+
+        // Sort events by distance to selected event
+        const eventsWithDistance = finalVisible.map((eventId) => {
+          const event = events.byId[eventId];
+          const venue = event?.venueId ? venues.byId[event.venueId] : null;
+
+          if (!venue || venue.latitude == null || venue.longitude == null) {
+            return { eventId, distance: Infinity };
+          }
+
+          const lat = Number(venue.latitude);
+          const lng = Number(venue.longitude);
+          const distance = Math.sqrt(
+            Math.pow(lat - selectedLat, 2) + Math.pow(lng - selectedLng, 2)
+          );
+
+          return { eventId, distance };
+        });
+
+        // Sort by distance and take the closest MAX_CAROUSEL_EVENTS
+        eventsWithDistance.sort((a, b) => a.distance - b.distance);
+        limitedVisible = eventsWithDistance.slice(0, MAX_CAROUSEL_EVENTS).map((item) => item.eventId);
+
+      }
+    }
 
     if (shouldClearSelection) {
       setSelectedEventId(null);
       setShowEvents(false);
+      // Always update when clearing selection
+      setVisibleEvents(limitedVisible);
+      return;
     }
 
-    setVisibleEvents(finalVisible);
+    // Only update visible events if the array has actually changed OR if we have an override (marker press/carousel open)
+    // This prevents unnecessary re-renders when moving the map, but allows updates when selection changes
+    const hasChanged =
+      limitedVisible.length !== props.visibleEvents.length ||
+      limitedVisible.some((id, index) => id !== props.visibleEvents[index]);
+
+    // Always update if we have an overrideSelectedEventId (marker just pressed/carousel just opened)
+    const forceUpdate = overrideSelectedEventId !== undefined;
+
+    if (hasChanged || forceUpdate) {
+      setVisibleEvents(limitedVisible);
+    }
   };
+
+  const previousRegionRef = useRef<any>(null);
 
   const handleRegionChange = (region) => {
     const { latitude, longitude, latitudeDelta, longitudeDelta } = region;
+    const previousRegion = previousRegionRef.current;
     currentRegionRef.current = region;
+    previousRegionRef.current = region;
+
+    // DEBUG: Log region change with approximate zoom level
+    // Zoom level approximation: zoom = log2(360 / latitudeDelta)
+    const approxZoom = Math.log2(360 / latitudeDelta);
+    const prevClusterCount = clusterRenderCountRef.current;
+    clusterRenderCountRef.current = 0; // Reset for new region
+    lastRegionChangeTimeRef.current = Date.now();
 
     // Don't calculate visible events until user location is available
     // This prevents carousel from appearing before zooming to user location
@@ -262,6 +353,50 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       lastAdjustedEventIdRef.current = null;
     }
 
+    // Skip debounced visible-events update during marker press:
+    // The openCarouselTimer in onMarkerPress calls handleRegionChangeGeneric at the right moment
+    // (after the animation) with the correct selectedEventId override.
+    // Allowing a concurrent debounce here causes a race where visible events update with the
+    // stale selectedEventId, creating an intermediate mis-matched render that flickers the carousel.
+    if (isMarkerPressRef.current) {
+      return;
+    }
+
+    // Skip recalculation immediately after opening carousel to prevent flicker
+    // This is especially important when animating to outlier markers
+    if (justOpenedCarouselRef.current) {
+      return;
+    }
+
+    // Skip recalculation immediately after map adjustment to prevent carousel animation issues
+    // This keeps the visible events stable while the map settles after adjustment
+    if (justAdjustedMapRef.current) {
+      return;
+    }
+
+    // Skip recalculation when carousel is visible and user is just panning slightly (not zooming or panning significantly)
+    // This prevents flickering when the user moves the map slightly while carousel is open
+    if (props.visibleEvents && props.visibleEvents.length > 0 && previousRegion) {
+      // Calculate the change in zoom level (latitudeDelta change)
+      const deltaChange = Math.abs(latitudeDelta - previousRegion.latitudeDelta);
+      const deltaChangePercent = deltaChange / previousRegion.latitudeDelta;
+
+      // Calculate the change in position (latitude/longitude)
+      // Express as a percentage of the visible area
+      const latChange = Math.abs(latitude - previousRegion.latitude);
+      const lngChange = Math.abs(longitude - previousRegion.longitude);
+      const latChangePercent = latChange / latitudeDelta;
+      const lngChangePercent = lngChange / longitudeDelta;
+      const positionChangePercent = Math.max(latChangePercent, lngChangePercent);
+
+      // Skip recalculation only if BOTH zoom and position changes are minor
+      // This allows recalculation when swiping carousel causes map adjustment
+      // Threshold of 8% for position catches edge marker adjustments (~10% movement)
+      if (deltaChangePercent < 0.05 && positionChangePercent < 0.08) {
+        return;
+      }
+    }
+
     // Clear any pending region change
     if (regionChangeTimerRef.current) {
       clearTimeout(regionChangeTimerRef.current);
@@ -284,7 +419,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       if (!event?.venueId) return;
 
       const venue = venues.byId[event.venueId];
-      if (!venue) return;
+      if (!venue || venue.latitude == null || venue.longitude == null) return;
 
       const markerLat = Number(venue.latitude);
       const markerLng = Number(venue.longitude);
@@ -315,13 +450,23 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
         return;
       }
 
-      // Apply a subtle 10% shift to bring edge markers more into view
+      // Apply a shift to bring edge markers more into view
       let newLat = latitude;
       let newLng = longitude;
 
       if (latPercentage > 1 - EDGE_THRESHOLD) {
         // Marker is at top or bottom edge
-        newLat = latitude + (latOffset > 0 ? latitudeDelta * 0.1 : -latitudeDelta * 0.1);
+        if (latOffset > 0) {
+          // Marker is at top edge - account for header height
+          // Calculate how much screen space the header takes up as a percentage
+          const headerScreenPercentage = HEADER_ZONE_HEIGHT / SCREEN_HEIGHT;
+          const headerLatRange = latitudeDelta * headerScreenPercentage;
+          // Shift map up to center marker while clearing header
+          newLat = latitude + headerLatRange + latitudeDelta * 0.05;
+        } else {
+          // Marker is at bottom edge - use standard shift
+          newLat = latitude - latitudeDelta * 0.1;
+        }
       }
 
       if (lngPercentage > 1 - EDGE_THRESHOLD) {
@@ -331,7 +476,12 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
 
       // Apply the subtle adjustment
       // Skip if another animation is in progress to prevent IllegalStateException
-      if (ref.current && isMountedRef.current && !isAnimatingRef.current && (newLat !== latitude || newLng !== longitude)) {
+      if (
+        ref.current &&
+        isMountedRef.current &&
+        !isAnimatingRef.current &&
+        (newLat !== latitude || newLng !== longitude)
+      ) {
         isAdjustingRef.current = true;
         isAnimatingRef.current = true;
 
@@ -342,6 +492,11 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
           longitudeDelta,
         };
 
+        // Recalculate visible events IMMEDIATELY with the new region to prevent carousel flicker
+        // This ensures the carousel only shows events that will be visible after the adjustment
+        // Pass eventId to ensure carousel zone exclusion is applied
+        handleRegionChangeGeneric(newLat, newLng, latitudeDelta, longitudeDelta, eventId);
+
         (ref.current as any).animateToRegion(newRegion, 200); // Quick 200ms animation
 
         // Reset flags after animation completes
@@ -349,6 +504,15 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
           if (isMountedRef.current) {
             isAdjustingRef.current = false;
             isAnimatingRef.current = false;
+
+            // Block recalculations after adjustment to keep carousel stable
+            justAdjustedMapRef.current = true;
+            const adjustedTimer = setTimeout(() => {
+              if (isMountedRef.current) {
+                justAdjustedMapRef.current = false;
+              }
+            }, 1200); // Block for 1200ms to prevent flickering when map settles
+            miscTimersRef.current.push(adjustedTimer);
           }
         }, 400); // 200ms animation + 200ms buffer
         miscTimersRef.current.push(timer);
@@ -384,11 +548,13 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
 
     // If user is actively swiping, queue the adjustment for later
     if (props.isUserSwipingRef?.current) {
-      console.log('[CustomMap] ⏸️ User is swiping - will adjust map when swiping stops');
 
-      // Clear any existing swipe check interval
+      // Clear any existing swipe check interval AND its cleanup timer
       if (swipeCheckIntervalRef.current) {
         clearInterval(swipeCheckIntervalRef.current);
+      }
+      if (swipeCheckCleanupTimerRef.current) {
+        clearTimeout(swipeCheckCleanupTimerRef.current);
       }
 
       // Poll until swiping stops, then adjust
@@ -398,6 +564,10 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
             clearInterval(swipeCheckIntervalRef.current);
             swipeCheckIntervalRef.current = null;
           }
+          if (swipeCheckCleanupTimerRef.current) {
+            clearTimeout(swipeCheckCleanupTimerRef.current);
+            swipeCheckCleanupTimerRef.current = null;
+          }
           return;
         }
         if (!props.isUserSwipingRef?.current) {
@@ -405,20 +575,23 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
             clearInterval(swipeCheckIntervalRef.current);
             swipeCheckIntervalRef.current = null;
           }
-          console.log('[CustomMap] ✅ Swiping stopped, now adjusting map');
+          if (swipeCheckCleanupTimerRef.current) {
+            clearTimeout(swipeCheckCleanupTimerRef.current);
+            swipeCheckCleanupTimerRef.current = null;
+          }
           lastAdjustedEventIdRef.current = selectedEventId;
           adjustMapForEdgeMarker(selectedEventId);
         }
       }, 100);
 
       // Cleanup: clear interval after 2 seconds max
-      const cleanupTimer = setTimeout(() => {
+      swipeCheckCleanupTimerRef.current = setTimeout(() => {
         if (swipeCheckIntervalRef.current) {
           clearInterval(swipeCheckIntervalRef.current);
           swipeCheckIntervalRef.current = null;
         }
+        swipeCheckCleanupTimerRef.current = null;
       }, 2000);
-      miscTimersRef.current.push(cleanupTimer);
       return;
     }
 
@@ -428,7 +601,6 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
 
       // Double-check user isn't swiping before adjusting
       if (props.isUserSwipingRef?.current) {
-        console.log('[CustomMap] ⏸️ Aborting map adjustment - user started swiping');
         return;
       }
 
@@ -440,379 +612,380 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   const renderUserMarker = useMemo(() => {
     if (!userLocation) return null;
     return userLocation ? (
-      <Marker coordinate={userLocation} zIndex={1000} tracksViewChanges={true}>
+      <Marker
+        coordinate={userLocation}
+        zIndex={1000}
+        tracksViewChanges={true}
+        // @ts-ignore - cluster prop is supported by react-native-map-clustering but not in TS types
+        cluster={false}
+      >
         <CustomUserMarker />
       </Marker>
     ) : null;
   }, [userLocation]);
 
-  const handleMarkerLoadEnd = useCallback((eventId: number) => {
-    // Use requestAnimationFrame to ensure the state update happens in the next frame
-    // This fixes Android rendering issues where immediate updates don't trigger re-renders
-    requestAnimationFrame(() => {
-      setLoadedMarkers((prev) => {
-        const newSet = new Set(prev);
-        newSet.add(eventId);
-        return newSet;
-      });
-    });
-  }, []);
-
   const renderMarkers = () => {
-    return points.map((point, index) => {
+
+    // Let the clustering library handle all markers - it optimizes rendering internally
+    let markersWithImages = 0;
+    let markersWithoutImages = 0;
+
+    const markers = points.map((point, index) => {
       const { eventId, coordinates } = point;
       const isSelected = selectedEventId === eventId;
       const event = events?.byId[eventId];
       const imageUrl = event?.imageUrl;
-      const hasLoaded = loadedMarkers.has(eventId);
 
-      // On Android, changing the key forces a fresh render when image loads
-      // This is necessary because tracksViewChanges alone doesn't trigger proper re-renders
-      const markerKey = Platform.OS === 'android'
-        ? `marker-${eventId}-${isSelected ? 'selected' : 'default'}-${hasLoaded ? 'loaded' : 'loading'}`
-        : `marker-${eventId}-${isSelected ? 'selected' : 'default'}`;
+      // Count markers with/without images
+      if (imageUrl) markersWithImages++;
+      else markersWithoutImages++;
 
-      // Always use dynamic tracking: true until loaded, then false
-      // This allows images to render on Android while still optimizing performance
-      const shouldTrackChanges = !hasLoaded;
+      // Calculate zoom bucket to include in marker key (same as clusters)
+      // Use 0.5 increments for finer granularity to prevent ghost markers
+      const currentZoom = currentRegionRef.current?.latitudeDelta
+        ? Math.floor(Math.log2(360 / currentRegionRef.current.latitudeDelta) * 2) / 2
+        : 10;
+
+      // Include zoom bucket and selection state in key to force proper updates
+      const markerKey = `marker-${eventId}-z${currentZoom}-${mapKey}${isSelected ? '-selected' : ''}`;
+
+      // Enable tracksViewChanges on Android to allow async image loading
+      // The patch schedules 5 captures (200ms) when marker mounts
+      // Reduced from 10 to minimize flicker while still capturing images
+      const shouldTrack = Platform.OS === 'android';
+
+      // Larger hitSlop on iOS to account for animated scale and improve touch accuracy
+      const hitSlop = Platform.OS === 'ios'
+        ? { top: 20, left: 20, right: 20, bottom: 20 }
+        : { top: 10, left: 10, right: 10, bottom: 10 };
 
       return (
         <Marker
           key={markerKey}
           coordinate={coordinates}
           identifier={`event-${eventId}`}
-          zIndex={index}
-          tracksViewChanges={shouldTrackChanges}
+          zIndex={isSelected ? 1000 : index}
+          tracksViewChanges={shouldTrack}
           tracksInfoWindowChanges={false}
+          flat={Platform.OS === 'android'}
           onPress={() => onMarkerPress(eventId)}
-          hitSlop={{ top: 10, left: 10, right: 10, bottom: 10 }}
+          hitSlop={hitSlop}
         >
-          <EventMarker
-            selected={isSelected}
-            imageUrl={imageUrl}
-            onLoadEnd={() => handleMarkerLoadEnd(eventId)}
-          />
+          <EventMarker selected={isSelected} imageUrl={imageUrl} />
         </Marker>
       );
     });
+
+    return markers;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   };
 
-  const handleClusterLoadEnd = useCallback((clusterId: string) => {
-    // Use requestAnimationFrame to ensure the state update happens in the next frame
-    // This fixes Android rendering issues where immediate updates don't trigger re-renders
-    requestAnimationFrame(() => {
-      setLoadedClusters((prev) => {
-        const newSet = new Set(prev);
-        newSet.add(clusterId);
-        return newSet;
-      });
-    });
-  }, []);
+  const renderCluster = (cluster) => {
+    const { id, geometry, onPress, properties } = cluster;
+    const pointCount = properties.point_count;
+    const coordinate = {
+      latitude: geometry.coordinates[1],
+      longitude: geometry.coordinates[0],
+    };
 
-const renderCluster = (cluster) => {
-  const { id, geometry, onPress, properties } = cluster;
-  const pointCount = properties.point_count;
-  const coordinate = {
-    latitude: geometry.coordinates[1],
-    longitude: geometry.coordinates[0],
-  };
-
-  let leaves = [];
-  try {
-    if (superClusterRef.current) {
-      // getLeaves may throw if the cluster is outdated; keep try/catch
-      leaves = superClusterRef.current.getLeaves(id, Infinity) || [];
-    }
-  } catch (e) {
-    console.warn('[CustomMap] renderCluster: getLeaves failed for id', id, e);
-    leaves = [];
-  }
-
-  // helper: try to extract eventId from any likely shape
-  const extractEventIdFromFeature = (feature) => {
-    if (!feature) return null;
-    // common location in your code: properties.eventId
-    if (feature.properties?.eventId) return feature.properties.eventId;
-    // sometimes eventId placed directly at top-level
-    if (feature.eventId) return feature.eventId;
-    // some cluster/feature shapes have `properties.identifier` like 'event-12345'
-    const ident = feature.properties?.identifier || feature.identifier;
-    if (ident && typeof ident === 'string') {
-      const m = ident.match(/event-(\d+)/);
-      if (m) return Number(m[1]);
-    }
-    return null;
-  };
-
-  // Try to get an event id from leaves first
-  let leafEventId: number | null = null;
-  if (leaves.length > 0) {
-    for (let i = 0; i < leaves.length; i++) {
-      const maybe = extractEventIdFromFeature(leaves[i]);
-      if (maybe) {
-        leafEventId = maybe;
-        break;
+    // DEBUG: Log cluster rendering
+    clusterRenderCountRef.current++;
+    let leaves = [];
+    try {
+      if (superClusterRef.current) {
+        // getLeaves may throw if the cluster is outdated; keep try/catch
+        leaves = superClusterRef.current.getLeaves(id, Infinity) || [];
       }
+    } catch (e) {
+      leaves = [];
     }
-  }
 
-  // If no eventId in leaves, try cluster.properties
-  if (!leafEventId) {
-    leafEventId = extractEventIdFromFeature({ properties, identifier: properties?.identifier });
-  }
+    // helper: try to extract eventId from any likely shape
+    const extractEventIdFromFeature = (feature) => {
+      if (!feature) return null;
+      // common location in your code: properties.eventId
+      if (feature.properties?.eventId) return feature.properties.eventId;
+      // sometimes eventId placed directly at top-level
+      if (feature.eventId) return feature.eventId;
+      // some cluster/feature shapes have `properties.identifier` like 'event-12345'
+      const ident = feature.properties?.identifier || feature.identifier;
+      if (ident && typeof ident === 'string') {
+        const m = ident.match(/event-(\d+)/);
+        if (m) return Number(m[1]);
+      }
+      return null;
+    };
 
-  // Last-resort: coordinate matching against points array (approx equality)
-  if (!leafEventId && leaves.length > 0 === false) {
-    // If there are no leaves, try to find a matching point by coordinate
-    const match = points.find(
-      (p) =>
-        Math.abs(p.coordinates.latitude - coordinate.latitude) < 0.0001 &&
-        Math.abs(p.coordinates.longitude - coordinate.longitude) < 0.0001,
-    );
-    if (match) leafEventId = match.eventId;
-  }
-
-  // Check if selected event is in this cluster
-  const isClusterSelected = leaves.some((leaf: any) => {
-    const maybe = extractEventIdFromFeature(leaf);
-    if (maybe && selectedEventId === maybe) return true;
-
-    // fallback: coordinate match for the selectedEvent
-    if (selectedEventId) {
-      const selectedPoint = points.find((p) => p.eventId === selectedEventId);
-      if (selectedPoint) {
-        const leafCoord = leaf.geometry?.coordinates || leaf.properties?.coordinates;
-        if (leafCoord && leafCoord.length >= 2) {
-          return (
-            Math.abs(leafCoord[1] - selectedPoint.coordinates.latitude) < 0.0001 &&
-            Math.abs(leafCoord[0] - selectedPoint.coordinates.longitude) < 0.0001
-          );
+    // Try to get an event id from leaves first
+    let leafEventId: number | null = null;
+    if (leaves.length > 0) {
+      for (let i = 0; i < leaves.length; i++) {
+        const maybe = extractEventIdFromFeature(leaves[i]);
+        if (maybe) {
+          leafEventId = maybe;
+          break;
         }
       }
     }
-    return false;
-  });
 
-  const allSameVenue =
-    leaves.length > 0 &&
-    leaves.every(
-      (leaf: any) =>
-        leaf.properties?.coordinate?.latitude === leaves[0]?.properties?.coordinate?.latitude &&
-        leaf.properties?.coordinate?.longitude === leaves[0]?.properties?.coordinate?.longitude,
-    );
-
-  const onClusterPress = () => {
-    console.log('[CustomMap] Cluster pressed: id', id, 'pointCount', pointCount, 'leaves', leaves.length, 'leafEventId', leafEventId);
-
-    // If all leaves share same venue or we were able to extract an eventId, treat as marker press
-    if (allSameVenue && leaves.length > 0) {
-      const eventId = extractEventIdFromFeature(leaves[0]) || leafEventId;
-      if (eventId) {
-        onMarkerPress(eventId);
-        return;
-      }
+    // If no eventId in leaves, try cluster.properties
+    if (!leafEventId) {
+      leafEventId = extractEventIdFromFeature({ properties, identifier: properties?.identifier });
     }
 
-    // If this cluster is effectively a single marker (pointCount <= 1 or we found an eventId), try marker press
-    if (pointCount <= 1 || leafEventId) {
-      if (leafEventId) {
-        onMarkerPress(leafEventId);
-        return;
-      }
-
-      // fallback: try parsing properties.identifier
-      const parsedFromProps = (() => {
-        const ident = properties?.identifier;
-        if (ident && typeof ident === 'string') {
-          const m = ident.match(/event-(\d+)/);
-          if (m) return Number(m[1]);
-        }
-        return null;
-      })();
-
-      if (parsedFromProps) {
-        onMarkerPress(parsedFromProps);
-        return;
-      }
-
-      // If we still don't have an id, attempt coordinate match
+    // Last-resort: coordinate matching against points array (approx equality)
+    if (!leafEventId && leaves.length > 0 === false) {
+      // If there are no leaves, try to find a matching point by coordinate
       const match = points.find(
         (p) =>
           Math.abs(p.coordinates.latitude - coordinate.latitude) < 0.0001 &&
           Math.abs(p.coordinates.longitude - coordinate.longitude) < 0.0001,
       );
-      if (match?.eventId) {
-        onMarkerPress(match.eventId);
-        return;
-      }
+      if (match) leafEventId = match.eventId;
     }
 
-    // Otherwise, treat it as a real cluster and expand
-    onPress(cluster);
+    // Check if all leaves are at the same venue (same coordinates)
+    // Supercluster stores coordinates in geometry.coordinates as [longitude, latitude]
+    // Use a very small epsilon (~5 meters) to only group events at the exact same venue
+    // Larger values incorrectly group nearby-but-distinct venues
+    const SAME_VENUE_EPSILON = 0.0001;
+    const firstLeafCoords = leaves[0]?.geometry?.coordinates;
+
+    // Calculate max distance from first leaf for debugging
+    let maxDistLng = 0;
+    let maxDistLat = 0;
+    leaves.forEach((leaf: any) => {
+      const coords = leaf.geometry?.coordinates;
+      if (coords && firstLeafCoords) {
+        const distLng = Math.abs(coords[0] - firstLeafCoords[0]);
+        const distLat = Math.abs(coords[1] - firstLeafCoords[1]);
+        if (distLng > maxDistLng) maxDistLng = distLng;
+        if (distLat > maxDistLat) maxDistLat = distLat;
+      }
+    });
+
+    const allSameVenue =
+      leaves.length > 0 &&
+      firstLeafCoords &&
+      leaves.every((leaf: any) => {
+        const coords = leaf.geometry?.coordinates;
+        if (!coords || !firstLeafCoords) return false;
+        return (
+          Math.abs(coords[0] - firstLeafCoords[0]) < SAME_VENUE_EPSILON &&
+          Math.abs(coords[1] - firstLeafCoords[1]) < SAME_VENUE_EPSILON
+        );
+      });
+
+    // Show cluster as selected if it contains the selected event
+    const isClusterSelected =
+      selectedEventId !== null &&
+      leaves.some((leaf: any) => {
+        const maybe = extractEventIdFromFeature(leaf);
+        return maybe && selectedEventId === maybe;
+      });
+
+    const onClusterPress = () => {
+      // If cluster can't expand further, treat it as a venue cluster
+      if (leafEventId) {
+        // Pass cluster's center coordinate so map centers on cluster position, not event's venue
+        onMarkerPress(leafEventId, coordinate);
+        return;
+      }
+    };
+
+    // Enable tracksViewChanges on Android to allow async image loading
+    // The patch schedules 5 captures (200ms) when cluster mounts
+    // Reduced from 10 to minimize flicker while still capturing images
+    const shouldTrackCluster = Platform.OS === 'android';
+
+    // For same-venue clusters, use selected event's image; otherwise use first leaf's image
+    const clusterImageUrl = events.byId?.[leafEventId]?.imageUrl;
+
+    // Calculate zoom bucket to include in cluster key
+    // This forces React to unmount old clusters when zoom changes significantly
+    // Using 0.5 increments for finer granularity to prevent ghost clusters
+    const currentZoom = currentRegionRef.current?.latitudeDelta
+      ? Math.floor(Math.log2(360 / currentRegionRef.current.latitudeDelta) * 2) / 2
+      : 10;
+
+    // Include zoom bucket in key to force unmount of stale clusters from different zoom levels
+    const clusterKey = `cluster-${id}-z${currentZoom}-${mapKey}${isClusterSelected ? `-selected` : ''}`;
+
+    return (
+      <Marker
+        key={clusterKey}
+        coordinate={coordinate}
+        onPress={onClusterPress}
+        tracksViewChanges={shouldTrackCluster}
+        flat={Platform.OS === 'android'}
+        hitSlop={{ top: 20, left: 20, right: 20, bottom: 20 }}
+      >
+        <ClusterMarker pointCount={pointCount} selected={isClusterSelected} imageUrl={clusterImageUrl} />
+      </Marker>
+    );
   };
 
-  const clusterImageUrl = events.byId?.[leafEventId || '']?.imageUrl;
-  const clusterId = `${id}-${isClusterSelected}`;
-  const hasLoaded = loadedClusters.has(clusterId);
-
-  const clusterKey = Platform.OS === 'android'
-    ? `cluster-${clusterId}-${hasLoaded ? 'loaded' : 'loading'}`
-    : `cluster-${clusterId}`;
-
-  const shouldTrackChanges = !hasLoaded;
-
-  return (
-    <Marker
-      key={clusterKey}
-      coordinate={coordinate}
-      onPress={onClusterPress}
-      tracksViewChanges={shouldTrackChanges}
-      hitSlop={{ top: 10, left: 10, right: 10, bottom: 10 }}
-    >
-      <ClusterMarker
-        pointCount={pointCount}
-        selected={isClusterSelected}
-        key={`cluster-marker-${clusterId}`}
-        imageUrl={clusterImageUrl}
-        onLoadEnd={() => handleClusterLoadEnd(clusterId)}
-      />
-    </Marker>
-  );
-};
-
-
   const onMarkerPress = useCallback(
-    (eventId: number) => {
-      console.log('[CustomMap] 🔘 Marker pressed:', {
-        eventId,
-        currentVisibleEvents: props.visibleEvents,
-        isInVisibleEvents: props.visibleEvents.includes(eventId),
-        isUserSwiping: props.isUserSwipingRef?.current,
-      });
+    (eventId: number, clusterCoordinate?: { latitude: number; longitude: number }) => {
+      // Debounce marker presses to prevent carousel flickering from rapid taps
+      // If a marker was pressed very recently, ignore this press
+      const now = Date.now();
+      const timeSinceLastPress = now - lastMarkerPressTimeRef.current;
+      const MARKER_PRESS_DEBOUNCE = 800; // Minimum time between marker presses
+
+      if (timeSinceLastPress < MARKER_PRESS_DEBOUNCE) {
+        return;
+      }
+
+      lastMarkerPressTimeRef.current = now;
+
+      // Mark initial animation as complete when user interacts with the map
+      // This ensures edge marker adjustments work when swiping carousel
+      initialAnimationCompleteRef.current = true;
 
       // Set flag to prevent clearing visible events during recalculation
       isMarkerPressRef.current = true;
 
       // Set flag to prevent onMapPress from clearing selection
+      // Extended to 500ms to cover the full animation (300ms) plus buffer
       justPressedMarkerRef.current = true;
       const justPressedTimer = setTimeout(() => {
         if (isMountedRef.current) {
           justPressedMarkerRef.current = false;
         }
-      }, 100);
+      }, 500);
       miscTimersRef.current.push(justPressedTimer);
 
       // Clear the swipe flag immediately - user has stopped swiping and tapped a marker
       if (props.isUserSwipingRef?.current) {
-        console.log('[CustomMap] 🛑 Clearing swipe flag - user tapped marker');
         props.isUserSwipingRef.current = false;
       }
 
-      // Check if marker is in carousel zone (bottom area) and needs to be moved up
+      // Always center the map on the tapped marker (or cluster center if provided)
       const event = events.byId[eventId];
       const venue = event?.venueId ? venues.byId[event.venueId] : null;
 
-      if (venue && currentRegionRef.current && ref && typeof ref !== 'function' && ref.current) {
-        const { latitude, longitude, latitudeDelta } = currentRegionRef.current;
-        const markerLat = Number(venue.latitude);
-        const latMin = latitude - latitudeDelta / 2;
+      // Use cluster coordinate if provided (for cluster taps), otherwise use event's venue
+      const targetLat = clusterCoordinate?.latitude ?? (venue?.latitude != null ? Number(venue.latitude) : null);
+      const targetLng = clusterCoordinate?.longitude ?? (venue?.longitude != null ? Number(venue.longitude) : null);
 
-        // Calculate carousel zone threshold
+      if (targetLat != null && targetLng != null && currentRegionRef.current && ref && typeof ref !== 'function' && ref.current) {
+        const { latitudeDelta } = currentRegionRef.current;
+        const markerLat = targetLat;
+        const markerLng = targetLng;
+
+        // Calculate the center point accounting for carousel at bottom
+        // The visible area is reduced by the carousel height, so we offset the center upward
         const carouselScreenPercentage = CAROUSEL_ZONE_HEIGHT / SCREEN_HEIGHT;
-        const carouselLatRange = latitudeDelta * carouselScreenPercentage;
-        const carouselZoneTop = latMin + carouselLatRange;
+        const carouselLatOffset = (latitudeDelta * carouselScreenPercentage) / 2;
 
-        // If marker is in carousel zone (bottom area), move map up to center it better
-        if (markerLat < carouselZoneTop) {
-          console.log('[CustomMap] 📍 Marker in carousel zone - adjusting map position');
+        // Center the marker in the visible area (above the carousel)
+        const newLatitude = markerLat - carouselLatOffset;
+        const newLongitude = markerLng;
+        const newLatitudeDelta = latitudeDelta;
+        const newLongitudeDelta = currentRegionRef.current.longitudeDelta;
 
-          // Move the map so the marker is centered above the carousel
-          const newLatitude = markerLat + (carouselLatRange / 2);
+        // Re-enabled: Animate to center marker
+        if (isMountedRef.current && !isAnimatingRef.current) {
+          isAnimatingRef.current = true;
+          (ref.current as any).animateToRegion(
+            {
+              latitude: newLatitude,
+              longitude: newLongitude,
+              latitudeDelta: newLatitudeDelta,
+              longitudeDelta: newLongitudeDelta,
+            },
+            300, // Quick 300ms animation
+          );
+        }
 
-          // Skip if another animation is in progress to prevent IllegalStateException
-          if (isMountedRef.current && !isAnimatingRef.current) {
-            isAnimatingRef.current = true;
-            (ref.current as any).animateToRegion(
-              {
-                latitude: newLatitude,
-                longitude,
-                latitudeDelta,
-                longitudeDelta: currentRegionRef.current.longitudeDelta,
-              },
-              300, // Quick 300ms animation
-            );
+        // Wait for animation to complete, then open carousel
+        const openCarouselTimer = setTimeout(() => {
+          if (isMountedRef.current) {
+            // Always recalculate visible events when opening carousel to apply carousel zone exclusion
+            // Use the NEW animated region coordinates, not currentRegionRef which may not be updated yet
+            // This ensures we calculate visible events based on the post-animation position
+            handleRegionChangeGeneric(newLatitude, newLongitude, newLatitudeDelta, newLongitudeDelta, eventId);
 
-            // Reset animation lock after animation completes
-            const animationLockTimer = setTimeout(() => {
+            // Open carousel - React 18 batches these updates with the handleRegionChangeGeneric call above
+            setSelectedEventId(eventId);
+            setShowEvents(true);
+
+            // Reset previous region to current to prevent stale comparison after animation
+            previousRegionRef.current = currentRegionRef.current;
+
+            // Block recalculations to prevent carousel flickering when switching markers
+            justOpenedCarouselRef.current = true;
+            const justOpenedTimer = setTimeout(() => {
               if (isMountedRef.current) {
-                isAnimatingRef.current = false;
+                justOpenedCarouselRef.current = false;
               }
-            }, 350);
-            miscTimersRef.current.push(animationLockTimer);
+            }, 1200); // Extended to 1200ms to keep carousel stable when switching markers
+            miscTimersRef.current.push(justOpenedTimer);
+
+            // Clear animation and marker press flags
+            isAnimatingRef.current = false;
+            isMarkerPressRef.current = false;
           }
+        }, 350); // Wait for animation to complete
+        miscTimersRef.current.push(openCarouselTimer);
 
-          // Wait for animation to complete, then open carousel
-          const openCarouselTimer = setTimeout(() => {
-            if (isMountedRef.current) {
-              setSelectedEventId(eventId);
-              setShowEvents(true);
-            }
-          }, 350);
-          miscTimersRef.current.push(openCarouselTimer);
-
-          // Clear the flag after animation and carousel open
-          const clearFlagTimer = setTimeout(() => {
-            if (isMountedRef.current) {
-              isMarkerPressRef.current = false;
-            }
-          }, 850);
-          miscTimersRef.current.push(clearFlagTimer);
-
-          return; // Exit early - carousel will open after animation
-        }
+        return; // Exit early - carousel will open after animation
       }
 
-      // Marker is not in carousel zone, open carousel immediately
-      // If the tapped event is not in visibleEvents yet, trigger immediate recalculation
-      if (!props.visibleEvents.includes(eventId) && currentRegionRef.current) {
-        console.log('[CustomMap] ⚠️ Tapped event not in visibleEvents, forcing immediate recalculation');
-
-        // Cancel any pending debounced updates
-        if (regionChangeTimerRef.current) {
-          clearTimeout(regionChangeTimerRef.current);
-        }
-
-        // Immediately recalculate visible events
+      // Always recalculate visible events when opening carousel to apply carousel zone exclusion
+      if (currentRegionRef.current) {
         const { latitude, longitude, latitudeDelta, longitudeDelta } = currentRegionRef.current;
-        handleRegionChangeGeneric(latitude, longitude, latitudeDelta, longitudeDelta);
+        // Recalculate - React 18 will batch this with the setState calls below
+        handleRegionChangeGeneric(latitude, longitude, latitudeDelta, longitudeDelta, eventId);
       }
 
+      // Open carousel - React 18 batches these updates
       setSelectedEventId(eventId);
       setShowEvents(true);
 
-      // Clear the flag after a brief delay to allow recalculation to complete
-      const recalcTimer = setTimeout(() => {
+      // Reset previous region to prevent stale comparison
+      previousRegionRef.current = currentRegionRef.current;
+
+      // Block recalculations to prevent carousel flickering when switching markers
+      justOpenedCarouselRef.current = true;
+      const justOpenedTimerImmediate = setTimeout(() => {
         if (isMountedRef.current) {
-          isMarkerPressRef.current = false;
+          justOpenedCarouselRef.current = false;
         }
-      }, 500);
-      miscTimersRef.current.push(recalcTimer);
+      }, 1200); // Extended to 1200ms to keep carousel stable when switching markers
+      miscTimersRef.current.push(justOpenedTimerImmediate);
+
+      // Clear marker press flag
+      isMarkerPressRef.current = false;
     },
-    [setSelectedEventId, setShowEvents, props.visibleEvents, events.byId, venues.byId, ref, CAROUSEL_ZONE_HEIGHT, SCREEN_HEIGHT],
+    [
+      setSelectedEventId,
+      setShowEvents,
+      props.visibleEvents,
+      events.byId,
+      venues.byId,
+      ref,
+      CAROUSEL_ZONE_HEIGHT,
+      SCREEN_HEIGHT,
+    ],
   );
 
-  const onMapPress = useCallback((event: any) => {
-    // Don't clear selection if a marker was just pressed
-    if (justPressedMarkerRef.current) {
-      console.log('[CustomMap] 🔘 Ignoring map press - marker was just pressed');
-      return;
-    }
+  const onMapPress = useCallback(
+    (event: any) => {
+      // Don't clear selection if a marker was just pressed
+      if (justPressedMarkerRef.current) {
+        return;
+      }
 
-    console.log('[CustomMap] 🗺️ Map pressed - clearing selection');
-    setSelectedEventId(null);
-    setShowEvents(false);
-  }, [setSelectedEventId, setShowEvents]);
+      setSelectedEventId(null);
+      setShowEvents(false);
+
+      // Clear the carousel opened flag to allow recalculations
+      justOpenedCarouselRef.current = false;
+    },
+    [setSelectedEventId, setShowEvents],
+  );
 
   // Initialize currentRegionRef when userLocation loads
   // Don't calculate visible events here - let handleRegionChange do it after map animation
@@ -836,23 +1009,13 @@ const renderCluster = (cluster) => {
       if (swipeCheckIntervalRef.current) {
         clearInterval(swipeCheckIntervalRef.current);
       }
+      if (swipeCheckCleanupTimerRef.current) {
+        clearTimeout(swipeCheckCleanupTimerRef.current);
+      }
       miscTimersRef.current.forEach((timer) => clearTimeout(timer));
       miscTimersRef.current = [];
     };
   }, []);
-
-  if (isHuaweiDevice) {
-    return (
-      <HuaweiMap
-        ref={ref}
-        onMarkerPress={onMarkerPress}
-        userLocation={userLocation}
-        selectedEventId={selectedEventId}
-        handleRegionChange={handleRegionChangeGeneric}
-        onMapReady={onMapReady}
-      />
-    );
-  }
 
   // Build initial region with proper deltas
   const initialRegion = userLocation
@@ -864,8 +1027,19 @@ const renderCluster = (cluster) => {
       }
     : GREECE_COORDS;
 
+  // Memoize markers to prevent unnecessary re-renders and reduce flickering
+  // Only regenerate when points, selectedEventId, or mapKey changes
+  // Note: Removed currentRegionRef from dependencies because it's a ref and causes unnecessary re-renders
+  // The zoom level is already handled via marker keys inside renderMarkers()
+  const memoizedMarkers = useMemo(() => {
+    if (!mapIsReallyReady) return null;
+    return renderMarkers();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mapIsReallyReady, points.length, selectedEventId, mapKey]);
+
   return (
     <MapView
+      key={Platform.OS === 'android' ? `map-${mapKey}` : undefined}
       ref={ref}
       style={StyleSheet.absoluteFillObject}
       initialRegion={initialRegion}
@@ -883,8 +1057,14 @@ const renderCluster = (cluster) => {
       customMapStyle={Platform.OS === 'android' ? customMapStyle : []}
       mapType={Platform.OS === 'ios' ? appleMapType : 'standard'}
       userInterfaceStyle="light"
+      removeClippedSubviews={false}
+      radius={Platform.OS === 'android' ? 120 : 80}
+      animationEnabled={Platform.OS === 'ios'}
+      extent={512}
+      minZoom={0}
+      maxZoom={20}
     >
-      {mapIsReallyReady ? renderMarkers() : null}
+      {memoizedMarkers}
       {renderUserMarker}
     </MapView>
   );

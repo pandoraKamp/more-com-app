@@ -7,7 +7,6 @@ import { requestLocationPermission } from '../../helpers/permissions';
 import { useUserStore } from '@store';
 
 import { PrimaryButton } from '@components/buttons';
-import SecondaryButton from '@components/buttons/SecondaryButton';
 import Spacer from '@components/Spacer';
 import CountrySelect from './CountrySelect';
 
@@ -40,7 +39,7 @@ const LocationPremissions = () => {
         ref={actionSheetRef}
         onClose={() => actionSheetRef.current?.hide()}
         gestureEnabled={false}
-        indicatorStyle={styles.indicator}
+        useBottomSafeAreaPadding={false}
       >
         <View style={{ paddingHorizontal: 16 }}>
           <Spacer spacing={16} />

@@ -99,6 +99,7 @@ const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref
         indicatorStyle={styles.indicator}
         onClose={onDismiss}
         containerStyle={styles.container}
+        useBottomSafeAreaPadding={false}
       >
         <Spacer spacing={16} />
         <Text style={styles.title}>{t('Sign out')}</Text>

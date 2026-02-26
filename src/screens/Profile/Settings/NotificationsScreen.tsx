@@ -1,7 +1,8 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useT } from '@transifex/react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useFocusEffect } from '@react-navigation/native';
+import { useMutation } from '@tanstack/react-query';
 
 import { GetAll, getAll, getCount } from '../../../api/notifications';
 import { mapNotificationData } from '../../../mappings/getNotifications';
@@ -22,17 +23,15 @@ const Notifications = ({ route, navigation }) => {
   const { notificationId, visitorNotificationId, notifications, setNotifications, setUnreadNotifications } =
     useNotificationsStore();
   const { goBackDestination } = route.params || {};
-  const { isLoading, isFetching, refetch } = useQuery({
-    queryKey: ['notifications'],
-    queryFn: () => getAll({ userId: notificationId ?? visitorNotificationId }),
-    enabled: notificationId ?? visitorNotificationId ? true : false,
-    refetchOnMount: 'always',
-    onSuccess: (data: GetAll) => setNotifications(mapNotificationData(data?.notifications)),
+
+  const { mutate: fetchNotifications, isPending: isLoading } = useMutation({
+    mutationFn: () => getAll({ userId: notificationId ?? visitorNotificationId }) as Promise<GetAll>,
+    onSuccess: (data: GetAll) => setNotifications(mapNotificationData(data?.notifications) as any),
     onError: (err) => {
       console.log({ err });
     },
   });
-
+  
   const { mutate: getNotificationsCount } = useMutation({
     mutationFn: getCount,
     onSuccess: (result: string) => {
@@ -42,6 +41,14 @@ const Notifications = ({ route, navigation }) => {
       console.log({ err });
     },
   });
+  
+    useFocusEffect(
+      useCallback(() => {
+        if (notificationId ?? visitorNotificationId) {
+          fetchNotifications();
+        }
+      }, [notificationId, visitorNotificationId, fetchNotifications]),
+    );
 
   useEffect(() => {
     //on umount get the updated notifications count in case the user opened a notification
@@ -109,7 +116,7 @@ const Notifications = ({ route, navigation }) => {
           data={notifications?.ids}
           renderItem={renderItem}
           ItemSeparatorComponent={Separator}
-          refreshControl={<RefreshControl refreshing={isFetching && hasData} onRefresh={refetch} />}
+          refreshControl={<RefreshControl refreshing={isLoading && hasData} onRefresh={fetchNotifications} />}
         />
       )}
     </Container>

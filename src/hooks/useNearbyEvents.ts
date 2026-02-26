@@ -28,6 +28,7 @@ type UseNearbyEventsReturn = {
   hasLocationPermission: boolean | null;
   requestPermission: () => Promise<void>;
   refetch: () => void;
+  requestingPermission: boolean;
 };
 
 const haversineDistance = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
@@ -50,6 +51,7 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
   const [hasLocationPermission, setHasLocationPermission] = useState<boolean | null>(null);
   const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(null);
   const [shouldFetch, setShouldFetch] = useState(0);
+  const [requestingPermission, setRequestingPermission] = useState(false);
 
   const events = useEventStore((state) => state.events);
   const venues = useEventStore((state) => state.venues);
@@ -67,16 +69,19 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
 
   // Request location permission
   const requestPermission = async (): Promise<void> => {
+    setRequestingPermission(true);
     const { requestLocationPermission } = require('../helpers/permissions');
     return new Promise((resolve) => {
       requestLocationPermission(
         async () => {
           setHasLocationPermission(true);
           await getUserLocation();
+          setRequestingPermission(false);
           resolve();
         },
         () => {
           setHasLocationPermission(false);
+          setRequestingPermission(false);
           resolve();
         },
         true,
@@ -86,6 +91,7 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
 
   // Get user location
   const getUserLocation = async (): Promise<void> => {
+    setLoading(true);
     try {
       Geolocation.getCurrentPosition(
         (position) => {
@@ -115,16 +121,11 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
     const eventsById = events.byId as any;
     const venuesById = venues.byId as any;
 
-    console.log('[NearbyEvents] Starting search with location:', location);
-    console.log('[NearbyEvents] Total events:', events.ids.length);
-    console.log('[NearbyEvents] Total venues:', venues.ids.length);
-
     let currentRadius = INITIAL_RADIUS_KM;
     let foundEvents: NearbyEvent[] = [];
 
     // Incrementally widen search radius until we have enough events or hit max radius
     while (foundEvents.length < MIN_EVENTS && currentRadius <= MAX_RADIUS_KM) {
-
       // Map events to their venues with distances
       const eventsWithDistance = events.ids
         .map((eventId: any) => {
@@ -161,11 +162,8 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
         })
         .filter((item: any): item is NearbyEvent => item !== null);
 
-      console.log('[NearbyEvents] Events with valid venues:', eventsWithDistance.length);
-
       // Filter by current radius
       foundEvents = eventsWithDistance.filter((event: any) => event.distance <= currentRadius);
-      console.log('[NearbyEvents] Events within', currentRadius, 'km:', foundEvents.length);
 
       // If we don't have enough events, increase radius
       if (foundEvents.length < MIN_EVENTS) {
@@ -173,7 +171,6 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
       }
     }
 
-    console.log('[NearbyEvents] Final result:', foundEvents.length, 'events');
     // Sort by distance and limit to MAX_EVENTS
     return foundEvents.sort((a, b) => a.distance - b.distance).slice(0, MAX_EVENTS);
   };
@@ -206,7 +203,6 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
             Math.abs(userLocation.longitude - newLocation.longitude) > 0.0001;
 
           if (locationChanged) {
-            console.log('[NearbyEvents] Location changed:', newLocation);
             setUserLocation(newLocation);
             setError(null);
           } else {
@@ -257,5 +253,6 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
     hasLocationPermission,
     requestPermission,
     refetch,
+    requestingPermission,
   };
 };

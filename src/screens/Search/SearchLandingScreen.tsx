@@ -11,17 +11,26 @@ import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
 
 import Spacer from '@components/Spacer';
 import SearchHeader from './SearchHeader';
-
-import { Theme } from '@theme';
-import { CATEGORIES } from '../../constants/search';
+import SearchTile from './SearchTile';
 import CategoryTile from './CategoryTile';
 import MapButton from './MapButton';
 import FilterChips from '@screens/Search/FilterChips';
 
+import { Theme } from '@theme';
+import { SearchTileEntity } from '../../types/events';
+import { CATEGORIES } from '../../constants/search';
+
 const SearchLandingScreen = () => {
   const t = useT();
   const navigation = useNavigation();
-  const { homeVenues: venues, setSelectedCategory } = useEventStore();
+  const venues = useEventStore()?.homeVenues;
+  const setSelectedCategory = useEventStore()?.setSelectedCategory;
+  const searchTiles = useEventStore()?.searchTiles;
+  const setSelectedKeyWord = useEventStore()?.setSelectedKeyWord;
+  const setSelectedTags = useEventStore()?.setSelectedTags;
+  const setSelectedCities = useEventStore()?.setSelectedCities;
+  const setSelectedSubCategoryIds = useEventStore()?.setSelectedSubCategoryIds;
+
   const categories = useEventStore((state) => state.categories.ids);
   const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
   const tabBarHeight = useBottomTabBarHeight();
@@ -42,6 +51,34 @@ const SearchLandingScreen = () => {
     navigation.navigate('ExploreScreen', { redirectUrl: 'Search' });
     setSelectedCategory(categoryId);
   }, []);
+
+  const handleNavigateToTile = useCallback(
+    (tile: SearchTileEntity) => {
+      const { tags, areaIds, categoryId, subCategoryIds } = tile.filters;
+      setSelectedKeyWord(tile?.title);
+
+      if (tags.length > 0) {
+        setSelectedTags(tags);
+        setSelectedCategory('all');
+        navigation.navigate('ExploreScreen', { redirectUrl: 'Search' });
+      } else if (areaIds.length > 0) {
+        setSelectedCities(areaIds);
+        setSelectedCategory('all');
+        navigation.navigate('ExploreScreen', { redirectUrl: 'Search' });
+      } else if (categoryId) {
+        setSelectedCategory(categoryId);
+        if (subCategoryIds.length > 0) {
+          setSelectedSubCategoryIds(subCategoryIds);
+        }
+        navigation.navigate('ExploreScreen', { redirectUrl: 'Search' });
+      } else if (subCategoryIds.length > 0) {
+        setSelectedSubCategoryIds(subCategoryIds);
+        setSelectedCategory('all');
+        navigation.navigate('ExploreScreen', { redirectUrl: 'Search' });
+      }
+    },
+    [navigation, setSelectedCategory, setSelectedTags, setSelectedCities, setSelectedSubCategoryIds],
+  );
 
   const renderCategory = useCallback(
     ({ item }: { item: string }) => {
@@ -74,13 +111,21 @@ const SearchLandingScreen = () => {
   );
 
   const venueRows = useMemo(() => {
-    const rows: string[][] = [[], [], []]; // 3 rows
-    venues.ids.forEach((venueId: string, index: number) => {
-      const rowIndex = index % 3;
-      rows[rowIndex].push(venueId);
+    const rows: string[][] = [[], [], []];
+    const rowWidths = [0, 0, 0];
+
+    venues.ids.forEach((venueId: string) => {
+      const venue = venues.byId[venueId];
+      const nameLength = venue?.name?.length || 0;
+
+      // Add to the row with the smallest total width for visual balance
+      const minRowIndex = rowWidths.indexOf(Math.min(...rowWidths));
+      rows[minRowIndex].push(venueId);
+      rowWidths[minRowIndex] += nameLength;
     });
+
     return rows;
-  }, [venues.ids]);
+  }, [venues.ids, venues.byId]);
 
   const renderVenue = useCallback(
     (venueId: string) => {
@@ -111,6 +156,19 @@ const SearchLandingScreen = () => {
     () => () => {
       return selectedCountry === 'GR' ? (
         <>
+          {searchTiles.ids.length > 0 ? (
+            <>
+              <Spacer spacing={16} />
+              <Text style={styles.title}>{t('Special categories')}</Text>
+              <Spacer spacing={8} />
+              <View style={styles.tilesGrid}>
+                {searchTiles.ids.map((tileId) => {
+                  const tile = searchTiles.byId[tileId];
+                  return <SearchTile key={tileId} tile={tile} onPress={() => handleNavigateToTile(tile)} />;
+                })}
+              </View>
+            </>
+          ) : null}
           <Spacer spacing={24} />
           <Text style={styles.title}>{t('Browse venues')}</Text>
           <Spacer spacing={8} />
@@ -131,7 +189,7 @@ const SearchLandingScreen = () => {
         </>
       ) : null;
     },
-    [venueRows, renderVenue, t, tabBarHeight, selectedCountry],
+    [venueRows, renderVenue, searchTiles, handleNavigateToTile, t, tabBarHeight, selectedCountry],
   );
 
   return (
@@ -180,6 +238,15 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.caption,
     color: Theme.colors.purple[500],
+  },
+  tilesScrollContent: {
+    paddingHorizontal: 16,
+  },
+  tilesGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    paddingHorizontal: 16,
+    justifyContent: 'space-between',
   },
   venuesScrollContent: {
     paddingHorizontal: 16,

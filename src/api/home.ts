@@ -4,7 +4,7 @@ import { useUserStore } from '@store';
 import httpClient from './httpClient';
 import { logEvent, formatApiErrorParams } from '../helpers/analyticsHelper';
 
-import { EventGroupResponse, HomeEventEntity } from '../types/events';
+import { EventGroupResponse, HomeEventEntity, SearchTileResponse } from '../types/events';
 
 export const fetchHomeEvents = async () => {
   const language = useUserStore.getState().selectedLanguage?.code || 'en';
@@ -127,5 +127,23 @@ export const fetchKeywords = async () => {
   } catch (error: any) {
     logEvent('get_home_keywords_failed', formatApiErrorParams(error));
     console.log(error);
+  }
+};
+
+export const fetchSearchTiles = async () => {
+  const country = useUserStore.getState().selectedCountry || 'GR';
+  const language = useUserStore.getState().selectedLanguage?.code || 'GR';
+  
+  try {
+    const response = await httpClient.get<SearchTileResponse>(`${Config.BASE_URL_HOME_API}/_api/home/tiles`, {
+      params: {
+        country: country,
+        lang: language
+      },
+    });
+    return response.data;
+  } catch (error: any) {
+    logEvent('get_search_tiles_failed', formatApiErrorParams(error));
+    console.log('failed to fetch searchTiles', error);
   }
 };

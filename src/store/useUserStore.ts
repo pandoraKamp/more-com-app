@@ -63,6 +63,8 @@ type UserStore = {
   setQuickPin: (pin: string) => void;
   hasRespondedToTracking: boolean;
   setHasRespondedToTracking: (responded: boolean) => void;
+  hasLoggedExistingLocationPermission: boolean;
+  setHasLoggedExistingLocationPermission: (logged: boolean) => void;
   resetUserStore: () => void;
 };
 
@@ -111,6 +113,8 @@ export const useUserStore = create<UserStore>()(
         setQuickPin: (pin) => set({ quickPin: pin }),
         hasRespondedToTracking: false,
         setHasRespondedToTracking: (responded) => set({ hasRespondedToTracking: responded }),
+        hasLoggedExistingLocationPermission: false,
+        setHasLoggedExistingLocationPermission: (logged) => set({ hasLoggedExistingLocationPermission: logged }),
         resetUserStore: () =>
           set((state) => ({
             ...state,
@@ -136,6 +140,7 @@ export const useUserStore = create<UserStore>()(
         };
       },
       partialize: ({
+        user,
         selectedLanguage,
         selectedCountry,
         hasCompletedOnboarding,
@@ -148,8 +153,10 @@ export const useUserStore = create<UserStore>()(
         hasAcceptedNotifications,
         quickPin,
         hasRespondedToTracking,
+        hasLoggedExistingLocationPermission,
         currentUrl,
       }) => ({
+        user,
         selectedLanguage,
         selectedCountry,
         hasCompletedOnboarding,
@@ -162,8 +169,14 @@ export const useUserStore = create<UserStore>()(
         hasAcceptedNotifications,
         quickPin,
         hasRespondedToTracking,
+        hasLoggedExistingLocationPermission,
         currentUrl,
       }),
     },
   ),
 );
+
+// Trigger rehydration on module load (handles Android hot reload)
+if (useUserStore.persist?.rehydrate) {
+  useUserStore.persist.rehydrate();
+}

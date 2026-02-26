@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, TextInput, View, SectionList, Text, Pressable } from 'react-native';
+import { StyleSheet, TextInput, View, SectionList, Text, Pressable, Platform } from 'react-native';
 import { useT } from '@transifex/react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import Config from 'react-native-config';
@@ -21,11 +21,12 @@ import ArtistItem from './ArtistItem';
 import Container from '@components/Container';
 import LoginPrompt from '@screens/Home/LoginPrompt';
 import SearchScreenSkeleton from './SearchScreenSkeleton';
-import { TOAST_TYPES } from '@components/toasts/toastTypes';
+import LoginPromptArtists from '@screens/Home/LoginPromptArtists';
 
 import { Theme } from '@theme';
 import { HomeToastTypes, SearchToastTypes } from '../../constants/toast';
 import { Result, SearchResponse } from '../../types/events';
+import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
 const SearchScreen = () => {
   const t = useT();
@@ -44,16 +45,18 @@ const SearchScreen = () => {
   const navigation = useNavigation();
   const inputRef = useRef<TextInput>(null);
   const favsRef = useRef<ActionSheetRef>(null);
+  const artistRef = useRef<ActionSheetRef>(null);
   const [searchPhrase, setSearchPhrase] = useState<string>(null);
   const [filteredEvents, setFilteredEvents] = useState<Result[]>([]);
   const [filteredVenues, setFilteredVenues] = useState<Result[]>([]);
   const [filteredArtists, setFilteredArtists] = useState<Result[]>([]);
+  const [refetchTrigger, setRefetchTrigger] = useState(0);
   const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   const {
     mutate: search,
-    isLoading,
+    isPending: isLoading,
     isIdle,
   } = useMutation({
     mutationFn: fetchSearchResults,
@@ -89,6 +92,7 @@ const SearchScreen = () => {
       }
       setFilteredEvents([]);
       setFilteredVenues([]);
+      setFilteredArtists([]);
       return;
     }
 
@@ -122,7 +126,12 @@ const SearchScreen = () => {
 
   useEffect(() => {
     if (isAuthenticated) {
-      favsRef?.current?.hide();
+      // Delay hiding on Android to prevent bounce when returning from external browser
+      const timeout = setTimeout(() => {
+        favsRef?.current?.hide();
+        artistRef?.current?.hide();
+      }, Platform.OS === 'android' ? 300 : 0);
+      return () => clearTimeout(timeout);
     }
   }, [isAuthenticated]);
 
@@ -139,16 +148,18 @@ const SearchScreen = () => {
   // Refetch artist follow statuses when navigating back to this screen
   useEffect(() => {
     const unsubscribe = navigation.addListener('focus', () => {
-      if (isAuthenticated && filteredArtists.length > 0) {
-        // Invalidate all artist follow status queries to refetch them
-        queryClient.invalidateQueries({
+      if (isAuthenticated) {
+        // Remove all artist follow status cache to force refetch
+        queryClient.removeQueries({
           queryKey: ['artistFollowStatus'],
         });
+        // Trigger refetch in all ArtistItem components
+        setRefetchTrigger(prev => prev + 1);
       }
     });
 
     return unsubscribe;
-  }, [navigation, isAuthenticated, filteredArtists.length, queryClient]);
+  }, [navigation, isAuthenticated, queryClient]);
 
   const renderSectionHeader = useMemo(
     () =>
@@ -258,6 +269,7 @@ const SearchScreen = () => {
         return (
           <ArtistItem
             result={result}
+            refetchTrigger={refetchTrigger}
             onPress={() => {
               setCurrentUrl(`${Config.MINI_SITE_URL}${result.url}`);
               setRecentlySearchedArtists((prev) =>
@@ -265,11 +277,11 @@ const SearchScreen = () => {
               );
               handleNavigateToEventOrVenue();
             }}
-            onAuthRequired={() => favsRef.current?.show()}
+            onAuthRequired={() => artistRef.current?.show()}
           />
         );
       },
-    [filteredArtists, setCurrentUrl, setRecentlySearchedArtists, handleNavigateToEventOrVenue],
+    [filteredArtists, setCurrentUrl, setRecentlySearchedArtists, handleNavigateToEventOrVenue, refetchTrigger],
   );
 
   const Separator = useMemo(
@@ -290,7 +302,7 @@ const SearchScreen = () => {
     () => () => {
       return (
         <View style={{ paddingHorizontal: 16 }}>
-          <Text style={styles.sectionHeader}>{t(`No matches for '${searchPhrase}'`)}</Text>
+          <Text style={styles.sectionHeader}>{t(`No matches for '`)}{searchPhrase}{`'`}</Text>
         </View>
       );
     },
@@ -307,7 +319,7 @@ const SearchScreen = () => {
       <View style={{ flex: 1 }}>
         {!searchPhrase ? (
           <RecentlySearched />
-        ) : !isLoading && !isIdle && filteredEvents.length === 0 && filteredVenues.length === 0 ? (
+        ) : !isLoading && !isIdle && filteredEvents.length === 0 && filteredVenues.length === 0 && filteredArtists.length === 0 ? (
           <EmptyState />
         ) : searchPhrase && (isLoading || isIdle) ? (
           <SearchScreenSkeleton />
@@ -338,6 +350,7 @@ const SearchScreen = () => {
         )}
       </View>
       <LoginPrompt ref={favsRef} onDismiss={() => favsRef?.current?.hide()} />
+      <LoginPromptArtists ref={artistRef} onDismiss={() => artistRef?.current?.hide()} />
     </Container>
   );
 };

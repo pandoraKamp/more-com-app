@@ -89,7 +89,7 @@ export function Profile({ navigation }) {
             <SkeletonContent
               boneColor={Theme.colors.grey[600]}
               isLoading={true}
-              layout={[{ key: 'chip', width: 44, height: 44, borderRadius: 22 }]}
+              layout={[{ key: 'avatar', width: 44, height: 44, borderRadius: 22 }]}
             />
           </View>
           <View>
@@ -98,7 +98,7 @@ export function Profile({ navigation }) {
               containerStyle={{ paddingHorizontal: 16, marginVertical: 12 }}
               boneColor={Theme.colors.grey[600]}
               isLoading={true}
-              layout={[{ key: 'chip', width: 156, height: 20, borderRadius: 4 }]}
+              layout={[{ key: 'name', width: 156, height: 20, borderRadius: 4 }]}
             />
           </View>
         </View>
@@ -107,7 +107,7 @@ export function Profile({ navigation }) {
           containerStyle={{ alignSelf: 'flex-start' }}
           boneColor={Theme.colors.grey[600]}
           isLoading={true}
-          layout={[{ key: 'chip', width: 156, height: 20, borderRadius: 4 }]}
+          layout={[{ key: 'title1', width: 156, height: 20, borderRadius: 4 }]}
         />
         <Spacer spacing={8} />
         <ProfileButtons isLoading />
@@ -116,7 +116,7 @@ export function Profile({ navigation }) {
           containerStyle={{ alignSelf: 'flex-start' }}
           boneColor={Theme.colors.grey[600]}
           isLoading={true}
-          layout={[{ key: 'chip', width: 156, height: 20, borderRadius: 4 }]}
+          layout={[{ key: 'option1', width: 156, height: 20, borderRadius: 4 }]}
         />
         <Spacer spacing={8} />
         <ProfileButtons isLoading />
@@ -125,7 +125,7 @@ export function Profile({ navigation }) {
           containerStyle={{ alignSelf: 'flex-start' }}
           boneColor={Theme.colors.grey[600]}
           isLoading={true}
-          layout={[{ key: 'chip', width: 156, height: 20, borderRadius: 4 }]}
+          layout={[{ key: 'option2', width: 156, height: 20, borderRadius: 4 }]}
         />
         <Spacer spacing={8} />
         <ProfileButtons isLoading />
@@ -134,7 +134,7 @@ export function Profile({ navigation }) {
           containerStyle={{ alignSelf: 'flex-start' }}
           boneColor={Theme.colors.grey[600]}
           isLoading={true}
-          layout={[{ key: 'chip', width: 156, height: 20, borderRadius: 4 }]}
+          layout={[{ key: 'title2', width: 156, height: 20, borderRadius: 4 }]}
         />
         <Spacer spacing={8} />
         <SkeletonContent
@@ -145,8 +145,8 @@ export function Profile({ navigation }) {
             { key: 'my_account', width: width - 48, height: 24 },
             { key: 'spacer', width: 0, height: 16 },
             { key: 'account_settings', width: width - 48, height: 24 },
-            { key: 'spacer', width: 0, height: 16 },
-            { key: 'account_settings', width: width - 48, height: 24 },
+            { key: 'spacer2', width: 0, height: 16 },
+            { key: 'account_settings2', width: width - 48, height: 24 },
           ]}
         />
         <Spacer spacing={16} />

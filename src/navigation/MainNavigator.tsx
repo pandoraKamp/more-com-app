@@ -11,6 +11,8 @@ import { MoreIcons } from '@components/icons';
 import { Theme } from '@theme';
 import { navigationEvents, NAVIGATION_EVENTS } from './navigationEvents';
 import { useAuthStore, useEventStore } from '@store';
+import { safeNavigate } from '../helpers/safeNavigation';
+import { logUserAction } from '../helpers/breadcrumbs';
 
 // Screens
 import LoginPromptScreen from '@screens/LoginPromptScreen';
@@ -36,7 +38,15 @@ const Stack = createNativeStackNavigator();
 
 export const AuthenticatedNavigator = ({ isAuthenticated, children, tabName }) => {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <Stack.Navigator
+      screenOptions={{
+        headerShown: false,
+        // Freeze screens when not focused to prevent ScreenStack.onUpdate crashes
+        // This is critical for Samsung devices where aggressive memory management
+        // can cause race conditions during screen transitions
+        freezeOnBlur: true,
+      }}
+    >
       {isAuthenticated ? (
         children
       ) : (
@@ -120,6 +130,8 @@ export default function MainNavigator() {
       initialRouteName="Home"
       screenOptions={({ route }) => ({
         tabBarHideOnKeyboard: true,
+        // Freeze inactive screens to prevent ScreenStack.onUpdate crashes on Android
+        freezeOnBlur: true,
         tabBarStyle: [
           styles.tabBarContainer,
           tabBarVisibility(route, isAuthenticated),
@@ -145,22 +157,36 @@ export default function MainNavigator() {
         }}
         listeners={({ navigation }: any) => ({
           tabPress: (e: any) => {
-            const state = navigation.getState();
-            const homeRoute = state.routes.find((r: any) => r.name === 'HomeStack');
+            // Always prevent default and handle navigation ourselves for consistency
+            e.preventDefault();
 
-            // If HomeStack has multiple screens (user navigated away from Home), reset to Home
-            const homeStackRoutes = homeRoute?.state?.routes;
-            const hasMultipleScreens = homeStackRoutes && homeStackRoutes.length > 1;
-
-            if (hasMultipleScreens) {
-              e.preventDefault();
-              // Navigate to HomeStack and reset to Home screen
-              navigation.navigate('HomeStack', {
-                screen: 'Home',
-              });
-            }
-
+            // Emit event immediately for responsive feedback
             navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: 'HomeStack' });
+
+            // Defer expensive state inspection and navigation to next animation frame
+            // This prevents UI lag by moving the work off the critical render path
+            requestAnimationFrame(() => {
+              try {
+                const state = navigation.getState();
+                const homeRoute = state?.routes?.find((r: any) => r.name === 'HomeStack');
+                const homeStackRoutes = homeRoute?.state?.routes;
+                const hasMultipleScreens = homeStackRoutes && homeStackRoutes.length > 1;
+
+                // Always navigate to ensure tab switches, but reset to Home if needed
+                safeNavigate(navigation, 'HomeStack',
+                  hasMultipleScreens ? { screen: 'Home' } : undefined,
+                  { skipFocusCheck: true }
+                );
+              } catch (error) {
+                console.error('Error in home tab navigation:', error);
+                // Fallback: attempt basic navigation
+                try {
+                  navigation.navigate('HomeStack');
+                } catch (fallbackError) {
+                  console.error('Fallback navigation failed:', fallbackError);
+                }
+              }
+            });
           },
         })}
       />
@@ -184,9 +210,9 @@ export default function MainNavigator() {
         listeners={({ navigation, route }) => ({
           tabPress: (e) => {
             e.preventDefault();
-            navigation.navigate('SearchStack', {
+            safeNavigate(navigation, 'SearchStack', {
               screen: 'Search',
-            });
+            }, { skipFocusCheck: true });
             navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: route.name });
           },
         })}
@@ -204,6 +230,8 @@ export default function MainNavigator() {
         }}
         listeners={({ navigation, route }: any) => ({
           tabPress: (e: any) => {
+            // Log Orders tab press for crash monitoring
+            logUserAction('Tapped Orders tab', { tab: 'Orders' });
             navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: route.name });
           },
         })}
@@ -234,10 +262,10 @@ export default function MainNavigator() {
             if (shouldReset) {
               e.preventDefault();
 
-              // Navigate to ProfileStack and reset to Profile screen
-              navigation.navigate('ProfileStack', {
+              // Navigate to ProfileStack and reset to Profile screen using safe navigation
+              safeNavigate(navigation, 'ProfileStack', {
                 screen: PROFILE_ROUTES.PROFILE,
-              });
+              }, { skipFocusCheck: true });
             }
 
             navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: 'ProfileStack' });

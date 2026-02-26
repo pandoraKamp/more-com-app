@@ -2,7 +2,7 @@ import { useEffect, useCallback, useRef, useMemo, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import { checkNotifications } from 'react-native-permissions';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import messaging from '@react-native-firebase/messaging';
+import { getMessaging, getToken, onMessage } from '@react-native-firebase/messaging';
 
 import { fetchUser, getFavourites, getUserCookie } from '@api';
 import { useAuthStore, useEventStore, useUserStore, useNotificationsStore } from '@store';
@@ -15,6 +15,7 @@ import {
   mapHomeEventData,
   mapHomeVenueData,
   mapKeywordsData,
+  mapSearchTilesData,
   mapSubCategoriesData,
   mapVenueData,
   filterTagsWithEvents,
@@ -27,6 +28,7 @@ import {
   fetchHomeEvents,
   fetchHomeVenues,
   fetchKeywords,
+  fetchSearchTiles,
   fetchVenues,
 } from '../api/home';
 import { deleteFcmToken, sendFcmToken } from '../api/notifications';
@@ -43,6 +45,7 @@ import {
 import { requestTrackingPermission } from '@utils/trackingPermissions';
 import { mapFavourites } from '../mappings/getFavourites';
 import { logEvent } from '../helpers/analyticsHelper';
+import { checkAndLogExistingLocationPermission } from '../helpers/permissions';
 
 const useInitialize = () => {
   const {
@@ -55,6 +58,8 @@ const useInitialize = () => {
     hasRespondedToTracking,
     setHasRespondedToTracking,
     hasCompletedOnboarding,
+    hasLoggedExistingLocationPermission,
+    setHasLoggedExistingLocationPermission,
   } = useUserStore();
   const { tokens, isAuthenticated, authCookie, setAuthCookie } = useAuthStore();
   const { notificationId, visitorNotificationId, fcmToken, setFcmToken, setNotificationId, setUnreadNotifications } =
@@ -66,6 +71,7 @@ const useInitialize = () => {
     setHomeEvents,
     setCarouselEvents,
     setKeywords,
+    setSearchTiles,
     setEventGroupData,
     setVenueData,
     setEventSettings,
@@ -114,6 +120,15 @@ const useInitialize = () => {
     }
   }, [hasRespondedToTracking, setHasRespondedToTracking, hasCompletedOnboarding]);
 
+  // Log existing location permission status for existing users (one-time)
+  useEffect(() => {
+    if (hasCompletedOnboarding && !hasLoggedExistingLocationPermission) {
+      checkAndLogExistingLocationPermission().then(() => {
+        setHasLoggedExistingLocationPermission(true);
+      });
+    }
+  }, [hasCompletedOnboarding, hasLoggedExistingLocationPermission, setHasLoggedExistingLocationPermission]);
+
   // Clear the cache when locale changes
   useEffect(() => {
     if (prevLocaleKeyRef.current && prevLocaleKeyRef.current !== currentLocaleKey) {
@@ -144,19 +159,21 @@ const useInitialize = () => {
     setError(false);
   }, []);
 
-  const {} = useQuery({
+  const { data: fetchedUser } = useQuery({
     queryKey: ['user'],
     queryFn: fetchUser,
     retry: 2,
-    enabled: isAuthenticated && !appUser?.id,
-    onSuccess: (data) => {
-      setUser(mapUserData(data));
-    },
-    onError: () => {
-      console.log('error fetching user');
-    },
+    staleTime: 0, 
+    enabled: isAuthenticated,
   });
-  const { mutate: getEventSettings, isLoading: eventSettingsLoading } = useMutation({
+
+  // Update user store when data is fetched (declarative approach)
+  useEffect(() => {
+    if (fetchedUser) {
+      setUser(mapUserData(fetchedUser));
+    }
+  }, [fetchedUser, setUser]);
+  const { mutate: getEventSettings, isPending: eventSettingsLoading } = useMutation({
     mutationFn: fetchEventSettings,
     onSuccess: (result: EventSettingsResponse) => {
       const eventSettings = mapEventSettings(result);
@@ -182,7 +199,7 @@ const useInitialize = () => {
       inFlightCallsRef.current.delete('favourites');
     },
   });
-  const { mutate: getEventGroups, isLoading: eventGroupsLoading } = useMutation({
+  const { mutate: getEventGroups, isPending: eventGroupsLoading } = useMutation({
     mutationFn: fetchEventGroups,
     onSuccess: (result: EventGroupResponse) => {
       const mappedEvents = mapEventGroups(result);
@@ -217,7 +234,7 @@ const useInitialize = () => {
     onSuccess: (result: any) => {},
     onError: () => {},
   });
-  const { mutate: getVenues, isLoading: venuesLoading } = useMutation({
+  const { mutate: getVenues, isPending: venuesLoading } = useMutation({
     mutationFn: fetchVenues,
     onSuccess: (result) => {
       const { venueAreas, venueCities, venues } = mapVenueData(result);
@@ -235,7 +252,7 @@ const useInitialize = () => {
       inFlightCallsRef.current.delete('venues');
     },
   });
-  const { mutate: getHomeEvents, isLoading: homeEventsLoading } = useMutation({
+  const { mutate: getHomeEvents, isPending: homeEventsLoading } = useMutation({
     mutationFn: fetchHomeEvents,
     onSuccess: (result: HomeEventEntity[]) => {
       setHomeEvents(mapHomeEventData(result));
@@ -248,7 +265,7 @@ const useInitialize = () => {
       inFlightCallsRef.current.delete('homeEvents');
     },
   });
-  const { mutate: getCarouselEvents, isLoading: carouselEventsLoading } = useMutation({
+  const { mutate: getCarouselEvents, isPending: carouselEventsLoading } = useMutation({
     mutationFn: fetchCarouselEvents,
     onSuccess: (result: CarouselResponse[]) => {
       setCarouselEvents(mapCarouselEventData(result));
@@ -260,7 +277,7 @@ const useInitialize = () => {
       inFlightCallsRef.current.delete('carouselEvents');
     },
   });
-  const { mutate: getHomeKeywords, isLoading: keywordsLoading } = useMutation({
+  const { mutate: getHomeKeywords, isPending: keywordsLoading } = useMutation({
     mutationFn: fetchKeywords,
     onSuccess: (result: KeywordResponse) => {
       setKeywords(mapKeywordsData(result));
@@ -272,7 +289,21 @@ const useInitialize = () => {
       inFlightCallsRef.current.delete('homeKeywords');
     },
   });
-  const { mutate: getHomeVenues, isLoading: homeVenuesLoading } = useMutation({
+  const { mutate: getSearchTiles } = useMutation({
+    mutationFn: fetchSearchTiles,
+    onSuccess: (result) => {
+      if (result) {
+        setSearchTiles(mapSearchTilesData(result));
+      }
+      markAsFetched('searchTiles');
+      inFlightCallsRef.current.delete('searchTiles');
+    },
+    onError: (error) => {
+      markAsFetched('searchTiles');
+      inFlightCallsRef.current.delete('searchTiles');
+    },
+  });
+  const { mutate: getHomeVenues, isPending: homeVenuesLoading } = useMutation({
     mutationFn: fetchHomeVenues,
     onSuccess: (result: HomeVenueResponse) => {
       setHomeVenues(mapHomeVenueData(result));
@@ -325,6 +356,11 @@ const useInitialize = () => {
     if (!hasBeenFetched('homeKeywords') && !inFlightCallsRef.current.has('homeKeywords')) {
       inFlightCallsRef.current.add('homeKeywords');
       getHomeKeywords();
+    }
+
+    if (!hasBeenFetched('searchTiles') && !inFlightCallsRef.current.has('searchTiles')) {
+      inFlightCallsRef.current.add('searchTiles');
+      getSearchTiles();
     }
 
     if (!hasBeenFetched('venues') && !inFlightCallsRef.current.has('venues')) {
@@ -389,7 +425,7 @@ const useInitialize = () => {
       if (hasAcceptedNotifications && status === 'granted' && !fcmToken) {
         // User returned from settings!
         // Set up their fcm token
-        const token = await messaging().getToken();
+        const token = await getToken(getMessaging());
         setFcmToken(token);
         return;
       }
@@ -417,7 +453,8 @@ const useInitialize = () => {
   useEffect(() => {
     const subscription = AppState.addEventListener('change', async (nextAppState) => {
       if (nextAppState === 'active') {
-        // force manual rehydration
+        // force manual rehydration for both stores
+        await useAuthStore?.persist?.rehydrate?.();
         await useUserStore?.persist?.rehydrate?.();
 
         // Fetch notification count when app comes to foreground
@@ -569,7 +606,7 @@ const useInitialize = () => {
   ]);
 
   useEffect(() => {
-    const unsubscribe = messaging().onMessage(async (remoteMessage) => {
+    const unsubscribe = onMessage(getMessaging(), async (remoteMessage) => {
       getNotificationsCount({ userId: notificationId });
     });
 
@@ -584,6 +621,7 @@ const useInitialize = () => {
     getHomeEvents();
     getCarouselEvents();
     getHomeKeywords();
+    getSearchTiles();
     getVenues();
     getEventGroups();
     getEventSettings();
@@ -605,6 +643,7 @@ const useInitialize = () => {
     getHomeEvents,
     getCarouselEvents,
     getHomeKeywords,
+    getSearchTiles,
     getVenues,
     getEventGroups,
     getNotificationsCount,

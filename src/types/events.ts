@@ -218,3 +218,27 @@ export type Result = {
   url: string;
   code: string;
 };
+
+export type SearchTile = {
+  id: string;
+  title: string;
+  url: string;
+  mobileLinkUrl: string;
+  imageUrl: string;
+  sortOrder: number;
+};
+
+export type SearchTileResponse = SearchTile[];
+
+export type SearchTileEntity = {
+  id: string;
+  title: string;
+  mobileLinkUrl: string;
+  imageUrl: string;
+  filters: {
+    tags: string[];
+    areaIds: number[];
+    categoryId: string | null;
+    subCategoryIds: string[];
+  };
+};

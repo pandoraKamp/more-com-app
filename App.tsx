@@ -12,6 +12,7 @@ import DeviceInfo from 'react-native-device-info';
 import '@react-native-firebase/app'; // Initialize Firebase
 import { Host } from 'react-native-portalize';
 import Toast from 'react-native-toast-message';
+import { SheetProvider } from 'react-native-actions-sheet';
 
 import MemoryCache from '@utils/MemoryCache';
 import { configureLocale, configureLocaleSync } from '@utils/localizationUtils';
@@ -24,10 +25,11 @@ import {
   initializeCrashlytics,
   initializeAnalytics,
   initializeFacebookSDK,
-  initializeClarity
+  initializeClarity,
 } from './src/helpers/sdkInitializers';
 import './src/config/dayjsConfig'; // Initialize dayjs with locales
 import { getToastConfig } from '@components/toasts/toastConfig';
+import { logLifecycleEvent } from './src/helpers/breadcrumbs';
 
 import InitializationWrapper from './InitializationWrapper';
 import RootNavigator from '@navigation/RootNavigation';
@@ -192,12 +194,15 @@ function App(): React.JSX.Element {
     const subscription = AppState.addEventListener('change', async (nextAppState) => {
       if (nextAppState === 'active') {
         console.log('background refresh');
+        logLifecycleEvent('foreground');
         await attemptTokenRefresh('app foregrounded');
         // Check if daily data refresh is needed when app comes to foreground
         if (shouldRefreshData()) {
           markDataRefreshed();
           attemptDataRefetch('app foregrounded (daily refresh)');
         }
+      } else if (nextAppState === 'background') {
+        logLifecycleEvent('background');
       }
       appState.current = nextAppState;
     });
@@ -242,16 +247,31 @@ function App(): React.JSX.Element {
   
   useEffect(() => {
     DeviceInfo.getManufacturer().then((m) => {
-      const huawei = m.toLowerCase() === 'huawei';
+      const manufacturer = m.toLowerCase();
+      const huawei = manufacturer === 'huawei';
       setIsHuaweiDevice(huawei);
     });
   }, [DeviceInfo]);
 
   useEffect(() => {
-    // Initialize SDKs
-    initializeCrashlytics(user?.userName);
-    initializeAnalytics(user?.userName);
-    initializeClarity(user?.userName);
+    // Defer SDK initialization to after interactions complete to prevent ANR
+    // This is critical for Samsung devices (S25 Ultra, etc.) where synchronous
+    // SDK init can cause ViewManagerRegistry ANR and constant freezing
+    const task = InteractionManager.runAfterInteractions(() => {
+      // Additional delay to ensure the app is fully interactive before SDK init
+      setTimeout(async () => {
+        // Initialize Crashlytics first and get correlation data (deviceId + sessionId)
+        const correlationData = await initializeCrashlytics(user?.userName);
+
+        // Initialize Analytics (independent of correlation)
+        initializeAnalytics(user?.userName);
+
+        // Initialize Clarity with correlation data so user ID is set from the start
+        initializeClarity(correlationData, user?.userName);
+      }, 500);
+    });
+
+    return () => task.cancel();
   }, [user]);
 
   useEffect(() => {
@@ -281,12 +301,14 @@ function App(): React.JSX.Element {
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
         <GestureHandlerRootView style={{ flex: 1 }}>
           <Host>
-            <InitializationWrapper>
-              <View style={styles.container}>
-                <StatusBar barStyle="dark-content" backgroundColor={'transparent'} translucent />
-                {isConnected === false ? <NoInternetScreen /> : <RootNavigator />}
-              </View>
-            </InitializationWrapper>
+            <SheetProvider>
+              <InitializationWrapper>
+                <View style={styles.container}>
+                  <StatusBar barStyle="dark-content" backgroundColor={'transparent'} translucent />
+                  {isConnected === false ? <NoInternetScreen /> : <RootNavigator />}
+                </View>
+              </InitializationWrapper>
+            </SheetProvider>
           </Host>
           <Toast config={toastConfig} />
         </GestureHandlerRootView>

@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
-import { ColorSchemeName, StyleSheet, Text, useColorScheme, View, ViewStyle } from 'react-native';
+import { ColorSchemeName, Pressable, StyleSheet, Text, useColorScheme, View, ViewStyle } from 'react-native';
 import { useT } from '@transifex/react';
-import { Pressable } from 'react-native-gesture-handler';
 
 import Spacer from '@components/Spacer';
 import AnimatedSpinner from '@components/spinners/AnimatedSpinner';

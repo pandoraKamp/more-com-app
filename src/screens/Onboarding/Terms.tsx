@@ -13,7 +13,6 @@ import { Theme } from '@theme';
 
 const Terms = () => {
   const t = useT();
-  const { height } = useWindowDimensions();
   const [isSelected, setIsSelected] = useState(false);
   const { selectedLanguage, setHasAcceptedTerms } = useUserStore();
 
@@ -34,7 +33,7 @@ const Terms = () => {
   };
 
   return (
-    <View style={[styles.containerWrapper, { maxHeight: height }]}>
+    <View style={styles.containerWrapper}>
       <View style={styles.container}>
         <Text style={styles.header}>{t('Terms & Privacy')}</Text>
         <Spacer spacing={16} />

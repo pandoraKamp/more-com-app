@@ -1,6 +1,6 @@
 import { AppRegistry, LogBox } from 'react-native';
 import { name as appName } from './app.json';
-import messaging from '@react-native-firebase/messaging';
+import { getMessaging, setBackgroundMessageHandler } from '@react-native-firebase/messaging';
 
 // Import Reactotron config BEFORE anything else in dev mode (synchronous)
 if (__DEV__) {
@@ -14,7 +14,7 @@ LogBox.ignoreLogs(['Error: The native RNVectorIcons API is not available']);
 
 // Register background handler - wrapped to ensure Firebase is initialized
 try {
-  messaging().setBackgroundMessageHandler(async remoteMessage => {
+  setBackgroundMessageHandler(getMessaging(), async remoteMessage => {
     console.log('Message handled in the background!', remoteMessage);
   });
 } catch (error) {

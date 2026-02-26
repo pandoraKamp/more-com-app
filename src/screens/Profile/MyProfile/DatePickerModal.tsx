@@ -1,6 +1,5 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
-import { BottomSheetModal, BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Animated, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import DatePicker from 'react-native-date-picker';
 import { useT } from '@transifex/react';
 
@@ -18,67 +17,110 @@ export default function DatePickerModal({
   onDismiss: () => void;
 }) {
   const [date, setDate] = useState(parseDate(selected) ?? new Date());
-  const bottomSheetModalRef = useRef<BottomSheetModal>(null);
+  const [modalVisible, setModalVisible] = useState(false);
+  const backdropOpacity = useRef(new Animated.Value(0)).current;
+  const slideAnim = useRef(new Animated.Value(300)).current;
   const t = useT();
 
   useEffect(() => {
     if (isVisible) {
-      bottomSheetModalRef.current?.present();
+      setModalVisible(true);
+      Animated.parallel([
+        Animated.timing(backdropOpacity, {
+          toValue: 1,
+          duration: 300,
+          useNativeDriver: true,
+        }),
+        Animated.timing(slideAnim, {
+          toValue: 0,
+          duration: 300,
+          useNativeDriver: true,
+        }),
+      ]).start();
     } else {
-      bottomSheetModalRef.current?.dismiss();
+      Animated.parallel([
+        Animated.timing(backdropOpacity, {
+          toValue: 0,
+          duration: 200,
+          useNativeDriver: true,
+        }),
+        Animated.timing(slideAnim, {
+          toValue: 300,
+          duration: 200,
+          useNativeDriver: true,
+        }),
+      ]).start(() => {
+        setModalVisible(false);
+      });
     }
-  }, [isVisible]);
+  }, [isVisible, backdropOpacity, slideAnim]);
 
   const onDone = useCallback(() => {
     onSelect(date);
-    bottomSheetModalRef.current?.dismiss();
-  }, [date, onSelect]);
+    onDismiss();
+  }, [date, onSelect, onDismiss]);
 
-  const onCancel = useCallback(() => {
-    bottomSheetModalRef.current?.dismiss();
-  }, []);
-
-  // renders
   return (
-    <BottomSheetModalProvider>
-      <BottomSheetModal
-        ref={bottomSheetModalRef}
-        index={0}
-        onDismiss={onDismiss}
-        snapPoints={['35%']}
-        handleIndicatorStyle={{ display: 'none' }}
-        handleStyle={{ borderRadius: 0, padding: 0, height: 0 }}
-        backgroundStyle={{ borderRadius: 0 }}
-        handleComponent={() => (
-          <View
-            style={{
-              flexDirection: 'row',
-              width: '100%',
-              justifyContent: 'space-between',
-              padding: 16,
-              borderBottomColor: 'lightgray',
-              borderBottomWidth: 1,
-            }}
-          >
-            <Pressable onPress={onCancel}>
+    <Modal
+      visible={modalVisible}
+      transparent
+      animationType="none"
+      onRequestClose={onDismiss}
+    >
+      <View style={styles.overlay}>
+        <Animated.View style={[styles.backdrop, { opacity: backdropOpacity }]}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={onDismiss} />
+        </Animated.View>
+        <Animated.View style={[styles.content, { transform: [{ translateY: slideAnim }] }]}>
+          <View style={styles.header}>
+            <Pressable onPress={onDismiss}>
               <Text>{t('Cancel')}</Text>
             </Pressable>
             <Pressable onPress={onDone}>
               <Text>{t('Done')}</Text>
             </Pressable>
           </View>
-        )}
-      >
-        <DatePicker
-          date={date}
-          onDateChange={setDate}
-          mode="date"
-          style={{ alignSelf: 'center' }}
-          maximumDate={new Date()}
-          minimumDate={new Date('1900-02-01')}
-           theme={'light'}
-        />
-      </BottomSheetModal>
-    </BottomSheetModalProvider>
+          <View style={styles.pickerContainer}>
+            <DatePicker
+              date={date}
+              onDateChange={setDate}
+              mode="date"
+              maximumDate={new Date()}
+              minimumDate={new Date('1900-02-01')}
+              style={{ height: 200 }}
+              theme="light"
+            />
+          </View>
+        </Animated.View>
+      </View>
+    </Modal>
   );
 }
+
+const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    justifyContent: 'flex-end',
+  },
+  backdrop: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  },
+  content: {
+    backgroundColor: 'white',
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+  },
+  header: {
+    flexDirection: 'row',
+    width: '100%',
+    justifyContent: 'space-between',
+    padding: 16,
+    borderBottomColor: 'lightgray',
+    borderBottomWidth: 1,
+  },
+  pickerContainer: {
+    alignItems: 'center',
+    paddingBottom: 20,
+  },
+});

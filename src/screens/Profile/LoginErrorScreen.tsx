@@ -5,7 +5,7 @@ import Container from '@components/Container';
 import { Theme } from '@theme';
 import Spacer from '@components/Spacer';
 import { PrimaryButton } from '@components/buttons';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { fetchUser } from '@api';
 import { mapUserData } from '../../mappings/getUser';
 import { PROFILE_ROUTES } from '../../constants/routes';
@@ -17,10 +17,8 @@ const errorImage = require('../../../assets/images/errorImage_3d.png');
 const LoginErrorScreen = ({ navigation }) => {
   const { user, setUser } = useUserStore();
 
-  const { refetch } = useQuery({
-    queryKey: ['user'],
-    queryFn: fetchUser,
-    enabled: false,
+  const { mutate: fetchUserMutation } = useMutation({
+    mutationFn: fetchUser,
     onSuccess: (data) => {
       setUser(mapUserData(data));
       navigation.navigate(PROFILE_ROUTES.PROFILE);
@@ -40,7 +38,7 @@ const LoginErrorScreen = ({ navigation }) => {
           <Text style={styles.title}>{'Something went wrong. '}</Text>
           <Text style={styles.subtitle}>{'Please log in again to access your profile.'}</Text>
           <Spacer spacing={40} />
-          <PrimaryButton primaryLabel="Log in" onPress={() => refetch()} />
+          <PrimaryButton primaryLabel="Log in" onPress={() => fetchUserMutation()} />
         </View>
       </View>
     </Container>
