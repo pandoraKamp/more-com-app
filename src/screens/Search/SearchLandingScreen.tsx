@@ -111,13 +111,21 @@ const SearchLandingScreen = () => {
   );
 
   const venueRows = useMemo(() => {
-    const rows: string[][] = [[], [], []]; // 3 rows
-    venues.ids.forEach((venueId: string, index: number) => {
-      const rowIndex = index % 3;
-      rows[rowIndex].push(venueId);
+    const rows: string[][] = [[], [], []];
+    const rowWidths = [0, 0, 0];
+
+    venues.ids.forEach((venueId: string) => {
+      const venue = venues.byId[venueId];
+      const nameLength = venue?.name?.length || 0;
+
+      // Add to the row with the smallest total width for visual balance
+      const minRowIndex = rowWidths.indexOf(Math.min(...rowWidths));
+      rows[minRowIndex].push(venueId);
+      rowWidths[minRowIndex] += nameLength;
     });
+
     return rows;
-  }, [venues.ids]);
+  }, [venues.ids, venues.byId]);
 
   const renderVenue = useCallback(
     (venueId: string) => {
