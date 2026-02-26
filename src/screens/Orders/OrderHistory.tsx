@@ -210,8 +210,8 @@ const OrderHistory = ({ navigation }) => {
     [seasonTickets],
   );
 
-  const Separator = useCallback(() => <Spacer spacing={16} />, []);
-  const SectionSeparator = useCallback(() => <Spacer spacing={8} />, []);
+  const Separator = useCallback(() => <Spacer spacing={8} />, []);
+  const SectionSeparator = useCallback(() => <Spacer spacing={16} />, []);
   const Footer = useMemo(() => () => <Spacer spacing={tabBarHeight + 74} />, [tabBarHeight]);
 
   const renderSectionHeader = useMemo(
@@ -278,6 +278,8 @@ const OrderHistory = ({ navigation }) => {
     );
   }
 
+  console.log({hasMore, ordersLoading})
+
   return (
     <Container>
       <Header title={t('Orders')} canGoBack={false} isLoading={isInitialLoading} />
@@ -318,7 +320,7 @@ const OrderHistory = ({ navigation }) => {
               },
             ]}
             renderItem={({ item, section }) => (section.id === 1 ? renderSeasonItem({ item }) : renderItem({ item }))}
-            renderSectionFooter={hasMore && ordersLoading ? SectionSeparator : Separator}
+            renderSectionFooter={SectionSeparator}
             renderSectionHeader={({ section: { title, length } }) => renderSectionHeader({ title, length })}
             ListEmptyComponent={EmptyState}
             ItemSeparatorComponent={Separator}
