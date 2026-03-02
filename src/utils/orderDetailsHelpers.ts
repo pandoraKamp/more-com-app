@@ -32,15 +32,26 @@ export const addToCalendar = async (orderDetails: OrderDetails) => {
     let calendarId: string | undefined;
     if (Platform.OS === 'android') {
       const calendars = await RNCalendarEvents.findCalendars();
-      // Find primary calendar or first available calendar
-      const primaryCalendar = calendars.find((cal) => cal.isPrimary) || calendars[0];
+      console.log('[Calendar] Found calendars:', JSON.stringify(calendars, null, 2));
+
+      // Filter to only writable calendars (allowsModifications)
+      const writableCalendars = calendars.filter((cal) => cal.allowsModifications !== false);
+
+      // Priority: 1. Primary calendar, 2. Google calendar, 3. First writable calendar
+      const primaryCalendar =
+        writableCalendars.find((cal) => cal.isPrimary) ||
+        writableCalendars.find((cal) => cal.source?.toLowerCase().includes('google')) ||
+        writableCalendars.find((cal) => cal.title?.toLowerCase().includes('google')) ||
+        writableCalendars[0];
+
       if (!primaryCalendar) {
         Toast.show({
           ...OrderDetailsToastTypes[TOAST_TYPES.ERROR],
-          text1: 'No calendar found on your device. Please set up a calendar first.',
+          text1: 'No writable calendar found. Please ensure your calendar is synced.',
         });
         return;
       }
+      console.log('[Calendar] Using calendar:', primaryCalendar.title, primaryCalendar.id);
       calendarId = primaryCalendar.id;
     }
 

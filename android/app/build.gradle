@@ -99,6 +99,9 @@ android {
         pickFirst 'lib/x86_64/libc++_shared.so'
         pickFirst 'lib/armeabi-v7a/libc++_shared.so'
         pickFirst 'lib/arm64-v8a/libc++_shared.so'
+        jniLibs {
+            useLegacyPackaging = true  // Required for SoLoader to find native libraries
+        }
     }
 
     compileOptions {
@@ -128,9 +131,9 @@ android {
     splits {
         abi {
             reset()
-            enable false  // Disabled for faster debug builds
-            universalApk false
-            include "arm64-v8a"  // Only build for modern devices during development
+            enable true
+            universalApk true  // Build universal APK with all ABIs to prevent missing native libraries
+            include "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
         }
     }
 

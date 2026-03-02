@@ -33,7 +33,9 @@ const TicketTitle = ({ totalTickets, currentTicket }: { totalTickets: number; cu
   const tickets = useOrdersStore()?.orderTickets || [];
   const pendingGovTickets = tickets.filter((ticket: OrderTicket) => ticket.govStatus === ORDER_STATUS.PENDING).length;
   const hasCancelledTickets = !isCancelled && cancelledTicketsCount > 0;
-
+  const isGovWalletEnabled = useOrdersStore()?.orderDetails?.isGovWalletEnabled ?? false;
+  const showPendingGovInfo = isGovWalletEnabled && pendingGovTickets > 0;
+  
   return (
     <View style={{ paddingHorizontal: 16 }}>
       <View style={[styles.simpleRow, { justifyContent: 'space-between' }]}>
@@ -53,7 +55,7 @@ const TicketTitle = ({ totalTickets, currentTicket }: { totalTickets: number; cu
             </Text>
           </View>
         ) : null}
-        {!hasCancelledTickets && pendingGovTickets > 0 ? (
+        {!hasCancelledTickets && showPendingGovInfo? (
           <View style={styles.simpleRow}>
             <MoreIcons name={'clock'} size={24} color={Theme.colors.orange[500]} />
             <Spacer spacing={4} horizontal />
@@ -65,7 +67,7 @@ const TicketTitle = ({ totalTickets, currentTicket }: { totalTickets: number; cu
           </View>
         ) : null}
       </View>
-      {hasCancelledTickets && pendingGovTickets > 0 ? (
+      {hasCancelledTickets && showPendingGovInfo ? (
         <View style={[styles.simpleRow, { marginTop: 2 }]}>
           <MoreIcons name={'clock'} size={24} color={Theme.colors.orange[500]} />
           <Spacer spacing={4} horizontal />
