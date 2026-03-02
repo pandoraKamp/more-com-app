@@ -190,7 +190,6 @@ export const mapOrderLayoutInfo = (data: any): OrderLayoutInfo => {
  * Backend returns an array with a single producer object
  */
 export const mapOrderProducersInfo = (data: any): OrderProducersInfo | null => {
-  console.log('[mapOrderProducersInfo] Raw data:', JSON.stringify(data, null, 2));
 
   // Backend returns an array, take the first element
   const producer = Array.isArray(data) ? data[0] : data;
@@ -199,8 +198,6 @@ export const mapOrderProducersInfo = (data: any): OrderProducersInfo | null => {
     console.warn('[mapOrderProducersInfo] No producer data found');
     return null;
   }
-
-  console.log('[mapOrderProducersInfo] Producer object:', producer);
 
   return {
     name: producer.name || producer.Name || '',

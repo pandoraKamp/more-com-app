@@ -323,8 +323,6 @@ const OrderHistory = ({ navigation }) => {
     );
   }
 
-  console.log({hasMore, ordersLoading})
-
   return (
     <Container>
       <Header title={t('Orders')} canGoBack={false} isLoading={isInitialLoading} />
