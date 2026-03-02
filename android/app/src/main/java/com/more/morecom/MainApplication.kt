@@ -116,10 +116,23 @@ class MainApplication : Application(), ReactApplication {
       Log.e("MainApplication", "Error initializing Firebase", e)
     }
 
-    SoLoader.init(this, OpenSourceMergedSoMapping)
-    if (BuildConfig.IS_NEW_ARCHITECTURE_ENABLED) {
-      // If you opted-in for the New Architecture, we load the native entry point for this app.
-      load()
+    try {
+      SoLoader.init(this, OpenSourceMergedSoMapping)
+      if (BuildConfig.IS_NEW_ARCHITECTURE_ENABLED) {
+        // If you opted-in for the New Architecture, we load the native entry point for this app.
+        load()
+      }
+    } catch (e: Exception) {
+      Log.e("MainApplication", "Error initializing SoLoader or New Architecture", e)
+      // Report to Crashlytics but don't crash the app
+      FirebaseCrashlytics.getInstance().recordException(e)
+      // Fallback: try to initialize SoLoader without merged mapping
+      try {
+        SoLoader.init(this, false)
+      } catch (fallbackEx: Exception) {
+        Log.e("MainApplication", "Fallback SoLoader init also failed", fallbackEx)
+        FirebaseCrashlytics.getInstance().recordException(fallbackEx)
+      }
     }
     IntercomModule.initialize(
       this,

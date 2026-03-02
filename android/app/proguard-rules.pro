@@ -53,3 +53,31 @@
 
 # React Native Screens - prevent navigation crashes
 -keep class com.swmansion.rnscreens.** { *; }
+
+# SoLoader - CRITICAL for loading native libraries (fixes libreactnative.so crash)
+-keep class com.facebook.soloader.** { *; }
+-keepclassmembers class com.facebook.soloader.** { *; }
+-dontwarn com.facebook.soloader.**
+
+# React Native native libraries - prevent stripping
+-keep class com.facebook.react.** { *; }
+-keep class com.facebook.hermes.** { *; }
+-keep class com.facebook.jni.** { *; }
+-keepclassmembers class com.facebook.react.** { *; }
+-dontwarn com.facebook.react.**
+-dontwarn com.facebook.hermes.**
+-dontwarn com.facebook.jni.**
+
+# Keep native methods
+-keepclasseswithmembernames class * {
+    native <methods>;
+}
+
+# Keep all classes that load native libraries
+-keepclasseswithmembers class * {
+    void loadLibrary(...);
+}
+
+# New Architecture specific classes
+-keep class com.facebook.react.defaults.** { *; }
+-keep class com.facebook.react.internal.** { *; }
