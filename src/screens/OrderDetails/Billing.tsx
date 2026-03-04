@@ -21,7 +21,10 @@ import { TOAST_TYPES } from '@components/toasts/toastTypes';
 const DownloadPDF = ({ label, onPress }: { label: string; onPress: () => void }) => {
   return (
     <>
-      <Pressable style={[styles.simpleRow, { paddingVertical: 4 }]} onPress={onPress}>
+      <Pressable
+        style={({ pressed }) => [styles.simpleRow, pressed && styles.pressed, { paddingVertical: 4 }]}
+        onPress={onPress}
+      >
         <MoreIcons name={'download'} color={Theme.colors.darkBlue[900]} size={24} />
         <Spacer spacing={4} horizontal />
         <Text style={styles.normalText}>{label}</Text>
@@ -214,6 +217,10 @@ const styles = StyleSheet.create({
   simpleRow: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  pressed: {
+    backgroundColor: Theme.colors.purple[50],
+    borderRadius: 8,
   },
   semiboldText: {
     color: Theme.colors.darkBlue[900],

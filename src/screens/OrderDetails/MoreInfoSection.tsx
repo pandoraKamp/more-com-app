@@ -161,7 +161,7 @@ const MoreOptionsSection = ({ isLoading, contentId }: { isLoading: boolean; cont
           gestureEnabled={false}
           onClose={onDismiss}
           snapPoints={[100]}
-          safeAreaInsets={{ top, bottom: 0, left: 0, right: 0 }}
+          useBottomSafeAreaPadding={false}
         >
           <Spacer spacing={24} />
           <View style={[styles.actionSheetContainer, { maxHeight: windowHeight - 200 }]}>
