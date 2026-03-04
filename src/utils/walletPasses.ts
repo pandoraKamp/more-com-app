@@ -19,7 +19,10 @@ try {
   RNWalletManager = require('react-native-wallet-manager').default;
 } catch (error) {
   console.warn('[Wallet] Native wallet manager not available:', error);
-  Toast.show({ ...OrderDetailsToastTypes[TOAST_TYPES.ERROR], text1: 'Wallet functionality is limited on this device.' });
+  Toast.show({
+    ...OrderDetailsToastTypes[TOAST_TYPES.ERROR],
+    text1: 'Wallet functionality is limited on this device.',
+  });
 }
 
 /**
@@ -39,75 +42,62 @@ export const addToAppleWallet = async (contentId: string, ticketId: number): Pro
   const accessToken = useAuthStore.getState().tokens?.accessToken;
   const url = `${Config.MINI_SITE_URL}/_api/ticket-management/GetAppleWalletPass/${contentId}/${ticketId}`;
 
-  try {
-    // Check if native module is available
-    if (!RNWalletManager) {
-      console.warn('[Wallet] Native wallet manager not available, using fallback');
-      await Linking.openURL(url);
+  // Check if native module is available
+  if (!RNWalletManager) {
+    console.warn('[Wallet] Native wallet manager not available, using fallback');
+    await Linking.openURL(url);
+    return;
+  }
+
+  // Check if device supports passes
+  const canAddPass = await RNWalletManager.canAddPasses();
+
+  if (!canAddPass) {
+    console.warn('[Wallet] Apple Wallet not available on this device');
+    // Fallback to opening in browser
+    await Linking.openURL(url);
+    return;
+  }
+
+  // Download .pkpass file to temp directory
+  const tempFilePath = `${RNFS.TemporaryDirectoryPath}/ticket_${ticketId}.pkpass`;
+
+  const downloadResult = await RNFS.downloadFile({
+    fromUrl: url,
+    toFile: tempFilePath,
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  }).promise;
+
+  if (downloadResult.statusCode === 200) {
+    if (await hasPassInWallet(ticketId)) {
+      await RNFS.unlink(tempFilePath).catch(() => {});
+      Toast.show({
+        ...OrderDetailsToastTypes[TOAST_TYPES.ERROR],
+        text1: 'Tickets are already in your Wallet.',
+      });
       return;
     }
 
-    // Check if device supports passes
-    const canAddPass = await RNWalletManager.canAddPasses();
+    const wasAdded = await RNWalletManager.addPassFromUrl(`file://${tempFilePath}`);
 
-    if (!canAddPass) {
-      console.warn('[Wallet] Apple Wallet not available on this device');
-      // Fallback to opening in browser
-      await Linking.openURL(url);
-      return;
-    }
-
-    // Download .pkpass file to temp directory
-    const tempFilePath = `${RNFS.TemporaryDirectoryPath}/ticket_${ticketId}.pkpass`;
-
-    const downloadResult = await RNFS.downloadFile({
-      fromUrl: url,
-      toFile: tempFilePath,
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
-    }).promise;
-
-    if (downloadResult.statusCode === 200) {
-      if (await hasPassInWallet(ticketId)) {
-        await RNFS.unlink(tempFilePath).catch(() => {});
-        Toast.show({
-          ...OrderDetailsToastTypes[TOAST_TYPES.ERROR],
-          text1: 'Tickets are already in your Wallet.',
-        });
-        return;
-      }
-
-      const wasAdded = await RNWalletManager.addPassFromUrl(`file://${tempFilePath}`);
-
-      // Clean up temp file
-      try {
-        await RNFS.unlink(tempFilePath);
-        console.log('[Wallet] Temp file cleaned up');
-      } catch (cleanupError) {
-        console.warn('[Wallet] Failed to clean up temp file:', cleanupError);
-      }
-
-      if (wasAdded) {
-        Toast.show({
-          ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS],
-          text1: 'Ticket successfully added to Wallet.',
-        });
-      }
-    } else {
-      throw new Error(`Download failed with status: ${downloadResult.statusCode}`);
-    }
-  } catch (error) {
-    console.error('[Wallet] Failed to add to Apple Wallet:', error);
-
-    // Fallback to simple linking (opens in Safari)
+    // Clean up temp file
     try {
-      console.log('[Wallet] Falling back to browser method');
-      await Linking.openURL(url);
-    } catch (linkingError) {
-      console.error('[Wallet] Fallback also failed:', linkingError);
-      throw linkingError;
+      await RNFS.unlink(tempFilePath);
+      console.log('[Wallet] Temp file cleaned up');
+    } catch (cleanupError) {
+      console.warn('[Wallet] Failed to clean up temp file:', cleanupError);
     }
+
+    if (wasAdded) {
+      Toast.show({
+        ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS],
+        text1: 'Ticket successfully added to Wallet.',
+      });
+    }
+  } else {
+    throw new Error(`Download failed with status: ${downloadResult.statusCode}`);
   }
 };
 
