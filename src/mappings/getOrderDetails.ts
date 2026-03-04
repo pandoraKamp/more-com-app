@@ -12,6 +12,14 @@ import {
 } from '../types/orderDetails';
 
 /**
+ * Strips language prefix from URLs (e.g., /gr-en/cinema/... -> /cinema/...)
+ */
+const stripLanguagePrefix = (url: string): string => {
+  if (!url) return '';
+  return url.replace(/^\/[a-z]{2}-[a-z]{2}\//, '/');
+};
+
+/**
  * Maps the raw backend response for order details to frontend model
  * Transforms date formats, status codes, and applies business logic
  */
@@ -48,7 +56,7 @@ export const mapOrderDetails = (data: any): OrderDetails => {
     eventGroupCode: data.eventGroupCode || data.EventGroupCode || '',
     payUntil: data.payUntil || data.PayUntil || '',
     payWithCashCode: data.payWithCashCode || data.PayWithCashCode || 0,
-    eventUrl: data.eventUrl || data.EventUrl || '',
+    eventUrl: stripLanguagePrefix(data.eventUrl || data.EventUrl || ''),
     producerId: data.producerId || data.ProducerId || 0,
     playId: data.playId || data.PlayId || 0,
     outstandingAmount: data.outstandingAmount || data.OutstandingAmount || '€0.00',
