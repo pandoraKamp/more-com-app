@@ -25,7 +25,10 @@ export const shouldSkipNavigationUpdate = (url: string): boolean => {
   return (
     url.includes('GetAppleWalletPass') ||
     url.includes('pay.google.com') ||
-    url.includes('pdf')
+    url.includes('pdf') ||
+    url.includes('queue-it.net') ||
+    url.includes('queueittoken') ||
+    url.includes('vivapayments.com')
   );
 };
 

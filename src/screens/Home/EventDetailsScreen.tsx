@@ -773,6 +773,12 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
           onNavigationStateChange={async (e) => {
             console.log(e.url);
 
+            // Skip navigation updates for certain URLs (queue-it, payment, etc.)
+            // Check this FIRST to avoid unnecessary state updates
+            if (shouldSkipNavigationUpdate(e.url)) {
+              return;
+            }
+
             // Check for 404 errors
             if (e.url.includes('/404/')) {
               handleError();
@@ -782,16 +788,13 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
             // Reset error state on successful navigation
             setShowError(false);
 
-            // Skip navigation updates for certain URLs
-            if (shouldSkipNavigationUpdate(e.url)) {
-              return;
-            }
-
-            // Normalize URLs for comparison (remove /tickets/, trailing slashes and hashes)
+            // Normalize URLs for comparison (remove /tickets/, trailing slashes, hashes, and queueittoken)
             const normalizeForComparison = (url: string) => {
               return url
                 .replace(/\/tickets\//, '/') // Remove /tickets/ segment (same as back button logic)
                 .replace(/#.*$/, '') // Remove hash fragment
+                .replace(/[?&]queueittoken=[^&]+/, '') // Remove queueittoken parameter
+                .replace(/\?$/, '') // Remove trailing ? if no other params
                 .replace(/\/$/, ''); // Remove trailing slash
             };
 
