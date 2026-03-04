@@ -326,7 +326,8 @@ const OrderDetailsScreen = ({ navigation }) => {
 
   // Declarative skeleton state calculation
   const isOrderCompleted = orderDetails?.status === ORDER_STATUS.COMPLETED;
-  const isOrderInProgress = orderDetails?.status === ORDER_STATUS.IN_PROGRESS;
+  // Only treat as "in progress" if it's actually processing (not unpaid service fee which won't auto-complete)
+  const isOrderInProgress = orderDetails?.status === ORDER_STATUS.IN_PROGRESS && !isUnpaidServiceFee;
 
   // Use isLoading (not isFetching) so background refetches don't show skeletons again.
   // isLoading = true only when there is no cached data yet.
@@ -360,7 +361,7 @@ const OrderDetailsScreen = ({ navigation }) => {
   // Derived loading state — no useState needed
   const isLoading = isOrderInProgress || !allQueriesSettled || isTransitioningRef.current;
   const showGovBanner = !isLoading && hasGovWallet;
-  const showStreamingBanner = !isLoading && isStreaming && !isCancelled;
+  const showStreamingBanner = !isLoading && isStreaming && !isCancelled && !isPending && !isUnpaidServiceFee;
   const showServiceFeeWarning = !isLoading && isUnpaidServiceFee;
   const showPendingWarning = !isLoading && isPending;
   const showDelayedTicketBanner = hasDelayedTicketDelivery && !isCancelled && !isPending;

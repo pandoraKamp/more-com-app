@@ -29,7 +29,7 @@ const OrderDetailsHeader = ({
           name={'chevron-left'}
           size={24}
           color={Theme.colors.darkBlue[900]}
-          onPress={() => navigation.goBack()}
+          onPress={() => navigation.popToTop()}
         />
         <SkeletonContent
           containerStyle={[{ left: 0 }]}
