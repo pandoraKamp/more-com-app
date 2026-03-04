@@ -1,7 +1,6 @@
-import { StyleSheet, Text, View, Linking, ScrollView, Platform, Dimensions } from 'react-native';
+import { StyleSheet, Text, View, ScrollView, Platform, Dimensions } from 'react-native';
 import RenderHTML from 'react-native-render-html';
 import { useT } from '@transifex/react';
-import WebView from 'react-native-webview';
 import { useQuery } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 
@@ -12,6 +11,7 @@ import { mapEventProperties } from '../../mappings/getOrderDetails';
 import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
 import UsefulInformationSkeleton from './UsefulInformationSkeleton';
+import VenueMapWebView from './VenueMapWebView';
 
 import { Theme } from '@theme';
 import { ACCESSIBILITY_OPTIONS } from '../../constants/search';
@@ -49,15 +49,6 @@ const UsefulInformation = ({ onClose }: { onClose: () => void }) => {
   if (!eventProperties || isLoading) {
     return <UsefulInformationSkeleton />;
   }
-
-  const handleWebViewNavigation = (request: any) => {
-    // If user clicks "Open in Google Maps" or any external link
-    if (request.url !== 'about:blank' && !request.url.includes('google.com/maps/embed')) {
-      Linking.openURL(request.url);
-      return false; // Prevent WebView from navigating
-    }
-    return true; // Allow WebView to load the embedded map
-  };
 
   return (
     <ScrollView showsVerticalScrollIndicator={false}>
@@ -167,7 +158,7 @@ const UsefulInformation = ({ onClose }: { onClose: () => void }) => {
         </>
       ) : null}
       <Spacer spacing={8} />
-      {eventProperties?.venueMapUrl && (
+      {eventProperties?.venueMapUrl ? (
         <View style={styles.sectionContainer}>
           <View style={styles.row}>
             <MoreIcons name={'location-marker'} size={24} />
@@ -175,53 +166,9 @@ const UsefulInformation = ({ onClose }: { onClose: () => void }) => {
             <Text style={styles.semiboldText}>{t('Venue location')}</Text>
           </View>
           <Spacer spacing={4} />
-          <View style={styles.mapContainer}>
-            <WebView
-              originWhitelist={['*']}
-              source={{
-                html: `
-          <!DOCTYPE html>
-          <html>
-            <head>
-              <meta name="viewport" content="width=device-width, initial-scale=1.0">
-              <style>
-                body, html {
-                  margin: 0;
-                  padding: 0;
-                  height: 100;
-                  overflow: hidden;
-                }
-                iframe {
-                  border: 0;
-                  width: 100%;
-                  height: 100;
-                  display: block;
-                }
-              </style>
-            </head>
-            <body>
-              <iframe
-                src="${eventProperties?.venueMapUrl}"
-                allowfullscreen>
-              </iframe>
-            </body>
-          </html>
-        `,
-              }}
-              style={styles.webView}
-              javaScriptEnabled={true}
-              domStorageEnabled={true}
-              scrollEnabled={false}
-              onShouldStartLoadWithRequest={handleWebViewNavigation}
-              onError={(syntheticEvent) => {
-                const { nativeEvent } = syntheticEvent;
-                console.warn('WebView error: ', nativeEvent);
-              }}
-              onLoad={() => console.log('WebView loaded')}
-            />
-          </View>
+          <VenueMapWebView venueMapUrl={eventProperties.venueMapUrl} />
         </View>
-      )}
+      ) : null}
 
       <Spacer spacing={Platform.OS === 'ios' ? 48 : 32} />
     </ScrollView>
@@ -251,16 +198,6 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  mapContainer: {
-    height: 100,
-    width: '100%',
-    borderRadius: 8,
-    overflow: 'hidden',
-  },
-  webView: {
-    flex: 1,
-    backgroundColor: 'transparent',
   },
 });
 
