@@ -29,13 +29,6 @@ const WalletButtons: React.FC<WalletButtonsProps> = ({ contentId, ticketId, stat
     try {
       await addToAppleWallet(contentId, ticketId);
       // Success - pass was added
-    } catch (error) {
-      console.error('Apple Wallet error:', error);
-      Alert.alert(
-        'Unable to Add to Wallet',
-        'There was a problem adding your ticket to Apple Wallet. Please try again later.',
-        [{ text: 'OK' }],
-      );
     } finally {
       setIsLoading(false);
     }
@@ -46,13 +39,6 @@ const WalletButtons: React.FC<WalletButtonsProps> = ({ contentId, ticketId, stat
     try {
       await addToGooglePay(contentId, ticketId);
       // Success - Google Pay app opened
-    } catch (error) {
-      console.error('Google Pay error:', error);
-      Alert.alert(
-        'Unable to Add to Google Pay',
-        'There was a problem adding your ticket to Google Pay. Please try again later.',
-        [{ text: 'OK' }],
-      );
     } finally {
       setIsLoading(false);
     }
