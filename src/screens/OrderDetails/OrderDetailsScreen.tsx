@@ -1,7 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { StyleSheet, ScrollView } from 'react-native';
 import { useRoute } from '@react-navigation/native';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 import { useT } from '@transifex/react';
 
@@ -27,12 +27,7 @@ import {
 } from '../../mappings/getOrderDetails';
 import { useOrdersStore } from '@store';
 import { shareOrder } from '@utils/orderDetailsHelpers';
-import {
-  shouldPollOrderStatus,
-  handleOrderStatusChange,
-  invalidateAllOrderQueries,
-  removeAllOrderQueries,
-} from './helpers/orderPollingHelpers';
+import { handleOrderStatusChange } from './helpers/orderPollingHelpers';
 
 import Spacer from '@components/Spacer';
 import OrderDetails from './OrderDetails';
@@ -48,41 +43,24 @@ import DelayedTicketDeliveryWarning from './DelayedTicketDeliveryWarning';
 import ErrorScreen from '@components/errorHandling/ErrorScreen';
 import GovWalletBanner from './GovWalletBanner';
 import MasterCard from './MasterCard';
+import IrisWarning from './IrisWarning';
+import { useOrderPolling } from './hooks/useOrderPolling';
 
 import { ORDER_STATUS } from '../../constants/orderDetails';
 import { OrderDetailsToastTypes } from '../../constants/toast';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
+
+const showErrorToast = () => Toast.show(OrderDetailsToastTypes[TOAST_TYPES.ERROR]);
 
 const OrderDetailsScreen = ({ navigation }) => {
   const t = useT();
   const route = useRoute();
   const queryClient = useQueryClient();
   const { contentId } = route.params as { contentId: string };
-  const orderDetails = useOrdersStore()?.orderDetails;
-  const orderTickets = useOrdersStore()?.orderTickets;
-  const orderProducts = useOrdersStore()?.orderProducts;
-  const isPending = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.PENDING;
-  const isCancelled = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.CANCELLED;
-  const isUnpaidServiceFee = useOrdersStore()?.orderDetails?.isUnpaidServiceFee;
-  const isStreaming = useOrdersStore()?.orderDetails?.isStreaming;
-  const hasProducts = (useOrdersStore()?.orderDetails?.productsCount ?? 0) > 0;
-  const hasDelayedTicketDelivery = useOrdersStore()?.eventProperties?.ticketDeliveryDelay ?? false;
-  const hasGovWallet = useOrdersStore()?.orderDetails?.isGovWalletEnabled ?? false;
-  const hasMasterCardCoupon = useOrdersStore()?.orderDetails?.hasMastercardCoupon ?? false;
-  const [isError, setIsError] = useState(false);
-  // Track previous status to detect changes (for triggering refetch when status changes)
-  const previousStatusRef = useRef<string | null>(null);
-  // Track if we're in the middle of transitioning from IN_PROGRESS to COMPLETED
-  const isTransitioningRef = useRef(false);
+  const orderDetails = useOrdersStore((state) => state.orderDetails);
+  const orderTickets = useOrdersStore((state) => state.orderTickets);
+  const orderProducts = useOrdersStore((state) => state.orderProducts);
   const clearOrderDetails = useOrdersStore((state) => state.clearOrderDetails);
-
-  // When contentId changes, reset refs
-  useEffect(() => {
-    isTransitioningRef.current = false;
-    previousStatusRef.current = null;
-  }, [contentId]);
-
-  // Get store setters
   const {
     setOrderDetails,
     setOrderTickets,
@@ -93,308 +71,207 @@ const OrderDetailsScreen = ({ navigation }) => {
     setOrderProducers,
     setEventProperties,
   } = useOrdersStore();
+  const isPending = orderDetails?.status === ORDER_STATUS.PENDING;
+  const isCancelled = orderDetails?.status === ORDER_STATUS.CANCELLED;
+  const isUnpaidServiceFee = orderDetails?.isUnpaidServiceFee;
+  const isStreaming = orderDetails?.isStreaming;
+  const hasProducts = (orderDetails?.productsCount ?? 0) > 0;
+  const hasDelayedTicketDelivery = useOrdersStore((state) => state.eventProperties?.ticketDeliveryDelay) ?? false;
+  const hasGovWallet = orderDetails?.isGovWalletEnabled ?? false;
+  const hasMasterCardCoupon = orderDetails?.hasMastercardCoupon ?? false;
+  const isIrisPending = orderDetails?.hasPendingServiceFeePayment ?? false;
+  const [isError, setIsError] = useState(false);
+  const previousStatusRef = useRef<string | null>(null);
+  const isTransitioningRef = useRef(false);
+  const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  const {
-    data: orderDetailsData,
-    isLoading: isOrderDetailsLoading,
-    isError: isOrderDetailsError,
-    refetch: refetchOrderDetails,
-  } = useQuery({
-    queryKey: ['orderDetails', contentId],
-    queryFn: () => getOrderDetails(contentId),
-    select: mapOrderDetails,
-    enabled: !!contentId,
-    retry: 2,
-    refetchOnMount: 'always',
-    refetchOnWindowFocus: 'always',
-    refetchIntervalInBackground: false,
-  });
-
-  useEffect(() => {
-    if (orderDetailsData) {
+  const orderDetailsMutation = useMutation({
+    mutationFn: () => getOrderDetails(contentId).then(mapOrderDetails),
+    onSuccess: (data) => {
       setIsError(false);
-      setOrderDetails(orderDetailsData);
-      previousStatusRef.current = orderDetailsData?.status || null;
-    }
-  }, [orderDetailsData, setOrderDetails]);
-
-  useEffect(() => {
-    if (isOrderDetailsError) {
-      setIsError(true);
-    }
-  }, [isOrderDetailsError]);
-
-  const {
-    data: orderTicketsData,
-    isLoading: isTicketsLoading,
-    isError: isTicketsError,
-    refetch: refetchTickets,
-  } = useQuery({
-    queryKey: ['orderTickets', contentId],
-    queryFn: () => getOrderTickets(contentId),
-    select: mapOrderTickets,
-    enabled: !!contentId,
-    retry: 2,
-    refetchOnMount: 'always',
-    refetchOnWindowFocus: 'always',
-    refetchIntervalInBackground: false,
+      setOrderDetails(data);
+      previousStatusRef.current = data?.status || null;
+    },
+    onError: () => setIsError(true),
   });
 
-  useEffect(() => {
-    if (orderTicketsData) {
+  const orderTicketsMutation = useMutation({
+    mutationFn: () => getOrderTickets(contentId).then(mapOrderTickets),
+    onSuccess: (data) => {
       setIsError(false);
-      setOrderTickets(orderTicketsData);
-    }
-  }, [orderTicketsData, setOrderTickets]);
-
-  useEffect(() => {
-    if (isTicketsError) {
-      setIsError(true);
-    }
-  }, [isTicketsError]);
-
-  const {
-    data: orderProductsData,
-    isLoading: isProductsLoading,
-    isError: isProductsError,
-  } = useQuery({
-    queryKey: ['orderProducts', contentId],
-    queryFn: () => getOrderProducts(contentId),
-    select: mapOrderProducts,
-    enabled: !!contentId && hasProducts,
-    retry: 2,
-    refetchOnMount: 'always',
-    refetchOnWindowFocus: 'always',
+      setOrderTickets(data);
+    },
+    onError: () => setIsError(true),
   });
 
-  useEffect(() => {
-    if (orderProductsData) {
-      setOrderProducts(orderProductsData);
-    }
-  }, [orderProductsData, setOrderProducts]);
-
-  useEffect(() => {
-    if (isProductsError) {
-      Toast.show(OrderDetailsToastTypes[TOAST_TYPES.ERROR]);
-    }
-  }, [isProductsError]);
-
-  const {
-    data: streamingInfoData,
-    isLoading: isStreamingLoading,
-    isError: isStreamingError,
-  } = useQuery({
-    queryKey: ['streamingInfo', contentId],
-    queryFn: () => getStreamingInfo(contentId),
-    select: mapStreamingInfo,
-    enabled: !!contentId && orderDetails?.isStreaming,
-    retry: 2,
-    refetchOnMount: 'always',
-    refetchOnWindowFocus: 'always',
-  });
-
-  useEffect(() => {
-    if (streamingInfoData) {
-      setOrderStreamingVideo(streamingInfoData);
-    }
-  }, [streamingInfoData, setOrderStreamingVideo]);
-
-  useEffect(() => {
-    if (isStreamingError) {
-      Toast.show(OrderDetailsToastTypes[TOAST_TYPES.ERROR]);
-    }
-  }, [isStreamingError]);
-
-  const {
-    data: orderStatusData,
-    isLoading: isOrderStatusLoading,
-    isError: isOrderStatusError,
-  } = useQuery({
-    queryKey: ['orderStatus', contentId],
-    queryFn: () => getOrderStatus(contentId),
-    select: mapOrderStatus,
-    enabled: !!contentId,
-    retry: 2,
-    refetchOnMount: 'always',
-    refetchOnWindowFocus: 'always',
-    // Poll ONLY orderStatus endpoint
-    refetchInterval: () => shouldPollOrderStatus(orderDetails?.status, orderDetails?.isUnpaidServiceFee),
-    refetchIntervalInBackground: false,
-  });
-
-  useEffect(() => {
-    if (orderStatusData) {
-      setOrderStatus(orderStatusData);
-      // Handle status change and refetch related data if needed
+  const orderStatusMutation = useMutation({
+    mutationFn: () => getOrderStatus(contentId).then(mapOrderStatus),
+    onSuccess: (data) => {
+      setOrderStatus(data);
       handleOrderStatusChange(
         previousStatusRef.current,
-        orderStatusData?.orderStatus,
+        data?.orderStatus,
         contentId,
         orderDetails?.isStreaming,
         queryClient,
         isTransitioningRef,
       );
-
-      // Update previous status from orderStatus response
-      previousStatusRef.current = orderStatusData?.orderStatus || previousStatusRef.current;
-    }
-  }, [orderStatusData, setOrderStatus, contentId, orderDetails?.isStreaming, queryClient]);
-
-  useEffect(() => {
-    if (isOrderStatusError) {
-      Toast.show(OrderDetailsToastTypes[TOAST_TYPES.ERROR]);
-    }
-  }, [isOrderStatusError]);
-
-  const {
-    data: orderPaymentData,
-    isLoading: isPaymentLoading,
-    isError: isPaymentError,
-  } = useQuery({
-    queryKey: ['orderPayment', contentId],
-    queryFn: () => getOrderPayment(contentId),
-    select: mapOrderPayment,
-    enabled: !!contentId,
-    retry: 2,
-    refetchOnMount: 'always',
-    refetchOnWindowFocus: 'always',
+      previousStatusRef.current = data?.orderStatus || previousStatusRef.current;
+    },
+    onError: showErrorToast,
   });
 
-  useEffect(() => {
-    if (orderPaymentData) {
-      setOrderPayment(orderPaymentData);
-    }
-  }, [orderPaymentData, setOrderPayment]);
-
-  useEffect(() => {
-    if (isPaymentError) {
-      Toast.show(OrderDetailsToastTypes[TOAST_TYPES.ERROR]);
-    }
-  }, [isPaymentError]);
-
-  const {
-    data: orderProducersData,
-    isLoading: isProducersLoading,
-    isError: isProducersError,
-  } = useQuery({
-    queryKey: ['orderProducers', orderDetails?.eventGroupCode, orderDetails?.producerId],
-    queryFn: () => getProducers(orderDetails?.eventGroupCode, orderDetails?.producerId),
-    select: mapOrderProducersInfo,
-    enabled: !!orderDetails?.eventGroupCode && !!orderDetails?.producerId,
-    retry: 2,
-    refetchOnMount: 'always',
-    refetchOnWindowFocus: 'always',
+  const orderPaymentMutation = useMutation({
+    mutationFn: () => getOrderPayment(contentId).then(mapOrderPayment),
+    onSuccess: setOrderPayment,
+    onError: showErrorToast,
   });
 
-  useEffect(() => {
-    if (orderProducersData) {
-      setOrderProducers(orderProducersData);
-    }
-  }, [orderProducersData, setOrderProducers]);
-
-  useEffect(() => {
-    if (isProducersError) {
-      Toast.show(OrderDetailsToastTypes[TOAST_TYPES.ERROR]);
-    }
-  }, [isProducersError]);
-
-  const {
-    data: eventPropertiesData,
-    isLoading: isEventPropertiesLoading,
-    isError: isEventPropertiesError,
-  } = useQuery({
-    queryKey: ['eventProperties', orderDetails?.eventId],
-    queryFn: () => getEventProperties(orderDetails?.eventId),
-    select: mapEventProperties,
-    enabled: !!orderDetails?.eventId,
-    retry: 2,
-    refetchOnMount: 'always',
-    refetchOnWindowFocus: 'always',
+  const orderProductsMutation = useMutation({
+    mutationFn: () => getOrderProducts(contentId).then(mapOrderProducts),
+    onSuccess: setOrderProducts,
+    onError: showErrorToast,
   });
 
-  useEffect(() => {
-    if (eventPropertiesData) {
-      setEventProperties(eventPropertiesData);
+  const streamingInfoMutation = useMutation({
+    mutationFn: () => getStreamingInfo(contentId).then(mapStreamingInfo),
+    onSuccess: setOrderStreamingVideo,
+    onError: showErrorToast,
+  });
+
+  const orderProducersMutation = useMutation({
+    mutationFn: (params: { eventGroupCode: string; producerId: number }) =>
+      getProducers(params.eventGroupCode, params.producerId).then(mapOrderProducersInfo),
+    onSuccess: setOrderProducers,
+    onError: showErrorToast,
+  });
+
+  const eventPropertiesMutation = useMutation({
+    mutationFn: (eventId: number) => getEventProperties(eventId).then(mapEventProperties),
+    onSuccess: setEventProperties,
+    onError: showErrorToast,
+  });
+
+  const fetchAllData = useCallback(() => {
+    orderDetailsMutation.mutate();
+    orderTicketsMutation.mutate();
+    orderStatusMutation.mutate();
+    orderPaymentMutation.mutate();
+  }, []);
+
+  const refetchAll = useCallback(() => {
+    fetchAllData();
+    if (hasProducts) orderProductsMutation.mutate();
+    if (isStreaming) streamingInfoMutation.mutate();
+    if (orderDetails?.eventGroupCode && orderDetails?.producerId) {
+      orderProducersMutation.mutate({
+        eventGroupCode: orderDetails.eventGroupCode,
+        producerId: orderDetails.producerId,
+      });
     }
-  }, [eventPropertiesData, setEventProperties]);
-
-  useEffect(() => {
-    if (isEventPropertiesError) {
-      Toast.show(OrderDetailsToastTypes[TOAST_TYPES.ERROR]);
+    if (orderDetails?.eventId) {
+      eventPropertiesMutation.mutate(orderDetails.eventId);
     }
-  }, [isEventPropertiesError]);
+  }, [fetchAllData, hasProducts, isStreaming, orderDetails]);
 
-  // Declarative skeleton state calculation
-  const isOrderCompleted = orderDetails?.status === ORDER_STATUS.COMPLETED;
-  // Only treat as "in progress" if it's actually processing (not unpaid service fee which won't auto-complete)
-  const isOrderInProgress = orderDetails?.status === ORDER_STATUS.IN_PROGRESS && !isUnpaidServiceFee;
-
-  // Use isLoading (not isFetching) so background refetches don't show skeletons again.
-  // isLoading = true only when there is no cached data yet.
-  // If a secondary query has errored or is disabled, consider it settled.
-  const isProductsSettled = !isProductsLoading || isProductsError || !hasProducts;
-  const isStreamingSettled = !isStreamingLoading || isStreamingError || !orderDetails?.isStreaming;
-  const isOrderStatusSettled = !isOrderStatusLoading || isOrderStatusError;
-  const isPaymentSettled = !isPaymentLoading || isPaymentError;
-  const isProducersSettled =
-    !isProducersLoading || isProducersError || !orderDetails?.eventGroupCode || !orderDetails?.producerId;
-  const isEventPropertiesSettled = !isEventPropertiesLoading || isEventPropertiesError || !orderDetails?.eventId;
-
-  // Primary queries must have loaded before we can evaluate dependent queries
-  const hasPrimaryData = !!orderDetails && !isOrderDetailsLoading;
-
-  const allQueriesSettled =
-    hasPrimaryData &&
-    !isTicketsLoading &&
-    isProductsSettled &&
-    isStreamingSettled &&
-    isOrderStatusSettled &&
-    isPaymentSettled &&
-    isProducersSettled &&
-    isEventPropertiesSettled;
-
-  // Mark transition as done when all queries settled and order is completed
-  if (allQueriesSettled && isOrderCompleted && isTransitioningRef.current) {
+  // Initial fetch on mount and when contentId changes
+  useEffect(() => {
     isTransitioningRef.current = false;
-  }
+    previousStatusRef.current = null;
+    fetchAllData();
+  }, [contentId]);
 
-  // Derived loading state — no useState needed
-  const isLoading = isOrderInProgress || !allQueriesSettled || isTransitioningRef.current;
-  const showGovBanner = !isLoading && hasGovWallet;
-  const showStreamingBanner = !isLoading && isStreaming && !isCancelled && !isPending && !isUnpaidServiceFee;
-  const showServiceFeeWarning = !isLoading && isUnpaidServiceFee;
-  const showPendingWarning = !isLoading && isPending;
-  const showDelayedTicketBanner = hasDelayedTicketDelivery && !isCancelled && !isPending;
-  const showProductsCarousel = orderProducts && orderProducts.length > 0;
-  const showMastercardBanner = !isLoading && hasMasterCardCoupon;
-
-  // Refetch all order queries when screen comes into focus
+  // Fetch secondary data when orderDetails becomes available
   useEffect(() => {
-    const unsubscribeFocus = navigation.addListener('focus', () => {
-      invalidateAllOrderQueries(contentId, queryClient);
-    });
-    const unsubscribeBlur = navigation.addListener('beforeRemove', () => {
-      clearOrderDetails();
-      removeAllOrderQueries(contentId, orderDetails, queryClient);
-    });
+    if (orderDetails) {
+      if (hasProducts && !orderProductsMutation.data) {
+        orderProductsMutation.mutate();
+      }
+      if (isStreaming && !streamingInfoMutation.data) {
+        streamingInfoMutation.mutate();
+      }
+      if (orderDetails.eventGroupCode && orderDetails.producerId && !orderProducersMutation.data) {
+        orderProducersMutation.mutate({
+          eventGroupCode: orderDetails.eventGroupCode,
+          producerId: orderDetails.producerId,
+        });
+      }
+      if (orderDetails.eventId && !eventPropertiesMutation.data) {
+        eventPropertiesMutation.mutate(orderDetails.eventId);
+      }
+    }
+  }, [orderDetails, hasProducts, isStreaming]);
+
+  // Polling for order status when IN_PROGRESS
+  useEffect(() => {
+    const shouldPoll = orderDetails?.status === ORDER_STATUS.IN_PROGRESS && !isUnpaidServiceFee;
+
+    if (shouldPoll) {
+      pollingIntervalRef.current = setInterval(() => {
+        orderStatusMutation.mutate();
+      }, 5000);
+    }
+
+    return () => {
+      if (pollingIntervalRef.current) {
+        clearInterval(pollingIntervalRef.current);
+        pollingIntervalRef.current = null;
+      }
+    };
+  }, [orderDetails?.status, isUnpaidServiceFee]);
+
+  useEffect(() => {
+    const unsubscribeFocus = navigation.addListener('focus', refetchAll);
+    const unsubscribeBlur = navigation.addListener('beforeRemove', clearOrderDetails);
 
     return () => {
       unsubscribeFocus();
       unsubscribeBlur();
     };
-  }, [navigation, queryClient]);
+  }, [navigation, refetchAll, clearOrderDetails]);
 
-  const handleShare = () => {
+  const {
+    isLoading,
+    showGovBanner,
+    showStreamingBanner,
+    showServiceFeeWarning,
+    showPendingWarning,
+    showDelayedTicketBanner,
+    showProductsCarousel,
+    showMastercardBanner,
+    showIrisPendingWarning,
+  } = useOrderPolling({
+    orderDetails,
+    orderProducts,
+    orderDetailsMutation,
+    orderTicketsMutation,
+    orderProductsMutation,
+    streamingInfoMutation,
+    orderStatusMutation,
+    orderPaymentMutation,
+    orderProducersMutation,
+    eventPropertiesMutation,
+    hasProducts,
+    isStreaming: !!isStreaming,
+    isUnpaidServiceFee: !!isUnpaidServiceFee,
+    isPending,
+    isCancelled,
+    hasDelayedTicketDelivery: !!hasDelayedTicketDelivery,
+    hasGovWallet,
+    hasMasterCardCoupon,
+    isIrisPending,
+    isTransitioningRef,
+  });
+
+  const handleShare = useCallback(() => {
     shareOrder(orderDetails, orderTickets || []);
-  };
+  }, [orderDetails, orderTickets]);
 
-  const handleRetry = () => {
+  const handleRetry = useCallback(() => {
     setIsError(false);
-    refetchOrderDetails();
-    refetchTickets();
-  };
+    fetchAllData();
+  }, [fetchAllData]);
 
-  // Show error screen if primary data (orderDetails or orderTickets) failed
   if (isError) {
     return (
       <ErrorScreen
@@ -418,6 +295,7 @@ const OrderDetailsScreen = ({ navigation }) => {
         {showServiceFeeWarning ? <ServiceFeeWarning /> : null}
         {showPendingWarning ? <PendingWarning /> : null}
         {showDelayedTicketBanner ? <DelayedTicketDeliveryWarning isLoading={isLoading} /> : null}
+        {showIrisPendingWarning ? <IrisWarning /> : null}
         <TicketCarousel tickets={orderTickets || []} isLoading={isLoading} />
         {showProductsCarousel ? <ProductCarousel products={orderProducts} /> : null}
         <Spacer spacing={24} />

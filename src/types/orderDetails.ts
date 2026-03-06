@@ -60,6 +60,7 @@ export interface OrderDetails {
   hasMastercardCoupon: boolean;
   mastercardCoupon?: string;
   isUnpaidServiceFee: boolean;
+  hasPendingServiceFeePayment: boolean;
   mastercardLandingPageUrl: string;
   showAppPromo: boolean;
 }

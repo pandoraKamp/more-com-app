@@ -39,11 +39,20 @@ const OrderStatus = ({ status, tickets, products }: { status: string; tickets: n
   const hasDelayedTicketDelivery = useOrdersStore()?.eventProperties?.ticketDeliveryDelay ?? false;
   const hasUndeliveredTicket = useOrdersStore().orderTickets?.some((ticket: OrderTicket) => ticket.barcode === '');
   const showDelayedTicketWarning = hasDelayedTicketDelivery && hasUndeliveredTicket;
+  const isIrisPending = useOrdersStore()?.orderDetails?.hasPendingServiceFeePayment ?? false;
 
   if (status === ORDER_STATUS.COMPLETED && showDelayedTicketWarning) {
     return (
       <View style={styles.delayedContainer}>
         <Text style={styles.whiteText}>{t('Delayed ticket delivery')}</Text>
+      </View>
+    );
+  }
+
+  if (status === ORDER_STATUS.COMPLETED && isIrisPending) {
+    return (
+      <View style={styles.pendingContainer}>
+        <Text style={styles.whiteText}>{t('Pending IRIS confirmation')}</Text>
       </View>
     );
   }

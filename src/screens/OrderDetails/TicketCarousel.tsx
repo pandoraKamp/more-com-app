@@ -85,7 +85,9 @@ const TicketTitle = ({ totalTickets, currentTicket }: { totalTickets: number; cu
 const TicketCard = ({ ticket }: { ticket: OrderTicket }) => {
   const screenWidth = useWindowDimensions().width;
   const isCancelled = ticket.status === ORDER_STATUS.CANCELLED;
-  const isPending = ticket.status === ORDER_STATUS.PENDING || ticket.status === ORDER_STATUS.IN_PROGRESS;
+  const isIrisPending = useOrdersStore()?.orderDetails?.hasPendingServiceFeePayment ?? false;
+  const isPending =
+    ticket.status === ORDER_STATUS.PENDING || ticket.status === ORDER_STATUS.IN_PROGRESS || isIrisPending;
   const isCompleted = ticket.status === ORDER_STATUS.COMPLETED;
   const navigation = useNavigation();
   const orderDetails = useOrdersStore()?.orderDetails;

@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
 import { IconButton } from '@components/buttons';
@@ -20,7 +21,11 @@ const OrderDetailsHeader = ({
   rightIcon?: string;
   rightIconOnPress?: () => void;
 }) => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<any>>();
+
+  const handleBackPress = () => {
+    navigation.popToTop();
+  };
 
   if (isLoading || !title) {
     return (
@@ -29,7 +34,7 @@ const OrderDetailsHeader = ({
           name={'chevron-left'}
           size={24}
           color={Theme.colors.darkBlue[900]}
-          onPress={() => navigation.popToTop()}
+          onPress={handleBackPress}
         />
         <SkeletonContent
           containerStyle={[{ left: 0 }]}
@@ -49,7 +54,7 @@ const OrderDetailsHeader = ({
           name={'chevron-left'}
           size={24}
           color={Theme.colors.darkBlue[900]}
-          onPress={() => navigation.goBack()}
+          onPress={handleBackPress}
         />
       ) : null}
       <Text style={styles.title} numberOfLines={1}>

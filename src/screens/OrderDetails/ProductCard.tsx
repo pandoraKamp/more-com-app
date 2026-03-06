@@ -3,10 +3,11 @@ import { StyleSheet, Text, useWindowDimensions } from 'react-native';
 import { useT } from '@transifex/react';
 import DashedLine from 'react-native-dashed-line';
 
+import { useOrdersStore } from '@store';
+
 import Spacer from '@components/Spacer';
 import ItemCard from '@components/ItemCard';
 import ItemHeader from '@components/ItemHeader';
-
 import { OrderProduct } from '../../types/orderDetails';
 import BarcodeDisplay from './BarcodeDisplay';
 
@@ -21,7 +22,8 @@ const ProductCard = ({ product }: ProductCardProps) => {
   const t = useT();
   const screenWidth = useWindowDimensions().width;
   const isCancelled = product.status === ORDER_STATUS.CANCELLED;
-  const isPending = product.status === ORDER_STATUS.PENDING || product.status === ORDER_STATUS.IN_PROGRESS;
+  const isIrisPending = useOrdersStore()?.orderDetails?.hasPendingServiceFeePayment ?? false;
+  const isPending = product.status === ORDER_STATUS.PENDING || product.status === ORDER_STATUS.IN_PROGRESS || isIrisPending;
 
   return (
     <ItemCard isCancelled={isCancelled} isPending={isPending}>
