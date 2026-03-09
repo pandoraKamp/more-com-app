@@ -96,7 +96,9 @@ export const useOrderPolling = ({
     isTransitioningRef.current = false;
   }
 
-  const isLoading = isOrderInProgress || !allQueriesSettled || isTransitioningRef.current;
+  // Only show skeleton on initial load (no data yet), not on refetches
+  const isInitialLoad = !orderDetails;
+  const isLoading = isOrderInProgress || (isInitialLoad && !allQueriesSettled) || isTransitioningRef.current;
   const showGovBanner = !isLoading && hasGovWallet;
   const showStreamingBanner = !isLoading && isStreaming && !isCancelled && !isPending && !isUnpaidServiceFee;
   const showServiceFeeWarning = !isLoading && isUnpaidServiceFee;
