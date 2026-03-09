@@ -45,6 +45,9 @@ type OrdersStore = {
   clearUserData: () => void;
 
   // Order Details state slices
+  contentId?: string;
+  setContentId: (contentId: string) => void;
+
   orderDetails: OrderDetails | null;
   setOrderDetails: (orderDetails: OrderDetails | null) => void;
 
@@ -86,6 +89,9 @@ export const useOrdersStore = create<OrdersStore>()(
         setSelecteOrderUrl: (url) => set({ selectedOrderUrl: url }),
 
         // Order Details state slices
+        contentId: undefined,
+        setContentId: (contentId) => set({ contentId }),
+
         orderDetails: null,
         setOrderDetails: (orderDetails) => set({ orderDetails }),
 
@@ -131,6 +137,7 @@ export const useOrdersStore = create<OrdersStore>()(
             activeTickets: { byId: {}, allIds: [] } as any,
             pastTickets: { byId: {}, allIds: [] } as any,
             selectedOrderUrl: '',
+            contentId: undefined,
             orderDetails: null,
             orderTickets: [],
             orderProducts: [],
@@ -157,11 +164,7 @@ export const useOrdersStore = create<OrdersStore>()(
           }
         };
       },
-      partialize: ({
-        seasonTickets,
-        activeTickets,
-        pastTickets,
-      }) => ({
+      partialize: ({ seasonTickets, activeTickets, pastTickets }) => ({
         seasonTickets,
         activeTickets,
         pastTickets,

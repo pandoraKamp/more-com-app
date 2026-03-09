@@ -4,7 +4,7 @@ import FastImage from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import Config from 'react-native-config';
 
-import { useUserStore } from '@store';
+import { useOrdersStore, useUserStore } from '@store';
 import { safeNavigate } from '../../helpers/safeNavigation';
 
 import Spacer from '@components/Spacer';
@@ -28,7 +28,7 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
   const placeholderImage = require('../../../assets/images/placeholder.png');
   const { selectedLanguage, setCurrentUrl } = useUserStore();
   const selectedCode = useMemo(() => selectedLanguage.code, [selectedLanguage]);
-
+  const setContentId = useOrdersStore()?.setContentId;
   const order = useMemo(() => orders.byId[orderId] || null, [orderId]);
   if (!order) return null;
 
@@ -101,6 +101,7 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
 
       if (contentId) {
         // Navigate to native order details screen
+        setContentId(contentId);
         navigation.navigate('OrderDetailsScreen', { contentId });
       } else {
         // Fallback to WebView if contentId extraction fails
