@@ -73,6 +73,11 @@ const ExportTickets = ({
       Toast.show(OrderDetailsToastTypes[TOAST_TYPES.ERROR]);
     } finally {
       setIsLoading(false);
+      onClose();
+      Toast.show({
+        ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS],
+        text1: mode === 'tickets' ? t('Tickets shared successfully') : t('Products shared successfully'),
+      });
     }
   };
 

@@ -7,22 +7,6 @@ import { createPdf } from 'react-native-pdf-from-image';
 import { useAuthStore } from '@store';
 
 /**
- * Data needed to generate the cash payment receipt PDF
- */
-export interface CashPaymentPDFData {
-  paymentCode: string | number;
-  outstandingAmount: string;
-  eventName: string;
-  eventDateTime: string;
-  location: string;
-  expirationDate: string;
-  totalTickets: number;
-  totalProducts: number;
-  travelBaseUrl?: string;
-  culture?: string;
-}
-
-/**
  * Generates the barcode URL for the payment code
  */
 export const getBarcodeUrl = (paymentCode: string | number, travelBaseUrl?: string): string => {
@@ -37,31 +21,46 @@ export const getBarcodeUrl = (paymentCode: string | number, travelBaseUrl?: stri
 export const convertImageToPDFAndShare = async (imageUri: string, filename: string): Promise<void> => {
   try {
     console.log('[PDF] Converting image to PDF:', imageUri);
+    console.log('[PDF] Platform:', Platform.OS);
+
+    // Normalize the image path based on platform
+    // On Android, react-native-pdf-from-image expects file:// URIs
+    // On iOS, it works with both formats
+    let normalizedImagePath = imageUri;
+
+    if (Platform.OS === 'android') {
+      // Ensure the path has file:// prefix for Android
+      if (!imageUri.startsWith('file://')) {
+        normalizedImagePath = `file://${imageUri}`;
+      }
+    } else {
+      // iOS - remove file:// if present, library works better with plain paths
+      if (imageUri.startsWith('file://')) {
+        normalizedImagePath = imageUri.replace('file://', '');
+      }
+    }
+
+    console.log('[PDF] Normalized image path:', normalizedImagePath);
 
     // Create PDF from the captured image
     const { filePath } = await createPdf({
-      imagePaths: [imageUri],
+      imagePaths: [normalizedImagePath],
       name: filename,
     });
 
     console.log('[PDF] PDF created at:', filePath);
 
-    // Share the PDF
-    const shareOptions = {
-      title: 'Cash Payment Receipt',
-      url: Platform.OS === 'ios' ? filePath : `file://${filePath}`,
-      type: 'application/pdf',
-      failOnCancel: false,
-    };
-
-    await Share.open(shareOptions);
+    // Share the PDF using the common sharePDF function
+    await sharePDF(filePath, 'Cash Payment Receipt');
     console.log('[PDF] Shared successfully');
 
     // Cleanup after delay
+    const cleanupPath = imageUri.startsWith('file://') ? imageUri.replace('file://', '') : imageUri;
     setTimeout(async () => {
       try {
-        await ReactNativeBlobUtil.fs.unlink(filePath);
-        console.log('[PDF] Cleaned up temporary file');
+        await ReactNativeBlobUtil.fs.unlink(filePath.replace('file://', ''));
+        await ReactNativeBlobUtil.fs.unlink(cleanupPath);
+        console.log('[PDF] Cleaned up temporary files');
       } catch (e) {
         // Ignore cleanup errors
       }
@@ -74,74 +73,192 @@ export const convertImageToPDFAndShare = async (imageUri: string, filename: stri
 };
 
 /**
+ * Downloads a PDF using native fetch API (avoids HTTP/2 issues on Android)
+ */
+const downloadWithFetch = async (
+  url: string,
+  filePath: string,
+  headers: Record<string, string>,
+): Promise<string> => {
+  console.log('[PDF Download] Using fetch API for download');
+
+  const response = await fetch(url, {
+    method: 'GET',
+    headers,
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to download PDF. Status code: ${response.status}`);
+  }
+
+  const contentType = response.headers.get('Content-Type') || response.headers.get('content-type');
+
+  if (contentType && !contentType.includes('application/pdf')) {
+    throw new Error(
+      `Server returned ${contentType} instead of PDF. The endpoint may require different authentication.`,
+    );
+  }
+
+  // Get the response as blob and convert to base64
+  const blob = await response.blob();
+  const reader = new FileReader();
+
+  const base64Data = await new Promise<string>((resolve, reject) => {
+    reader.onloadend = () => {
+      const base64 = reader.result as string;
+      // Remove the data URL prefix (e.g., "data:application/pdf;base64,")
+      const base64Content = base64.split(',')[1];
+      resolve(base64Content);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+
+  // Write the base64 content to file
+  await ReactNativeBlobUtil.fs.writeFile(filePath, base64Data, 'base64');
+
+  // Verify file size
+  const stat = await ReactNativeBlobUtil.fs.stat(filePath);
+  if (stat.size < 100) {
+    await ReactNativeBlobUtil.fs.unlink(filePath);
+    throw new Error('Downloaded file is too small, may be corrupted');
+  }
+
+  return filePath;
+};
+
+/**
+ * Downloads a PDF using ReactNativeBlobUtil (default method)
+ */
+const downloadWithBlobUtil = async (
+  url: string,
+  filePath: string,
+  headers: Record<string, string>,
+): Promise<string> => {
+  console.log('[PDF Download] Using ReactNativeBlobUtil for download');
+
+  const response = await ReactNativeBlobUtil.config({
+    path: filePath,
+    fileCache: true,
+    timeout: 30000,
+  }).fetch('GET', url, headers);
+
+  const statusCode = response.info().status;
+  const contentType = response.info().headers['Content-Type'] || response.info().headers['content-type'];
+
+  if (statusCode === 200) {
+    if (contentType && !contentType.includes('application/pdf')) {
+      await ReactNativeBlobUtil.fs.unlink(filePath);
+      throw new Error(
+        `Server returned ${contentType} instead of PDF. The endpoint may require different authentication.`,
+      );
+    }
+
+    const stat = await ReactNativeBlobUtil.fs.stat(filePath);
+    if (stat.size < 100) {
+      await ReactNativeBlobUtil.fs.unlink(filePath);
+      throw new Error('Downloaded file is too small, may be corrupted');
+    }
+
+    return filePath;
+  } else {
+    throw new Error(`Failed to download PDF. Status code: ${statusCode}`);
+  }
+};
+
+/**
  * Downloads a PDF from a URL and returns the local file path
  * Includes authentication headers for authenticated endpoints
+ * Implements retry logic for HTTP/2 stream errors
+ * On Android, falls back to fetch API if ReactNativeBlobUtil fails with HTTP/2 errors
  */
-export const downloadPDF = async (url: string, filename: string): Promise<string> => {
-  try {
-    const { dirs } = ReactNativeBlobUtil.fs;
-    const downloadDir = Platform.OS === 'ios' ? dirs.DocumentDir : dirs.DownloadDir;
-    const filePath = `${downloadDir}/${filename}.pdf`;
+export const downloadPDF = async (url: string, filename: string, maxRetries: number = 3): Promise<string> => {
+  const { dirs } = ReactNativeBlobUtil.fs;
+  // Use CacheDir on Android for better compatibility with FileProvider and sharing
+  const downloadDir = Platform.OS === 'ios' ? dirs.DocumentDir : dirs.CacheDir;
+  const filePath = `${downloadDir}/${filename}.pdf`;
 
-    console.log('[PDF Download] Starting download from:', url);
-    console.log('[PDF Download] Saving to:', filePath);
+  console.log('[PDF Download] Starting download from:', url);
+  console.log('[PDF Download] Saving to:', filePath);
 
-    // Get authentication from store
-    const authCookie = useAuthStore.getState().authCookie;
+  // Get authentication from store
+  const authCookie = useAuthStore.getState().authCookie;
 
-    // Build headers with authentication
-    // ASP.NET .ashx handlers use session cookies, not Bearer tokens
-    const headers: Record<string, string> = {};
+  // Build headers with authentication
+  const headers: Record<string, string> = {
+    Accept: 'application/pdf,*/*',
+    'Cache-Control': 'no-cache',
+    'User-Agent':
+      'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
+  };
 
-    if (authCookie) {
-      headers['Cookie'] = authCookie;
-      console.log('[PDF Download] Using auth cookie:', authCookie.substring(0, 50) + '...');
-    } else {
-      console.warn('[PDF Download] No auth cookie found - request may fail');
-    }
-
-    console.log('[PDF Download] Using auth headers:', Object.keys(headers));
-
-    const response = await ReactNativeBlobUtil.config({
-      path: filePath,
-      fileCache: true,
-    }).fetch('GET', url, headers);
-
-    const statusCode = response.info().status;
-    const contentType = response.info().headers['Content-Type'] || response.info().headers['content-type'];
-
-    if (statusCode === 200) {
-      // Validate that we actually got a PDF
-      if (contentType && !contentType.includes('application/pdf')) {
-        // Not a PDF - might be HTML error page
-
-        // Read first 500 characters to see what we got
-        const content = await ReactNativeBlobUtil.fs.readFile(filePath, 'utf8');
-        const preview = content.substring(0, 500);
-
-        // Clean up the bad file
-        await ReactNativeBlobUtil.fs.unlink(filePath);
-
-        throw new Error(
-          `Server returned ${contentType} instead of PDF. The endpoint may require different authentication.`,
-        );
-      }
-
-      // Check file size
-      const stat = await ReactNativeBlobUtil.fs.stat(filePath);
-
-      if (stat.size < 100) {
-        const content = await ReactNativeBlobUtil.fs.readFile(filePath, 'utf8');
-        await ReactNativeBlobUtil.fs.unlink(filePath);
-      }
-
-      return filePath;
-    } else {
-      throw new Error(`Failed to download PDF. Status code: ${statusCode}`);
-    }
-  } catch (error) {
-    throw error;
+  if (authCookie) {
+    headers['Cookie'] = authCookie;
+    console.log('[PDF Download] Using auth cookie:', authCookie.substring(0, 50) + '...');
+  } else {
+    console.warn('[PDF Download] No auth cookie found - request may fail');
   }
+
+  console.log('[PDF Download] Using auth headers:', Object.keys(headers));
+
+  let lastError: Error | null = null;
+  let useFetchFallback = false;
+
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      console.log(`[PDF Download] Attempt ${attempt}/${maxRetries}${useFetchFallback ? ' (using fetch)' : ''}`);
+
+      // Clean up any existing file from previous attempt
+      const fileExists = await ReactNativeBlobUtil.fs.exists(filePath);
+      if (fileExists) {
+        await ReactNativeBlobUtil.fs.unlink(filePath);
+      }
+
+      // On Android, use fetch API fallback after HTTP/2 errors
+      if (Platform.OS === 'android' && useFetchFallback) {
+        const result = await downloadWithFetch(url, filePath, headers);
+        console.log('[PDF Download] Download successful (via fetch)');
+        return result;
+      } else {
+        const result = await downloadWithBlobUtil(url, filePath, headers);
+        console.log('[PDF Download] Download successful');
+        return result;
+      }
+    } catch (error: any) {
+      lastError = error;
+      console.error(`[PDF Download] Attempt ${attempt} failed:`, error?.message || error);
+
+      // Check if this is an HTTP/2 stream error (Android specific)
+      const isHttp2Error =
+        error?.message?.includes('stream was reset') || error?.message?.includes('INTERNAL_ERROR');
+
+      // Check if this is a general retryable error
+      const isRetryable =
+        isHttp2Error ||
+        error?.message?.includes('network') ||
+        error?.message?.includes('timeout') ||
+        error?.message?.includes('connection');
+
+      if (isRetryable && attempt < maxRetries) {
+        // On Android, switch to fetch API fallback after HTTP/2 errors
+        if (Platform.OS === 'android' && isHttp2Error && !useFetchFallback) {
+          console.log('[PDF Download] Switching to fetch API fallback due to HTTP/2 error');
+          useFetchFallback = true;
+        }
+
+        // Wait before retrying (exponential backoff: 1s, 2s, 4s)
+        const delay = Math.pow(2, attempt - 1) * 1000;
+        console.log(`[PDF Download] Retrying in ${delay}ms...`);
+        await new Promise((resolve) => setTimeout(resolve, delay));
+      } else if (!isRetryable) {
+        // Non-retryable error, throw immediately
+        throw error;
+      }
+    }
+  }
+
+  // All retries exhausted
+  throw lastError || new Error('Failed to download PDF after multiple attempts');
 };
 
 /**
@@ -149,18 +266,63 @@ export const downloadPDF = async (url: string, filename: string): Promise<string
  */
 export const sharePDF = async (filePath: string, title: string = 'Cash Payment Receipt'): Promise<void> => {
   try {
-    const shareOptions = {
-      title: title,
-      url: Platform.OS === 'ios' ? filePath : `file://${filePath}`,
-      type: 'application/pdf',
-      failOnCancel: false,
-    };
+    // Normalize the path - remove file:// prefix if present
+    const normalizedPath = filePath.startsWith('file://') ? filePath.replace('file://', '') : filePath;
 
-    console.log('[PDF Share] Sharing PDF:', shareOptions);
-    await Share.open(shareOptions);
+    console.log('[PDF Share] Input filePath:', filePath);
+    console.log('[PDF Share] Normalized path:', normalizedPath);
+
+    // Verify file exists before sharing
+    const fileExists = await ReactNativeBlobUtil.fs.exists(normalizedPath);
+    console.log('[PDF Share] File exists:', fileExists);
+
+    if (!fileExists) {
+      throw new Error(`PDF file not found at: ${normalizedPath}`);
+    }
+
+    if (Platform.OS === 'android') {
+      // On Android, save to public Downloads using MediaCollection
+      const safeFilename = `${title.replace(/[^a-zA-Z0-9]/g, '_')}_${Date.now()}.pdf`;
+      console.log('[PDF Share] Saving to Downloads as:', safeFilename);
+
+      try {
+        await ReactNativeBlobUtil.MediaCollection.copyToMediaStore(
+          {
+            name: safeFilename,
+            parentFolder: '',
+            mimeType: 'application/pdf',
+          },
+          'Download',
+          normalizedPath,
+        );
+
+        console.log('[PDF Share] File saved to Downloads successfully');
+      } catch (mediaError: any) {
+        console.error('[PDF Share] MediaCollection error:', mediaError?.message || mediaError);
+
+        // Fallback: Open the file directly with system PDF viewer
+        try {
+          console.log('[PDF Share] Trying actionViewIntent fallback...');
+          await ReactNativeBlobUtil.android.actionViewIntent(normalizedPath, 'application/pdf');
+        } catch (viewError: any) {
+          console.error('[PDF Share] actionViewIntent error:', viewError?.message || viewError);
+          Alert.alert('Error', 'Could not share the PDF. Please try again.');
+        }
+      }
+    } else {
+      // iOS - use Share.open directly with file path
+      const shareOptions = {
+        title: title,
+        url: normalizedPath,
+        type: 'application/pdf',
+        failOnCancel: false,
+      };
+      console.log('[PDF Share] iOS share options:', JSON.stringify(shareOptions));
+      await Share.open(shareOptions);
+      console.log('[PDF Share] iOS share completed');
+    }
   } catch (error: any) {
     if (error.message !== 'User did not share') {
-      console.error('[PDF Share] Error sharing PDF:', error);
       throw error;
     }
   }
@@ -192,53 +354,6 @@ export const printPDF = async (filePath: string): Promise<void> => {
 };
 
 /**
- * Downloads and shares the cash payment receipt PDF
- */
-export const downloadAndShareCashPaymentPDF = async (contentId: string, travelBaseUrl?: string): Promise<void> => {
-  try {
-    const url = getCashPaymentPdfUrl(contentId, travelBaseUrl);
-    const filename = `cash_payment_receipt_${contentId}`;
-
-    // Download the PDF
-    const filePath = await downloadPDF(url, filename);
-
-    // Share the PDF
-    await sharePDF(filePath, 'Cash Payment Receipt');
-
-    // Clean up the file after sharing
-    setTimeout(async () => {
-      try {
-        await ReactNativeBlobUtil.fs.unlink(filePath);
-        console.log('[PDF Cleanup] Deleted temporary file:', filePath);
-      } catch (error) {
-        console.error('[PDF Cleanup] Error deleting file:', error);
-      }
-    }, 5000);
-  } catch (error) {
-    console.error('[PDF] Error in downloadAndShareCashPaymentPDF:', error);
-    Alert.alert('Error', 'Failed to share the payment receipt. Please try again.');
-  }
-};
-
-/**
- * Downloads and prints the cash payment receipt PDF
- */
-export const downloadAndPrintCashPaymentPDF = async (contentId: string, travelBaseUrl?: string): Promise<void> => {
-  try {
-    const url = getCashPaymentPdfUrl(contentId, travelBaseUrl);
-    const filename = `cash_payment_receipt_${contentId}`;
-
-    // Download the PDF
-    const filePath = await downloadPDF(url, filename);
-
-    // Open for printing
-    await printPDF(filePath);
-  } catch (error) {
-    console.error('[PDF] Error in downloadAndPrintCashPaymentPDF:', error);
-  }
-};
-
-/**
  * Generates the receipt PDF URL based on the ASPX endpoint
  * Used for tickets receipt, service fee receipt, and donation receipt
  */
@@ -253,41 +368,10 @@ export const getReceiptPdfUrl = (contentId: string, travelBaseUrl?: string): str
  */
 export const getInvoicePdfUrl = (url: string, baseUrl?: string): string => {
   const apiBase = baseUrl || Config.BASE_URL_HOME_API;
-  return `${apiBase}/${url}`;
-};
-
-/**
- * Downloads and opens a receipt PDF
- * Generic function for all receipt types (tickets, service fee, donation)
- */
-export const downloadAndOpenReceipt = async (
-  url: string,
-  receiptType: 'ticket' | 'service_fee' | 'donation' | 'payment',
-): Promise<void> => {
-  try {
-    const filename = `${receiptType}_receipt_${Date.now()}`;
-
-    console.log('[Receipt Download] Starting download from:', url);
-
-    // Download the PDF
-    const filePath = await downloadPDF(url, filename);
-
-    // Open the PDF
-    await printPDF(filePath);
-
-    // Clean up the file after a delay
-    setTimeout(async () => {
-      try {
-        await ReactNativeBlobUtil.fs.unlink(filePath);
-        console.log('[PDF Cleanup] Deleted temporary file:', filePath);
-      } catch (error) {
-        console.error('[PDF Cleanup] Error deleting file:', error);
-      }
-    }, 10000);
-  } catch (error) {
-    console.error(`[Receipt] Error downloading ${receiptType} receipt:`, error);
-    Alert.alert('Error', `Failed to download the ${receiptType.replace('_', ' ')} receipt. Please try again.`);
-  }
+  // Remove trailing slash from base URL and leading slash from url to avoid double slashes
+  const cleanBase = apiBase.endsWith('/') ? apiBase.slice(0, -1) : apiBase;
+  const cleanUrl = url.startsWith('/') ? url.slice(1) : url;
+  return `${cleanBase}/${cleanUrl}`;
 };
 
 /**
@@ -314,51 +398,21 @@ export const downloadAndShareReceipt = async (
 
 export const getTicketPdfUrl = (orderId: string, travelBaseUrl: string, ticketId?: string): string => {
   if (ticketId) {
-    // Individual ticket URL (ASPX line 935-945)
     return `${travelBaseUrl}/CMSTemplates/VivaTravelASPX/data/common/theater-ticket.ashx?g=${orderId}&t=${ticketId}`;
   }
-  // All tickets URL (ASPX line 372-374)
   return `${travelBaseUrl}/CMSTemplates/VivaTravelASPX/data/common/theater-ticket.ashx?g=${orderId}`;
 };
 
 export const getProductPdfUrl = (orderId: string, tellerBaseUrl: string, productId?: number): string => {
   if (productId) {
-    // Individual product URL (ASPX line 1048)
     return `${tellerBaseUrl}/data/pub/products.ashx?orderId=${orderId}&productId=${productId}`;
   }
-  // All products URL (ASPX line 408)
   return `${tellerBaseUrl}/data/pub/products.ashx?orderId=${orderId}`;
-};
-
-const downloadPrintAndCleanup = async (url: string, filename: string): Promise<void> => {
-  const filePath = await downloadPDF(url, filename);
-  await printPDF(filePath);
 };
 
 const downloadShareAndCleanup = async (url: string, filename: string): Promise<void> => {
   const filePath = await downloadPDF(url, filename);
   await sharePDF(filePath, filename);
-};
-
-export const downloadAndPrintTickets = async (
-  contentId: string,
-  travelBaseUrl: string,
-  selectedTicketIds: string,
-  printAll: boolean,
-): Promise<void> => {
-  try {
-    if (printAll) {
-      // Print all tickets in one PDF
-      const url = getTicketPdfUrl(contentId, travelBaseUrl);
-      await downloadPrintAndCleanup(url, `tickets_${contentId}`);
-    } else {
-      // Print selected tickets individually
-      const url = getTicketPdfUrl(contentId, travelBaseUrl, selectedTicketIds);
-      await downloadPrintAndCleanup(url, `ticket_${contentId}_${selectedTicketIds}`);
-    }
-  } catch (error) {
-    throw error;
-  }
 };
 
 export const downloadAndShareTickets = async (
@@ -369,11 +423,9 @@ export const downloadAndShareTickets = async (
 ): Promise<void> => {
   try {
     if (shareAll) {
-      // Share all tickets in one PDF
       const url = getTicketPdfUrl(contentId, travelBaseUrl);
       await downloadShareAndCleanup(url, `tickets_${contentId}`);
     } else {
-      // Share selected tickets individually
       const url = getTicketPdfUrl(contentId, travelBaseUrl, selectedTicketIds);
       await downloadShareAndCleanup(url, `ticket_${contentId}_${selectedTicketIds}`);
     }
@@ -382,21 +434,19 @@ export const downloadAndShareTickets = async (
   }
 };
 
-export const downloadAndPrintProducts = async (
+export const downloadAndShareProducts = async (
   orderId: string,
   tellerBaseUrl: string,
   selectedProductIds: string,
-  printAll: boolean,
+  shareAll: boolean,
 ): Promise<void> => {
   try {
-    if (printAll) {
-      // Print all products in one PDF
+    if (shareAll) {
       const url = getProductPdfUrl(orderId, tellerBaseUrl);
-      await downloadPrintAndCleanup(url, `products_${orderId}`);
+      await downloadShareAndCleanup(url, `products_${orderId}`);
     } else {
-      // Print selected products individually
       const url = getProductPdfUrl(orderId, tellerBaseUrl, Number(selectedProductIds));
-      await downloadPrintAndCleanup(url, `product_${orderId}_${selectedProductIds}`);
+      await downloadShareAndCleanup(url, `product_${orderId}_${selectedProductIds}`);
     }
   } catch (error) {
     throw error;

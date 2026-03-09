@@ -98,9 +98,11 @@ const PendingWarning = () => {
     setIsSharing(true);
     try {
       // Capture the PDF view as an image
+      // Use 'tmpfile' result type to ensure we get a proper file path
       const imageUri = await captureRef(pdfViewRef, {
         format: 'png',
         quality: 1,
+        result: 'tmpfile',
       });
 
       // Convert to PDF and share

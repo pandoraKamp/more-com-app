@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useT } from '@transifex/react';
+import { T, useT } from '@transifex/react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
@@ -128,8 +128,16 @@ const Billing = ({ contentId, onClose }: { contentId: string; onClose: () => voi
       return;
     }
 
-    // Download and share the receipt
-    await downloadAndShareReceipt(url, receiptType);
+    try {
+      // Download and share the receipt
+      await downloadAndShareReceipt(url, receiptType);
+    } catch (error) {
+      console.error(`[Billing] Error downloading ${receiptType} receipt:`, error);
+      Toast.show(OrderDetailsToastTypes[TOAST_TYPES.ERROR]);
+    } finally {
+      onClose();
+      Toast.show({ ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS], text1: t('Receipt downloaded successfully') });
+    }
   };
   return (
     <View>
