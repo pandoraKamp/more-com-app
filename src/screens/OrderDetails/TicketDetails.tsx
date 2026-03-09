@@ -6,33 +6,55 @@ import Spacer from '@components/Spacer';
 import { Theme } from '@theme';
 import { OrderTicket } from '../../types/orderDetails';
 
-const TicketDetails = ({ ticket }: { ticket: OrderTicket }) => {
+const TicketDetails = ({
+  ticket,
+  isDisabled,
+  hasTitle,
+}: {
+  ticket: OrderTicket;
+  isDisabled?: boolean;
+  hasTitle?: boolean;
+}) => {
   const t = useT();
+  const sectionTitleStyle = [
+    styles.sectionTitle,
+    { color: isDisabled ? Theme.colors.grey[600] : Theme.colors.grey[700] },
+  ];
+  const ticketTextStyle = [
+    styles.ticketText,
+    { color: isDisabled ? Theme.colors.grey[700] : Theme.colors.darkBlue[900] },
+  ];
 
   return (
-    <View>
+    <View style={{ minHeight: 100 }}>
+      {hasTitle ? (
+        <>
+          <Text style={ticketTextStyle}>{ticket.title}</Text>
+          <Spacer spacing={8} />
+        </>
+      ) : null}
       {ticket.nameSurname !== '' ? (
         <>
-          <Text style={styles.sectionTitle}>
-            {t('Full Name')} <Text style={styles.ticketText}>{ticket.nameSurname}</Text>
+          <Text style={sectionTitleStyle}>
+            {t('Full Name')} <Text style={ticketTextStyle}>{ticket.nameSurname}</Text>
           </Text>
           <Spacer spacing={4} />
         </>
       ) : null}
-      <Text style={styles.sectionTitle}>
-        {t('Zone/Discount')} <Text style={styles.ticketText}>{ticket.zone}</Text>
+      <Text style={sectionTitleStyle}>
+        {t('Zone/Discount')} <Text style={ticketTextStyle}>{ticket.zone}</Text>
       </Text>
       <Spacer spacing={4} />
-      <Text style={styles.sectionTitle}>
-        {t('Section')} <Text style={styles.ticketText}>{ticket.section}</Text>
+      <Text style={sectionTitleStyle}>
+        {t('Section')} <Text style={ticketTextStyle}>{ticket.section}</Text>
       </Text>
       <Spacer spacing={4} />
-      <Text style={styles.sectionTitle}>
-        {t('Row/Seat')} <Text style={styles.ticketText}>{ticket.rowSeat}</Text>
+      <Text style={sectionTitleStyle}>
+        {t('Row/Seat')} <Text style={ticketTextStyle}>{ticket.rowSeat}</Text>
       </Text>
       <Spacer spacing={4} />
-      <Text style={styles.sectionTitle}>
-        {t('Price')} <Text style={styles.ticketText}>{ticket.price}</Text>
+      <Text style={sectionTitleStyle}>
+        {t('Price')} <Text style={ticketTextStyle}>{ticket.price}</Text>
       </Text>
     </View>
   );
@@ -43,12 +65,10 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
-    color: Theme.colors.darkBlue[900],
   },
   sectionTitle: {
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
-    color: Theme.colors.grey[700],
   },
 });
 

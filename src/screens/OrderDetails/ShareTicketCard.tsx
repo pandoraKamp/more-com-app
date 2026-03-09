@@ -30,13 +30,14 @@ const ShareTicketCard = ({
   const isCancelled = ticket.status === ORDER_STATUS.CANCELLED;
   const cancelBy = dayjs(ticket.cancelUntil)?.format('DD MMM') || '';
   const refundAmount = ticket.price || '';
+  const isDisabled = mode === 'cancel' && isCancelled;
 
   return (
     <>
-      <Pressable style={[styles.simpleRow]} onPress={onPress}>
+      <Pressable style={[styles.simpleRow]} onPress={onPress} disabled={mode === 'cancel' && isCancelled}>
         <MoreIcons
           name={isSelected ? 'checkbox-true' : 'checkbox-false'}
-          color={isSelected ? Theme.colors.purple[500] : Theme.colors.grey[600]}
+          color={isSelected ? Theme.colors.purple[500] : isDisabled ? Theme.colors.grey[400] : Theme.colors.grey[600]}
           size={20}
         />
         {mode !== 'release' ? (
@@ -50,7 +51,7 @@ const ShareTicketCard = ({
         ) : null}
         <Spacer spacing={16} horizontal />
         <View style={styles.ticketDetailsContainer}>
-          <TicketDetails ticket={ticket} />
+          <TicketDetails ticket={ticket} isDisabled={isDisabled} hasTitle={mode === 'cancel'} />
           {mode === 'cancel' && !isCancelled ? (
             <>
               <Spacer spacing={8} />
