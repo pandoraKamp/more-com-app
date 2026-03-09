@@ -2,15 +2,75 @@ import { Platform, Alert } from 'react-native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import Share from 'react-native-share';
 import Config from 'react-native-config';
+import { createPdf } from 'react-native-pdf-from-image';
+
 import { useAuthStore } from '@store';
 
 /**
- * Generates the cash payment receipt PDF URL
- * Based on the ASPX invoice download endpoint
+ * Data needed to generate the cash payment receipt PDF
  */
-export const getCashPaymentPdfUrl = (contentId: string, travelBaseUrl?: string): string => {
+export interface CashPaymentPDFData {
+  paymentCode: string | number;
+  outstandingAmount: string;
+  eventName: string;
+  eventDateTime: string;
+  location: string;
+  expirationDate: string;
+  totalTickets: number;
+  totalProducts: number;
+  travelBaseUrl?: string;
+  culture?: string;
+}
+
+/**
+ * Generates the barcode URL for the payment code
+ */
+export const getBarcodeUrl = (paymentCode: string | number, travelBaseUrl?: string): string => {
   const baseUrl = travelBaseUrl || Config.BASE_URL_HOME_API;
-  return `${baseUrl}/cmstemplates/vivatravelaspx/data/common/invoiceDownload.ashx?g=${contentId}`;
+  return `${baseUrl}/cmstemplates/vivatravelaspx/data/common/barcode.ashx?linewidth=7&fontsize=30&height=140&hidetext=true&code=${paymentCode}`;
+};
+
+/**
+ * Converts a captured image URI to PDF and shares it
+ * Uses react-native-pdf-from-image for new architecture support
+ */
+export const convertImageToPDFAndShare = async (imageUri: string, filename: string): Promise<void> => {
+  try {
+    console.log('[PDF] Converting image to PDF:', imageUri);
+
+    // Create PDF from the captured image
+    const { filePath } = await createPdf({
+      imagePaths: [imageUri],
+      name: filename,
+    });
+
+    console.log('[PDF] PDF created at:', filePath);
+
+    // Share the PDF
+    const shareOptions = {
+      title: 'Cash Payment Receipt',
+      url: Platform.OS === 'ios' ? filePath : `file://${filePath}`,
+      type: 'application/pdf',
+      failOnCancel: false,
+    };
+
+    await Share.open(shareOptions);
+    console.log('[PDF] Shared successfully');
+
+    // Cleanup after delay
+    setTimeout(async () => {
+      try {
+        await ReactNativeBlobUtil.fs.unlink(filePath);
+        console.log('[PDF] Cleaned up temporary file');
+      } catch (e) {
+        // Ignore cleanup errors
+      }
+    }, 10000);
+  } catch (error: any) {
+    console.error('[PDF] Error in convertImageToPDFAndShare:', error);
+    Alert.alert('Error', 'Failed to generate the payment receipt. Please try again.');
+    throw error;
+  }
 };
 
 /**
@@ -247,12 +307,10 @@ export const downloadAndShareReceipt = async (
     // Share the PDF
     const title = `${receiptType.replace('_', ' ')} Receipt`;
     await sharePDF(filePath, title);
-
   } catch (error) {
     console.error(`[Receipt] Error sharing ${receiptType} receipt:`, error);
   }
 };
-
 
 export const getTicketPdfUrl = (orderId: string, travelBaseUrl: string, ticketId?: string): string => {
   if (ticketId) {
@@ -263,7 +321,6 @@ export const getTicketPdfUrl = (orderId: string, travelBaseUrl: string, ticketId
   return `${travelBaseUrl}/CMSTemplates/VivaTravelASPX/data/common/theater-ticket.ashx?g=${orderId}`;
 };
 
-
 export const getProductPdfUrl = (orderId: string, tellerBaseUrl: string, productId?: number): string => {
   if (productId) {
     // Individual product URL (ASPX line 1048)
@@ -272,7 +329,6 @@ export const getProductPdfUrl = (orderId: string, tellerBaseUrl: string, product
   // All products URL (ASPX line 408)
   return `${tellerBaseUrl}/data/pub/products.ashx?orderId=${orderId}`;
 };
-
 
 const downloadPrintAndCleanup = async (url: string, filename: string): Promise<void> => {
   const filePath = await downloadPDF(url, filename);
@@ -283,7 +339,6 @@ const downloadShareAndCleanup = async (url: string, filename: string): Promise<v
   const filePath = await downloadPDF(url, filename);
   await sharePDF(filePath, filename);
 };
-
 
 export const downloadAndPrintTickets = async (
   contentId: string,
@@ -326,7 +381,6 @@ export const downloadAndShareTickets = async (
     throw error;
   }
 };
-
 
 export const downloadAndPrintProducts = async (
   orderId: string,

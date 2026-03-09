@@ -1,13 +1,16 @@
 import dayjs from 'dayjs';
 import { useT } from '@transifex/react';
 import { Linking, Pressable, StyleSheet, Text, View, ActivityIndicator } from 'react-native';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Config } from 'react-native-config';
 import { useNavigation } from '@react-navigation/native';
+import { captureRef } from 'react-native-view-shot';
+import Toast from 'react-native-toast-message';
 
 import { useOrdersStore, useUserStore } from '@store';
 import { getPaymentUrl } from '@utils/orderDetailsHelpers';
-import { downloadAndPrintCashPaymentPDF, downloadAndShareCashPaymentPDF } from '@utils/pdfHelpers';
+import { getBarcodeUrl, convertImageToPDFAndShare } from '@utils/pdfHelpers';
+import { CashPaymentPDFView } from '@components/pdf';
 
 import Spacer from '@components/Spacer';
 import Divider from '@components/Divider';
@@ -15,6 +18,8 @@ import { MoreIcons } from '@components/icons';
 import { PrimaryButton } from '@components/buttons';
 
 import { Theme } from '@theme';
+import { TOAST_TYPES } from '@components/toasts/toastTypes';
+import { OrderDetailsToastTypes } from '../../constants/toast';
 
 const PressableText = ({
   icon,
@@ -60,36 +65,49 @@ const PressableText = ({
 
 const PendingWarning = () => {
   const t = useT();
+  const selectedLanguage = useUserStore()?.selectedLanguage;
   const orderDetails = useOrdersStore()?.orderDetails;
   const amount = orderDetails?.outstandingAmount;
   const expirationDate = dayjs(orderDetails?.payUntil).format('DD MMM YYYY, HH:mm');
   const payWithCashCode = orderDetails?.payWithCashCode;
-  const contentId = orderDetails?.id || '';
   const travelBaseUrl = orderDetails?.travelBaseUrl;
   const setCurrentUrl = useUserStore()?.setCurrentUrl;
-  const [isPrinting, setIsPrinting] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
   const [isPaymentLoading, setIsPaymentLoading] = useState(false);
   const navigation = useNavigation();
+  const pdfViewRef = useRef<View>(null);
+
+  // Prepare PDF view data
+  const eventDateTime = orderDetails?.customDate
+    ? `${orderDetails.customDate}${orderDetails.customTime ? `, ${orderDetails.customTime}` : ''}`
+    : dayjs(orderDetails?.eventDateTime).format('DD MMM YYYY, HH:mm');
+  const location = `${orderDetails?.venueName || ''}${orderDetails?.venueCity ? `, ${orderDetails.venueCity}` : ''}`;
+  const barcodeUrl = getBarcodeUrl(payWithCashCode || '', travelBaseUrl);
 
   const handlePressOTRO = () => {
     // Handle press event for "viva spot"
-    Linking.openURL(`${Config.BASE_URL_HOME}/el/physical-spots/`);
-  };
-
-  const handlePrint = async () => {
-    setIsPrinting(true);
-    try {
-      await downloadAndPrintCashPaymentPDF(contentId, travelBaseUrl);
-    } finally {
-      setIsPrinting(false);
-    }
+    Linking.openURL(`${Config.BASE_URL_HOME}/${selectedLanguage.code === 'el' ? 'el' : 'en'}/physical-spots/`);
   };
 
   const handleShare = async () => {
+    if (!pdfViewRef.current) {
+      console.error('[PDF] PDF view ref not available');
+      return;
+    }
+
     setIsSharing(true);
     try {
-      await downloadAndShareCashPaymentPDF(contentId, travelBaseUrl);
+      // Capture the PDF view as an image
+      const imageUri = await captureRef(pdfViewRef, {
+        format: 'png',
+        quality: 1,
+      });
+
+      // Convert to PDF and share
+      await convertImageToPDFAndShare(imageUri, `MORE_${payWithCashCode}`);
+    } catch (error) {
+      console.error('[PDF] Error generating PDF:', error);
+      Toast.show(OrderDetailsToastTypes[TOAST_TYPES.ERROR]);
     } finally {
       setIsSharing(false);
     }
@@ -105,6 +123,21 @@ const PendingWarning = () => {
 
   return (
     <View style={styles.container}>
+      {/* Hidden PDF View for capture - rendered off-screen */}
+      <View style={styles.hiddenPdfContainer}>
+        <CashPaymentPDFView
+          ref={pdfViewRef}
+          paymentCode={payWithCashCode || ''}
+          outstandingAmount={amount || ''}
+          eventName={orderDetails?.eventName || ''}
+          eventDateTime={eventDateTime}
+          location={location}
+          expirationDate={expirationDate}
+          totalTickets={orderDetails?.totalTickets || 0}
+          totalProducts={orderDetails?.totalProducts || 0}
+          barcodeUrl={barcodeUrl}
+        />
+      </View>
       <View style={styles.innerContainer}>
         <Text style={styles.semiboldText}>{t('Payment')}</Text>
         <Spacer spacing={8} />
@@ -163,11 +196,7 @@ const PendingWarning = () => {
             {t('There is a transaction fee of 2€ for Public and 1€ for other viva spots.')}
           </Text>
           <Spacer spacing={4} />
-          <View style={styles.row}>
-            <PressableText label="Print" icon="print" onPress={handlePrint} isLoading={isPrinting} />
-            <Spacer spacing={24} horizontal />
-            <PressableText label="Share" icon="export" onPress={handleShare} isLoading={isSharing} />
-          </View>
+          <PressableText label="Share" icon="export" onPress={handleShare} isLoading={isSharing} />
         </View>
       </View>
       <Spacer spacing={24} />
@@ -179,6 +208,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 16,
+  },
+  hiddenPdfContainer: {
+    position: 'absolute',
+    left: -9999,
+    top: -9999,
   },
   row: {
     flex: 1,
