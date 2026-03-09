@@ -757,7 +757,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
           onHttpError={handleHttpError}
           onRenderProcessGone={handleError}
           sharedCookiesEnabled={Platform.OS === 'android'}
-          decelerationRate={'fast'}
+          decelerationRate={Platform.OS === 'ios' ? 'fast' : 0.99}
           thirdPartyCookiesEnabled={true}
           allowsBackForwardNavigationGestures={!isFromCheckout}
           showsVerticalScrollIndicator={false}
