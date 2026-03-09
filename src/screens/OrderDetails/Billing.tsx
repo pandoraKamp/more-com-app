@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { T, useT } from '@transifex/react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
@@ -41,20 +41,22 @@ const Billing = ({ contentId, onClose }: { contentId: string; onClose: () => voi
   const hasDownloadablePdf = orderPayment?.hasTicketsReceiptPdf || orderPayment?.hasServiceFeeReceiptPdf;
   const [showPdfOptions, setShowPdfOptions] = useState(false);
 
-  const { isLoading } = useQuery({
-    queryKey: ['orderPayment', contentId],
-    queryFn: () => getOrderPayment(contentId),
-    select: mapOrderPayment,
-    enabled: !!contentId && !orderPayment,
-    retry: 2,
+  const { mutate, isPending: isLoading } = useMutation({
+    mutationFn: () => getOrderPayment(contentId),
     onSuccess: (data) => {
-      setOrderPayment(data);
+      setOrderPayment(mapOrderPayment(data));
     },
     onError: () => {
       onClose();
       Toast.show(OrderDetailsToastTypes[TOAST_TYPES.ERROR]);
     },
   });
+
+  useEffect(() => {
+    if (contentId && !orderPayment) {
+      mutate();
+    }
+  }, [contentId, orderPayment, mutate]);
 
   // Show skeleton while loading
   if (isLoading || !orderPayment) {
