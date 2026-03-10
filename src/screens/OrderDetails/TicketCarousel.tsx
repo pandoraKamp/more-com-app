@@ -4,6 +4,7 @@ import { useT } from '@transifex/react';
 import dayjs from 'dayjs';
 import DashedLine from 'react-native-dashed-line';
 import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Config from 'react-native-config';
 
 import { useOrdersStore, useUserStore } from '@store';
@@ -89,7 +90,7 @@ const TicketCard = ({ ticket }: { ticket: OrderTicket }) => {
   const isPending =
     ticket.status === ORDER_STATUS.PENDING || ticket.status === ORDER_STATUS.IN_PROGRESS || isIrisPending;
   const isCompleted = ticket.status === ORDER_STATUS.COMPLETED;
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<any>>();
   const orderDetails = useOrdersStore()?.orderDetails;
   const language = useUserStore()?.selectedLanguage?.code;
   const country = useUserStore()?.selectedCountry;
@@ -106,8 +107,7 @@ const TicketCard = ({ ticket }: { ticket: OrderTicket }) => {
                 orderDetails?.eventUrl
               }`,
             );
-            // @ts-ignore - EventDetails exists in OrdersStack
-            navigation.navigate('EventDetails');
+            navigation.push('EventDetails');
           }}
           style={({ pressed }) => ({ opacity: pressed ? 0.5 : 1 })}
         >

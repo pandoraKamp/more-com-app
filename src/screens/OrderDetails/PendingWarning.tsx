@@ -4,6 +4,7 @@ import { Linking, Pressable, StyleSheet, Text, View, ActivityIndicator } from 'r
 import { useState, useRef } from 'react';
 import { Config } from 'react-native-config';
 import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { captureRef } from 'react-native-view-shot';
 import Toast from 'react-native-toast-message';
 
@@ -74,7 +75,7 @@ const PendingWarning = () => {
   const setCurrentUrl = useUserStore()?.setCurrentUrl;
   const [isSharing, setIsSharing] = useState(false);
   const [isPaymentLoading, setIsPaymentLoading] = useState(false);
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<any>>();
   const pdfViewRef = useRef<View>(null);
 
   // Prepare PDF view data
@@ -120,7 +121,7 @@ const PendingWarning = () => {
     const paymentUrl = getPaymentUrl(ticketContentId);
     setIsPaymentLoading(true);
     setCurrentUrl(paymentUrl);
-    navigation.navigate('EventDetails');
+    navigation.push('EventDetails');
   };
 
   return (

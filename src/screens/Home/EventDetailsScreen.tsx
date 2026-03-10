@@ -171,6 +171,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const shouldExitOnNextBack = useRef(false);
   const navigationHistory = useRef<Array<{ url: string; timestamp: number }>>([]);
   const lastReservationToEventTime = useRef<number>(0);
+  const lastInterceptedOrderId = useRef<string | null>(null);
 
   // Safely remount WebView with a delay to prevent DeadObjectException on Android
   // Samsung devices with aggressive memory management can crash if WebView is remounted
@@ -200,8 +201,21 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
     },
   });
   useEffect(() => {
-    const unsubscribe = navigation.addListener('beforeRemove', () => fetchFavourites(authCookie));
-    return unsubscribe;
+    const unsubscribeBeforeRemove = navigation.addListener('beforeRemove', () => fetchFavourites(authCookie));
+    const unsubscribeFocus = navigation.addListener('focus', () => {
+      // Reset intercepted order ID when returning to this screen
+      // This allows user to navigate to the same order again if they tap it intentionally
+      lastInterceptedOrderId.current = null;
+
+      // Reset loader state when returning to this screen
+      // This ensures the loader shows again if the WebView needs to reload
+      setWebViewLoading(true);
+      setShowLoader(true);
+    });
+    return () => {
+      unsubscribeBeforeRemove();
+      unsubscribeFocus();
+    };
   }, [navigation]);
 
   // Disable swipe-back gesture when isFromCheckout is true
@@ -286,6 +300,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         navigationHistory.current = [];
         isNavigatingBack.current = false;
         targetNormalizedUrl.current = '';
+        lastInterceptedOrderId.current = null;
 
         // Force WebView to reload by incrementing key (ensures fresh load)
         setWebViewKey((prevKey) => prevKey + 1);
@@ -1015,9 +1030,21 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
             }
 
             if (contentId) {
-              console.log('[Navigation] Intercepting order details, navigating to native screen:', contentId);
+              // Prevent duplicate navigation to the same order
+              if (lastInterceptedOrderId.current === contentId) {
+                webViewRef.current?.stopLoading();
+                return;
+              }
+
+              console.log('[EventDetails] Intercepting order details, navigating to native OrderDetailsScreen:', {
+                contentId,
+                fromUrl: e.url,
+                wasOnCheckoutPage: wasOnCheckoutPage.current,
+                isFromCheckout,
+              });
+              lastInterceptedOrderId.current = contentId;
               webViewRef.current?.stopLoading();
-              navigation.navigate('OrderDetailsScreen', { contentId });
+              navigation.push('OrderDetailsScreen', { contentId });
               setCurrentUrl(url);
               setShowLoader(false);
               return;

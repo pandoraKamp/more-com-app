@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useT } from '@transifex/react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { useOrdersStore, useUserStore } from '@store';
 import { getServiceFeePaymentUrl } from '@utils/orderDetailsHelpers';
@@ -14,7 +15,7 @@ import { Theme } from '@theme';
 
 const ServiceFeeWarning = () => {
   const t = useT();
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<any>>();
   const [isPaymentLoading, setIsPaymentLoading] = useState(false);
   const setCurrentUrl = useUserStore()?.setCurrentUrl;
   const orderPayment = useOrdersStore()?.orderPayment;
@@ -24,7 +25,7 @@ const ServiceFeeWarning = () => {
     const paymentUrl = getServiceFeePaymentUrl(ticketContentId);
     setIsPaymentLoading(true);
     setCurrentUrl(paymentUrl);
-    navigation.navigate('EventDetails');
+    navigation.push('EventDetails');
   };
 
   return (
