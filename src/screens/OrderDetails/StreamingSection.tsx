@@ -35,6 +35,10 @@ const StreamingSection = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accessCode]);
 
+  if (!accessCode || !url) {
+    return null; // Don't render the section if access code or URL is missing
+  }
+
   return (
     <View style={styles.container}>
       <View style={styles.innerContainer}>
