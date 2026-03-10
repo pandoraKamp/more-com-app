@@ -31,7 +31,7 @@ const OrderHistory = ({ navigation }) => {
   const [selectedMode, setSelectedMode] = useState(ORDER_TYPES.ACTIVE);
   const { activeTickets, setActiveTickets, pastTickets, setPastTickets, seasonTickets, setSeasonTickets } =
     useOrdersStore();
-  const [hasSeasonActive, setHasSeasonActive] = useState(false);
+  const [hasSeasonActive, setHasSeasonActive] = useState(seasonTickets.allIds.length > 0);
   const [activePage, setActivePage] = useState(1);
   const [pastPage, setPastPage] = useState(1);
   const [activeHasMore, setActiveHasMore] = useState(false);
@@ -341,6 +341,7 @@ const OrderHistory = ({ navigation }) => {
         <SafeView style={{ flex: 1 }}>
           <SectionList
             key={`orders-${selectedMode}`} // only remount when switching modes, not on pagination
+            extraData={[orders.byId, seasonTickets.byId]} // re-render items when order data changes
             style={{ flexGrow: 1 }}
             showsVerticalScrollIndicator={false}
             stickySectionHeadersEnabled={false}

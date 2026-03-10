@@ -29,7 +29,7 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
   const { selectedLanguage, setCurrentUrl } = useUserStore();
   const selectedCode = useMemo(() => selectedLanguage.code, [selectedLanguage]);
   const setContentId = useOrdersStore()?.setContentId;
-  const order = useMemo(() => orders.byId[orderId] || null, [orderId]);
+  const order = useMemo(() => orders.byId[orderId] || null, [orders, orderId]);
   if (!order) return null;
 
   const hasProducts = order.products > 0;
