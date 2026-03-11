@@ -4,7 +4,7 @@ import { addToAppleWallet, addToGooglePay } from '@utils/walletPasses';
 import { Theme } from '@theme';
 import FastImage from 'react-native-fast-image';
 import { useT } from '@transifex/react';
-import Spacer from '@components/Spacer';
+import AnimatedSpinner from '@components/spinners/AnimatedSpinner';
 
 interface WalletButtonsProps {
   contentId: string;
@@ -12,8 +12,8 @@ interface WalletButtonsProps {
   status: string;
 }
 
-const apple_icon = require('../../../assets/images/apple-wallet.png');
-const google_icon = require('../../../assets/images/Google-wallet.png');
+const apple_wallet = require('../../../assets/images/apple_wallet.png');
+const google_pay = require('../../../assets/images/google_wallet.png');
 
 const WalletButtons: React.FC<WalletButtonsProps> = ({ contentId, ticketId, status }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -47,14 +47,15 @@ const WalletButtons: React.FC<WalletButtonsProps> = ({ contentId, ticketId, stat
   if (Platform.OS === 'ios') {
     return (
       <TouchableOpacity onPress={handleAppleWallet} disabled={isLoading} style={styles.container} activeOpacity={0.7}>
-        <FastImage source={apple_icon} style={{ width: 25, height: 19 }} />
-        <Spacer spacing={6} horizontal />
-        <Text style={styles.buttonLabel}>{t('Add to Apple Wallet')}</Text>
+        <FastImage
+          source={apple_wallet}
+          style={{ width: 183, height: 32, opacity: isLoading ? 0.3 : 1 }}
+          resizeMode={FastImage.resizeMode.contain}
+        />
         {isLoading ? (
-          <>
-            <Spacer spacing={6} horizontal />
-            <ActivityIndicator size="small" color={Theme.colors.white} />
-          </>
+          <View style={styles.spinner}>
+            <AnimatedSpinner isDisabled={false} />
+          </View>
         ) : null}
       </TouchableOpacity>
     );
@@ -68,14 +69,15 @@ const WalletButtons: React.FC<WalletButtonsProps> = ({ contentId, ticketId, stat
         style={styles.googlePayButton}
         activeOpacity={0.7}
       >
-        <FastImage source={google_icon} style={{ width: 25, height: 19 }} />
-        <Spacer spacing={6} horizontal />
-        <Text style={styles.buttonLabel}>{t('Add to Google Wallet')}</Text>
+        <FastImage
+          source={google_pay}
+          style={{ width: 230, height: 32, opacity: isLoading ? 0.3 : 1 }}
+          resizeMode={FastImage.resizeMode.contain}
+        />
         {isLoading ? (
-          <>
-            <Spacer spacing={6} horizontal />
-            <ActivityIndicator size="small" color={Theme.colors.white} />
-          </>
+          <View style={styles.spinner}>
+            <AnimatedSpinner isDisabled={false} />
+          </View>
         ) : null}
       </TouchableOpacity>
     );
@@ -86,24 +88,26 @@ const WalletButtons: React.FC<WalletButtonsProps> = ({ contentId, ticketId, stat
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: 'row',
-    alignItems: 'center',
     alignSelf: 'center',
-    backgroundColor: Theme.colors.black,
-    borderRadius: 8,
-    paddingHorizontal: 13,
-    paddingVertical: 6,
+    width: 183,
+    height: 32,
+    borderRadius: 8
   },
   googlePayButton: {
-    borderColor: Theme.colors.grey[500],
-    backgroundColor: '#1F1F1F',
-    borderWidth: 1,
-    borderRadius: 6,
-    flexDirection: 'row',
-    alignItems: 'center',
     alignSelf: 'center',
-    paddingHorizontal: 30,
-    paddingVertical: 6,
+    width: 223,
+    height: 32,
+    borderRadius: 6.66,
+  },
+  spinner: {
+    zIndex: 2,
+    top: 0,
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   buttonLabel: {
     color: Theme.colors.white,
