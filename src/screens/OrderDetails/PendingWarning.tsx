@@ -107,12 +107,15 @@ const PendingWarning = () => {
       });
 
       // Convert to PDF and share
-      await convertImageToPDFAndShare(imageUri, `MORE_${payWithCashCode}`);
+      const wasShared = await convertImageToPDFAndShare(imageUri, `MORE_${payWithCashCode}`);
+      setIsSharing(false);
+      if (wasShared) {
+        Toast.show({ ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS], text1: t('Payment code shared successfully') });
+      }
     } catch (error) {
       console.error('[PDF] Error generating PDF:', error);
-      Toast.show(OrderDetailsToastTypes[TOAST_TYPES.ERROR]);
-    } finally {
       setIsSharing(false);
+      Toast.show(OrderDetailsToastTypes[TOAST_TYPES.ERROR]);
     }
   };
 

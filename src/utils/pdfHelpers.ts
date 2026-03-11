@@ -17,8 +17,9 @@ export const getBarcodeUrl = (paymentCode: string | number, travelBaseUrl?: stri
 /**
  * Converts a captured image URI to PDF and shares it
  * Uses react-native-pdf-from-image for new architecture support
+ * Returns true if the user completed the share action, false if dismissed
  */
-export const convertImageToPDFAndShare = async (imageUri: string, filename: string): Promise<void> => {
+export const convertImageToPDFAndShare = async (imageUri: string, filename: string): Promise<boolean> => {
   try {
     console.log('[PDF] Converting image to PDF:', imageUri);
     console.log('[PDF] Platform:', Platform.OS);
@@ -51,8 +52,8 @@ export const convertImageToPDFAndShare = async (imageUri: string, filename: stri
     console.log('[PDF] PDF created at:', filePath);
 
     // Share the PDF using the common sharePDF function
-    await sharePDF(filePath, 'Cash Payment Receipt');
-    console.log('[PDF] Shared successfully');
+    const wasShared = await sharePDF(filePath, 'Cash Payment Receipt');
+    console.log('[PDF] Share result:', wasShared);
 
     // Cleanup after delay
     const cleanupPath = imageUri.startsWith('file://') ? imageUri.replace('file://', '') : imageUri;
@@ -65,6 +66,8 @@ export const convertImageToPDFAndShare = async (imageUri: string, filename: stri
         // Ignore cleanup errors
       }
     }, 10000);
+
+    return wasShared;
   } catch (error: any) {
     console.error('[PDF] Error in convertImageToPDFAndShare:', error);
     Alert.alert('Error', 'Failed to generate the payment receipt. Please try again.');
@@ -263,8 +266,9 @@ export const downloadPDF = async (url: string, filename: string, maxRetries: num
 
 /**
  * Shares a PDF file using the native share dialog
+ * Returns true if the user completed the share action, false if dismissed
  */
-export const sharePDF = async (filePath: string, title: string = 'Cash Payment Receipt'): Promise<void> => {
+export const sharePDF = async (filePath: string, title: string = 'Cash Payment Receipt'): Promise<boolean> => {
   try {
     // Normalize the path - remove file:// prefix if present
     const normalizedPath = filePath.startsWith('file://') ? filePath.replace('file://', '') : filePath;
@@ -297,6 +301,7 @@ export const sharePDF = async (filePath: string, title: string = 'Cash Payment R
         );
 
         console.log('[PDF Share] File saved to Downloads successfully');
+        return true;
       } catch (mediaError: any) {
         console.error('[PDF Share] MediaCollection error:', mediaError?.message || mediaError);
 
@@ -304,9 +309,11 @@ export const sharePDF = async (filePath: string, title: string = 'Cash Payment R
         try {
           console.log('[PDF Share] Trying actionViewIntent fallback...');
           await ReactNativeBlobUtil.android.actionViewIntent(normalizedPath, 'application/pdf');
+          return true;
         } catch (viewError: any) {
           console.error('[PDF Share] actionViewIntent error:', viewError?.message || viewError);
           Alert.alert('Error', 'Could not share the PDF. Please try again.');
+          return false;
         }
       }
     } else {
@@ -318,13 +325,25 @@ export const sharePDF = async (filePath: string, title: string = 'Cash Payment R
         failOnCancel: false,
       };
       console.log('[PDF Share] iOS share options:', JSON.stringify(shareOptions));
-      await Share.open(shareOptions);
+      const result = await Share.open(shareOptions);
+      console.log('[PDF Share] iOS share result:', JSON.stringify(result));
+
+      // Check if user dismissed the share dialog without sharing
+      if (result.dismissedAction) {
+        console.log('[PDF Share] User dismissed share dialog');
+        return false;
+      }
+
       console.log('[PDF Share] iOS share completed');
+      return true;
     }
   } catch (error: any) {
     if (error.message !== 'User did not share') {
       throw error;
     }
+    // User dismissed the share dialog without sharing
+    console.log('[PDF Share] User dismissed share dialog');
+    return false;
   }
 };
 
@@ -377,11 +396,12 @@ export const getInvoicePdfUrl = (url: string, baseUrl?: string): string => {
 /**
  * Downloads and shares a receipt PDF
  * Generic function for sharing all receipt types
+ * Returns true if the user completed the share action, false if dismissed
  */
 export const downloadAndShareReceipt = async (
   url: string,
   receiptType: 'ticket' | 'service_fee' | 'donation' | 'payment',
-): Promise<void> => {
+): Promise<boolean> => {
   try {
     const filename = `${receiptType}_receipt_${Date.now()}`;
 
@@ -390,9 +410,10 @@ export const downloadAndShareReceipt = async (
 
     // Share the PDF
     const title = `${receiptType.replace('_', ' ')} Receipt`;
-    await sharePDF(filePath, title);
+    return await sharePDF(filePath, title);
   } catch (error) {
     console.error(`[Receipt] Error sharing ${receiptType} receipt:`, error);
+    return false;
   }
 };
 
@@ -410,9 +431,9 @@ export const getProductPdfUrl = (orderId: string, tellerBaseUrl: string, product
   return `${tellerBaseUrl}/data/pub/products.ashx?orderId=${orderId}`;
 };
 
-const downloadShareAndCleanup = async (url: string, filename: string): Promise<void> => {
+const downloadShareAndCleanup = async (url: string, filename: string): Promise<boolean> => {
   const filePath = await downloadPDF(url, filename);
-  await sharePDF(filePath, filename);
+  return await sharePDF(filePath, filename);
 };
 
 export const downloadAndShareTickets = async (
@@ -420,14 +441,14 @@ export const downloadAndShareTickets = async (
   travelBaseUrl: string,
   selectedTicketIds: string,
   shareAll: boolean,
-): Promise<void> => {
+): Promise<boolean> => {
   try {
     if (shareAll) {
       const url = getTicketPdfUrl(contentId, travelBaseUrl);
-      await downloadShareAndCleanup(url, `tickets_${contentId}`);
+      return await downloadShareAndCleanup(url, `tickets_${contentId}`);
     } else {
       const url = getTicketPdfUrl(contentId, travelBaseUrl, selectedTicketIds);
-      await downloadShareAndCleanup(url, `ticket_${contentId}_${selectedTicketIds}`);
+      return await downloadShareAndCleanup(url, `ticket_${contentId}_${selectedTicketIds}`);
     }
   } catch (error) {
     throw error;
@@ -439,14 +460,14 @@ export const downloadAndShareProducts = async (
   tellerBaseUrl: string,
   selectedProductIds: string,
   shareAll: boolean,
-): Promise<void> => {
+): Promise<boolean> => {
   try {
     if (shareAll) {
       const url = getProductPdfUrl(orderId, tellerBaseUrl);
-      await downloadShareAndCleanup(url, `products_${orderId}`);
+      return await downloadShareAndCleanup(url, `products_${orderId}`);
     } else {
       const url = getProductPdfUrl(orderId, tellerBaseUrl, Number(selectedProductIds));
-      await downloadShareAndCleanup(url, `product_${orderId}_${selectedProductIds}`);
+      return await downloadShareAndCleanup(url, `product_${orderId}_${selectedProductIds}`);
     }
   } catch (error) {
     throw error;

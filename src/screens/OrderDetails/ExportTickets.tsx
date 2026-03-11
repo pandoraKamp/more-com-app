@@ -63,21 +63,25 @@ const ExportTickets = ({
       const selectedIds = selectedTickets.join();
       const printAll = selectedTickets.length === itemsToDisplay.length;
 
+      let wasShared = false;
       if (mode === 'tickets') {
-        await downloadAndShareTickets(contentId, travelBaseUrl, selectedIds, printAll);
+        wasShared = await downloadAndShareTickets(contentId, travelBaseUrl, selectedIds, printAll);
       } else if (mode === 'products') {
-        await downloadAndShareProducts(contentId, tellerBaseUrl, selectedIds, printAll);
+        wasShared = await downloadAndShareProducts(contentId, tellerBaseUrl, selectedIds, printAll);
       }
-    } catch (error) {
-      onClose();
-      Toast.show(OrderDetailsToastTypes[TOAST_TYPES.ERROR]);
-    } finally {
+
       setIsLoading(false);
       onClose();
-      Toast.show({
-        ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS],
-        text1: mode === 'tickets' ? t('Tickets shared successfully') : t('Products shared successfully'),
-      });
+      if (wasShared) {
+        Toast.show({
+          ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS],
+          text1: mode === 'tickets' ? t('Tickets shared successfully') : t('Products shared successfully'),
+        });
+      }
+    } catch (error) {
+      setIsLoading(false);
+      onClose();
+      Toast.show(OrderDetailsToastTypes[TOAST_TYPES.ERROR]);
     }
   };
 

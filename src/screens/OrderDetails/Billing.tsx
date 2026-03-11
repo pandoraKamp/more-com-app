@@ -13,21 +13,42 @@ import { mapOrderPayment } from '../../mappings/getOrderDetails';
 import Spacer from '@components/Spacer';
 import Divider from '@components/Divider';
 import { MoreIcons } from '@components/icons';
+import AnimatedSpinner from '@components/spinners/AnimatedSpinner';
 
 import { Theme } from '@theme';
 import { OrderDetailsToastTypes } from '../../constants/toast';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
-const DownloadPDF = ({ label, onPress }: { label: string; onPress: () => void }) => {
+const DownloadPDF = ({
+  label,
+  onPress,
+  isPDFAvailable = true,
+}: {
+  label: string;
+  onPress: () => void;
+  isPDFAvailable?: boolean;
+}) => {
   return (
     <>
       <Pressable
-        style={({ pressed }) => [styles.simpleRow, pressed && styles.pressed, { paddingVertical: 4 }]}
+        style={({ pressed }) => [styles.simpleRow, pressed && isPDFAvailable && styles.pressed, { paddingVertical: 4 }]}
         onPress={onPress}
+        disabled={!isPDFAvailable}
       >
-        <MoreIcons name={'download'} color={Theme.colors.darkBlue[900]} size={24} />
+        {isPDFAvailable ? (
+          <MoreIcons name={'download'} color={Theme.colors.darkBlue[900]} size={24} />
+        ) : (
+          <AnimatedSpinner isDisabled={true} />
+        )}
         <Spacer spacing={4} horizontal />
-        <Text style={styles.normalText}>{label}</Text>
+        <Text
+          style={[
+            styles.normalText,
+            { color: isPDFAvailable ? Theme.colors.darkBlue[900] : Theme.colors.darkBlue[200] },
+          ]}
+        >
+          {label}
+        </Text>
       </Pressable>
       <Spacer spacing={4} />
     </>
@@ -38,7 +59,9 @@ const Billing = ({ contentId, onClose }: { contentId: string; onClose: () => voi
   const t = useT();
   const orderPayment = useOrdersStore()?.orderPayment;
   const setOrderPayment = useOrdersStore((state) => state.setOrderPayment);
-  const hasDownloadablePdf = orderPayment?.hasTicketsReceiptPdf || orderPayment?.hasServiceFeeReceiptPdf;
+  const hasTicketsReceiptPdf = orderPayment?.hasTicketsReceiptPdf;
+  const hasServiceFeeReceiptPdf = orderPayment?.hasServiceFeeReceiptPdf;
+  const hasDownloadablePdf = hasTicketsReceiptPdf || hasServiceFeeReceiptPdf;
   const [showPdfOptions, setShowPdfOptions] = useState(false);
 
   const { mutate, isPending: isLoading } = useMutation({
@@ -132,13 +155,15 @@ const Billing = ({ contentId, onClose }: { contentId: string; onClose: () => voi
 
     try {
       // Download and share the receipt
-      await downloadAndShareReceipt(url, receiptType);
+      const wasShared = await downloadAndShareReceipt(url, receiptType);
+      onClose();
+      if (wasShared) {
+        Toast.show({ ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS], text1: t('Receipt downloaded successfully') });
+      }
     } catch (error) {
       console.error(`[Billing] Error downloading ${receiptType} receipt:`, error);
-      Toast.show(OrderDetailsToastTypes[TOAST_TYPES.ERROR]);
-    } finally {
       onClose();
-      Toast.show({ ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS], text1: t('Receipt downloaded successfully') });
+      Toast.show(OrderDetailsToastTypes[TOAST_TYPES.ERROR]);
     }
   };
   return (
@@ -203,10 +228,18 @@ const Billing = ({ contentId, onClose }: { contentId: string; onClose: () => voi
           <Text style={styles.semiboldText}>{t('Billing')}</Text>
           <Spacer spacing={16} />
           {orderPayment?.ticketsReceiptUrl ? (
-            <DownloadPDF label={t('Ticket payment receipt')} onPress={() => handleDownloadReceipt('ticket')} />
+            <DownloadPDF
+              label={t('Ticket payment receipt')}
+              onPress={() => handleDownloadReceipt('ticket')}
+              isPDFAvailable={hasTicketsReceiptPdf}
+            />
           ) : null}
           {orderPayment?.serviceFeeReceiptUrl ? (
-            <DownloadPDF label={t('Service fee  receipt')} onPress={() => handleDownloadReceipt('service_fee')} />
+            <DownloadPDF
+              label={t('Service fee receipt')}
+              onPress={() => handleDownloadReceipt('service_fee')}
+              isPDFAvailable={hasServiceFeeReceiptPdf}
+            />
           ) : null}
           {orderPayment?.donationFeeReceiptUrl ? (
             <DownloadPDF label={t('Additional charge receipt')} onPress={() => handleDownloadReceipt('donation')} />
