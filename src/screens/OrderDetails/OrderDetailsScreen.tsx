@@ -28,6 +28,7 @@ import {
 import { useOrdersStore } from '@store';
 import { shareOrder } from '@utils/orderDetailsHelpers';
 import { handleOrderStatusChange } from './helpers/orderPollingHelpers';
+import { useOrderPolling } from './hooks/useOrderPolling';
 
 import Spacer from '@components/Spacer';
 import OrderDetails from './OrderDetails';
@@ -44,7 +45,7 @@ import ErrorScreen from '@components/errorHandling/ErrorScreen';
 import GovWalletBanner from './GovWalletBanner';
 import MasterCard from './MasterCard';
 import IrisWarning from './IrisWarning';
-import { useOrderPolling } from './hooks/useOrderPolling';
+import CalendarButton from './CalendarButton';
 
 import { ORDER_STATUS } from '../../constants/orderDetails';
 import { OrderDetailsToastTypes } from '../../constants/toast';
@@ -303,6 +304,12 @@ const OrderDetailsScreen = ({ navigation }) => {
         {showIrisPendingWarning ? <IrisWarning /> : null}
         <TicketCarousel tickets={orderTickets || []} isLoading={isLoading || orderTickets.length === 0} />
         {showProductsCarousel ? <ProductCarousel products={orderProducts} /> : null}
+        {isLoading ? null : (
+          <>
+            <Spacer spacing={24} />
+            <CalendarButton />
+          </>
+        )}
         <Spacer spacing={24} />
         <MoreInfoSection isLoading={isLoading} contentId={contentId} />
         <Spacer spacing={56} />

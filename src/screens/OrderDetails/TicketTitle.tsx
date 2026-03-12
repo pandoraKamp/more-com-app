@@ -1,0 +1,108 @@
+import { StyleSheet, Text, View } from 'react-native';
+import { useT } from '@transifex/react';
+
+import { useOrdersStore } from '@store';
+
+import { MoreIcons } from '@components/icons';
+import Spacer from '@components/Spacer';
+
+import { Theme } from '@theme';
+import { ORDER_STATUS } from '../../constants/orderDetails';
+import { OrderTicket } from '../../types/orderDetails';
+
+const TicketTitle = ({ totalTickets, currentTicket }: { totalTickets: number; currentTicket: number }) => {
+  const t = useT();
+  const cancelledTicketsCount = useOrdersStore()?.orderDetails?.cancelledTicketsCount || 0;
+  const isCancelled = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.CANCELLED;
+  const tickets = useOrdersStore()?.orderTickets || [];
+  const pendingGovTickets = tickets.filter((ticket: OrderTicket) => ticket.govStatus === ORDER_STATUS.PENDING).length;
+  const hasCancelledTickets = !isCancelled && cancelledTicketsCount > 0;
+  const isGovWalletEnabled = useOrdersStore()?.orderDetails?.isGovWalletEnabled ?? false;
+  const showPendingGovInfo = isGovWalletEnabled && pendingGovTickets > 0;
+
+  return (
+    <View style={{ paddingHorizontal: 16 }}>
+      <View style={[styles.simpleRow, { justifyContent: 'space-between' }]}>
+        <View style={styles.simpleRow}>
+          <MoreIcons name={'profile-ticket'} size={24} color={Theme.colors.darkBlue[900]} />
+          <Spacer spacing={4} horizontal />
+          <Text style={styles.ticketText}>
+            {t('Tickets')} ({currentTicket}/{totalTickets})
+          </Text>
+        </View>
+        {hasCancelledTickets ? (
+          <View style={styles.cancelledContainer}>
+            <Text style={styles.cancelledText}>
+              {cancelledTicketsCount === 1
+                ? `${cancelledTicketsCount} ${t('cancelled ticket')}`
+                : `${cancelledTicketsCount} ${t('cancelled tickets')}`}
+            </Text>
+          </View>
+        ) : null}
+        {!hasCancelledTickets && showPendingGovInfo ? (
+          <View style={styles.simpleRow}>
+            <MoreIcons name={'clock'} size={24} color={Theme.colors.orange[500]} />
+            <Spacer spacing={4} horizontal />
+            <Text style={styles.pendingGovText}>
+              {pendingGovTickets === 1
+                ? `${pendingGovTickets}/${totalTickets} ${t('requires verification')}`
+                : `${pendingGovTickets}/${totalTickets} ${t('require verification')}`}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+      {hasCancelledTickets && showPendingGovInfo ? (
+        <View style={[styles.simpleRow, { marginTop: 2 }]}>
+          <MoreIcons name={'clock'} size={24} color={Theme.colors.orange[500]} />
+          <Spacer spacing={4} horizontal />
+          <Text style={styles.pendingGovText}>
+            {pendingGovTickets === 1
+              ? `${pendingGovTickets}/${totalTickets} ${t('requires verification')}`
+              : `${pendingGovTickets}/${totalTickets} ${t('require verification')}`}
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    padding: 8,
+    borderRadius: 8,
+    backgroundColor: Theme.colors.white,
+  },
+  ticketText: {
+    fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.body2,
+    color: Theme.colors.darkBlue[900],
+  },
+  simpleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  ticketTitle: {
+    flex: 1,
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontSize: Theme.fonts.fontSize.body2,
+    color: Theme.colors.darkBlue[900],
+  },
+  cancelledContainer: {
+    backgroundColor: Theme.colors.red[500],
+    borderRadius: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  cancelledText: {
+    fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.body2,
+    color: Theme.colors.white,
+  },
+  pendingGovText: {
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontSize: Theme.fonts.fontSize.body2,
+    color: Theme.colors.orange[500],
+  },
+});
+
+export default TicketTitle;
