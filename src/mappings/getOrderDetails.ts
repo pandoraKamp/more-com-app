@@ -166,13 +166,18 @@ export const mapStreamingInfo = (data: any): StreamingInfo => {
 
 /**
  * Maps the raw backend response for order status to frontend model
+ * Handles both nested ({ orderStatus: { orderStatus: "IN", ... } }) and flat responses
  */
 export const mapOrderStatus = (data: any): OrderStatusInfo => {
-  return {
-    orderStatus: data.orderStatus || data.OrderStatus || 'PE',
-    areTicketsEnabled: data.areTicketsEnabled ?? data.AreTicketsEnabled ?? false,
-    areProductsEnabled: data.areProductsEnabled ?? data.AreProductsEnabled ?? false,
+  // Handle nested response structure from API
+  const statusData = data?.orderStatus && typeof data.orderStatus === 'object' ? data.orderStatus : data;
+
+  const result = {
+    orderStatus: statusData?.orderStatus || statusData?.OrderStatus || 'PE',
+    areTicketsEnabled: statusData?.areTicketsEnabled ?? statusData?.AreTicketsEnabled ?? false,
+    areProductsEnabled: statusData?.areProductsEnabled ?? statusData?.AreProductsEnabled ?? false,
   };
+  return result;
 };
 
 /**
