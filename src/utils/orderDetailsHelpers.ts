@@ -32,7 +32,6 @@ export const addToCalendar = async (orderDetails: OrderDetails) => {
     let calendarId: string | undefined;
     if (Platform.OS === 'android') {
       const calendars = await RNCalendarEvents.findCalendars();
-      console.log('[Calendar] Found calendars:', JSON.stringify(calendars, null, 2));
 
       // Filter to only writable calendars (allowsModifications)
       const writableCalendars = calendars.filter((cal) => cal.allowsModifications !== false);
@@ -51,19 +50,25 @@ export const addToCalendar = async (orderDetails: OrderDetails) => {
         });
         return;
       }
-      console.log('[Calendar] Using calendar:', primaryCalendar.title, primaryCalendar.id);
       calendarId = primaryCalendar.id;
     }
+
+    // iOS: negative minutes (offset from event start)
+    // Android: CalendarContract.Reminders.MINUTES needs positive values (minutes PRIOR to event)
+    const oneDayInMinutes = 1440;
+    const twoHoursInMinutes = 120;
+
+    const alarms =
+      Platform.OS === 'ios'
+        ? [{ date: -oneDayInMinutes }, { date: -twoHoursInMinutes }]
+        : [{ date: oneDayInMinutes }, { date: twoHoursInMinutes }];
 
     const eventConfig: any = {
       startDate,
       endDate,
       location: `${orderDetails.venueName}, ${orderDetails.venueAddress}, ${orderDetails.venueCity}`,
       notes: `Order ID: ${orderDetails.id}\nOrganizer: ${orderDetails.producerName}`,
-      alarms: [
-        { date: -1440 }, // 1 day before (1440 minutes)
-        { date: -120 }, // 2 hours before (120 minutes)
-      ],
+      alarms,
     };
 
     // Add calendar ID for Android
@@ -71,9 +76,9 @@ export const addToCalendar = async (orderDetails: OrderDetails) => {
       eventConfig.calendarId = calendarId;
     }
 
-    console.log('[Calendar] Saving event with config:', JSON.stringify(eventConfig, null, 2));
-
-    const eventId = await RNCalendarEvents.saveEvent(orderDetails.eventName, eventConfig);
+    // Pass sync option for Android to ensure reminders are synced to Google Calendar
+    const options = Platform.OS === 'android' ? { sync: true } : undefined;
+    const eventId = await RNCalendarEvents.saveEvent(orderDetails.eventName, eventConfig, options as any);
 
     console.log('[Calendar] Event created with ID:', eventId);
 
