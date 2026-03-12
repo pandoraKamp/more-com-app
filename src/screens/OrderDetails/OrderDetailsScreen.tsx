@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { StyleSheet, ScrollView } from 'react-native';
+import { StyleSheet, ScrollView, RefreshControl } from 'react-native';
 import { useRoute } from '@react-navigation/native';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
@@ -71,6 +71,7 @@ const OrderDetailsScreen = ({ navigation }) => {
     setOrderProducers,
     setEventProperties,
   } = useOrdersStore();
+  const orderStatus = useOrdersStore((state) => state.orderStatus);
   const isPending = orderDetails?.status === ORDER_STATUS.PENDING;
   const isCancelled = orderDetails?.status === ORDER_STATUS.CANCELLED;
   const isUnpaidServiceFee = orderDetails?.isUnpaidServiceFee;
@@ -83,12 +84,19 @@ const OrderDetailsScreen = ({ navigation }) => {
   const [isError, setIsError] = useState(false);
   const previousStatusRef = useRef<string | null>(null);
   const isTransitioningRef = useRef(false);
-  const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const isInitialMountRef = useRef(true);
+
+  const setContentId = useOrdersStore((state) => state.setContentId);
+  const storeContentId = useOrdersStore((state) => state.contentId);
+
+  // Check if store data is stale (from a different order)
+  const isStaleData = storeContentId !== contentId;
 
   const orderDetailsMutation = useMutation({
     mutationFn: () => getOrderDetails(contentId).then(mapOrderDetails),
     onSuccess: (data) => {
       setIsError(false);
+      setContentId(contentId); // Track which order's data is in the store
       setOrderDetails(data);
       previousStatusRef.current = data?.status || null;
     },
@@ -178,6 +186,8 @@ const OrderDetailsScreen = ({ navigation }) => {
   useEffect(() => {
     isTransitioningRef.current = false;
     previousStatusRef.current = null;
+    isInitialMountRef.current = true;
+    clearOrderDetails();
     fetchAllData();
   }, [contentId]);
 
@@ -202,26 +212,14 @@ const OrderDetailsScreen = ({ navigation }) => {
     }
   }, [orderDetails, hasProducts, isStreaming]);
 
-  // Polling for order status when IN_PROGRESS
   useEffect(() => {
-    const shouldPoll = orderDetails?.status === ORDER_STATUS.IN_PROGRESS && !isUnpaidServiceFee;
-
-    if (shouldPoll) {
-      pollingIntervalRef.current = setInterval(() => {
-        orderStatusMutation.mutate();
-      }, 5000);
-    }
-
-    return () => {
-      if (pollingIntervalRef.current) {
-        clearInterval(pollingIntervalRef.current);
-        pollingIntervalRef.current = null;
+    const unsubscribeFocus = navigation.addListener('focus', () => {
+      if (isInitialMountRef.current) {
+        isInitialMountRef.current = false;
+        return;
       }
-    };
-  }, [orderDetails?.status, isUnpaidServiceFee]);
-
-  useEffect(() => {
-    const unsubscribeFocus = navigation.addListener('focus', refetchAll);
+      refetchAll();
+    });
     const unsubscribeBlur = navigation.addListener('beforeRemove', clearOrderDetails);
 
     return () => {
@@ -241,8 +239,11 @@ const OrderDetailsScreen = ({ navigation }) => {
     showMastercardBanner,
     showIrisPendingWarning,
   } = useOrderPolling({
+    contentId,
+    isStaleData,
     orderDetails,
     orderProducts,
+    orderStatus,
     orderDetailsMutation,
     orderTicketsMutation,
     orderProductsMutation,
@@ -286,7 +287,11 @@ const OrderDetailsScreen = ({ navigation }) => {
   return (
     <Container hasHorizontalPadding={false}>
       <OrderDetailsHeader title={orderDetails?.eventName} rightIconOnPress={handleShare} isLoading={isLoading} />
-      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={styles.container}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={false} onRefresh={refetchAll} />}
+      >
         <OrderDetails isLoading={isLoading} />
         <Spacer spacing={24} />
         {showMastercardBanner ? <MasterCard isLoading={isLoading} /> : null}
@@ -296,7 +301,7 @@ const OrderDetailsScreen = ({ navigation }) => {
         {showPendingWarning ? <PendingWarning /> : null}
         {showDelayedTicketBanner ? <DelayedTicketDeliveryWarning isLoading={isLoading} /> : null}
         {showIrisPendingWarning ? <IrisWarning /> : null}
-        <TicketCarousel tickets={orderTickets || []} isLoading={isLoading} />
+        <TicketCarousel tickets={orderTickets || []} isLoading={isLoading || orderTickets.length === 0} />
         {showProductsCarousel ? <ProductCarousel products={orderProducts} /> : null}
         <Spacer spacing={24} />
         <MoreInfoSection isLoading={isLoading} contentId={contentId} />

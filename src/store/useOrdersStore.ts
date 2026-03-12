@@ -118,6 +118,7 @@ export const useOrdersStore = create<OrdersStore>()(
 
         clearOrderDetails: () =>
           set({
+            contentId: undefined,
             orderDetails: null,
             orderTickets: [],
             orderProducts: [],
