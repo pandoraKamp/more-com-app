@@ -90,6 +90,12 @@ export const initializeAnalytics = async (userName?: string) => {
   try {
     const analyticsInstance = getAnalytics();
 
+    // Set default consent to denied BEFORE any analytics calls
+    // This will be updated when user responds to ATT/consent dialog
+    const { updateAnalyticsConsent } = require('./analyticsHelper');
+    await updateAnalyticsConsent(false);
+    console.log('📊 [Firebase Analytics] Default consent set to denied');
+
     // Enable Analytics collection
     await setAnalyticsCollectionEnabled(analyticsInstance, true);
     console.log('✅ Firebase Analytics collection enabled');

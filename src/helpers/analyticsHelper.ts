@@ -1,4 +1,30 @@
-import { getAnalytics, logEvent as firebaseLogEvent } from '@react-native-firebase/analytics';
+import { getAnalytics, logEvent as firebaseLogEvent, setConsent } from '@react-native-firebase/analytics';
+
+/**
+ * Update Google Analytics consent signals
+ * This is required for Google to properly measure analytics while respecting user privacy
+ * Call this:
+ * 1. At app start with default values (false)
+ * 2. After user responds to ATT/consent dialog
+ */
+export const updateAnalyticsConsent = async (granted: boolean): Promise<void> => {
+  try {
+    await setConsent(getAnalytics(), {
+      analytics_storage: granted,
+      ad_storage: granted,
+      ad_user_data: granted,
+      ad_personalization: granted,
+    });
+
+    if (__DEV__) {
+      console.log(`[Firebase Analytics] Consent updated: ${granted ? 'granted' : 'denied'}`);
+    }
+  } catch (error) {
+    if (__DEV__) {
+      console.error('[Firebase Analytics] Error updating consent:', error);
+    }
+  }
+};
 
 const MAX_PARAM_VALUE_LENGTH = 100;
 

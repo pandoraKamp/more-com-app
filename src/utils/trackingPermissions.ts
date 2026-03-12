@@ -1,4 +1,5 @@
 import { Platform, Alert } from 'react-native';
+import { updateAnalyticsConsent } from '../helpers/analyticsHelper';
 
 /**
  * Enable Facebook SDK tracking features programmatically
@@ -35,8 +36,9 @@ const requestAndroidTrackingPermission = async (onResponse?: () => void): Promis
       [
         {
           text: 'Ask App Not to Track',
-          onPress: () => {
+          onPress: async () => {
             console.log('📊 [Android Tracking] User denied tracking permission');
+            await updateAnalyticsConsent(false);
             onResponse?.();
             resolve('denied');
           },
@@ -46,6 +48,7 @@ const requestAndroidTrackingPermission = async (onResponse?: () => void): Promis
           text: 'Allow',
           onPress: async () => {
             console.log('📊 [Android Tracking] User authorized tracking permission');
+            await updateAnalyticsConsent(true);
             await enableFacebookTracking();
             onResponse?.();
             resolve('authorized');
@@ -93,6 +96,7 @@ export const requestTrackingPermission = async (onResponse?: () => void): Promis
 
       // Handle restricted status (user has disabled tracking globally in iOS Settings)
       if (currentStatus === 'restricted') {
+        await updateAnalyticsConsent(false);
         onResponse?.();
         return currentStatus;
       }
@@ -102,8 +106,11 @@ export const requestTrackingPermission = async (onResponse?: () => void): Promis
       if (currentStatus !== 'not-determined' && currentStatus !== 'unavailable') {
         console.log('📊 [ATT] User already responded to tracking permission');
 
+        const isAuthorized = currentStatus === 'authorized';
+        await updateAnalyticsConsent(isAuthorized);
+
         // Enable Facebook tracking if authorized
-        if (currentStatus === 'authorized') {
+        if (isAuthorized) {
           await enableFacebookTracking();
         }
 
@@ -130,8 +137,12 @@ export const requestTrackingPermission = async (onResponse?: () => void): Promis
         console.warn('⚠️ [ATT] ATT is unavailable on this device (iOS < 14.5 or other restriction)');
       }
 
+      // Update Google Analytics consent signals
+      const isAuthorized = status === 'authorized';
+      await updateAnalyticsConsent(isAuthorized);
+
       // Enable Facebook tracking if authorized
-      if (status === 'authorized') {
+      if (isAuthorized) {
         await enableFacebookTracking();
       }
 
