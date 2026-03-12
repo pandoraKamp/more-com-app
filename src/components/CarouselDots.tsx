@@ -12,11 +12,15 @@ type CarouselDotsProps = {
 const CarouselDots = ({ length, currentIndex }: CarouselDotsProps) => {
   if (length <= 1) return null;
 
+  // Clamp currentIndex to valid range to prevent crash when data length changes
+  // while carousel animation is in progress (e.g., during loading transitions)
+  const safeIndex = Math.max(0, Math.min(currentIndex, length - 1));
+
   return (
     <View style={styles.dotsContainer}>
       <AnimatedDotsCarousel
         length={length}
-        currentIndex={currentIndex}
+        currentIndex={safeIndex}
         maxIndicators={3}
         interpolateOpacityAndColor={true}
         activeIndicatorConfig={styles.activeDots}
