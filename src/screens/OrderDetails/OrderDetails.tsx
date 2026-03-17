@@ -36,12 +36,11 @@ const Tickets = ({ tickets, products }: { tickets: number; products: number }) =
 };
 const OrderStatus = ({ status, tickets, products }: { status: string; tickets: number; products: number }) => {
   const t = useT();
-  const hasDelayedTicketDelivery = useOrdersStore()?.eventProperties?.ticketDeliveryDelay ?? false;
-  const hasUndeliveredTicket = useOrdersStore().orderTickets?.some((ticket: OrderTicket) => ticket.barcode === '');
-  const showDelayedTicketWarning = hasDelayedTicketDelivery && hasUndeliveredTicket;
+  const hasDelayedTicketDelivery =
+    useOrdersStore((state) => state.orderTickets?.some((ticket) => !ticket.isDeliveryAllowed)) ?? false;
   const isIrisPending = useOrdersStore()?.orderDetails?.hasPendingServiceFeePayment ?? false;
 
-  if (status === ORDER_STATUS.COMPLETED && showDelayedTicketWarning) {
+  if (status === ORDER_STATUS.COMPLETED && hasDelayedTicketDelivery) {
     return (
       <View style={styles.delayedContainer}>
         <Text style={styles.whiteText}>{t('Delayed ticket delivery')}</Text>
@@ -92,9 +91,8 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
   const products = useOrdersStore()?.orderProducts?.length || 0;
   const hasUnpaidServiceFee = orderDetails?.isUnpaidServiceFee || false;
   const isPending = status === ORDER_STATUS.PENDING || (status === ORDER_STATUS.IN_PROGRESS && hasUnpaidServiceFee);
-  const hasDelayedTicketDelivery = useOrdersStore()?.eventProperties?.ticketDeliveryDelay ?? false;
-  const hasUndeliveredTicket = useOrdersStore().orderTickets?.some((ticket: OrderTicket) => ticket.barcode === '');
-  const showDelayedTicketWarning = hasDelayedTicketDelivery && hasUndeliveredTicket;
+  const hasDelayedTicketDelivery =
+    useOrdersStore((state) => state.orderTickets?.some((ticket) => !ticket.isDeliveryAllowed)) ?? false;
 
   if (isLoading || !orderDetails) {
     return (
@@ -116,7 +114,7 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
           <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
           <OrderStatus status={status} tickets={tickets} products={products} />
         </View>
-        {isPending || showDelayedTicketWarning ? (
+        {isPending || hasDelayedTicketDelivery ? (
           <>
             <Spacer spacing={4} />
             <Tickets tickets={tickets} products={products} />

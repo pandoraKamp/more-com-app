@@ -78,7 +78,8 @@ const OrderDetailsScreen = ({ navigation }) => {
   const isUnpaidServiceFee = orderDetails?.isUnpaidServiceFee;
   const isStreaming = orderDetails?.isStreaming;
   const hasProducts = (orderDetails?.productsCount ?? 0) > 0;
-  const hasDelayedTicketDelivery = useOrdersStore((state) => state.eventProperties?.ticketDeliveryDelay) ?? false;
+  const hasDelayedTicketDelivery =
+    useOrdersStore((state) => state.orderTickets?.some((ticket) => !ticket.isDeliveryAllowed)) ?? false;
   const hasGovWallet = orderDetails?.isGovWalletEnabled ?? false;
   const hasMasterCardCoupon = orderDetails?.hasMastercardCoupon ?? false;
   const isIrisPending = orderDetails?.hasPendingServiceFeePayment ?? false;

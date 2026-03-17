@@ -26,6 +26,7 @@ const TicketCard = ({ ticket }: { ticket: OrderTicket }) => {
   const isIrisPending = useOrdersStore()?.orderDetails?.hasPendingServiceFeePayment ?? false;
   const isPending =
     ticket.status === ORDER_STATUS.PENDING || ticket.status === ORDER_STATUS.IN_PROGRESS || isIrisPending;
+  const isDelayed = !ticket.isDeliveryAllowed;
   const isCompleted = ticket.status === ORDER_STATUS.COMPLETED;
   const navigation = useNavigation<NativeStackNavigationProp<any>>();
   const orderDetails = useOrdersStore()?.orderDetails;
@@ -35,7 +36,7 @@ const TicketCard = ({ ticket }: { ticket: OrderTicket }) => {
   const isGov = useOrdersStore()?.orderDetails?.isGovWalletEnabled ?? false;
 
   return (
-    <ItemCard isCancelled={isCancelled} isPending={isPending}>
+    <ItemCard isCancelled={isCancelled} isPending={isPending} isDelayed={isDelayed}>
       <ItemHeader imageUrl={ticket.imageUrl}>
         <Pressable
           onPress={() => {
@@ -67,7 +68,7 @@ const TicketCard = ({ ticket }: { ticket: OrderTicket }) => {
       </ItemHeader>
       <Spacer spacing={8} />
       <TicketDetails ticket={ticket} />
-      {isCompleted && !isGov ? (
+      {isCompleted && !isGov && !isDelayed ? (
         <>
           <Spacer spacing={8} />
           <Spacer spacing={8} />

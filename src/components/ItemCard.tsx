@@ -6,6 +6,7 @@ import { Theme } from '@theme';
 interface ItemCardProps {
   isCancelled: boolean;
   isPending: boolean;
+  isDelayed?: boolean;
   children: ReactNode;
 }
 
@@ -13,13 +14,14 @@ interface ItemCardProps {
  * Shared card container component for tickets and products
  * Provides consistent styling across all item types
  */
-const ItemCard = ({ children, isCancelled, isPending }: ItemCardProps) => {
+const ItemCard = ({ children, isCancelled, isPending, isDelayed }: ItemCardProps) => {
   return (
     <View
       style={[
         styles.cardContainer,
         isCancelled && styles.cancelledContainer,
         isPending && styles.pendingContainer,
+        isDelayed && styles.delayedContainer,
       ]}
     >
       {children}
@@ -39,6 +41,10 @@ const styles = StyleSheet.create({
   },
   pendingContainer: {
     borderColor: Theme.colors.orange[500],
+    borderWidth: 1,
+  },
+  delayedContainer: {
+    borderColor: Theme.colors.purple[700],
     borderWidth: 1,
   },
 });

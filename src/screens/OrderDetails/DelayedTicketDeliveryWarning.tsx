@@ -11,7 +11,7 @@ import { OrderTicket } from 'types/orderDetails';
 
 const DelayedTicketDeliveryWarning = ({ isLoading = true }: { isLoading: boolean }) => {
   const t = useT();
-  const hasUndeliveredTicket = useOrdersStore().orderTickets?.some((ticket: OrderTicket) => ticket.barcode === '');
+  const hasUndeliveredTicket = useOrdersStore().orderTickets?.some((ticket: OrderTicket) => !ticket.isDeliveryAllowed);
 
   if (!hasUndeliveredTicket || isLoading) {
     return null;
@@ -20,12 +20,10 @@ const DelayedTicketDeliveryWarning = ({ isLoading = true }: { isLoading: boolean
   return (
     <View style={styles.container}>
       <View style={styles.warningContainer}>
-        <View style={{ height: 24, width: 24, justifyContent: 'center' }}>
-          <MoreIcons name={'c-check-4'} color={Theme.colors.purple[700]} size={13} />
-        </View>
+        <MoreIcons name={'info'} color={Theme.colors.purple[700]} size={24} />
+        <Spacer spacing={6} horizontal />
         <View>
           <Text style={styles.semiboldText}>{t('Delayed Ticket Delivery')}</Text>
-          <Spacer spacing={4} />
           <Text style={styles.normalText}>{t('You will get your tickets before the event starts.')}</Text>
         </View>
       </View>
@@ -45,24 +43,10 @@ const styles = StyleSheet.create({
     backgroundColor: Theme.colors.purple[50],
     paddingVertical: 8,
     paddingLeft: 8,
-    paddingRight: 12,
+    paddingRight: 16,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: Theme.colors.purple[500],
-  },
-  payContainer: {
-    padding: 8,
-    borderRadius: 8,
-  },
-  button: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 8,
-    borderRadius: 8,
-  },
-  buttonText: {
-    fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.body2,
   },
   semiboldText: {
     color: Theme.colors.darkBlue[900],
@@ -72,18 +56,6 @@ const styles = StyleSheet.create({
   normalText: {
     flex: 1,
     color: Theme.colors.darkBlue[900],
-    fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body2,
-  },
-  purpleText: {
-    flex: 1,
-    color: Theme.colors.purple[500],
-    fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body2,
-  },
-  greyText: {
-    flex: 1,
-    color: Theme.colors.darkBlue[300],
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
   },
