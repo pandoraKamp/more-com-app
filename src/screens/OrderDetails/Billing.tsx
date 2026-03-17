@@ -23,9 +23,11 @@ const DownloadPDF = ({
   label,
   onPress,
   isPDFAvailable = true,
+  isLoading = false,
 }: {
   label: string;
   onPress: () => void;
+  isLoading?: boolean;
   isPDFAvailable?: boolean;
 }) => {
   return (
@@ -33,12 +35,12 @@ const DownloadPDF = ({
       <Pressable
         style={({ pressed }) => [styles.simpleRow, pressed && isPDFAvailable && styles.pressed, { paddingVertical: 4 }]}
         onPress={onPress}
-        disabled={!isPDFAvailable}
+        disabled={!isPDFAvailable && !isLoading}
       >
-        {isPDFAvailable ? (
-          <MoreIcons name={'download'} color={Theme.colors.darkBlue[900]} size={24} />
+        {isLoading || !isPDFAvailable ? (
+          <AnimatedSpinner />
         ) : (
-          <AnimatedSpinner isDisabled={true} />
+          <MoreIcons name={'download'} color={Theme.colors.darkBlue[900]} size={24} />
         )}
         <Spacer spacing={4} horizontal />
         <Text
@@ -63,6 +65,7 @@ const Billing = ({ contentId, onClose }: { contentId: string; onClose: () => voi
   const hasServiceFeeReceiptPdf = orderPayment?.hasServiceFeeReceiptPdf;
   const hasDownloadablePdf = hasTicketsReceiptPdf || hasServiceFeeReceiptPdf;
   const [showPdfOptions, setShowPdfOptions] = useState(false);
+  const [loadingReceipt, setLoadingReceipt] = useState<'ticket' | 'service_fee' | 'donation' | null>(null);
 
   const { mutate, isPending: isLoading } = useMutation({
     mutationFn: () => getOrderPayment(contentId),
@@ -127,6 +130,8 @@ const Billing = ({ contentId, onClose }: { contentId: string; onClose: () => voi
   }
 
   const handleDownloadReceipt = async (receiptType: 'ticket' | 'service_fee' | 'donation') => {
+    setLoadingReceipt(receiptType);
+
     if (!orderPayment) {
       console.error('[Billing] No order payment details available');
       return;
@@ -158,11 +163,13 @@ const Billing = ({ contentId, onClose }: { contentId: string; onClose: () => voi
       const wasShared = await downloadAndShareReceipt(url, receiptType);
       onClose();
       if (wasShared) {
+        setLoadingReceipt(null);
         Toast.show({ ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS], text1: t('Receipt downloaded successfully') });
       }
     } catch (error) {
       console.error(`[Billing] Error downloading ${receiptType} receipt:`, error);
       onClose();
+      setLoadingReceipt(null);
       Toast.show(OrderDetailsToastTypes[TOAST_TYPES.ERROR]);
     }
   };
@@ -232,6 +239,7 @@ const Billing = ({ contentId, onClose }: { contentId: string; onClose: () => voi
               label={t('Ticket payment receipt')}
               onPress={() => handleDownloadReceipt('ticket')}
               isPDFAvailable={hasTicketsReceiptPdf}
+              isLoading={loadingReceipt === 'ticket'}
             />
           ) : null}
           {orderPayment?.serviceFeeReceiptUrl ? (
@@ -239,10 +247,15 @@ const Billing = ({ contentId, onClose }: { contentId: string; onClose: () => voi
               label={t('Service fee receipt')}
               onPress={() => handleDownloadReceipt('service_fee')}
               isPDFAvailable={hasServiceFeeReceiptPdf}
+              isLoading={loadingReceipt === 'service_fee'}
             />
           ) : null}
           {orderPayment?.donationFeeReceiptUrl ? (
-            <DownloadPDF label={t('Additional charge receipt')} onPress={() => handleDownloadReceipt('donation')} />
+            <DownloadPDF
+              label={t('Additional charge receipt')}
+              onPress={() => handleDownloadReceipt('donation')}
+              isLoading={loadingReceipt === 'donation'}
+            />
           ) : null}
           <Spacer spacing={Platform.OS === 'ios' ? 48 : 32} />
         </>
