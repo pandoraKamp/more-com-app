@@ -20,10 +20,11 @@ type HomeCardProps = {
   isLoading?: boolean;
   url?: string;
   onPressHeart?: (id: number) => void;
+  onBannerClick?: (eventTitle: string, url: string) => void;
 };
 
 const HomeCard = (props: HomeCardProps) => {
-  const { id, imageUrl, title, dates, venue, isFavorite, isLoading, url, onPressHeart } = props;
+  const { id, imageUrl, title, dates, venue, isFavorite, isLoading, url, onPressHeart, onBannerClick } = props;
   const { venues } = useEventStore();
   const { fontScale, selectedLanguage, setCurrentUrl } = useUserStore();
   const navigation = useNavigation();
@@ -31,6 +32,9 @@ const HomeCard = (props: HomeCardProps) => {
   const date = useMemo(() => getEventDate(dates, selectedLanguage.code), [dates, selectedLanguage.code]);
 
   const handleCardPress = () => {
+    if (url && title) {
+      onBannerClick?.(title, url);
+    }
     setCurrentUrl(url);
     navigation.navigate('EventDetails');
   };

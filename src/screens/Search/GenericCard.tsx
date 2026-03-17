@@ -26,6 +26,7 @@ type GenericCardProps = {
   onHeartPress: (id: number) => void;
   imageSize?: number;
   containerHeight?: number;
+  onBannerClick?: (eventTitle: string, url: string) => void;
 };
 const placeholderImage = require('../../../assets/images/placeholder.png');
 
@@ -44,6 +45,7 @@ const GenericCard = (props: GenericCardProps) => {
     onHeartPress,
     imageSize = 72,
     containerHeight = 88,
+    onBannerClick,
   } = props;
   const { venues } = useEventStore();
   const { fontScale, setCurrentUrl, selectedLanguage } = useUserStore();
@@ -62,6 +64,9 @@ const GenericCard = (props: GenericCardProps) => {
     if (onPress) {
       onPress();
       return;
+    }
+    if (url && title) {
+      onBannerClick?.(title, url);
     }
     setCurrentUrl(url);
     navigation.navigate('EventDetails');

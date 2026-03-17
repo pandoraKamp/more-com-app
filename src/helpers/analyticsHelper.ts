@@ -78,3 +78,29 @@ export const logEvent = async (eventName: string, params?: { [key: string]: any 
     }
   }
 };
+
+/**
+ * Log banner view event when banner becomes visible in viewport
+ * @param bannerName - The section/banner identifier (e.g., 'carousel', 'popular', 'featured')
+ * @param bannerPosition - The position/index of the banner within its section
+ */
+export const logBannerView = async (bannerName: string, sectionName: string, bannerPosition: number) => {
+  await logEvent('banner_view', {
+    banner_name: bannerName,
+    section_name: sectionName,
+    banner_position: bannerPosition + 1,
+  });
+};
+
+/**
+ * Log banner click event when user taps on a banner
+ * @param bannerName - The section/banner identifier (e.g., 'carousel', 'popular', 'featured')
+ * @param destinationUrl - The URL the banner navigates to
+ */
+export const logBannerClick = async (bannerName: string, sectionName: string, destinationUrl: string) => {
+  await logEvent('banner_click', {
+    banner_name: bannerName,
+    section_name: sectionName,
+    destination_url: destinationUrl,
+  });
+};

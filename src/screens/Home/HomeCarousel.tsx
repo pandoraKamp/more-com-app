@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useRef, useState, useEffect } from 'react';
 import { Dimensions, StyleSheet, View } from 'react-native';
 import Carousel from 'react-native-reanimated-carousel';
 import { useIsFocused } from '@react-navigation/native';
@@ -10,6 +10,7 @@ import Spacer from '@components/Spacer';
 import CarouselDots from '@components/CarouselDots';
 import CarouselItem from './CarouselItem';
 import CarouselItemSkeleton from './CarouselItemSkeleton';
+import { logBannerView, logBannerClick } from '../../helpers/analyticsHelper';
 
 import { Theme } from '@theme';
 
@@ -17,6 +18,8 @@ type Props = {
   campaignEvents: string[];
   isLoading: boolean;
 };
+
+const SECTION_NAME = 'carousel';
 
 const HomeCarousel = (props: Props) => {
   const carouselRef = useRef(null);
@@ -32,16 +35,48 @@ const HomeCarousel = (props: Props) => {
   const data = isLoading ? skeletonItems : campaignEvents;
   const [isDragging, setIsDragging] = useState(false);
   const isFocused = useIsFocused();
+  const viewedIndicesRef = useRef<Set<number>>(new Set());
 
-  const handleProgressChange = useCallback((_offset: number, absoluteProgress: number) => {
-    const index = Math.round(absoluteProgress);
-    setCurrentIndex((prev) => (prev !== index ? index : prev));
-  }, []);
+  // Track banner view when carousel slide becomes visible
+  useEffect(() => {
+    // Ensure index is within bounds (carousel loop can cause out-of-bounds index momentarily)
+    if (
+      !isLoading &&
+      campaignEvents.length > 0 &&
+      currentIndex >= 0 &&
+      currentIndex < campaignEvents.length &&
+      !viewedIndicesRef.current.has(currentIndex)
+    ) {
+      viewedIndicesRef.current.add(currentIndex);
+      const currentEventId = campaignEvents[currentIndex];
+      const currentEvent = (events.byId as any)[currentEventId];
+      const eventTitle = currentEvent?.name || '';
+      logBannerView(eventTitle, SECTION_NAME, currentIndex);
+    }
+  }, [currentIndex, isLoading, campaignEvents, events.byId]);
+
+  const handleBannerClick = useCallback(
+    (eventTitle: string, url: string) => {
+      logBannerClick(eventTitle, SECTION_NAME, url);
+    },
+    [],
+  );
+
+  const handleProgressChange = useCallback(
+    (_offset: number, absoluteProgress: number) => {
+      const rawIndex = Math.round(absoluteProgress);
+      // Wrap index to handle looping carousel
+      const index = campaignEvents.length > 0 ? rawIndex % campaignEvents.length : 0;
+      setCurrentIndex((prev) => (prev !== index ? index : prev));
+    },
+    [campaignEvents.length],
+  );
 
   const renderItem = useCallback(
     ({ item }: { item: string }) => {
-      const event = events.byId[item];
+      const event = (events.byId as any)[item];
       const uri = event?.imageUrl;
+      const eventTitle = event?.name || '';
       const url = `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${
         event?.redirectUrl
       }`;
@@ -64,11 +99,13 @@ const HomeCarousel = (props: Props) => {
           isImageLoaded={isImageLoaded}
           onLoad={handleImageLoad}
           url={url}
+          eventTitle={eventTitle}
           isCarouselDragging={isDragging}
+          onBannerClick={handleBannerClick}
         />
       );
     },
-    [events, loadedImages, isLoading, selectedLanguage, selectedCountry, isDragging],
+    [events, loadedImages, isLoading, selectedLanguage, selectedCountry, isDragging, handleBannerClick],
   );
 
   if (events.ids.length === 0 && !isLoading) return null;

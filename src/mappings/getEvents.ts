@@ -163,6 +163,8 @@ export const mapCarouselEventData = (events: CarouselResponse): Entity<any> => {
         id: eventId,
         imageUrl: `https://www.more.com${event.imageUrl}`,
         redirectUrl: event.redirectUrl,
+        eventGroupId: event.eventGroupId,
+        name: event.title,
       };
       ids.push(String(eventId));
     }

@@ -1,28 +1,62 @@
-import { useMemo, useCallback } from 'react';
-import { FlatList, View } from 'react-native';
+import { useMemo, useCallback, useRef } from 'react';
+import { FlatList, View, ViewToken } from 'react-native';
 import Config from 'react-native-config';
 
 import { useEventStore, useUserStore } from '@store';
 
 import HomeCard from './HomeCard';
 import Spacer from '@components/Spacer';
+import { logBannerView, logBannerClick } from '../../helpers/analyticsHelper';
 
 type HomeSectionProps = {
   sectionEvents: number[];
   isLoading: boolean;
   onPressHeart: (id: number) => void;
+  sectionName: string;
 };
 
 const HomeSection = (props: HomeSectionProps) => {
-  const { sectionEvents, onPressHeart, isLoading } = props;
+  const { sectionEvents, onPressHeart, isLoading, sectionName } = props;
   const { selectedLanguage, selectedCountry } = useUserStore();
   const { homeEvents, favourites } = useEventStore.getState();
+  const eventsById = homeEvents.byId as any;
+  const viewedItemsRef = useRef<Set<string>>(new Set());
+
+  const onViewableItemsChanged = useCallback(
+    ({ viewableItems }: { viewableItems: ViewToken[] }) => {
+      viewableItems.forEach((viewToken) => {
+        const eventId = String(viewToken.item); // viewToken.item is the actual event ID from data
+        if (!viewedItemsRef.current.has(eventId) && viewToken.isViewable) {
+          viewedItemsRef.current.add(eventId);
+          const position = typeof viewToken.index === 'number' ? viewToken.index : 0;
+          const event = eventsById[eventId];
+          const eventTitle = event?.name || '';
+          logBannerView(eventTitle, sectionName, position);
+        }
+      });
+    },
+    [sectionName, eventsById],
+  );
+
+  const viewabilityConfigRef = useRef({
+    itemVisiblePercentThreshold: 50,
+    minimumViewTime: 500,
+  });
+
+  const handleBannerClick = useCallback(
+    (eventTitle: string, url: string) => {
+      logBannerClick(eventTitle, sectionName, url);
+    },
+    [sectionName],
+  );
 
   const renderItem = useCallback(
-    ({ item }: { item: string }) => {
+    ({ item }: { item: number }) => {
       // Get fresh state inside render to avoid stale closures
-      const event = homeEvents.byId[item];
-      const isFav = favourites.ids?.some((id: number) => id?.toString() === item);
+      const itemKey = String(item);
+      const event = eventsById[itemKey];
+      const isFav = favourites.ids?.some((id: number) => id?.toString() === itemKey);
+      const url = `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`;
       return (
         <HomeCard
           id={item}
@@ -33,11 +67,12 @@ const HomeSection = (props: HomeSectionProps) => {
           isFavorite={isFav}
           isLoading={false}
           onPressHeart={onPressHeart}
-          url={`${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${event.redirectUrl}`}
+          url={url}
+          onBannerClick={handleBannerClick}
         />
       );
     },
-    [onPressHeart, selectedCountry, selectedLanguage, favourites],
+    [onPressHeart, selectedCountry, selectedLanguage, favourites, handleBannerClick],
   );
 
   const Separator = useMemo(
@@ -75,6 +110,8 @@ const HomeSection = (props: HomeSectionProps) => {
         ItemSeparatorComponent={Separator}
         ListFooterComponent={HeaderFooter}
         ListHeaderComponent={HeaderFooter}
+        onViewableItemsChanged={onViewableItemsChanged}
+        viewabilityConfig={viewabilityConfigRef.current}
       />
       <Spacer spacing={24} />
     </>

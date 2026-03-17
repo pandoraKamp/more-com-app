@@ -161,9 +161,9 @@ const HomeScreen = () => {
           return <NearbyEventsWrapper onPressHeart={onHeartPress} isLoading={showSkeleton} />;
         }
         return artSections.includes(id) ? (
-          <HomeArtsSection sectionEvents={events} onPressHeart={onHeartPress} isLoading={showSkeleton} />
+          <HomeArtsSection sectionEvents={events} onPressHeart={onHeartPress} isLoading={showSkeleton} sectionName={id} />
         ) : (
-          <HomeSection sectionEvents={events} onPressHeart={onHeartPress} isLoading={showSkeleton} />
+          <HomeSection sectionEvents={events} onPressHeart={onHeartPress} isLoading={showSkeleton} sectionName={id} />
         );
       },
     [onHeartPress, showSkeleton, isAuthenticated],

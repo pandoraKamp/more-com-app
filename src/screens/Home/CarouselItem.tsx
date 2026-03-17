@@ -10,21 +10,26 @@ const CarouselItem = memo(
   ({
     uri,
     url,
+    eventTitle,
     isImageLoaded,
     isCarouselDragging,
     onLoad,
+    onBannerClick,
   }: {
     uri: string | undefined;
     url: string;
+    eventTitle: string;
     isImageLoaded: boolean;
     isCarouselDragging: boolean;
     onLoad: () => void;
+    onBannerClick?: (eventTitle: string, url: string) => void;
   }) => {
     const navigation = useNavigation();
     const { setCurrentUrl } = useUserStore();
 
     const handleOnPress = () => {
       if (isCarouselDragging) return;
+      onBannerClick?.(eventTitle, url);
       setCurrentUrl(url);
       navigation.navigate('EventDetails');
     };
