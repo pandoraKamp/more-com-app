@@ -101,6 +101,21 @@ const OrderDetailsScreen = ({ navigation }) => {
       setContentId(contentId); // Track which order's data is in the store
       setOrderDetails(data);
       previousStatusRef.current = data?.status || null;
+      if (data?.productsCount > 0) {
+        orderProductsMutation.mutate();
+      }
+      if (data?.isStreaming) {
+        streamingInfoMutation.mutate();
+      }
+      if (data.eventGroupCode && data.producerId) {
+        orderProducersMutation.mutate({
+          eventGroupCode: data.eventGroupCode,
+          producerId: data.producerId,
+        });
+      }
+      if (data.eventId) {
+        eventPropertiesMutation.mutate(data.eventId);
+      }
     },
     onError: () => setIsError(true),
   });
@@ -192,27 +207,6 @@ const OrderDetailsScreen = ({ navigation }) => {
     clearOrderDetails();
     fetchAllData();
   }, [contentId]);
-
-  // Fetch secondary data when orderDetails becomes available
-  useEffect(() => {
-    if (orderDetails) {
-      if (hasProducts && !orderProductsMutation.data) {
-        orderProductsMutation.mutate();
-      }
-      if (isStreaming && !streamingInfoMutation.data) {
-        streamingInfoMutation.mutate();
-      }
-      if (orderDetails.eventGroupCode && orderDetails.producerId && !orderProducersMutation.data) {
-        orderProducersMutation.mutate({
-          eventGroupCode: orderDetails.eventGroupCode,
-          producerId: orderDetails.producerId,
-        });
-      }
-      if (orderDetails.eventId && !eventPropertiesMutation.data) {
-        eventPropertiesMutation.mutate(orderDetails.eventId);
-      }
-    }
-  }, [orderDetails, hasProducts, isStreaming]);
 
   useEffect(() => {
     const unsubscribeFocus = navigation.addListener('focus', () => {
