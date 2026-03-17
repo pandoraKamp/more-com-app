@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, useWindowDimensions } from 'react-native';
+import { Image, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useT } from '@transifex/react';
 import DashedLine from 'react-native-dashed-line';
 
@@ -14,16 +14,20 @@ import BarcodeDisplay from './BarcodeDisplay';
 import { Theme } from '@theme';
 import { ORDER_STATUS } from '../../constants/orderDetails';
 
+const placeholder = require('../../../assets/images/barcode_placeholder.png');
+
 interface ProductCardProps {
   product: OrderProduct;
+  hasBothCanceledAndActive?: boolean;
 }
 
-const ProductCard = ({ product }: ProductCardProps) => {
+const ProductCard = ({ product, hasBothCanceledAndActive }: ProductCardProps) => {
   const t = useT();
   const screenWidth = useWindowDimensions().width;
   const isCancelled = product.status === ORDER_STATUS.CANCELLED;
   const isIrisPending = useOrdersStore()?.orderDetails?.hasPendingServiceFeePayment ?? false;
-  const isPending = product.status === ORDER_STATUS.PENDING || product.status === ORDER_STATUS.IN_PROGRESS || isIrisPending;
+  const isPending =
+    product.status === ORDER_STATUS.PENDING || product.status === ORDER_STATUS.IN_PROGRESS || isIrisPending;
 
   return (
     <ItemCard isCancelled={isCancelled} isPending={isPending}>
@@ -44,16 +48,27 @@ const ProductCard = ({ product }: ProductCardProps) => {
           </Text>
         </>
       ) : null}
+      {hasBothCanceledAndActive && isCancelled ? (
+        <>
+          <Spacer spacing={8} />
+          <Spacer spacing={8} />
+          <View style={{ paddingHorizontal: 8 }}>
+            <DashedLine dashLength={10} dashGap={10} dashColor={Theme.colors.grey[600]} />
+          </View>
+          <Spacer spacing={8} />
+          <Spacer spacing={8} />
+          <View style={[styles.imageContainer]}>
+            <Image source={placeholder} style={styles.image} blurRadius={2} />
+          </View>
+        </>
+      ) : null}
       {!isCancelled ? (
         <>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
-          <DashedLine
-            dashLength={10}
-            dashGap={10}
-            dashColor={Theme.colors.grey[600]}
-            style={{ maxWidth: screenWidth - 32 }}
-          />
+          <View style={{ paddingHorizontal: 8 }}>
+            <DashedLine dashLength={10} dashGap={10} dashColor={Theme.colors.grey[600]} />
+          </View>
           <Spacer spacing={8} />
           <BarcodeDisplay value={product.barcode} />
         </>
@@ -79,6 +94,8 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.grey[700],
   },
+  imageContainer: { alignItems: 'center', minHeight: 83 },
+  image: { width: 265, height: 67, opacity: 0.2 },
 });
 
 export default ProductCard;

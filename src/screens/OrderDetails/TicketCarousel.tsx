@@ -9,11 +9,17 @@ import TicketCard from './TicketCard';
 
 import { Theme } from '@theme';
 import { OrderTicket } from '../../types/orderDetails';
+import { ORDER_STATUS } from '../../constants/orderDetails';
 
 const TicketCarousel = ({ tickets, isLoading }: { tickets: OrderTicket[]; isLoading: boolean }) => {
   const [currentTicket, setCurrentTicket] = React.useState(1);
-  const renderTicket = (ticket: OrderTicket) => <TicketCard ticket={ticket} />;
   const keyExtractor = (item: OrderTicket, index: number) => `ticket-${index}-${item.barcode}`;
+  const hasBothCanceledAndActive =
+    tickets.some((t) => t.status === ORDER_STATUS.CANCELLED) &&
+    tickets.some((t) => t.status === ORDER_STATUS.COMPLETED);
+  const renderTicket = (ticket: OrderTicket) => (
+    <TicketCard ticket={ticket} hasBothCanceledAndActive={hasBothCanceledAndActive} />
+  );
 
   if (isLoading) {
     return (

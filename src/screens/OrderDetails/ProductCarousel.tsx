@@ -12,6 +12,7 @@ import { OrderProduct } from '../../types/orderDetails';
 import ProductCard from './ProductCard';
 
 import { Theme } from '@theme';
+import { ORDER_STATUS } from '../../constants/orderDetails';
 
 const ProductTitle = ({ totalProducts, currentProduct }: { totalProducts: number; currentProduct: number }) => {
   const t = useT();
@@ -39,8 +40,13 @@ const ProductTitle = ({ totalProducts, currentProduct }: { totalProducts: number
 
 const ProductCarousel = ({ products }: { products: OrderProduct[] }) => {
   const [currentProduct, setCurrentProduct] = React.useState(1);
+  const hasBothCanceledAndActive =
+    products.some((p) => p.status === ORDER_STATUS.CANCELLED) &&
+    products.some((p) => p.status === ORDER_STATUS.COMPLETED);
 
-  const renderProduct = (product: OrderProduct) => <ProductCard product={product} />;
+  const renderProduct = (product: OrderProduct) => (
+    <ProductCard product={product} hasBothCanceledAndActive={hasBothCanceledAndActive} />
+  );
 
   const keyExtractor = (item: OrderProduct, index: number) => `product-${index}-${item.barcode}`;
 

@@ -1,10 +1,9 @@
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import DashedLine from 'react-native-dashed-line';
 import dayjs from 'dayjs';
 import { Config } from 'react-native-config';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
 import { useOrdersStore, useUserStore } from '@store';
 
 import ItemCard from '@components/ItemCard';
@@ -20,7 +19,15 @@ import { Theme } from '@theme';
 import { OrderTicket } from '../../types/orderDetails';
 import { ORDER_STATUS } from '../../constants/orderDetails';
 
-const TicketCard = ({ ticket }: { ticket: OrderTicket }) => {
+const placeholder = require('../../../assets/images/barcode_placeholder.png');
+
+const TicketCard = ({
+  ticket,
+  hasBothCanceledAndActive,
+}: {
+  ticket: OrderTicket;
+  hasBothCanceledAndActive?: boolean;
+}) => {
   const screenWidth = useWindowDimensions().width;
   const isCancelled = ticket.status === ORDER_STATUS.CANCELLED;
   const isIrisPending = useOrdersStore()?.orderDetails?.hasPendingServiceFeePayment ?? false;
@@ -72,12 +79,9 @@ const TicketCard = ({ ticket }: { ticket: OrderTicket }) => {
         <>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
-          <DashedLine
-            dashLength={10}
-            dashGap={10}
-            dashColor={Theme.colors.grey[600]}
-            style={{ maxWidth: screenWidth - 32 }}
-          />
+          <View style={{ paddingHorizontal: 8 }}>
+            <DashedLine dashLength={10} dashGap={10} dashColor={Theme.colors.grey[600]} />
+          </View>
           <Spacer spacing={8} />
           <BarcodeDisplay value={ticket.barcode} />
           {ticket.barcode !== '' ? (
@@ -93,15 +97,26 @@ const TicketCard = ({ ticket }: { ticket: OrderTicket }) => {
         <>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
-          <DashedLine
-            dashLength={10}
-            dashGap={10}
-            dashColor={Theme.colors.grey[600]}
-            style={{ maxWidth: screenWidth - 32 }}
-          />
+          <View style={{ paddingHorizontal: 8 }}>
+            <DashedLine dashLength={10} dashGap={10} dashColor={Theme.colors.grey[600]} />
+          </View>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
           <GovBarcode ticketId={ticket.id} status={ticket.govStatus} />
+        </>
+      ) : null}
+      {hasBothCanceledAndActive && isCancelled ? (
+        <>
+          <Spacer spacing={8} />
+          <Spacer spacing={8} />
+          <View style={{ paddingHorizontal: 8 }}>
+            <DashedLine dashLength={10} dashGap={10} dashColor={Theme.colors.grey[600]} />
+          </View>
+          <Spacer spacing={8} />
+          <Spacer spacing={8} />
+          <View style={[styles.imageContainer]}>
+            <Image source={placeholder} style={styles.image} blurRadius={2} />
+          </View>
         </>
       ) : null}
     </ItemCard>
@@ -115,6 +130,8 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
   },
+  imageContainer: { alignItems: 'center', minHeight: 126 },
+  image: { width: 265, height: 67, opacity: 0.2 },
 });
 
 export default TicketCard;
