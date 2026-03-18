@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: Theme.colors.grey[500],
     borderRadius: 8,
-    paddingVertical: 8,
+    height: 32,
     borderWidth: 1,
     borderColor: Theme.colors.grey[600],
     borderStyle: 'dashed',

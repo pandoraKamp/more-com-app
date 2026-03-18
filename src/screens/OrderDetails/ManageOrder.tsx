@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useT } from '@transifex/react';
-import { Pressable } from 'react-native-gesture-handler';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, Pressable } from 'react-native';
 
 import { useOrdersStore } from '@store';
 
@@ -11,6 +10,7 @@ import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
 import CancelTickets from './CancelTickets';
+import { ORDER_STATUS } from '../../constants/orderDetails';
 
 const MODES = {
   SHARE_TICKETS: 'share_tickets',
@@ -34,6 +34,7 @@ const ManageOrderOption = ({ label, icon, onPress }: { label: string; icon: stri
 
 const ManageOrder = ({ onClose }: { onClose: () => void }) => {
   const t = useT();
+  const isCompleted = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.COMPLETED;
   const canCancel = useOrdersStore()?.orderDetails?.allowCancel ?? false;
   const isReleaseSeatAllowed = useOrdersStore()?.orderDetails?.isReleaseSeatAllowed ?? false;
   const hasProducts = (useOrdersStore()?.orderDetails?.productsCount ?? 0) > 0;
@@ -42,12 +43,16 @@ const ManageOrder = ({ onClose }: { onClose: () => void }) => {
   const [selectedMode, setSelectedMode] = useState<string | null>(null);
   const ticketsTitle = ticketsCount > 1 ? t('Share tickets separately') : t('Share ticket');
   const productsTitle = productsCount > 1 ? t('Share products separately') : t('Share product');
+  const hasDelayedTicketDelivery =
+    useOrdersStore((state) => state.orderTickets?.some((ticket) => !ticket.isDeliveryAllowed)) ?? false;
 
   return !selectedMode ? (
     <>
       <Text style={styles.semiboldText}>{t('Manage your order')}</Text>
       <Spacer spacing={16} />
-      <ManageOrderOption label={ticketsTitle} icon={'export'} onPress={() => setSelectedMode(MODES.SHARE_TICKETS)} />
+      {isCompleted && !hasDelayedTicketDelivery ? (
+        <ManageOrderOption label={ticketsTitle} icon={'export'} onPress={() => setSelectedMode(MODES.SHARE_TICKETS)} />
+      ) : null}
       {hasProducts ? (
         <ManageOrderOption
           label={productsTitle}
@@ -76,7 +81,7 @@ const ManageOrder = ({ onClose }: { onClose: () => void }) => {
   ) : selectedMode === MODES.SHARE_PRODUCTS ? (
     <ExportTickets mode={'products'} title={productsTitle} onClose={onClose} />
   ) : selectedMode === MODES.CANCEL_TICKETS ? (
-    <CancelTickets />
+    <CancelTickets onClose={onClose} />
   ) : null;
 };
 

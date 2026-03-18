@@ -20,7 +20,7 @@ const DelayedTicketDeliveryWarning = ({ isLoading = true }: { isLoading: boolean
   return (
     <View style={styles.container}>
       <View style={styles.warningContainer}>
-        <MoreIcons name={'info'} color={Theme.colors.purple[700]} size={24} />
+        <MoreIcons name={'info_fullfil'} color={Theme.colors.purple[700]} size={24} />
         <Spacer spacing={6} horizontal />
         <View>
           <Text style={styles.semiboldText}>{t('Delayed Ticket Delivery')}</Text>

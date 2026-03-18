@@ -80,7 +80,7 @@ const TicketCard = ({
           <Spacer spacing={8} />
           <Spacer spacing={8} />
           <View style={{ paddingHorizontal: 8 }}>
-            <DashedLine dashLength={10} dashGap={10} dashColor={Theme.colors.grey[600]} />
+            <DashedLine dashLength={10} dashGap={10} dashThickness={1} dashColor={Theme.colors.grey[600]} />
           </View>
           <Spacer spacing={8} />
           <BarcodeDisplay value={ticket.barcode} />
@@ -98,7 +98,7 @@ const TicketCard = ({
           <Spacer spacing={8} />
           <Spacer spacing={8} />
           <View style={{ paddingHorizontal: 8 }}>
-            <DashedLine dashLength={10} dashGap={10} dashColor={Theme.colors.grey[600]} />
+            <DashedLine dashLength={10} dashGap={10} dashThickness={1} dashColor={Theme.colors.grey[600]} />
           </View>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
@@ -110,7 +110,7 @@ const TicketCard = ({
           <Spacer spacing={8} />
           <Spacer spacing={8} />
           <View style={{ paddingHorizontal: 8 }}>
-            <DashedLine dashLength={10} dashGap={10} dashColor={Theme.colors.grey[600]} />
+            <DashedLine dashLength={10} dashGap={10} dashThickness={1} dashColor={Theme.colors.grey[600]} />
           </View>
           <Spacer spacing={8} />
           <Spacer spacing={8} />

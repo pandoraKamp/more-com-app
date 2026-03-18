@@ -148,7 +148,8 @@ const PendingWarning = () => {
         <Text style={styles.semiboldText}>{t('Payment')}</Text>
         <Spacer spacing={8} />
         <View style={styles.outstandingContainer}>
-          <Text style={styles.normalText}>{t(`Outstanding amount: ${amount}`)}</Text>
+          <Text style={styles.normalText}>{t(`Outstanding amount:`)}</Text>
+          <Text style={styles.semiboldText}>{amount}</Text>
         </View>
         <Spacer spacing={8} />
         <View style={styles.warningContainer}>
@@ -177,7 +178,6 @@ const PendingWarning = () => {
             onPress={handlePayNow}
             fitContent={true}
             containerStyle={{ alignSelf: 'flex-start' }}
-            isDisabled={isPaymentLoading}
           />
           <Spacer spacing={8} />
           <Spacer spacing={6} />
@@ -238,6 +238,9 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
     borderColor: Theme.colors.orange[500],
+    justifyContent: 'space-between',
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   warningContainer: {
     flex: 1,

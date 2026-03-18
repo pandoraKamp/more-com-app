@@ -114,12 +114,7 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
           <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
           <OrderStatus status={status} tickets={tickets} products={products} />
         </View>
-        {isPending || hasDelayedTicketDelivery ? (
-          <>
-            <Spacer spacing={4} />
-            <Tickets tickets={tickets} products={products} />
-          </>
-        ) : null}
+        {isPending || hasDelayedTicketDelivery ? <Tickets tickets={tickets} products={products} /> : null}
       </View>
     </View>
   );

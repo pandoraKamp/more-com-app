@@ -48,7 +48,7 @@ const ItemCarousel = <T,>({
   return (
     <View>
       {HeaderComponent}
-      {HeaderComponent && <Spacer spacing={16} />}
+      {HeaderComponent && <Spacer spacing={8} />}
       <FlatList
         ref={flatListRef}
         data={data}
