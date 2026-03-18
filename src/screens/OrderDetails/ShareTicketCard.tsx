@@ -1,5 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { Pressable } from 'react-native-gesture-handler';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import dayjs from 'dayjs';
 import { useT } from '@transifex/react';

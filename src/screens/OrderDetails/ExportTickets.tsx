@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useT } from '@transifex/react';
-import { Pressable } from 'react-native-gesture-handler';
-import { Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Toast from 'react-native-toast-message';
 
 import { useOrdersStore } from '@store';
@@ -123,7 +122,7 @@ const ExportTickets = ({
         <PrimaryButton
           primaryLabel={t('Share')}
           onPress={handlePrint}
-          isDisabled={selectedTickets.length === 0}
+          isDisabled={selectedTickets.length === 0 || isLoading}
           isLoading={isLoading}
         />
         <Spacer spacing={Platform.OS === 'ios' ? 48 : 32} />
