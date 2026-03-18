@@ -16,18 +16,28 @@ const calendarIcon = require('../../../assets/images/calendarIcon.png');
 const CalendarButton = () => {
   const t = useT();
   const lottieRef = React.useRef<LottieView>(null);
-  const orderDetails = useOrdersStore()?.orderDetails;
+  const orderDetails = useOrdersStore((state) => state.orderDetails);
+  const calendarEventsAdded = useOrdersStore((state) => state.calendarEventsAdded);
 
-  const onPress = () => {
-    lottieRef.current?.play();
-    if (orderDetails) {
-      addToCalendar(orderDetails);
+  const isAdded = orderDetails ? calendarEventsAdded.includes(orderDetails.playId) : false;
+
+  const onPress = async () => {
+    if (!orderDetails) return;
+
+    const success = await addToCalendar(orderDetails);
+    if (success) {
+      lottieRef.current?.play();
     }
   };
 
   useEffect(() => {
-    lottieRef.current?.reset();
-  }, []);
+    if (isAdded) {
+      // Go to end frame of animation (checkmark)
+      lottieRef.current?.play(60, 60);
+    } else {
+      lottieRef.current?.reset();
+    }
+  }, [isAdded]);
 
   return (
     <View style={{ paddingHorizontal: 16 }}>

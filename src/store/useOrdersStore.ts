@@ -73,6 +73,11 @@ type OrdersStore = {
   setEventProperties: (properties: EventProperties | null) => void;
   // Clear all order details
   clearOrderDetails: () => void;
+
+  // Calendar events tracking
+  calendarEventsAdded: string[];
+  addCalendarEvent: (eventId: number) => void;
+  isCalendarEventAdded: (eventId: number) => boolean;
 };
 
 export const useOrdersStore = create<OrdersStore>()(
@@ -129,6 +134,19 @@ export const useOrdersStore = create<OrdersStore>()(
             eventProperties: null,
           }),
 
+        // Calendar events tracking
+        calendarEventsAdded: [],
+        addCalendarEvent: (eventId: number) =>
+          set((state) => ({
+            calendarEventsAdded: state.calendarEventsAdded.includes(eventId)
+              ? state.calendarEventsAdded
+              : [...state.calendarEventsAdded, eventId],
+          })),
+        isCalendarEventAdded: (eventId: number) => {
+          // This is a selector, not a setter - access via getState()
+          return false; // Placeholder, actual check done via selector
+        },
+
         clearUserData: () => {
           // Clear persisted storage
           ordersStorage.clearAll();
@@ -147,6 +165,7 @@ export const useOrdersStore = create<OrdersStore>()(
             orderStreamingVideo: null,
             orderStatus: null,
             eventProperties: null,
+            calendarEventsAdded: [],
           });
         },
       }),
@@ -165,10 +184,11 @@ export const useOrdersStore = create<OrdersStore>()(
           }
         };
       },
-      partialize: ({ seasonTickets, activeTickets, pastTickets }) => ({
+      partialize: ({ seasonTickets, activeTickets, pastTickets, calendarEventsAdded }) => ({
         seasonTickets,
         activeTickets,
         pastTickets,
+        calendarEventsAdded,
       }),
     },
   ),
