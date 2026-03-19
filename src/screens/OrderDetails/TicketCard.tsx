@@ -20,6 +20,7 @@ import { OrderTicket } from '../../types/orderDetails';
 import { ORDER_STATUS } from '../../constants/orderDetails';
 
 const placeholder = require('../../../assets/images/barcode_placeholder.png');
+const gov_placeholder = require('../../../assets/images/gov_verfication.png');
 
 const TicketCard = ({
   ticket,
@@ -37,6 +38,7 @@ const TicketCard = ({
   const isCompleted = ticket.status === ORDER_STATUS.COMPLETED;
   const navigation = useNavigation<NativeStackNavigationProp<any>>();
   const orderDetails = useOrdersStore()?.orderDetails;
+  const allTickets = useOrdersStore()?.orderTickets ?? [];
   const language = useUserStore()?.selectedLanguage?.code;
   const country = useUserStore()?.selectedCountry;
   const setCurrentUrl = useUserStore()?.setCurrentUrl;
@@ -87,13 +89,13 @@ const TicketCard = ({
           {ticket.barcode !== '' ? (
             <>
               <Spacer spacing={6} />
-              <WalletButtons contentId={ticket.contentId} ticketId={ticket.id} status={ticket.status} />
+              <WalletButtons contentId={ticket.contentId} ticketId={ticket.id} status={ticket.status} allTickets={allTickets} />
             </>
           ) : null}
           <Spacer spacing={8} />
         </>
       ) : null}
-      {isGov ? (
+      {isGov && !isCancelled ? (
         <>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
@@ -105,7 +107,7 @@ const TicketCard = ({
           <GovBarcode ticketId={ticket.id} status={ticket.govStatus} />
         </>
       ) : null}
-      {hasBothCanceledAndActive && isCancelled ? (
+      {hasBothCanceledAndActive && isCancelled && !isGov ? (
         <>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
@@ -116,6 +118,20 @@ const TicketCard = ({
           <Spacer spacing={8} />
           <View style={[styles.imageContainer]}>
             <Image source={placeholder} style={styles.image} blurRadius={2} />
+          </View>
+        </>
+      ) : null}
+      {hasBothCanceledAndActive && isCancelled && isGov ? (
+        <>
+          <Spacer spacing={8} />
+          <Spacer spacing={8} />
+          <View style={{ paddingHorizontal: 8 }}>
+            <DashedLine dashLength={10} dashGap={10} dashThickness={1} dashColor={Theme.colors.grey[600]} />
+          </View>
+          <Spacer spacing={8} />
+          <Spacer spacing={8} />
+          <View style={[styles.imageContainer]}>
+            <Image source={gov_placeholder} style={styles.govImage} blurRadius={2} />
           </View>
         </>
       ) : null}
@@ -132,6 +148,7 @@ const styles = StyleSheet.create({
   },
   imageContainer: { alignItems: 'center', minHeight: 126 },
   image: { width: 265, height: 67, opacity: 0.2 },
+  govImage: { width: 342, height: 168 },
 });
 
 export default TicketCard;

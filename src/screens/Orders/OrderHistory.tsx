@@ -333,7 +333,7 @@ const OrderHistory = ({ navigation }) => {
         isLoading={isInitialLoading}
       />
       <Spacer spacing={16} />
-      {tabLoading ? (
+      {isInitialLoading ? (
         <Loader />
       ) : noData && !ordersLoading ? (
         <OrdersEmptyState selected={selectedMode.toLowerCase()} onPress={onRefresh} />

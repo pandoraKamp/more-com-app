@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
     color: Theme.colors.darkBlue[900],
     fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.normal,
-    lineHeight: 16,
+    lineHeight: 24,
     includeFontPadding: false,
   },
 });

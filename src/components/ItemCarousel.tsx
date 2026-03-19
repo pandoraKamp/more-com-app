@@ -55,11 +55,12 @@ const ItemCarousel = <T,>({
         renderItem={renderCarouselItem}
         keyExtractor={keyExtractor}
         horizontal
-        pagingEnabled
         showsHorizontalScrollIndicator={false}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
         decelerationRate="fast"
+        snapToInterval={screenWidth - 16}
+        snapToAlignment="start"
         ListHeaderComponent={<Spacer spacing={16} horizontal />}
         ListFooterComponent={<Spacer spacing={16} horizontal />}
         ItemSeparatorComponent={() => <Spacer spacing={16} horizontal />}

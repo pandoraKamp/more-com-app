@@ -41,9 +41,9 @@ const PressableText = ({
           {isLoading ? (
             <ActivityIndicator size="small" color={Theme.colors.purple[500]} />
           ) : (
-            <MoreIcons name={icon} color={pressed ? Theme.colors.purple[900] : Theme.colors.purple[500]} size={18} />
+            <MoreIcons name={icon} color={pressed ? Theme.colors.purple[900] : Theme.colors.purple[500]} size={20} />
           )}
-          <Spacer spacing={8} horizontal />
+          <Spacer spacing={4} horizontal />
           <Text
             style={[
               styles.buttonText,

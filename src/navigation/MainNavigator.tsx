@@ -27,6 +27,7 @@ import Notifications from '@screens/Profile/Settings/NotificationsScreen';
 import SelectCountry from '@screens/Profile/Settings/SelectCountry';
 import HelpCenter from '@screens/Profile/Support/HelpCenter';
 import NotificationDetailsScreen from '@screens/Profile/Settings/NotificationDetailsScreen';
+import OrderDetailsScreen from '@screens/OrderDetails/OrderDetailsScreen';
 
 //Components
 import ProfileBottomNavigationButton from '@screens/Profile/ProfileBottomNavigationButton';
@@ -78,6 +79,7 @@ export const AuthenticatedNavigator = ({ isAuthenticated, children, tabName }) =
             options={{ animation: 'none' }}
           />
           <Stack.Screen name={PROFILE_ROUTES.HELP_CENTER} component={HelpCenter} options={{ animation: 'none' }} />
+          <Stack.Screen name={'OrderDetailsScreen'} component={OrderDetailsScreen} options={{ animation: 'none' }} />
         </>
       )}
     </Stack.Navigator>
@@ -173,10 +175,9 @@ export default function MainNavigator() {
                 const hasMultipleScreens = homeStackRoutes && homeStackRoutes.length > 1;
 
                 // Always navigate to ensure tab switches, but reset to Home if needed
-                safeNavigate(navigation, 'HomeStack',
-                  hasMultipleScreens ? { screen: 'Home' } : undefined,
-                  { skipFocusCheck: true }
-                );
+                safeNavigate(navigation, 'HomeStack', hasMultipleScreens ? { screen: 'Home' } : undefined, {
+                  skipFocusCheck: true,
+                });
               } catch (error) {
                 console.error('Error in home tab navigation:', error);
                 // Fallback: attempt basic navigation
@@ -210,9 +211,14 @@ export default function MainNavigator() {
         listeners={({ navigation, route }) => ({
           tabPress: (e) => {
             e.preventDefault();
-            safeNavigate(navigation, 'SearchStack', {
-              screen: 'Search',
-            }, { skipFocusCheck: true });
+            safeNavigate(
+              navigation,
+              'SearchStack',
+              {
+                screen: 'Search',
+              },
+              { skipFocusCheck: true },
+            );
             navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: route.name });
           },
         })}
@@ -232,6 +238,35 @@ export default function MainNavigator() {
           tabPress: (e: any) => {
             // Log Orders tab press for crash monitoring
             logUserAction('Tapped Orders tab', { tab: 'Orders' });
+
+            const state = navigation.getState();
+            const ordersRoute = state.routes.find((r: any) => r.name === 'OrdersStack');
+
+            // Check if we're currently NOT on the Orders root screen
+            // This handles:
+            // 1. Deep links that set OrderDetailsScreen as the only route (cold start)
+            // 2. Normal navigation that stacks screens on top of Orders (warm start)
+            const ordersStackRoutes = ordersRoute?.state?.routes;
+
+            // Check if Orders screen is not in the stack at all, or if we have nested screens
+            const hasOrdersScreen = ordersStackRoutes?.some((r: any) => r.name === 'Orders');
+            const hasMultipleScreens = ordersStackRoutes && ordersStackRoutes.length > 1;
+            const shouldReset = !hasOrdersScreen || hasMultipleScreens;
+
+            if (shouldReset) {
+              e.preventDefault();
+
+              // Navigate to OrdersStack and reset to Orders screen using safe navigation
+              safeNavigate(
+                navigation,
+                'OrdersStack',
+                {
+                  screen: 'Orders',
+                },
+                { skipFocusCheck: true },
+              );
+            }
+
             navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: route.name });
           },
         })}
@@ -263,9 +298,14 @@ export default function MainNavigator() {
               e.preventDefault();
 
               // Navigate to ProfileStack and reset to Profile screen using safe navigation
-              safeNavigate(navigation, 'ProfileStack', {
-                screen: PROFILE_ROUTES.PROFILE,
-              }, { skipFocusCheck: true });
+              safeNavigate(
+                navigation,
+                'ProfileStack',
+                {
+                  screen: PROFILE_ROUTES.PROFILE,
+                },
+                { skipFocusCheck: true },
+              );
             }
 
             navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: 'ProfileStack' });

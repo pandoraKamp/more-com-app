@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View, ScrollView, Platform, Dimensions } from 'react-native';
+import { StyleSheet, Text, View, Platform, Dimensions } from 'react-native';
+import { ScrollView } from 'react-native-actions-sheet';
 import RenderHTML from 'react-native-render-html';
 import { useT } from '@transifex/react';
 import { useQuery } from '@tanstack/react-query';

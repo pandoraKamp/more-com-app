@@ -299,7 +299,7 @@ const OrderDetailsScreen = ({ navigation }) => {
         {showIrisPendingWarning ? <IrisWarning /> : null}
         <TicketCarousel tickets={orderTickets || []} isLoading={isLoading || orderTickets.length === 0} />
         {showProductsCarousel ? <ProductCarousel products={orderProducts} /> : null}
-        {isLoading ? null : (
+        {isLoading || isCancelled ? null : (
           <>
             <Spacer spacing={24} />
             <CalendarButton />

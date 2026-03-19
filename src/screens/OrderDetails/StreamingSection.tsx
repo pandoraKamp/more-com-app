@@ -72,7 +72,6 @@ const styles = StyleSheet.create({
   innerContainer: {
     flex: 1,
     backgroundColor: Theme.colors.white,
-    paddingHorizontal: 16,
     borderRadius: 8,
     padding: 8,
   },

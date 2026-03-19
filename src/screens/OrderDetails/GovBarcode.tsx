@@ -58,7 +58,7 @@ const GovBarcode = ({ ticketId, status }: { ticketId: number; status: typeof ORD
         <Spacer spacing={4} horizontal />
         <Text style={[styles.semiboldText, { color: UI_MAPPER[status]?.borderColor }]}>{UI_MAPPER[status]?.title}</Text>
       </View>
-      <Spacer spacing={8} />
+      <Spacer spacing={4} />
       <Text style={styles.normalText}>{UI_MAPPER[status]?.subtitle}</Text>
       <Spacer spacing={16} />
       <FastImage
@@ -70,10 +70,9 @@ const GovBarcode = ({ ticketId, status }: { ticketId: number; status: typeof ORD
         resizeMode={FastImage.resizeMode.contain}
       />
       <Spacer spacing={8} />
-      <View style={styles.row}>
+      <View style={styles.codeRow}>
         <Text style={styles.normalText}>{qrCode}</Text>
-        <Spacer spacing={4} horizontal />
-        <IconButton name="copy" onPress={copyToClipboard} size={24} />
+        <IconButton name="copy" onPress={copyToClipboard} size={24} style={styles.copyButton} />
       </View>
     </View>
   );
@@ -89,7 +88,15 @@ const styles = StyleSheet.create({
   row: {
     alignItems: 'center',
     flexDirection: 'row',
+  },
+  codeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'center',
+  },
+  copyButton: {
+    position: 'absolute',
+    right: -28,
   },
   semiboldText: {
     fontFamily: Theme.fonts.fontFamily.semibold,

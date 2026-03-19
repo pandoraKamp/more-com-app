@@ -43,8 +43,6 @@
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
-	<key>GMSApiKey</key>
-	<string>AIzaSyBsUd0UJ3nqUYj9fI2TTTZv12hsjCUGDQo</string>
 	<key>FacebookAdvertiserIDCollectionEnabled</key>
 	<true/>
 	<key>FacebookAppID</key>
@@ -55,6 +53,8 @@
 	<string>More.com</string>
 	<key>FirebaseAppDelegateProxyEnabled</key>
 	<true/>
+	<key>GMSApiKey</key>
+	<string>AIzaSyBsUd0UJ3nqUYj9fI2TTTZv12hsjCUGDQo</string>
 	<key>IntercomApiKey</key>
 	<string>$(INTERCOM_IOS_KEY)</string>
 	<key>IntercomAppId</key>
@@ -75,9 +75,9 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
-	<key>NSCalendarsUsageDescription</key>
-	<string>We need access to your calendar to add event reminders.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>We need access to your calendar to add event reminders.</string>
+	<key>NSCalendarsUsageDescription</key>
 	<string>We need access to your calendar to add event reminders.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>We need access to your camera to take a photo for your profile.</string>

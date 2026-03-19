@@ -36,7 +36,7 @@ const ProductCard = ({ product, hasBothCanceledAndActive }: ProductCardProps) =>
           {product.title}
         </Text>
       </ItemHeader>
-      <Spacer spacing={8} />
+      <Spacer spacing={16} />
       <Text style={styles.sectionTitle}>
         {t('Price')} <Text style={styles.productText}>{product.price}</Text>
       </Text>
@@ -53,7 +53,7 @@ const ProductCard = ({ product, hasBothCanceledAndActive }: ProductCardProps) =>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
           <View style={{ paddingHorizontal: 8 }}>
-            <DashedLine dashLength={10} dashGap={10} dashColor={Theme.colors.grey[600]} />
+            <DashedLine dashLength={10} dashGap={10} dashThickness={1} dashColor={Theme.colors.grey[600]} />
           </View>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
@@ -67,7 +67,7 @@ const ProductCard = ({ product, hasBothCanceledAndActive }: ProductCardProps) =>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
           <View style={{ paddingHorizontal: 8 }}>
-            <DashedLine dashLength={10} dashGap={10} dashColor={Theme.colors.grey[600]} />
+            <DashedLine dashLength={10} dashGap={10} dashThickness={1} dashColor={Theme.colors.grey[600]} />
           </View>
           <Spacer spacing={8} />
           <BarcodeDisplay value={product.barcode} />
