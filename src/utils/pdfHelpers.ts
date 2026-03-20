@@ -284,59 +284,26 @@ export const sharePDF = async (filePath: string, title: string = 'Cash Payment R
       throw new Error(`PDF file not found at: ${normalizedPath}`);
     }
 
-    if (Platform.OS === 'android') {
-      // On Android, save to public Downloads using MediaCollection
-      const safeFilename = `${title.replace(/[^a-zA-Z0-9]/g, '_')}_${Date.now()}.pdf`;
-      console.log('[PDF Share] Saving to Downloads as:', safeFilename);
+    // Use Share dialog on both platforms for consistent UX
+    const shareOptions = {
+      title: title,
+      url: normalizedPath,
+      type: 'application/pdf',
+      failOnCancel: false,
+    };
+    console.log('[PDF Share] Share options:', JSON.stringify(shareOptions));
 
-      try {
-        await ReactNativeBlobUtil.MediaCollection.copyToMediaStore(
-          {
-            name: safeFilename,
-            parentFolder: '',
-            mimeType: 'application/pdf',
-          },
-          'Download',
-          normalizedPath,
-        );
+    const result = await Share.open(shareOptions);
+    console.log('[PDF Share] Share result:', JSON.stringify(result));
 
-        console.log('[PDF Share] File saved to Downloads successfully');
-        return true;
-      } catch (mediaError: any) {
-        console.error('[PDF Share] MediaCollection error:', mediaError?.message || mediaError);
-
-        // Fallback: Open the file directly with system PDF viewer
-        try {
-          console.log('[PDF Share] Trying actionViewIntent fallback...');
-          await ReactNativeBlobUtil.android.actionViewIntent(normalizedPath, 'application/pdf');
-          return true;
-        } catch (viewError: any) {
-          console.error('[PDF Share] actionViewIntent error:', viewError?.message || viewError);
-          Alert.alert('Error', 'Could not share the PDF. Please try again.');
-          return false;
-        }
-      }
-    } else {
-      // iOS - use Share.open directly with file path
-      const shareOptions = {
-        title: title,
-        url: normalizedPath,
-        type: 'application/pdf',
-        failOnCancel: false,
-      };
-      console.log('[PDF Share] iOS share options:', JSON.stringify(shareOptions));
-      const result = await Share.open(shareOptions);
-      console.log('[PDF Share] iOS share result:', JSON.stringify(result));
-
-      // Check if user dismissed the share dialog without sharing
-      if (result.dismissedAction) {
-        console.log('[PDF Share] User dismissed share dialog');
-        return false;
-      }
-
-      console.log('[PDF Share] iOS share completed');
-      return true;
+    // Check if user dismissed the share dialog without sharing
+    if (result.dismissedAction) {
+      console.log('[PDF Share] User dismissed share dialog');
+      return false;
     }
+
+    console.log('[PDF Share] Share completed');
+    return true;
   } catch (error: any) {
     if (error.message !== 'User did not share') {
       throw error;

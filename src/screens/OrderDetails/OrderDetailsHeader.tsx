@@ -1,10 +1,11 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, CommonActions } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
 import { IconButton } from '@components/buttons';
+import { useAuthStore } from '@store';
 
 import { Theme } from '@theme';
 
@@ -22,9 +23,20 @@ const OrderDetailsHeader = ({
   rightIconOnPress?: () => void;
 }) => {
   const navigation = useNavigation<NativeStackNavigationProp<any>>();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   const handleBackPress = () => {
-    navigation.popToTop();
+    if (isAuthenticated) {
+      navigation.popToTop();
+    } else {
+      // For unauthenticated users, navigate to Home tab since Orders screen requires auth
+      navigation.dispatch(
+        CommonActions.reset({
+          index: 0,
+          routes: [{ name: 'App' }],
+        }),
+      );
+    }
   };
 
   if (isLoading || !title) {

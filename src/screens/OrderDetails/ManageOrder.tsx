@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useT } from '@transifex/react';
-import { Platform, StyleSheet, Text, Pressable } from 'react-native';
+import { StyleSheet, Text, Pressable } from 'react-native';
 
 import { useOrdersStore } from '@store';
 
 import Spacer from '@components/Spacer';
 import ExportTickets from './ExportTickets';
 import { MoreIcons } from '@components/icons';
+import DrawerContent from './DrawerContent';
 
 import { Theme } from '@theme';
 import CancelTickets from './CancelTickets';
@@ -47,9 +48,7 @@ const ManageOrder = ({ onClose }: { onClose: () => void }) => {
     useOrdersStore((state) => state.orderTickets?.some((ticket) => !ticket.isDeliveryAllowed)) ?? false;
 
   return !selectedMode ? (
-    <>
-      <Text style={styles.semiboldText}>{t('Manage your order')}</Text>
-      <Spacer spacing={16} />
+    <DrawerContent title={t('Manage your order')}>
       {isCompleted && !hasDelayedTicketDelivery ? (
         <ManageOrderOption label={ticketsTitle} icon={'export'} onPress={() => setSelectedMode(MODES.SHARE_TICKETS)} />
       ) : null}
@@ -60,13 +59,13 @@ const ManageOrder = ({ onClose }: { onClose: () => void }) => {
           onPress={() => setSelectedMode(MODES.SHARE_PRODUCTS)}
         />
       ) : null}
-      {canCancel ? (
+      {/* {canCancel ? (
         <ManageOrderOption
           label={t('Cancel tickets')}
           icon={'x-circle'}
           onPress={() => setSelectedMode(MODES.CANCEL_TICKETS)}
         />
-      ) : null}
+      ) : null} */}
       {/* {isReleaseSeatAllowed ? (
         <ManageOrderOption
           label={t('Release seat')}
@@ -74,8 +73,7 @@ const ManageOrder = ({ onClose }: { onClose: () => void }) => {
           onPress={() => setSelectedMode(MODES.RELEASE_SEAT)}
         />
       ) : null} */}
-      <Spacer spacing={Platform.OS === 'ios' ? 48 : 32} />
-    </>
+    </DrawerContent>
   ) : selectedMode === MODES.SHARE_TICKETS ? (
     <ExportTickets mode={'tickets'} title={ticketsTitle} onClose={onClose} />
   ) : selectedMode === MODES.SHARE_PRODUCTS ? (
@@ -94,11 +92,6 @@ const styles = StyleSheet.create({
   pressed: {
     backgroundColor: Theme.colors.purple[50],
     borderRadius: 8,
-  },
-  semiboldText: {
-    color: Theme.colors.darkBlue[900],
-    fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.body2,
   },
   normalText: {
     color: Theme.colors.darkBlue[900],

@@ -4,7 +4,7 @@ import dayjs from 'dayjs';
 import { Config } from 'react-native-config';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useOrdersStore, useUserStore } from '@store';
+import { useAuthStore, useOrdersStore, useUserStore } from '@store';
 
 import ItemCard from '@components/ItemCard';
 import ItemHeader from '@components/ItemHeader';
@@ -37,6 +37,7 @@ const TicketCard = ({
   const isDelayed = !ticket.isDeliveryAllowed;
   const isCompleted = ticket.status === ORDER_STATUS.COMPLETED;
   const navigation = useNavigation<NativeStackNavigationProp<any>>();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const orderDetails = useOrdersStore()?.orderDetails;
   const allTickets = useOrdersStore()?.orderTickets ?? [];
   const language = useUserStore()?.selectedLanguage?.code;
@@ -49,12 +50,19 @@ const TicketCard = ({
       <ItemHeader imageUrl={ticket.imageUrl}>
         <Pressable
           onPress={() => {
-            setCurrentUrl(
-              `${Config.MINI_SITE_URL}/${country?.toLowerCase()}-${language?.toLowerCase()}/tickets${
-                orderDetails?.eventUrl
-              }`,
-            );
-            navigation.push('EventDetails');
+            const eventUrl = `${Config.MINI_SITE_URL}/${country?.toLowerCase()}-${language?.toLowerCase()}/tickets${
+              orderDetails?.eventUrl
+            }`;
+            setCurrentUrl(eventUrl);
+            if (isAuthenticated) {
+              navigation.push('EventDetails');
+            } else {
+              // For unauthenticated users, navigate through HomeStack which has EventDetails
+              navigation.navigate('HomeStack', {
+                screen: 'EventDetails',
+                params: { url: eventUrl },
+              });
+            }
           }}
           style={({ pressed }) => ({ opacity: pressed ? 0.5 : 1 })}
         >
@@ -68,8 +76,8 @@ const TicketCard = ({
             ticket.customTime
               ? ticket?.customDate
                 ? `${ticket?.customDate}, ${ticket.customTime}`
-                : `${dayjs(ticket.eventDateTime).locale(language).format('ddd, DD MMM YYYY')}, ${ticket.customTime}`
-              : dayjs(ticket.eventDateTime).locale(language).format('ddd, DD MMM YYYY hh:mm')
+                : `${dayjs(ticket.eventDateTime).locale(language).format('ddd DD MMM YYYY')}, ${ticket.customTime}`
+              : dayjs(ticket.eventDateTime).locale(language).format('ddd DD MMM YYYY, HH:mm')
           }
           icon={'calendar'}
         />
@@ -81,7 +89,7 @@ const TicketCard = ({
         <>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
-          <View style={{ paddingHorizontal: 8 }}>
+          <View style={{ paddingHorizontal: 4 }}>
             <DashedLine dashLength={10} dashGap={10} dashThickness={1} dashColor={Theme.colors.grey[600]} />
           </View>
           <Spacer spacing={8} />
@@ -89,7 +97,12 @@ const TicketCard = ({
           {ticket.barcode !== '' ? (
             <>
               <Spacer spacing={6} />
-              <WalletButtons contentId={ticket.contentId} ticketId={ticket.id} status={ticket.status} allTickets={allTickets} />
+              <WalletButtons
+                contentId={ticket.contentId}
+                ticketId={ticket.id}
+                status={ticket.status}
+                allTickets={allTickets}
+              />
             </>
           ) : null}
           <Spacer spacing={8} />
@@ -99,7 +112,7 @@ const TicketCard = ({
         <>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
-          <View style={{ paddingHorizontal: 8 }}>
+          <View style={{ paddingHorizontal: 4 }}>
             <DashedLine dashLength={10} dashGap={10} dashThickness={1} dashColor={Theme.colors.grey[600]} />
           </View>
           <Spacer spacing={8} />
@@ -111,13 +124,12 @@ const TicketCard = ({
         <>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
-          <View style={{ paddingHorizontal: 8 }}>
+          <View style={{ paddingHorizontal: 4 }}>
             <DashedLine dashLength={10} dashGap={10} dashThickness={1} dashColor={Theme.colors.grey[600]} />
           </View>
           <Spacer spacing={8} />
-          <Spacer spacing={8} />
           <View style={[styles.imageContainer]}>
-            <Image source={placeholder} style={styles.image} blurRadius={2} />
+            <Image source={placeholder} style={styles.image} />
           </View>
         </>
       ) : null}
@@ -125,7 +137,7 @@ const TicketCard = ({
         <>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
-          <View style={{ paddingHorizontal: 8 }}>
+          <View style={{ paddingHorizontal: 4 }}>
             <DashedLine dashLength={10} dashGap={10} dashThickness={1} dashColor={Theme.colors.grey[600]} />
           </View>
           <Spacer spacing={8} />
@@ -147,7 +159,7 @@ const styles = StyleSheet.create({
     color: Theme.colors.darkBlue[900],
   },
   imageContainer: { alignItems: 'center', minHeight: 126 },
-  image: { width: 265, height: 67, opacity: 0.2 },
+  image: { width: '100%', height: 132 },
   govImage: { width: 342, height: 168 },
 });
 

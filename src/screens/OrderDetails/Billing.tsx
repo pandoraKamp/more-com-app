@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { T, useT } from '@transifex/react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, Platform } from 'react-native';
 import { useMutation } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
@@ -14,6 +14,7 @@ import Spacer from '@components/Spacer';
 import Divider from '@components/Divider';
 import { MoreIcons } from '@components/icons';
 import AnimatedSpinner from '@components/spinners/AnimatedSpinner';
+import DrawerContent from './DrawerContent';
 
 import { Theme } from '@theme';
 import { OrderDetailsToastTypes } from '../../constants/toast';
@@ -174,11 +175,9 @@ const Billing = ({ contentId, onClose }: { contentId: string; onClose: () => voi
     }
   };
   return (
-    <View>
+    <DrawerContent title={t('Billing')}>
       {!showPdfOptions ? (
         <>
-          <Text style={styles.semiboldText}>{t('Billing')}</Text>
-          <Spacer spacing={16} />
           <View style={styles.sectionContainer}>
             <View style={styles.row}>
               <Text style={styles.normalText}>{t('Tickets charge')}</Text>
@@ -228,12 +227,9 @@ const Billing = ({ contentId, onClose }: { contentId: string; onClose: () => voi
               </Pressable>
             </>
           ) : null}
-          <Spacer spacing={Platform.OS === 'ios' ? 48 : 32} />
         </>
       ) : (
         <>
-          <Text style={styles.semiboldText}>{t('Billing')}</Text>
-          <Spacer spacing={16} />
           {orderPayment?.ticketsReceiptUrl ? (
             <DownloadPDF
               label={t('Ticket payment receipt')}
@@ -257,10 +253,9 @@ const Billing = ({ contentId, onClose }: { contentId: string; onClose: () => voi
               isLoading={loadingReceipt === 'donation'}
             />
           ) : null}
-          <Spacer spacing={Platform.OS === 'ios' ? 48 : 32} />
         </>
       )}
-    </View>
+    </DrawerContent>
   );
 };
 

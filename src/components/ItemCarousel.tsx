@@ -64,6 +64,7 @@ const ItemCarousel = <T,>({
         ListHeaderComponent={<Spacer spacing={16} horizontal />}
         ListFooterComponent={<Spacer spacing={16} horizontal />}
         ItemSeparatorComponent={() => <Spacer spacing={16} horizontal />}
+        bounces={data.length > 1}
       />
       {showDots && data.length > 1 && (
         <>

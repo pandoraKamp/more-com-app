@@ -1,4 +1,4 @@
-import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, View, Platform } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
@@ -10,6 +10,7 @@ import { mapOrderProducersInfo } from '../../mappings/getOrderDetails';
 
 import Spacer from '@components/Spacer';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
+import DrawerContent from './DrawerContent';
 
 import { Theme } from '@theme';
 import { OrderDetailsToastTypes } from '../../constants/toast';
@@ -92,17 +93,15 @@ const Organiser = ({ onClose }: { onClose: () => void }) => {
   };
 
   return (
-    <View>
-      <Text style={styles.semiboldText}>{t('Organiser')}</Text>
-      <Spacer spacing={16} />
+    <DrawerContent title={t('Organiser')}>
       <View style={styles.sectionContainer}>
         <Text style={styles.normalText}>{organiser?.name}</Text>
         <Spacer spacing={8} />
-        <View style={styles.simpleRow}>
-          <Text style={styles.titleText}>{t('Address')}</Text>
+        <Text style={styles.titleText}>
+          {t('Address')}
           <Spacer spacing={4} horizontal />
           <Text style={styles.normalText}>{`${organiser?.address}, ${organiser?.city}, ${organiser?.postalCode}`}</Text>
-        </View>
+        </Text>
         <Spacer spacing={8} />
         <View style={styles.simpleRow}>
           <Text style={styles.titleText}>{t('Email')}</Text>
@@ -132,23 +131,13 @@ const Organiser = ({ onClose }: { onClose: () => void }) => {
           <Text style={styles.normalText}>{organiser?.fiscalOffice}</Text>
         </View>
       </View>
-      <Spacer spacing={Platform.OS === 'ios' ? 48 : 32} />
-    </View>
+    </DrawerContent>
   );
 };
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
   simpleRow: {
     flexDirection: 'row',
-  },
-  semiboldText: {
-    color: Theme.colors.darkBlue[900],
-    fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.body2,
   },
   normalText: {
     color: Theme.colors.darkBlue[900],

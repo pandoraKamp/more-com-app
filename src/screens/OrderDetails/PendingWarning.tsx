@@ -38,21 +38,17 @@ const PressableText = ({
     <Pressable style={styles.button} onPress={onPress} disabled={isLoading}>
       {({ pressed }) => (
         <>
-          {isLoading ? (
-            <ActivityIndicator size="small" color={Theme.colors.purple[500]} />
-          ) : (
-            <MoreIcons name={icon} color={pressed ? Theme.colors.purple[900] : Theme.colors.purple[500]} size={20} />
-          )}
+          <MoreIcons
+            name={icon}
+            color={pressed || isLoading ? Theme.colors.purple[900] : Theme.colors.purple[500]}
+            size={20}
+          />
           <Spacer spacing={4} horizontal />
           <Text
             style={[
               styles.buttonText,
               {
-                color: isLoading
-                  ? Theme.colors.grey[600]
-                  : pressed
-                  ? Theme.colors.purple[900]
-                  : Theme.colors.purple[500],
+                color: pressed || isLoading ? Theme.colors.purple[900] : Theme.colors.purple[500],
               },
             ]}
           >

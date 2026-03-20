@@ -18,7 +18,7 @@ const TicketTitle = ({ totalTickets, currentTicket }: { totalTickets: number; cu
   const pendingGovTickets = tickets.filter((ticket: OrderTicket) => ticket.govStatus === ORDER_STATUS.PENDING).length;
   const hasCancelledTickets = !isCancelled && cancelledTicketsCount > 0;
   const isGovWalletEnabled = useOrdersStore()?.orderDetails?.isGovWalletEnabled ?? false;
-  const showPendingGovInfo = isGovWalletEnabled && pendingGovTickets > 0;
+  const showPendingGovInfo = isGovWalletEnabled && pendingGovTickets > 0 && !isCancelled;
 
   return (
     <View style={{ paddingHorizontal: 16 }}>

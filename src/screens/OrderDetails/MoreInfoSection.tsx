@@ -90,6 +90,8 @@ const MoreOptionsSection = ({ isLoading, contentId }: { isLoading: boolean; cont
   const isPending = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.PENDING;
   const inProgress = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.IN_PROGRESS;
   const isCancelled = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.CANCELLED;
+  const hasDelayedTicketDelivery =
+    useOrdersStore((state) => state.orderTickets?.some((ticket) => !ticket.isDeliveryAllowed)) ?? false;
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const [currentSelected, setCurrentSelected] = useState<MoreInfoOptions | null>(null);
   const top = useSafeAreaInsets()?.top;
@@ -144,7 +146,7 @@ const MoreOptionsSection = ({ isLoading, contentId }: { isLoading: boolean; cont
 
   return (
     <View style={styles.container}>
-      {!isCancelled && !isPending && !inProgress ? (
+      {!isCancelled && !isPending && !inProgress && !hasDelayedTicketDelivery ? (
         <MoreOptionsPressable label={t('Manage your order')} onPress={onPressManageOrder} />
       ) : null}
       <MoreOptionsPressable label={t('Ticket cancellation and change policy')} onPress={onPressCancelOrder} />
@@ -164,11 +166,13 @@ const MoreOptionsSection = ({ isLoading, contentId }: { isLoading: boolean; cont
           useBottomSafeAreaPadding={false}
         >
           <Spacer spacing={24} />
-          <View style={[styles.actionSheetContainer, { maxHeight: windowHeight - 200 }]}>
-            {currentSelected === MoreInfoOptions.Manage ? <ManageOrder onClose={handleCloseDrawer}/> : null}
+          <View style={[styles.actionSheetContainer, { maxHeight: windowHeight - top - 48 }]}>
+            {currentSelected === MoreInfoOptions.Manage ? <ManageOrder onClose={handleCloseDrawer} /> : null}
             {currentSelected === MoreInfoOptions.Cancel ? <CancellationPolicy /> : null}
             {currentSelected === MoreInfoOptions.Info ? <UsefulInformation onClose={handleCloseDrawer} /> : null}
-            {currentSelected === MoreInfoOptions.Billing ? <Billing contentId={contentId} onClose={handleCloseDrawer} /> : null}
+            {currentSelected === MoreInfoOptions.Billing ? (
+              <Billing contentId={contentId} onClose={handleCloseDrawer} />
+            ) : null}
             {currentSelected === MoreInfoOptions.Organiser ? <Organiser onClose={handleCloseDrawer} /> : null}
           </View>
         </ActionSheet>

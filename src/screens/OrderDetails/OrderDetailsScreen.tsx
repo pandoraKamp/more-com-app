@@ -75,6 +75,7 @@ const OrderDetailsScreen = ({ navigation }) => {
   const orderStatus = useOrdersStore((state) => state.orderStatus);
   const isPending = orderDetails?.status === ORDER_STATUS.PENDING;
   const isCancelled = orderDetails?.status === ORDER_STATUS.CANCELLED;
+  const isCompleted = orderDetails?.status === ORDER_STATUS.COMPLETED;
   const isUnpaidServiceFee = orderDetails?.isUnpaidServiceFee;
   const isStreaming = orderDetails?.isStreaming;
   const hasProducts = (orderDetails?.productsCount ?? 0) > 0;
@@ -288,7 +289,7 @@ const OrderDetailsScreen = ({ navigation }) => {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={false} onRefresh={refetchAll} />}
       >
-        <OrderDetails isLoading={isLoading} />
+        <OrderDetails isLoading={isLoading|| orderTickets.length === 0} />
         <Spacer spacing={24} />
         {showMastercardBanner ? <MasterCard isLoading={isLoading} /> : null}
         {showGovBanner ? <GovWalletBanner /> : null}
@@ -299,7 +300,7 @@ const OrderDetailsScreen = ({ navigation }) => {
         {showIrisPendingWarning ? <IrisWarning /> : null}
         <TicketCarousel tickets={orderTickets || []} isLoading={isLoading || orderTickets.length === 0} />
         {showProductsCarousel ? <ProductCarousel products={orderProducts} /> : null}
-        {isLoading || isCancelled ? null : (
+        {isLoading || !isCompleted ? null : (
           <>
             <Spacer spacing={24} />
             <CalendarButton />

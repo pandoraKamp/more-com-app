@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { useOrdersStore, useUserStore } from '@store';
+import { useAuthStore, useOrdersStore, useUserStore } from '@store';
 import { getServiceFeePaymentUrl } from '@utils/orderDetailsHelpers';
 
 import Spacer from '@components/Spacer';
@@ -19,13 +19,21 @@ const ServiceFeeWarning = () => {
   const [isPaymentLoading, setIsPaymentLoading] = useState(false);
   const setCurrentUrl = useUserStore()?.setCurrentUrl;
   const orderPayment = useOrdersStore()?.orderPayment;
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   const handlePayServiceFee = async () => {
     const ticketContentId = orderPayment?.id || '';
     const paymentUrl = getServiceFeePaymentUrl(ticketContentId);
     setIsPaymentLoading(true);
     setCurrentUrl(paymentUrl);
-    navigation.push('EventDetails');
+    if (isAuthenticated) {
+      navigation.push('EventDetails');
+    } else {
+      navigation.navigate('HomeStack', {
+        screen: 'EventDetails',
+        params: { url: paymentUrl },
+      });
+    }
   };
 
   return (

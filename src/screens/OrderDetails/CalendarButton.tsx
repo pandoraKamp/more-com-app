@@ -17,9 +17,6 @@ const CalendarButton = () => {
   const t = useT();
   const lottieRef = React.useRef<LottieView>(null);
   const orderDetails = useOrdersStore((state) => state.orderDetails);
-  const calendarEventsAdded = useOrdersStore((state) => state.calendarEventsAdded);
-
-  const isAdded = orderDetails ? calendarEventsAdded.includes(orderDetails.playId) : false;
 
   const onPress = async () => {
     if (!orderDetails) return;
@@ -29,15 +26,6 @@ const CalendarButton = () => {
       lottieRef.current?.play();
     }
   };
-
-  useEffect(() => {
-    if (isAdded) {
-      // Go to end frame of animation (checkmark)
-      lottieRef.current?.play(60, 60);
-    } else {
-      lottieRef.current?.reset();
-    }
-  }, [isAdded]);
 
   return (
     <View style={{ paddingHorizontal: 16 }}>

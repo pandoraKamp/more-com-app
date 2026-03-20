@@ -1,4 +1,4 @@
-import { useAuthStore } from '@store';
+import { useAuthStore, useUserStore } from '@store';
 import httpClient from './httpClient';
 import Config from 'react-native-config';
 import type {
@@ -18,10 +18,6 @@ import type {
  */
 export const getOrderDetails = async (contentId: string): Promise<OrderDetails> => {
   const accessToken = useAuthStore.getState().tokens?.accessToken;
-
-  if (!accessToken) {
-    throw new Error('Access token is missing');
-  }
 
   try {
     const response = await httpClient.get<OrderDetails>(`${Config.BASE_URL_HOME_API}/_api/orders/get-order-details`, {
@@ -45,10 +41,6 @@ export const getOrderDetails = async (contentId: string): Promise<OrderDetails> 
  */
 export const getOrderTickets = async (contentId: string): Promise<OrderTicket[]> => {
   const accessToken = useAuthStore.getState().tokens?.accessToken;
-
-  if (!accessToken) {
-    throw new Error('Access token is missing');
-  }
 
   try {
     const response = await httpClient.post<OrderTicket[]>(
@@ -75,10 +67,6 @@ export const getOrderTickets = async (contentId: string): Promise<OrderTicket[]>
 export const getOrderProducts = async (contentId: string): Promise<OrderProduct[]> => {
   const accessToken = useAuthStore.getState().tokens?.accessToken;
 
-  if (!accessToken) {
-    throw new Error('Access token is missing');
-  }
-
   try {
     const response = await httpClient.post<OrderProduct[]>(
       `${Config.BASE_URL_HOME_API}/_api/orders/get-order-products`,
@@ -103,10 +91,6 @@ export const getOrderProducts = async (contentId: string): Promise<OrderProduct[
  */
 export const getOrderPayment = async (contentId: string): Promise<OrderPayment> => {
   const accessToken = useAuthStore.getState().tokens?.accessToken;
-
-  if (!accessToken) {
-    throw new Error('Access token is missing');
-  }
 
   try {
     const response = await httpClient.post<OrderPayment>(
@@ -134,10 +118,6 @@ export const getOrderPayment = async (contentId: string): Promise<OrderPayment> 
 export const getStreamingInfo = async (contentId: string): Promise<StreamingInfo> => {
   const accessToken = useAuthStore.getState().tokens?.accessToken;
 
-  if (!accessToken) {
-    throw new Error('Access token is missing');
-  }
-
   try {
     const response = await httpClient.post<StreamingInfo>(
       `${Config.BASE_URL_HOME_API}/_api/orders/get-StreamingInfo`,
@@ -162,10 +142,6 @@ export const getStreamingInfo = async (contentId: string): Promise<StreamingInfo
  */
 export const getOrderStatus = async (contentId: string): Promise<OrderStatusInfo | null> => {
   const accessToken = useAuthStore.getState().tokens?.accessToken;
-
-  if (!accessToken) {
-    throw new Error('Access token is missing');
-  }
 
   try {
     const response = await httpClient.get<OrderStatusInfo>(`${Config.BASE_URL_HOME_API}/_api/orders/get-order-status`, {
@@ -193,10 +169,6 @@ export const getOrderStatus = async (contentId: string): Promise<OrderStatusInfo
  */
 export const getProducers = async (eventGroupCode: string, producerId: number): Promise<OrderProducersInfo | null> => {
   const accessToken = useAuthStore.getState().tokens?.accessToken;
-
-  if (!accessToken) {
-    throw new Error('Access token is missing');
-  }
 
   try {
     const response = await httpClient.post<OrderProducersInfo>(
@@ -230,10 +202,6 @@ export const getProducers = async (eventGroupCode: string, producerId: number): 
 export const getEventProperties = async (eventId: number): Promise<OrderProducersInfo | null> => {
   const accessToken = useAuthStore.getState().tokens?.accessToken;
 
-  if (!accessToken) {
-    throw new Error('Access token is missing');
-  }
-
   try {
     const response = await httpClient.post<OrderProducersInfo>(
       `${Config.BASE_URL_HOME_API}/_api/playdetails/getEventProperties`,
@@ -261,12 +229,15 @@ export const getEventProperties = async (eventId: number): Promise<OrderProducer
  * Endpoint: POST /_api/ticket-management/cancel
  * Note: Email validation is handled by the backend using the access token
  */
-export const cancelTickets = async (ticketIds: number[]): Promise<void> => {
+export const cancelTickets = async ({
+  ticketIds,
+  orderId,
+}: {
+  ticketIds: number[];
+  orderId: string;
+}): Promise<void> => {
   const accessToken = useAuthStore.getState().tokens?.accessToken;
-
-  if (!accessToken) {
-    throw new Error('Access token is missing');
-  }
+  const email = useUserStore.getState().user?.email ?? '';
 
   if (!ticketIds || ticketIds.length === 0) {
     throw new Error('No ticket IDs provided for cancellation');
@@ -275,7 +246,7 @@ export const cancelTickets = async (ticketIds: number[]): Promise<void> => {
   try {
     const response = await httpClient.post<void>(
       `${Config.BASE_URL_HOME_API}/_api/ticket-management/cancel`,
-      { ticketIds },
+      { ticketIds, orderId, email },
       {
         headers: {
           Authorization: `Bearer ${accessToken}`,
@@ -285,7 +256,43 @@ export const cancelTickets = async (ticketIds: number[]): Promise<void> => {
     );
     return response.data;
   } catch (error: any) {
-    console.error('[OrderDetails API] Error cancelling tickets:', error.response?.data || error.message);
     throw error;
   }
 };
+
+// export const cancelTickets = async ({
+//   ticketIds,
+//   orderId,
+// }: {
+//   ticketIds: number[];
+//   orderId: string;
+// }): Promise<void> => {
+//   const accessToken = useAuthStore.getState().tokens?.accessToken;
+//   const email = useUserStore.getState().user?.email ?? '';
+
+//   if (!accessToken) {
+//     throw new Error('Access token is missing');
+//   }
+
+//   if (!ticketIds || ticketIds.length === 0) {
+//     throw new Error('No ticket IDs provided for cancellation');
+//   }
+
+//   try {
+//     const response = await httpClient.post<void>(
+//       `https://teller.more.com/web/tickets/cancel`,
+//       { ticketIds, orderId, email },
+//       {
+//         headers: {
+//           Authorization: `Bearer ${accessToken}`,
+//           'Content-Type': 'application/json',
+//           'X-Teller-Api-Key': 'TH7GWAeDKLdV1nmHbvTDpkHRWxBkfr40WU0bGWEvWFV6XbzWxjPHYDZz3i236LIJ5TtDXPiK69IxuBJVxXftZBAmTkrKSNIR0Yx2wSf7fHodcmGsAo6D3FDbBVlufAnx'
+//         },
+//       },
+//     );
+//     return response.data;
+//   } catch (error: any) {
+//     throw error;
+//   }
+// };
+

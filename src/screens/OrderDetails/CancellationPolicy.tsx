@@ -1,10 +1,11 @@
 import { useT } from '@transifex/react';
-import { Text, View, Platform, StyleSheet } from 'react-native';
+import { Text, View, StyleSheet } from 'react-native';
 
 import { useOrdersStore } from '@store';
 
 import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
+import DrawerContent from './DrawerContent';
 
 import { Theme } from '@theme';
 
@@ -32,9 +33,7 @@ const CancellationPolicy = () => {
   };
 
   return (
-    <View>
-      <Text style={styles.semiboldText}>{t('Ticket cancellation and change policy')}</Text>
-      <Spacer spacing={16} />
+    <DrawerContent title={t('Ticket cancellation and change policy')}>
       <View style={styles.row}>
         <MoreIcons
           name={allowCancel ? 'check' : 'cross'}
@@ -60,8 +59,7 @@ const CancellationPolicy = () => {
       <Text style={styles.captionText}>
         {t('More.com is a platform that sells tickets on behalf of the organiser.')}
       </Text>
-      <Spacer spacing={Platform.OS === 'ios' ? 48 : 32} />
-    </View>
+    </DrawerContent>
   );
 };
 
@@ -69,11 +67,6 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  semiboldText: {
-    color: Theme.colors.darkBlue[900],
-    fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.body2,
   },
   normalText: {
     flex: 1,

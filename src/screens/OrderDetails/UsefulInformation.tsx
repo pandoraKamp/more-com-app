@@ -1,5 +1,4 @@
-import { StyleSheet, Text, View, Platform, Dimensions } from 'react-native';
-import { ScrollView } from 'react-native-actions-sheet';
+import { StyleSheet, Text, View, Dimensions } from 'react-native';
 import RenderHTML from 'react-native-render-html';
 import { useT } from '@transifex/react';
 import { useQuery } from '@tanstack/react-query';
@@ -13,6 +12,7 @@ import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
 import UsefulInformationSkeleton from './UsefulInformationSkeleton';
 import VenueMapWebView from './VenueMapWebView';
+import DrawerContent from './DrawerContent';
 
 import { Theme } from '@theme';
 import { ACCESSIBILITY_OPTIONS } from '../../constants/search';
@@ -52,9 +52,7 @@ const UsefulInformation = ({ onClose }: { onClose: () => void }) => {
   }
 
   return (
-    <ScrollView showsVerticalScrollIndicator={false}>
-      <Text style={styles.semiboldText}>{t('Useful Information')}</Text>
-      <Spacer spacing={16} />
+    <DrawerContent title={t('Useful Information')}>
       <View style={styles.sectionContainer}>
         <View style={styles.row}>
           <MoreIcons name={'clock'} size={24} />
@@ -170,9 +168,7 @@ const UsefulInformation = ({ onClose }: { onClose: () => void }) => {
           <VenueMapWebView venueMapUrl={eventProperties.venueMapUrl} />
         </View>
       ) : null}
-
-      <Spacer spacing={Platform.OS === 'ios' ? 48 : 32} />
-    </ScrollView>
+    </DrawerContent>
   );
 };
 

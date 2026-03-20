@@ -52,10 +52,9 @@ const ProductCard = ({ product, hasBothCanceledAndActive }: ProductCardProps) =>
         <>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
-          <View style={{ paddingHorizontal: 8 }}>
+          <View style={{ paddingHorizontal: 4 }}>
             <DashedLine dashLength={10} dashGap={10} dashThickness={1} dashColor={Theme.colors.grey[600]} />
           </View>
-          <Spacer spacing={8} />
           <Spacer spacing={8} />
           <View style={[styles.imageContainer]}>
             <Image source={placeholder} style={styles.image} blurRadius={2} />
@@ -66,7 +65,7 @@ const ProductCard = ({ product, hasBothCanceledAndActive }: ProductCardProps) =>
         <>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
-          <View style={{ paddingHorizontal: 8 }}>
+          <View style={{ paddingHorizontal: 4 }}>
             <DashedLine dashLength={10} dashGap={10} dashThickness={1} dashColor={Theme.colors.grey[600]} />
           </View>
           <Spacer spacing={8} />
@@ -95,7 +94,7 @@ const styles = StyleSheet.create({
     color: Theme.colors.grey[700],
   },
   imageContainer: { alignItems: 'center', minHeight: 83 },
-  image: { width: 265, height: 67, opacity: 0.2 },
+  image: { width: '100%', height: 132 },
 });
 
 export default ProductCard;

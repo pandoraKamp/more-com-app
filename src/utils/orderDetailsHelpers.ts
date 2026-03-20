@@ -7,8 +7,7 @@ import RNCalendarEvents from 'react-native-calendar-events';
 import type { OrderDetails } from '../types/orderDetails';
 import { OrderDetailsToastTypes } from '../constants/toast';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
-import { useOrdersStore } from '@store';
-
+import { useOrdersStore, useUserStore } from '@store';
 
 /**
  * Add event to device calendar
@@ -24,16 +23,6 @@ export const addToCalendar = async (orderDetails: OrderDetails): Promise<boolean
       Toast.show({
         ...OrderDetailsToastTypes[TOAST_TYPES.ERROR],
         text1: 'Calendar permission not granted.',
-      });
-      return false;
-    }
-
-    // Check if event was already added via our app
-    const { calendarEventsAdded, addCalendarEvent } = useOrdersStore.getState();
-    if (calendarEventsAdded.includes(orderDetails.playId)) {
-      Toast.show({
-        ...OrderDetailsToastTypes[TOAST_TYPES.ERROR],
-        text1: 'This event is already in your calendar.',
       });
       return false;
     }
@@ -69,22 +58,11 @@ export const addToCalendar = async (orderDetails: OrderDetails): Promise<boolean
       calendarId = primaryCalendar.id;
     }
 
-    // iOS: negative minutes (offset from event start)
-    // Android: CalendarContract.Reminders.MINUTES needs positive values (minutes PRIOR to event)
-    const oneDayInMinutes = 1440;
-    const twoHoursInMinutes = 120;
-
-    const alarms =
-      Platform.OS === 'ios'
-        ? [{ date: -oneDayInMinutes }, { date: -twoHoursInMinutes }]
-        : [{ date: oneDayInMinutes }, { date: twoHoursInMinutes }];
-
     const eventConfig: any = {
       startDate,
       endDate,
       location: `${orderDetails.venueName}, ${orderDetails.venueAddress}, ${orderDetails.venueCity}`,
       notes: `Order ID: ${orderDetails.id}\nOrganizer: ${orderDetails.producerName}`,
-      alarms,
     };
 
     // Add calendar ID for Android
@@ -99,7 +77,6 @@ export const addToCalendar = async (orderDetails: OrderDetails): Promise<boolean
     console.log('[Calendar] Event created with ID:', eventId);
 
     if (eventId) {
-      addCalendarEvent(orderDetails.playId);
       Toast.show({
         ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS],
         text1: 'Event added to your calendar successfully.',
@@ -120,6 +97,7 @@ export const addToCalendar = async (orderDetails: OrderDetails): Promise<boolean
  * Share order details
  */
 export const shareOrder = async (orderDetails: OrderDetails, tickets: any[]) => {
+  const language = useUserStore.getState()?.selectedLanguage?.code ?? 'el';
   try {
     const ticketCount = tickets.length;
     const totalTickets = ticketCount > 1 ? `${ticketCount} tickets` : '1 ticket';
@@ -127,7 +105,15 @@ export const shareOrder = async (orderDetails: OrderDetails, tickets: any[]) => 
     const url = `https://more.com/order-details/${contentId}`;
     const message = `
 🎟️ My Tickets - ${orderDetails.eventName}
-📅 ${orderDetails.customDate} at ${orderDetails.customTime}
+📅 ${
+      orderDetails.customTime
+        ? orderDetails.customDate
+          ? `${orderDetails?.customDate}, ${orderDetails.customTime}`
+          : `${dayjs(orderDetails.eventDateTime).locale(language).format('ddd DD MMM YYYY')}, ${
+              orderDetails.customTime
+            }`
+        : dayjs(orderDetails.eventDateTime).locale(language).format('ddd DD MMM YYYY, HH:mm')
+    }
 📍 ${orderDetails.venueName}
 ${orderDetails.venueAddress}, ${orderDetails.venueCity}
 🎫 ${totalTickets}

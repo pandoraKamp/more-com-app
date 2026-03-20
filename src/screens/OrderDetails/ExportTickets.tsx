@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useT } from '@transifex/react';
-import { Pressable, Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Toast from 'react-native-toast-message';
 
 import { useOrdersStore } from '@store';
@@ -86,12 +86,11 @@ const ExportTickets = ({
 
   return (
     <>
-      <ScrollView
-        contentContainerStyle={[styles.scrollView, { minHeight: useWindowDimensions().height }]}
-        showsVerticalScrollIndicator={false}
-      >
-        <Text style={styles.semiboldText}>{title}</Text>
-        <Spacer spacing={16} />
+      <ScrollView showsVerticalScrollIndicator={false} stickyHeaderIndices={[0]}>
+        <View style={styles.stickyHeader}>
+          <Text style={styles.semiboldText}>{title}</Text>
+          <Spacer spacing={16} />
+        </View>
         {itemsToDisplay?.length > 1 ? (
           <>
             <Pressable onPress={handleTicketPress.bind(null, 'all')}>
@@ -132,11 +131,8 @@ const ExportTickets = ({
 };
 
 const styles = StyleSheet.create({
-  scrollView: {
-    flexGrow: 1,
-  },
-  scrollContent: {
-    paddingBottom: 16,
+  stickyHeader: {
+    backgroundColor: Theme.colors.white,
   },
   buttonContainer: {
     paddingTop: 16,
