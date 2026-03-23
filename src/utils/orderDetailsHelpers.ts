@@ -100,7 +100,9 @@ export const shareOrder = async (orderDetails: OrderDetails, tickets: any[]) => 
   const language = useUserStore.getState()?.selectedLanguage?.code ?? 'el';
   try {
     const ticketCount = tickets.length;
+    const productCount = orderDetails.totalProducts ?? 0;
     const totalTickets = ticketCount > 1 ? `${ticketCount} tickets` : '1 ticket';
+    const totalProducts = productCount > 1 ? `${productCount} products` : '1 product';
     const contentId = tickets[0]?.contentId;
     const url = `https://more.com/order-details/${contentId}`;
     const message = `
@@ -116,7 +118,7 @@ export const shareOrder = async (orderDetails: OrderDetails, tickets: any[]) => 
     }
 📍 ${orderDetails.venueName}
 ${orderDetails.venueAddress}, ${orderDetails.venueCity}
-🎫 ${totalTickets}
+🎫 ${totalTickets}${totalProducts ? `, ${totalProducts}` : ''}
 🆔 Order: ${orderDetails.id}
 Organized by ${orderDetails.producerName}
     `.trim();

@@ -76,12 +76,14 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
           {order.title}
         </Text>
       ),
-      imageComponent: (
+      imageComponent: order.imageUrl ? (
         <FastImage
-          source={{ uri: order.imageUrl ?? order.imageUrl }}
+          source={{ uri: order.imageUrl }}
           defaultSource={placeholderImage}
           style={styles.image}
         />
+      ) : (
+        <FastImage source={placeholderImage} style={styles.image} />
       ),
       horizontalSpacer: 8,
       dateIcon: 'calendar',

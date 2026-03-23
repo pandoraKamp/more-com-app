@@ -76,9 +76,10 @@ const OrderDetailsScreen = ({ navigation }) => {
   const isPending = orderDetails?.status === ORDER_STATUS.PENDING;
   const isCancelled = orderDetails?.status === ORDER_STATUS.CANCELLED;
   const isCompleted = orderDetails?.status === ORDER_STATUS.COMPLETED;
+  const hasAllTicketsCancelled = orderTickets?.every((ticket) => ticket.status === ORDER_STATUS.CANCELLED);
   const isUnpaidServiceFee = orderDetails?.isUnpaidServiceFee;
   const isStreaming = orderDetails?.isStreaming;
-  const hasProducts = (orderDetails?.productsCount ?? 0) > 0;
+  const hasProducts = (orderDetails?.totalProducts ?? 0) > 0;
   const hasDelayedTicketDelivery =
     useOrdersStore((state) => state.orderTickets?.some((ticket) => !ticket.isDeliveryAllowed)) ?? false;
   const hasGovWallet = orderDetails?.isGovWalletEnabled ?? false;
@@ -102,9 +103,6 @@ const OrderDetailsScreen = ({ navigation }) => {
       setContentId(contentId); // Track which order's data is in the store
       setOrderDetails(data);
       previousStatusRef.current = data?.status || null;
-      if (data?.productsCount > 0) {
-        orderProductsMutation.mutate();
-      }
       if (data?.isStreaming) {
         streamingInfoMutation.mutate();
       }
@@ -183,11 +181,11 @@ const OrderDetailsScreen = ({ navigation }) => {
     orderTicketsMutation.mutate();
     orderStatusMutation.mutate();
     orderPaymentMutation.mutate();
+    orderProductsMutation.mutate();
   }, []);
 
   const refetchAll = useCallback(() => {
     fetchAllData();
-    if (hasProducts) orderProductsMutation.mutate();
     if (isStreaming) streamingInfoMutation.mutate();
     if (orderDetails?.eventGroupCode && orderDetails?.producerId) {
       orderProducersMutation.mutate({
@@ -198,7 +196,7 @@ const OrderDetailsScreen = ({ navigation }) => {
     if (orderDetails?.eventId) {
       eventPropertiesMutation.mutate(orderDetails.eventId);
     }
-  }, [fetchAllData, hasProducts, isStreaming, orderDetails]);
+  }, [fetchAllData, isStreaming, orderDetails]);
 
   // Initial fetch on mount and when contentId changes
   useEffect(() => {
@@ -300,12 +298,12 @@ const OrderDetailsScreen = ({ navigation }) => {
         {showIrisPendingWarning ? <IrisWarning /> : null}
         <TicketCarousel tickets={orderTickets || []} isLoading={isLoading || orderTickets.length === 0} />
         {showProductsCarousel ? <ProductCarousel products={orderProducts} /> : null}
-        {isLoading || !isCompleted ? null : (
+        {showCalendarButton ? (
           <>
             <Spacer spacing={24} />
             <CalendarButton />
           </>
-        )}
+        ) : null}
         <Spacer spacing={24} />
         <MoreInfoSection isLoading={isLoading} contentId={contentId} />
         <Spacer spacing={56} />

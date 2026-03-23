@@ -34,8 +34,10 @@ const Tickets = ({ tickets, products }: { tickets: number; products: number }) =
     </View>
   );
 };
-const OrderStatus = ({ status, tickets, products }: { status: string; tickets: number; products: number }) => {
+const OrderStatus = ({ status }: { status: string; }) => {
   const t = useT();
+  const tickets = useOrdersStore()?.orderDetails?.ticketsCount || 0;
+  const products = useOrdersStore()?.orderDetails?.productsCount || 0;
   const hasDelayedTicketDelivery =
     useOrdersStore((state) => state.orderTickets?.some((ticket) => !ticket.isDeliveryAllowed)) ?? false;
   const isIrisPending = useOrdersStore()?.orderDetails?.hasPendingServiceFeePayment ?? false;

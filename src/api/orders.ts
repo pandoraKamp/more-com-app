@@ -1,32 +1,34 @@
-import axios from 'axios';
 import Config from 'react-native-config';
 
 import { useAuthStore, useUserStore } from '@store';
 import { logEvent, formatApiErrorParams } from '../helpers/analyticsHelper';
+import httpClient from './httpClient';
 
 export const linkUnregistered = async () => {
   const accessToken = useAuthStore.getState().tokens?.accessToken;
   const email = useUserStore.getState().user?.email;
-  const [prefix, mobile] = useUserStore.getState().user?.phonenumber?.split(' ') ?? [];
+  const [, mobile] = useUserStore.getState().user?.phonenumber?.split(' ') ?? [];
 
   if (!accessToken) {
     throw new Error('Access token is missing');
   }
 
   try {
-    const response = await axios.post(`${Config.BASE_URL_LOGIN}/api/Orders/Orders/link-unregistered`, null, {
+    // Build URL with query params since httpClient.post doesn't support params directly
+    const params = new URLSearchParams();
+    if (email) params.append('email', email);
+    if (mobile) params.append('mobile', mobile);
+    const url = `${Config.BASE_URL_LOGIN}/api/Orders/Orders/link-unregistered?${params.toString()}`;
+
+    const response = await httpClient.post(url, null, {
       headers: {
         Authorization: `Bearer ${accessToken}`,
-      },
-      params: {
-        email,
-        mobile,
       },
     });
     return response.data;
   } catch (error: any) {
     logEvent('link_unregistered_orders_failed', formatApiErrorParams(error, { email, mobile }));
-    console.error('API error:', error.response?.data || error.message);
+    console.error('[Orders API] Error linking unregistered:', error.response?.data || error.message);
     throw error;
   }
 };
@@ -39,7 +41,7 @@ export const getOrders = async ({ isPast, page }: { isPast?: boolean; page?: num
   }
 
   try {
-    const response = await axios.get(`${Config.BASE_URL_LOGIN}/api/Orders/Orders/page`, {
+    const response = await httpClient.get(`${Config.BASE_URL_LOGIN}/api/Orders/Orders/page`, {
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },
@@ -51,8 +53,8 @@ export const getOrders = async ({ isPast, page }: { isPast?: boolean; page?: num
       },
     });
     return response.data;
-  } catch (error) {
-    console.error('API error:', error.response?.data || error.message);
+  } catch (error: any) {
+    console.error('[Orders API] Error fetching orders:', error.response?.data || error.message);
     throw error;
   }
 };

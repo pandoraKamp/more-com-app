@@ -1,8 +1,8 @@
-import axios from 'axios';
 import Config from 'react-native-config';
 
 import { useAuthStore, useUserStore } from '@store';
 import { logEvent, formatApiErrorParams } from '../helpers/analyticsHelper';
+import httpClient from './httpClient';
 
 import { NotificationEntity } from 'types/notifications';
 
@@ -10,12 +10,13 @@ type Count = {
   unreadCount: number;
   totalCount: number;
 };
+
 export const getCount = async ({ userId }: { userId: string }) => {
   const accessToken = useAuthStore.getState().tokens?.accessToken;
   const country = useUserStore.getState().selectedCountry ?? 'GR';
 
   try {
-    const response = await axios.get<Count>(`${Config.BASE_URL_LOGIN}/api/notifications/notification/count`, {
+    const response = await httpClient.get<Count>(`${Config.BASE_URL_LOGIN}/api/notifications/notification/count`, {
       headers: accessToken
         ? {
             Authorization: `Bearer ${accessToken}`,
@@ -30,7 +31,7 @@ export const getCount = async ({ userId }: { userId: string }) => {
     return response.data;
   } catch (error: any) {
     logEvent('get_count_failed', formatApiErrorParams(error, { userId }));
-    console.log('failed to fetch notification count', error);
+    console.error('[Notifications API] Error fetching count:', error.response?.data || error.message);
   }
 };
 
@@ -50,7 +51,7 @@ export const getAll = async ({ userId }: { userId: string }) => {
   const language = useUserStore.getState().selectedLanguage?.code ?? 'el';
 
   try {
-    const response = await axios.get<GetAll>(`${Config.BASE_URL_LOGIN}/api/notifications/notification/page`, {
+    const response = await httpClient.get<GetAll>(`${Config.BASE_URL_LOGIN}/api/notifications/notification/page`, {
       headers: accessToken
         ? {
             Authorization: `Bearer ${accessToken}`,
@@ -67,7 +68,7 @@ export const getAll = async ({ userId }: { userId: string }) => {
     return response.data;
   } catch (error: any) {
     logEvent('get_all_failed', formatApiErrorParams(error, { userId }));
-    console.log('failed to fetch notification count', error);
+    console.error('[Notifications API] Error fetching all:', error.response?.data || error.message);
   }
 };
 
@@ -77,24 +78,27 @@ export const getById = async ({ userId, notificationId }: { userId: string; noti
   const language = useUserStore.getState().selectedLanguage?.code ?? 'el';
 
   try {
-    const response = await axios.get<NotificationEntity>(`${Config.BASE_URL_LOGIN}/api/notifications/notification`, {
-      headers: accessToken
-        ? {
-            Authorization: `Bearer ${accessToken}`,
-          }
-        : {},
-      params: {
-        UserId: userId,
-        NotificationId: notificationId,
-        Platform: 2,
-        Country: country,
-        Language: language,
+    const response = await httpClient.get<NotificationEntity>(
+      `${Config.BASE_URL_LOGIN}/api/notifications/notification`,
+      {
+        headers: accessToken
+          ? {
+              Authorization: `Bearer ${accessToken}`,
+            }
+          : {},
+        params: {
+          UserId: userId,
+          NotificationId: notificationId,
+          Platform: 2,
+          Country: country,
+          Language: language,
+        },
       },
-    });
+    );
     return response.data;
   } catch (error: any) {
     logEvent('get_by_id_failed', formatApiErrorParams(error, { userId, notificationId }));
-    console.log('failed to fetch notification count', error);
+    console.error('[Notifications API] Error fetching by id:', error.response?.data || error.message);
   }
 };
 
@@ -107,45 +111,45 @@ export const sendFcmToken = async ({ userId, fcmToken }: { userId: string; fcmTo
     Country: country,
     language: language,
   };
-  try {
-    const response = await axios.put<NotificationEntity>(
-      `${Config.BASE_URL_LOGIN}/api/notifications/token`,
-      payload,
-      {
-        headers: accessToken
-          ? {
-              Authorization: `Bearer ${accessToken}`,
-            }
-          : {},
-        params: {
-          UserId: userId,
-        },
-      },
-    );
-    return response.data;
-  } catch (error) {
-    console.log('failed to sendfcmToken', error);
-  }
-};
 
-export const deleteFcmToken = async ({ userId, fcmToken }: { userId: string; fcmToken: string }) => {
-  const accessToken = useAuthStore.getState().tokens?.accessToken;
+  // Build URL with query params since httpClient.put doesn't support params directly
+  const params = new URLSearchParams();
+  params.append('UserId', userId);
+  const url = `${Config.BASE_URL_LOGIN}/api/notifications/token?${params.toString()}`;
+
   try {
-    const response = await axios.delete<NotificationEntity>(`${Config.BASE_URL_LOGIN}/api/notifications/token`, {
+    const response = await httpClient.put<NotificationEntity>(url, payload, {
       headers: accessToken
         ? {
             Authorization: `Bearer ${accessToken}`,
           }
         : {},
-      params: {
-        UserId: userId,
-      },
-      data: {
-        DeviceToken: fcmToken,
-      },
     });
     return response.data;
-  } catch (error) {
-    console.log('failed to delete fcmToken', error);
+  } catch (error: any) {
+    console.error('[Notifications API] Error sending FCM token:', error.response?.data || error.message);
+  }
+};
+
+export const deleteFcmToken = async ({ userId, fcmToken }: { userId: string; fcmToken: string }) => {
+  const accessToken = useAuthStore.getState().tokens?.accessToken;
+
+  // Build URL with query params since httpClient.delete doesn't support body
+  const params = new URLSearchParams();
+  params.append('UserId', userId);
+  params.append('DeviceToken', fcmToken);
+  const url = `${Config.BASE_URL_LOGIN}/api/notifications/token?${params.toString()}`;
+
+  try {
+    const response = await httpClient.delete<NotificationEntity>(url, {
+      headers: accessToken
+        ? {
+            Authorization: `Bearer ${accessToken}`,
+          }
+        : {},
+    });
+    return response.data;
+  } catch (error: any) {
+    console.error('[Notifications API] Error deleting FCM token:', error.response?.data || error.message);
   }
 };

@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { SectionList, Text, StyleSheet, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { useMutation } from '@tanstack/react-query';
@@ -62,6 +62,7 @@ const OrderHistory = ({ navigation }) => {
     mutate: linkUnregisteredMutation,
     isError,
     isPending: linkLoading,
+    reset: resetLinkError,
   } = useMutation({
     mutationFn: linkUnregistered,
   });
@@ -82,6 +83,7 @@ const OrderHistory = ({ navigation }) => {
     mutateAsync: fetchOrdersAsync, // for pull-to-refresh
     isError: ordersError,
     isPending: ordersLoading,
+    reset: resetOrdersError,
   } = useMutation({
     mutationFn: ({ isPast, page }: { isPast: boolean; page: number }) => getOrders({ isPast, page }),
     onSuccess: (data, variables) => {
@@ -183,14 +185,24 @@ const OrderHistory = ({ navigation }) => {
     },
   });
 
-  // Reset orders every time the tab is focused
+  // Track if this is the initial mount
+  const isInitialMount = useRef(true);
+
+  // Fetch orders on initial mount or when no data exists
+  // Skip fetch when returning from OrderDetails to preserve scroll position and paginated data
   useFocusEffect(
     useCallback(() => {
       if (mobile) {
-        // Reset and fetch fresh data when tab becomes active
-        fetchOrders({ isPast: false, page: 1 });
+        const hasExistingData = activeTickets.allIds.length > 0 || seasonTickets.allIds.length > 0;
+
+        if (isInitialMount.current || !hasExistingData) {
+          // Initial load or no data - fetch page 1
+          fetchOrders({ isPast: false, page: 1 });
+          isInitialMount.current = false;
+        }
+        // When returning from OrderDetails with existing data, skip fetch to preserve pagination
       }
-    }, [mobile]),
+    }, [mobile, activeTickets.allIds.length, seasonTickets.allIds.length]),
   );
 
   const isInitialLoading =
@@ -221,8 +233,12 @@ const OrderHistory = ({ navigation }) => {
     });
   };
 
-  // PULL TO REFRESH
+  // PULL TO REFRESH / RETRY FROM ERROR
   const onRefresh = useCallback(async () => {
+    // Reset error states before retrying (fixes CTA not working on error page)
+    resetLinkError();
+    resetOrdersError();
+
     setRefreshing(true);
     try {
       const isPast = selectedMode === ORDER_TYPES.PAST;
@@ -233,7 +249,7 @@ const OrderHistory = ({ navigation }) => {
     } finally {
       setRefreshing(false);
     }
-  }, [selectedMode, fetchOrdersAsync]);
+  }, [selectedMode, fetchOrdersAsync, resetLinkError, resetOrdersError]);
 
   const EmptyState = useMemo(() => () => <OrdersEmptyState selected={selectedMode.toLowerCase()} />, [selectedMode]);
 
@@ -252,6 +268,14 @@ const OrderHistory = ({ navigation }) => {
   const Separator = useCallback(() => <Spacer spacing={8} />, []);
   const SectionSeparator = useCallback(() => <Spacer spacing={16} />, []);
   const Footer = useMemo(() => () => <Spacer spacing={tabBarHeight + 74} />, [tabBarHeight]);
+
+  const keyExtractor = useCallback((item: string, index: number) => `order-${item}-${index}`, []);
+
+  // Memoize extraData to prevent unnecessary re-renders
+  const listExtraData = useMemo(
+    () => ({ orders: orders.byId, season: seasonTickets.byId }),
+    [orders.byId, seasonTickets.byId],
+  );
 
   const renderSectionHeader = useMemo(
     () =>
@@ -341,7 +365,8 @@ const OrderHistory = ({ navigation }) => {
         <SafeView style={{ flex: 1 }}>
           <SectionList
             key={`orders-${selectedMode}`} // only remount when switching modes, not on pagination
-            extraData={[orders.byId, seasonTickets.byId]} // re-render items when order data changes
+            keyExtractor={keyExtractor}
+            extraData={listExtraData} // re-render items when order data changes
             style={{ flexGrow: 1 }}
             showsVerticalScrollIndicator={false}
             stickySectionHeadersEnabled={false}

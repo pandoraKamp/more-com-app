@@ -2,6 +2,7 @@ import dayjs from 'dayjs';
 import { ORDER_STATUS, ORDER_TYPE } from '../constants/orders';
 import { EntertainmentOrder, EntertainmentOrderDTO, Entity, FerryOrder, FerryOrderDTO } from '../types/orders';
 import { sortOrdersByEventDate } from '../utils/orderSortingHelpers';
+import { useUserStore } from '@store';
 
 type ResponseOrders = {
   Pagination: {
@@ -12,8 +13,8 @@ type ResponseOrders = {
   entertainment: EntertainmentOrderDTO[];
   ferry: FerryOrderDTO[];
 };
-
-const formatDate = (date: string, format: string) => dayjs(date).format(format);
+const language = useUserStore.getState().selectedLanguage.code;
+const formatDate = (date: string, format: string) => dayjs(date).locale(language).format(format);
 
 export const mapOrderHistory = (orders: ResponseOrders, isPast: boolean = false) => {
   let entertainmentOrders = { byId: {}, allIds: [] };

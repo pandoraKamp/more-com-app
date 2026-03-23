@@ -9,6 +9,7 @@ import { addToCalendar } from '@utils/orderDetailsHelpers';
 import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
+import { set } from 'react-hook-form';
 
 const animationSource = require('../../../assets/animations/plus_to_checkmark.json');
 const calendarIcon = require('../../../assets/images/calendarIcon.png');
@@ -16,20 +17,25 @@ const calendarIcon = require('../../../assets/images/calendarIcon.png');
 const CalendarButton = () => {
   const t = useT();
   const lottieRef = React.useRef<LottieView>(null);
-  const orderDetails = useOrdersStore((state) => state.orderDetails);
+  const orderDetails = useOrdersStore()?.orderDetails;
+  const [isDisabled, setIsDisabled] = React.useState(false);
 
-  const onPress = async () => {
-    if (!orderDetails) return;
-
-    const success = await addToCalendar(orderDetails);
-    if (success) {
-      lottieRef.current?.play();
+  const onPress = () => {
+    lottieRef.current?.play();
+    setIsDisabled(true);
+    if (orderDetails) {
+      addToCalendar(orderDetails);
     }
   };
 
+  useEffect(() => {
+    lottieRef.current?.reset();
+    setIsDisabled(false);
+  }, []);
+
   return (
     <View style={{ paddingHorizontal: 16 }}>
-      <Pressable style={styles.container} onPress={onPress}>
+      <Pressable style={styles.container} onPress={onPress} disabled={isDisabled}>
         <View style={styles.row}>
           <Image source={calendarIcon} style={{ width: 32, height: 32 }} />
           <Spacer spacing={4} horizontal />

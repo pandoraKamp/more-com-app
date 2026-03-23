@@ -17,6 +17,8 @@ import { ORDER_STATUS } from '../../constants/orderDetails';
 const ProductTitle = ({ totalProducts, currentProduct }: { totalProducts: number; currentProduct: number }) => {
   const t = useT();
   const cancelledProductsCount = useOrdersStore()?.orderDetails?.cancelledProductsCount || 0;
+  const isCancelled = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.CANCELLED;
+  const hasCancelledProducts = !isCancelled && cancelledProductsCount > 0;
 
   return (
     <View style={[styles.simpleRow, { paddingHorizontal: 16 }]}>
@@ -25,7 +27,7 @@ const ProductTitle = ({ totalProducts, currentProduct }: { totalProducts: number
       <Text style={styles.productText}>
         {t('Products')} ({currentProduct}/{totalProducts})
       </Text>
-      {cancelledProductsCount > 0 && (
+      {hasCancelledProducts ? (
         <View style={styles.cancelledContainer}>
           <Text style={styles.cancelledText}>
             {cancelledProductsCount === 1
@@ -33,7 +35,7 @@ const ProductTitle = ({ totalProducts, currentProduct }: { totalProducts: number
               : `${cancelledProductsCount} ${t('cancelled products')}`}
           </Text>
         </View>
-      )}
+      ) : null}
     </View>
   );
 };
