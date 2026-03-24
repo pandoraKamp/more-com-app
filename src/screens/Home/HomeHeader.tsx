@@ -123,6 +123,7 @@ const styles = StyleSheet.create({
     top: Platform.OS === 'android' ? -750 : -650,
     left: -550,
     position: 'absolute',
+    zIndex: -100,
   },
 });
 

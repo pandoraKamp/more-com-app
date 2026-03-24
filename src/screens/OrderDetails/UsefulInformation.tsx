@@ -19,6 +19,31 @@ import { ACCESSIBILITY_OPTIONS } from '../../constants/search';
 import { OrderDetailsToastTypes } from '../../constants/toast';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
+const safeDecodeURIComponent = (str: string): string => {
+  if (!str) return '';
+  try {
+    // Replace non-standard %uXXXX escapes with actual Unicode characters
+    const withUnicodeReplaced = str.replace(/%u([0-9A-Fa-f]{4})/gi, (_, hex) => {
+      return String.fromCharCode(parseInt(hex, 16));
+    });
+    // Then decode standard percent-encoding
+    return decodeURIComponent(withUnicodeReplaced);
+  } catch {
+    // Fallback: manual decode of %XX sequences (for ASCII only)
+    try {
+      return str
+        .replace(/%u([0-9A-Fa-f]{4})/gi, (_, hex) =>
+          String.fromCharCode(parseInt(hex, 16))
+        )
+        .replace(/%([0-9A-Fa-f]{2})/g, (_, hex) =>
+          String.fromCharCode(parseInt(hex, 16))
+        );
+    } catch {
+      return str;
+    }
+  }
+};
+
 const UsefulInformation = ({ onClose }: { onClose: () => void }) => {
   const t = useT();
   const { width } = Dimensions.get('window');
@@ -50,7 +75,7 @@ const UsefulInformation = ({ onClose }: { onClose: () => void }) => {
   if (!eventProperties || isLoading) {
     return <UsefulInformationSkeleton />;
   }
-
+  console.log(safeDecodeURIComponent(eventProperties.accessInfo));
   return (
     <DrawerContent title={t('Useful Information')}>
       <View style={styles.sectionContainer}>
@@ -93,10 +118,10 @@ const UsefulInformation = ({ onClose }: { onClose: () => void }) => {
             {Object.values(ACCESSIBILITY_OPTIONS)
               .filter((option) => eventProperties?.accessibility & option.bit)
               .map((result) => (
-                <View style={{ flexDirection: 'row' }}>
+                <View key={result.id} style={{ flexDirection: 'row' }}>
                   <MoreIcons name={'check'} color={Theme.colors.green[500]} size={24} />
                   <Spacer spacing={4} horizontal />
-                  <Text style={styles.normalText} key={result.id}>
+                  <Text style={styles.normalText}>
                     {result.text}
                   </Text>
                 </View>
@@ -140,7 +165,7 @@ const UsefulInformation = ({ onClose }: { onClose: () => void }) => {
             <Spacer spacing={4} />
             <RenderHTML
               contentWidth={width - 32}
-              source={{ html: decodeURIComponent(eventProperties.accessInfo) }}
+              source={{ html: safeDecodeURIComponent(eventProperties.accessInfo) }}
               baseStyle={{
                 color: Theme.colors.darkBlue[900],
                 fontFamily: Theme.fonts.fontFamily.normal,

@@ -29,6 +29,8 @@ import { useOrdersStore } from '@store';
 import { shareOrder } from '@utils/orderDetailsHelpers';
 import { handleOrderStatusChange } from './helpers/orderPollingHelpers';
 import { useOrderPolling } from './hooks/useOrderPolling';
+import { usePurchaseTracking } from './hooks/usePurchaseTracking';
+import { useInAppReview } from './hooks/useInAppReview';
 
 import Spacer from '@components/Spacer';
 import OrderDetails from './OrderDetails';
@@ -57,7 +59,7 @@ const OrderDetailsScreen = ({ navigation }) => {
   const t = useT();
   const route = useRoute();
   const queryClient = useQueryClient();
-  const { contentId } = route.params as { contentId: string };
+  const { contentId, isFromCheckout } = route.params as { contentId: string; isFromCheckout?: boolean };
   const orderDetails = useOrdersStore((state) => state.orderDetails);
   const orderTickets = useOrdersStore((state) => state.orderTickets);
   const orderProducts = useOrdersStore((state) => state.orderProducts);
@@ -75,8 +77,6 @@ const OrderDetailsScreen = ({ navigation }) => {
   const orderStatus = useOrdersStore((state) => state.orderStatus);
   const isPending = orderDetails?.status === ORDER_STATUS.PENDING;
   const isCancelled = orderDetails?.status === ORDER_STATUS.CANCELLED;
-  const isCompleted = orderDetails?.status === ORDER_STATUS.COMPLETED;
-  const hasAllTicketsCancelled = orderTickets?.every((ticket) => ticket.status === ORDER_STATUS.CANCELLED);
   const isUnpaidServiceFee = orderDetails?.isUnpaidServiceFee;
   const isStreaming = orderDetails?.isStreaming;
   const hasProducts = (orderDetails?.totalProducts ?? 0) > 0;
@@ -86,6 +86,7 @@ const OrderDetailsScreen = ({ navigation }) => {
   const hasMasterCardCoupon = orderDetails?.hasMastercardCoupon ?? false;
   const isIrisPending = orderDetails?.hasPendingServiceFeePayment ?? false;
   const [isError, setIsError] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const previousStatusRef = useRef<string | null>(null);
   const isTransitioningRef = useRef(false);
   const isInitialMountRef = useRef(true);
@@ -100,6 +101,7 @@ const OrderDetailsScreen = ({ navigation }) => {
     mutationFn: () => getOrderDetails(contentId).then(mapOrderDetails),
     onSuccess: (data) => {
       setIsError(false);
+      setIsRefreshing(false);
       setContentId(contentId); // Track which order's data is in the store
       setOrderDetails(data);
       previousStatusRef.current = data?.status || null;
@@ -116,7 +118,10 @@ const OrderDetailsScreen = ({ navigation }) => {
         eventPropertiesMutation.mutate(data.eventId);
       }
     },
-    onError: () => setIsError(true),
+    onError: () => {
+      setIsError(true);
+      setIsRefreshing(false);
+    },
   });
 
   const orderTicketsMutation = useMutation({
@@ -198,6 +203,11 @@ const OrderDetailsScreen = ({ navigation }) => {
     }
   }, [fetchAllData, isStreaming, orderDetails]);
 
+  const handleRefresh = useCallback(() => {
+    setIsRefreshing(true);
+    refetchAll();
+  }, [refetchAll]);
+
   // Initial fetch on mount and when contentId changes
   useEffect(() => {
     isTransitioningRef.current = false;
@@ -223,8 +233,15 @@ const OrderDetailsScreen = ({ navigation }) => {
     };
   }, [navigation, refetchAll, clearOrderDetails]);
 
+  // Track purchase event when order is complete and coming from checkout
+  usePurchaseTracking({ contentId, isFromCheckout });
+
+  // Trigger in-app review for completed orders without unpaid service fee
+  useInAppReview();
+
   const {
     isLoading,
+    isTicketsLoading,
     showGovBanner,
     showStreamingBanner,
     showServiceFeeWarning,
@@ -233,9 +250,11 @@ const OrderDetailsScreen = ({ navigation }) => {
     showProductsCarousel,
     showMastercardBanner,
     showIrisPendingWarning,
+    showCalendarButton
   } = useOrderPolling({
     contentId,
     isStaleData,
+    isRefreshing,
     orderDetails,
     orderProducts,
     orderStatus,
@@ -285,9 +304,9 @@ const OrderDetailsScreen = ({ navigation }) => {
       <ScrollView
         style={styles.container}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={false} onRefresh={refetchAll} />}
+        refreshControl={<RefreshControl refreshing={false} onRefresh={handleRefresh} />}
       >
-        <OrderDetails isLoading={isLoading|| orderTickets.length === 0} />
+        <OrderDetails isLoading={isLoading} />
         <Spacer spacing={24} />
         {showMastercardBanner ? <MasterCard isLoading={isLoading} /> : null}
         {showGovBanner ? <GovWalletBanner /> : null}
@@ -296,7 +315,7 @@ const OrderDetailsScreen = ({ navigation }) => {
         {showPendingWarning ? <PendingWarning /> : null}
         {showDelayedTicketBanner ? <DelayedTicketDeliveryWarning isLoading={isLoading} /> : null}
         {showIrisPendingWarning ? <IrisWarning /> : null}
-        <TicketCarousel tickets={orderTickets || []} isLoading={isLoading || orderTickets.length === 0} />
+        <TicketCarousel tickets={orderTickets || []} isLoading={isTicketsLoading} />
         {showProductsCarousel ? <ProductCarousel products={orderProducts} /> : null}
         {showCalendarButton ? (
           <>

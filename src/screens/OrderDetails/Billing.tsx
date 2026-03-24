@@ -15,6 +15,7 @@ import Divider from '@components/Divider';
 import { MoreIcons } from '@components/icons';
 import AnimatedSpinner from '@components/spinners/AnimatedSpinner';
 import DrawerContent from './DrawerContent';
+import { PrimaryButton } from '@components/buttons';
 
 import { Theme } from '@theme';
 import { OrderDetailsToastTypes } from '../../constants/toast';
@@ -211,20 +212,13 @@ const Billing = ({ contentId, onClose }: { contentId: string; onClose: () => voi
           </View>
           {hasDownloadablePdf ? (
             <>
-              <Spacer spacing={8} />
-              <Pressable style={styles.simpleRow} onPress={() => setShowPdfOptions(true)}>
-                {({ pressed }) => (
-                  <>
-                    <MoreIcons
-                      name={'download'}
-                      color={pressed ? Theme.colors.purple[900] : Theme.colors.purple[500]}
-                      size={24}
-                    />
-                    <Spacer spacing={4} horizontal />
-                    <Text style={pressed ? styles.pressedText : styles.pressableText}>{t('Billing receipts')}</Text>
-                  </>
-                )}
-              </Pressable>
+              <Spacer spacing={24} />
+              <PrimaryButton
+                primaryLabel={t('Download receipts')}
+                onPress={() => setShowPdfOptions(true)}
+                iconName={'download'}
+                iconSize={20}
+              />
             </>
           ) : null}
         </>

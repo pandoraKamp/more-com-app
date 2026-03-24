@@ -5,6 +5,7 @@ import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
 import { OrderTicket } from '../../types/orderDetails';
+import { ORDER_STATUS } from '../../constants/orderDetails';
 
 const TicketDetails = ({
   ticket,
@@ -41,9 +42,15 @@ const TicketDetails = ({
           <Spacer spacing={4} />
         </>
       ) : null}
-      <Text style={sectionTitleStyle}>
-        {t('Zone/Discount')} <Text style={ticketTextStyle}>{ticket.zone}</Text>
-      </Text>
+      {ticket.arrivalTime !== '' && ticket.status !== ORDER_STATUS.CANCELLED ? (
+        <Text style={sectionTitleStyle}>
+          {t('Arrival Time')} <Text style={ticketTextStyle}>{ticket.arrivalTime}</Text>
+        </Text>
+      ) : (
+        <Text style={sectionTitleStyle}>
+          {t('Zone/Discount')} <Text style={ticketTextStyle}>{ticket.zone}</Text>
+        </Text>
+      )}
       <Spacer spacing={4} />
       <Text style={sectionTitleStyle}>
         {t('Section')} <Text style={ticketTextStyle}>{ticket.section}</Text>

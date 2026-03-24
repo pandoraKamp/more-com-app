@@ -16,6 +16,7 @@ interface MutationWithTrigger extends MutationState {
 interface UseOrderPollingParams {
   contentId: string;
   isStaleData: boolean;
+  isRefreshing: boolean;
   orderDetails: OrderDetails | null;
   orderProducts: OrderProduct[] | null;
   orderStatus: OrderStatusInfo | null;
@@ -41,6 +42,7 @@ interface UseOrderPollingParams {
 
 interface UseOrderPollingResult {
   isLoading: boolean;
+  isTicketsLoading: boolean;
   showGovBanner: boolean;
   showStreamingBanner: boolean;
   showServiceFeeWarning: boolean;
@@ -57,6 +59,7 @@ const POLLING_INTERVAL_MS = 5000;
 export const useOrderPolling = ({
   contentId,
   isStaleData,
+  isRefreshing,
   orderDetails,
   orderProducts,
   orderStatus,
@@ -90,10 +93,12 @@ export const useOrderPolling = ({
   const areProductsEnabled = orderStatus?.areProductsEnabled ?? false;
 
   // Match website's shouldPoll logic (lines 275-280)
+  // Also poll for delayed ticket delivery orders until tickets are ready
   const shouldPoll =
     status === ORDER_STATUS.IN_PROGRESS ||
     status === ORDER_STATUS.PENDING ||
-    (status === ORDER_STATUS.COMPLETED && (!areTicketsEnabled || !areProductsEnabled));
+    (status === ORDER_STATUS.COMPLETED && (!areTicketsEnabled || !areProductsEnabled)) ||
+    (status === ORDER_STATUS.COMPLETED && hasDelayedTicketDelivery);
 
   // Reset polling state when contentId changes (navigating to a new order)
   useEffect(() => {
@@ -108,8 +113,8 @@ export const useOrderPolling = ({
 
   // Polling logic matching website's OrderDetails.jsx (lines 260-333)
   // Skip polling entirely for unpaid service fee orders
-  // Continue polling when: IN, PE, or CO with tickets/products not yet enabled
-  // Stop polling when: CO with both tickets AND products enabled, or CN
+  // Continue polling when: IN, PE, CO with tickets/products not yet enabled, or delayed ticket delivery
+  // Stop polling when: CO with both tickets AND products enabled (and no delayed delivery), or CN
   // When polling stops after having polled, refetch all data (lines 286-326)
   useEffect(() => {
     // Skip polling for unpaid service fee orders (matches website line 331-333)
@@ -212,27 +217,16 @@ export const useOrderPolling = ({
   if (allQueriesSettled && isTransitioningRef.current) {
     isTransitioningRef.current = false;
   }
-
-  // Only show skeleton on initial load (no data yet) or if data is stale (from different order)
-  const isInitialLoad = !orderDetails || isStaleData;
-
-  // Order is actively being processed (IN status) - tickets being generated
-  // PE (Pending) orders have details available, just waiting for payment - don't show skeleton
-  // Unpaid service fee orders (IN status but isUnpaidServiceFee=true) show details with warning, not skeleton
   const isOrderBeingProcessed = status === ORDER_STATUS.IN_PROGRESS && !isUnpaidServiceFee;
-
-  // Show loading skeleton when:
-  // 1. Initial load and queries not settled yet
-  // 2. Order is being processed (status IN only) - tickets aren't ready yet
-  // 3. Transitioning between states (e.g., in progress -> completed)
-  // 4. Streaming event but streaming info hasn't settled yet
-  // Note: PE (Pending) orders show order details with pending warning, not skeleton
-  const isLoading =
-    (isInitialLoad && !allQueriesSettled) ||
+  const isLoading = !orderDetails || isStaleData || isRefreshing;
+  const hasTickets = tickets && tickets.length > 0;
+  const isTicketsLoading =
+    isLoading ||
     isOrderBeingProcessed ||
     isTransitioningRef.current ||
-    (isStreaming && !isStreamingSettled) ||
-    isPrimaryLoading;
+    orderTicketsMutation.isPending ||
+    !hasTickets;
+  const hasProductsData = orderProducts && orderProducts.length > 0;
   const isCompleted = orderDetails?.status === ORDER_STATUS.COMPLETED;
   const hasAllTicketsCancelled = tickets?.every((ticket) => ticket.status === ORDER_STATUS.CANCELLED);
   const showGovBanner = !isLoading && hasGovWallet;
@@ -240,12 +234,14 @@ export const useOrderPolling = ({
   const showServiceFeeWarning = !isLoading && isUnpaidServiceFee;
   const showPendingWarning = !isLoading && isPending;
   const showDelayedTicketBanner = hasDelayedTicketDelivery && !isCancelled && !isPending;
-  const showProductsCarousel = !isLoading && !!(orderProducts && orderProducts.length > 0);
+  // Show products carousel only when both tickets and products are ready (appear together)
+  const showProductsCarousel = !isTicketsLoading && !!hasProductsData;
   const showMastercardBanner = !isLoading && hasMasterCardCoupon;
   const showIrisPendingWarning = !isLoading && isIrisPending;
   const showCalendarButton = !isLoading && isCompleted && !hasAllTicketsCancelled && !isUnpaidServiceFee;
   return {
     isLoading,
+    isTicketsLoading,
     showGovBanner,
     showStreamingBanner,
     showServiceFeeWarning,

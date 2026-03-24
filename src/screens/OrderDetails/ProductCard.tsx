@@ -14,7 +14,7 @@ import BarcodeDisplay from './BarcodeDisplay';
 import { Theme } from '@theme';
 import { ORDER_STATUS } from '../../constants/orderDetails';
 
-const placeholder = require('../../../assets/images/barcode_placeholder.png');
+const placeholder = require('../../../assets/images/product_placeholder.png');
 
 interface ProductCardProps {
   product: OrderProduct;
@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
     color: Theme.colors.grey[700],
   },
   imageContainer: { alignItems: 'center', minHeight: 83 },
-  image: { width: '100%', height: 132 },
+  image: { width: '100%', height: 88 },
 });
 
 export default ProductCard;

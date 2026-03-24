@@ -1,3 +1,4 @@
+import { CommonActions } from '@react-navigation/native';
 import { WebView } from 'react-native-webview';
 import CookieManager from '@react-native-cookies/cookies';
 import Config from 'react-native-config';
@@ -168,6 +169,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const targetNormalizedUrl = useRef<string>('');
   const wasOnReservationPage = useRef(false);
   const wasOnCheckoutPage = useRef(false);
+  const hasVisitedCheckoutPage = useRef(false); // Tracks if user visited checkout during this session (persists across early returns)
   const shouldExitOnNextBack = useRef(false);
   const navigationHistory = useRef<Array<{ url: string; timestamp: number }>>([]);
   const lastReservationToEventTime = useRef<number>(0);
@@ -296,6 +298,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         shouldExitOnNextBack.current = false;
         wasOnReservationPage.current = false;
         wasOnCheckoutPage.current = false;
+        hasVisitedCheckoutPage.current = false;
         lastReservationToEventTime.current = 0;
         navigationHistory.current = [];
         isNavigatingBack.current = false;
@@ -788,6 +791,18 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
           onNavigationStateChange={async (e) => {
             console.log(e.url);
 
+            // Track checkout URLs BEFORE any early returns (so we capture viva/payment URLs even if skipped)
+            const isCheckoutRelatedUrl =
+              e.url.includes('payment') ||
+              e.url.includes('vivapayments.com') ||
+              e.url.includes('viva.com') ||
+              e.url.includes('handle-service-fee') ||
+              e.url.includes('pay.ashx') ||
+              e.url.includes('process.ashx');
+            if (isCheckoutRelatedUrl) {
+              hasVisitedCheckoutPage.current = true;
+            }
+
             // Skip navigation updates for certain URLs (queue-it, payment, etc.)
             // Check this FIRST to avoid unnecessary state updates
             if (shouldSkipNavigationUpdate(e.url)) {
@@ -1036,15 +1051,64 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
                 return;
               }
 
+              // Check if any URL in navigation history was a checkout/payment page
+              // This handles cases where there are intermediate redirects between payment and order-history
+              const isCheckoutUrlInHistory = (url: string) =>
+                url.includes('payment') ||
+                url.includes('vivapayments.com') ||
+                url.includes('viva.com') ||
+                url.includes('handle-service-fee') ||
+                url.includes('pay.ashx') ||
+                url.includes('process.ashx');
+
+              // Check hasVisitedCheckoutPage ref (captures URLs that were skipped by early return like viva)
+              const comingFromCheckout =
+                hasVisitedCheckoutPage.current ||
+                isCheckoutUrlInHistory(currentUrl) ||
+                navigationHistory.current.some((entry) => isCheckoutUrlInHistory(entry.url));
+
               console.log('[EventDetails] Intercepting order details, navigating to native OrderDetailsScreen:', {
                 contentId,
                 fromUrl: e.url,
-                wasOnCheckoutPage: wasOnCheckoutPage.current,
-                isFromCheckout,
+                previousUrl: currentUrl,
+                hasVisitedCheckoutPage: hasVisitedCheckoutPage.current,
+                navigationHistory: navigationHistory.current.map((h) => h.url),
+                comingFromCheckout,
               });
+
+              // Reset the checkout tracking after using it
+              hasVisitedCheckoutPage.current = false;
               lastInterceptedOrderId.current = contentId;
               webViewRef.current?.stopLoading();
-              navigation.push('OrderDetailsScreen', { contentId });
+              navigation.dispatch(
+                CommonActions.reset({
+                  index: 0,
+                  routes: [
+                    {
+                      name: 'App',
+                      state: {
+                        index: 3,
+                        routes: [
+                          { name: 'HomeStack' },
+                          { name: 'FavouritesStack' },
+                          { name: 'SearchStack' },
+                          {
+                            name: 'OrdersStack',
+                            state: {
+                              routes: [
+                                { name: 'Orders' },
+                                { name: 'OrderDetailsScreen', params: { contentId, isFromCheckout: comingFromCheckout } },
+                              ],
+                              index: 1,
+                            },
+                          },
+                          { name: 'ProfileStack' },
+                        ],
+                      },
+                    },
+                  ],
+                }),
+              );
               setCurrentUrl(url);
               setShowLoader(false);
               return;

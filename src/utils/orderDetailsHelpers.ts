@@ -10,6 +10,31 @@ import { TOAST_TYPES } from '@components/toasts/toastTypes';
 import { useOrdersStore, useUserStore } from '@store';
 
 /**
+ * Format event date/time with custom time and arrival time support
+ */
+export const formatEventDateTime = (params: {
+  eventDateTime: string;
+  language: string;
+  customTime?: string;
+  customDate?: string;
+  arrivalTime?: string;
+}): string => {
+  const { eventDateTime, language, customTime, customDate, arrivalTime } = params;
+
+  if (customTime) {
+    return customDate
+      ? `${customDate}, ${customTime}`
+      : `${dayjs(eventDateTime).locale(language).format('ddd DD MMM YYYY')}, ${customTime}`;
+  }
+
+  if (arrivalTime !== '') {
+    return dayjs(eventDateTime).locale(language).format('ddd DD MMM YYYY');
+  }
+
+  return dayjs(eventDateTime).locale(language).format('ddd DD MMM YYYY, HH:mm');
+};
+
+/**
  * Add event to device calendar
  */
 export const addToCalendar = async (orderDetails: OrderDetails): Promise<boolean> => {
@@ -102,20 +127,19 @@ export const shareOrder = async (orderDetails: OrderDetails, tickets: any[]) => 
     const ticketCount = tickets.length;
     const productCount = orderDetails.totalProducts ?? 0;
     const totalTickets = ticketCount > 1 ? `${ticketCount} tickets` : '1 ticket';
-    const totalProducts = productCount > 1 ? `${productCount} products` : '1 product';
+    const totalProducts = productCount > 1 ? `${productCount} products` : productCount === 1 ? '1 product' : '';
     const contentId = tickets[0]?.contentId;
     const url = `https://more.com/order-details/${contentId}`;
+    const formattedDateTime = formatEventDateTime({
+      eventDateTime: orderDetails.eventDateTime,
+      language,
+      customTime: orderDetails.customTime,
+      customDate: orderDetails.customDate,
+    });
+
     const message = `
 🎟️ My Tickets - ${orderDetails.eventName}
-📅 ${
-      orderDetails.customTime
-        ? orderDetails.customDate
-          ? `${orderDetails?.customDate}, ${orderDetails.customTime}`
-          : `${dayjs(orderDetails.eventDateTime).locale(language).format('ddd DD MMM YYYY')}, ${
-              orderDetails.customTime
-            }`
-        : dayjs(orderDetails.eventDateTime).locale(language).format('ddd DD MMM YYYY, HH:mm')
-    }
+📅 ${formattedDateTime}
 📍 ${orderDetails.venueName}
 ${orderDetails.venueAddress}, ${orderDetails.venueCity}
 🎫 ${totalTickets}${totalProducts ? `, ${totalProducts}` : ''}

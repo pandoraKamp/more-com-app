@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { View, SectionList, StyleSheet, RefreshControl } from 'react-native';
+import { View, SectionList, StyleSheet, RefreshControl, Platform, ActivityIndicator } from 'react-native';
 import { useT } from '@transifex/react';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import Toast from 'react-native-toast-message';
@@ -213,12 +213,19 @@ const HomeScreen = () => {
 
   return (
     <SafeView style={styles.container}>
+      {/* Custom refresh indicator for iOS - positioned absolutely */}
+      {Platform.OS === 'ios' && isRefetching && (
+        <View style={[styles.refreshIndicator, { top: safeAreaTop + 20 }]}>
+          <ActivityIndicator size="small" color={Theme.colors.purple[500]} />
+        </View>
+      )}
       <SafeView style={{ flex: 1 }}>
         {selectedCountry === 'GR' ? (
           <SectionList
             ref={sectionRef}
             stickySectionHeadersEnabled={false}
             showsVerticalScrollIndicator={false}
+            scrollEventThrottle={16}
             sections={[
               { id: 'carousel', title: '', data: [''] },
               { id: 'popular', title: t('Popular'), data: [''], events: popularEvents },
@@ -239,7 +246,7 @@ const HomeScreen = () => {
             }
             ListHeaderComponent={SectionListHeader}
             ListFooterComponent={SectionListFooter}
-            contentContainerStyle={{ flexGrow: 1 }}
+            contentContainerStyle={{ flexGrow: 1, paddingTop: Platform.OS === 'ios' ? 20 : 0 }}
             removeClippedSubviews={false}
             maxToRenderPerBatch={20}
             windowSize={25}
@@ -258,11 +265,11 @@ const HomeScreen = () => {
             onEndReachedThreshold={0.25}
             refreshControl={
               <RefreshControl
-                refreshing={isRefetching}
+                refreshing={Platform.OS === 'ios' ? false : isRefetching}
                 onRefresh={refetchAllData}
-                tintColor={Theme.colors.purple[500]}
+                tintColor="transparent"
                 colors={[Theme.colors.purple[500]]}
-                progressViewOffset={safeAreaTop + 24}
+                progressViewOffset={safeAreaTop + 48}
               />
             }
           />
@@ -271,6 +278,7 @@ const HomeScreen = () => {
             ref={sectionRef}
             stickySectionHeadersEnabled={false}
             showsVerticalScrollIndicator={false}
+            scrollEventThrottle={16}
             sections={foreignSections}
             keyExtractor={(item, index) => `${item}-${index}`}
             renderItem={({ section: { events, id } }) =>
@@ -298,11 +306,11 @@ const HomeScreen = () => {
             }}
             refreshControl={
               <RefreshControl
-                refreshing={isRefetching}
+                refreshing={Platform.OS === 'ios' ? false : isRefetching}
                 onRefresh={refetchAllData}
-                tintColor={Theme.colors.purple[500]}
+                tintColor="transparent"
                 colors={[Theme.colors.purple[500]]}
-                progressViewOffset={safeAreaTop + 24}
+                progressViewOffset={safeAreaTop + 48}
               />
             }
           />
@@ -316,6 +324,13 @@ const HomeScreen = () => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Theme.colors.grey[300] },
+  refreshIndicator: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    zIndex: 999,
+    alignItems: 'center',
+  },
 });
 
 export default HomeScreen;

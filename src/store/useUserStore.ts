@@ -65,6 +65,8 @@ type UserStore = {
   setHasRespondedToTracking: (responded: boolean) => void;
   hasLoggedExistingLocationPermission: boolean;
   setHasLoggedExistingLocationPermission: (logged: boolean) => void;
+  hasRequestedAppReview: boolean;
+  setHasRequestedAppReview: (requested: boolean) => void;
   resetUserStore: () => void;
 };
 
@@ -115,6 +117,8 @@ export const useUserStore = create<UserStore>()(
         setHasRespondedToTracking: (responded) => set({ hasRespondedToTracking: responded }),
         hasLoggedExistingLocationPermission: false,
         setHasLoggedExistingLocationPermission: (logged) => set({ hasLoggedExistingLocationPermission: logged }),
+        hasRequestedAppReview: false,
+        setHasRequestedAppReview: (requested) => set({ hasRequestedAppReview: requested }),
         resetUserStore: () =>
           set((state) => ({
             ...state,
@@ -154,6 +158,7 @@ export const useUserStore = create<UserStore>()(
         quickPin,
         hasRespondedToTracking,
         hasLoggedExistingLocationPermission,
+        hasRequestedAppReview,
         currentUrl,
       }) => ({
         user,
@@ -170,6 +175,7 @@ export const useUserStore = create<UserStore>()(
         quickPin,
         hasRespondedToTracking,
         hasLoggedExistingLocationPermission,
+        hasRequestedAppReview,
         currentUrl,
       }),
     },

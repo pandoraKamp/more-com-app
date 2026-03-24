@@ -123,7 +123,7 @@ export default function MainNavigator() {
     ) {
       return {};
     }
-    return { display: 'none' };
+    return { display: 'none' as const };
   };
 
   return (
@@ -137,7 +137,7 @@ export default function MainNavigator() {
         tabBarStyle: [
           styles.tabBarContainer,
           tabBarVisibility(route, isAuthenticated),
-          { height: Platform.OS === 'ios' ? 88 : 76 },
+          { height: Platform.OS === 'ios' ? 88 : 52 + insets.bottom },
         ],
         tabBarItemStyle: styles.itemContainer,
         tabBarActiveTintColor: Theme.colors.purple[500],

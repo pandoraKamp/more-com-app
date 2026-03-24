@@ -105,6 +105,7 @@ export const mapOrderTickets = (data: any[]): OrderTicket[] => {
     contentId: ticket.contentId || ticket.ContentId || '',
     imageUrl: ticket.imageUrl || ticket.ImageUrl || '',
     customDate: ticket.customDate || ticket.CustomDate || '',
+    arrivalTime: ticket.arrivalTime || ticket.ArrivalTime || '',
     customTime: ticket.customTime || ticket.CustomTime || '',
     isGovWalletEnabled: ticket.isGovWalletEnabled ?? ticket.IsGovWalletEnabled ?? false,
     govStatus: ticket.govStatus || ticket.GovStatus || '',

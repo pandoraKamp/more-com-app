@@ -88,6 +88,7 @@ export interface OrderTicket {
   imageUrl: string;
   customDate: string;
   customTime: string;
+  arrivalTime: string;
   isGovWalletEnabled: boolean;
   govStatus: string;
   isDeliveryAllowed: boolean;

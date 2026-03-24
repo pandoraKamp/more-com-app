@@ -53,18 +53,18 @@ const PrimaryButton = (props: Props) => {
       onPress={onPress}
     >
       <View style={rowStyle}>
-        {iconName ? (
-          <>
-            <MoreIcons name={iconName} size={iconSize} color={Theme.colors.white} />
-            <Spacer spacing={8} horizontal/>
-          </>
-        ) : null}
+        {}
         <Text style={styles.label}>{t(primaryLabel)}</Text>
         {isLoading ? (
           <View style={{ height: 18 }}>
             <Spacer spacing={8} horizontal />
             <AnimatedSpinner />
           </View>
+        ) : iconName ? (
+          <>
+            <Spacer spacing={4} horizontal />
+            <MoreIcons name={iconName} size={iconSize} color={Theme.colors.white} />
+          </>
         ) : null}
       </View>
     </Pressable>

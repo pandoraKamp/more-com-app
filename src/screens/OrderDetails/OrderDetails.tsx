@@ -9,7 +9,6 @@ import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
 import { ORDER_STATUS } from '../../constants/orderDetails';
-import { OrderTicket } from '../../types/orderDetails';
 
 const Tickets = ({ tickets, products }: { tickets: number; products: number }) => {
   const { fontScale } = useUserStore();
@@ -34,13 +33,16 @@ const Tickets = ({ tickets, products }: { tickets: number; products: number }) =
     </View>
   );
 };
-const OrderStatus = ({ status }: { status: string; }) => {
+const OrderStatus = ({ status }: { status: string }) => {
   const t = useT();
   const tickets = useOrdersStore()?.orderDetails?.ticketsCount || 0;
   const products = useOrdersStore()?.orderDetails?.productsCount || 0;
+  const pendingTickets = useOrdersStore()?.orderDetails?.pendingTicketsCount || 0;
+  const pendingProducts = useOrdersStore()?.orderDetails?.pendingProductsCount || 0;
   const hasDelayedTicketDelivery =
     useOrdersStore((state) => state.orderTickets?.some((ticket) => !ticket.isDeliveryAllowed)) ?? false;
   const isIrisPending = useOrdersStore()?.orderDetails?.hasPendingServiceFeePayment ?? false;
+  const hasUnpaidServiceFee = useOrdersStore()?.orderDetails?.isUnpaidServiceFee ?? false;
 
   if (status === ORDER_STATUS.COMPLETED && hasDelayedTicketDelivery) {
     return (
@@ -58,22 +60,26 @@ const OrderStatus = ({ status }: { status: string; }) => {
     );
   }
 
+  if (status === ORDER_STATUS.IN_PROGRESS && hasUnpaidServiceFee) {
+    return (
+      <View style={styles.pendingContainer}>
+        <Text style={styles.whiteText}>{t('Pending payment')}</Text>
+      </View>
+    );
+  }
+
   switch (status) {
     case ORDER_STATUS.COMPLETED:
       return <Tickets tickets={tickets} products={products} />;
+    case ORDER_STATUS.IN_PROGRESS:
+      return <Tickets tickets={pendingTickets} products={pendingProducts} />;
     case ORDER_STATUS.CANCELLED:
       return (
         <View style={styles.canceledContainer}>
-          <Text style={styles.whiteText}>{t('Canceled')}</Text>
+          <Text style={styles.whiteText}>{t('Cancelled')}</Text>
         </View>
       );
     case ORDER_STATUS.PENDING:
-      return (
-        <View style={styles.pendingContainer}>
-          <Text style={styles.whiteText}>{t('Pending payment')}</Text>
-        </View>
-      );
-    case ORDER_STATUS.IN_PROGRESS:
       return (
         <View style={styles.pendingContainer}>
           <Text style={styles.whiteText}>{t('Pending payment')}</Text>

@@ -1,10 +1,11 @@
 import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import DashedLine from 'react-native-dashed-line';
-import dayjs from 'dayjs';
 import { Config } from 'react-native-config';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+
 import { useAuthStore, useOrdersStore, useUserStore } from '@store';
+import { formatEventDateTime } from '@utils/orderDetailsHelpers';
 
 import ItemCard from '@components/ItemCard';
 import ItemHeader from '@components/ItemHeader';
@@ -72,13 +73,13 @@ const TicketCard = ({
         </Pressable>
         <View style={{ flexGrow: 1 }} />
         <OrderListItemRow
-          title={
-            ticket.customTime
-              ? ticket?.customDate
-                ? `${ticket?.customDate}, ${ticket.customTime}`
-                : `${dayjs(ticket.eventDateTime).locale(language).format('ddd DD MMM YYYY')}, ${ticket.customTime}`
-              : dayjs(ticket.eventDateTime).locale(language).format('ddd DD MMM YYYY, HH:mm')
-          }
+          title={formatEventDateTime({
+            eventDateTime: ticket.eventDateTime,
+            language,
+            customTime: ticket.customTime,
+            customDate: ticket.customDate,
+            arrivalTime: ticket.arrivalTime,
+          })}
           icon={'calendar'}
         />
         <OrderListItemRow title={ticket.location} icon={'location-marker'} />
