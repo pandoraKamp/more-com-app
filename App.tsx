@@ -26,6 +26,7 @@ import {
   initializeAnalytics,
   initializeFacebookSDK,
   initializeClarity,
+  initializeTikTokSDK,
 } from './src/helpers/sdkInitializers';
 import './src/config/dayjsConfig'; // Initialize dayjs with locales
 import { getToastConfig } from '@components/toasts/toastConfig';
@@ -289,10 +290,12 @@ function App(): React.JSX.Element {
         // Add additional delay after interactions complete
         setTimeout(() => {
           initializeFacebookSDK();
+          initializeTikTokSDK(user?.userName);
         }, 1000);
       });
     } else {
       initializeFacebookSDK();
+      initializeTikTokSDK(user?.userName);
     }
   }, []);
 

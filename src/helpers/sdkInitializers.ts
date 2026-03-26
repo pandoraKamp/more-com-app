@@ -7,6 +7,7 @@ import { Platform } from 'react-native';
 
 import { initializeCampaignTracking, logEventWithAttribution } from '@utils/CampaignAttribution';
 import { trackGoogleAdsInstall } from '@utils/GoogleAdsTracking';
+import TikTokEvents from '@utils/TikTokEventsLogger';
 import { getVersion } from 'react-native-device-info';
 
 // MMKV storage for Meta SDK
@@ -304,5 +305,54 @@ export const initializeClarity = async (
     console.log('Clarity tracking disabled in development mode');
   } else {
     console.warn('Clarity App ID not found in environment variables');
+  }
+};
+
+/**
+ * Initialize TikTok Business SDK for pixel tracking
+ * Uses react-native-tiktok-business for native SDK integration
+ *
+ * @param userName - Optional username for user identification
+ */
+export const initializeTikTokSDK = async (userName?: string): Promise<boolean> => {
+  const tiktokAppId = Config.TIKTOK_APP_ID;
+
+  if (!tiktokAppId) {
+    if (__DEV__) {
+      console.log('🟡 [TikTok SDK] TIKTOK_APP_ID not found in environment variables - SDK not initialized');
+    }
+    return false;
+  }
+
+  try {
+    // Get the app bundle ID / package name
+    const appId = Platform.OS === 'ios' ? 'com.more.morecom' : 'com.more.morecom';
+
+    // Initialize TikTok SDK
+    const success = await TikTokEvents.initialize(appId, tiktokAppId, __DEV__);
+
+    if (!success) {
+      console.warn('🟡 [TikTok SDK] Failed to initialize');
+      return false;
+    }
+
+    // Request tracking authorization on iOS (after ATT)
+    if (Platform.OS === 'ios') {
+      await TikTokEvents.requestTrackingAuthorization();
+    }
+
+    // Identify user if available
+    if (userName) {
+      await TikTokEvents.identify(userName);
+      if (__DEV__) {
+        console.log(`🔵 [TikTok SDK] User identified: ${userName}`);
+      }
+    }
+
+    console.log('✅ TikTok SDK initialized successfully');
+    return true;
+  } catch (error) {
+    console.error('❌ Error initializing TikTok SDK:', error);
+    return false;
   }
 };
