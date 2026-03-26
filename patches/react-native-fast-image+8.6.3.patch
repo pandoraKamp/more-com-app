@@ -1,0 +1,23 @@
+diff --git a/node_modules/react-native-fast-image/android/src/main/java/com/dylanvann/fastimage/FastImageViewManager.java b/node_modules/react-native-fast-image/android/src/main/java/com/dylanvann/fastimage/FastImageViewManager.java
+index c7a7954..d1b57a2 100644
+--- a/node_modules/react-native-fast-image/android/src/main/java/com/dylanvann/fastimage/FastImageViewManager.java
++++ b/node_modules/react-native-fast-image/android/src/main/java/com/dylanvann/fastimage/FastImageViewManager.java
+@@ -24,6 +24,7 @@ import com.facebook.react.uimanager.annotations.ReactProp;
+ import com.facebook.react.uimanager.events.RCTEventEmitter;
+ import com.facebook.react.views.imagehelper.ResourceDrawableIdHelper;
+ 
++import java.util.ArrayList;
+ import java.util.List;
+ import java.util.Map;
+ import java.util.WeakHashMap;
+@@ -116,7 +117,9 @@ class FastImageViewManager extends SimpleViewManager<FastImageViewWithUrl> imple
+     public void onProgress(String key, long bytesRead, long expectedLength) {
+         List<FastImageViewWithUrl> viewsForKey = VIEWS_FOR_URLS.get(key);
+         if (viewsForKey != null) {
+-            for (FastImageViewWithUrl view : viewsForKey) {
++            // Create a copy to avoid ConcurrentModificationException
++            List<FastImageViewWithUrl> viewsCopy = new ArrayList<>(viewsForKey);
++            for (FastImageViewWithUrl view : viewsCopy) {
+                 WritableMap event = new WritableNativeMap();
+                 event.putInt("loaded", (int) bytesRead);
+                 event.putInt("total", (int) expectedLength);

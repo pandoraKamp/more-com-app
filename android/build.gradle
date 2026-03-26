@@ -36,12 +36,21 @@ buildscript {
 apply plugin: "com.facebook.react.rootproject"
 
 // Force one NDK for all modules and resolution strategy for play-services-location
+// Also enforce ABI filters to exclude 32-bit architectures (CRASH-002 fix)
 subprojects { subproject ->
     subproject.plugins.withId("com.android.application") {
         subproject.android.ndkVersion "27.1.12297006"
     }
     subproject.plugins.withId("com.android.library") {
         subproject.android.ndkVersion "27.1.12297006"
+        // Enforce ABI filters on all native library modules
+        subproject.android {
+            defaultConfig {
+                ndk {
+                    abiFilters "arm64-v8a", "x86_64"
+                }
+            }
+        }
     }
 
     subproject.configurations.all { configuration ->

@@ -51,44 +51,11 @@ class MainApplication : Application(), ReactApplication {
   override val reactHost: ReactHost
     get() = getDefaultReactHost(applicationContext, reactNativeHost)
  
-  init {
-    // Configure OkHttp BEFORE anything else - must be done in init block
-    try {
-      val loggingInterceptor = HttpLoggingInterceptor { message ->
-        Log.d("OkHttp", message)
-      }.apply {
-        level = HttpLoggingInterceptor.Level.BODY
-      }
-
-      // Create a trust manager that trusts all certificates (DEBUG ONLY)
-      val trustAllCerts = arrayOf<TrustManager>(object : X509TrustManager {
-        override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) {}
-        override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) {}
-        override fun getAcceptedIssuers(): Array<X509Certificate> = arrayOf()
-      })
-
-      val sslContext = SSLContext.getInstance("TLS")
-      sslContext.init(null, trustAllCerts, java.security.SecureRandom())
-
-      val client = OkHttpClient.Builder()
-        .addInterceptor(loggingInterceptor)
-        .sslSocketFactory(sslContext.socketFactory, trustAllCerts[0] as X509TrustManager)
-        .hostnameVerifier { _, _ -> true }
-        .cookieJar(ReactCookieJarContainer())
-        .connectTimeout(30, TimeUnit.SECONDS)
-        .readTimeout(30, TimeUnit.SECONDS)
-        .writeTimeout(30, TimeUnit.SECONDS)
-        .build()
-
-      OkHttpClientProvider.setOkHttpClientFactory { client }
-      Log.d("MainApplication", "Custom OkHttpClient configured successfully in init block")
-    } catch (e: Exception) {
-      Log.e("MainApplication", "Error configuring OkHttpClient in init block", e)
-    }
-  }
-
   override fun onCreate() {
     super.onCreate()
+
+    // Configure OkHttp early in onCreate (moved from init block to fix CRASH-003)
+    configureOkHttp()
 
     // Initialize Firebase manually AFTER AGConnect with explicit options from google-services.json
     try {
@@ -141,5 +108,46 @@ class MainApplication : Application(), ReactApplication {
     )
     MapsInitializer.setApiKey("DAEDAN6sTgwKhSQqolM7Pht0aUmmd3ft3KZbEuoOywPbyv5kJbU4aWraYUkFRKykKr8DO77cOYR8rC5RDjS94JVh6qmO6638Pi1TTQ==");
     MapsInitializer.initialize(this, "DAEDAN6sTgwKhSQqolM7Pht0aUmmd3ft3KZbEuoOywPbyv5kJbU4aWraYUkFRKykKr8DO77cOYR8rC5RDjS94JVh6qmO6638Pi1TTQ==");
+  }
+
+  /**
+   * Configure OkHttp client for React Native network requests.
+   * Moved from init{} block to onCreate() to fix CRASH-003 (SIGABRT at startup).
+   * The init block was causing race conditions with other native initializations.
+   */
+  private fun configureOkHttp() {
+    try {
+      val loggingInterceptor = HttpLoggingInterceptor { message ->
+        Log.d("OkHttp", message)
+      }.apply {
+        level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE
+      }
+
+      // Create a trust manager that trusts all certificates (DEBUG ONLY)
+      val trustAllCerts = arrayOf<TrustManager>(object : X509TrustManager {
+        override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) {}
+        override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) {}
+        override fun getAcceptedIssuers(): Array<X509Certificate> = arrayOf()
+      })
+
+      val sslContext = SSLContext.getInstance("TLS")
+      sslContext.init(null, trustAllCerts, java.security.SecureRandom())
+
+      val client = OkHttpClient.Builder()
+        .addInterceptor(loggingInterceptor)
+        .sslSocketFactory(sslContext.socketFactory, trustAllCerts[0] as X509TrustManager)
+        .hostnameVerifier { _, _ -> true }
+        .cookieJar(ReactCookieJarContainer())
+        .connectTimeout(30, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .writeTimeout(30, TimeUnit.SECONDS)
+        .build()
+
+      OkHttpClientProvider.setOkHttpClientFactory { client }
+      Log.d("MainApplication", "Custom OkHttpClient configured successfully")
+    } catch (e: Exception) {
+      Log.e("MainApplication", "Error configuring OkHttpClient", e)
+      // Don't crash the app if OkHttp config fails - React Native will use defaults
+    }
   }
 }

@@ -30,6 +30,8 @@ const HomeCarousel = (props: Props) => {
   const { width: screenWidth } = Dimensions.get('window');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loadedImages, setLoadedImages] = useState<Set<string>>(new Set());
+  // Use ref to track loaded images for stable callback (prevents infinite loop in onLoadEnd)
+  const loadedImagesRef = useRef<Set<string>>(new Set());
   const skeletonItems = ['skeleton-1', 'skeleton-2', 'skeleton-3'];
   const { selectedLanguage, selectedCountry } = useUserStore();
   const data = isLoading ? skeletonItems : campaignEvents;
@@ -84,12 +86,11 @@ const HomeCarousel = (props: Props) => {
       const isImageLoaded = loadedImages.has(item);
 
       const handleImageLoad = () => {
-        if (!isImageLoaded) {
-          setLoadedImages((prev) => {
-            const newSet = new Set(prev);
-            newSet.add(item);
-            return newSet;
-          });
+        // Use ref to check if already loaded (prevents infinite loop)
+        // The ref check is stable and doesn't cause re-renders
+        if (!loadedImagesRef.current.has(item)) {
+          loadedImagesRef.current.add(item);
+          setLoadedImages((prev) => new Set(prev).add(item));
         }
       };
 
@@ -105,7 +106,7 @@ const HomeCarousel = (props: Props) => {
         />
       );
     },
-    [events, loadedImages, isLoading, selectedLanguage, selectedCountry, isDragging, handleBannerClick],
+    [events, loadedImages, selectedLanguage, selectedCountry, isDragging, handleBannerClick],
   );
 
   if (events.ids.length === 0 && !isLoading) return null;
