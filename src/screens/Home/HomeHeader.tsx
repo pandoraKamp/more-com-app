@@ -1,10 +1,10 @@
-import { Image, Platform, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Platform, StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { useMemo } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
-import { useUserStore } from '@store';
+import { useUserStore, useEventStore } from '@store';
 import { toDisplay } from '../../helpers/getDisplayName';
 
 import Spacer from '@components/Spacer';
@@ -23,6 +23,7 @@ const HomeHeader = (props: HomeHeaderProps) => {
   const { isLoading } = props;
   const t = useT();
   const { user } = useUserStore();
+  const { isRefetching } = useEventStore();
   const { top } = useSafeAreaInsets();
 
   const welcomeMessage = useMemo(() => {
@@ -57,6 +58,11 @@ const HomeHeader = (props: HomeHeaderProps) => {
       <Spacer spacing={top} />
       <Image source={homepage_gradient} style={styles.image} resizeMode="contain" />
       <Spacer spacing={20} />
+      {Platform.OS === 'ios' && isRefetching && (
+        <View style={[styles.refreshIndicator, { top: top }]}>
+          <ActivityIndicator size="small" color={Theme.colors.purple[500]} />
+        </View>
+      )}
       <>
         {isLoading ? (
           <SkeletonContent
@@ -88,6 +94,13 @@ const HomeHeader = (props: HomeHeaderProps) => {
 const styles = StyleSheet.create({
   header: {
     paddingHorizontal: 16,
+  },
+  refreshIndicator: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    zIndex: 100,
   },
   headerRow: {
     paddingRight: 16,

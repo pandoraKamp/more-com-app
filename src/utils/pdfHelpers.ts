@@ -270,26 +270,34 @@ export const downloadPDF = async (url: string, filename: string, maxRetries: num
  */
 export const sharePDF = async (filePath: string, title: string = 'Cash Payment Receipt'): Promise<boolean> => {
   try {
-    // Normalize the path - remove file:// prefix if present
-    const normalizedPath = filePath.startsWith('file://') ? filePath.replace('file://', '') : filePath;
+    // For file existence check, we need path without file:// prefix
+    const pathForCheck = filePath.startsWith('file://') ? filePath.replace('file://', '') : filePath;
+
+    // For sharing, Android requires file:// prefix, iOS works with both
+    const shareUrl = Platform.OS === 'android'
+      ? (filePath.startsWith('file://') ? filePath : `file://${filePath}`)
+      : pathForCheck;
 
     console.log('[PDF Share] Input filePath:', filePath);
-    console.log('[PDF Share] Normalized path:', normalizedPath);
+    console.log('[PDF Share] Path for check:', pathForCheck);
+    console.log('[PDF Share] Share URL:', shareUrl);
 
     // Verify file exists before sharing
-    const fileExists = await ReactNativeBlobUtil.fs.exists(normalizedPath);
+    const fileExists = await ReactNativeBlobUtil.fs.exists(pathForCheck);
     console.log('[PDF Share] File exists:', fileExists);
 
     if (!fileExists) {
-      throw new Error(`PDF file not found at: ${normalizedPath}`);
+      throw new Error(`PDF file not found at: ${pathForCheck}`);
     }
 
     // Use Share dialog on both platforms for consistent UX
+    // On Android, showAppsToView shows additional apps that can handle the file (including file managers)
     const shareOptions = {
       title: title,
-      url: normalizedPath,
+      url: shareUrl,
       type: 'application/pdf',
       failOnCancel: false,
+      showAppsToView: true,
     };
     console.log('[PDF Share] Share options:', JSON.stringify(shareOptions));
 

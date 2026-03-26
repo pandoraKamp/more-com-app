@@ -26,8 +26,25 @@ const OrderDetailsHeader = ({
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   const handleBackPress = () => {
-    if (isAuthenticated) {
-      navigation.popToTop();
+    // Check if we can actually go back (handles deeplink with killed app scenario)
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    } else if (isAuthenticated) {
+      // For authenticated users without navigation history (e.g., deeplink with killed app),
+      // reset to Orders screen
+      navigation.dispatch(
+        CommonActions.reset({
+          index: 0,
+          routes: [
+            {
+              name: 'App',
+              state: {
+                routes: [{ name: 'OrdersStack' }],
+              },
+            },
+          ],
+        }),
+      );
     } else {
       // For unauthenticated users, navigate to Home tab since Orders screen requires auth
       navigation.dispatch(

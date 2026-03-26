@@ -1,4 +1,4 @@
-import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import DashedLine from 'react-native-dashed-line';
 import { Config } from 'react-native-config';
 import { useNavigation } from '@react-navigation/native';
@@ -30,7 +30,6 @@ const TicketCard = ({
   ticket: OrderTicket;
   hasBothCanceledAndActive?: boolean;
 }) => {
-  const screenWidth = useWindowDimensions().width;
   const isCancelled = ticket.status === ORDER_STATUS.CANCELLED;
   const isIrisPending = useOrdersStore()?.orderDetails?.hasPendingServiceFeePayment ?? false;
   const isPending =

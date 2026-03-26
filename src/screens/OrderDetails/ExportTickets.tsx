@@ -30,7 +30,10 @@ const ExportTickets = ({
   const orderDetails = useOrdersStore()?.orderDetails;
   const [selectedTickets, setSelectedTickets] = useState<Number[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const itemsToDisplay = mode === 'tickets' ? tickets : products;
+  const itemsToDisplay =
+    mode === 'tickets'
+      ? tickets.filter((ticket) => ticket.status !== ORDER_STATUS.CANCELLED)
+      : products.filter((product) => product.status !== ORDER_STATUS.CANCELLED);
 
   const handleTicketPress = (ticketId: Number | 'all') => {
     if (ticketId === 'all') {
@@ -111,6 +114,7 @@ const ExportTickets = ({
             <ShareTicketCard
               key={item.id}
               ticket={item}
+              mode={mode}
               selectedTickets={selectedTickets}
               onPress={handleTicketPress.bind(null, item.id)}
             />

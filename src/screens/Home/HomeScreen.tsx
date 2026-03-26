@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useRef } from 'react';
-import { View, SectionList, StyleSheet, RefreshControl, Platform, ActivityIndicator } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import { View, SectionList, StyleSheet, RefreshControl, Platform, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { useT } from '@transifex/react';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import Toast from 'react-native-toast-message';
@@ -119,6 +119,20 @@ const HomeScreen = () => {
 
   const onEndReached = () => lottieRef?.current?.play();
 
+  // iOS pull-to-refresh: trigger refresh when user releases after pulling down
+  const handleScrollEndDrag = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      if (Platform.OS === 'ios' && !isRefetching) {
+        const offsetY = event.nativeEvent.contentOffset.y;
+        // Trigger refresh if pulled down past threshold (negative offset)
+        if (offsetY < -80) {
+          refetchAllData();
+        }
+      }
+    },
+    [isRefetching, refetchAllData],
+  );
+
   const showSkeleton =
     (isLoading || carouselEvents.ids.length === 0 || events.ids.length === 0) && eventGroups.ids.length === 0;
 
@@ -212,13 +226,7 @@ const HomeScreen = () => {
   }
 
   return (
-    <SafeView style={styles.container}>
-      {/* Custom refresh indicator for iOS - positioned absolutely */}
-      {Platform.OS === 'ios' && isRefetching && (
-        <View style={[styles.refreshIndicator, { top: safeAreaTop + 20 }]}>
-          <ActivityIndicator size="small" color={Theme.colors.purple[500]} />
-        </View>
-      )}
+    <View style={styles.container}>
       <SafeView style={{ flex: 1 }}>
         {selectedCountry === 'GR' ? (
           <SectionList
@@ -246,7 +254,7 @@ const HomeScreen = () => {
             }
             ListHeaderComponent={SectionListHeader}
             ListFooterComponent={SectionListFooter}
-            contentContainerStyle={{ flexGrow: 1, paddingTop: Platform.OS === 'ios' ? 20 : 0 }}
+            contentContainerStyle={{ flexGrow: 1 }}
             removeClippedSubviews={false}
             maxToRenderPerBatch={20}
             windowSize={25}
@@ -263,14 +271,16 @@ const HomeScreen = () => {
             }}
             onEndReached={onEndReached}
             onEndReachedThreshold={0.25}
+            onScrollEndDrag={handleScrollEndDrag}
             refreshControl={
-              <RefreshControl
-                refreshing={Platform.OS === 'ios' ? false : isRefetching}
-                onRefresh={refetchAllData}
-                tintColor="transparent"
-                colors={[Theme.colors.purple[500]]}
-                progressViewOffset={safeAreaTop + 48}
-              />
+              Platform.OS === 'android' ? (
+                <RefreshControl
+                  refreshing={isRefetching}
+                  onRefresh={refetchAllData}
+                  colors={[Theme.colors.purple[500]]}
+                  progressViewOffset={safeAreaTop + 48}
+                />
+              ) : undefined
             }
           />
         ) : (
@@ -304,33 +314,28 @@ const HomeScreen = () => {
                 setTimeout(() => sectionRef.current?.flashScrollIndicators(), 50);
               }
             }}
+            onScrollEndDrag={handleScrollEndDrag}
             refreshControl={
-              <RefreshControl
-                refreshing={Platform.OS === 'ios' ? false : isRefetching}
-                onRefresh={refetchAllData}
-                tintColor="transparent"
-                colors={[Theme.colors.purple[500]]}
-                progressViewOffset={safeAreaTop + 48}
-              />
+              Platform.OS === 'android' ? (
+                <RefreshControl
+                  refreshing={isRefetching}
+                  onRefresh={refetchAllData}
+                  colors={[Theme.colors.purple[500]]}
+                  progressViewOffset={safeAreaTop + 48}
+                />
+              ) : undefined
             }
           />
         )}
         <CountrySelectModal ref={actionSheetRef} onDismiss={closeCountryModal} />
         <LoginPrompt ref={favsRef} onDismiss={() => favsRef?.current?.hide()} />
       </SafeView>
-    </SafeView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Theme.colors.grey[300] },
-  refreshIndicator: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    zIndex: 999,
-    alignItems: 'center',
-  },
 });
 
 export default HomeScreen;

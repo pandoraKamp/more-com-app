@@ -39,6 +39,7 @@ const ManageOrder = ({ onClose }: { onClose: () => void }) => {
   const canCancel = useOrdersStore()?.orderDetails?.allowCancel ?? false;
   const isReleaseSeatAllowed = useOrdersStore()?.orderDetails?.isReleaseSeatAllowed ?? false;
   const hasProducts = (useOrdersStore()?.orderDetails?.productsCount ?? 0) > 0;
+  const hasTickets = (useOrdersStore()?.orderDetails?.ticketsCount ?? 0) > 0;
   const productsCount = useOrdersStore()?.orderDetails?.productsCount ?? 0;
   const ticketsCount = useOrdersStore()?.orderDetails?.ticketsCount ?? 0;
   const [selectedMode, setSelectedMode] = useState<string | null>(null);
@@ -49,7 +50,7 @@ const ManageOrder = ({ onClose }: { onClose: () => void }) => {
 
   return !selectedMode ? (
     <DrawerContent title={t('Manage your order')}>
-      {isCompleted && !hasDelayedTicketDelivery ? (
+      {isCompleted && !hasDelayedTicketDelivery && hasTickets ? (
         <ManageOrderOption label={ticketsTitle} icon={'export'} onPress={() => setSelectedMode(MODES.SHARE_TICKETS)} />
       ) : null}
       {hasProducts ? (

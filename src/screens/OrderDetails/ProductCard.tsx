@@ -13,6 +13,7 @@ import BarcodeDisplay from './BarcodeDisplay';
 
 import { Theme } from '@theme';
 import { ORDER_STATUS } from '../../constants/orderDetails';
+import ProductDetails from './ProductDetails';
 
 const placeholder = require('../../../assets/images/product_placeholder.png');
 
@@ -37,17 +38,7 @@ const ProductCard = ({ product, hasBothCanceledAndActive }: ProductCardProps) =>
         </Text>
       </ItemHeader>
       <Spacer spacing={16} />
-      <Text style={styles.sectionTitle}>
-        {t('Price')} <Text style={styles.productText}>{product.price}</Text>
-      </Text>
-      {product.deliveryInformation ? (
-        <>
-          <Spacer spacing={4} />
-          <Text style={styles.sectionTitle}>
-            {t('Delivery options')} <Text style={styles.productText}>{product.deliveryInformation}</Text>
-          </Text>
-        </>
-      ) : null}
+      <ProductDetails product={product} />
       {hasBothCanceledAndActive && isCancelled ? (
         <>
           <Spacer spacing={8} />

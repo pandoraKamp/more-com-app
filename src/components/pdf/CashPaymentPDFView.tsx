@@ -77,7 +77,7 @@ const CashPaymentPDFView = forwardRef<View, CashPaymentPDFViewProps>(
               {totalProducts > 0 && (
                 <View style={styles.countItem}>
                   <Text style={styles.countText}>{totalProducts}</Text>
-                  <MoreIcons name="shopping-bag" size={14} color={Theme.colors.purple[500]} />
+                  <MoreIcons name="product1" size={14} color={Theme.colors.purple[500]} />
                 </View>
               )}
             </View>

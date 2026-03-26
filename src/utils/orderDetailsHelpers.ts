@@ -119,15 +119,31 @@ export const addToCalendar = async (orderDetails: OrderDetails): Promise<boolean
 };
 
 /**
- * Share order details
+ * Apply Unicode strikethrough to text using combining long stroke overlay (U+0336)
+ * Uses Array.from() to properly handle multi-byte characters like emojis
  */
-export const shareOrder = async (orderDetails: OrderDetails, tickets: any[]) => {
+const applyStrikethrough = (text: string): string => {
+  return Array.from(text)
+    .map((char) => char + '\u0336')
+    .join('');
+};
+
+/**
+ * Share order details
+ * Handles different order statuses:
+ * - Completed: Shows active tickets/products
+ * - Cancelled: Shows tickets/products with strikethrough + "Cancelled" status
+ * - Pending payment (reserve & pay later / unpaid service fee): Shows "Pending payment" status
+ * @param t - Translation function from @transifex/react
+ */
+export const shareOrder = async (
+  orderDetails: OrderDetails,
+  tickets: any[],
+  t: (key: string, params?: Record<string, any>) => string,
+) => {
   const language = useUserStore.getState()?.selectedLanguage?.code ?? 'el';
+
   try {
-    const ticketCount = tickets.length;
-    const productCount = orderDetails.totalProducts ?? 0;
-    const totalTickets = ticketCount > 1 ? `${ticketCount} tickets` : '1 ticket';
-    const totalProducts = productCount > 1 ? `${productCount} products` : productCount === 1 ? '1 product' : '';
     const contentId = tickets[0]?.contentId;
     const url = `https://more.com/order-details/${contentId}`;
     const formattedDateTime = formatEventDateTime({
@@ -137,14 +153,60 @@ export const shareOrder = async (orderDetails: OrderDetails, tickets: any[]) => 
       customDate: orderDetails.customDate,
     });
 
+    // Determine order status
+    const isCancelled = orderDetails.status === 'CN';
+    const isPendingPayment =
+      orderDetails.status === 'PE' || (orderDetails.status === 'IN' && orderDetails.isUnpaidServiceFee);
+
+    // Build tickets/products line
+    let ticketsProductsLine = '';
+    // For cancelled orders, use total counts; for active orders, use active counts
+    const ticketCount = isCancelled ? orderDetails.totalTickets ?? 0 : orderDetails.ticketsCount ?? 0;
+    const productCount = isCancelled ? orderDetails.totalProducts ?? 0 : orderDetails.productsCount ?? 0;
+
+    const ticketText =
+      ticketCount > 0
+        ? ticketCount > 1
+          ? `${ticketCount} ${t('tickets')}`
+          : `1 ${t('ticket')}`
+        : '';
+
+    const productText =
+      productCount > 0
+        ? productCount > 1
+          ? `${productCount} ${t('products')}`
+          : `1 ${t('product')}`
+        : '';
+
+    if (ticketText || productText) {
+      const combined = [ticketText, productText].filter(Boolean).join(', ');
+      // Apply strikethrough for cancelled orders (text only)
+      if (isCancelled) {
+        ticketsProductsLine = `🎫 ${applyStrikethrough(combined)}\n`;
+      } else {
+        ticketsProductsLine = `🎫 ${combined}\n`;
+      }
+    }
+
+    // Build order ID line with status suffix
+    let orderIdLine = `🆔 ${t('Order No:')} ${orderDetails.id}`;
+
+    if (isCancelled) {
+      orderIdLine += ` - ${t('Cancelled')}`;
+    } else if (isPendingPayment) {
+      orderIdLine += ` - ${t('Pending payment')}`;
+    }
+
+    // Build organizer line
+    const organizerLine = t('Organized by') + ` ${orderDetails.producerName}`;
+
     const message = `
-🎟️ My Tickets - ${orderDetails.eventName}
+🎟️ ${orderDetails.eventName}
 📅 ${formattedDateTime}
 📍 ${orderDetails.venueName}
 ${orderDetails.venueAddress}, ${orderDetails.venueCity}
-🎫 ${totalTickets}${totalProducts ? `, ${totalProducts}` : ''}
-🆔 Order: ${orderDetails.id}
-Organized by ${orderDetails.producerName}
+${ticketsProductsLine}${orderIdLine}
+${organizerLine}
     `.trim();
 
     // On Android, the url property is ignored - must include URL in message
@@ -155,7 +217,7 @@ Organized by ${orderDetails.producerName}
     if (result.action === Share.sharedAction) {
       Toast.show({
         ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS],
-        text1: 'Order details shared successfully.',
+        text1: t('Order details shared successfully.'),
       });
     }
   } catch (error) {

@@ -65,19 +65,18 @@ const PendingWarning = () => {
   const selectedLanguage = useUserStore()?.selectedLanguage;
   const orderDetails = useOrdersStore()?.orderDetails;
   const amount = orderDetails?.outstandingAmount;
-  const expirationDate = dayjs(orderDetails?.payUntil).format('DD MMM YYYY, HH:mm');
+  const expirationDate = dayjs(orderDetails?.payUntil).locale(selectedLanguage.code).format('DD MMM YYYY, HH:mm');
   const payWithCashCode = orderDetails?.payWithCashCode;
   const travelBaseUrl = orderDetails?.travelBaseUrl;
   const setCurrentUrl = useUserStore()?.setCurrentUrl;
   const [isSharing, setIsSharing] = useState(false);
-  const [isPaymentLoading, setIsPaymentLoading] = useState(false);
   const navigation = useNavigation<NativeStackNavigationProp<any>>();
   const pdfViewRef = useRef<View>(null);
 
   // Prepare PDF view data
   const eventDateTime = orderDetails?.customDate
     ? `${orderDetails.customDate}${orderDetails.customTime ? `, ${orderDetails.customTime}` : ''}`
-    : dayjs(orderDetails?.eventDateTime).format('DD MMM YYYY, HH:mm');
+    : dayjs(orderDetails?.eventDateTime).locale(selectedLanguage.code).format('DD MMM YYYY, HH:mm');
   const location = `${orderDetails?.venueName || ''}${orderDetails?.venueCity ? `, ${orderDetails.venueCity}` : ''}`;
   const barcodeUrl = getBarcodeUrl(payWithCashCode || '', travelBaseUrl);
 
@@ -118,7 +117,6 @@ const PendingWarning = () => {
   const handlePayNow = () => {
     const ticketContentId = orderDetails?.requestKey?.toLowerCase() || '';
     const paymentUrl = getPaymentUrl(ticketContentId);
-    setIsPaymentLoading(true);
     setCurrentUrl(paymentUrl);
     navigation.push('EventDetails');
   };

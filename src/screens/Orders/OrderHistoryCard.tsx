@@ -3,9 +3,9 @@ import { Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import FastImage from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import Config from 'react-native-config';
+import dayjs from 'dayjs';
 
 import { useOrdersStore, useUserStore } from '@store';
-import { safeNavigate } from '../../helpers/safeNavigation';
 
 import Spacer from '@components/Spacer';
 import OrderDetails from './OrderDetails';
@@ -31,7 +31,8 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
   const setContentId = useOrdersStore()?.setContentId;
   const order = useMemo(() => orders.byId[orderId] || null, [orders, orderId]);
   if (!order) return null;
-
+  const language = useUserStore.getState().selectedLanguage.code;
+  const formatDate = (date: string, format: string) => dayjs(date).locale(language).format(format);
   const hasProducts = order.products > 0;
   const hasVehicles = order.vehicles > 0;
 
@@ -46,7 +47,7 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
       imageComponent: <CompanyLogo companyCode={order.outboundCompanyCode} />,
       horizontalSpacer: 16,
       dateIcon: 'calendar',
-      date: order.outboundDepartureDate,
+      date: formatDate(order.outboundDepartureDate, 'D MMM YYYY, HH:mm'),
       companyName: order.outboundCompanyName,
       companyIcon: 'boat_front',
       secondary: order.inboundDeparturePort && {
@@ -57,7 +58,7 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
           ) : (
             <CompanyLogo companyCode={order.inboundCompanyCode} />
           ),
-        date: order.inboundDepartureDate,
+        date: formatDate(order.inboundDepartureDate, 'D MMM YYYY, HH:mm'),
         companyName: order.inboundCompanyName,
         horizontalSpacer: 16,
         verticalSpacer: 4,
@@ -77,17 +78,13 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
         </Text>
       ),
       imageComponent: order.imageUrl ? (
-        <FastImage
-          source={{ uri: order.imageUrl }}
-          defaultSource={placeholderImage}
-          style={styles.image}
-        />
+        <FastImage source={{ uri: order.imageUrl }} defaultSource={placeholderImage} style={styles.image} />
       ) : (
         <FastImage source={placeholderImage} style={styles.image} />
       ),
       horizontalSpacer: 8,
       dateIcon: 'calendar',
-      date: order.date,
+      date: formatDate(order.eventDate, 'D MMM YYYY, HH:mm'),
       companyIcon: 'location-marker',
       companyName: order.venue,
     },

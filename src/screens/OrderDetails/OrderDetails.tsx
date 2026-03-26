@@ -15,57 +15,54 @@ const Tickets = ({ tickets, products }: { tickets: number; products: number }) =
 
   return (
     <View style={styles.simpleRow}>
-      <Text style={styles.ticket}>{tickets}</Text>
-      <Spacer spacing={2} horizontal />
-      <MoreIcons
-        name={tickets > 1 ? 'multiple-tickets' : 'profile-ticket'}
-        size={24 * fontScale}
-        color={Theme.colors.purple[500]}
-      />
-      {products > 0 && (
+      {tickets > 0 ? (
+        <>
+          <Text style={styles.ticket}>{tickets}</Text>
+          <Spacer spacing={2} horizontal />
+          <MoreIcons
+            name={tickets > 1 ? 'multiple-tickets' : 'profile-ticket'}
+            size={24 * fontScale}
+            color={Theme.colors.purple[500]}
+          />
+        </>
+      ) : null}
+      {products > 0 ? (
         <>
           <Spacer spacing={8} horizontal />
           <Text style={styles.ticket}>{products}</Text>
           <Spacer spacing={2} horizontal />
           <MoreIcons name={'product1'} size={24 * fontScale} color={Theme.colors.purple[500]} />
         </>
-      )}
+      ) : null}
     </View>
   );
 };
+
+const Badge = ({ text, style }: { text: string; style: object }) => {
+  return (
+    <View style={style}>
+      <Text style={styles.whiteText} numberOfLines={1}>
+        {text}
+      </Text>
+    </View>
+  );
+};
+
 const OrderStatus = ({ status }: { status: string }) => {
   const t = useT();
   const tickets = useOrdersStore()?.orderDetails?.ticketsCount || 0;
   const products = useOrdersStore()?.orderDetails?.productsCount || 0;
   const pendingTickets = useOrdersStore()?.orderDetails?.pendingTicketsCount || 0;
   const pendingProducts = useOrdersStore()?.orderDetails?.pendingProductsCount || 0;
-  const hasDelayedTicketDelivery =
-    useOrdersStore((state) => state.orderTickets?.some((ticket) => !ticket.isDeliveryAllowed)) ?? false;
   const isIrisPending = useOrdersStore()?.orderDetails?.hasPendingServiceFeePayment ?? false;
-  const hasUnpaidServiceFee = useOrdersStore()?.orderDetails?.isUnpaidServiceFee ?? false;
-
-  if (status === ORDER_STATUS.COMPLETED && hasDelayedTicketDelivery) {
-    return (
-      <View style={styles.delayedContainer}>
-        <Text style={styles.whiteText}>{t('Delayed ticket delivery')}</Text>
-      </View>
-    );
-  }
+  const hasUnpaidServiceFee = useOrdersStore()?.orderDetails?.isUnpaidServiceFee || false;
 
   if (status === ORDER_STATUS.COMPLETED && isIrisPending) {
-    return (
-      <View style={styles.pendingContainer}>
-        <Text style={styles.whiteText}>{t('Pending IRIS confirmation')}</Text>
-      </View>
-    );
+    return <Badge text={t('Pending IRIS confirmation')} style={styles.pendingContainer} />;
   }
 
   if (status === ORDER_STATUS.IN_PROGRESS && hasUnpaidServiceFee) {
-    return (
-      <View style={styles.pendingContainer}>
-        <Text style={styles.whiteText}>{t('Pending payment')}</Text>
-      </View>
-    );
+    return <Badge text={t('Pending payment')} style={styles.pendingContainer} />;
   }
 
   switch (status) {
@@ -74,17 +71,9 @@ const OrderStatus = ({ status }: { status: string }) => {
     case ORDER_STATUS.IN_PROGRESS:
       return <Tickets tickets={pendingTickets} products={pendingProducts} />;
     case ORDER_STATUS.CANCELLED:
-      return (
-        <View style={styles.canceledContainer}>
-          <Text style={styles.whiteText}>{t('Cancelled')}</Text>
-        </View>
-      );
+      return <Badge text={t('Cancelled')} style={styles.canceledContainer} />;
     case ORDER_STATUS.PENDING:
-      return (
-        <View style={styles.pendingContainer}>
-          <Text style={styles.whiteText}>{t('Pending payment')}</Text>
-        </View>
-      );
+      return <Badge text={t('Pending payment')} style={styles.pendingContainer} />;
     default:
       return null;
   }
@@ -95,10 +84,8 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
   const orderDetails = useOrdersStore()?.orderDetails;
   const status = orderDetails?.status || '';
   const orderNo = orderDetails?.id || '';
-  const tickets = useOrdersStore()?.orderTickets?.length || 0;
-  const products = useOrdersStore()?.orderProducts?.length || 0;
-  const hasUnpaidServiceFee = orderDetails?.isUnpaidServiceFee || false;
-  const isPending = status === ORDER_STATUS.PENDING || (status === ORDER_STATUS.IN_PROGRESS && hasUnpaidServiceFee);
+  const tickets = useOrdersStore()?.orderDetails?.ticketsCount || 0;
+  const products = useOrdersStore()?.orderDetails?.productsCount || 0;
   const hasDelayedTicketDelivery =
     useOrdersStore((state) => state.orderTickets?.some((ticket) => !ticket.isDeliveryAllowed)) ?? false;
 
@@ -115,14 +102,30 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
     );
   }
 
+  if (hasDelayedTicketDelivery) {
+    return (
+      <View style={{ paddingHorizontal: 16 }}>
+        <View style={styles.orderDetailsContainer}>
+          <View style={styles.column}>
+            <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
+            <Spacer spacing={4} />
+            <View style={styles.badgeTicketsRow}>
+              <Badge text={t('Delayed ticket delivery')} style={styles.delayedContainer} />
+              <Tickets tickets={tickets} products={products} />
+            </View>
+          </View>
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View style={{ paddingHorizontal: 16 }}>
       <View style={styles.orderDetailsContainer}>
         <View style={styles.row}>
           <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
-          <OrderStatus status={status} tickets={tickets} products={products} />
+          <OrderStatus status={status} />
         </View>
-        {isPending || hasDelayedTicketDelivery ? <Tickets tickets={tickets} products={products} /> : null}
       </View>
     </View>
   );
@@ -141,6 +144,14 @@ const styles = StyleSheet.create({
   },
   simpleRow: {
     flexDirection: 'row',
+    alignItems: 'center',
+  },
+  column: {
+    flexDirection: 'column',
+  },
+  badgeTicketsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
   },
   title: {

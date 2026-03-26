@@ -13,8 +13,6 @@ type ResponseOrders = {
   entertainment: EntertainmentOrderDTO[];
   ferry: FerryOrderDTO[];
 };
-const language = useUserStore.getState().selectedLanguage.code;
-const formatDate = (date: string, format: string) => dayjs(date).locale(language).format(format);
 
 export const mapOrderHistory = (orders: ResponseOrders, isPast: boolean = false) => {
   let entertainmentOrders = { byId: {}, allIds: [] };
@@ -57,11 +55,13 @@ export const mapOrderHistory = (orders: ResponseOrders, isPast: boolean = false)
 const getOrderStatus = ({
   status,
   numberOfTickets,
+  numberOfProducts,
 }: {
   status: 'CO' | 'CN' | 'IN' | 'PE';
   numberOfTickets: number;
+  numberOfProducts: number;
 }) => {
-  if (status === 'CN' || numberOfTickets === 0) return ORDER_STATUS.CANCELLED;
+  if (status === 'CN' || (numberOfTickets === 0 && numberOfProducts === 0)) return ORDER_STATUS.CANCELLED;
   if (status === 'CO') return ORDER_STATUS.COMPLETED;
   if (status === 'PE') return ORDER_STATUS.PENDING;
   if (status === 'IN') return ORDER_STATUS.IN_PROGRESS;
@@ -99,12 +99,16 @@ export const mapEntertainmentOrders = (
       [order.orderId]: {
         id: order.orderId,
         type: ORDER_TYPE.ENTERTAINMENT,
-        status: getOrderStatus({ status: order.orderStatus, numberOfTickets: order.numberOfTickets }),
+        status: getOrderStatus({
+          status: order.orderStatus,
+          numberOfTickets: order.numberOfTickets,
+          numberOfProducts: order.numberOfProducts,
+        }),
         tickets: order.numberOfTickets,
         products: order.numberOfProducts,
         imageUrl: order.featuredImage,
         title: order.title,
-        date: formatDate(order.eventDate, 'D MMM YYYY, HH:mm'),
+        date: order.eventDate,
         eventDate: order.eventDate,
         venue: order.venue,
         isSeasonTicket: order.isSeasonTicket,
@@ -143,8 +147,8 @@ export const mapFerryOrders = (orders: FerryOrderDTO[]): Entity<FerryOrder> => {
         inboundDepartureName: order.inboundDepartureName,
         outboundArrivalName: order.outboundArrivalName,
         inboundArrivalName: order.inboundArrivalName,
-        outboundDepartureDate: formatDate(order.outboundDepartureDate, 'D MMM YYYY, HH:mm'),
-        inboundDepartureDate: formatDate(order.inboundDepartureDate, 'D MMM YYYY, HH:mm'),
+        outboundDepartureDate: order.outboundDepartureDate,
+        inboundDepartureDate: order.inboundDepartureDate,
         eventDate: order.eventDate,
         passengers: order.numberOfPassengers,
         vehicles: order.numberOfVehicles,

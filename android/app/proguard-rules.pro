@@ -81,3 +81,9 @@
 # New Architecture specific classes
 -keep class com.facebook.react.defaults.** { *; }
 -keep class com.facebook.react.internal.** { *; }
+
+# TikTok Business SDK ProGuard rules
+-keep class com.tiktok.** { *; }
+-keep class com.bytedance.** { *; }
+-dontwarn com.tiktok.**
+-dontwarn com.bytedance.**

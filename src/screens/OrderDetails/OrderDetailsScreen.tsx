@@ -250,12 +250,13 @@ const OrderDetailsScreen = ({ navigation }) => {
     showProductsCarousel,
     showMastercardBanner,
     showIrisPendingWarning,
-    showCalendarButton
+    showCalendarButton,
   } = useOrderPolling({
     contentId,
     isStaleData,
     isRefreshing,
     orderDetails,
+    orderTickets,
     orderProducts,
     orderStatus,
     orderDetailsMutation,
@@ -279,8 +280,10 @@ const OrderDetailsScreen = ({ navigation }) => {
   });
 
   const handleShare = useCallback(() => {
-    shareOrder(orderDetails, orderTickets || []);
-  }, [orderDetails, orderTickets]);
+    if (orderDetails) {
+      shareOrder(orderDetails, orderTickets || [], t);
+    }
+  }, [orderDetails, orderTickets, t]);
 
   const handleRetry = useCallback(() => {
     setIsError(false);
@@ -316,7 +319,10 @@ const OrderDetailsScreen = ({ navigation }) => {
         {showDelayedTicketBanner ? <DelayedTicketDeliveryWarning isLoading={isLoading} /> : null}
         {showIrisPendingWarning ? <IrisWarning /> : null}
         <TicketCarousel tickets={orderTickets || []} isLoading={isTicketsLoading} />
-        {showProductsCarousel ? <ProductCarousel products={orderProducts} /> : null}
+        <ProductCarousel
+          products={orderProducts}
+          isLoading={hasProducts && orderProductsMutation.isPending}
+        />
         {showCalendarButton ? (
           <>
             <Spacer spacing={24} />

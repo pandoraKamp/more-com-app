@@ -11,16 +11,19 @@ import { MoreIcons } from '@components/icons';
 import { Theme } from '@theme';
 import { OrderTicket } from '../../types/orderDetails';
 import { ORDER_STATUS } from '../../constants/orderDetails';
+import ProductDetails from './ProductDetails';
 
 const ShareTicketCard = ({
   ticket,
   selectedTickets,
   mode,
+  actionMode,
   onPress,
 }: {
   ticket: OrderTicket;
   selectedTickets: Number[];
-  mode: 'share' | 'cancel' | 'release';
+  mode: 'tickets' | 'products';
+  actionMode: 'cancel' | 'release';
   onPress: () => void;
 }) => {
   const t = useT();
@@ -29,17 +32,17 @@ const ShareTicketCard = ({
   const isCancelled = ticket.status === ORDER_STATUS.CANCELLED;
   const cancelBy = dayjs(ticket.cancelUntil)?.format('DD MMM') || '';
   const refundAmount = ticket.price || '';
-  const isDisabled = mode === 'cancel' && isCancelled;
+  const isDisabled = actionMode === 'cancel' && isCancelled;
 
   return (
     <>
-      <Pressable style={[styles.simpleRow]} onPress={onPress} disabled={mode === 'cancel' && isCancelled}>
+      <Pressable style={[styles.simpleRow]} onPress={onPress} disabled={actionMode === 'cancel' && isCancelled}>
         <MoreIcons
           name={isSelected ? 'checkbox-true' : 'checkbox-false'}
           color={isSelected ? Theme.colors.purple[500] : isDisabled ? Theme.colors.grey[400] : Theme.colors.grey[600]}
           size={20}
         />
-        {mode !== 'release' ? (
+        {actionMode !== 'release' ? (
           <>
             <Spacer spacing={8} horizontal />
             <FastImage
@@ -50,8 +53,12 @@ const ShareTicketCard = ({
         ) : null}
         <Spacer spacing={16} horizontal />
         <View style={styles.ticketDetailsContainer}>
-          <TicketDetails ticket={ticket} isDisabled={isDisabled} hasTitle={mode === 'cancel'} />
-          {mode === 'cancel' && !isCancelled ? (
+          {mode === 'tickets' ? (
+            <TicketDetails ticket={ticket} isDisabled={isDisabled} hasTitle={actionMode === 'cancel'} />
+          ) : (
+            <ProductDetails product={ticket} />
+          )}
+          {actionMode === 'cancel' && !isCancelled ? (
             <>
               <Spacer spacing={8} />
               <View style={styles.wrappingRow}>
@@ -64,7 +71,7 @@ const ShareTicketCard = ({
               </View>
             </>
           ) : null}
-          {mode === 'cancel' && isCancelled ? (
+          {actionMode === 'cancel' && isCancelled ? (
             <>
               <Spacer spacing={8} />
               <View style={styles.wrappingRow}>

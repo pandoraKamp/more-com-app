@@ -5,7 +5,6 @@ import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
 import { OrderTicket } from '../../types/orderDetails';
-import { ORDER_STATUS } from '../../constants/orderDetails';
 
 const TicketDetails = ({
   ticket,
@@ -30,38 +29,38 @@ const TicketDetails = ({
     <View style={{ minHeight: 100 }}>
       {hasTitle ? (
         <>
-          <Text style={ticketTextStyle}>{ticket.title}</Text>
+          <Text style={ticketTextStyle}>{t(ticket.title)}</Text>
           <Spacer spacing={8} />
         </>
       ) : null}
       {ticket.nameSurname !== '' ? (
         <>
           <Text style={sectionTitleStyle}>
-            {t('Full Name')} <Text style={ticketTextStyle}>{ticket.nameSurname}</Text>
+            {t('Full Name')} <Text style={ticketTextStyle}>{t(ticket.nameSurname)}</Text>
           </Text>
           <Spacer spacing={4} />
         </>
       ) : null}
-      {ticket.arrivalTime !== '' && ticket.status !== ORDER_STATUS.CANCELLED ? (
+      {ticket.arrivalTime !== '' ? (
         <Text style={sectionTitleStyle}>
-          {t('Arrival Time')} <Text style={ticketTextStyle}>{ticket.arrivalTime}</Text>
+          {t('Arrival Time')} <Text style={ticketTextStyle}>{t(ticket.arrivalTime)}</Text>
         </Text>
       ) : (
         <Text style={sectionTitleStyle}>
-          {t('Zone/Discount')} <Text style={ticketTextStyle}>{ticket.zone}</Text>
+          {t('Zone/Discount')} <Text style={ticketTextStyle}>{t(ticket.zone)}</Text>
         </Text>
       )}
       <Spacer spacing={4} />
       <Text style={sectionTitleStyle}>
-        {t('Section')} <Text style={ticketTextStyle}>{ticket.section}</Text>
+        {t('Section')} <Text style={ticketTextStyle}>{t(ticket.section)}</Text>
       </Text>
       <Spacer spacing={4} />
       <Text style={sectionTitleStyle}>
-        {t('Row/Seat')} <Text style={ticketTextStyle}>{ticket.rowSeat}</Text>
+        {t('Row/Seat')} <Text style={ticketTextStyle}>{t(ticket.rowSeat)}</Text>
       </Text>
       <Spacer spacing={4} />
       <Text style={sectionTitleStyle}>
-        {t('Price')} <Text style={ticketTextStyle}>{ticket.price}</Text>
+        {t('Price')} <Text style={ticketTextStyle}>{t(ticket.price)}</Text>
       </Text>
     </View>
   );

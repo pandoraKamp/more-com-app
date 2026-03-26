@@ -6,7 +6,7 @@ import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
-import { useOrdersStore } from '@store';
+import { useOrdersStore, useUserStore } from '@store';
 
 import Billing from './Billing';
 import Organiser from './Organiser';
@@ -61,6 +61,7 @@ const MoreOptionsPressable = ({ label, onPress }: { label: string; onPress: () =
 const ReservationDateTime = ({ isLoading }: { isLoading: boolean }) => {
   const t = useT();
   const reservationDateTime = useOrdersStore()?.orderDetails?.reservationDateTime;
+  const language = useUserStore()?.selectedLanguage?.code ?? 'el';
 
   if (isLoading) {
     return (
@@ -80,7 +81,9 @@ const ReservationDateTime = ({ isLoading }: { isLoading: boolean }) => {
     <>
       <Text style={styles.footerText}>{t('Reservation date')}</Text>
       <Spacer spacing={2} />
-      <Text style={styles.semiboldText}>{dayjs(reservationDateTime).format('DD MMM YYYY, HH:mm')}</Text>
+      <Text style={styles.normalText}>
+        {dayjs(reservationDateTime).locale(language).format('DD MMM YYYY, HH:mm')}
+      </Text>
     </>
   );
 };
