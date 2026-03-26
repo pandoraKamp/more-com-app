@@ -1,7 +1,6 @@
 import { MutableRefObject, useEffect, useRef } from 'react';
 import { ORDER_STATUS } from '../../../constants/orderDetails';
-import { OrderDetails, OrderProduct, OrderStatusInfo } from '../../../types/orderDetails';
-import { useOrdersStore } from '@store';
+import { OrderDetails, OrderProduct, OrderStatusInfo, OrderTicket } from '../../../types/orderDetails';
 
 interface MutationState {
   isPending: boolean;
@@ -18,6 +17,7 @@ interface UseOrderPollingParams {
   isStaleData: boolean;
   isRefreshing: boolean;
   orderDetails: OrderDetails | null;
+  orderTickets: OrderTicket[] | null;
   orderProducts: OrderProduct[] | null;
   orderStatus: OrderStatusInfo | null;
   orderDetailsMutation: MutationWithTrigger;
@@ -61,6 +61,7 @@ export const useOrderPolling = ({
   isStaleData,
   isRefreshing,
   orderDetails,
+  orderTickets,
   orderProducts,
   orderStatus,
   orderDetailsMutation,
@@ -86,7 +87,7 @@ export const useOrderPolling = ({
   const didPollRef = useRef(false);
   const hasStartedPollingRef = useRef(false);
   const didRefetchRef = useRef(false);
-  const tickets = useOrdersStore().orderTickets;
+
   // Use orderStatus from polling API if available, otherwise fall back to orderDetails
   const status = orderStatus?.orderStatus ?? orderDetails?.status;
   const areTicketsEnabled = orderStatus?.areTicketsEnabled ?? false;
@@ -110,6 +111,14 @@ export const useOrderPolling = ({
       pollingIntervalRef.current = null;
     }
   }, [contentId]);
+
+  // Reset polling refs on pull-to-refresh to prevent stale state after long background periods
+  useEffect(() => {
+    if (isRefreshing) {
+      didPollRef.current = false;
+      didRefetchRef.current = false;
+    }
+  }, [isRefreshing]);
 
   // Polling logic matching website's OrderDetails.jsx (lines 260-333)
   // Skip polling entirely for unpaid service fee orders
@@ -155,6 +164,10 @@ export const useOrderPolling = ({
           console.log('[Polling Debug] Polling tick - calling orderStatusMutation.mutate()');
           didPollRef.current = true;
           orderStatusMutation.mutate();
+          // Refetch tickets for delayed delivery orders to detect when isDeliveryAllowed becomes true
+          if (hasDelayedTicketDelivery) {
+            orderTicketsMutation.mutate();
+          }
         }, POLLING_INTERVAL_MS);
       }
     } else {
@@ -186,7 +199,7 @@ export const useOrderPolling = ({
         pollingIntervalRef.current = null;
       }
     };
-  }, [status, areTicketsEnabled, areProductsEnabled, isUnpaidServiceFee, isStaleData, shouldPoll, hasProducts]);
+  }, [status, areTicketsEnabled, areProductsEnabled, isUnpaidServiceFee, isStaleData, shouldPoll, hasProducts, hasDelayedTicketDelivery]);
 
   const isPrimaryLoading = orderDetailsMutation.isPending || orderTicketsMutation.isPending;
 
@@ -219,16 +232,17 @@ export const useOrderPolling = ({
   }
   const isOrderBeingProcessed = status === ORDER_STATUS.IN_PROGRESS && !isUnpaidServiceFee;
   const isLoading = !orderDetails || isStaleData || isRefreshing;
-  const hasTickets = tickets && tickets.length > 0;
+  const hasTickets = orderTickets && orderTickets.length > 0;
+  const isPollingDelayedTickets = hasDelayedTicketDelivery && hasTickets;
   const isTicketsLoading =
     isLoading ||
     isOrderBeingProcessed ||
     isTransitioningRef.current ||
-    orderTicketsMutation.isPending ||
+    (orderTicketsMutation.isPending && !isPollingDelayedTickets) ||
     !hasTickets;
   const hasProductsData = orderProducts && orderProducts.length > 0;
   const isCompleted = orderDetails?.status === ORDER_STATUS.COMPLETED;
-  const hasAllTicketsCancelled = tickets?.every((ticket) => ticket.status === ORDER_STATUS.CANCELLED);
+  const hasAllTicketsCancelled = orderTickets?.every((ticket) => ticket.status === ORDER_STATUS.CANCELLED);
   const showGovBanner = !isLoading && hasGovWallet;
   const showStreamingBanner = !isLoading && isStreaming && !isCancelled && !isPending && !isUnpaidServiceFee;
   const showServiceFeeWarning = !isLoading && isUnpaidServiceFee;

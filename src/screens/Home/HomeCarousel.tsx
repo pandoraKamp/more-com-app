@@ -17,13 +17,14 @@ import { Theme } from '@theme';
 type Props = {
   campaignEvents: string[];
   isLoading: boolean;
+  isVisible?: boolean;
 };
 
 const SECTION_NAME = 'carousel';
 
 const HomeCarousel = (props: Props) => {
   const carouselRef = useRef(null);
-  const { campaignEvents, isLoading } = props;
+  const { campaignEvents, isLoading, isVisible = true } = props;
   const { carouselEvents: events } = useEventStore((state) => ({
     carouselEvents: state.carouselEvents,
   }));
@@ -41,21 +42,26 @@ const HomeCarousel = (props: Props) => {
 
   // Track banner view when carousel slide becomes visible
   useEffect(() => {
-    // Ensure index is within bounds (carousel loop can cause out-of-bounds index momentarily)
+    const currentEventId = campaignEvents[currentIndex];
+    const isImageLoaded = loadedImages.has(currentEventId);
+
+    // Only log when carousel is visible in viewport, image is loaded, and not already viewed
     if (
+      isVisible &&
+      isFocused &&
       !isLoading &&
       campaignEvents.length > 0 &&
       currentIndex >= 0 &&
       currentIndex < campaignEvents.length &&
+      isImageLoaded &&
       !viewedIndicesRef.current.has(currentIndex)
     ) {
       viewedIndicesRef.current.add(currentIndex);
-      const currentEventId = campaignEvents[currentIndex];
       const currentEvent = (events.byId as any)[currentEventId];
       const eventTitle = currentEvent?.name || '';
       logBannerView(eventTitle, SECTION_NAME, currentIndex);
     }
-  }, [currentIndex, isLoading, campaignEvents, events.byId]);
+  }, [currentIndex, isLoading, campaignEvents, events.byId, isFocused, isVisible, loadedImages]);
 
   const handleBannerClick = useCallback(
     (eventTitle: string, url: string) => {

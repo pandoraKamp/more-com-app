@@ -52,7 +52,7 @@ const ProductCard = ({ product, hasBothCanceledAndActive }: ProductCardProps) =>
           </View>
         </>
       ) : null}
-      {!isCancelled ? (
+      {!isCancelled && !isPending ? (
         <>
           <Spacer spacing={8} />
           <Spacer spacing={8} />

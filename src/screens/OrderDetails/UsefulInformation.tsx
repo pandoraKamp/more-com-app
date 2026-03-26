@@ -122,7 +122,7 @@ const UsefulInformation = ({ onClose }: { onClose: () => void }) => {
                   <MoreIcons name={'check'} color={Theme.colors.green[500]} size={24} />
                   <Spacer spacing={4} horizontal />
                   <Text style={styles.normalText}>
-                    {result.text}
+                    {t(result.text)}
                   </Text>
                 </View>
               ))}

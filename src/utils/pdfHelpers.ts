@@ -278,13 +278,9 @@ export const sharePDF = async (filePath: string, title: string = 'Cash Payment R
       ? (filePath.startsWith('file://') ? filePath : `file://${filePath}`)
       : pathForCheck;
 
-    console.log('[PDF Share] Input filePath:', filePath);
-    console.log('[PDF Share] Path for check:', pathForCheck);
-    console.log('[PDF Share] Share URL:', shareUrl);
 
     // Verify file exists before sharing
     const fileExists = await ReactNativeBlobUtil.fs.exists(pathForCheck);
-    console.log('[PDF Share] File exists:', fileExists);
 
     if (!fileExists) {
       throw new Error(`PDF file not found at: ${pathForCheck}`);
@@ -298,27 +294,57 @@ export const sharePDF = async (filePath: string, title: string = 'Cash Payment R
       type: 'application/pdf',
       failOnCancel: false,
       showAppsToView: true,
+      saveToFiles: true,
     };
-    console.log('[PDF Share] Share options:', JSON.stringify(shareOptions));
 
     const result = await Share.open(shareOptions);
-    console.log('[PDF Share] Share result:', JSON.stringify(result));
 
     // Check if user dismissed the share dialog without sharing
     if (result.dismissedAction) {
-      console.log('[PDF Share] User dismissed share dialog');
       return false;
     }
 
-    console.log('[PDF Share] Share completed');
     return true;
   } catch (error: any) {
     if (error.message !== 'User did not share') {
       throw error;
     }
     // User dismissed the share dialog without sharing
-    console.log('[PDF Share] User dismissed share dialog');
     return false;
+  }
+};
+
+/**
+ * Saves a PDF file directly to the public Downloads folder (Android)
+ * Uses MediaStore API for Android 10+ compatibility
+ * Returns true if saved successfully
+ */
+export const savePDFToDownloads = async (filePath: string, filename: string): Promise<boolean> => {
+  try {
+    const pathForCheck = filePath.startsWith('file://') ? filePath.replace('file://', '') : filePath;
+
+    // Verify file exists
+    const fileExists = await ReactNativeBlobUtil.fs.exists(pathForCheck);
+    if (!fileExists) {
+      throw new Error(`PDF file not found at: ${pathForCheck}`);
+    }
+
+    // Use MediaCollection.copyToMediaStore for Android 10+ (Scoped Storage)
+    // This saves directly to the public Downloads folder
+    const result = await ReactNativeBlobUtil.MediaCollection.copyToMediaStore(
+      {
+        name: `${filename}.pdf`,
+        parentFolder: '',
+        mimeType: 'application/pdf',
+      },
+      'Download',
+      pathForCheck,
+    );
+
+    return true;
+  } catch (error: any) {
+    console.error('[PDF Save] Error saving to downloads:', error);
+    throw error;
   }
 };
 
@@ -425,6 +451,29 @@ export const downloadAndShareTickets = async (
       const url = getTicketPdfUrl(contentId, travelBaseUrl, selectedTicketIds);
       return await downloadShareAndCleanup(url, `ticket_${contentId}_${selectedTicketIds}`);
     }
+  } catch (error) {
+    throw error;
+  }
+};
+
+/**
+ * Downloads tickets PDF and saves directly to Downloads folder (Android only)
+ * Returns true if saved successfully
+ */
+export const downloadAndSaveTickets = async (
+  contentId: string,
+  travelBaseUrl: string,
+  selectedTicketIds: string,
+  saveAll: boolean,
+): Promise<boolean> => {
+  try {
+    const filename = saveAll ? `tickets_${contentId}` : `ticket_${contentId}_${selectedTicketIds}`;
+    const url = saveAll
+      ? getTicketPdfUrl(contentId, travelBaseUrl)
+      : getTicketPdfUrl(contentId, travelBaseUrl, selectedTicketIds);
+
+    const filePath = await downloadPDF(url, filename);
+    return await savePDFToDownloads(filePath, filename);
   } catch (error) {
     throw error;
   }

@@ -24,7 +24,9 @@ export const linking = {
                 {
                   name: 'OrdersStack',
                   state: {
+                    index: 1,
                     routes: [
+                      { name: 'Orders' },
                       {
                         name: 'OrderDetailsScreen',
                         params: {

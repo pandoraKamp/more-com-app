@@ -16,7 +16,6 @@ import { Theme } from '@theme';
 const ServiceFeeWarning = () => {
   const t = useT();
   const navigation = useNavigation<NativeStackNavigationProp<any>>();
-  const [isPaymentLoading, setIsPaymentLoading] = useState(false);
   const setCurrentUrl = useUserStore()?.setCurrentUrl;
   const orderPayment = useOrdersStore()?.orderPayment;
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -24,7 +23,6 @@ const ServiceFeeWarning = () => {
   const handlePayServiceFee = async () => {
     const ticketContentId = orderPayment?.id || '';
     const paymentUrl = getServiceFeePaymentUrl(ticketContentId);
-    setIsPaymentLoading(true);
     setCurrentUrl(paymentUrl);
     if (isAuthenticated) {
       navigation.push('EventDetails');
@@ -55,7 +53,6 @@ const ServiceFeeWarning = () => {
             onPress={handlePayServiceFee}
             fitContent={true}
             containerStyle={{ alignSelf: 'flex-start' }}
-            isDisabled={isPaymentLoading}
           />
         </View>
       </View>

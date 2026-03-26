@@ -24,7 +24,7 @@ const CalendarButton = () => {
     lottieRef.current?.play();
     setIsDisabled(true);
     if (orderDetails) {
-      addToCalendar(orderDetails);
+      addToCalendar(t, orderDetails);
     }
   };
 

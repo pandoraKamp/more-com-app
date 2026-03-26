@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SectionList, Text, StyleSheet, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { useMutation } from '@tanstack/react-query';
@@ -51,7 +51,7 @@ const OrderHistory = ({ navigation }) => {
   const [refreshing, setRefreshing] = useState(false);
   const [prefix, mobile] = user?.phonenumber?.split(' ') ?? [];
 
-  const { mutate: fetchUserMutation } = useMutation({
+  const { mutate: fetchUserMutation, isPending: isUserLoading } = useMutation({
     mutationFn: fetchUser,
     onSuccess: (data) => {
       setUser(data);
@@ -67,16 +67,14 @@ const OrderHistory = ({ navigation }) => {
     mutationFn: linkUnregistered,
   });
 
-  useFocusEffect(
-    useCallback(() => {
-      if (!user?.id) {
-        fetchUserMutation();
-      }
-      if (mobile) {
-        linkUnregisteredMutation();
-      }
-    }, [user?.id, mobile, fetchUserMutation, linkUnregisteredMutation]),
-  );
+  useEffect(() => {
+    if (!user?.id) {
+      fetchUserMutation();
+    }
+    if (mobile) {
+      linkUnregisteredMutation();
+    }
+  }, [user?.id, mobile, fetchUserMutation, linkUnregisteredMutation]);
 
   const {
     mutate: fetchOrders,
@@ -206,9 +204,7 @@ const OrderHistory = ({ navigation }) => {
   );
 
   const isInitialLoading =
-    (linkLoading || ordersLoading) &&
-    orders.allIds.length === 0 &&
-    seasonTickets.allIds.length === 0;
+    (isUserLoading || linkLoading || ordersLoading) && orders.allIds.length === 0 && seasonTickets.allIds.length === 0;
   const noData =
     selectedMode === ORDER_TYPES.ACTIVE
       ? hasSeasonActive
@@ -303,10 +299,7 @@ const OrderHistory = ({ navigation }) => {
   );
 
   // Minimal footer for pagination - just spacing, no skeletons for already-fetched orders
-  const PaginationFooter = useMemo(
-    () => () => <Spacer spacing={tabBarHeight + 74} />,
-    [tabBarHeight],
-  );
+  const PaginationFooter = useMemo(() => () => <Spacer spacing={tabBarHeight + 74} />, [tabBarHeight]);
 
   const onSwitchPress = (orderType: string) => {
     setSelectedMode(orderType);
@@ -359,7 +352,7 @@ const OrderHistory = ({ navigation }) => {
       <Spacer spacing={16} />
       {isInitialLoading ? (
         <Loader />
-      ) : noData && !ordersLoading ? (
+      ) : noData && !ordersLoading && !isUserLoading && !linkLoading ? (
         <OrdersEmptyState selected={selectedMode.toLowerCase()} onPress={onRefresh} />
       ) : (
         <SafeView style={{ flex: 1 }}>

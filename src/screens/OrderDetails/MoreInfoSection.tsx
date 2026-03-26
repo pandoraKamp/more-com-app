@@ -93,6 +93,9 @@ const MoreOptionsSection = ({ isLoading, contentId }: { isLoading: boolean; cont
   const isPending = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.PENDING;
   const inProgress = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.IN_PROGRESS;
   const isCancelled = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.CANCELLED;
+  const hasCancelledTickets = useOrdersStore((state) =>
+    state.orderTickets?.every((ticket) => ticket.status === ORDER_STATUS.CANCELLED),
+  );
   const hasDelayedTicketDelivery =
     useOrdersStore((state) => state.orderTickets?.some((ticket) => !ticket.isDeliveryAllowed)) ?? false;
   const actionSheetRef = useRef<ActionSheetRef>(null);
@@ -154,7 +157,7 @@ const MoreOptionsSection = ({ isLoading, contentId }: { isLoading: boolean; cont
       ) : null}
       <MoreOptionsPressable label={t('Ticket cancellation and change policy')} onPress={onPressCancelOrder} />
       <MoreOptionsPressable label={t('Useful information')} onPress={onPressInfo} />
-      {!isPending && !inProgress && !isCancelled ? (
+      {!isPending && !inProgress && !isCancelled && !hasCancelledTickets? (
         <MoreOptionsPressable label={t('Billing')} onPress={onPressBilling} />
       ) : null}
       <MoreOptionsPressable label={t('Organiser')} onPress={onPressOrganiser} />

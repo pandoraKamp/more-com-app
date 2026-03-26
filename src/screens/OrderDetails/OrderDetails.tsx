@@ -86,6 +86,10 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
   const orderNo = orderDetails?.id || '';
   const tickets = useOrdersStore()?.orderDetails?.ticketsCount || 0;
   const products = useOrdersStore()?.orderDetails?.productsCount || 0;
+  const pendingTickets = useOrdersStore()?.orderDetails?.pendingTicketsCount || 0;
+  const pendingProducts = useOrdersStore()?.orderDetails?.pendingProductsCount || 0;
+  const isIrisPending = useOrdersStore()?.orderDetails?.hasPendingServiceFeePayment ?? false;
+  const hasUnpaidServiceFee = useOrdersStore()?.orderDetails?.isUnpaidServiceFee || false;
   const hasDelayedTicketDelivery =
     useOrdersStore((state) => state.orderTickets?.some((ticket) => !ticket.isDeliveryAllowed)) ?? false;
 
@@ -107,12 +111,65 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
       <View style={{ paddingHorizontal: 16 }}>
         <View style={styles.orderDetailsContainer}>
           <View style={styles.column}>
-            <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
+            <View style={styles.row}>
+              <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
+              <Tickets tickets={tickets} products={products} />
+            </View>
             <Spacer spacing={4} />
             <View style={styles.badgeTicketsRow}>
               <Badge text={t('Delayed ticket delivery')} style={styles.delayedContainer} />
-              <Tickets tickets={tickets} products={products} />
             </View>
+          </View>
+        </View>
+      </View>
+    );
+  }
+
+  if (status === ORDER_STATUS.COMPLETED && isIrisPending) {
+    return (
+      <View style={{ paddingHorizontal: 16 }}>
+        <View style={styles.orderDetailsContainer}>
+          <View style={styles.column}>
+            <View style={styles.row}>
+              <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
+              <Badge text={t('Pending IRIS confirmation')} style={styles.pendingContainer} />
+            </View>
+            <Spacer spacing={4} />
+            <Tickets tickets={tickets} products={products} />
+          </View>
+        </View>
+      </View>
+    );
+  }
+
+  if (status === ORDER_STATUS.IN_PROGRESS && hasUnpaidServiceFee) {
+    return (
+      <View style={{ paddingHorizontal: 16 }}>
+        <View style={styles.orderDetailsContainer}>
+          <View style={styles.column}>
+            <View style={styles.row}>
+              <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
+              <Badge text={t('Pending payment')} style={styles.pendingContainer} />
+            </View>
+            <Spacer spacing={4} />
+            <Tickets tickets={pendingTickets} products={pendingProducts} />
+          </View>
+        </View>
+      </View>
+    );
+  }
+
+  if (status === ORDER_STATUS.PENDING) {
+    return (
+      <View style={{ paddingHorizontal: 16 }}>
+        <View style={styles.orderDetailsContainer}>
+          <View style={styles.column}>
+            <View style={styles.row}>
+              <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
+              <Badge text={t('Pending payment')} style={styles.pendingContainer} />
+            </View>
+            <Spacer spacing={4} />
+            <Tickets tickets={pendingTickets} products={pendingProducts} />
           </View>
         </View>
       </View>

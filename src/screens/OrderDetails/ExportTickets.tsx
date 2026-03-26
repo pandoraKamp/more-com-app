@@ -4,7 +4,7 @@ import { Pressable, Platform, ScrollView, StyleSheet, Text, View } from 'react-n
 import Toast from 'react-native-toast-message';
 
 import { useOrdersStore } from '@store';
-import { downloadAndShareTickets, downloadAndShareProducts } from '@utils/pdfHelpers';
+import { downloadAndShareTickets, downloadAndShareProducts, downloadAndSaveTickets } from '@utils/pdfHelpers';
 
 import Spacer from '@components/Spacer';
 import { PrimaryButton } from '@components/buttons';
@@ -19,10 +19,12 @@ const ExportTickets = ({
   mode,
   title,
   onClose,
+  isDownload = false,
 }: {
   mode: 'tickets' | 'products';
   title: string;
   onClose: () => void;
+  isDownload?: boolean;
 }) => {
   const t = useT();
   const tickets = useOrdersStore()?.orderTickets ?? [];
@@ -65,19 +67,27 @@ const ExportTickets = ({
       const selectedIds = selectedTickets.join();
       const printAll = selectedTickets.length === itemsToDisplay.length;
 
-      let wasShared = false;
+      let wasSuccessful = false;
       if (mode === 'tickets') {
-        wasShared = await downloadAndShareTickets(contentId, travelBaseUrl, selectedIds, printAll);
+        if (isDownload) {
+          wasSuccessful = await downloadAndSaveTickets(contentId, travelBaseUrl, selectedIds, printAll);
+        } else {
+          wasSuccessful = await downloadAndShareTickets(contentId, travelBaseUrl, selectedIds, printAll);
+        }
       } else if (mode === 'products') {
-        wasShared = await downloadAndShareProducts(contentId, tellerBaseUrl, selectedIds, printAll);
+        wasSuccessful = await downloadAndShareProducts(contentId, tellerBaseUrl, selectedIds, printAll);
       }
 
       setIsLoading(false);
       onClose();
-      if (wasShared) {
+      if (wasSuccessful) {
         Toast.show({
           ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS],
-          text1: mode === 'tickets' ? t('Tickets shared successfully') : t('Products shared successfully'),
+          text1: isDownload
+            ? t('Tickets saved to Downloads')
+            : mode === 'tickets'
+              ? t('Tickets shared successfully')
+              : t('Products shared successfully'),
         });
       }
     } catch (error) {
@@ -86,7 +96,7 @@ const ExportTickets = ({
       Toast.show(OrderDetailsToastTypes[TOAST_TYPES.ERROR]);
     }
   };
-
+  console.log('itemsToDisplay', itemsToDisplay);
   return (
     <>
       <ScrollView showsVerticalScrollIndicator={false} stickyHeaderIndices={[0]}>
@@ -123,7 +133,7 @@ const ExportTickets = ({
       </ScrollView>
       <View style={styles.buttonContainer}>
         <PrimaryButton
-          primaryLabel={t('Share')}
+          primaryLabel={isDownload ? t('Download') : t('Share')}
           onPress={handlePrint}
           isDisabled={selectedTickets.length === 0 || isLoading}
           isLoading={isLoading}

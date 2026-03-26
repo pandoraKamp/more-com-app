@@ -44,14 +44,6 @@ const ProductTitle = ({ totalProducts, currentProduct }: { totalProducts: number
 const ProductCarousel = ({ products, isLoading }: { products: OrderProduct[]; isLoading: boolean }) => {
   const [currentProduct, setCurrentProduct] = React.useState(1);
 
-  if (!products || products.length === 0) {
-    return null;
-  }
-
-  const hasBothCanceledAndActive =
-    products.some((p) => p.status === ORDER_STATUS.CANCELLED) &&
-    products.some((p) => p.status === ORDER_STATUS.COMPLETED);
-
   if (isLoading) {
     return (
       <>
@@ -60,6 +52,14 @@ const ProductCarousel = ({ products, isLoading }: { products: OrderProduct[]; is
       </>
     );
   }
+
+  if (!products || products.length === 0) {
+    return null;
+  }
+
+  const hasBothCanceledAndActive =
+    products.some((p) => p.status === ORDER_STATUS.CANCELLED) &&
+    products.some((p) => p.status === ORDER_STATUS.COMPLETED);
 
   const renderProduct = (product: OrderProduct) => (
     <ProductCard product={product} hasBothCanceledAndActive={hasBothCanceledAndActive} />

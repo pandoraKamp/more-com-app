@@ -37,7 +37,7 @@ export const formatEventDateTime = (params: {
 /**
  * Add event to device calendar
  */
-export const addToCalendar = async (orderDetails: OrderDetails): Promise<boolean> => {
+export const addToCalendar = async (t: any, orderDetails: OrderDetails): Promise<boolean> => {
   const eventProperties = useOrdersStore.getState().eventProperties;
 
   try {
@@ -104,7 +104,7 @@ export const addToCalendar = async (orderDetails: OrderDetails): Promise<boolean
     if (eventId) {
       Toast.show({
         ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS],
-        text1: 'Event added to your calendar successfully.',
+        text1: t('Event added to your calendar successfully.'),
       });
       return true;
     }
@@ -112,7 +112,7 @@ export const addToCalendar = async (orderDetails: OrderDetails): Promise<boolean
   } catch (error) {
     Toast.show({
       ...OrderDetailsToastTypes[TOAST_TYPES.ERROR],
-      text1: error.message || 'Failed to add event to calendar.',
+      text1: error.message || t('Failed to add event to calendar.'),
     });
     return false;
   }
@@ -161,22 +161,21 @@ export const shareOrder = async (
     // Build tickets/products line
     let ticketsProductsLine = '';
     // For cancelled orders, use total counts; for active orders, use active counts
-    const ticketCount = isCancelled ? orderDetails.totalTickets ?? 0 : orderDetails.ticketsCount ?? 0;
-    const productCount = isCancelled ? orderDetails.totalProducts ?? 0 : orderDetails.productsCount ?? 0;
+    const ticketCount = isCancelled
+      ? orderDetails.totalTickets ?? 0
+      : isPendingPayment
+      ? orderDetails.pendingTicketsCount ?? 0
+      : orderDetails.ticketsCount ?? 0;
+    const productCount = isCancelled
+      ? orderDetails.totalProducts ?? 0
+      : isPendingPayment
+      ? orderDetails.pendingProductsCount ?? 0
+      : orderDetails.productsCount ?? 0;
 
-    const ticketText =
-      ticketCount > 0
-        ? ticketCount > 1
-          ? `${ticketCount} ${t('tickets')}`
-          : `1 ${t('ticket')}`
-        : '';
+    const ticketText = ticketCount > 0 ? (ticketCount > 1 ? `${ticketCount} ${t('tickets')}` : `1 ${t('ticket')}`) : '';
 
     const productText =
-      productCount > 0
-        ? productCount > 1
-          ? `${productCount} ${t('products')}`
-          : `1 ${t('product')}`
-        : '';
+      productCount > 0 ? (productCount > 1 ? `${productCount} ${t('products')}` : `1 ${t('product')}`) : '';
 
     if (ticketText || productText) {
       const combined = [ticketText, productText].filter(Boolean).join(', ');

@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useRef } from 'react';
-import { View, SectionList, StyleSheet, RefreshControl, Platform, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { View, SectionList, StyleSheet, RefreshControl, Platform, NativeScrollEvent, NativeSyntheticEvent, Dimensions } from 'react-native';
 import { useT } from '@transifex/react';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import Toast from 'react-native-toast-message';
@@ -41,6 +41,9 @@ const HomeScreen = () => {
   const lottieRef = useRef<LottieView>(null);
   const favsRef = useRef<ActionSheetRef>(null);
   const { selectedCountry, isHuaweiDevice, user } = useUserStore();
+  const [isCarouselVisible, setIsCarouselVisible] = useState(true);
+  const { width: screenWidth } = Dimensions.get('window');
+  const carouselHeight = (screenWidth - 32) / (16 / 9);
   const { top: safeAreaTop } = useSafeAreaInsets();
   const countries = useMemo(() => getCountries(t), [t]);
   const { onHeartPress } = useHeartToggle({
@@ -119,6 +122,17 @@ const HomeScreen = () => {
 
   const onEndReached = () => lottieRef?.current?.play();
 
+  // Track carousel visibility based on scroll position
+  const handleScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const offsetY = event.nativeEvent.contentOffset.y;
+      // Carousel is visible if scroll offset is less than carousel height
+      const visible = offsetY < carouselHeight;
+      setIsCarouselVisible(visible);
+    },
+    [carouselHeight],
+  );
+
   // iOS pull-to-refresh: trigger refresh when user releases after pulling down
   const handleScrollEndDrag = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -161,9 +175,9 @@ const HomeScreen = () => {
 
   const renderCarousel = useMemo(
     () => () => {
-      return <HomeCarousel campaignEvents={carouselEvents.ids} isLoading={showSkeleton} />;
+      return <HomeCarousel campaignEvents={carouselEvents.ids} isLoading={showSkeleton} isVisible={isCarouselVisible} />;
     },
-    [carouselEvents, showSkeleton],
+    [carouselEvents, showSkeleton, isCarouselVisible],
   );
 
   const renderBanner = () => <HomeBanner isLoading={showSkeleton} onCountryPress={openCountryModal} />;
@@ -234,6 +248,7 @@ const HomeScreen = () => {
             stickySectionHeadersEnabled={false}
             showsVerticalScrollIndicator={false}
             scrollEventThrottle={16}
+            onScroll={handleScroll}
             sections={[
               { id: 'carousel', title: '', data: [''] },
               { id: 'popular', title: t('Popular'), data: [''], events: popularEvents },
@@ -289,6 +304,7 @@ const HomeScreen = () => {
             stickySectionHeadersEnabled={false}
             showsVerticalScrollIndicator={false}
             scrollEventThrottle={16}
+            onScroll={handleScroll}
             sections={foreignSections}
             keyExtractor={(item, index) => `${item}-${index}`}
             renderItem={({ section: { events, id } }) =>
