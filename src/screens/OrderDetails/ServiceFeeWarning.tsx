@@ -29,7 +29,10 @@ const ServiceFeeWarning = () => {
     } else {
       navigation.navigate('HomeStack', {
         screen: 'EventDetails',
-        params: { url: paymentUrl },
+        params: {
+          url: paymentUrl,
+          returnTo: 'OrdersStack',
+        },
       });
     }
   };

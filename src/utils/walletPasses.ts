@@ -33,7 +33,7 @@ try {
  * @param contentId - Order/reservation GUID
  * @param ticketId - Individual ticket ID
  */
-export const addToAppleWallet = async (contentId: string, ticketId: number): Promise<void> => {
+export const addToAppleWallet = async (t: any, contentId: string, ticketId: number): Promise<void> => {
   if (Platform.OS !== 'ios') {
     console.warn('[Wallet] Apple Wallet is only available on iOS');
     return;
@@ -75,7 +75,7 @@ export const addToAppleWallet = async (contentId: string, ticketId: number): Pro
       await RNFS.unlink(tempFilePath).catch(() => {});
       Toast.show({
         ...OrderDetailsToastTypes[TOAST_TYPES.ERROR],
-        text1: 'Tickets are already in your Wallet.',
+        text1: t('Tickets are already in your Wallet.'),
       });
       return;
     }
@@ -93,84 +93,11 @@ export const addToAppleWallet = async (contentId: string, ticketId: number): Pro
     if (wasAdded) {
       Toast.show({
         ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS],
-        text1: 'Ticket successfully added to Wallet.',
+        text1: t('Ticket successfully added to Wallet.'),
       });
     }
   } else {
     throw new Error(`Download failed with status: ${downloadResult.statusCode}`);
-  }
-};
-
-/**
- * Add all tickets for an order to Apple Wallet as a bundle
- * Uses backend endpoint that generates a bundle of all passes
- *
- * @param contentId - Order/reservation GUID
- */
-export const addAllToAppleWallet = async (contentId: string): Promise<void> => {
-  if (Platform.OS !== 'ios') {
-    console.warn('[Wallet] Apple Wallet is only available on iOS');
-    return;
-  }
-
-  const accessToken = useAuthStore.getState().tokens?.accessToken;
-  const url = `${Config.MINI_SITE_URL}/_api/ticket-management/GenerateAppleWalletPassBundle/${contentId}`;
-
-  try {
-    if (!RNWalletManager) {
-      console.warn('[Wallet] Native wallet manager not available, using fallback');
-      await Linking.openURL(url);
-      return;
-    }
-
-    const canAddPass = await RNWalletManager.canAddPasses();
-
-    if (!canAddPass) {
-      console.warn('[Wallet] Apple Wallet not available on this device');
-      await Linking.openURL(url);
-      return;
-    }
-
-    const tempFilePath = `${RNFS.TemporaryDirectoryPath}/tickets_bundle_${contentId}.pkpass`;
-
-    const downloadResult = await RNFS.downloadFile({
-      fromUrl: url,
-      toFile: tempFilePath,
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
-    }).promise;
-
-    if (downloadResult.statusCode === 200) {
-      console.log(`[Wallet] Pass bundle downloaded successfully`);
-
-      const wasAdded = await RNWalletManager.addPassFromUrl(`file://${tempFilePath}`);
-
-      try {
-        await RNFS.unlink(tempFilePath);
-      } catch (cleanupError) {
-        console.warn('[Wallet] Failed to clean up temp file:', cleanupError);
-      }
-
-      if (wasAdded) {
-        Toast.show({
-          ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS],
-          text1: 'Tickets added to Apple Wallet successfully.',
-        });
-      }
-    } else {
-      throw new Error(`Download failed with status: ${downloadResult.statusCode}`);
-    }
-  } catch (error) {
-    console.error('[Wallet] Failed to add bundle to Apple Wallet:', error);
-
-    try {
-      console.log('[Wallet] Falling back to browser method');
-      await Linking.openURL(url);
-    } catch (linkingError) {
-      console.error('[Wallet] Fallback also failed:', linkingError);
-      throw linkingError;
-    }
   }
 };
 

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useT } from '@transifex/react';
-import { StyleSheet, Text, Pressable, Platform } from 'react-native';
+import { StyleSheet, Text, Pressable } from 'react-native';
 
 import { useOrdersStore } from '@store';
 
@@ -15,7 +15,6 @@ import { ORDER_STATUS } from '../../constants/orderDetails';
 
 const MODES = {
   SHARE_TICKETS: 'share_tickets',
-  DOWNLOAD_TICKETS: 'download_tickets',
   SHARE_PRODUCTS: 'share_products',
   CANCEL_TICKETS: 'cancel_tickets',
   RELEASE_SEAT: 'release_seat',
@@ -45,20 +44,14 @@ const ManageOrder = ({ onClose }: { onClose: () => void }) => {
   const ticketsCount = useOrdersStore()?.orderDetails?.ticketsCount ?? 0;
   const [selectedMode, setSelectedMode] = useState<string | null>(null);
   const ticketsTitle = ticketsCount > 1 ? t('Share tickets separately') : t('Share ticket');
-  const downloadTitle = ticketsCount > 1 ? t('Download tickets') : t('Download ticket');
   const productsTitle = productsCount > 1 ? t('Share products separately') : t('Share product');
   const hasDelayedTicketDelivery =
     useOrdersStore((state) => state.orderTickets?.some((ticket) => !ticket.isDeliveryAllowed)) ?? false;
-
-  console.log('[ManageOrder] selectedMode:', selectedMode, 'MODES.DOWNLOAD_TICKETS:', MODES.DOWNLOAD_TICKETS);
 
   return !selectedMode ? (
     <DrawerContent title={t('Manage your order')}>
       {isCompleted && !hasDelayedTicketDelivery && hasTickets ? (
         <ManageOrderOption label={ticketsTitle} icon={'export'} onPress={() => setSelectedMode(MODES.SHARE_TICKETS)} />
-      ) : null}
-      {Platform.OS === 'android' && isCompleted && !hasDelayedTicketDelivery && hasTickets ? (
-        <ManageOrderOption label={downloadTitle} icon={'download'} onPress={() => setSelectedMode(MODES.DOWNLOAD_TICKETS)} />
       ) : null}
       {hasProducts ? (
         <ManageOrderOption
@@ -84,8 +77,6 @@ const ManageOrder = ({ onClose }: { onClose: () => void }) => {
     </DrawerContent>
   ) : selectedMode === MODES.SHARE_TICKETS ? (
     <ExportTickets mode={'tickets'} title={ticketsTitle} onClose={onClose} />
-  ) : selectedMode === MODES.DOWNLOAD_TICKETS ? (
-    <ExportTickets mode={'tickets'} title={downloadTitle} onClose={onClose} isDownload={true} />
   ) : selectedMode === MODES.SHARE_PRODUCTS ? (
     <ExportTickets mode={'products'} title={productsTitle} onClose={onClose} />
   ) : selectedMode === MODES.CANCEL_TICKETS ? (

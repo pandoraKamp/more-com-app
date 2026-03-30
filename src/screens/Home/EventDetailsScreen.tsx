@@ -567,6 +567,37 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         .replace(/\/$/, ''); // Remove trailing slash
     };
 
+    // Helper function to safely go back or navigate to appropriate destination if no screen to go back to
+    const safeGoBack = () => {
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+      } else {
+        // No screen to go back to - check if we have a returnTo destination
+        const returnTo = route?.params?.returnTo;
+        if (returnTo) {
+          // Get the tab navigator (parent of HomeStack)
+          const tabNav = navigation.getParent();
+          if (tabNav) {
+            // First reset HomeStack to clear EventDetails from history
+            // This prevents navigation loop
+            navigation.dispatch(
+              CommonActions.reset({
+                index: 0,
+                routes: [{ name: 'Home' }],
+              }),
+            );
+            // Then navigate to the returnTo destination
+            tabNav.navigate(returnTo);
+          } else {
+            navigation.navigate('Home');
+          }
+        } else {
+          // Default: navigate to Home
+          navigation.navigate('Home');
+        }
+      }
+    };
+
     // If coming from checkout and on order-details or order-history, navigate to Home tab
     if (isFromCheckout && isOrderUrl(currentUrl)) {
       // Get the root navigator (tab navigator) by going up through parents
@@ -595,7 +626,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
       currentUrl.includes('queue.more.com') ||
       currentUrl === 'https://travel.more.com/aktoploika'
     ) {
-      navigation.goBack();
+      safeGoBack();
       return true;
     }
 
@@ -603,7 +634,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
     // Check this BEFORE attempting WebView back navigation to ensure we exit
     if (shouldExitOnNextBack.current) {
       shouldExitOnNextBack.current = false;
-      navigation.goBack();
+      safeGoBack();
       return true;
     }
 
@@ -617,7 +648,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
     }
 
     // If webview can't go back, navigate back in the app
-    navigation.goBack();
+    safeGoBack();
     return true;
   };
 
@@ -758,6 +789,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         onBackPress={onHeaderBackButtonPress}
         isFromCheckout={isFromCheckout}
       />
+      {(() => { console.log('🔍 WebView render check:', { cookiesReady, showError, webViewReady, currentUrl }); return null; })()}
       {cookiesReady && !showError && webViewReady ? (
         <WebView
           key={webViewKey}
@@ -774,7 +806,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
           onError={handleError}
           onHttpError={handleHttpError}
           onRenderProcessGone={handleError}
-          sharedCookiesEnabled={Platform.OS === 'android'}
+          sharedCookiesEnabled={true}
           decelerationRate={Platform.OS === 'ios' ? 'fast' : 0.99}
           thirdPartyCookiesEnabled={true}
           allowsBackForwardNavigationGestures={!isFromCheckout}

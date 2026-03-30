@@ -27,7 +27,7 @@ const WalletButtons: React.FC<WalletButtonsProps> = ({ contentId, ticketId, stat
   const handleAppleWallet = async () => {
     setIsLoading(true);
     try {
-      await addToAppleWallet(contentId, ticketId);
+      await addToAppleWallet(t, contentId, ticketId);
       // Success - pass was added
     } finally {
       setIsLoading(false);

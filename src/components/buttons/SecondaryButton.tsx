@@ -3,7 +3,6 @@ import { StyleSheet, Text, useColorScheme, View, Pressable } from 'react-native'
 import { useT } from '@transifex/react';
 import { Theme } from '@theme';
 
-
 type Props = {
   label: string;
   outline?: boolean;
@@ -27,7 +26,11 @@ const SecondaryButton = (props: Props) => {
             styles.innerContainer,
             outline && {
               borderWidth: 1,
-              borderColor: pressed ? Theme.colors.purple[900] : Theme.colors.purple[500],
+              borderColor: isDisabled
+                ? Theme.colors.darkBlue[50]
+                : pressed
+                ? Theme.colors.purple[900]
+                : Theme.colors.purple[500],
             },
           ]}
         >

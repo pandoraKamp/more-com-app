@@ -122,7 +122,8 @@ export const handleExternalLink = (
   }
 
   // Handle reservation pages without auth
-  if (url.includes('reservation') && !authCookie && !allowReservationNavigation) {
+  // Exception: allow service-fee URLs as they handle payment completion for guest orders
+  if (url.includes('reservation') && !authCookie && !allowReservationNavigation && !url.includes('handle-service-fee')) {
     if (onReservationWithoutAuth) {
       onReservationWithoutAuth(url);
     }

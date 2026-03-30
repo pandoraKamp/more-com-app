@@ -1,14 +1,21 @@
 import { useState } from 'react';
 import { useT } from '@transifex/react';
-import { Pressable, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Platform, StyleSheet, Text, View } from 'react-native';
 import Toast from 'react-native-toast-message';
+import { ScrollView } from 'react-native-actions-sheet';
 
 import { useOrdersStore } from '@store';
-import { downloadAndShareTickets, downloadAndShareProducts, downloadAndSaveTickets } from '@utils/pdfHelpers';
+import {
+  downloadAndShareTickets,
+  downloadAndShareProducts,
+  downloadAndSaveTickets,
+  downloadAndSaveProducts,
+} from '@utils/pdfHelpers';
 
 import Spacer from '@components/Spacer';
 import { PrimaryButton } from '@components/buttons';
 import ShareTicketCard from './ShareTicketCard';
+import SecondaryButton from '@components/buttons/SecondaryButton';
 
 import { Theme } from '@theme';
 import { ORDER_STATUS } from '../../constants/orderDetails';
@@ -19,19 +26,18 @@ const ExportTickets = ({
   mode,
   title,
   onClose,
-  isDownload = false,
 }: {
   mode: 'tickets' | 'products';
   title: string;
   onClose: () => void;
-  isDownload?: boolean;
 }) => {
   const t = useT();
   const tickets = useOrdersStore()?.orderTickets ?? [];
   const products = useOrdersStore()?.orderProducts ?? [];
   const orderDetails = useOrdersStore()?.orderDetails;
   const [selectedTickets, setSelectedTickets] = useState<Number[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isShareLoading, setIsShareLoading] = useState(false);
+  const [isDownloadLoading, setIsDownloadLoading] = useState(false);
   const itemsToDisplay =
     mode === 'tickets'
       ? tickets.filter((ticket) => ticket.status !== ORDER_STATUS.CANCELLED)
@@ -53,50 +59,54 @@ const ExportTickets = ({
     }
   };
 
-  const handlePrint = async () => {
-    if (!orderDetails) {
-      return;
-    }
+  const handleExport = async (action: 'share' | 'download') => {
+    if (!orderDetails) return;
 
-    setIsLoading(true);
+    setIsShareLoading(action === 'share');
+    setIsDownloadLoading(action === 'download');
 
     try {
       const contentId = mode === 'tickets' ? tickets[0]?.contentId : products[0]?.contentId;
-      const travelBaseUrl = orderDetails.travelBaseUrl;
-      const tellerBaseUrl = orderDetails.tellerBaseUrl;
+      const baseUrl = mode === 'tickets' ? orderDetails.travelBaseUrl : orderDetails.tellerBaseUrl;
       const selectedIds = selectedTickets.join();
-      const printAll = selectedTickets.length === itemsToDisplay.length;
+      const exportAll = selectedTickets.length === itemsToDisplay.length;
 
-      let wasSuccessful = false;
-      if (mode === 'tickets') {
-        if (isDownload) {
-          wasSuccessful = await downloadAndSaveTickets(contentId, travelBaseUrl, selectedIds, printAll);
-        } else {
-          wasSuccessful = await downloadAndShareTickets(contentId, travelBaseUrl, selectedIds, printAll);
-        }
-      } else if (mode === 'products') {
-        wasSuccessful = await downloadAndShareProducts(contentId, tellerBaseUrl, selectedIds, printAll);
-      }
+      const exportFn =
+        action === 'share'
+          ? mode === 'tickets'
+            ? downloadAndShareTickets
+            : downloadAndShareProducts
+          : mode === 'tickets'
+          ? downloadAndSaveTickets
+          : downloadAndSaveProducts;
 
-      setIsLoading(false);
+      const wasSuccessful = await exportFn(contentId, baseUrl, selectedIds, exportAll);
+
+      setIsShareLoading(false);
+      setIsDownloadLoading(false);
       onClose();
       if (wasSuccessful) {
+        const toastLabel =
+          action === 'share'
+            ? mode === 'tickets'
+              ? t('Tickets shared successfully')
+              : t('Products shared successfully')
+            : mode === 'tickets'
+            ? t('Tickets saved successfully')
+            : t('Products saved successfully');
         Toast.show({
           ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS],
-          text1: isDownload
-            ? t('Tickets saved to Downloads')
-            : mode === 'tickets'
-              ? t('Tickets shared successfully')
-              : t('Products shared successfully'),
+          text1: toastLabel,
         });
       }
     } catch (error) {
-      setIsLoading(false);
+      setIsShareLoading(false);
+      setIsDownloadLoading(false);
       onClose();
       Toast.show(OrderDetailsToastTypes[TOAST_TYPES.ERROR]);
     }
   };
-  console.log('itemsToDisplay', itemsToDisplay);
+
   return (
     <>
       <ScrollView showsVerticalScrollIndicator={false} stickyHeaderIndices={[0]}>
@@ -132,12 +142,30 @@ const ExportTickets = ({
         })}
       </ScrollView>
       <View style={styles.buttonContainer}>
-        <PrimaryButton
-          primaryLabel={isDownload ? t('Download') : t('Share')}
-          onPress={handlePrint}
-          isDisabled={selectedTickets.length === 0 || isLoading}
-          isLoading={isLoading}
-        />
+        {Platform.OS === 'ios' ? (
+          <PrimaryButton
+            primaryLabel={t('Share')}
+            onPress={() => handleExport('share')}
+            isDisabled={selectedTickets.length === 0 || isShareLoading}
+            isLoading={isShareLoading}
+          />
+        ) : (
+          <>
+            <PrimaryButton
+              primaryLabel={t('Share')}
+              onPress={() => handleExport('share')}
+              isDisabled={selectedTickets.length === 0 || isShareLoading || isDownloadLoading}
+              isLoading={isShareLoading}
+            />
+            <Spacer spacing={10} />
+            <SecondaryButton
+              label={t('Download')}
+              onPress={() => handleExport('download')}
+              isDisabled={selectedTickets.length === 0 || isDownloadLoading || isShareLoading}
+              outline
+            />
+          </>
+        )}
         <Spacer spacing={Platform.OS === 'ios' ? 48 : 32} />
       </View>
     </>

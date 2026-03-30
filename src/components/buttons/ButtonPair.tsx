@@ -8,7 +8,7 @@ type Props = {
   secondaryLabel: string;
   primaryLabel: string;
   isSecondaryDisabled?: boolean;
-  isSPrimaryDisabled?: boolean;
+  isPrimaryDisabled?: boolean;
   horizontal?: boolean;
   outline?: boolean;
   isLoading?: boolean;
@@ -23,7 +23,7 @@ const ButtonPair = (props: Props) => {
     isLoading = false,
     secondaryLabel,
     primaryLabel,
-    isSPrimaryDisabled,
+    isPrimaryDisabled,
     onPrimaryPress,
     isSecondaryDisabled,
     onSecondaryPress,
@@ -43,7 +43,7 @@ const ButtonPair = (props: Props) => {
       <View style={styles.buttonContainer}>
         <PrimaryButton
           primaryLabel={primaryLabel}
-          isDisabled={isSPrimaryDisabled}
+          isDisabled={isPrimaryDisabled}
           onPress={onPrimaryPress}
           isLoading={isLoading}
         />
@@ -55,7 +55,7 @@ const ButtonPair = (props: Props) => {
       <Spacer spacing={16} horizontal />
       <PrimaryButton
         primaryLabel={primaryLabel}
-        isDisabled={isSPrimaryDisabled}
+        isDisabled={isPrimaryDisabled}
         onPress={onPrimaryPress}
         isLoading={isLoading}
       />

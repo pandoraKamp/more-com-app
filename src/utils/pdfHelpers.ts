@@ -78,11 +78,7 @@ export const convertImageToPDFAndShare = async (imageUri: string, filename: stri
 /**
  * Downloads a PDF using native fetch API (avoids HTTP/2 issues on Android)
  */
-const downloadWithFetch = async (
-  url: string,
-  filePath: string,
-  headers: Record<string, string>,
-): Promise<string> => {
+const downloadWithFetch = async (url: string, filePath: string, headers: Record<string, string>): Promise<string> => {
   console.log('[PDF Download] Using fetch API for download');
 
   const response = await fetch(url, {
@@ -232,8 +228,7 @@ export const downloadPDF = async (url: string, filename: string, maxRetries: num
       console.error(`[PDF Download] Attempt ${attempt} failed:`, error?.message || error);
 
       // Check if this is an HTTP/2 stream error (Android specific)
-      const isHttp2Error =
-        error?.message?.includes('stream was reset') || error?.message?.includes('INTERNAL_ERROR');
+      const isHttp2Error = error?.message?.includes('stream was reset') || error?.message?.includes('INTERNAL_ERROR');
 
       // Check if this is a general retryable error
       const isRetryable =
@@ -274,10 +269,8 @@ export const sharePDF = async (filePath: string, title: string = 'Cash Payment R
     const pathForCheck = filePath.startsWith('file://') ? filePath.replace('file://', '') : filePath;
 
     // For sharing, Android requires file:// prefix, iOS works with both
-    const shareUrl = Platform.OS === 'android'
-      ? (filePath.startsWith('file://') ? filePath : `file://${filePath}`)
-      : pathForCheck;
-
+    const shareUrl =
+      Platform.OS === 'android' ? (filePath.startsWith('file://') ? filePath : `file://${filePath}`) : pathForCheck;
 
     // Verify file exists before sharing
     const fileExists = await ReactNativeBlobUtil.fs.exists(pathForCheck);
@@ -286,16 +279,23 @@ export const sharePDF = async (filePath: string, title: string = 'Cash Payment R
       throw new Error(`PDF file not found at: ${pathForCheck}`);
     }
 
-    // Use Share dialog on both platforms for consistent UX
-    // On Android, showAppsToView shows additional apps that can handle the file (including file managers)
-    const shareOptions = {
-      title: title,
-      url: shareUrl,
-      type: 'application/pdf',
-      failOnCancel: false,
-      showAppsToView: true,
-      saveToFiles: true,
-    };
+    // Platform-specific share options
+    const shareOptions =
+      Platform.OS === 'android'
+        ? {
+            title: title,
+            url: shareUrl,
+            type: 'application/pdf',
+            failOnCancel: false,
+            showAppsToView: true,
+            saveToFiles: true,
+          }
+        : {
+            title: title,
+            url: shareUrl,
+            type: 'application/pdf',
+            failOnCancel: false,
+          };
 
     const result = await Share.open(shareOptions);
 
@@ -425,7 +425,7 @@ export const getTicketPdfUrl = (orderId: string, travelBaseUrl: string, ticketId
   return `${travelBaseUrl}/CMSTemplates/VivaTravelASPX/data/common/theater-ticket.ashx?g=${orderId}`;
 };
 
-export const getProductPdfUrl = (orderId: string, tellerBaseUrl: string, productId?: number): string => {
+export const getProductPdfUrl = (orderId: string, tellerBaseUrl: string, productId?: string): string => {
   if (productId) {
     return `${tellerBaseUrl}/data/pub/products.ashx?orderId=${orderId}&productId=${productId}`;
   }
@@ -490,8 +490,31 @@ export const downloadAndShareProducts = async (
       const url = getProductPdfUrl(orderId, tellerBaseUrl);
       return await downloadShareAndCleanup(url, `products_${orderId}`);
     } else {
-      const url = getProductPdfUrl(orderId, tellerBaseUrl, Number(selectedProductIds));
+      const url = getProductPdfUrl(orderId, tellerBaseUrl, selectedProductIds);
       return await downloadShareAndCleanup(url, `product_${orderId}_${selectedProductIds}`);
+    }
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const downloadAndSaveProducts = async (
+  orderId: string,
+  tellerBaseUrl: string,
+  selectedProductIds: string,
+  saveAll: boolean,
+): Promise<boolean> => {
+  try {
+    const filename = saveAll ? `products_${orderId}` : `product_${orderId}_${selectedProductIds}`;
+    if (saveAll) {
+      const url = getProductPdfUrl(orderId, tellerBaseUrl);
+      const filePath = await downloadPDF(url, filename);
+
+      return await savePDFToDownloads(filePath, `products_${orderId}`);
+    } else {
+      const url = getProductPdfUrl(orderId, tellerBaseUrl, selectedProductIds);
+      const filePath = await downloadPDF(url, filename);
+      return await savePDFToDownloads(filePath, `product_${orderId}_${selectedProductIds}`);
     }
   } catch (error) {
     throw error;

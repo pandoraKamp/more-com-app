@@ -8,11 +8,11 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { captureRef } from 'react-native-view-shot';
 import Toast from 'react-native-toast-message';
 
-import { useOrdersStore, useUserStore } from '@store';
+import { useOrdersStore, useUserStore, useAuthStore } from '@store';
 import { getPaymentUrl } from '@utils/orderDetailsHelpers';
 import { getBarcodeUrl, convertImageToPDFAndShare } from '@utils/pdfHelpers';
-import { CashPaymentPDFView } from '@components/pdf';
 
+import { CashPaymentPDFView } from '@components/pdf';
 import Spacer from '@components/Spacer';
 import Divider from '@components/Divider';
 import { MoreIcons } from '@components/icons';
@@ -72,6 +72,7 @@ const PendingWarning = () => {
   const [isSharing, setIsSharing] = useState(false);
   const navigation = useNavigation<NativeStackNavigationProp<any>>();
   const pdfViewRef = useRef<View>(null);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   // Prepare PDF view data
   const eventDateTime = orderDetails?.customDate
@@ -118,7 +119,17 @@ const PendingWarning = () => {
     const ticketContentId = orderDetails?.requestKey?.toLowerCase() || '';
     const paymentUrl = getPaymentUrl(ticketContentId);
     setCurrentUrl(paymentUrl);
-    navigation.push('EventDetails');
+    if (isAuthenticated) {
+      navigation.push('EventDetails');
+    } else {
+      navigation.navigate('HomeStack', {
+        screen: 'EventDetails',
+        params: {
+          url: paymentUrl,
+          returnTo: 'OrdersStack',
+        },
+      });
+    }
   };
 
   return (

@@ -3,7 +3,7 @@ import React, { useEffect } from 'react';
 import { Platform, StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
+import { CommonActions, getFocusedRouteNameFromRoute } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { useT } from '@transifex/react';
@@ -12,6 +12,7 @@ import { Theme } from '@theme';
 import { navigationEvents, NAVIGATION_EVENTS } from './navigationEvents';
 import { useAuthStore, useEventStore } from '@store';
 import { safeNavigate } from '../helpers/safeNavigation';
+import { navigationRef } from '../helpers/navigationTracking';
 import { logUserAction } from '../helpers/breadcrumbs';
 
 // Screens
@@ -38,8 +39,24 @@ import { PROFILE_ROUTES } from '../constants/routes';
 const Stack = createNativeStackNavigator();
 
 export const AuthenticatedNavigator = ({ isAuthenticated, children, tabName }) => {
+  const prevAuthRef = React.useRef(isAuthenticated);
+
+  // Determine the initial route based on auth state
+  // This ensures fresh navigation state when auth changes
+  const initialRouteName = isAuthenticated ? getInitialRouteForTab(tabName) : 'Login';
+
+  // Reset navigation state when auth changes by using a key that changes with auth state
+  // This forces React Navigation to remount the navigator with fresh state
+  const navigatorKey = `${tabName}-${isAuthenticated ? 'auth' : 'guest'}`;
+
+  React.useEffect(() => {
+    prevAuthRef.current = isAuthenticated;
+  }, [isAuthenticated]);
+
   return (
     <Stack.Navigator
+      key={navigatorKey}
+      initialRouteName={initialRouteName}
       screenOptions={{
         headerShown: false,
         // Freeze screens when not focused to prevent ScreenStack.onUpdate crashes
@@ -86,12 +103,81 @@ export const AuthenticatedNavigator = ({ isAuthenticated, children, tabName }) =
   );
 };
 
+// Helper to get the initial route for each tab when authenticated
+const getInitialRouteForTab = (tabName: string): string => {
+  switch (tabName) {
+    case 'Orders':
+      return 'Orders';
+    case 'Favourites':
+      return 'Favourites';
+    case 'Profile':
+      return PROFILE_ROUTES.PROFILE;
+    default:
+      return 'Login';
+  }
+};
+
 const Tab = createBottomTabNavigator();
 
 export default function MainNavigator() {
   const t = useT();
   const insets = useSafeAreaInsets();
   const { isAuthenticated } = useAuthStore();
+  const prevAuthRef = React.useRef(isAuthenticated);
+
+  // Reset OrdersStack navigation when auth state changes
+  // This clears stale OrderDetailsScreen from guest session after login
+  useEffect(() => {
+    const prevAuth = prevAuthRef.current;
+    prevAuthRef.current = isAuthenticated;
+
+    // Only reset if auth state actually changed (not on initial mount)
+    if (prevAuth !== isAuthenticated && navigationRef.isReady()) {
+      const state = navigationRef.getState();
+      if (!state) return;
+
+      // Find the App route (MainNavigator) and then OrdersStack within it
+      const appRoute = state.routes.find((r: any) => r.name === 'App');
+      const mainTabState = appRoute?.state;
+      if (!mainTabState) return;
+
+      const ordersRouteIndex = mainTabState.routes.findIndex((r: any) => r.name === 'OrdersStack');
+      if (ordersRouteIndex === -1) return;
+
+      // Determine the correct root screen based on new auth state
+      const rootScreen = isAuthenticated ? 'Orders' : 'Login';
+
+      // Reset the entire navigation state with OrdersStack reset to root screen
+      navigationRef.dispatch(
+        CommonActions.reset({
+          ...state,
+          routes: state.routes.map((appR: any) => {
+            if (appR.name === 'App' && appR.state) {
+              return {
+                ...appR,
+                state: {
+                  ...appR.state,
+                  routes: appR.state.routes.map((r: any) => {
+                    if (r.name === 'OrdersStack') {
+                      return {
+                        ...r,
+                        state: {
+                          index: 0,
+                          routes: [{ name: rootScreen }],
+                        },
+                      };
+                    }
+                    return r;
+                  }),
+                },
+              };
+            }
+            return appR;
+          }),
+        }),
+      );
+    }
+  }, [isAuthenticated]);
 
   // Register listener in MainNavigator so it's always active (SearchStack may not be mounted)
   useEffect(() => {
@@ -239,31 +325,47 @@ export default function MainNavigator() {
             // Log Orders tab press for crash monitoring
             logUserAction('Tapped Orders tab', { tab: 'Orders' });
 
+            // Get current navigation state
             const state = navigation.getState();
-            const ordersRoute = state.routes.find((r: any) => r.name === 'OrdersStack');
-
-            // Check if we're currently NOT on the Orders root screen
-            // This handles:
-            // 1. Deep links that set OrderDetailsScreen as the only route (cold start)
-            // 2. Normal navigation that stacks screens on top of Orders (warm start)
+            const ordersRouteIndex = state.routes.findIndex((r: any) => r.name === 'OrdersStack');
+            const ordersRoute = state.routes[ordersRouteIndex];
             const ordersStackRoutes = ordersRoute?.state?.routes;
+            const ordersStackIndex = ordersRoute?.state?.index ?? 0;
+            const currentRoute = ordersStackRoutes?.[ordersStackIndex];
 
-            // Check if Orders screen is not in the stack at all, or if we have nested screens
-            const hasOrdersScreen = ordersStackRoutes?.some((r: any) => r.name === 'Orders');
+            // Determine the correct root screen based on auth state
+            const rootScreen = isAuthenticated ? 'Orders' : 'Login';
+
+            // Check if we need to reset:
+            // 1. No routes in stack yet
+            // 2. Multiple screens stacked
+            // 3. Current route is not the correct root screen (handles stale state after login/logout)
+            const hasCorrectRootScreen = ordersStackRoutes?.some((r: any) => r.name === rootScreen);
             const hasMultipleScreens = ordersStackRoutes && ordersStackRoutes.length > 1;
-            const shouldReset = !hasOrdersScreen || hasMultipleScreens;
+            const isNotOnRootScreen = currentRoute && currentRoute.name !== rootScreen;
+            const shouldReset = !hasCorrectRootScreen || hasMultipleScreens || isNotOnRootScreen;
 
             if (shouldReset) {
               e.preventDefault();
 
-              // Navigate to OrdersStack and reset to Orders screen using safe navigation
-              safeNavigate(
-                navigation,
-                'OrdersStack',
-                {
-                  screen: 'Orders',
-                },
-                { skipFocusCheck: true },
+              // Use CommonActions.reset to properly clear stale navigation state
+              // This ensures OrderDetailsScreen from guest session is removed after login
+              navigation.dispatch(
+                CommonActions.reset({
+                  index: ordersRouteIndex,
+                  routes: state.routes.map((r: any, index: number) => {
+                    if (index === ordersRouteIndex) {
+                      return {
+                        ...r,
+                        state: {
+                          index: 0,
+                          routes: [{ name: rootScreen }],
+                        },
+                      };
+                    }
+                    return r;
+                  }),
+                }),
               );
             }
 
