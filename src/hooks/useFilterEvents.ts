@@ -100,15 +100,30 @@ export function useFilteredEvents({
 
       // 2. Filter by selected areas
       if (hasAreaFilter) {
-        const venueId = event.venueId;
-        const venue = venues.byId[venueId];
-        if (!venue) return false;
-        const matchLocation =
-          selectedAreaSet.has(venue.area) ||
-          selectedAreaSet.has(venue.city) ||
-          selectedAreaSet.has(venue.id) ||
-          selectedAreaSet.has(venue.areaId);
-        if (!matchLocation) return false;
+        //Check if event has multiple venues
+        if (event.venueIds && event.venueIds.length > 1) {
+          const hasMatch = event.venueIds.some((venueId) => {
+            const venue = venues.byId[venueId];
+            if (!venue) return false;
+            return (
+              selectedAreaSet.has(venue.area) ||
+              selectedAreaSet.has(venue.city) ||
+              selectedAreaSet.has(venue.id) ||
+              selectedAreaSet.has(venue.areaId)
+            );
+          });
+          if (!hasMatch) return false;
+        } else {
+          const venueId = event.venueId;
+          const venue = venues.byId[venueId];
+          if (!venue) return false;
+          const matchLocation =
+            selectedAreaSet.has(venue.area) ||
+            selectedAreaSet.has(venue.city) ||
+            selectedAreaSet.has(venue.id) ||
+            selectedAreaSet.has(venue.areaId);
+          if (!matchLocation) return false;
+        }
       }
 
       // 3. Filter by category
