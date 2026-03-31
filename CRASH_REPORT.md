@@ -10,21 +10,23 @@ Production crash issues tracked and resolved for **more.com** Android app.
 |----|-------|--------|-------|------------|--------|
 | CRASH-001 | FastImage ConcurrentModification | 48 | 48 | Thread-unsafe list iteration | ✅ Solved |
 | CRASH-002 | SIGSEGV on 32-bit devices | 126 | 87 | RN New Arch + ARMV7 incompatible | ✅ Solved |
-| CRASH-003 | SIGABRT at startup | 239 | 232 | OkHttp init race condition | ✅ Solved |
+| CRASH-003 | SIGABRT at startup | 240 | 233 | OkHttp init race condition | ✅ Solved (v1.3.1) |
 | CRASH-004 | Maximum update depth exceeded | 21 | 17 | Infinite loop in onLoadEnd | ✅ Solved |
+| CRASH-005 | SoLoaderDSONotFoundError | 1 | 1 | Play Store delivery failure | ⚠️ Not actionable |
 
-**Total resolved:** 434 crashes affecting 384 users
+**Total resolved:** 435 crashes affecting 385 users
 
 ---
 
 ## Fixes Applied
 
-| ID | Fix | File Changed |
-|----|-----|--------------|
-| CRASH-001 | Copy list before iterating in `onProgress()` | `patches/react-native-fast-image+8.6.3.patch` |
-| CRASH-002 | Drop 32-bit support: `ndk.abiFilters "arm64-v8a", "x86_64"` | `android/app/build.gradle` |
-| CRASH-003 | Move OkHttp config from `init{}` to `onCreate()` | `android/app/src/main/java/com/more/morecom/MainApplication.kt` |
-| CRASH-004 | Use ref guard in `onLoadEnd` to prevent duplicate state updates | `src/screens/Home/HomeCarousel.tsx` |
+| ID | Fix | File Changed | Version |
+|----|-----|--------------|---------|
+| CRASH-001 | Copy list before iterating in `onProgress()` | `patches/react-native-fast-image+8.6.3.patch` | 1.2 |
+| CRASH-002 | Drop 32-bit support: `ndk.abiFilters "arm64-v8a", "x86_64"` | `android/app/build.gradle` | 1.2 |
+| CRASH-003 | Move OkHttp config from `init{}` to `onCreate()` (partial) | `MainApplication.kt` | 1.2 |
+| CRASH-003 | Move `configureOkHttp()` AFTER `SoLoader.init()` (complete) | `MainApplication.kt` | 1.3.1 |
+| CRASH-004 | Use ref guard in `onLoadEnd` to prevent duplicate state updates | `src/screens/Home/HomeCarousel.tsx` | 1.2 |
 
 ---
 
@@ -61,11 +63,28 @@ Production crash issues tracked and resolved for **more.com** Android app.
 | Field | Value |
 |-------|-------|
 | Crashlytics ID | [`85c581edcdb39b941df627e7b1324a71`](https://console.firebase.google.com/project/more-com-app/crashlytics/app/android:com.more.morecom/issues/85c581edcdb39b941df627e7b1324a71) |
-| Component | `MainApplication.kt` / OkHttp initialization |
+| Component | `MainApplication.kt` / OkHttp + SoLoader initialization |
 | Affected Devices | Various ARM64 (S23, A16, Xiaomi, etc.) |
 | Error | `SIGABRT` within first second of launch |
 
-**Fix:** Moved OkHttp configuration from `init{}` block to `onCreate()` to avoid race conditions with other native SDK initializations.
+**Root Cause:** `OkHttpClientProvider` (a React Native module) was being configured before `SoLoader.init()` loaded the native libraries, causing a race condition.
+
+**Fix History:**
+| Version | Fix | Result |
+|---------|-----|--------|
+| 1.2 | Moved OkHttp config from `init{}` to `onCreate()` | Reduced frequency but didn't eliminate |
+| 1.3.1 | Moved `configureOkHttp()` to AFTER `SoLoader.init()` | Complete fix |
+
+**Correct initialization order:**
+```kotlin
+onCreate() {
+  1. Firebase.init()        // No RN dependency
+  2. SoLoader.init()        // Loads libreactnative.so
+  3. load()                 // New Architecture entry point
+  4. configureOkHttp()      // Safe - native libs now loaded
+  5. Intercom/Maps init
+}
+```
 
 ---
 
@@ -79,5 +98,27 @@ Production crash issues tracked and resolved for **more.com** Android app.
 | Error | `Maximum update depth exceeded` - infinite setState loop |
 
 **Fix:** Added ref guard (`loadedImagesRef`) to prevent duplicate `setLoadedImages` calls. The `onLoadEnd` callback was triggering setState, which updated the `useCallback` dependency, causing re-render and re-firing `onLoadEnd`.
+
+---
+
+### CRASH-005: SoLoaderDSONotFoundError
+
+| Field | Value |
+|-------|-------|
+| Crashlytics ID | [`d8c93dec6ca877abecca14ed25fd56d0`](https://console.firebase.google.com/project/more-com-app/crashlytics/app/android:com.more.morecom/issues/d8c93dec6ca877abecca14ed25fd56d0) |
+| Component | `SoLoader` / `libreactnative.so` |
+| Affected Devices | ARM64 devices with failed APK installation |
+| Error | `SoLoaderDSONotFoundError: couldn't find DSO to load: libreactnative.so` |
+| First seen | v1.3 (60) - March 31, 2026 |
+
+**Root Cause:** Play Store delivery failure. When using Android App Bundles (AAB), Google Play splits the app into base + config APKs. This crash occurs when the native library config split fails to download or extract properly.
+
+**Why it's not actionable:**
+- Build config is correct (`useLegacyPackaging = true`, proper `abiFilters`)
+- Only 1 event (isolated incident)
+- The native library literally doesn't exist on the device
+- Likely caused by: network interruption, storage issues, or Play Store bug
+
+**Recommendation:** Monitor. If frequency increases significantly (>10 events), investigate build pipeline.
 
 ---

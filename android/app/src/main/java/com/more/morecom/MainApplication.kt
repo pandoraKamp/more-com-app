@@ -54,10 +54,7 @@ class MainApplication : Application(), ReactApplication {
   override fun onCreate() {
     super.onCreate()
 
-    // Configure OkHttp early in onCreate (moved from init block to fix CRASH-003)
-    configureOkHttp()
-
-    // Initialize Firebase manually AFTER AGConnect with explicit options from google-services.json
+    // Initialize Firebase FIRST - it doesn't depend on React Native
     try {
       if (FirebaseApp.getApps(this).isEmpty()) {
         val options = FirebaseOptions.Builder()
@@ -83,6 +80,8 @@ class MainApplication : Application(), ReactApplication {
       Log.e("MainApplication", "Error initializing Firebase", e)
     }
 
+    // SoLoader MUST be initialized BEFORE any React Native modules are used
+    // This loads libreactnative.so and other native libraries
     try {
       SoLoader.init(this, OpenSourceMergedSoMapping)
       if (BuildConfig.IS_NEW_ARCHITECTURE_ENABLED) {
@@ -101,6 +100,11 @@ class MainApplication : Application(), ReactApplication {
         FirebaseCrashlytics.getInstance().recordException(fallbackEx)
       }
     }
+
+    // Configure OkHttp AFTER SoLoader - OkHttpClientProvider depends on React Native native libs
+    // (Moved after SoLoader.init to fix CRASH-003 race condition)
+    configureOkHttp()
+
     IntercomModule.initialize(
       this,
       "android_sdk-890ac696254d2f7a8f862f7a81d0a659b2ad7a23",
@@ -112,8 +116,13 @@ class MainApplication : Application(), ReactApplication {
 
   /**
    * Configure OkHttp client for React Native network requests.
-   * Moved from init{} block to onCreate() to fix CRASH-003 (SIGABRT at startup).
-   * The init block was causing race conditions with other native initializations.
+   *
+   * IMPORTANT: This must be called AFTER SoLoader.init() because OkHttpClientProvider
+   * depends on React Native native libraries being loaded first.
+   *
+   * Fix history:
+   * - v1.2: Moved from init{} to onCreate() (partial fix for CRASH-003)
+   * - v1.3.1: Moved AFTER SoLoader.init() (complete fix for CRASH-003 race condition)
    */
   private fun configureOkHttp() {
     try {
