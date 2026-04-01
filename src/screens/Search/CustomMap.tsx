@@ -57,10 +57,12 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   const justOpenedCarouselRef = useRef(false); // Prevents recalculation right after opening carousel
   const justAdjustedMapRef = useRef(false); // Prevents recalculation right after map adjustment
   const lastMarkerPressTimeRef = useRef(0); // Track last marker press time for debouncing
+  const clusterEventIdsRef = useRef<number[]>([]); // Track events from pressed cluster to preserve them
 
   const SCREEN_HEIGHT = Dimensions.get('window').height;
   const [mapIsReallyReady, setMapIsReallyReady] = React.useState(false);
   const [mapKey, setMapKey] = useState(0);
+  const [selectedVenueId, setSelectedVenueId] = useState<number | null>(null);
 
   // Force map re-render when screen regains focus after being in different stack
   // This fixes markers not appearing when returning from HomeScreen
@@ -68,7 +70,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     useCallback(() => {
       // Increment mapKey to force MapView remount
       setMapKey((prev) => prev + 1);
-    }, [])
+    }, []),
   );
 
   const handleMapReady = () => {
@@ -98,25 +100,52 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   const EDGE_THRESHOLD = 0.2;
 
   const points = useMemo(() => {
-    return events.ids.flatMap((eventId) => {
+    const result = events.ids.flatMap((eventId) => {
       const event = events.byId?.[eventId];
       if (event.tags?.includes(TAG_TITLES.streaming)) return [];
 
-      if (!event?.venueId) return [];
-      const venueId = event.venueId;
-      if (!venues.byId[venueId]) return [];
-      const venue = venues.byId[venueId];
-      // Skip events with undefined coordinates
-      if (venue.latitude == null || venue.longitude == null) return [];
-      return {
-        eventId,
-        venueId,
-        coordinates: {
-          longitude: Number(venue.longitude),
-          latitude: Number(venue.latitude),
-        },
-      };
+      if (event?.venueIds && event.venueIds.length > 1) {
+        // DEBUG: Check for duplicate venueIds in the event
+        const uniqueVenueIds = [...new Set(event.venueIds as number[])];
+        if (uniqueVenueIds.length !== event.venueIds.length) {
+          console.log(`[points] Event ${eventId} has duplicate venueIds:`, event.venueIds);
+        }
+
+        return uniqueVenueIds
+          .map((venueId) => {
+            if (!venues.byId[venueId]) return null;
+            const venue = venues.byId[venueId];
+            // Skip events with undefined coordinates
+            if (venue.latitude == null || venue.longitude == null) return null;
+            return {
+              eventId,
+              venueId,
+              coordinates: {
+                longitude: Number(venue.longitude),
+                latitude: Number(venue.latitude),
+              },
+            };
+          })
+          .filter(Boolean);
+      } else if (event?.venueId) {
+        const venueId = event.venueId;
+        if (!venues.byId[venueId]) return [];
+        const venue = venues.byId[venueId];
+        // Skip events with undefined coordinates
+        if (venue.latitude == null || venue.longitude == null) return [];
+        return {
+          eventId,
+          venueId,
+          coordinates: {
+            longitude: Number(venue.longitude),
+            latitude: Number(venue.latitude),
+          },
+        };
+      }
     });
+
+    // Filter out any null/undefined values
+    return result.filter((p): p is NonNullable<typeof p> => p != null);
   }, []);
 
   const handleRegionChangeGeneric = (
@@ -158,24 +187,42 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
 
     const visibleEventIds = events.ids.filter((eventId) => {
       const event = events.byId[eventId];
-      // Ensure event exists and has required data
-      if (!event || !event.venueId) {
-        return false;
-      }
-      const venueId = event.venueId;
-      const venue = venues.byId[venueId];
-      if (!venue || venue.latitude == null || venue.longitude == null) {
-        return false;
-      }
-      // Use effectiveLatMin (includes full screen if carousel hidden, excludes bottom if visible)
-      const isVisible =
-        venue.latitude >= effectiveLatMin &&
-        venue.latitude <= latMax &&
-        venue.longitude >= lngMin &&
-        venue.longitude <= lngMax;
+      // Ensure event exists and has venue data
+      if (!event) return false;
 
-      return isVisible;
+      // Get all venue IDs for this event
+      const eventVenueIds = event.venueIds?.length > 0 ? event.venueIds : event.venueId ? [event.venueId] : [];
+      if (eventVenueIds.length === 0) return false;
+
+      // Check if ANY of the event's venues are visible
+      return eventVenueIds.some((venueId: number) => {
+        const venue = venues.byId[venueId];
+        if (!venue || venue.latitude == null || venue.longitude == null) return false;
+
+        // Use effectiveLatMin (includes full screen if carousel hidden, excludes bottom if visible)
+        return (
+          venue.latitude >= effectiveLatMin &&
+          venue.latitude <= latMax &&
+          venue.longitude >= lngMin &&
+          venue.longitude <= lngMax
+        );
+      });
     });
+
+    // Include any cluster events that should be preserved (from recently pressed cluster)
+    // This ensures all events from a pressed cluster appear in the carousel
+    if (clusterEventIdsRef.current.length > 0) {
+      for (const eventId of clusterEventIdsRef.current) {
+        if (!visibleEventIds.includes(eventId)) {
+          visibleEventIds.push(eventId);
+        }
+      }
+    }
+
+    // DEBUG: Log how many events were found in bounds
+    if (overrideSelectedEventId !== undefined && overrideSelectedEventId !== null) {
+      console.log(`[handleRegionChangeGeneric] visibleEventIds after bounds filter: count=${visibleEventIds.length}, includes override=${visibleEventIds.includes(overrideSelectedEventId)}, clusterEvents=${clusterEventIdsRef.current.join(',')}`);
+    }
 
     const visibleSet = new Set(visibleEventIds);
     const stillVisible = props.visibleEvents.filter((id) => visibleSet.has(id));
@@ -188,8 +235,10 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
         return;
       }
       setVisibleEvents([]);
+      clusterEventIdsRef.current = [];
       if (effectiveSelectedEventId) {
         setSelectedEventId(null);
+        setSelectedVenueId(null);
         setShowEvents(false);
       }
       return;
@@ -207,13 +256,16 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       // No new events, just keep existing order
       finalVisible = stillVisible;
     } else {
-      // Sort only the new events by location
+      // Sort only the new events by location (use first venue for sorting)
       const sortedNewEvents = newVisible.sort((a, b) => {
         const eventA = events.byId[a];
         const eventB = events.byId[b];
 
-        const venueA = eventA?.venueId ? venues.byId[eventA.venueId] : null;
-        const venueB = eventB?.venueId ? venues.byId[eventB.venueId] : null;
+        // Get first venue for each event
+        const venueIdA = eventA?.venueIds?.[0] ?? eventA?.venueId;
+        const venueIdB = eventB?.venueIds?.[0] ?? eventB?.venueId;
+        const venueA = venueIdA ? venues.byId[venueIdA] : null;
+        const venueB = venueIdB ? venues.byId[venueIdB] : null;
 
         const latA = venueA ? Number(venueA.latitude) : 0;
         const lngA = venueA ? Number(venueA.longitude) : 0;
@@ -259,42 +311,53 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     let limitedVisible = finalVisible;
 
     if (finalVisible.length > MAX_CAROUSEL_EVENTS && effectiveSelectedEventId) {
-      // Find the selected event's venue to calculate distances
+      // Find the selected event's venue to calculate distances (use first venue)
       const selectedEvent = events.byId[effectiveSelectedEventId];
-      const selectedVenue = selectedEvent?.venueId ? venues.byId[selectedEvent.venueId] : null;
+      const selectedVenueId = selectedEvent?.venueIds?.[0] ?? selectedEvent?.venueId;
+      const selectedVenue = selectedVenueId ? venues.byId[selectedVenueId] : null;
 
       if (selectedVenue && selectedVenue.latitude != null && selectedVenue.longitude != null) {
         const selectedLat = Number(selectedVenue.latitude);
         const selectedLng = Number(selectedVenue.longitude);
 
-        // Sort events by distance to selected event
+        // Sort events by distance to selected event (find minimum distance across all venues)
         const eventsWithDistance = finalVisible.map((eventId) => {
           const event = events.byId[eventId];
-          const venue = event?.venueId ? venues.byId[event.venueId] : null;
+          const eventVenueIds = event?.venueIds?.length > 0 ? event.venueIds : event?.venueId ? [event.venueId] : [];
 
-          if (!venue || venue.latitude == null || venue.longitude == null) {
+          if (eventVenueIds.length === 0) {
             return { eventId, distance: Infinity };
           }
 
-          const lat = Number(venue.latitude);
-          const lng = Number(venue.longitude);
-          const distance = Math.sqrt(
-            Math.pow(lat - selectedLat, 2) + Math.pow(lng - selectedLng, 2)
-          );
+          // Find the minimum distance across all venues for this event
+          let minDistance = Infinity;
+          for (const venueId of eventVenueIds) {
+            const venue = venues.byId[venueId];
+            if (!venue || venue.latitude == null || venue.longitude == null) continue;
 
-          return { eventId, distance };
+            const lat = Number(venue.latitude);
+            const lng = Number(venue.longitude);
+            const distance = Math.sqrt(Math.pow(lat - selectedLat, 2) + Math.pow(lng - selectedLng, 2));
+            if (distance < minDistance) {
+              minDistance = distance;
+            }
+          }
+
+          return { eventId, distance: minDistance };
         });
 
         // Sort by distance and take the closest MAX_CAROUSEL_EVENTS
         eventsWithDistance.sort((a, b) => a.distance - b.distance);
         limitedVisible = eventsWithDistance.slice(0, MAX_CAROUSEL_EVENTS).map((item) => item.eventId);
-
       }
     }
 
     if (shouldClearSelection) {
       setSelectedEventId(null);
+      setSelectedVenueId(null);
       setShowEvents(false);
+      // Clear cluster events since selection is being cleared
+      clusterEventIdsRef.current = [];
       // Always update when clearing selection
       setVisibleEvents(limitedVisible);
       return;
@@ -548,7 +611,6 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
 
     // If user is actively swiping, queue the adjustment for later
     if (props.isUserSwipingRef?.current) {
-
       // Clear any existing swipe check interval AND its cleanup timer
       if (swipeCheckIntervalRef.current) {
         clearInterval(swipeCheckIntervalRef.current);
@@ -631,9 +693,16 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     let markersWithoutImages = 0;
 
     const markers = points.map((point, index) => {
-      const { eventId, coordinates } = point;
-      const isSelected = selectedEventId === eventId;
+      const { eventId, venueId, coordinates } = point;
       const event = events?.byId[eventId];
+      const isMultiVenue = event?.venueIds?.length > 1;
+
+      // For multi-venue events: require both eventId AND venueId to match
+      // For single-venue events: just match eventId
+      const isSelected =
+        selectedEventId === eventId &&
+        (!isMultiVenue || selectedVenueId === venueId);
+
       const imageUrl = event?.imageUrl;
 
       // Count markers with/without images
@@ -647,28 +716,30 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
         : 10;
 
       // Include zoom bucket and selection state in key to force proper updates
-      const markerKey = `marker-${eventId}-z${currentZoom}-${mapKey}${isSelected ? '-selected' : ''}`;
+      const markerKey = `marker-${eventId}-${venueId}-z${currentZoom}-${mapKey}${isSelected ? '-selected' : ''}`;
 
-      // Enable tracksViewChanges on Android to allow async image loading
-      // The patch schedules 5 captures (200ms) when marker mounts
-      // Reduced from 10 to minimize flicker while still capturing images
-      const shouldTrack = Platform.OS === 'android';
+      // Enable tracksViewChanges to allow marker visual updates when selection changes
+      // On Android: always needed for async image loading
+      // On iOS: needed when selected OR for multi-venue events
+      const isMultiVenueEvent = event?.venueIds?.length > 1;
+      const shouldTrack = Platform.OS === 'android' || isSelected || isMultiVenueEvent;
 
       // Larger hitSlop on iOS to account for animated scale and improve touch accuracy
-      const hitSlop = Platform.OS === 'ios'
-        ? { top: 20, left: 20, right: 20, bottom: 20 }
-        : { top: 10, left: 10, right: 10, bottom: 10 };
+      const hitSlop =
+        Platform.OS === 'ios'
+          ? { top: 20, left: 20, right: 20, bottom: 20 }
+          : { top: 10, left: 10, right: 10, bottom: 10 };
 
       return (
         <Marker
           key={markerKey}
           coordinate={coordinates}
-          identifier={`event-${eventId}`}
+          identifier={`event-${eventId}-venue-${venueId}`}
           zIndex={isSelected ? 1000 : index}
           tracksViewChanges={shouldTrack}
           tracksInfoWindowChanges={false}
           flat={Platform.OS === 'android'}
-          onPress={() => onMarkerPress(eventId)}
+          onPress={() => onMarkerPress(eventId, venueId)}
           hitSlop={hitSlop}
         >
           <EventMarker selected={isSelected} imageUrl={imageUrl} />
@@ -700,37 +771,75 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       leaves = [];
     }
 
-    // helper: try to extract eventId from any likely shape
-    const extractEventIdFromFeature = (feature) => {
-      if (!feature) return null;
-      // common location in your code: properties.eventId
-      if (feature.properties?.eventId) return feature.properties.eventId;
-      // sometimes eventId placed directly at top-level
-      if (feature.eventId) return feature.eventId;
-      // some cluster/feature shapes have `properties.identifier` like 'event-12345'
+    // helper: try to extract eventId and venueId from any likely shape
+    const extractIdsFromFeature = (feature: any): { eventId: number | null; venueId: number | null } => {
+      if (!feature) return { eventId: null, venueId: null };
+
+      let eventId: number | null = null;
+      let venueId: number | null = null;
+
+      // PRIORITY 1: Parse identifier string first (most reliable for cluster leaves)
+      // Identifier format: 'event-12345-venue-789'
       const ident = feature.properties?.identifier || feature.identifier;
       if (ident && typeof ident === 'string') {
-        const m = ident.match(/event-(\d+)/);
-        if (m) return Number(m[1]);
+        const eventMatch = ident.match(/event-(\d+)/);
+        if (eventMatch) eventId = Number(eventMatch[1]);
+        const venueMatch = ident.match(/venue-(\d+)/);
+        if (venueMatch) venueId = Number(venueMatch[1]);
       }
-      return null;
+
+      // PRIORITY 2: Check direct properties
+      if (!eventId && feature.properties?.eventId) eventId = feature.properties.eventId;
+      if (!venueId && feature.properties?.venueId) venueId = feature.properties.venueId;
+
+      // PRIORITY 3: Check top-level properties
+      if (!eventId && feature.eventId) eventId = feature.eventId;
+      if (!venueId && feature.venueId) venueId = feature.venueId;
+
+      // PRIORITY 4 (last resort): Try matching by coordinates
+      // Only use if we still don't have IDs - be careful, multiple events can share coordinates
+      if (!eventId && feature.geometry?.coordinates) {
+        const [lng, lat] = feature.geometry.coordinates;
+        const match = points.find(
+          (p) =>
+            Math.abs(p.coordinates.latitude - lat) < 0.0001 &&
+            Math.abs(p.coordinates.longitude - lng) < 0.0001,
+        );
+        if (match) {
+          eventId = match.eventId;
+          if (!venueId) venueId = match.venueId;
+        }
+      }
+
+      return { eventId, venueId };
     };
 
-    // Try to get an event id from leaves first
+    // Try to get event id from leaves first, and collect all venue IDs for unique cluster key
     let leafEventId: number | null = null;
+    let firstLeafVenueId: number | null = null;
+    const leafVenueIds: number[] = [];
+    const leafEventIds: number[] = []; // Collect ALL event IDs in the cluster
     if (leaves.length > 0) {
       for (let i = 0; i < leaves.length; i++) {
-        const maybe = extractEventIdFromFeature(leaves[i]);
-        if (maybe) {
-          leafEventId = maybe;
-          break;
+        const { eventId, venueId } = extractIdsFromFeature(leaves[i]);
+        if (eventId && !leafEventId) {
+          leafEventId = eventId;
+          firstLeafVenueId = venueId;
+        }
+        // Collect all unique event IDs
+        if (eventId && !leafEventIds.includes(eventId)) {
+          leafEventIds.push(eventId);
+        }
+        if (venueId && !leafVenueIds.includes(venueId)) {
+          leafVenueIds.push(venueId);
         }
       }
     }
 
     // If no eventId in leaves, try cluster.properties
     if (!leafEventId) {
-      leafEventId = extractEventIdFromFeature({ properties, identifier: properties?.identifier });
+      const { eventId } = extractIdsFromFeature({ properties, identifier: properties?.identifier });
+      leafEventId = eventId;
     }
 
     // Last-resort: coordinate matching against points array (approx equality)
@@ -777,18 +886,43 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       });
 
     // Show cluster as selected if it contains the selected event
+    // For multi-venue events, check venueId to avoid highlighting all clusters,
+    // but allow selection when swiping carousel (selectedVenueId not part of this event)
     const isClusterSelected =
       selectedEventId !== null &&
       leaves.some((leaf: any) => {
-        const maybe = extractEventIdFromFeature(leaf);
-        return maybe && selectedEventId === maybe;
+        const { eventId, venueId } = extractIdsFromFeature(leaf);
+        if (eventId !== selectedEventId) return false;
+
+        const event = events?.byId[eventId];
+        const isMultiVenue = event?.venueIds?.length > 1;
+
+        if (!isMultiVenue) {
+          // Single-venue event: always select
+          return true;
+        }
+
+        // Multi-venue event: check if selectedVenueId is relevant to this event
+        const eventVenueIds: number[] = event?.venueIds || [];
+        const isSelectedVenuePartOfEvent = selectedVenueId !== null && eventVenueIds.includes(selectedVenueId);
+
+        if (!isSelectedVenuePartOfEvent) {
+          // selectedVenueId is null or not part of this event (carousel swipe scenario)
+          // Select this cluster since it contains the event
+          return true;
+        }
+
+        // selectedVenueId IS part of this event - only select if this cluster contains that venue
+        return venueId === selectedVenueId;
       });
 
     const onClusterPress = () => {
       // If cluster can't expand further, treat it as a venue cluster
       if (leafEventId) {
+        // Store all event IDs from this cluster so they're preserved in visible events
+        clusterEventIdsRef.current = leafEventIds;
         // Pass cluster's center coordinate so map centers on cluster position, not event's venue
-        onMarkerPress(leafEventId, coordinate);
+        onMarkerPress(leafEventId, firstLeafVenueId ?? undefined, coordinate);
         return;
       }
     };
@@ -808,8 +942,11 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       ? Math.floor(Math.log2(360 / currentRegionRef.current.latitudeDelta) * 2) / 2
       : 10;
 
-    // Include zoom bucket in key to force unmount of stale clusters from different zoom levels
-    const clusterKey = `cluster-${id}-z${currentZoom}-${mapKey}${isClusterSelected ? `-selected` : ''}`;
+    // Include zoom bucket and venue IDs in key to force unmount of stale clusters
+    const venueIdsSuffix = leafVenueIds.length > 0 ? `-v${leafVenueIds.sort().join('_')}` : '';
+    const clusterKey = `cluster-${id}-z${currentZoom}-${mapKey}${venueIdsSuffix}${
+      isClusterSelected ? `-selected` : ''
+    }`;
 
     return (
       <Marker
@@ -826,7 +963,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   };
 
   const onMarkerPress = useCallback(
-    (eventId: number, clusterCoordinate?: { latitude: number; longitude: number }) => {
+    (eventId: number, venueId?: number, clusterCoordinate?: { latitude: number; longitude: number }) => {
       // Debounce marker presses to prevent carousel flickering from rapid taps
       // If a marker was pressed very recently, ignore this press
       const now = Date.now();
@@ -863,13 +1000,22 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
 
       // Always center the map on the tapped marker (or cluster center if provided)
       const event = events.byId[eventId];
-      const venue = event?.venueId ? venues.byId[event.venueId] : null;
+      // Use the passed venueId parameter first (for multi-venue events), fallback to event.venueId
+      const targetVenueId = venueId ?? event?.venueId;
+      const venue = targetVenueId ? venues.byId[targetVenueId] : null;
 
       // Use cluster coordinate if provided (for cluster taps), otherwise use event's venue
       const targetLat = clusterCoordinate?.latitude ?? (venue?.latitude != null ? Number(venue.latitude) : null);
       const targetLng = clusterCoordinate?.longitude ?? (venue?.longitude != null ? Number(venue.longitude) : null);
 
-      if (targetLat != null && targetLng != null && currentRegionRef.current && ref && typeof ref !== 'function' && ref.current) {
+      if (
+        targetLat != null &&
+        targetLng != null &&
+        currentRegionRef.current &&
+        ref &&
+        typeof ref !== 'function' &&
+        ref.current
+      ) {
         const { latitudeDelta } = currentRegionRef.current;
         const markerLat = targetLat;
         const markerLng = targetLng;
@@ -908,7 +1054,9 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
             handleRegionChangeGeneric(newLatitude, newLongitude, newLatitudeDelta, newLongitudeDelta, eventId);
 
             // Open carousel - React 18 batches these updates with the handleRegionChangeGeneric call above
+            // Set ref first so useEffect knows this is an internal selection (not carousel swipe)
             setSelectedEventId(eventId);
+            setSelectedVenueId(venueId ?? null);
             setShowEvents(true);
 
             // Reset previous region to current to prevent stale comparison after animation
@@ -942,6 +1090,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
 
       // Open carousel - React 18 batches these updates
       setSelectedEventId(eventId);
+      setSelectedVenueId(venueId ?? null);
       setShowEvents(true);
 
       // Reset previous region to prevent stale comparison
@@ -979,10 +1128,13 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       }
 
       setSelectedEventId(null);
+      setSelectedVenueId(null);
       setShowEvents(false);
 
       // Clear the carousel opened flag to allow recalculations
       justOpenedCarouselRef.current = false;
+      // Clear cluster events since carousel is closing
+      clusterEventIdsRef.current = [];
     },
     [setSelectedEventId, setShowEvents],
   );
@@ -1035,7 +1187,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     if (!mapIsReallyReady) return null;
     return renderMarkers();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mapIsReallyReady, points.length, selectedEventId, mapKey]);
+  }, [mapIsReallyReady, points.length, selectedEventId, selectedVenueId, mapKey]);
 
   return (
     <MapView
