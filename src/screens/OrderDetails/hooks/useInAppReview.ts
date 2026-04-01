@@ -3,6 +3,7 @@ import InAppReview from 'react-native-in-app-review';
 import { useOrdersStore } from '@store';
 import { useUserStore } from '../../../store/useUserStore';
 import { ORDER_STATUS } from '../../../constants/orderDetails';
+import useRemoteConfig from '../../../hooks/useRemoteConfig';
 
 /**
  * Hook to trigger in-app review when viewing a completed order without unpaid service fee.
@@ -18,6 +19,7 @@ export const useInAppReview = () => {
   const hasRequestedAppReview = useUserStore((state) => state.hasRequestedAppReview);
   const setHasRequestedAppReview = useUserStore((state) => state.setHasRequestedAppReview);
   const hasTriggeredReviewRef = useRef(false);
+  const { isInAppReviewEnabled, isLoading } = useRemoteConfig();
 
   useEffect(() => {
     const isCompleted = orderDetails?.status === ORDER_STATUS.COMPLETED;
@@ -31,8 +33,10 @@ export const useInAppReview = () => {
     if (
       isCompleted &&
       !hasUnpaidServiceFee &&
-      !hasRequestedAppReview &&
-      !hasTriggeredReviewRef.current
+      // !hasRequestedAppReview &&
+      !hasTriggeredReviewRef.current &&
+      isInAppReviewEnabled() &&
+      !isLoading
     ) {
       hasTriggeredReviewRef.current = true;
 
@@ -70,5 +74,5 @@ export const useInAppReview = () => {
           });
       }
     }
-  }, [orderDetails, hasRequestedAppReview, setHasRequestedAppReview]);
+  }, [orderDetails, hasRequestedAppReview, setHasRequestedAppReview, isInAppReviewEnabled, isLoading]);
 };

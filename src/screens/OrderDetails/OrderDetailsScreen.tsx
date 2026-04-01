@@ -237,7 +237,7 @@ const OrderDetailsScreen = ({ navigation }) => {
   usePurchaseTracking({ contentId, isFromCheckout });
 
   // Trigger in-app review for completed orders without unpaid service fee
-  // useInAppReview();
+  useInAppReview();
 
   const {
     isLoading,
