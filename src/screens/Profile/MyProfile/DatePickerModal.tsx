@@ -86,7 +86,7 @@ export default function DatePickerModal({
               onDateChange={setDate}
               mode="date"
               maximumDate={new Date()}
-              minimumDate={new Date('1900-02-01')}
+              minimumDate={new Date('1940-01-01')}
               style={{ height: 200 }}
               theme="light"
             />

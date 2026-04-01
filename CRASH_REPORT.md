@@ -12,9 +12,10 @@ Production crash issues tracked and resolved for **more.com** Android app.
 | CRASH-002 | SIGSEGV on 32-bit devices | 126 | 87 | RN New Arch + ARMV7 incompatible | ✅ Solved |
 | CRASH-003 | SIGABRT at startup | 240 | 233 | OkHttp init race condition | ✅ Solved (v1.3.1) |
 | CRASH-004 | Maximum update depth exceeded | 21 | 17 | Infinite loop in onLoadEnd | ✅ Solved |
-| CRASH-005 | SoLoaderDSONotFoundError | 1 | 1 | Play Store delivery failure | ⚠️ Not actionable |
+| CRASH-005 | SoLoaderDSONotFoundError | 14 | 3 | Play Store delivery / ABI config | 🔧 Fix applied |
+| CRASH-006 | DatePicker ANR | 3 | 3 | Excessive date range (126 years) | 🔧 Fix applied |
 
-**Total resolved:** 435 crashes affecting 385 users
+**Total resolved:** 438 crashes affecting 388 users
 
 ---
 
@@ -27,6 +28,8 @@ Production crash issues tracked and resolved for **more.com** Android app.
 | CRASH-003 | Move OkHttp config from `init{}` to `onCreate()` (partial) | `MainApplication.kt` | 1.2 |
 | CRASH-003 | Move `configureOkHttp()` AFTER `SoLoader.init()` (complete) | `MainApplication.kt` | 1.3.1 |
 | CRASH-004 | Use ref guard in `onLoadEnd` to prevent duplicate state updates | `src/screens/Home/HomeCarousel.tsx` | 1.2 |
+| CRASH-005 | Align `splits.abi.include` with `ndk.abiFilters` (64-bit only) | `android/app/build.gradle` | 1.3.1 |
+| CRASH-006 | Reduce date range from 126 to 86 years (1940-2026) | `src/screens/Profile/MyProfile/DatePickerModal.tsx` | 1.3.1 |
 
 ---
 
@@ -110,15 +113,43 @@ onCreate() {
 | Affected Devices | ARM64 devices with failed APK installation |
 | Error | `SoLoaderDSONotFoundError: couldn't find DSO to load: libreactnative.so` |
 | First seen | v1.3 (60) - March 31, 2026 |
+| Current count | 14 events, 3 users (escalated from 1) |
 
-**Root Cause:** Play Store delivery failure. When using Android App Bundles (AAB), Google Play splits the app into base + config APKs. This crash occurs when the native library config split fails to download or extract properly.
+**Root Cause:** Play Store delivery failure combined with ABI configuration inconsistency. The `splits.abi.include` listed 32-bit ABIs while `ndk.abiFilters` excluded them, potentially confusing the build system.
 
-**Why it's not actionable:**
-- Build config is correct (`useLegacyPackaging = true`, proper `abiFilters`)
-- Only 1 event (isolated incident)
-- The native library literally doesn't exist on the device
-- Likely caused by: network interruption, storage issues, or Play Store bug
+**Fix History:**
+| Version | Fix | File |
+|---------|-----|------|
+| 1.3.1 | Aligned `splits.abi.include` with `ndk.abiFilters` (64-bit only) | `android/app/build.gradle` |
 
-**Recommendation:** Monitor. If frequency increases significantly (>10 events), investigate build pipeline.
+**Additional factors:**
+- `useLegacyPackaging = true` is correctly set
+- Play Store AAB splitting may still cause issues on some devices
+- Network interruption or storage issues during install
+
+**Recommendation:** Monitor after 1.3.1 release. If crashes persist, consider adding SoLoader backup source configuration.
+
+---
+
+### CRASH-006: DatePicker ANR
+
+| Field | Value |
+|-------|-------|
+| Crashlytics ID | [`3a0bc8f0f7dd711920152afed795d700`](https://console.firebase.google.com/project/more-com-app/crashlytics/app/android:com.more.morecom/issues/3a0bc8f0f7dd711920152afed795d700) |
+| Component | `react-native-date-picker` / `NumberPicker.updateInputTextView` |
+| Affected Screens | Profile / Birthday selection |
+| Error | ANR triggered by slow operations in main thread |
+| First seen | v1.1 (recurring) |
+
+**Root Cause:** The DatePicker was configured with `minimumDate={new Date('1900-02-01')}`, creating a 126-year date range. The native NumberPicker component had to render too many year options, blocking the main thread when opening or scrolling.
+
+**Fix:** Changed minimum date from 1900 to 1940, reducing the range to 86 years:
+```tsx
+// Before
+minimumDate={new Date('1900-02-01')}
+
+// After
+minimumDate={new Date('1940-01-01')}
+```
 
 ---
