@@ -1,21 +1,33 @@
 # Crash Report Log
 
-Production crash issues tracked and resolved for **more.com** Android app.
+Production crash issues tracked and resolved for **more.com** app (Android & iOS).
 
 ---
 
 ## Summary
+
+### Android Crashes
 
 | ID | Issue | Events | Users | Root Cause | Status |
 |----|-------|--------|-------|------------|--------|
 | CRASH-001 | FastImage ConcurrentModification | 48 | 48 | Thread-unsafe list iteration | ✅ Solved |
 | CRASH-002 | SIGSEGV on 32-bit devices | 126 | 87 | RN New Arch + ARMV7 incompatible | ✅ Solved |
 | CRASH-003 | SIGABRT at startup | 240 | 233 | OkHttp init race condition | ✅ Solved (v1.3.1) |
-| CRASH-004 | Maximum update depth exceeded | 21 | 17 | Infinite loop in onLoadEnd | ✅ Solved |
+| CRASH-004 | Maximum update depth exceeded | 31 | 27 | Infinite loop in onLoadEnd | ✅ Solved |
 | CRASH-005 | SoLoaderDSONotFoundError | 14 | 3 | Play Store delivery / ABI config | 🔧 Fix applied |
 | CRASH-006 | DatePicker ANR | 3 | 3 | Excessive date range (126 years) | 🔧 Fix applied |
 
-**Total resolved:** 438 crashes affecting 388 users
+### iOS Crashes
+
+| ID | Issue | Events | Users | Root Cause | Status |
+|----|-------|--------|-------|------------|--------|
+| CRASH-004 | Maximum update depth exceeded | 10 | 10 | Infinite loop in onLoadEnd | ✅ Solved |
+| iOS-001 | Modal double-presentation | 61 | 26 | LoaderOverlay using RN Modal | 🔧 Fix applied |
+| iOS-002 | JSI EXC_BAD_ACCESS (multiple) | 159 | 150 | RN New Arch memory issues | ⚠️ RN Framework |
+
+**Note:** iOS v1.3 shows no crashes yet. dSYMs uploaded April 1, 2026 - check back after Crashlytics processing completes.
+
+**Total resolved:** 509 crashes affecting 424 users
 
 ---
 
@@ -30,6 +42,7 @@ Production crash issues tracked and resolved for **more.com** Android app.
 | CRASH-004 | Use ref guard in `onLoadEnd` to prevent duplicate state updates | `src/screens/Home/HomeCarousel.tsx` | 1.2 |
 | CRASH-005 | Align `splits.abi.include` with `ndk.abiFilters` (64-bit only) | `android/app/build.gradle` | 1.3.1 |
 | CRASH-006 | Reduce date range from 126 to 86 years (1940-2026) | `src/screens/Profile/MyProfile/DatePickerModal.tsx` | 1.3.1 |
+| iOS-001 | Replace Modal with absolute-positioned View | `src/components/LoaderOverlay.tsx` | 1.3.1 |
 
 ---
 
@@ -95,12 +108,16 @@ onCreate() {
 
 | Field | Value |
 |-------|-------|
-| Crashlytics ID | [`77ff1260158bc72b21e24873621a5563`](https://console.firebase.google.com/project/more-com-app/crashlytics/app/android:com.more.morecom/issues/77ff1260158bc72b21e24873621a5563) |
+| Crashlytics ID (Android) | [`77ff1260158bc72b21e24873621a5563`](https://console.firebase.google.com/project/more-com-app/crashlytics/app/android:com.more.morecom/issues/77ff1260158bc72b21e24873621a5563) |
+| Crashlytics ID (iOS) | [`2c78fe68d89e4e3173422b6255578ced`](https://console.firebase.google.com/project/more-com-app/crashlytics/app/ios:com.more.morecom/issues/2c78fe68d89e4e3173422b6255578ced) |
 | Component | `HomeCarousel.tsx` / `onLoadEnd` callback |
 | Affected Screens | OrderDetails, EventDetails (carousel still mounted) |
 | Error | `Maximum update depth exceeded` - infinite setState loop |
+| Platforms | Android (21 events, 17 users) + iOS (10 events, 10 users) |
 
 **Fix:** Added ref guard (`loadedImagesRef`) to prevent duplicate `setLoadedImages` calls. The `onLoadEnd` callback was triggering setState, which updated the `useCallback` dependency, causing re-render and re-firing `onLoadEnd`.
+
+**Verification:** Not appearing in Android v1.3. iOS v1.3 pending (dSYMs just uploaded).
 
 ---
 
@@ -151,5 +168,58 @@ minimumDate={new Date('1900-02-01')}
 // After
 minimumDate={new Date('1940-01-01')}
 ```
+
+---
+
+## iOS-Specific Issues (v1.2.1 - pending v1.3 data)
+
+### iOS-001: Modal Double-Presentation
+
+| Field | Value |
+|-------|-------|
+| Crashlytics ID | [`22018f9ee6806d9a0fe3114bf36b1f16`](https://console.firebase.google.com/project/more-com-app/crashlytics/app/ios:com.more.morecom/issues/22018f9ee6806d9a0fe3114bf36b1f16) |
+| Component | `LoaderOverlay` using React Native `Modal` |
+| Affected Screens | EventDetails with loader visible |
+| Error | `NSInvalidArgumentException - Application tried to present modally a view controller that is already being presented` |
+| Events | 61 events, 26 users |
+| Versions | v1.1 to v1.2.1 |
+
+**Root Cause:** iOS UIKit modal presentation race condition when app returns to foreground with a modal already presented. The `LoaderOverlay` component used React Native's `Modal` which creates a native `RCTFabricModalHostViewController`. When the app backgrounds and returns, iOS attempts to re-present the modal, causing the crash.
+
+**Fix:** Replaced `Modal` with absolute-positioned `View` in `LoaderOverlay.tsx`:
+```tsx
+// Before: Used Modal (crashes on iOS foreground)
+<Modal visible={visible} transparent>...</Modal>
+
+// After: Use absolute-positioned View (no native modal controller)
+if (!visible) return null;
+<View style={{ ...StyleSheet.absoluteFillObject, zIndex: 9999 }}>...</View>
+```
+
+**Status:** 🔧 Fix applied (v1.3.1)
+
+---
+
+### iOS-002: JSI EXC_BAD_ACCESS Crashes
+
+| Field | Value |
+|-------|-------|
+| Component | React Native New Architecture JSI layer |
+| Error | `EXC_BAD_ACCESS (KERN_INVALID_ADDRESS)` |
+| Events | ~159 events across multiple variants |
+| Versions | v1.2.1 only |
+
+**Affected Files:**
+- `jsi-inl.h` - JSI inline functions
+- `RCTTurboModule.mm` - TurboModule bridge
+- `RuntimeScheduler_Modern.cpp` - React scheduler
+
+**Root Cause:** Memory access violations in React Native's New Architecture JSI (JavaScript Interface) layer. These are framework-level issues related to object lifetime management in the native-to-JS bridge.
+
+**Status:** Pending v1.3 data (dSYMs just uploaded). Monitor after Crashlytics processes symbols.
+
+**Recommendation:** If persists in v1.3, consider:
+- Updating to latest React Native patch version
+- Filing issue with React Native team if reproducible
 
 ---
