@@ -81,9 +81,7 @@ const ReservationDateTime = ({ isLoading }: { isLoading: boolean }) => {
     <>
       <Text style={styles.footerText}>{t('Reservation date')}</Text>
       <Spacer spacing={2} />
-      <Text style={styles.normalText}>
-        {dayjs(reservationDateTime).locale(language).format('DD MMM YYYY, HH:mm')}
-      </Text>
+      <Text style={styles.normalText}>{dayjs(reservationDateTime).locale(language).format('DD MMM YYYY, HH:mm')}</Text>
     </>
   );
 };
@@ -157,7 +155,7 @@ const MoreOptionsSection = ({ isLoading, contentId }: { isLoading: boolean; cont
       ) : null}
       <MoreOptionsPressable label={t('Ticket cancellation and change policy')} onPress={onPressCancelOrder} />
       <MoreOptionsPressable label={t('Useful information')} onPress={onPressInfo} />
-      {!isPending && !inProgress && !isCancelled && !hasCancelledTickets? (
+      {!isPending && !inProgress && !isCancelled && !hasCancelledTickets ? (
         <MoreOptionsPressable label={t('Billing')} onPress={onPressBilling} />
       ) : null}
       <MoreOptionsPressable label={t('Organiser')} onPress={onPressOrganiser} />
@@ -166,10 +164,11 @@ const MoreOptionsSection = ({ isLoading, contentId }: { isLoading: boolean; cont
       <View style={{ width: '100%' }}>
         <ActionSheet
           ref={actionSheetRef}
-          gestureEnabled={false}
+          gestureEnabled={true}
           onClose={onDismiss}
           snapPoints={[100]}
           useBottomSafeAreaPadding={false}
+          indicatorStyle={styles.indicator}
         >
           <Spacer spacing={24} />
           <View style={[styles.actionSheetContainer, { maxHeight: windowHeight - top - 48 }]}>
@@ -191,6 +190,7 @@ const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 16,
   },
+  indicator: { backgroundColor: 'transparent', width: 0, height: 0, marginBottom: 0, marginTop: 0 },
   actionSheetContainer: {
     paddingHorizontal: 16,
   },
