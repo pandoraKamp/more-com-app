@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { Alert, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import remoteConfig from '@react-native-firebase/remote-config';
 
 // Default values - used when remote config hasn't fetched yet or is unavailable
@@ -52,7 +52,6 @@ const useRemoteConfig = () => {
    */
   const isInAppReviewEnabled = useCallback((): boolean => {
     const globalEnabled = remoteConfig().getBoolean('in_app_review_enabled');
-    Alert.alert('Remote Config - in_app_review_enabled', globalEnabled ? 'true' : 'false');
     if (!globalEnabled) {
       return false;
     }
