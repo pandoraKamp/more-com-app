@@ -17,6 +17,8 @@ import useRemoteConfig from '../../../hooks/useRemoteConfig';
 export const useInAppReview = () => {
   const orderDetails = useOrdersStore((state) => state.orderDetails);
   const hasRequestedAppReview = useUserStore((state) => state.hasRequestedAppReview);
+  const showInAppReview = useUserStore((state) => state.showInAppReview);
+  const setShowInAppReview = useUserStore((state) => state.setShowInAppReview);
   const setHasRequestedAppReview = useUserStore((state) => state.setHasRequestedAppReview);
   const hasTriggeredReviewRef = useRef(false);
   const { isInAppReviewEnabled, isLoading } = useRemoteConfig();
@@ -33,9 +35,10 @@ export const useInAppReview = () => {
     if (
       isCompleted &&
       !hasUnpaidServiceFee &&
-      // !hasRequestedAppReview &&
+      !hasRequestedAppReview &&
       !hasTriggeredReviewRef.current &&
       isInAppReviewEnabled() &&
+      showInAppReview &&
       !isLoading
     ) {
       hasTriggeredReviewRef.current = true;
@@ -62,6 +65,7 @@ export const useInAppReview = () => {
             // Mark as requested regardless of outcome
             // (we don't want to spam the user with review requests)
             setHasRequestedAppReview(true);
+            setShowInAppReview(false);
 
             if (hasFlowFinishedSuccessfully) {
               console.log('In-app review flow finished successfully');
@@ -71,6 +75,7 @@ export const useInAppReview = () => {
             console.log('In-app review error:', error);
             // Still mark as requested to avoid repeated attempts
             setHasRequestedAppReview(true);
+            setShowInAppReview(false);
           });
       }
     }
