@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import DatePicker from 'react-native-date-picker';
 import { useT } from '@transifex/react';
 
@@ -12,11 +13,16 @@ export default function DatePickerModal({
   onDismiss,
 }: {
   isVisible: boolean;
-  selected?: Date;
+  selected?: Date | null;
   onSelect: (date: Date) => void;
   onDismiss: () => void;
 }) {
-  const [date, setDate] = useState(parseDate(selected) ?? new Date());
+  const getInitialDate = useCallback(() => {
+    const parsed = parseDate(selected);
+    return parsed instanceof Date && !isNaN(parsed.getTime()) ? parsed : new Date();
+  }, [selected]);
+
+  const [date, setDate] = useState(getInitialDate);
   const [modalVisible, setModalVisible] = useState(false);
   const backdropOpacity = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(300)).current;
@@ -24,6 +30,7 @@ export default function DatePickerModal({
 
   useEffect(() => {
     if (isVisible) {
+      setDate(getInitialDate());
       setModalVisible(true);
       Animated.parallel([
         Animated.timing(backdropOpacity, {
@@ -53,7 +60,7 @@ export default function DatePickerModal({
         setModalVisible(false);
       });
     }
-  }, [isVisible, backdropOpacity, slideAnim]);
+  }, [isVisible, backdropOpacity, slideAnim, getInitialDate]);
 
   const onDone = useCallback(() => {
     onSelect(date);
@@ -81,15 +88,29 @@ export default function DatePickerModal({
             </Pressable>
           </View>
           <View style={styles.pickerContainer}>
-            <DatePicker
-              date={date}
-              onDateChange={setDate}
-              mode="date"
-              maximumDate={new Date()}
-              minimumDate={new Date('1940-01-01')}
-              style={{ height: 200 }}
-              theme="light"
-            />
+            {Platform.OS === 'ios' ? (
+              <DateTimePicker
+                value={date}
+                onChange={(_: DateTimePickerEvent, selectedDate?: Date) => {
+                  if (selectedDate) setDate(selectedDate);
+                }}
+                mode="date"
+                display="spinner"
+                maximumDate={new Date()}
+                minimumDate={new Date(1940, 0, 1)}
+                style={{ height: 200, width: '100%' }}
+              />
+            ) : (
+              <DatePicker
+                date={date}
+                onDateChange={setDate}
+                mode="date"
+                maximumDate={new Date()}
+                minimumDate={new Date(1940, 0, 1)}
+                style={{ height: 200 }}
+                theme="light"
+              />
+            )}
           </View>
         </Animated.View>
       </View>

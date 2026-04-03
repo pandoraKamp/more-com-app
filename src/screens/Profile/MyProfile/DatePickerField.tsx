@@ -6,11 +6,11 @@ import { Theme } from '@theme';
 import { formatDate, parseDate } from '../helpers/formUtils';
 
 type DatePickerFieldProps = {
-  control: Control<any>;            
-  name: string;                    
-  label: string;                    
-  placeholder: string;            
-  onShow: (onChange: (date: Date | null) => void) => void;
+  control: Control<any>;
+  name: string;
+  label: string;
+  placeholder: string;
+  onShow: (currentDate: Date | null) => void;
 };
 
 
@@ -21,12 +21,12 @@ const DatePickerField: React.FC<DatePickerFieldProps> = (props) => {
     <Controller
       control={control}
       name={name}
-      render={({ field: { value, onChange } }) => {
+      render={({ field: { value } }) => {
         const parsedValue = parseDate(value);
         return (
           <View>
             <Label label={label}>
-              <Pressable onPress={() => onShow(() => onChange(value))}>
+              <Pressable onPress={() => onShow(parsedValue)}>
                 <Text
                   style={[
                     styles.placeholder,
