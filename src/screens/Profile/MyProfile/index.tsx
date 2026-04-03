@@ -71,8 +71,15 @@ const MyProfile = ({ route }) => {
   const [isDatePickerVisible, setDatePickerVisible] = useState<boolean>(false);
   const [wantsToClearPhoto, setWantsToClearPhoto] = useState<boolean>(false);
   const [wantsToChangePhoto, setWantsToChangePhoto] = useState<boolean>(false);
-  const [date, setDate] = useState(parseDate(user?.birthDate));
+  const [date, setDate] = useState<Date | null>(parseDate(user?.birthDate));
   const [prefix, number] = user?.phonenumber ? user.phonenumber.split(' ') : ['', ''];
+
+  // Sync date when user data loads
+  useEffect(() => {
+    if (user?.birthDate) {
+      setDate(parseDate(user.birthDate));
+    }
+  }, [user?.birthDate]);
   const [selectedPrefix, setSelectedPrefix] = useState<Country>(() => {
     return countries.find((c) => c.dialCode === prefix);
   });
@@ -212,10 +219,9 @@ const MyProfile = ({ route }) => {
                 name="birthDate"
                 label={t('Date of Birth')}
                 placeholder={t('DD/MM/YYYY')}
-                selectedDate={date}
-                onShow={(onChange) => {
+                onShow={(currentDate) => {
+                  setDate(currentDate);
                   setDatePickerVisible(true);
-                  setDate(onChange);
                 }}
               />
               <Separator />
