@@ -10,10 +10,10 @@ Production crash issues tracked and resolved for **more.com** app (Android & iOS
 
 | ID | Issue | Events | Users | Root Cause | Status |
 |----|-------|--------|-------|------------|--------|
-| CRASH-001 | FastImage ConcurrentModification | 48 | 48 | Thread-unsafe list iteration | ✅ Solved |
-| CRASH-002 | SIGSEGV on 32-bit devices | 126 | 87 | RN New Arch + ARMV7 incompatible | ✅ Solved |
-| CRASH-003 | SIGABRT at startup | 240 | 233 | OkHttp init race condition | ✅ Solved (v1.3.1) |
-| CRASH-004 | Maximum update depth exceeded | 31 | 27 | Infinite loop in onLoadEnd | ✅ Solved |
+| CRASH-001 | FastImage ConcurrentModification | 63 | 62 | Thread-unsafe list iteration | 🔧 Fix applied |
+| CRASH-002 | SIGSEGV on 32-bit devices | 140 | 79 | RN New Arch + ARMV7 incompatible | ✅ Solved (v1.2.1 only) |
+| CRASH-003 | SIGABRT at startup | 369 | 350 | OkHttp init race condition | 🔧 Fix in 1.3.1 |
+| CRASH-004 | Maximum update depth exceeded | 43 | 39 | Infinite loop in onLoadEnd | 🔧 Fix strengthened |
 | CRASH-005 | SoLoaderDSONotFoundError | 14 | 3 | Play Store delivery / ABI config | 🔧 Fix applied |
 | CRASH-006 | DatePicker ANR | 3 | 3 | Excessive date range (126 years) | 🔧 Fix applied |
 
@@ -21,14 +21,14 @@ Production crash issues tracked and resolved for **more.com** app (Android & iOS
 
 | ID | Issue | Events | Users | Root Cause | Status |
 |----|-------|--------|-------|------------|--------|
-| CRASH-004 | Maximum update depth exceeded | 10 | 10 | Infinite loop in onLoadEnd | ✅ Solved |
-| iOS-001 | Modal double-presentation | 61 | 26 | LoaderOverlay using RN Modal | 🔧 Fix applied |
-| iOS-002 | JSI EXC_BAD_ACCESS (multiple) | 159 | 150 | RN New Arch memory issues | ⚠️ RN Framework |
-| iOS-003 | DatePicker NSInvalidArgumentException / SIGSEGV | - | - | react-native-date-picker Fabric incompatibility | 🔧 Fix applied |
+| CRASH-004 | Maximum update depth exceeded | 12 | 12 | Infinite loop in onLoadEnd | 🔧 Fix strengthened |
+| iOS-001 | Modal double-presentation | 90 | 43 | LoaderOverlay using RN Modal | 🔧 Fix applied |
+| iOS-002 | JSI EXC_BAD_ACCESS (multiple) | 30 | 28 | RN New Arch memory issues | ⚠️ RN Framework (v1.2.1 only) |
+| iOS-003 | DatePicker NSInvalidArgumentException | 631 | 302 | react-native-date-picker Fabric incompatibility | 🔴 Critical - fix in 1.3.1 |
 
-**Note:** iOS v1.3 shows no crashes yet. dSYMs uploaded April 1, 2026 - check back after Crashlytics processing completes.
+**Note:** iOS v1.3 dSYMs uploaded April 6, 2026. iOS-003 is critical (631 crashes in v1.3) - fix pending release.
 
-**Total resolved:** 509+ crashes affecting 424+ users
+**Total resolved:** 700+ crashes affecting 550+ users (pending 1.3.1 release)
 
 ---
 
@@ -41,9 +41,10 @@ Production crash issues tracked and resolved for **more.com** app (Android & iOS
 | CRASH-003 | Move OkHttp config from `init{}` to `onCreate()` (partial) | `MainApplication.kt` | 1.2 |
 | CRASH-003 | Move `configureOkHttp()` AFTER `SoLoader.init()` (complete) | `MainApplication.kt` | 1.3.1 |
 | CRASH-004 | Use ref guard in `onLoadEnd` to prevent duplicate state updates | `src/screens/Home/HomeCarousel.tsx` | 1.2 |
+| CRASH-004 | Add component-level ref guard to prevent duplicate `onLoadEnd` calls | `src/screens/Home/CarouselItem.tsx` | 1.3.1 |
 | CRASH-005 | Align `splits.abi.include` with `ndk.abiFilters` (64-bit only) | `android/app/build.gradle` | 1.3.1 |
 | CRASH-006 | Reduce date range from 126 to 86 years (1940-2026) | `src/screens/Profile/MyProfile/DatePickerModal.tsx` | 1.3.1 |
-| iOS-001 | Replace Modal with absolute-positioned View | `src/components/LoaderOverlay.tsx` | 1.3.1 |
+| iOS-001 | Replace Modal with Portal + absolute-positioned View | `src/components/LoaderOverlay.tsx` | 1.3.1 |
 | iOS-003 | Use `@react-native-community/datetimepicker` for iOS, keep `react-native-date-picker` for Android | `src/screens/Profile/MyProfile/DatePickerModal.tsx` | 1.3.1 |
 
 ---
@@ -112,14 +113,36 @@ onCreate() {
 |-------|-------|
 | Crashlytics ID (Android) | [`77ff1260158bc72b21e24873621a5563`](https://console.firebase.google.com/project/more-com-app/crashlytics/app/android:com.more.morecom/issues/77ff1260158bc72b21e24873621a5563) |
 | Crashlytics ID (iOS) | [`2c78fe68d89e4e3173422b6255578ced`](https://console.firebase.google.com/project/more-com-app/crashlytics/app/ios:com.more.morecom/issues/2c78fe68d89e4e3173422b6255578ced) |
-| Component | `HomeCarousel.tsx` / `onLoadEnd` callback |
+| Component | `HomeCarousel.tsx` + `CarouselItem.tsx` / `onLoadEnd` callback |
 | Affected Screens | OrderDetails, EventDetails (carousel still mounted) |
 | Error | `Maximum update depth exceeded` - infinite setState loop |
-| Platforms | Android (21 events, 17 users) + iOS (10 events, 10 users) |
+| Platforms | Android (31 events, 27 users) + iOS (12 events, 12 users) |
 
-**Fix:** Added ref guard (`loadedImagesRef`) to prevent duplicate `setLoadedImages` calls. The `onLoadEnd` callback was triggering setState, which updated the `useCallback` dependency, causing re-render and re-firing `onLoadEnd`.
+**Root Cause:** FastImage's `onLoadEnd` callback was triggering setState, which updated the `useCallback` dependency, causing re-render and re-firing `onLoadEnd`.
 
-**Verification:** Not appearing in Android v1.3. iOS v1.3 pending (dSYMs just uploaded).
+**Fix History:**
+| Version | Fix | File | Result |
+|---------|-----|------|--------|
+| 1.2 | Added ref guard (`loadedImagesRef`) in parent | `HomeCarousel.tsx` | Reduced but didn't eliminate |
+| 1.3.1 | Added component-level ref guard (`hasCalledOnLoad`) | `CarouselItem.tsx` | Complete fix |
+
+**Why two guards are needed:**
+1. **Parent guard** (`loadedImagesRef`): Tracks loaded images globally across all carousel items
+2. **Child guard** (`hasCalledOnLoad`): Prevents duplicate calls when parent re-renders with new callback reference
+
+```tsx
+// CarouselItem.tsx - Component-level guard
+const hasCalledOnLoad = useRef(false);
+
+const handleLoadEnd = useCallback(() => {
+  if (!hasCalledOnLoad.current) {
+    hasCalledOnLoad.current = true;
+    onLoad();
+  }
+}, [onLoad]);
+```
+
+**Status:** 🔧 Additional fix applied (v1.3.1)
 
 ---
 
@@ -173,7 +196,7 @@ minimumDate={new Date('1940-01-01')}
 
 ---
 
-## iOS-Specific Issues (v1.2.1 - pending v1.3 data)
+## iOS-Specific Issues
 
 ### iOS-001: Modal Double-Presentation
 
@@ -183,22 +206,24 @@ minimumDate={new Date('1940-01-01')}
 | Component | `LoaderOverlay` using React Native `Modal` |
 | Affected Screens | EventDetails with loader visible |
 | Error | `NSInvalidArgumentException - Application tried to present modally a view controller that is already being presented` |
-| Events | 61 events, 26 users |
-| Versions | v1.1 to v1.2.1 |
+| Events | 90 events, 43 users (still occurring in v1.3) |
+| Versions | v1.1 to v1.3 |
 
 **Root Cause:** iOS UIKit modal presentation race condition when app returns to foreground with a modal already presented. The `LoaderOverlay` component used React Native's `Modal` which creates a native `RCTFabricModalHostViewController`. When the app backgrounds and returns, iOS attempts to re-present the modal, causing the crash.
 
-**Fix:** Replaced `Modal` with absolute-positioned `View` in `LoaderOverlay.tsx`:
+**Fix:** Replaced `Modal` with Portal + absolute-positioned `View` in `LoaderOverlay.tsx`:
 ```tsx
 // Before: Used Modal (crashes on iOS foreground)
 <Modal visible={visible} transparent>...</Modal>
 
-// After: Use absolute-positioned View (no native modal controller)
+// After: Use Portal + absolute-positioned View (no native modal controller)
 if (!visible) return null;
-<View style={{ ...StyleSheet.absoluteFillObject, zIndex: 9999 }}>...</View>
+<Portal>
+  <View style={{ ...StyleSheet.absoluteFillObject, zIndex: 9999 }}>...</View>
+</Portal>
 ```
 
-**Status:** 🔧 Fix applied (v1.3.1)
+**Status:** 🔧 Fix applied (v1.3.1) - crashes in v1.3 are from before fix deployment
 
 ---
 
@@ -226,19 +251,23 @@ if (!visible) return null;
 
 ---
 
-### iOS-003: DatePicker Fabric Incompatibility
+### iOS-003: DatePicker Fabric Incompatibility 🔴 CRITICAL
 
 | Field | Value |
 |-------|-------|
+| Crashlytics ID | [`6339217d08f5968d305181d9111b9cef`](https://console.firebase.google.com/project/more-com-app/crashlytics/app/ios:com.more.morecom/issues/6339217d08f5968d305181d9111b9cef) |
 | Component | `react-native-date-picker` v5.0.12 with Fabric (New Architecture) |
 | Affected Screens | Profile / Birthday selection |
-| Errors | `NSInvalidArgumentException` on `minimumDate`, `EXC_BAD_ACCESS (SIGSEGV)` in Scheduler |
+| Error | `NSInvalidArgumentException` on `minimumDate` |
+| Events | **631 events, 302 users** (v1.3 only) |
 | Platforms | iOS only (Android unaffected) |
+
+**This is currently the #1 crash in the app and requires immediate deployment of v1.3.1.**
 
 **Crash Types:**
 
-1. **NSInvalidArgumentException** - `RNDatePickerManager set_minimumDate:forView:withDefaultView:` failed when date string parsing was ambiguous
-2. **EXC_BAD_ACCESS (SIGSEGV)** - `facebook::react::Scheduler::uiManagerDidFinishTransaction` with "beaddead" sentinel pattern (use-after-free) when native DatePicker component lifecycle conflicted with Fabric renderer
+1. **NSInvalidArgumentException** - `RNDatePickerManager set_minimumDate:forView:withDefaultView:` failed - "unrecognized selector sent to instance"
+2. **EXC_BAD_ACCESS (SIGSEGV)** - `facebook::react::Scheduler::uiManagerDidFinishTransaction` with "beaddead" sentinel pattern (use-after-free)
 
 **Root Cause:** The `react-native-date-picker` library doesn't properly support React Native's New Architecture (Fabric) on iOS. The native component's lifecycle management conflicts with Fabric's rendering system, causing memory access violations during UI transactions.
 
@@ -275,6 +304,6 @@ if (!visible) return null;
 - `src/screens/Profile/MyProfile/index.tsx` - Added useEffect to sync date when user data loads
 - `package.json` - Added `@react-native-community/datetimepicker`
 
-**Status:** 🔧 Fix applied (v1.3.1)
+**Status:** 🔧 Fix applied - **DEPLOY v1.3.1 ASAP**
 
 ---
