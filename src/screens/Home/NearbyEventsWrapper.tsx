@@ -43,7 +43,7 @@ const NearbyEventsWrapper = ({ onPressHeart, isLoading }: NearbyEventsWrapperPro
         <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: isLoading ? -16 : 0 }}>
           <HomeSectionHeader id="nearby" title={t('Near me')} isLoading={true} />
         </View>
-        <NearbyEventsSection onPressHeart={onPressHeart} isLoading={true} />
+        <NearbyEventsSection onPressHeart={onPressHeart} isLoading={true} nearbyEvents={nearbyEvents} loading={loading} hasLocationPermission={hasLocationPermission} />
       </>
     );
   }
@@ -64,7 +64,7 @@ const NearbyEventsWrapper = ({ onPressHeart, isLoading }: NearbyEventsWrapperPro
         <HomeSectionHeader id="nearby" title={t('Near me')} isLoading={false} />
         <LottieView loop={false} autoPlay={false} source={marker} style={styles.marker} ref={lottieRef} />
       </View>
-      <NearbyEventsSection onPressHeart={onPressHeart} isLoading={false} />
+      <NearbyEventsSection onPressHeart={onPressHeart} isLoading={false} nearbyEvents={nearbyEvents} loading={loading} hasLocationPermission={hasLocationPermission} />
     </>
   );
 };
