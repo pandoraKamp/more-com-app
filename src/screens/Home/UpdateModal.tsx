@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   title: {
-    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontFamily: Theme.fonts.fontFamily.extrabold,
     fontSize: Theme.fonts.fontSize.h7,
     color: Theme.colors.darkBlue[900],
     includeFontPadding: false,
