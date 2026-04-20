@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Platform } from 'react-native';
 import remoteConfig from '@react-native-firebase/remote-config';
+import { getVersion } from 'react-native-device-info';
 
 // Default values - used when remote config hasn't fetched yet or is unavailable
 const REMOTE_CONFIG_DEFAULTS = {
@@ -65,6 +66,26 @@ const useRemoteConfig = () => {
   }, []);
 
   /**
+   * Check if the user should be prompted to update the app based on remote config values
+   */
+  const shouldPromptUpdate = useCallback((): { isMandatory: boolean; shouldPrompt: boolean } => {
+    const isUpdateMandatory = remoteConfig().getBoolean('update_mandatory');
+    const minimumRequiredVersion = remoteConfig().getString('minimum_required_version');
+    const currentVersion = getVersion()?.toString();
+    const shouldPromptUpdate = currentVersion < minimumRequiredVersion;
+
+    if (!isUpdateMandatory && !minimumRequiredVersion) {
+      return { isMandatory: false, shouldPrompt: false };
+    }
+
+    if (!shouldPromptUpdate) {
+      return { isMandatory: false, shouldPrompt: false };
+    }
+
+    return { isMandatory: isUpdateMandatory, shouldPrompt: true };
+  }, []);
+
+  /**
    * Force refresh remote config values
    */
   const refresh = useCallback(async (): Promise<void> => {
@@ -81,6 +102,7 @@ const useRemoteConfig = () => {
     isInitialized,
     isInAppReviewEnabled,
     refresh,
+    shouldPromptUpdate,
   };
 };
 
