@@ -5,11 +5,10 @@ import { Animated, Easing, StyleSheet, Pressable, View } from 'react-native';
 type Props = {
   onToggle: (value: boolean) => void;
   isOn: boolean;
-  isDisabled?: boolean;
 };
 
 const CustomSwitch = (props: Props) => {
-  const { isOn, onToggle, isDisabled } = props;
+  const { isOn, onToggle, size } = props;
   const animatedValue = useRef(new Animated.Value(isOn ? 1 : 0)).current;
 
   useEffect(() => {
@@ -27,18 +26,16 @@ const CustomSwitch = (props: Props) => {
   });
 
   const color = isOn ? Theme.colors.purple[500] : Theme.colors.darkBlue[50];
-  const trackColor = isDisabled ? `${color}66` : color;
 
   return (
     <View style={styles.container}>
-      <Pressable onPress={onToggle} disabled={isDisabled}>
-        <View style={[styles.toggleContainer, { backgroundColor: trackColor }]}>
+      <Pressable onPress={onToggle}>
+        <View style={[styles.toggleContainer, { backgroundColor: color }]}>
           <Animated.View
             style={[
               styles.toggleWheelStyle,
               {
                 marginLeft: moveToggle,
-                elevation: isDisabled ? 0 : 1.5,
               },
             ]}
           />
@@ -73,6 +70,7 @@ const styles = StyleSheet.create({
     },
     shadowOpacity: 0.2,
     shadowRadius: 2.5,
+    elevation: 1.5,
   },
 });
 

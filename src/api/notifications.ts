@@ -45,22 +45,6 @@ type PaginatedResponse = {
   currentPage: number;
 };
 
-export type NotificationPreference = {
-  label: string;
-  push: boolean;
-  email: boolean;
-  canDisable: boolean;
-};
-
-export type GetPreferencesResponse = {
-  hasDeviceTokens: boolean;
-  preferences: NotificationPreference[];
-};
-
-export type UpdatePreferencesPayload = {
-  preferences: NotificationPreference[];
-};
-
 export const getAll = async ({ userId }: { userId: string }) => {
   const accessToken = useAuthStore.getState().tokens?.accessToken;
   const country = useUserStore.getState().selectedCountry ?? 'GR';
@@ -78,8 +62,7 @@ export const getAll = async ({ userId }: { userId: string }) => {
         Platform: 2,
         Country: country,
         Language: language,
-        PageSize: 50,
-        PageNumber: 1,
+        PageSize: 128,
       },
     });
     return response.data;
@@ -168,63 +151,5 @@ export const deleteFcmToken = async ({ userId, fcmToken }: { userId: string; fcm
     return response.data;
   } catch (error: any) {
     console.error('[Notifications API] Error deleting FCM token:', error.response?.data || error.message);
-  }
-};
-
-export const getPreferences = async ({ userId }: { userId: string }) => {
-  const accessToken = useAuthStore.getState().tokens?.accessToken;
-
-  try {
-    const response = await httpClient.get<GetPreferencesResponse>(
-      `${Config.BASE_URL_LOGIN}/api/notifications/notification/preferences`,
-      {
-        headers: accessToken
-          ? {
-              Authorization: `Bearer ${accessToken}`,
-            }
-          : {},
-        params: {
-          UserId: userId,
-        },
-      },
-    );
-    return response.data;
-  } catch (error: any) {
-    logEvent('get_preferences_failed', formatApiErrorParams(error, { userId }));
-    console.error('[Notifications API] Error fetching preferences:', error.response?.data || error.message);
-    throw error;
-  }
-};
-
-export const updatePreferences = async ({
-  userId,
-  preferences,
-}: {
-  userId: string;
-  preferences: NotificationPreference[];
-}) => {
-  const accessToken = useAuthStore.getState().tokens?.accessToken;
-  const payload: UpdatePreferencesPayload = {
-    preferences,
-  };
-
-  // Build URL with query params since httpClient.put doesn't support params directly
-  const params = new URLSearchParams();
-  params.append('UserId', userId);
-  const url = `${Config.BASE_URL_LOGIN}/api/notifications/notification/preferences?${params.toString()}`;
-
-  try {
-    const response = await httpClient.put<GetPreferencesResponse>(url, payload, {
-      headers: accessToken
-        ? {
-            Authorization: `Bearer ${accessToken}`,
-          }
-        : {},
-    });
-    return response.data;
-  } catch (error: any) {
-    logEvent('update_preferences_failed', formatApiErrorParams(error, { userId }));
-    console.error('[Notifications API] Error updating preferences:', error.response?.data || error.message);
-    throw error;
   }
 };

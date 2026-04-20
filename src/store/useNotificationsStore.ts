@@ -4,7 +4,6 @@ import { createJSONStorage, persist, StateStorage } from 'zustand/middleware';
 import { MMKV } from 'react-native-mmkv';
 import { Entity } from 'types/events';
 import { NotificationEntity } from 'types/notifications';
-import { NotificationPreference } from '../api/notifications';
 
 const notificationStorage = new MMKV({
   id: 'token-storage',
@@ -40,13 +39,6 @@ type NotificationsStore = {
   setNotifications: (notifications: { notifications: Entity<any> }) => void;
   selectedNotification: NotificationEntity;
   setSelectedNotification: (notification: NotificationEntity) => void;
-  forYouEnabled: boolean;
-  setForYouEnabled: (enabled: boolean) => void;
-  promotionEnabled: boolean;
-  setPromotionEnabled: (enabled: boolean) => void;
-  preferences: NotificationPreference[];
-  setPreferences: (preferences: NotificationPreference[]) => void;
-  updatePreferencePush: (label: string, push: boolean) => void;
 };
 
 export const useNotificationsStore = create<NotificationsStore>()(
@@ -70,18 +62,6 @@ export const useNotificationsStore = create<NotificationsStore>()(
         })),
       selectedNotification: null,
       setSelectedNotification: (notification) => set({ selectedNotification: notification }),
-      forYouEnabled: false,
-      setForYouEnabled: (enabled) => set({ forYouEnabled: enabled }),
-      promotionEnabled: false,
-      setPromotionEnabled: (enabled) => set({ promotionEnabled: enabled }),
-      preferences: [],
-      setPreferences: (preferences) => set({ preferences }),
-      updatePreferencePush: (label, push) =>
-        set((state) => ({
-          preferences: state.preferences.map((pref) =>
-            pref.label === label ? { ...pref, push } : pref,
-          ),
-        })),
     }),
     {
       name: 'notification-store',

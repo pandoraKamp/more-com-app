@@ -75,7 +75,7 @@ const GeneralSettings = () => {
         />
         <Spacer spacing={24} />
         <ProfileButton
-          title={t('Notification preferences')}
+          title={t('Notification Settings')}
           onPress={onNotificationsPress}
           leftIconProps={{
             name: 'notifications',
