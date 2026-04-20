@@ -2,7 +2,7 @@ import { getUserCookie, login, logout, refreshUserToken } from './auth';
 import { otpIssue, renewPassword } from './security';
 import { fetchUser, updateUser, deleteUser } from './user';
 import { linkUnregistered, getOrders } from './orders';
-import { getCount, getAll, getById, sendFcmToken, deleteFcmToken, updatePreferences, getPreferences } from './notifications';
+import { getCount, getAll, getById, sendFcmToken, deleteFcmToken } from './notifications';
 import { fetchEventSettings } from './home';
 import { fetchSearchResults } from './search';
 import {
@@ -51,8 +51,6 @@ export {
   getById,
   sendFcmToken,
   deleteFcmToken,
-  getPreferences,
-  updatePreferences,
   fetchEventSettings,
   fetchSearchResults,
   getFavourites,
