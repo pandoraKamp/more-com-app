@@ -9,7 +9,6 @@ import { addToCalendar } from '@utils/orderDetailsHelpers';
 import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
-import { set } from 'react-hook-form';
 
 const animationSource = require('../../../assets/animations/plus_to_checkmark.json');
 const calendarIcon = require('../../../assets/images/calendarIcon.png');
