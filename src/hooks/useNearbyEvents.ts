@@ -144,40 +144,39 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
     // Incrementally widen search radius until we have enough events or hit max radius
     while (foundEvents.length < MIN_EVENTS && currentRadius <= MAX_RADIUS_KM) {
       // Map events to their venues with distances
-      const eventsWithDistance = events.ids
-        .flatMap((eventId: any) => {
-          const event = eventsById[eventId];
-          if (!event) {
-            return [];
-          }
+      const eventsWithDistance = events.ids.flatMap((eventId: any) => {
+        const event = eventsById[eventId];
+        if (!event) {
+          return [];
+        }
 
-          return event.venueIds
-            .map((venueId: number) => {
-              if (!venueId) {
-                return null;
-              }
+        return event?.venueIds
+          ?.map((venueId: number) => {
+            if (!venueId) {
+              return null;
+            }
 
-              const venue = venuesById[venueId];
-              if (!venue) {
-                return null;
-              }
+            const venue = venuesById[venueId];
+            if (!venue) {
+              return null;
+            }
 
-              if (!venue.latitude || !venue.longitude) {
-                return null;
-              }
+            if (!venue.latitude || !venue.longitude) {
+              return null;
+            }
 
-              const distance = haversineDistance(location.latitude, location.longitude, venue.latitude, venue.longitude);
-              return {
-                eventId: Number(eventId),
-                distance,
-                venueId: venue.id,
-                venueName: venue.name,
-                latitude: venue.latitude,
-                longitude: venue.longitude,
-              };
-            })
-            .filter((item: any): item is NearbyEvent => item !== null);
-        });
+            const distance = haversineDistance(location.latitude, location.longitude, venue.latitude, venue.longitude);
+            return {
+              eventId: Number(eventId),
+              distance,
+              venueId: venue.id,
+              venueName: venue.name,
+              latitude: venue.latitude,
+              longitude: venue.longitude,
+            };
+          })
+          .filter((item: any): item is NearbyEvent => item !== null);
+      });
       // Filter by current radius
       const eventsInRadius = eventsWithDistance.filter((event) => event.distance <= currentRadius);
 
@@ -213,7 +212,9 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
 
   // Function to fetch and update location if changed
   const updateLocationIfChanged = useCallback(async () => {
-    console.log(`[NearbyEvents] updateLocationIfChanged — denied=${locationServicesDenied}, inFlight=${locationRequestInFlight}`);
+    console.log(
+      `[NearbyEvents] updateLocationIfChanged — denied=${locationServicesDenied}, inFlight=${locationRequestInFlight}`,
+    );
     if (locationServicesDenied) {
       console.log('[NearbyEvents] skipping — locationServicesDenied');
       return;
