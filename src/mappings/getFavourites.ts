@@ -36,5 +36,14 @@ export const mapFavourites = (res: any) => {
       }
     });
   }
+  currentFavourites.ids.forEach((id: number) => {
+    const normalizedId = typeof id === 'string' ? parseInt(id as any, 10) : id;
+    if (!seenEventIds.has(normalizedId)) {
+      seenEventIds.add(normalizedId);
+      finalEvents.byId[normalizedId] = (currentFavourites.byId as any)[id];
+      finalEvents.ids.push(normalizedId);
+    }
+  });
+
   return finalEvents;
 };

@@ -666,6 +666,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
               <Animated.FlatList
                 ref={flatListRef}
                 data={displayData}
+                extraData={favourites.ids}
                 bounces={false}
                 keyExtractor={keyExtractor}
                 renderItem={renderItem}
