@@ -1,13 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { ILanguage, tx } from '@transifex/native';
 import { useT } from '@transifex/react';
 import Toast from 'react-native-toast-message';
-import { useFocusEffect } from '@react-navigation/native';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
 import { useUserStore } from '@store';
-import useInitialize from '../../../hooks/useInitialize';
 
 import Header from '../Header';
 import Spacer from '@components/Spacer';
@@ -85,7 +83,7 @@ const SelectLanguage = ({ navigation }) => {
           </View>
         ) : (
           <TouchableOpacity style={styles.sectionContainer} onPress={() => handleOnLanguagePress(item)}>
-            <Text style={styles.sectionTitle}>{t(item.name)}</Text>
+            <Text style={styles.sectionTitle}>{item.localized_name}</Text>
             {selectedLanguageLocal.code === item.code ? (
               <MoreIcons name="check" size={24} color={Theme.colors.purple[500]} />
             ) : null}
