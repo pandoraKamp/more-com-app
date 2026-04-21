@@ -4,6 +4,7 @@ import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import { useNavigation } from '@react-navigation/native';
 import LottieView from 'lottie-react-native';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import Haptics from '@mhpdev/react-native-haptics';
 
 import { useEventStore, useUserStore } from '@store';
 import { getEventDate } from '../../mappings/getEvents';
@@ -156,6 +157,7 @@ const GenericCard = (props: GenericCardProps) => {
         hitSlop={{ top: 22, bottom: 22, left: 22, right: 22 }}
         onPress={() => {
           isPlayingRef.current = true;
+          !isFavorite && Haptics.impact('light');
           lottieRef.current?.play();
           onHeartPress(id);
         }}

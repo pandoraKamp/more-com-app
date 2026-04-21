@@ -4,6 +4,7 @@ import LottieView from 'lottie-react-native';
 import { useEffect, useMemo, memo, useRef, useState } from 'react';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import { useNavigation } from '@react-navigation/native';
+import Haptics from '@mhpdev/react-native-haptics';
 
 import { getEventDate } from '../../mappings/getEvents';
 import { useEventStore, useUserStore } from '@store';
@@ -37,9 +38,7 @@ const HomeCard = (props: HomeCardProps) => {
   const date = useMemo(() => getEventDate(dates, selectedLanguage.code), [dates, selectedLanguage.code]);
   const lottieRef = useRef<LottieView>(null);
   const isPlayingRef = useRef(false);
-  const [lottieSource, setLottieSource] = useState(() =>
-    isFavorite ? unFavouriteAnimation : favouriteAnimation,
-  );
+  const [lottieSource, setLottieSource] = useState(() => (isFavorite ? unFavouriteAnimation : favouriteAnimation));
 
   useEffect(() => {
     if (!isPlayingRef.current) {
@@ -82,26 +81,27 @@ const HomeCard = (props: HomeCardProps) => {
         onPress={() => {
           isPlayingRef.current = true;
           lottieRef.current?.play();
+          !isFavorite && Haptics.impact('light');
           onPressHeart(id);
         }}
       >
         <View style={styles.heart}>
-        <LottieView
-          ref={lottieRef}
-          source={lottieSource}
-          autoPlay={false}
-          loop={false}
-          style={{ height: 24 * fontScale, width: 24 * fontScale }}
-          onAnimationLoaded={() => {
-            if (!isPlayingRef.current) {
-              lottieRef.current?.reset();
-            }
-          }}
-          onAnimationFinish={() => {
-            isPlayingRef.current = false;
-            setLottieSource(isFavorite ? unFavouriteAnimation : favouriteAnimation);
-          }}
-        />
+          <LottieView
+            ref={lottieRef}
+            source={lottieSource}
+            autoPlay={false}
+            loop={false}
+            style={{ height: 24 * fontScale, width: 24 * fontScale }}
+            onAnimationLoaded={() => {
+              if (!isPlayingRef.current) {
+                lottieRef.current?.reset();
+              }
+            }}
+            onAnimationFinish={() => {
+              isPlayingRef.current = false;
+              setLottieSource(isFavorite ? unFavouriteAnimation : favouriteAnimation);
+            }}
+          />
         </View>
       </Pressable>
       <Spacer spacing={8} />
