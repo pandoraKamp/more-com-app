@@ -8,7 +8,6 @@ import { useNearbyEvents } from '../../hooks/useNearbyEvents';
 import NearbyEventsSection from './NearbyEventsSection';
 import HomeSectionHeader from './HomeSectionHeader';
 import NearbyEventsNoPermissions from './NearbyEventsNoPermissions';
-import Spacer from '@components/Spacer';
 
 type NearbyEventsWrapperProps = {
   onPressHeart: (id: number) => void;
