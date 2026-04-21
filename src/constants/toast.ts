@@ -6,14 +6,14 @@ export const ProfileToastTypes = {
     type: TOAST_TYPES.SUCCESS,
     text1: 'Your changes were successfully saved!',
     position: TOAST_POSITIONS.TOP,
-    topOffset: Platform.select({ ios: 84, android: 50 }),
+    topOffset: Platform.select({ ios: 30, android: 30 }),
     visibilityTime: 3000,
   },
   [TOAST_TYPES.ERROR]: {
     type: TOAST_TYPES.ERROR,
     text1: 'Something went wrong. Please try again.',
     position: TOAST_POSITIONS.TOP,
-    topOffset: Platform.select({ ios: 84, android: 50 }),
+    topOffset: Platform.select({ ios: 30, android: 30 }),
     visibilityTime: 3000,
   },
 };
