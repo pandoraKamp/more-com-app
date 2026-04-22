@@ -75,7 +75,7 @@ const UsefulInformation = ({ onClose }: { onClose: () => void }) => {
   if (!eventProperties || isLoading) {
     return <UsefulInformationSkeleton />;
   }
-  console.log(safeDecodeURIComponent(eventProperties.accessInfo));
+
   return (
     <DrawerContent title={t('Useful Information')}>
       <View style={styles.sectionContainer}>
