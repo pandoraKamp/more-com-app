@@ -8,6 +8,7 @@ import { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useMutation } from '@tanstack/react-query';
+import { getCrashlytics, recordError } from '@react-native-firebase/crashlytics';
 
 import { isTokenExpired } from '../../../App';
 import { setRefreshing, setRefreshPromise } from '@api/tokenRefreshManager';
@@ -36,13 +37,25 @@ import { Theme } from '@theme';
 
 const SCROLL_TRACKING_SCRIPT = `
   (function() {
+    // Scroll tracking
     let lastScrollY = window.pageYOffset || document.documentElement.scrollTop;
-
     window.addEventListener('scroll', function() {
       const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
       window.ReactNativeWebView.postMessage(currentScrollY.toString());
       lastScrollY = currentScrollY;
     }, { passive: true });
+
+    // URL change tracking — catches pushState/replaceState navigations that bypass
+    // onShouldStartLoadWithRequest and onNavigationStateChange (e.g. client-side routing
+    // after a Viva payment redirect chain).
+    function notifyUrlChange(url) {
+      window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'urlChange', url: url }));
+    }
+    var origPushState = history.pushState.bind(history);
+    history.pushState = function() { origPushState.apply(history, arguments); notifyUrlChange(window.location.href); };
+    var origReplaceState = history.replaceState.bind(history);
+    history.replaceState = function() { origReplaceState.apply(history, arguments); notifyUrlChange(window.location.href); };
+    window.addEventListener('popstate', function() { notifyUrlChange(window.location.href); });
   })();
   true;
 `;
@@ -151,6 +164,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const [webViewKey, setWebViewKey] = useState(0);
   const [showError, setShowError] = useState(false);
   const [isFromCheckout, setIsFromCheckout] = useState(false);
+  const [isCheckoutProcessing, setIsCheckoutProcessing] = useState(false);
   // Track if WebView is ready to render (used to delay render after key change on Android)
   // This prevents DeadObjectException crashes on Samsung devices when remounting WebView
   const [webViewReady, setWebViewReady] = useState(true);
@@ -160,8 +174,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const isInOrdersStack = route?.name === 'OrderDetails';
   const previousAuthCookie = useRef<string | undefined>(authCookie);
   const scrollY = useRef(0);
-  const justResumedFromBackground = useRef(false);
-  const expectedUrlOnResume = useRef<string | null>(null);
   const initialEventUrl = useRef<string>(url); // Store the initial event URL when screen opens
   const buttonTranslateY = useRef(new Animated.Value(0)).current;
   const t = useT();
@@ -250,7 +262,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
 
   // Manage loader visibility
   useEffect(() => {
-    const shouldShowLoader = !cookiesReady || webViewLoading;
+    const shouldShowLoader = !cookiesReady || webViewLoading || isCheckoutProcessing;
 
     if (shouldShowLoader) {
       setShowLoader(true);
@@ -259,11 +271,9 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
       // This prevents the loader from showing indefinitely if something goes wrong
       const timeout = setTimeout(() => {
         if (!cookiesReady || webViewLoading) {
-          console.warn('Loader timeout: Hiding loader after 10 seconds', { cookiesReady, webViewLoading });
           setShowLoader(false);
           // Force cookies ready if it's stuck
           if (!cookiesReady) {
-            console.warn('Forcing cookiesReady to true after timeout');
             setCookiesReady(true);
           }
         }
@@ -273,7 +283,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
     } else {
       setShowLoader(false);
     }
-  }, [cookiesReady, webViewLoading, showError]);
+  }, [cookiesReady, webViewLoading, isCheckoutProcessing, showError]);
 
   const ticketsUrl = useMemo(() => {
     return `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedCode}/tickets/`;
@@ -443,7 +453,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
           const freshAccessToken = useAuthStore.getState().tokens?.accessToken;
 
           if (freshAuthCookie && freshAccessToken) {
-            console.log('[Login] ✅ Auth cookie available, setting up cookies...');
 
             // Setup cookies
             await setupCookiesWithCache(false);
@@ -473,7 +482,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         }
 
         // Timeout - cookie not available after 5 seconds
-        console.error('[Login] ❌ Timeout waiting for authCookie');
       });
     }, 500);
   };
@@ -495,6 +503,84 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   };
 
   const onOpenExternalLink = (loadRequest: ShouldStartLoadRequest) => {
+    const { url: loadUrl } = loadRequest;
+
+    // Also intercept order URLs here because onNavigationStateChange doesn't fire
+    // reliably for cross-domain redirects on iOS release builds (e.g. Viva Smart
+    // Checkout redirecting back to order-history/order-details after payment).
+    let interceptContentId: string | null = null;
+    if (loadUrl.includes('order-history') && loadUrl.includes('?g=')) {
+      const m = loadUrl.match(/[?&]g=([a-f0-9-]+)/i);
+      interceptContentId = m ? m[1] : null;
+    } else if (loadUrl.includes('/order-details')) {
+      const m = loadUrl.match(/order-details\/([a-f0-9-]+)/i);
+      interceptContentId = m ? m[1] : null;
+    }
+
+    if (interceptContentId && lastInterceptedOrderId.current !== interceptContentId) {
+      const isCheckoutUrlInHistory = (u: string) =>
+        u.includes('payment') ||
+        u.includes('vivapayments.com') ||
+        u.includes('viva.com') ||
+        u.includes('viva.gr') ||
+        u.includes('handle-service-fee') ||
+        u.includes('pay.ashx') ||
+        u.includes('process.ashx');
+
+      const comingFromCheckout =
+        hasVisitedCheckoutPage.current ||
+        isCheckoutUrlInHistory(currentUrl) ||
+        navigationHistory.current.some((entry) => isCheckoutUrlInHistory(entry.url));
+
+      // Track how often the fallback intercept fires (i.e. onNavigationStateChange missed it).
+      // Monitor in Crashlytics under NON_FATAL: "checkout_order_intercept_fallback".
+      if (!__DEV__) {
+        recordError(
+          getCrashlytics(),
+          new Error('checkout_order_intercept_fallback'),
+          `contentId=${interceptContentId} comingFromCheckout=${comingFromCheckout}`,
+        );
+      }
+
+      hasVisitedCheckoutPage.current = false;
+      lastInterceptedOrderId.current = interceptContentId;
+      setIsCheckoutProcessing(false);
+      setShowLoader(false);
+      navigation.dispatch(
+        CommonActions.reset({
+          index: 0,
+          routes: [
+            {
+              name: 'App',
+              state: {
+                index: 3,
+                routes: [
+                  { name: 'HomeStack' },
+                  { name: 'FavouritesStack' },
+                  { name: 'SearchStack' },
+                  {
+                    name: 'OrdersStack',
+                    state: {
+                      routes: [
+                        { name: 'Orders' },
+                        {
+                          name: 'OrderDetailsScreen',
+                          params: { contentId: interceptContentId, isFromCheckout: comingFromCheckout },
+                        },
+                      ],
+                      index: 1,
+                    },
+                  },
+                  { name: 'ProfileStack' },
+                ],
+              },
+            },
+          ],
+        }),
+      );
+      return false;
+    }
+
     return handleExternalLink(loadRequest, {
       ticketsUrl,
       authCookie,
@@ -548,7 +634,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
               }
 
               setBlockChallengeNavigation(false);
-              console.error('[Login] ❌ Timeout waiting for authCookie');
             })
             .catch(() => {
               setBlockChallengeNavigation(false);
@@ -670,7 +755,68 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   }, []); // Empty deps - only register once, but ref always has latest handler
 
   const handleScroll = (event: any) => {
-    const currentScrollY = Number(event.nativeEvent.data);
+    const data = event.nativeEvent.data;
+
+    // Handle URL change messages posted by the injected pushState/replaceState interceptor.
+    // This catches client-side navigations that bypass onShouldStartLoadWithRequest.
+    try {
+      const parsed = JSON.parse(data);
+      if (parsed?.type === 'urlChange') {
+        const changedUrl: string = parsed.url;
+        let contentId: string | null = null;
+        if (changedUrl.includes('order-history') && changedUrl.includes('?g=')) {
+          const m = changedUrl.match(/[?&]g=([a-f0-9-]+)/i);
+          contentId = m ? m[1] : null;
+        } else if (changedUrl.includes('/order-details')) {
+          const m = changedUrl.match(/order-details\/([a-f0-9-]+)/i);
+          contentId = m ? m[1] : null;
+        }
+        if (contentId && lastInterceptedOrderId.current !== contentId) {
+          const isCheckoutUrl = (u: string) =>
+            u.includes('payment') || u.includes('vivapayments.com') || u.includes('viva.com') ||
+            u.includes('viva.gr') || u.includes('handle-service-fee') || u.includes('pay.ashx') ||
+            u.includes('process.ashx');
+          const comingFromCheckout =
+            hasVisitedCheckoutPage.current ||
+            isCheckoutUrl(currentUrl) ||
+            navigationHistory.current.some((e) => isCheckoutUrl(e.url));
+          if (!__DEV__) {
+            recordError(
+              getCrashlytics(),
+              new Error('checkout_order_intercept_postmessage'),
+              `contentId=${contentId} comingFromCheckout=${comingFromCheckout}`,
+            );
+          }
+          hasVisitedCheckoutPage.current = false;
+          lastInterceptedOrderId.current = contentId;
+          setIsCheckoutProcessing(false);
+          setShowLoader(false);
+          navigation.dispatch(
+            CommonActions.reset({
+              index: 0,
+              routes: [{
+                name: 'App',
+                state: {
+                  index: 3,
+                  routes: [
+                    { name: 'HomeStack' },
+                    { name: 'FavouritesStack' },
+                    { name: 'SearchStack' },
+                    { name: 'OrdersStack', state: { routes: [{ name: 'Orders' }, { name: 'OrderDetailsScreen', params: { contentId, isFromCheckout: comingFromCheckout } }], index: 1 } },
+                    { name: 'ProfileStack' },
+                  ],
+                },
+              }],
+            }),
+          );
+        }
+        return;
+      }
+    } catch (_) {
+      // Not a JSON message — fall through to scroll handling
+    }
+
+    const currentScrollY = Number(data);
     if (isNaN(currentScrollY)) return;
 
     // Set translateY to opposite of scroll position (no animation)
@@ -705,7 +851,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         errorDescription.includes('chromium-') ||
         (errorDescription.includes('WebView') && errorDescription.includes('resource'))
       ) {
-        console.warn('[WebView] Ignoring internal resource error:', errorDescription);
         setWebViewLoading(false);
         return;
       }
@@ -717,14 +862,12 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         errorDescription.includes('ERR_CONNECTION') ||
         nativeEvent.didCrash === true
       ) {
-        console.error('[WebView] Critical error:', errorDescription);
         setShowError(true);
         setWebViewLoading(false);
         return;
       }
 
       // For other errors, log but don't show error screen
-      console.warn('[WebView] Non-critical error:', errorDescription);
       setWebViewLoading(false);
       return;
     }
@@ -758,13 +901,11 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
       url.includes('analytics') ||
       url.includes('tracking')
     ) {
-      console.warn(`[WebView] HTTP ${statusCode} for resource: ${url}`);
       return;
     }
 
     // Show error for server errors (5xx) and critical client errors (4xx) on main page
     if (statusCode >= 500 || (statusCode >= 400 && statusCode !== 404)) {
-      console.error(`[WebView] HTTP ${statusCode} for main page: ${url}`);
       handleError();
     }
   };
@@ -789,7 +930,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         onBackPress={onHeaderBackButtonPress}
         isFromCheckout={isFromCheckout}
       />
-      {(() => { console.log('🔍 WebView render check:', { cookiesReady, showError, webViewReady, currentUrl }); return null; })()}
       {cookiesReady && !showError && webViewReady ? (
         <WebView
           key={webViewKey}
@@ -828,11 +968,18 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
               e.url.includes('payment') ||
               e.url.includes('vivapayments.com') ||
               e.url.includes('viva.com') ||
+              e.url.includes('viva.gr') ||
               e.url.includes('handle-service-fee') ||
               e.url.includes('pay.ashx') ||
               e.url.includes('process.ashx');
             if (isCheckoutRelatedUrl) {
               hasVisitedCheckoutPage.current = true;
+            }
+
+            // Show loader while process.ashx is running (backend order confirmation).
+            // It can take 30+ seconds — without this the user sees a blank screen with no feedback.
+            if (e.url.includes('process.ashx') && e.url.includes('success=yes')) {
+              setIsCheckoutProcessing(true);
             }
 
             // Skip navigation updates for certain URLs (queue-it, payment, etc.)
@@ -1142,6 +1289,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
                 }),
               );
               setCurrentUrl(url);
+              setIsCheckoutProcessing(false);
               setShowLoader(false);
               return;
             }
