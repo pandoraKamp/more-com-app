@@ -81,7 +81,7 @@ const HomeCard = (props: HomeCardProps) => {
         onPress={() => {
           isPlayingRef.current = true;
           lottieRef.current?.play();
-          !isFavorite && Haptics.impact('light');
+          !isFavorite && Haptics.impact('heavy');
           onPressHeart(id);
         }}
       >

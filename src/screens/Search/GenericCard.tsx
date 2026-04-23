@@ -157,7 +157,7 @@ const GenericCard = (props: GenericCardProps) => {
         hitSlop={{ top: 22, bottom: 22, left: 22, right: 22 }}
         onPress={() => {
           isPlayingRef.current = true;
-          !isFavorite && Haptics.impact('light');
+          !isFavorite && Haptics.impact('heavy');
           lottieRef.current?.play();
           onHeartPress(id);
         }}
