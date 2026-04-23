@@ -167,7 +167,7 @@ const GenericCard = (props: GenericCardProps) => {
           source={lottieSource}
           autoPlay={false}
           loop={false}
-          style={{ height: 24 * fontScale, width: 24 * fontScale }}
+          style={{ height: fontScale > 1.2 ? 24 * fontScale : 24, width: fontScale > 1.2 ? 24 * fontScale : 24 }}
           onAnimationLoaded={() => {
             if (!isPlayingRef.current) {
               lottieRef.current?.reset();

@@ -47,7 +47,6 @@ const HomeSectionHeader = (props: HomeSectionHeaderProps) => {
           </TouchableOpacity>
         ) : null}
       </View>
-      <Spacer spacing={8} />
     </>
   );
 };

@@ -87,7 +87,7 @@ const NearbyEventsSection = (props: NearbyEventsSectionProps) => {
           <Separator />
           <HomeCard isLoading={true} />
         </View>
-        <Spacer spacing={24} />
+        <Spacer spacing={16} />
       </>
     );
   }
@@ -113,8 +113,9 @@ const NearbyEventsSection = (props: NearbyEventsSectionProps) => {
         ItemSeparatorComponent={Separator}
         ListFooterComponent={HeaderFooter}
         ListHeaderComponent={HeaderFooter}
+        contentContainerStyle={{ paddingBottom: 8 }}
       />
-      <Spacer spacing={24} />
+      <Spacer spacing={16} />
     </>
   );
 };
