@@ -62,11 +62,11 @@ const HomeCard = (props: HomeCardProps) => {
       layout={[
         { key: 'image', width: 223, height: 127, borderRadius: 8 },
         { key: 'spacer', width: 0, height: 8, borderRadius: 8 },
-        { key: 'title', width: 223, height: 18, borderRadius: 8 },
+        { key: 'title', width: 223, height: 18, borderRadius: 4 },
         { key: 'spacer1', width: 0, height: 26, borderRadius: 8 },
-        { key: 'caption1', width: 223, height: 12, borderRadius: 8 },
+        { key: 'caption1', width: 223, height: 12, borderRadius: 4 },
         { key: 'spacer2', width: 0, height: 4, borderRadius: 8 },
-        { key: 'caption2', width: 223, height: 12, borderRadius: 8 },
+        { key: 'caption2', width: 223, height: 12, borderRadius: 4 },
       ]}
     />
   ) : (
