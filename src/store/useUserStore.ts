@@ -13,7 +13,11 @@ const userStorage = new MMKV({
 
 const mmkvStorage: StateStorage = {
   setItem: (name, value) => {
-    return userStorage.set(name, value);
+    try {
+      return userStorage.set(name, value);
+    } catch (e) {
+      console.warn(`[user-store] MMKV setItem failed for key "${name}":`, e);
+    }
   },
   getItem: (name) => {
     const value = userStorage.getString(name);

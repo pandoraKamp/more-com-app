@@ -15,13 +15,17 @@ import {
 } from '../types/events';
 
 const userStorage = new MMKV({
-  id: 'token-storage',
+  id: 'event-storage',
   encryptionKey: 'to_be_replaced',
 });
 
 const mmkvStorage: StateStorage = {
   setItem: (name, value) => {
-    return userStorage.set(name, value);
+    try {
+      return userStorage.set(name, value);
+    } catch (e) {
+      console.warn(`[event-store] MMKV setItem failed for key "${name}":`, e);
+    }
   },
   getItem: (name) => {
     const value = userStorage.getString(name);
