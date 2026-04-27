@@ -54,7 +54,7 @@ const PrimaryButton = (props: Props) => {
     >
       <View style={rowStyle}>
         {}
-        <Text style={styles.label}>{t(primaryLabel)}</Text>
+        <Text style={styles.label} numberOfLines={1}>{t(primaryLabel)}</Text>
         {isLoading ? (
           <View style={{ height: 18 }}>
             <Spacer spacing={8} horizontal />

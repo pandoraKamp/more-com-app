@@ -37,25 +37,12 @@ import { Theme } from '@theme';
 
 const SCROLL_TRACKING_SCRIPT = `
   (function() {
-    // Scroll tracking
     let lastScrollY = window.pageYOffset || document.documentElement.scrollTop;
     window.addEventListener('scroll', function() {
       const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
       window.ReactNativeWebView.postMessage(currentScrollY.toString());
       lastScrollY = currentScrollY;
     }, { passive: true });
-
-    // URL change tracking — catches pushState/replaceState navigations that bypass
-    // onShouldStartLoadWithRequest and onNavigationStateChange (e.g. client-side routing
-    // after a Viva payment redirect chain).
-    function notifyUrlChange(url) {
-      window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'urlChange', url: url }));
-    }
-    var origPushState = history.pushState.bind(history);
-    history.pushState = function() { origPushState.apply(history, arguments); notifyUrlChange(window.location.href); };
-    var origReplaceState = history.replaceState.bind(history);
-    history.replaceState = function() { origReplaceState.apply(history, arguments); notifyUrlChange(window.location.href); };
-    window.addEventListener('popstate', function() { notifyUrlChange(window.location.href); });
   })();
   true;
 `;
