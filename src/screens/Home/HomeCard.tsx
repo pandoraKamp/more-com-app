@@ -46,6 +46,12 @@ const HomeCard = (props: HomeCardProps) => {
     }
   }, [isFavorite]);
 
+  useEffect(() => {
+    if (!isPlayingRef.current) {
+      lottieRef.current?.reset();
+    }
+  }, [lottieSource]);
+
   const handleCardPress = () => {
     if (url && title) {
       onBannerClick?.(title, url);
@@ -79,9 +85,10 @@ const HomeCard = (props: HomeCardProps) => {
         style={[styles.favoriteButton, { height: 24 * fontScale, width: 24 * fontScale, borderRadius: 12 * fontScale }]}
         hitSlop={{ top: 22, bottom: 22, left: 22, right: 22 }}
         onPress={() => {
+          if (isPlayingRef.current) return;
           isPlayingRef.current = true;
-          lottieRef.current?.play();
           !isFavorite && Haptics.impact('heavy');
+          lottieRef.current?.play();
           onPressHeart(id);
         }}
       >
@@ -92,14 +99,10 @@ const HomeCard = (props: HomeCardProps) => {
             autoPlay={false}
             loop={false}
             style={{ height: fontScale > 1.2 ? 24 * fontScale : 24, width: fontScale > 1.2 ? 24 * fontScale : 24 }}
-            onAnimationLoaded={() => {
-              if (!isPlayingRef.current) {
-                lottieRef.current?.reset();
-              }
-            }}
             onAnimationFinish={() => {
               isPlayingRef.current = false;
               setLottieSource(isFavorite ? unFavouriteAnimation : favouriteAnimation);
+              lottieRef.current?.reset();
             }}
           />
         </View>

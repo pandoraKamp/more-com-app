@@ -75,6 +75,12 @@ const GenericCard = (props: GenericCardProps) => {
     }
   }, [isFavorite]);
 
+  useEffect(() => {
+    if (!isPlayingRef.current) {
+      lottieRef.current?.reset();
+    }
+  }, [lottieSource]);
+
   const handleCardPress = () => {
     if (onPress) {
       onPress();
@@ -156,6 +162,7 @@ const GenericCard = (props: GenericCardProps) => {
         style={styles.favoriteButton}
         hitSlop={{ top: 22, bottom: 22, left: 22, right: 22 }}
         onPress={() => {
+          if (isPlayingRef.current) return;
           isPlayingRef.current = true;
           !isFavorite && Haptics.impact('heavy');
           lottieRef.current?.play();
@@ -168,14 +175,10 @@ const GenericCard = (props: GenericCardProps) => {
           autoPlay={false}
           loop={false}
           style={{ height: fontScale > 1.2 ? 24 * fontScale : 24, width: fontScale > 1.2 ? 24 * fontScale : 24 }}
-          onAnimationLoaded={() => {
-            if (!isPlayingRef.current) {
-              lottieRef.current?.reset();
-            }
-          }}
           onAnimationFinish={() => {
             isPlayingRef.current = false;
             setLottieSource(isFavorite ? unFavouriteAnimation : favouriteAnimation);
+            lottieRef.current?.reset();
           }}
         />
       </Pressable>
