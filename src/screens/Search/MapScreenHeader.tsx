@@ -55,7 +55,7 @@ const MapScreenHeader = ({ redirectUrl, onSearchPress, selectedMapCategory }: Ma
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           />
         </View>
-        <Spacer spacing={4} horizontal />
+        <Spacer spacing={12} horizontal />
         <TouchableOpacity style={styles.searchContainer} onPress={onSearchPress}>
           <MoreIcons name="search" size={24 * fontScale} color={Theme.colors.darkBlue[900]} />
           <Spacer spacing={4} horizontal />
@@ -88,13 +88,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: 24,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    padding: 8,
   },
   iconContainer: {
     backgroundColor: Theme.colors.white,
     borderRadius: 24,
-    padding: 6,
+    padding: 4,
   },
   searchPlaceholder: {
     flex: 1,
