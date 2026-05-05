@@ -15,12 +15,12 @@
 		9528C9BA0C064959B5A49FFB /* BootSplash.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 51DF923C01A04C31BBEBE6BD /* BootSplash.storyboard */; };
 		B0E3AFEF6D40409DA038F4DF /* MoreIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 741AD0E6F0BF4D18B2210790 /* MoreIcons.ttf */; };
 		F34C6EAD2E6B13730036A801 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = F34C6EAC2E6B13730036A801 /* GoogleService-Info.plist */; };
-		F3D776E28EA44EEFBCD9A61B /* Colors.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BFC7563044F84FC18B976944 /* Colors.xcassets */; };
 		F381893A2F963700008D074C /* AvertaPE-Extrabold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F381892B2F963626008D074C /* AvertaPE-Extrabold.ttf */; };
 		F381893B2F963700008D074C /* AvertaPE-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F381892C2F963626008D074C /* AvertaPE-Italic.ttf */; };
 		F381893C2F963700008D074C /* AvertaPE-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F381892D2F963626008D074C /* AvertaPE-Light.ttf */; };
 		F381893D2F963700008D074C /* AvertaPE-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F381892E2F963626008D074C /* AvertaPE-Regular.ttf */; };
 		F381893E2F963700008D074C /* AvertaPE-Semibold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F381892F2F963626008D074C /* AvertaPE-Semibold.ttf */; };
+		F3D776E28EA44EEFBCD9A61B /* Colors.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BFC7563044F84FC18B976944 /* Colors.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -342,7 +342,7 @@
 				CODE_SIGN_ENTITLEMENTS = More/More.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 61;
+				CURRENT_PROJECT_VERSION = 67;
 				DEVELOPMENT_TEAM = 7SPC4B3X25;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = More/Info.plist;
@@ -375,7 +375,7 @@
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = More/More.entitlements;
-				CURRENT_PROJECT_VERSION = 61;
+				CURRENT_PROJECT_VERSION = 67;
 				DEVELOPMENT_TEAM = 7SPC4B3X25;
 				INFOPLIST_FILE = More/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
