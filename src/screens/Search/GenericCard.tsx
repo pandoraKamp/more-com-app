@@ -6,7 +6,7 @@ import LottieView from 'lottie-react-native';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import Haptics from '@mhpdev/react-native-haptics';
 
-import { useEventStore, useUserStore } from '@store';
+import { useAuthStore, useEventStore, useUserStore } from '@store';
 import { getEventDate } from '../../mappings/getEvents';
 
 import Spacer from '@components/Spacer';
@@ -52,6 +52,7 @@ const GenericCard = (props: GenericCardProps) => {
     onBannerClick,
   } = props;
   const { venues } = useEventStore();
+  const { isAuthenticated } = useAuthStore();
   const { fontScale, setCurrentUrl, selectedLanguage } = useUserStore();
   const { width: screenWidth } = Dimensions.get('window');
   const IMAGE_SIZE = imageSize * fontScale;
@@ -162,7 +163,7 @@ const GenericCard = (props: GenericCardProps) => {
         style={styles.favoriteButton}
         hitSlop={{ top: 22, bottom: 22, left: 22, right: 22 }}
         onPress={() => {
-          if (isPlayingRef.current) return;
+          if (!isAuthenticated || isPlayingRef.current) return;
           isPlayingRef.current = true;
           !isFavorite && Haptics.impact('heavy');
           lottieRef.current?.play();

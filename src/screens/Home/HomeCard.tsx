@@ -7,7 +7,7 @@ import { useNavigation } from '@react-navigation/native';
 import Haptics from '@mhpdev/react-native-haptics';
 
 import { getEventDate } from '../../mappings/getEvents';
-import { useEventStore, useUserStore } from '@store';
+import { useAuthStore, useEventStore, useUserStore } from '@store';
 
 import Spacer from '@components/Spacer';
 
@@ -32,6 +32,7 @@ const unFavouriteAnimation = require('../../../assets/animations/Unfavourite.jso
 const HomeCard = (props: HomeCardProps) => {
   const { id, imageUrl, title, dates, venue, isFavorite, isLoading, url, onPressHeart, onBannerClick } = props;
   const { venues } = useEventStore();
+  const { isAuthenticated } = useAuthStore();
   const { fontScale, selectedLanguage, setCurrentUrl } = useUserStore();
   const navigation = useNavigation();
   const placeholderImage = require('../../../assets/images/placeholder.png');
@@ -85,7 +86,7 @@ const HomeCard = (props: HomeCardProps) => {
         style={[styles.favoriteButton, { height: 24 * fontScale, width: 24 * fontScale, borderRadius: 12 * fontScale }]}
         hitSlop={{ top: 22, bottom: 22, left: 22, right: 22 }}
         onPress={() => {
-          if (isPlayingRef.current) return;
+          if (!isAuthenticated || isPlayingRef.current) return;
           isPlayingRef.current = true;
           !isFavorite && Haptics.impact('heavy');
           lottieRef.current?.play();
