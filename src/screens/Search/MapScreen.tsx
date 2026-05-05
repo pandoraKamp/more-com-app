@@ -220,7 +220,6 @@ const MapScreen = ({ navigation, route }: any) => {
           <MapScreenHeader
             onSearchPress={() => navigation.navigate('SearchScreen')}
             redirectUrl={redirectUrl}
-            selectedMapCategory={selectedMapCategory}
           />
         </View>
         {isScreenReady ? (

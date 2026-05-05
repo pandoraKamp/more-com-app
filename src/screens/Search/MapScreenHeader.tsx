@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useMemo } from 'react';
+import React, { memo, useCallback } from 'react';
 import { useT } from '@transifex/react';
 import { useFormContext } from 'react-hook-form';
 import { useNavigation } from '@react-navigation/native';
@@ -14,15 +14,15 @@ import { Theme } from '@theme';
 type MapScreenHeaderProps = {
   redirectUrl?: string | boolean;
   onSearchPress: () => void;
-  selectedMapCategory?: string | null;
 };
 
-const MapScreenHeader = ({ redirectUrl, onSearchPress, selectedMapCategory }: MapScreenHeaderProps) => {
+const MapScreenHeader = ({ redirectUrl, onSearchPress }: MapScreenHeaderProps) => {
   const navigation = useNavigation();
   const t = useT();
   const { resetFilters } = useEventStore();
   const { reset, formState } = useFormContext();
   const { fontScale } = useUserStore();
+  const selectedMapCategory = useEventStore((state) => state.selectedMapCategory);
 
   const resetScreen = useCallback(() => {
     reset();
@@ -67,7 +67,7 @@ const MapScreenHeader = ({ redirectUrl, onSearchPress, selectedMapCategory }: Ma
         <Text style={styles.filterText}>{t('Filters')}</Text>
         <Spacer spacing={4} horizontal />
         <MoreIcons name="filters-horizontal" color={Theme.colors.purple[500]} size={24} />
-        {formState?.isSubmitted || selectedMapCategory ? <View style={styles.dotMarker} /> : null}
+        {formState?.isSubmitted || selectedMapCategory !== 'all' ? <View style={styles.dotMarker} /> : null}
       </TouchableOpacity>
     </View>
   );

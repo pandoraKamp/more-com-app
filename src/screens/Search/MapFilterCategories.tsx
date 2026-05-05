@@ -40,10 +40,10 @@ const MapFilterCategories = () => {
   const events = useEventStore((state) => state.events);
   const selectedCategory = useEventStore((state) => state.selectedMapCategory);
   const setSelectedCategory = useEventStore((state) => state.setSelectedMapCategory);
-  
-  const onCategorySelect = (categoryId?: string) => {
+
+  const onCategorySelect = useCallback((categoryId: string) => {
     setSelectedCategory(categoryId);
-  };
+  }, [setSelectedCategory]);
 
   // Get categories that have at least one event
   const categoriesWithEvents = useMemo(() => {
@@ -75,25 +75,24 @@ const MapFilterCategories = () => {
     return [...orderedCategoriesWithIcon, ...categoriesWithoutIcon];
   }, [categories, categoriesWithEvents]);
 
-  const handlePress = useCallback(
-    (categoryId: string) => {
-      // Single selection: toggle off if already selected, otherwise select
-      if (selectedCategory === categoryId) {
-        onCategorySelect(null);
-      } else {
-        onCategorySelect(categoryId);
-      }
-    },
-    [selectedCategory, onCategorySelect],
+  const menuItemsData = useMemo(
+    () => menuItems.map((id) => ({ id, isSelected: selectedCategory === id })),
+    [menuItems, selectedCategory],
   );
 
-  const renderItem = ({ item }: { item: string }) => {
+  const handlePress = useCallback(
+    (categoryId: string, isSelected: boolean) => {
+      onCategorySelect(isSelected ? 'all' : categoryId);
+    },
+    [onCategorySelect],
+  );
+
+  const renderItem = ({ item }: { item: { id: string; isSelected: boolean } }) => {
     return (
       <CategoryChip
-        key={item}
-        categoryId={item}
-        isSelected={selectedCategory === item}
-        onPress={() => handlePress(item)}
+        categoryId={item.id}
+        isSelected={item.isSelected}
+        onPress={() => handlePress(item.id, item.isSelected)}
       />
     );
   };
@@ -101,8 +100,9 @@ const MapFilterCategories = () => {
   return (
     <>
       <FlatList
-        data={menuItems}
+        data={menuItemsData}
         renderItem={renderItem}
+        keyExtractor={(item) => item.id}
         horizontal
         showsHorizontalScrollIndicator={false}
         ListFooterComponent={<Spacer spacing={16} horizontal />}

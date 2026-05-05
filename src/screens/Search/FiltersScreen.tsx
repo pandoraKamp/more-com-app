@@ -36,7 +36,9 @@ const FiltersScreen = ({ navigation, route }: any) => {
   const tags = useEventStore((state) => state.tags);
   const venues = useEventStore((state) => state.venues);
   const setIsCategoryFiltering = useEventStore((state) => state.setIsCategoryFiltering);
+  const setStoreSelectedMapCategory = useEventStore((state) => state.setSelectedMapCategory);
   const { handleSubmit, reset, watch, getValues, formState } = useFormContext();
+  const isMapScreen = redirectUrl === 'MapScreen';
   const [
     range,
     areas,
@@ -112,10 +114,17 @@ const FiltersScreen = ({ navigation, route }: any) => {
       sorting: SORTING_VALUES.POPULARITY,
       selectedTags: [],
     });
-    if (redirectUrl === 'MapScreen') {
+    if (isMapScreen) {
       setSelectedMapCategory(null);
+      setStoreSelectedMapCategory('all');
     }
     setIsCategoryFiltering(true);
+    if (isMapScreen) {
+      // Navigate back to MapScreen with selected category
+      navigation.navigate('MapScreen', { selectedMapCategory });
+    } else {
+      navigation.goBack();
+    }
   }, [reset, redirectUrl]);
 
   const handleSearch = useCallback(() => {
@@ -123,7 +132,7 @@ const FiltersScreen = ({ navigation, route }: any) => {
     // Update the initial values ref to reflect newly applied filters
     initialValuesRef.current = getValues();
     setIsCategoryFiltering(true);
-    if (redirectUrl === 'MapScreen') {
+    if (isMapScreen) {
       // Navigate back to MapScreen with selected category
       navigation.navigate('MapScreen', { selectedMapCategory });
     } else {
@@ -151,7 +160,7 @@ const FiltersScreen = ({ navigation, route }: any) => {
     <Container containerStyle={styles.container} hasHorizontalPadding={false}>
       <Header title={t('Filters')} canGoBack={true} goBackDestination={redirectUrl} />
       <ScrollView showsVerticalScrollIndicator={false}>
-        {redirectUrl === 'MapScreen' ? <MapFilterCategories /> : tags.length > 0 ? <FilterTags /> : null}
+        {isMapScreen ? <MapFilterCategories /> : tags.length > 0 ? <FilterTags /> : null}
         <View style={{ flex: 1, paddingRight: 16 }}>
           <FiltersExpandable
             label={t('When')}
