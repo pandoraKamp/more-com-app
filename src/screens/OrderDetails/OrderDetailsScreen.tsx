@@ -90,6 +90,7 @@ const OrderDetailsScreen = ({ navigation }) => {
   const previousStatusRef = useRef<string | null>(null);
   const isTransitioningRef = useRef(false);
   const isInitialMountRef = useRef(true);
+  const ticketEmptyRetryRef = useRef(false);
 
   const setContentId = useOrdersStore((state) => state.setContentId);
   const storeContentId = useOrdersStore((state) => state.contentId);
@@ -213,9 +214,27 @@ const OrderDetailsScreen = ({ navigation }) => {
     isTransitioningRef.current = false;
     previousStatusRef.current = null;
     isInitialMountRef.current = true;
+    ticketEmptyRetryRef.current = false;
     clearOrderDetails();
     fetchAllData();
   }, [contentId]);
+
+  // Retry tickets once if they come back empty (e.g. server returned HTML on first attempt)
+  useEffect(() => {
+    if (orderTicketsMutation.isSuccess && !orderTickets && !ticketEmptyRetryRef.current) {
+      ticketEmptyRetryRef.current = true;
+      orderTicketsMutation.mutate();
+    }
+  }, [orderTicketsMutation.isSuccess, orderTickets.length]);
+
+  // Explicitly hide the tab bar - tabBarVisibility in screenOptions doesn't
+  // reliably detect the focused route on deep link navigation (cold/warm start)
+  useEffect(() => {
+    navigation.getParent()?.setOptions({ tabBarStyle: { display: 'none' } });
+    return () => {
+      navigation.getParent()?.setOptions({ tabBarStyle: undefined });
+    };
+  }, [navigation]);
 
   useEffect(() => {
     const unsubscribeFocus = navigation.addListener('focus', () => {
