@@ -62,6 +62,11 @@ export type ReservationProduct = {
   shippingInfo: ShippingInfo[] | null;
 };
 
+// ReservationProduct extended with cart state — used in the store, never sent to the API
+export type StoreProduct = ReservationProduct & {
+  optionQuantities: Record<number, number>;
+};
+
 export type DonationCampaign = {
   id: number;
   name: string;

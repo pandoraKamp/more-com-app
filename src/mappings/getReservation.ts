@@ -154,6 +154,20 @@ export const mapReservationData = (raw: any): ReservationData => ({
   totalPrice: raw.totalPrice ?? raw.TotalPrice ?? 0,
 });
 
+// ─── Ticket person data ───────────────────────────────────────────────────────
+
+/**
+ * Builds the initial empty per-ticket form data map keyed by ticket ID.
+ * Each ticket starts with an empty record — fields are populated by user input.
+ */
+export const initTicketPersonData = (
+  tickets: ReservationTicket[],
+): Record<string, Record<string, string | boolean>> =>
+  tickets.reduce<Record<string, Record<string, string | boolean>>>(
+    (acc, ticket) => ({ ...acc, [String(ticket.id)]: {} }),
+    {},
+  );
+
 // ─── Country codes ────────────────────────────────────────────────────────────
 
 export const mapCountryCodes = (raw: any[]): CountryCode[] => {

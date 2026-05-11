@@ -1,24 +1,113 @@
 import { create } from 'zustand';
 import { reactotronZustand } from '../config/ReactotronZustand';
-
-
+import type {
+  ReservationData,
+  ReservationProduct,
+  StoreProduct,
+  ProductOption,
+  ReservationTicket,
+  CountryCode,
+} from '../types/reservation';
 
 type ReservationStore = {
   reservationId: string | null;
-  // Actions
+  reservationData: ReservationData | null;
+  products: StoreProduct[];
+  tickets: ReservationTicket[];
+  currency: string;
+  donationAmount: number;
+  ticketPersonData: Record<string, Record<string, string | boolean>>;
+  countryCodes: CountryCode[];
+
   setReservationId: (id: string) => void;
+  setReservationData: (
+    data: ReservationData,
+    products: StoreProduct[],
+    tickets: ReservationTicket[],
+    ticketPersonData: Record<string, Record<string, string | boolean>>,
+  ) => void;
+  setCountryCodes: (codes: CountryCode[]) => void;
+  setOptionQuantity: (productId: number, optionId: number, quantity: number) => void;
+  setTicketPersonField: (ticketId: string, attributeId: string, value: string | boolean) => void;
+  setDonationAmount: (amount: number) => void;
+  reconcileProducts: (freshProducts: ReservationProduct[]) => void;
   resetReservationStore: () => void;
 };
 
 const initialState = {
-  reservationId: null,
+  reservationId: null as string | null,
+  reservationData: null as ReservationData | null,
+  products: [] as StoreProduct[],
+  tickets: [] as ReservationTicket[],
+  currency: '',
+  donationAmount: 0,
+  ticketPersonData: {} as Record<string, Record<string, string | boolean>>,
+  countryCodes: [] as CountryCode[],
 };
 
 export const useReservationStore = create<ReservationStore>()(
   reactotronZustand(
     (set) => ({
       ...initialState,
+
       setReservationId: (id) => set({ reservationId: id }),
+
+      setReservationData: (data, products, tickets, ticketPersonData) =>
+        set({ reservationData: data, products, tickets, currency: data.currency, ticketPersonData }),
+
+      setCountryCodes: (codes) => set({ countryCodes: codes }),
+
+      setOptionQuantity: (productId, optionId, quantity) =>
+        set((state) => ({
+          products: state.products.map((p) =>
+            p.id === productId
+              ? { ...p, optionQuantities: { ...p.optionQuantities, [optionId]: quantity } }
+              : p,
+          ),
+        })),
+
+      setTicketPersonField: (ticketId, attributeId, value) =>
+        set((state) => ({
+          ticketPersonData: {
+            ...state.ticketPersonData,
+            [ticketId]: { ...state.ticketPersonData[ticketId], [attributeId]: value },
+          },
+        })),
+
+      setDonationAmount: (amount) => set({ donationAmount: amount }),
+
+      reconcileProducts: (freshProducts) =>
+        set((state) => {
+          const prevMap = new Map<number, StoreProduct>(state.products.map((p) => [p.id, p]));
+
+          const reconciled: StoreProduct[] = freshProducts.map((fresh) => {
+            const prev = prevMap.get(fresh.id);
+            if (!prev) return { ...fresh, optionQuantities: {} };
+
+            const freshOptionMap = new Map<number, ProductOption>(
+              fresh.productOptions.map((o) => [o.id, o]),
+            );
+            const newOptionQuantities: Record<number, number> = {};
+
+            for (const [key, qty] of Object.entries(prev.optionQuantities) as [string, number][]) {
+              if (qty === 0) continue;
+              const optionId = Number(key);
+              const freshOption = freshOptionMap.get(optionId);
+              if (!freshOption) continue;
+              const maxQty =
+                freshOption.maximumOrder > 0
+                  ? Math.min(freshOption.maximumOrder, freshOption.quantity)
+                  : freshOption.quantity;
+              if (maxQty === 0) continue;
+              newOptionQuantities[optionId] = Math.min(qty, maxQty);
+            }
+
+            return { ...fresh, optionQuantities: newOptionQuantities };
+          });
+
+          return { products: reconciled };
+        }),
+
       resetReservationStore: () => set(initialState),
     }),
     'Reservation Store',

@@ -1,5 +1,17 @@
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useCallback, useEffect } from 'react';
+import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
+import { useMutation } from '@tanstack/react-query';
+
+import { getReservation, getCountryCodes } from '@api';
+import {
+  mapReservationData,
+  mapReservationProducts,
+  mapReservationTickets,
+  mapCountryCodes,
+  initTicketPersonData,
+} from '../../mappings/getReservation';
+import { useReservationStore } from '@store';
+import type { StoreProduct } from '../../types/reservation';
 
 export type ReservationScreenParams = {
   reservationId: string;
@@ -9,6 +21,65 @@ export type ReservationScreenParams = {
 
 const ReservationScreen = ({ route }: any) => {
   const { reservationId } = route.params as ReservationScreenParams;
+
+  const setReservationData = useReservationStore((state) => state.setReservationData);
+  const setCountryCodes = useReservationStore((state) => state.setCountryCodes);
+  const resetReservationStore = useReservationStore((state) => state.resetReservationStore);
+
+  const reservationMutation = useMutation({
+    mutationFn: () => getReservation(reservationId),
+    onSuccess: (response) => {
+      const raw: any = response.data;
+      const data = mapReservationData(raw);
+      const products = mapReservationProducts(raw.products ?? raw.Products ?? []) as StoreProduct[];
+      const tickets = mapReservationTickets(raw.tickets ?? raw.Tickets ?? []);
+      const ticketPersonData = initTicketPersonData(tickets);
+      setReservationData(data, products, tickets, ticketPersonData);
+    },
+  });
+
+  const countryCodesMutation = useMutation({
+    mutationFn: () => getCountryCodes(),
+    onSuccess: (data) => {
+      setCountryCodes(mapCountryCodes(data as any[]));
+    },
+  });
+
+  const fetchAllData = useCallback(() => {
+    reservationMutation.mutate();
+    countryCodesMutation.mutate();
+  }, []);
+
+  useEffect(() => {
+    fetchAllData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      resetReservationStore();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const isLoading = reservationMutation.isPending || countryCodesMutation.isPending;
+  const isError = reservationMutation.isError;
+
+  if (isLoading) {
+    return (
+      <View style={styles.centered}>
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
+
+  if (isError) {
+    return (
+      <View style={styles.centered}>
+        <Text style={styles.errorText}>Something went wrong. Please try again.</Text>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -20,8 +91,14 @@ const ReservationScreen = ({ route }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  centered: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  errorText: {
+    fontSize: 16,
   },
   text: {
     fontSize: 16,
