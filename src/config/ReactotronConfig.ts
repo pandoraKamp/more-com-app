@@ -7,6 +7,7 @@ import { useUserStore } from '../store/useUserStore';
 import { useNotificationsStore } from '../store/useNotificationsStore';
 import useEventStore from '../store/useEventsStore';
 import { useOrdersStore } from '../store/useOrdersStore';
+import { useReservationStore } from '../store/useReservationStore';
 
 declare global {
   interface Console {
@@ -56,6 +57,7 @@ if (__DEV__) {
           { name: 'notifications', store: useNotificationsStore },
           { name: 'events', store: useEventStore },
           { name: 'orders', store: useOrdersStore },
+          { name: 'reservation', store: useReservationStore },
         ],
         omitFunctionKeys: true,
       })

@@ -14,7 +14,7 @@ import { isTokenExpired } from '../../../App';
 import { setRefreshing, setRefreshPromise } from '@api/tokenRefreshManager';
 import { useT } from '@transifex/react';
 
-import { useAuthStore, useEventStore, useUserStore } from '@store';
+import { useAuthStore, useEventStore, useReservationStore, useUserStore } from '@store';
 import {
   clearAuthCookies,
   generateCookieInjectionScript,
@@ -142,6 +142,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
     lastProcessedRouteParams.current = undefined;
     return url || '';
   }, [url, urlFromRoute, selectedCountry, selectedCode]);
+  const { setReservationId } = useReservationStore();
   const [currentUrl, setCurrentUrl] = useState<string>(url ? url : initialUrl);
   const [canGoBack, setCanGoBack] = useState(false);
   const [cookiesReady, setCookiesReady] = useState(false);
@@ -175,7 +176,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const navigationHistory = useRef<Array<{ url: string; timestamp: number }>>([]);
   const lastReservationToEventTime = useRef<number>(0);
   const lastInterceptedOrderId = useRef<string | null>(null);
-
   // Safely remount WebView with a delay to prevent DeadObjectException on Android
   // Samsung devices with aggressive memory management can crash if WebView is remounted
   // too quickly after the render process terminates
@@ -573,6 +573,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
     if (isReservationUrl(loadUrl)) {
       const reservationId = extractReservationId(loadUrl);
       if (reservationId) {
+        setReservationId(reservationId);
         navigation.navigate(RESERVATION_ROUTES.RESERVATION, { reservationId, eventId: currentUrl });
         return false;
       }
@@ -780,8 +781,12 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         }
         if (contentId && lastInterceptedOrderId.current !== contentId) {
           const isCheckoutUrl = (u: string) =>
-            u.includes('payment') || u.includes('vivapayments.com') || u.includes('viva.com') ||
-            u.includes('viva.gr') || u.includes('handle-service-fee') || u.includes('pay.ashx') ||
+            u.includes('payment') ||
+            u.includes('vivapayments.com') ||
+            u.includes('viva.com') ||
+            u.includes('viva.gr') ||
+            u.includes('handle-service-fee') ||
+            u.includes('pay.ashx') ||
             u.includes('process.ashx');
           const comingFromCheckout =
             hasVisitedCheckoutPage.current ||
@@ -801,19 +806,30 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
           navigation.dispatch(
             CommonActions.reset({
               index: 0,
-              routes: [{
-                name: 'App',
-                state: {
-                  index: 3,
-                  routes: [
-                    { name: 'HomeStack' },
-                    { name: 'FavouritesStack' },
-                    { name: 'SearchStack' },
-                    { name: 'OrdersStack', state: { routes: [{ name: 'Orders' }, { name: 'OrderDetailsScreen', params: { contentId, isFromCheckout: comingFromCheckout } }], index: 1 } },
-                    { name: 'ProfileStack' },
-                  ],
+              routes: [
+                {
+                  name: 'App',
+                  state: {
+                    index: 3,
+                    routes: [
+                      { name: 'HomeStack' },
+                      { name: 'FavouritesStack' },
+                      { name: 'SearchStack' },
+                      {
+                        name: 'OrdersStack',
+                        state: {
+                          routes: [
+                            { name: 'Orders' },
+                            { name: 'OrderDetailsScreen', params: { contentId, isFromCheckout: comingFromCheckout } },
+                          ],
+                          index: 1,
+                        },
+                      },
+                      { name: 'ProfileStack' },
+                    ],
+                  },
                 },
-              }],
+              ],
             }),
           );
         }
@@ -1293,7 +1309,10 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
                             state: {
                               routes: [
                                 { name: 'Orders' },
-                                { name: 'OrderDetailsScreen', params: { contentId, isFromCheckout: comingFromCheckout } },
+                                {
+                                  name: 'OrderDetailsScreen',
+                                  params: { contentId, isFromCheckout: comingFromCheckout },
+                                },
                               ],
                               index: 1,
                             },
