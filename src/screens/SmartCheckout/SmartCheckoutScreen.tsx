@@ -9,7 +9,7 @@ import { useAuthStore } from '@store';
 
 import { generateCookieInjectionScript } from '@screens/Home/helpers';
 import LoaderOverlay from '@components/LoaderOverlay';
-import SmartCheckoutHealder from './SmartCheckoutHealder';
+import SmartCheckoutHealder from './SmartCheckoutHeader';
 
 export type SmartCheckoutScreenParams = {
   checkoutUrl: string;
