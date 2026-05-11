@@ -1,0 +1,48 @@
+import Config from 'react-native-config';
+import httpClient from './httpClient';
+import type {
+  ReservationResponse,
+  FinalizePayload,
+  FinalizeResponse,
+  CountryCode,
+} from '../types/reservation';
+
+const BASE = Config.BASE_URL_HOME_API;
+
+/**
+ * Fetches reservation data for the given reservation ID (UUID from the URL path).
+ * Endpoint: GET /_api/reservations/{reservationId}
+ */
+export const getReservation = async (reservationId: string): Promise<ReservationResponse> => {
+  const response = await httpClient.get<ReservationResponse>(
+    `${BASE}/_api/reservations/${reservationId}`,
+  );
+  return response.data;
+};
+
+/**
+ * Submits the completed reservation form and initiates payment.
+ * On success returns a paymentUrl (or empty string for free orders).
+ * On validation failure returns error codes and per-field metadata.
+ * Endpoint: POST /_api/reservations/{reservationId}/finalize
+ */
+export const finalizeReservation = async (
+  reservationId: string,
+  payload: FinalizePayload,
+): Promise<FinalizeResponse> => {
+  const response = await httpClient.post<FinalizeResponse>(
+    `${BASE}/_api/reservations/${reservationId}/finalize`,
+    payload,
+    { headers: { 'Content-Type': 'application/json' } },
+  );
+  return response.data;
+};
+
+/**
+ * Returns all supported country dial codes for the phone number picker.
+ * Endpoint: GET /_api/country/all
+ */
+export const getCountryCodes = async (): Promise<CountryCode[]> => {
+  const response = await httpClient.get<CountryCode[]>(`${BASE}/_api/country/all`);
+  return response.data;
+};

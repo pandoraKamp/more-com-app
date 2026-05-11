@@ -1,0 +1,203 @@
+// ─── Shared ───────────────────────────────────────────────────────────────────
+
+export type OrderStatus =
+  | 'Pending'
+  | 'InProgress'
+  | 'Completed'
+  | 'Canceled'
+  | 'Free';
+
+// ─── Get Reservation ─────────────────────────────────────────────────────────
+
+export type ReservationSeat = {
+  id: number;
+  name: string;
+  row?: string;
+  section?: string;
+};
+
+export type ReservationPriceListItem = {
+  id: number;
+  name: string;
+};
+
+export type ReservationDiscount = {
+  id: number;
+  name: string;
+};
+
+export type ReservationTicket = {
+  id: number;
+  formFields: string[];
+  priceListItem: ReservationPriceListItem;
+  discount: ReservationDiscount;
+  price: number;
+  seat: ReservationSeat;
+};
+
+export type ProductOption = {
+  id: number;
+  name: string;
+  price: number;
+  discountedPrice?: number | null;
+  quantity: number;
+  maximumOrder: number;
+};
+
+export type ShippingInfo = {
+  location: 'Greece' | 'Europe' | 'Worldwide';
+  price: number;
+};
+
+export type ReservationProduct = {
+  id: number;
+  name: string;
+  images: { imageUrl: string }[];
+  productOptions: ProductOption[];
+  isAgeRestricted: boolean;
+  isDigital: boolean;
+  canBeShipped: boolean;
+  canBeCollectedOnSite: boolean;
+  onSitePickupDetails: string | null;
+  shippingInfo: ShippingInfo[] | null;
+};
+
+export type DonationCampaign = {
+  id: number;
+  name: string;
+  description: string;
+  imageUrl?: string;
+  minAmount: number;
+  maxAmount: number;
+  minAmountPerTicket: number;
+  step: number;
+  isAmountInPercent: boolean;
+  isPerTicketAmountInPercent: boolean;
+  from?: string;
+  to?: string;
+};
+
+export type PaymentMethod = {
+  type: 'Smart' | 'Api' | 'Cash' | 'Iris';
+  isActive: boolean;
+};
+
+export type MerchantTerm = {
+  id: number;
+  text: string;
+  isMandatory: boolean;
+};
+
+export type ReservationVenue = {
+  name: string;
+  city: string;
+  address?: string;
+};
+
+export type ReservationData = {
+  reservationId: string;
+  status: OrderStatus;
+  tickets: ReservationTicket[];
+  products: ReservationProduct[];
+  currency: string;
+  venue: ReservationVenue;
+  playTitle: string;
+  eventDate: string;
+  playUrl: string;
+  eventImage: { imageUrl: string } | null;
+  producer: { name: string; id: number };
+  expiresAt: string;
+  donationCampaign: DonationCampaign | null;
+  paymentMethods: PaymentMethod[];
+  allowInvoicing: boolean;
+  merchantTerms: MerchantTerm[] | null;
+  culture: string;
+  totalPrice: number;
+};
+
+export type ReservationResponse = {
+  errorCode: number;
+  errorSubCode: number;
+  success: boolean;
+  errorMessage: string;
+  data: ReservationData;
+};
+
+// ─── Finalize Reservation ────────────────────────────────────────────────────
+
+export type FinalizeContact = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  mobile: string;
+  mobileCountryCode: string;
+};
+
+export type FinalizeShippingContact = {
+  firstName: string;
+  lastName: string;
+  mobile: string;
+  address: string;
+  city: string;
+  country: string;
+  area: string;
+  postalCode: string;
+};
+
+export type FinalizeProduct = {
+  productId: number;
+  optionId: number;
+  quantity: number;
+};
+
+export type FinalizeTicketAttribute = {
+  ticketId: number;
+  attributeId: string;
+  dynamicValue: string;
+};
+
+export type FinalizeTicketPerson = {
+  ticketId: number;
+  seatId?: number;
+  attributes: FinalizeTicketAttribute[];
+};
+
+export type FinalizePayload = {
+  reservationId: string;
+  contact: FinalizeContact;
+  shippingContact?: FinalizeShippingContact;
+  products: FinalizeProduct[];
+  donationAmount: number | null;
+  ticketPersons: FinalizeTicketPerson[];
+  acceptedTerms: number[];
+  paymentMethod: string;
+  sendSms: boolean;
+};
+
+export type FinalizeResponse = {
+  paymentUrl?: string;
+  errorCode?: number;
+  message?: string;
+  errorTickets?: number[];
+  metadata?: {
+    Tickets?: {
+      Ticket:
+        | Array<{
+            '@id': string;
+            Field:
+              | Array<{ '@attributeid': string; '@reason': string }>
+              | { '@attributeid': string; '@reason': string };
+          }>
+        | { '@id': string; Field: Array<{ '@attributeid': string; '@reason': string }> };
+    };
+  };
+};
+
+// ─── Country Codes ───────────────────────────────────────────────────────────
+
+export type CountryCode = {
+  id: number;
+  code: string;
+  name: string;
+  prefix: string;
+};
