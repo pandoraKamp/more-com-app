@@ -15,6 +15,14 @@ export const linking = {
     if (orderDetailsMatch) {
       const contentId = orderDetailsMatch[1];
       console.log('🔗 Order details deep link → contentId:', contentId);
+
+      // Use the correct back-stack route based on auth state.
+      // Authenticated stack has 'Orders'; unauthenticated stack has 'Login'.
+      // Both are registered in AuthenticatedNavigator so index:1 lands on OrderDetailsScreen.
+      const { useAuthStore } = require('../store/useAuthStore');
+      const isAuthenticated = useAuthStore.getState().isAuthenticated;
+      const backRoute = isAuthenticated ? { name: 'Orders' } : { name: 'Login' };
+
       return {
         routes: [
           {
@@ -26,7 +34,7 @@ export const linking = {
                   state: {
                     index: 1,
                     routes: [
-                      { name: 'Orders' },
+                      backRoute,
                       {
                         name: 'OrderDetailsScreen',
                         params: {

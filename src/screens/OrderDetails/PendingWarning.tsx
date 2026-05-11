@@ -8,7 +8,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { captureRef } from 'react-native-view-shot';
 import Toast from 'react-native-toast-message';
 
-import { useOrdersStore, useUserStore, useAuthStore } from '@store';
+import { useOrdersStore, useUserStore } from '@store';
 import { getPaymentUrl } from '@utils/orderDetailsHelpers';
 import { getBarcodeUrl, convertImageToPDFAndShare } from '@utils/pdfHelpers';
 
@@ -21,6 +21,7 @@ import { PrimaryButton } from '@components/buttons';
 import { Theme } from '@theme';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 import { OrderDetailsToastTypes } from '../../constants/toast';
+import { RESERVATION_ROUTES } from '../../constants/routes';
 
 const PressableText = ({
   icon,
@@ -68,11 +69,9 @@ const PendingWarning = () => {
   const expirationDate = dayjs(orderDetails?.payUntil).locale(selectedLanguage.code).format('DD MMM YYYY, HH:mm');
   const payWithCashCode = orderDetails?.payWithCashCode;
   const travelBaseUrl = orderDetails?.travelBaseUrl;
-  const setCurrentUrl = useUserStore()?.setCurrentUrl;
   const [isSharing, setIsSharing] = useState(false);
   const navigation = useNavigation<NativeStackNavigationProp<any>>();
   const pdfViewRef = useRef<View>(null);
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   // Prepare PDF view data
   const eventDateTime = orderDetails?.customDate
@@ -118,18 +117,7 @@ const PendingWarning = () => {
   const handlePayNow = () => {
     const ticketContentId = orderDetails?.requestKey?.toLowerCase() || '';
     const paymentUrl = getPaymentUrl(ticketContentId);
-    setCurrentUrl(paymentUrl);
-    if (isAuthenticated) {
-      navigation.push('EventDetails');
-    } else {
-      navigation.navigate('HomeStack', {
-        screen: 'EventDetails',
-        params: {
-          url: paymentUrl,
-          returnTo: 'OrdersStack',
-        },
-      });
-    }
+    navigation.navigate(RESERVATION_ROUTES.SMART_CHECKOUT, { checkoutUrl: paymentUrl });
   };
 
   return (

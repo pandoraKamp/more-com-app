@@ -1,18 +1,31 @@
-import React, { useRef, useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Platform, StyleSheet, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { CommonActions } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getCrashlytics, recordError } from '@react-native-firebase/crashlytics';
 
 import { useAuthStore } from '@store';
+
 import { generateCookieInjectionScript } from '@screens/Home/helpers';
 import LoaderOverlay from '@components/LoaderOverlay';
+import SmartCheckoutHealder from './SmartCheckoutHealder';
 
 export type SmartCheckoutScreenParams = {
-  reservationId: string;
   checkoutUrl: string;
 };
+
+const SCROLL_TRACKING_SCRIPT = `
+  (function() {
+    let lastScrollY = window.pageYOffset || document.documentElement.scrollTop;
+    window.addEventListener('scroll', function() {
+      const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
+      window.ReactNativeWebView.postMessage(currentScrollY.toString());
+      lastScrollY = currentScrollY;
+    }, { passive: true });
+  })();
+  true;
+`;
 
 // Matches order-history?g=<uuid> and /order-details/<uuid>
 const extractOrderContentId = (url: string): string | null => {
@@ -66,6 +79,13 @@ const SmartCheckoutScreen = ({ navigation, route }: any) => {
   const webViewRef = useRef<WebView>(null);
   const lastInterceptedOrderId = useRef<string | null>(null);
   const [webViewLoading, setWebViewLoading] = useState(true);
+  const buttonTranslateY = useRef(new Animated.Value(0)).current;
+  const scrollY = useRef(0);
+
+  useEffect(() => {
+    buttonTranslateY.setValue(0);
+    scrollY.current = 0;
+  }, [checkoutUrl]);
 
   // Primary intercept — fires for most navigations including cross-origin redirects
   const onShouldStartLoadWithRequest = (request: any): boolean => {
@@ -74,11 +94,7 @@ const SmartCheckoutScreen = ({ navigation, route }: any) => {
 
     if (contentId && lastInterceptedOrderId.current !== contentId) {
       if (!__DEV__) {
-        recordError(
-          getCrashlytics(),
-          new Error('smart_checkout_order_intercept_primary'),
-          `contentId=${contentId}`,
-        );
+        recordError(getCrashlytics(), new Error('smart_checkout_order_intercept_primary'), `contentId=${contentId}`);
       }
       lastInterceptedOrderId.current = contentId;
       navigateToOrderDetails(navigation, contentId);
@@ -88,10 +104,12 @@ const SmartCheckoutScreen = ({ navigation, route }: any) => {
     return true;
   };
 
-  // Safety net — catches client-side URL changes posted via postMessage
+  // Safety net — catches client-side URL changes posted via postMessage; also handles scroll position updates
   const onMessage = (event: any) => {
+    const data = event.nativeEvent.data;
+
     try {
-      const parsed = JSON.parse(event.nativeEvent.data);
+      const parsed = JSON.parse(data);
       if (parsed?.type === 'urlChange') {
         const changedUrl: string = parsed.url;
         const contentId = extractOrderContentId(changedUrl);
@@ -107,10 +125,17 @@ const SmartCheckoutScreen = ({ navigation, route }: any) => {
           lastInterceptedOrderId.current = contentId;
           navigateToOrderDetails(navigation, contentId);
         }
+        return;
       }
     } catch (_) {
-      // Not a JSON message — ignore
+      // Not a JSON message — fall through to scroll handling
     }
+
+    const currentScrollY = Number(data);
+    if (isNaN(currentScrollY)) return;
+
+    buttonTranslateY.setValue(-currentScrollY);
+    scrollY.current = currentScrollY;
   };
 
   // Safety net — catches navigations that bypass onShouldStartLoadWithRequest on iOS release builds
@@ -141,6 +166,7 @@ const SmartCheckoutScreen = ({ navigation, route }: any) => {
         },
       ]}
     >
+      <SmartCheckoutHealder onBackPress={() => navigation.goBack()} buttonTranslateY={buttonTranslateY} />
       <WebView
         ref={webViewRef}
         source={{ uri: checkoutUrl }}
@@ -160,6 +186,7 @@ const SmartCheckoutScreen = ({ navigation, route }: any) => {
         onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
         onMessage={onMessage}
         onNavigationStateChange={onNavigationStateChange}
+        injectedJavaScript={SCROLL_TRACKING_SCRIPT}
       />
       <LoaderOverlay visible={webViewLoading} />
     </View>
