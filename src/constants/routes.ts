@@ -1,3 +1,8 @@
+export const RESERVATION_ROUTES = {
+  RESERVATION: 'ReservationScreen',
+  SMART_CHECKOUT: 'SmartCheckoutScreen',
+};
+
 export const PROFILE_ROUTES = {
   PROFILE: 'Profile',
   MY_PROFILE: 'MyProfile',

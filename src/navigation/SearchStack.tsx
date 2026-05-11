@@ -7,6 +7,8 @@ import SearchScreen from '@screens/Search/SearchScreen';
 import ExploreScreen from '@screens/Search/ExploreScreen';
 import MapScreen from '@screens/Search/MapScreen';
 import EventDetailsScreen from '@screens/Home/EventDetailsScreen';
+import ReservationScreen from '@screens/Reservation/ReservationScreen';
+import SmartCheckoutScreen from '@screens/SmartCheckout/SmartCheckoutScreen';
 import SearchScreenHOC from '@screens/Search/SearchScreenHOC';
 import FiltersScreen from '@screens/Search/FiltersScreen';
 import LocationSearchScreen from '@screens/Search/LocationSearchScreen';
@@ -15,6 +17,7 @@ import VenueScreen from '@screens/Search/VenueScreen';
 import OrderDetailsScreen from '@screens/OrderDetails/OrderDetailsScreen';
 
 import { SORTING_VALUES } from '../constants/search';
+import { RESERVATION_ROUTES } from '../constants/routes';
 import { useEventStore } from '@store';
 import { navigationEvents, NAVIGATION_EVENTS } from './navigationEvents';
 
@@ -125,6 +128,8 @@ const SearchStack = () => {
             animation: 'none',
           }}
         />
+        <Stack.Screen name={RESERVATION_ROUTES.RESERVATION} component={ReservationScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={RESERVATION_ROUTES.SMART_CHECKOUT} component={SmartCheckoutScreen} options={{ animation: 'none' }} />
         <Stack.Screen name="OrderDetailsScreen" component={OrderDetailsScreen} options={{ animation: 'none' }} />
         <Stack.Screen
           name="FiltersScreen"

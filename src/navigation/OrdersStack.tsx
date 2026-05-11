@@ -10,10 +10,13 @@ import { useAuthStore } from '@store';
 // screens
 import OrderHistory from '@screens/Orders/OrderHistory';
 import EventDetailsScreen from '@screens/Home/EventDetailsScreen';
+import ReservationScreen from '@screens/Reservation/ReservationScreen';
+import SmartCheckoutScreen from '@screens/SmartCheckout/SmartCheckoutScreen';
 import OrderDetailsScreen from '@screens/OrderDetails/OrderDetailsScreen';
 
 //theme
 import { Theme } from '@theme';
+import { RESERVATION_ROUTES } from '../constants/routes';
 
 const Stack = createNativeStackNavigator();
 
@@ -37,6 +40,21 @@ export default function OrdersStack() {
         options={{
           animation: 'none',
           freezeOnBlur: true,
+        }}
+      />
+      <Stack.Screen
+        name={RESERVATION_ROUTES.RESERVATION}
+        component={ReservationScreen}
+        options={{
+          animation: 'none',
+          freezeOnBlur: true,
+        }}
+      />
+      <Stack.Screen
+        name={RESERVATION_ROUTES.SMART_CHECKOUT}
+        component={SmartCheckoutScreen}
+        options={{
+          animation: 'none',
         }}
       />
       <Stack.Screen

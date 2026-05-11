@@ -1,0 +1,173 @@
+import React, { useRef, useState } from 'react';
+import { Platform, StyleSheet, View } from 'react-native';
+import { WebView } from 'react-native-webview';
+import { CommonActions } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { getCrashlytics, recordError } from '@react-native-firebase/crashlytics';
+
+import { useAuthStore } from '@store';
+import { generateCookieInjectionScript } from '@screens/Home/helpers';
+import LoaderOverlay from '@components/LoaderOverlay';
+
+export type SmartCheckoutScreenParams = {
+  reservationId: string;
+  checkoutUrl: string;
+};
+
+// Matches order-history?g=<uuid> and /order-details/<uuid>
+const extractOrderContentId = (url: string): string | null => {
+  if (url.includes('order-history') && url.includes('?g=')) {
+    const m = url.match(/[?&]g=([a-f0-9-]+)/i);
+    return m ? m[1] : null;
+  }
+  if (url.includes('/order-details')) {
+    const m = url.match(/order-details\/([a-f0-9-]+)/i);
+    return m ? m[1] : null;
+  }
+  return null;
+};
+
+const navigateToOrderDetails = (navigation: any, contentId: string) => {
+  navigation.dispatch(
+    CommonActions.reset({
+      index: 0,
+      routes: [
+        {
+          name: 'App',
+          state: {
+            index: 3,
+            routes: [
+              { name: 'HomeStack' },
+              { name: 'FavouritesStack' },
+              { name: 'SearchStack' },
+              {
+                name: 'OrdersStack',
+                state: {
+                  routes: [
+                    { name: 'Orders' },
+                    { name: 'OrderDetailsScreen', params: { contentId, isFromCheckout: true } },
+                  ],
+                  index: 1,
+                },
+              },
+              { name: 'ProfileStack' },
+            ],
+          },
+        },
+      ],
+    }),
+  );
+};
+
+const SmartCheckoutScreen = ({ navigation, route }: any) => {
+  const { checkoutUrl } = route.params as SmartCheckoutScreenParams;
+  const insets = useSafeAreaInsets();
+  const { authCookie, tokens } = useAuthStore();
+  const webViewRef = useRef<WebView>(null);
+  const lastInterceptedOrderId = useRef<string | null>(null);
+  const [webViewLoading, setWebViewLoading] = useState(true);
+
+  // Primary intercept — fires for most navigations including cross-origin redirects
+  const onShouldStartLoadWithRequest = (request: any): boolean => {
+    const { url: loadUrl } = request;
+    const contentId = extractOrderContentId(loadUrl);
+
+    if (contentId && lastInterceptedOrderId.current !== contentId) {
+      if (!__DEV__) {
+        recordError(
+          getCrashlytics(),
+          new Error('smart_checkout_order_intercept_primary'),
+          `contentId=${contentId}`,
+        );
+      }
+      lastInterceptedOrderId.current = contentId;
+      navigateToOrderDetails(navigation, contentId);
+      return false;
+    }
+
+    return true;
+  };
+
+  // Safety net — catches client-side URL changes posted via postMessage
+  const onMessage = (event: any) => {
+    try {
+      const parsed = JSON.parse(event.nativeEvent.data);
+      if (parsed?.type === 'urlChange') {
+        const changedUrl: string = parsed.url;
+        const contentId = extractOrderContentId(changedUrl);
+
+        if (contentId && lastInterceptedOrderId.current !== contentId) {
+          if (!__DEV__) {
+            recordError(
+              getCrashlytics(),
+              new Error('smart_checkout_order_intercept_postmessage'),
+              `contentId=${contentId}`,
+            );
+          }
+          lastInterceptedOrderId.current = contentId;
+          navigateToOrderDetails(navigation, contentId);
+        }
+      }
+    } catch (_) {
+      // Not a JSON message — ignore
+    }
+  };
+
+  // Safety net — catches navigations that bypass onShouldStartLoadWithRequest on iOS release builds
+  const onNavigationStateChange = (e: any) => {
+    const contentId = extractOrderContentId(e.url);
+
+    if (contentId && lastInterceptedOrderId.current !== contentId) {
+      if (!__DEV__) {
+        recordError(
+          getCrashlytics(),
+          new Error('smart_checkout_order_intercept_statechange'),
+          `contentId=${contentId}`,
+        );
+      }
+      lastInterceptedOrderId.current = contentId;
+      webViewRef.current?.stopLoading();
+      navigateToOrderDetails(navigation, contentId);
+    }
+  };
+
+  return (
+    <View
+      style={[
+        styles.container,
+        {
+          paddingTop: insets.top,
+          paddingBottom: Platform.OS === 'android' ? 16 : insets.bottom,
+        },
+      ]}
+    >
+      <WebView
+        ref={webViewRef}
+        source={{ uri: checkoutUrl }}
+        originWhitelist={['*']}
+        javaScriptEnabled={true}
+        sharedCookiesEnabled={true}
+        thirdPartyCookiesEnabled={true}
+        bounces={false}
+        decelerationRate={Platform.OS === 'ios' ? 'fast' : 0.99}
+        showsVerticalScrollIndicator={false}
+        showsHorizontalScrollIndicator={false}
+        // Disable back/forward gestures — user should not leave the payment page accidentally
+        allowsBackForwardNavigationGestures={false}
+        injectedJavaScriptBeforeContentLoaded={generateCookieInjectionScript(authCookie, tokens?.accessToken)}
+        onLoadStart={() => setWebViewLoading(true)}
+        onLoadEnd={() => setWebViewLoading(false)}
+        onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
+        onMessage={onMessage}
+        onNavigationStateChange={onNavigationStateChange}
+      />
+      <LoaderOverlay visible={webViewLoading} />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+});
+
+export default SmartCheckoutScreen;
