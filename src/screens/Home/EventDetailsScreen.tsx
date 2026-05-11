@@ -27,6 +27,7 @@ import {
 } from './helpers';
 import { getFavourites } from '@api';
 import { mapFavourites } from '../../mappings/getFavourites';
+import { isReservationUrl, extractReservationId } from '../../helpers/reservationUrlUtils';
 
 import LoginPrompt from '@screens/Search/LoginPrompt';
 import LoaderOverlay from '@components/LoaderOverlay';
@@ -34,6 +35,7 @@ import EventDetailsHeader from './components/EventDetailsHeader';
 import ErrorScreen from '@components/errorHandling/ErrorScreen';
 
 import { Theme } from '@theme';
+import { RESERVATION_ROUTES } from '../../constants/routes';
 
 const SCROLL_TRACKING_SCRIPT = `
   (function() {
@@ -440,7 +442,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
           const freshAccessToken = useAuthStore.getState().tokens?.accessToken;
 
           if (freshAuthCookie && freshAccessToken) {
-
             // Setup cookies
             await setupCookiesWithCache(false);
 
@@ -566,6 +567,15 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         }),
       );
       return false;
+    }
+
+    // Intercept reservation URLs — open native ReservationScreen instead of WebView
+    if (isReservationUrl(loadUrl)) {
+      const reservationId = extractReservationId(loadUrl);
+      if (reservationId) {
+        navigation.navigate(RESERVATION_ROUTES.RESERVATION, { reservationId, eventId: currentUrl });
+        return false;
+      }
     }
 
     return handleExternalLink(loadRequest, {
@@ -750,6 +760,16 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
       const parsed = JSON.parse(data);
       if (parsed?.type === 'urlChange') {
         const changedUrl: string = parsed.url;
+
+        // Intercept reservation URLs posted via client-side navigation
+        if (isReservationUrl(changedUrl)) {
+          const reservationId = extractReservationId(changedUrl);
+          if (reservationId) {
+            navigation.navigate(RESERVATION_ROUTES.RESERVATION, { reservationId, eventId: currentUrl });
+            return;
+          }
+        }
+
         let contentId: string | null = null;
         if (changedUrl.includes('order-history') && changedUrl.includes('?g=')) {
           const m = changedUrl.match(/[?&]g=([a-f0-9-]+)/i);
@@ -1194,6 +1214,16 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
             navigationHistory.current.push({ url: e.url, timestamp: Date.now() });
             if (navigationHistory.current.length > 5) {
               navigationHistory.current.shift();
+            }
+
+            // Intercept reservation URLs — open native ReservationScreen instead of WebView
+            if (isReservationUrl(e.url)) {
+              const reservationId = extractReservationId(e.url);
+              if (reservationId) {
+                webViewRef.current?.stopLoading();
+                navigation.navigate(RESERVATION_ROUTES.RESERVATION, { reservationId, eventId: currentUrl });
+                return;
+              }
             }
 
             // Intercept navigation to order-details and order-history with guid
