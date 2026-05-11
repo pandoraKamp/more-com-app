@@ -1,0 +1,168 @@
+import type {
+  ReservationData,
+  ReservationProduct,
+  ReservationTicket,
+  ProductOption,
+  DonationCampaign,
+  PaymentMethod,
+  MerchantTerm,
+  CountryCode,
+} from '../types/reservation';
+
+// ─── Products ────────────────────────────────────────────────────────────────
+
+const mapProductOption = (o: any): ProductOption => ({
+  id: o.id ?? o.Id ?? 0,
+  name: o.name || o.Name || '',
+  price: o.price ?? o.Price ?? 0,
+  discountedPrice: o.discountedPrice ?? o.DiscountedPrice ?? null,
+  quantity: o.quantity ?? o.Quantity ?? 0,
+  maximumOrder: o.maximumOrder ?? o.MaximumOrder ?? 0,
+});
+
+export const mapReservationProducts = (raw: any[]): ReservationProduct[] => {
+  if (!Array.isArray(raw)) return [];
+
+  return raw.map((p) => ({
+    id: p.id ?? p.Id ?? 0,
+    name: p.name || p.Name || '',
+    images: Array.isArray(p.images ?? p.Images)
+      ? (p.images ?? p.Images).map((img: any) => ({ imageUrl: img.imageUrl || img.ImageUrl || '' }))
+      : [],
+    productOptions: Array.isArray(p.productOptions ?? p.ProductOptions)
+      ? (p.productOptions ?? p.ProductOptions).map(mapProductOption)
+      : [],
+    isAgeRestricted: p.isAgeRestricted ?? p.IsAgeRestricted ?? false,
+    isDigital: p.isDigital ?? p.IsDigital ?? false,
+    canBeShipped: p.canBeShipped ?? p.CanBeShipped ?? false,
+    canBeCollectedOnSite: p.canBeCollectedOnSite ?? p.CanBeCollectedOnSite ?? false,
+    onSitePickupDetails: p.onSitePickupDetails ?? p.OnSitePickupDetails ?? null,
+    shippingInfo: Array.isArray(p.shippingInfo ?? p.ShippingInfo)
+      ? (p.shippingInfo ?? p.ShippingInfo).map((s: any) => ({
+          location: s.location || s.Location || 'Greece',
+          price: s.price ?? s.Price ?? 0,
+        }))
+      : null,
+    // Cart quantities are always empty on load — populated by user interaction
+    optionQuantities: {},
+  }));
+};
+
+// ─── Tickets ──────────────────────────────────────────────────────────────────
+
+export const mapReservationTickets = (raw: any[]): ReservationTicket[] => {
+  if (!Array.isArray(raw)) return [];
+
+  return raw.map((t) => ({
+    id: t.id ?? t.Id ?? 0,
+    formFields: Array.isArray(t.formFields ?? t.FormFields) ? (t.formFields ?? t.FormFields) : [],
+    priceListItem: {
+      id: t.priceListItem?.id ?? t.PriceListItem?.Id ?? 0,
+      name: t.priceListItem?.name || t.PriceListItem?.Name || '',
+    },
+    discount: {
+      id: t.discount?.id ?? t.Discount?.Id ?? 0,
+      name: t.discount?.name || t.Discount?.Name || '',
+    },
+    price: t.price ?? t.Price ?? 0,
+    seat: {
+      id: t.seat?.id ?? t.Seat?.Id ?? 0,
+      name: t.seat?.name || t.Seat?.Name || '',
+      row: t.seat?.row || t.Seat?.Row,
+      section: t.seat?.section || t.Seat?.Section,
+    },
+  }));
+};
+
+// ─── Donation campaign ────────────────────────────────────────────────────────
+
+const mapDonationCampaign = (raw: any): DonationCampaign | null => {
+  if (!raw) return null;
+
+  return {
+    id: raw.id ?? raw.Id ?? 0,
+    name: raw.name || raw.Name || '',
+    description: raw.description || raw.Description || '',
+    imageUrl: raw.imageUrl || raw.ImageUrl,
+    minAmount: raw.minAmount ?? raw.MinAmount ?? 0,
+    maxAmount: raw.maxAmount ?? raw.MaxAmount ?? 0,
+    minAmountPerTicket: raw.minAmountPerTicket ?? raw.MinAmountPerTicket ?? 0,
+    step: raw.step ?? raw.Step ?? 1,
+    isAmountInPercent: raw.isAmountInPercent ?? raw.IsAmountInPercent ?? false,
+    isPerTicketAmountInPercent: raw.isPerTicketAmountInPercent ?? raw.IsPerTicketAmountInPercent ?? false,
+    from: raw.from || raw.From,
+    to: raw.to || raw.To,
+  };
+};
+
+// ─── Payment methods ──────────────────────────────────────────────────────────
+
+const mapPaymentMethods = (raw: any[]): PaymentMethod[] => {
+  if (!Array.isArray(raw)) return [];
+
+  return raw.map((m) => ({
+    type: m.type || m.Type || 'Smart',
+    isActive: m.isActive ?? m.IsActive ?? false,
+  }));
+};
+
+// ─── Merchant terms ───────────────────────────────────────────────────────────
+
+const mapMerchantTerms = (raw: any[]): MerchantTerm[] => {
+  if (!Array.isArray(raw)) return [];
+
+  return raw.map((t) => ({
+    id: t.id ?? t.Id ?? 0,
+    text: t.text || t.Text || '',
+    isMandatory: t.isMandatory ?? t.IsMandatory ?? false,
+  }));
+};
+
+// ─── Root mapper ─────────────────────────────────────────────────────────────
+
+/**
+ * Maps the raw GET /reservations/{id} response to the typed ReservationData shape.
+ * The API response may be nested under a `data` envelope — pass the inner data object.
+ */
+export const mapReservationData = (raw: any): ReservationData => ({
+  reservationId: raw.reservationId || raw.ReservationId || '',
+  status: raw.status || raw.Status || 'Pending',
+  tickets: mapReservationTickets(raw.tickets ?? raw.Tickets ?? []),
+  products: mapReservationProducts(raw.products ?? raw.Products ?? []),
+  currency: raw.currency || raw.Currency || '€',
+  venue: {
+    name: raw.venue?.name || raw.Venue?.Name || '',
+    city: raw.venue?.city || raw.Venue?.City || '',
+    address: raw.venue?.address || raw.Venue?.Address,
+  },
+  playTitle: raw.playTitle || raw.PlayTitle || '',
+  eventDate: raw.eventDate || raw.EventDate || '',
+  playUrl: raw.playUrl || raw.PlayUrl || '',
+  eventImage: raw.eventImage?.imageUrl || raw.EventImage?.ImageUrl
+    ? { imageUrl: raw.eventImage?.imageUrl || raw.EventImage?.ImageUrl || '' }
+    : null,
+  producer: {
+    name: raw.producer?.name || raw.Producer?.Name || '',
+    id: raw.producer?.id ?? raw.Producer?.Id ?? 0,
+  },
+  expiresAt: raw.expiresAt || raw.ExpiresAt || '',
+  donationCampaign: mapDonationCampaign(raw.donationCampaign ?? raw.DonationCampaign),
+  paymentMethods: mapPaymentMethods(raw.paymentMethods ?? raw.PaymentMethods ?? []),
+  allowInvoicing: raw.allowInvoicing ?? raw.AllowInvoicing ?? false,
+  merchantTerms: mapMerchantTerms(raw.merchantTerms ?? raw.MerchantTerms ?? []),
+  culture: raw.culture || raw.Culture || 'en-US',
+  totalPrice: raw.totalPrice ?? raw.TotalPrice ?? 0,
+});
+
+// ─── Country codes ────────────────────────────────────────────────────────────
+
+export const mapCountryCodes = (raw: any[]): CountryCode[] => {
+  if (!Array.isArray(raw)) return [];
+
+  return raw.map((c) => ({
+    id: c.id ?? c.Id ?? 0,
+    code: c.code || c.Code || '',
+    name: c.name || c.Name || '',
+    prefix: c.prefix || c.Prefix || '',
+  }));
+};
