@@ -1,7 +1,8 @@
 import React from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { Config } from 'react-native-config';
+import RenderHtml from 'react-native-render-html';
 
 import { useUserStore } from '@store';
 
@@ -23,12 +24,10 @@ interface ReservationTermsProps {
 const TermRow = ({
   isSelected,
   label,
-  isMandatory,
   onPress,
 }: {
   isSelected: boolean;
   label: React.ReactNode;
-  isMandatory: boolean;
   onPress: () => void;
 }) => (
   <Pressable
@@ -43,46 +42,68 @@ const TermRow = ({
       color={isSelected ? Theme.colors.purple[500] : Theme.colors.grey[600]}
     />
     <Spacer spacing={8} horizontal />
-    <Text style={styles.label}>
-      {label}
-      {isMandatory && <Text style={styles.mandatory}> *</Text>}
-    </Text>
+    <View style={styles.labelContainer}>{label}</View>
   </Pressable>
 );
 
 const ReservationTerms = ({ terms, acceptedTerms, acceptedToS, onToggleTerm, onToggleToS }: ReservationTermsProps) => {
   const t = useT();
+  const { width } = useWindowDimensions();
   const languageCode = useUserStore((state) => state.selectedLanguage?.code) || 'el';
+  // 16 padding each side + 24 checkbox + 8 spacer
+  const htmlContentWidth = width - 32 - 24 - 8;
 
   const handleTermsOfUsePress = () => {
     Linking.openURL(`${Config.BASE_URL_HOME}/gr-${languageCode}/terms`);
   };
 
   const tosLabel = (
-    <>
+    <Text style={styles.label}>
       {t("I accept More.com's ")}
       <Text style={styles.link} onPress={handleTermsOfUsePress}>
         {t('Terms of Use.')}
       </Text>
-    </>
+      <Text style={styles.mandatory}> *</Text>
+    </Text>
   );
 
   return (
     <View style={styles.container}>
       <Divider color={Theme.colors.grey[600]} />
       <Spacer spacing={20} />
-      {terms.map((term) => (
-        <React.Fragment key={term.id}>
-          <TermRow
-            isSelected={!!acceptedTerms[term.id]}
-            label={term.text}
-            isMandatory={term.isMandatory}
-            onPress={() => onToggleTerm(term.id)}
+      {terms.map((term) => {
+        const html = term.isMandatory ? `${term.text}<span class="mandatory"> *</span>` : term.text;
+        const termLabel = (
+          <RenderHtml
+            contentWidth={htmlContentWidth}
+            source={{ html }}
+            tagsStyles={{
+              body: { margin: 0, padding: 0 },
+              span: { fontFamily: Theme.fonts.fontFamily.normal },
+              p: { margin: 0, padding: 0 },
+              a: { color: Theme.colors.purple[500] },
+            }}
+            classesStyles={{ mandatory: { color: Theme.colors.red[500] } }}
+            baseStyle={{
+              fontSize: Theme.fonts.fontSize.body2,
+              fontFamily: Theme.fonts.fontFamily.normal,
+              color: Theme.colors.darkBlue[900],
+              lineHeight: 20,
+            }}
           />
-          <Spacer spacing={6} />
-        </React.Fragment>
-      ))}
-      <TermRow isSelected={acceptedToS} label={tosLabel} isMandatory={true} onPress={onToggleToS} />
+        );
+        return (
+          <React.Fragment key={term.id}>
+            <TermRow
+              isSelected={!!acceptedTerms[term.id]}
+              label={termLabel}
+              onPress={() => onToggleTerm(term.id)}
+            />
+            <Spacer spacing={6} />
+          </React.Fragment>
+        );
+      })}
+      <TermRow isSelected={acceptedToS} label={tosLabel} onPress={onToggleToS} />
       <Spacer spacing={20} />
     </View>
   );
@@ -96,8 +117,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  label: {
+  labelContainer: {
     flex: 1,
+  },
+  label: {
     fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.darkBlue[900],

@@ -112,8 +112,8 @@ const mapMerchantTerms = (raw: any[]): MerchantTerm[] => {
   if (!Array.isArray(raw)) return [];
 
   return raw.map((t) => ({
-    id: t.id ?? t.Id ?? 0,
-    text: t.text || t.Text || '',
+    id: t.id ?? t.Id ?? t.termsId ?? t.TermsId ?? 0,
+    text: t.text || t.Text || t.label || t.Label || '',
     isMandatory: t.isMandatory ?? t.IsMandatory ?? false,
   }));
 };
