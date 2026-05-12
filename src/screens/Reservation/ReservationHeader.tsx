@@ -30,6 +30,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 24,
     paddingHorizontal: 16,
+    backgroundColor: Theme.colors.white,
   },
   title: {
     position: 'absolute',

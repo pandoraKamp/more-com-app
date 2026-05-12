@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, ScrollView } from 'react-native';
 import { useMutation } from '@tanstack/react-query';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,6 +20,7 @@ import ReservationHeader from './ReservationHeader';
 import ReservationEventDetails from './ReservationEventDetails';
 import ReservationContactDetails from './ReservationContactDetails';
 import ReservationTerms from './ReservationTerms';
+import ReservationOrderSummary from './ReservationOrderSummary';
 
 import type { StoreProduct } from '../../types/reservation';
 import { Theme } from '@theme';
@@ -95,17 +96,24 @@ const ReservationScreen = ({ route }: any) => {
   }
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-      <ReservationHeader />
-      <ReservationEventDetails />
-      <ReservationContactDetails />
-      <ReservationTerms
-        terms={reservationData.merchantTerms ?? []}
-        acceptedTerms={acceptedTerms}
-        acceptedToS={acceptedToS}
-        onToggleTerm={(id) => setAcceptedTerms((prev) => ({ ...prev, [id]: !prev[id] }))}
-        onToggleToS={() => setAcceptedToS((prev) => !prev)}
-      />
+    <View style={[styles.container, { paddingTop: insets.top }]}>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: 16 }}
+        showsVerticalScrollIndicator={false}
+        stickyHeaderIndices={[0]}
+      >
+        <ReservationHeader />
+        <ReservationEventDetails />
+        <ReservationContactDetails />
+        <ReservationTerms
+          terms={reservationData.merchantTerms ?? []}
+          acceptedTerms={acceptedTerms}
+          acceptedToS={acceptedToS}
+          onToggleTerm={(id) => setAcceptedTerms((prev) => ({ ...prev, [id]: !prev[id] }))}
+          onToggleToS={() => setAcceptedToS((prev) => !prev)}
+        />
+      </ScrollView>
+      <ReservationOrderSummary />
     </View>
   );
 };
