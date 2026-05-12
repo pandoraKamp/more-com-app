@@ -2,6 +2,7 @@ import React, { useCallback, useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useMutation } from '@tanstack/react-query';
 import { useT } from '@transifex/react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getReservation, getCountryCodes } from '@api';
 import {
@@ -15,18 +16,20 @@ import { useReservationStore } from '@store';
 
 import ReservationSkeleton from './ReservationSkeleton';
 import ErrorScreen from '@components/errorHandling/ErrorScreen';
+import ReservationHeader from './ReservationHeader';
 
 import type { StoreProduct } from '../../types/reservation';
+import { Theme } from '@theme';
 
 export type ReservationScreenParams = {
   reservationId: string;
-  eventId: string;
   sourceStack: 'home' | 'search' | 'orders';
 };
 
 const ReservationScreen = ({ route }: any) => {
   const { reservationId } = route.params as ReservationScreenParams;
   const t = useT();
+  const insets = useSafeAreaInsets();
   const setReservationData = useReservationStore((state) => state.setReservationData);
   const setCountryCodes = useReservationStore((state) => state.setCountryCodes);
   const resetReservationStore = useReservationStore((state) => state.resetReservationStore);
@@ -86,8 +89,8 @@ const ReservationScreen = ({ route }: any) => {
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.text}>ReservationScreen — {reservationId}</Text>
+    <View style={[styles.container, {paddingTop: insets.top, paddingBottom: insets.bottom}]}>
+      <ReservationHeader />
     </View>
   );
 };
@@ -95,6 +98,7 @@ const ReservationScreen = ({ route }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: Theme.colors.white,
   },
   centered: {
     flex: 1,
