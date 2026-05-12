@@ -12,6 +12,7 @@ import {
 } from '../../mappings/getReservation';
 import { useReservationStore } from '@store';
 import type { StoreProduct } from '../../types/reservation';
+import ReservationSkeleton from './ReservationSkeleton';
 
 export type ReservationScreenParams = {
   reservationId: string;
@@ -66,11 +67,7 @@ const ReservationScreen = ({ route }: any) => {
   const isError = reservationMutation.isError;
 
   if (isLoading) {
-    return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" />
-      </View>
-    );
+    return <ReservationSkeleton />;
   }
 
   if (isError) {
