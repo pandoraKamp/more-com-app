@@ -17,6 +17,7 @@ import { useReservationStore } from '@store';
 import ReservationSkeleton from './ReservationSkeleton';
 import ErrorScreen from '@components/errorHandling/ErrorScreen';
 import ReservationHeader from './ReservationHeader';
+import ReservationEventDetails from './ReservationEventDetails';
 
 import type { StoreProduct } from '../../types/reservation';
 import { Theme } from '@theme';
@@ -33,7 +34,8 @@ const ReservationScreen = ({ route }: any) => {
   const setReservationData = useReservationStore((state) => state.setReservationData);
   const setCountryCodes = useReservationStore((state) => state.setCountryCodes);
   const resetReservationStore = useReservationStore((state) => state.resetReservationStore);
-
+  const reservationData = useReservationStore((state) => state.reservationData);
+  
   const reservationMutation = useMutation({
     mutationFn: () => getReservation(reservationId),
     onSuccess: (response) => {
@@ -73,7 +75,7 @@ const ReservationScreen = ({ route }: any) => {
   const isLoading = reservationMutation.isPending || countryCodesMutation.isPending;
   const isError = reservationMutation.isError;
 
-  if (isLoading) {
+  if (isLoading || !reservationData) {
     return <ReservationSkeleton />;
   }
 
@@ -89,8 +91,9 @@ const ReservationScreen = ({ route }: any) => {
   }
 
   return (
-    <View style={[styles.container, {paddingTop: insets.top, paddingBottom: insets.bottom}]}>
+    <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <ReservationHeader />
+      <ReservationEventDetails />
     </View>
   );
 };

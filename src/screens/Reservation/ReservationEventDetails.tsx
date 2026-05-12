@@ -1,0 +1,113 @@
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import FastImage from 'react-native-fast-image';
+import dayjs from 'dayjs';
+import { useNavigation } from '@react-navigation/native';
+import Config from 'react-native-config';
+import { useT } from '@transifex/react';
+
+import { useReservationStore, useUserStore } from '@store';
+
+import Spacer from '@components/Spacer';
+import Divider from '@components/Divider';
+import { MoreIcons } from '@components/icons';
+import OrderListItemRow from '@screens/Orders/OrderListItemRow';
+
+import { Theme } from '@theme';
+
+const placeholderImage = require('../../../assets/images/placeholder.png');
+
+const ReservationEventDetails = () => {
+  const navigation = useNavigation();
+  const t = useT();
+  const eventDate = useReservationStore((state) => state.reservationData?.eventDate);
+  const eventName = useReservationStore((state) => state.reservationData?.playTitle);
+  const eventLocation = useReservationStore((state) => state.reservationData?.venue?.name);
+  const eventImageUrl = useReservationStore((state) => state.reservationData?.eventImage?.imageUrl);
+  const language = useUserStore.getState().selectedLanguage.code;
+  const playUrl = useReservationStore((state) => state.reservationData?.playUrl);
+  const ticketNo = useReservationStore((state) => state.reservationData?.tickets?.length);
+  const setCurrentUrl = useUserStore((state) => state.setCurrentUrl);
+
+  const handlePress = () => {
+    if (playUrl) {
+      setCurrentUrl(`${Config.MINI_SITE_URL}${playUrl}`);
+      navigation.push('EventDetails');
+    }
+  };
+  const formatDate = (date: string, format: string) => dayjs(date).locale(language).format(format);
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.simpleRow}>
+        <FastImage
+          source={{ uri: `https://www.more.com/getattachment/${eventImageUrl}/image.png` }}
+          defaultSource={placeholderImage}
+          style={styles.image}
+        />
+        <Spacer spacing={8} horizontal />
+        <View style={{ flex: 1 }}>
+          <Pressable onPress={handlePress}>
+            <Text style={styles.eventName}>{eventName}</Text>
+          </Pressable>
+          <View style={{ flexGrow: 1 }} />
+          <OrderListItemRow title={formatDate(dayjs(eventDate), 'D MMM YYYY, HH:mm')} icon={'calendar'} />
+          <OrderListItemRow title={eventLocation} icon={'location-marker'} />
+        </View>
+      </View>
+      <Spacer spacing={16} />
+      <Divider color={Theme.colors.grey[600]} />
+      <Spacer spacing={8} />
+      <View style={styles.simpleRow}>
+        <Text style={styles.ticketText}>{ticketNo > 1 ? t('Tickets') : t('Ticket')}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <Text style={styles.ticketNoText}>{ticketNo}</Text>
+          <Spacer spacing={2} horizontal />
+          <MoreIcons
+            color={Theme.colors.purple[500]}
+            size={24}
+            name={ticketNo > 1 ? 'multiple-tickets' : 'profile-ticket'}
+          />
+        </View>
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    borderWidth: 1,
+    borderColor: Theme.colors.grey[600],
+    borderRadius: 8,
+    padding: 8,
+    marginHorizontal: 16,
+  },
+  simpleRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  image: {
+    height: 84,
+    width: 84,
+    borderRadius: 4,
+  },
+  eventName: {
+    color: Theme.colors.darkBlue[900],
+    fontSize: Theme.fonts.fontSize.body1,
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    includeFontPadding: false,
+  },
+  ticketText: {
+    color: Theme.colors.darkBlue[900],
+    fontSize: Theme.fonts.fontSize.body2,
+    fontFamily: Theme.fonts.fontFamily.normal,
+    includeFontPadding: false,
+  },
+  ticketNoText: {
+    color: Theme.colors.purple[500],
+    fontSize: Theme.fonts.fontSize.body2,
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    includeFontPadding: false,
+  },
+});
+
+export default ReservationEventDetails;
