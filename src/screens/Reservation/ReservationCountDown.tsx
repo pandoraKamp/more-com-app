@@ -37,7 +37,7 @@ const ReservationCountDown = () => {
 
   return (
     <View style={[styles.container, isUrgent && styles.containerUrgent]}>
-      <MoreIcons name="clock" size={24} color={isUrgent ? Theme.colors.red[500] : Theme.colors.orange[500]} />
+      <MoreIcons name="time" size={24} color={isUrgent ? Theme.colors.red[500] : Theme.colors.orange[500]} />
       <Text style={[styles.countdownText, isUrgent && styles.countdownTextUrgent]}>{formatTime(secondsLeft)}</Text>
     </View>
   );

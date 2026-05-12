@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { View, StyleSheet } from 'react-native';
 import { useMutation } from '@tanstack/react-query';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,6 +18,8 @@ import ReservationSkeleton from './ReservationSkeleton';
 import ErrorScreen from '@components/errorHandling/ErrorScreen';
 import ReservationHeader from './ReservationHeader';
 import ReservationEventDetails from './ReservationEventDetails';
+import ReservationContactDetails from './ReservationContactDetails';
+import ReservationTerms from './ReservationTerms';
 
 import type { StoreProduct } from '../../types/reservation';
 import { Theme } from '@theme';
@@ -35,7 +37,9 @@ const ReservationScreen = ({ route }: any) => {
   const setCountryCodes = useReservationStore((state) => state.setCountryCodes);
   const resetReservationStore = useReservationStore((state) => state.resetReservationStore);
   const reservationData = useReservationStore((state) => state.reservationData);
-  
+  const [acceptedTerms, setAcceptedTerms] = useState<Record<number, boolean>>({});
+  const [acceptedToS, setAcceptedToS] = useState(false);
+
   const reservationMutation = useMutation({
     mutationFn: () => getReservation(reservationId),
     onSuccess: (response) => {
@@ -94,6 +98,14 @@ const ReservationScreen = ({ route }: any) => {
     <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <ReservationHeader />
       <ReservationEventDetails />
+      <ReservationContactDetails />
+      <ReservationTerms
+        terms={reservationData.merchantTerms ?? []}
+        acceptedTerms={acceptedTerms}
+        acceptedToS={acceptedToS}
+        onToggleTerm={(id) => setAcceptedTerms((prev) => ({ ...prev, [id]: !prev[id] }))}
+        onToggleToS={() => setAcceptedToS((prev) => !prev)}
+      />
     </View>
   );
 };
