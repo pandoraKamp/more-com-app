@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect } from 'react';
-import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { useMutation } from '@tanstack/react-query';
+import { useT } from '@transifex/react';
 
 import { getReservation, getCountryCodes } from '@api';
 import {
@@ -11,8 +12,11 @@ import {
   initTicketPersonData,
 } from '../../mappings/getReservation';
 import { useReservationStore } from '@store';
-import type { StoreProduct } from '../../types/reservation';
+
 import ReservationSkeleton from './ReservationSkeleton';
+import ErrorScreen from '@components/errorHandling/ErrorScreen';
+
+import type { StoreProduct } from '../../types/reservation';
 
 export type ReservationScreenParams = {
   reservationId: string;
@@ -22,7 +26,7 @@ export type ReservationScreenParams = {
 
 const ReservationScreen = ({ route }: any) => {
   const { reservationId } = route.params as ReservationScreenParams;
-
+  const t = useT();
   const setReservationData = useReservationStore((state) => state.setReservationData);
   const setCountryCodes = useReservationStore((state) => state.setCountryCodes);
   const resetReservationStore = useReservationStore((state) => state.resetReservationStore);
@@ -72,9 +76,12 @@ const ReservationScreen = ({ route }: any) => {
 
   if (isError) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.errorText}>Something went wrong. Please try again.</Text>
-      </View>
+      <ErrorScreen
+        onPressTryAgain={fetchAllData}
+        label={t('Try again')}
+        title={t('Oops! Something went wrong.')}
+        subtitle={t('Try again in a few seconds or check your connection.')}
+      />
     );
   }
 
