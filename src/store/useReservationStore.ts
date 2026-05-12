@@ -18,8 +18,10 @@ type ReservationStore = {
   donationAmount: number;
   ticketPersonData: Record<string, Record<string, string | boolean>>;
   countryCodes: CountryCode[];
+  isExpired: boolean;
 
   setReservationId: (id: string) => void;
+  setIsExpired: (expired: boolean) => void;
   setReservationData: (
     data: ReservationData,
     products: StoreProduct[],
@@ -43,6 +45,7 @@ const initialState = {
   donationAmount: 0,
   ticketPersonData: {} as Record<string, Record<string, string | boolean>>,
   countryCodes: [] as CountryCode[],
+  isExpired: false,
 };
 
 export const useReservationStore = create<ReservationStore>()(
@@ -51,6 +54,8 @@ export const useReservationStore = create<ReservationStore>()(
       ...initialState,
 
       setReservationId: (id) => set({ reservationId: id }),
+
+      setIsExpired: (expired) => set({ isExpired: expired }),
 
       setReservationData: (data, products, tickets, ticketPersonData) =>
         set({ reservationData: data, products, tickets, currency: data.currency, ticketPersonData }),

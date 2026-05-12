@@ -21,6 +21,7 @@ import ReservationEventDetails from './ReservationEventDetails';
 import ReservationContactDetails from './ReservationContactDetails';
 import ReservationTerms from './ReservationTerms';
 import ReservationOrderSummary from './ReservationOrderSummary';
+import ReservationExpired from './ReservationExpired';
 
 import type { StoreProduct } from '../../types/reservation';
 import { Theme } from '@theme';
@@ -40,6 +41,7 @@ const ReservationScreen = ({ route }: any) => {
   const reservationData = useReservationStore((state) => state.reservationData);
   const [acceptedTerms, setAcceptedTerms] = useState<Record<number, boolean>>({});
   const [acceptedToS, setAcceptedToS] = useState(false);
+  const isExpired = useReservationStore((state) => state.isExpired);
 
   const reservationMutation = useMutation({
     mutationFn: () => getReservation(reservationId),
@@ -114,6 +116,7 @@ const ReservationScreen = ({ route }: any) => {
         />
       </ScrollView>
       <ReservationOrderSummary />
+      <ReservationExpired visible={isExpired} />
     </View>
   );
 };
@@ -127,12 +130,6 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  errorText: {
-    fontSize: 16,
-  },
-  text: {
-    fontSize: 16,
   },
 });
 

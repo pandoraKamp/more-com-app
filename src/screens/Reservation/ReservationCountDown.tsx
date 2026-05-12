@@ -16,6 +16,7 @@ const formatTime = (totalSeconds: number): string => {
 
 const ReservationCountDown = () => {
   const expiresAt = useReservationStore((state) => state.reservationData?.expiresAt);
+  const setIsExpired = useReservationStore((state) => state.setIsExpired);
 
   const getSecondsLeft = () => {
     if (!expiresAt) return 0;
@@ -28,7 +29,12 @@ const ReservationCountDown = () => {
     if (!expiresAt) return;
     setSecondsLeft(getSecondsLeft());
     const interval = setInterval(() => {
-      setSecondsLeft(getSecondsLeft());
+      const s = getSecondsLeft();
+      setSecondsLeft(s);
+      if (s <= 0) {
+        setIsExpired(true);
+        clearInterval(interval);
+      }
     }, 1000);
     return () => clearInterval(interval);
   }, [expiresAt]);
