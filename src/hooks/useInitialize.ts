@@ -44,7 +44,7 @@ import {
 } from '../types/events';
 import { requestTrackingPermission } from '@utils/trackingPermissions';
 import { mapFavourites } from '../mappings/getFavourites';
-import { logEvent } from '../helpers/analyticsHelper';
+import { logEvent, formatApiErrorParams } from '../helpers/analyticsHelper';
 import { checkAndLogExistingLocationPermission } from '../helpers/permissions';
 
 const useInitialize = () => {
@@ -217,6 +217,7 @@ const useInitialize = () => {
       inFlightCallsRef.current.delete('eventGroups');
     },
     onError: (error) => {
+      logEvent('get_event_groups_failed', formatApiErrorParams(error));
       setError(true);
       markAsFetched('eventGroups');
       inFlightCallsRef.current.delete('eventGroups');
@@ -247,6 +248,7 @@ const useInitialize = () => {
       inFlightCallsRef.current.delete('venues');
     },
     onError: (error) => {
+      logEvent('get_venues_failed', formatApiErrorParams(error));
       setError(true);
       markAsFetched('venues');
       inFlightCallsRef.current.delete('venues');
@@ -260,6 +262,7 @@ const useInitialize = () => {
       inFlightCallsRef.current.delete('homeEvents');
     },
     onError: (error) => {
+      logEvent('get_home_events_failed', formatApiErrorParams(error));
       setError(true);
       markAsFetched('homeEvents');
       inFlightCallsRef.current.delete('homeEvents');

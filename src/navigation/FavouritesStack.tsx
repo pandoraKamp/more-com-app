@@ -39,7 +39,7 @@ export default function FavouritesStack() {
         name={RESERVATION_ROUTES.SMART_CHECKOUT}
         component={SmartCheckoutScreen}
         options={{ animation: 'none' }}
-      />{' '}
+      />
       <Stack.Screen name="OrderDetailsScreen" component={OrderDetailsScreen} options={{ animation: 'none' }} />
     </AuthenticatedNavigator>
   );

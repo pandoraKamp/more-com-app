@@ -5,6 +5,8 @@ import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getReservation, getCountryCodes } from '@api';
+import { logEvent, formatApiErrorParams } from '../../helpers/analyticsHelper';
+import { logBreadcrumb } from '../../helpers/breadcrumbs';
 import {
   mapReservationData,
   mapReservationProducts,
@@ -53,12 +55,23 @@ const ReservationScreen = ({ route }: any) => {
       const ticketPersonData = initTicketPersonData(tickets);
       setReservationData(data, products, tickets, ticketPersonData);
     },
+    onError: (error) => {
+      logEvent('get_reservation_failed', formatApiErrorParams(error, { reservationId }));
+      logBreadcrumb('ReservationScreen: reservation fetch failed', {
+        category: 'error',
+        level: 'error',
+        metadata: { reservationId },
+      });
+    },
   });
 
   const countryCodesMutation = useMutation({
     mutationFn: () => getCountryCodes(),
     onSuccess: (data) => {
       setCountryCodes(mapCountryCodes(data as any[]));
+    },
+    onError: (error) => {
+      logEvent('get_country_codes_failed', formatApiErrorParams(error));
     },
   });
 
