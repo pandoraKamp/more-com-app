@@ -1,30 +1,28 @@
 import React, { useRef, useState } from 'react';
 import { useT } from '@transifex/react';
-
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import { ActionSheetRef } from 'react-native-actions-sheet';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Image, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 // components
 import ProfileButtons from './ProfileButtons';
 import SignOutButton from './SignOutButton';
 import Spacer from '@components/Spacer';
-import Avatar from './Avatar';
 import ProfileHeader from './ProfileHeader';
-import Container from '@components/Container';
 import ErrorScreen from '@components/errorHandling/ErrorScreen';
+import ProfileAvatar from './ProfileAvatar';
+import GeneralSettings from './Settings/GeneralSettings';
 
 import { useQuery } from '@tanstack/react-query';
 import { fetchUser } from '@api';
 import { mapUserData } from '../../mappings/getUser';
 import { useAuthStore, useUserStore } from '@store';
+import { logEvent, formatApiErrorParams } from '../../helpers/analyticsHelper';
+import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
 
 //constants
 import { Theme } from '@theme';
-import { Image, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
-import ProfileAvatar from './ProfileAvatar';
-import GeneralSettings from './Settings/GeneralSettings';
 
 const gradient = require('../../../assets/images/Gradients_homepage.png');
 
@@ -41,6 +39,7 @@ export function Profile({ navigation }) {
       setUser(mapUserData(data));
     },
     onError: (err) => {
+      logEvent('get_user_profile_failed', formatApiErrorParams(err));
       setIsError(true);
     },
   });

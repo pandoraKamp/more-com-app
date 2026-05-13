@@ -231,6 +231,8 @@ const HomeScreen = () => {
       <ErrorScreen
         title={t('Oops! Something went wrong while loading the app.')}
         subtitle={t('Try again in a few seconds or check your connection.')}
+        label={t('Try again')}
+        onPressTryAgain={refetchAllData}
       />
     );
   }

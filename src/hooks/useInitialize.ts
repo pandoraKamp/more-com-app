@@ -47,6 +47,15 @@ import { mapFavourites } from '../mappings/getFavourites';
 import { logEvent } from '../helpers/analyticsHelper';
 import { checkAndLogExistingLocationPermission } from '../helpers/permissions';
 
+export const shouldRetryApiMutation = (failureCount: number, error: any): boolean => {
+  const status = error?.response?.status;
+  if (status && status < 500) return false;
+  return failureCount < 3;
+};
+
+export const getApiMutationRetryDelay = (attemptIndex: number): number =>
+  Math.min(1000 * 2 ** attemptIndex, 10000);
+
 const useInitialize = () => {
   const {
     user: appUser,
@@ -201,6 +210,8 @@ const useInitialize = () => {
   });
   const { mutate: getEventGroups, isPending: eventGroupsLoading } = useMutation({
     mutationFn: fetchEventGroups,
+    retry: shouldRetryApiMutation,
+    retryDelay: getApiMutationRetryDelay,
     onSuccess: (result: EventGroupResponse) => {
       const mappedEvents = mapEventGroups(result);
       const mappedCategories = mapCategoriesData(result.categories, result.categoryRelations, result.groups);
@@ -218,6 +229,7 @@ const useInitialize = () => {
     },
     onError: (error) => {
       setError(true);
+      logEvent('home_screen_error_shown', { source: 'get_event_groups' });
       markAsFetched('eventGroups');
       inFlightCallsRef.current.delete('eventGroups');
     },
@@ -236,6 +248,8 @@ const useInitialize = () => {
   });
   const { mutate: getVenues, isPending: venuesLoading } = useMutation({
     mutationFn: fetchVenues,
+    retry: shouldRetryApiMutation,
+    retryDelay: getApiMutationRetryDelay,
     onSuccess: (result) => {
       const { venueAreas, venueCities, venues } = mapVenueData(result);
       setVenueData({
@@ -248,12 +262,15 @@ const useInitialize = () => {
     },
     onError: (error) => {
       setError(true);
+      logEvent('home_screen_error_shown', { source: 'get_venues' });
       markAsFetched('venues');
       inFlightCallsRef.current.delete('venues');
     },
   });
   const { mutate: getHomeEvents, isPending: homeEventsLoading } = useMutation({
     mutationFn: fetchHomeEvents,
+    retry: shouldRetryApiMutation,
+    retryDelay: getApiMutationRetryDelay,
     onSuccess: (result: HomeEventEntity[]) => {
       setHomeEvents(mapHomeEventData(result));
       markAsFetched('homeEvents');
@@ -261,6 +278,7 @@ const useInitialize = () => {
     },
     onError: (error) => {
       setError(true);
+      logEvent('home_screen_error_shown', { source: 'get_home_events' });
       markAsFetched('homeEvents');
       inFlightCallsRef.current.delete('homeEvents');
     },
