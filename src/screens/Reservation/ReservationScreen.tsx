@@ -112,12 +112,11 @@ const ReservationScreen = ({ route }: any) => {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
+      <ReservationHeader />
       <ScrollView
         contentContainerStyle={{ paddingBottom: 16 }}
         showsVerticalScrollIndicator={false}
-        stickyHeaderIndices={[0]}
       >
-        <ReservationHeader />
         <ReservationEventDetails />
         <ReservationContactDetails />
         <ReservationTerms
