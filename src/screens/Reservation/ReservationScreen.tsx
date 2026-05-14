@@ -24,6 +24,7 @@ import ReservationContactDetails from './ReservationContactDetails';
 import ReservationTerms from './ReservationTerms';
 import ReservationOrderSummary from './ReservationOrderSummary';
 import ReservationExpired from './ReservationExpired';
+import ReservationProducts from './ReservationProducts';
 
 import type { StoreProduct } from '../../types/reservation';
 import { Theme } from '@theme';
@@ -111,12 +112,10 @@ const ReservationScreen = ({ route }: any) => {
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <ReservationHeader />
-      <ScrollView
-        contentContainerStyle={{ paddingBottom: 16 }}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView contentContainerStyle={{ paddingBottom: 16 }} showsVerticalScrollIndicator={false}>
         <ReservationEventDetails />
         <ReservationContactDetails />
+        <ReservationProducts />
         <ReservationTerms />
       </ScrollView>
       <ReservationOrderSummary />
