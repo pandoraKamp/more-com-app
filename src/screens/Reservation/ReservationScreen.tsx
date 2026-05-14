@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
 import { useMutation } from '@tanstack/react-query';
 import { useT } from '@transifex/react';
@@ -41,8 +41,6 @@ const ReservationScreen = ({ route }: any) => {
   const setCountryCodes = useReservationStore((state) => state.setCountryCodes);
   const resetReservationStore = useReservationStore((state) => state.resetReservationStore);
   const reservationData = useReservationStore((state) => state.reservationData);
-  const [acceptedTerms, setAcceptedTerms] = useState<Record<number, boolean>>({});
-  const [acceptedToS, setAcceptedToS] = useState(false);
   const isExpired = useReservationStore((state) => state.isExpired);
 
   const reservationMutation = useMutation({
@@ -119,13 +117,7 @@ const ReservationScreen = ({ route }: any) => {
       >
         <ReservationEventDetails />
         <ReservationContactDetails />
-        <ReservationTerms
-          terms={reservationData.merchantTerms ?? []}
-          acceptedTerms={acceptedTerms}
-          acceptedToS={acceptedToS}
-          onToggleTerm={(id) => setAcceptedTerms((prev) => ({ ...prev, [id]: !prev[id] }))}
-          onToggleToS={() => setAcceptedToS((prev) => !prev)}
-        />
+        <ReservationTerms />
       </ScrollView>
       <ReservationOrderSummary />
       <ReservationExpired visible={isExpired} />

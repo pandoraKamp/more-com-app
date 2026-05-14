@@ -1,10 +1,15 @@
+import { useT } from '@transifex/react';
+import { Modal, StyleSheet, Text, View } from 'react-native';
+import Config from 'react-native-config';
+import { useNavigation } from '@react-navigation/native';
+
+import { useReservationStore, useUserStore } from '@store';
+
 import { PrimaryButton } from '@components/buttons';
 import { MoreIcons } from '@components/icons';
 import Spacer from '@components/Spacer';
-import { useNavigation } from '@react-navigation/native';
+
 import { Theme } from '@theme';
-import { useT } from '@transifex/react';
-import { Modal, StyleSheet, Text, View } from 'react-native';
 
 type Props = {
   visible: boolean;
@@ -13,8 +18,11 @@ type Props = {
 const ReservationExpired = ({ visible }: Props) => {
   const t = useT();
   const navigation = useNavigation();
+  const setCurrentUrl = useUserStore()?.setCurrentUrl;
+  const playUrl = useReservationStore()?.reservationData?.playUrl;
 
   const onPressStartNew = () => {
+    setCurrentUrl(`${Config.MINI_SITE_URL}${playUrl}`);
     navigation.goBack();
   };
 

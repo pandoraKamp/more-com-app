@@ -19,9 +19,15 @@ type ReservationStore = {
   ticketPersonData: Record<string, Record<string, string | boolean>>;
   countryCodes: CountryCode[];
   isExpired: boolean;
+  acceptedTerms: Record<number, boolean>;
+  acceptedToS: boolean;
+  acceptedReceiveUpdates: boolean;
 
   setReservationId: (id: string) => void;
   setIsExpired: (expired: boolean) => void;
+  toggleTerm: (id: number) => void;
+  toggleToS: () => void;
+  toggleReceiveUpdates: () => void;
   setReservationData: (
     data: ReservationData,
     products: StoreProduct[],
@@ -46,6 +52,9 @@ const initialState = {
   ticketPersonData: {} as Record<string, Record<string, string | boolean>>,
   countryCodes: [] as CountryCode[],
   isExpired: false,
+  acceptedTerms: {} as Record<number, boolean>,
+  acceptedToS: false,
+  acceptedReceiveUpdates: false,
 };
 
 export const useReservationStore = create<ReservationStore>()(
@@ -56,6 +65,15 @@ export const useReservationStore = create<ReservationStore>()(
       setReservationId: (id) => set({ reservationId: id }),
 
       setIsExpired: (expired) => set({ isExpired: expired }),
+
+      toggleTerm: (id) =>
+        set((state) => ({
+          acceptedTerms: { ...state.acceptedTerms, [id]: !state.acceptedTerms[id] },
+        })),
+
+      toggleToS: () => set((state) => ({ acceptedToS: !state.acceptedToS })),
+
+      toggleReceiveUpdates: () => set((state) => ({ acceptedReceiveUpdates: !state.acceptedReceiveUpdates })),
 
       setReservationData: (data, products, tickets, ticketPersonData) =>
         set({ reservationData: data, products, tickets, currency: data.currency, ticketPersonData }),

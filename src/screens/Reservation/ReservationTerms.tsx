@@ -4,22 +4,13 @@ import { useT } from '@transifex/react';
 import { Config } from 'react-native-config';
 import RenderHtml from 'react-native-render-html';
 
-import { useUserStore } from '@store';
+import { useReservationStore, useUserStore } from '@store';
 
 import { MoreIcons } from '@components/icons';
 import Divider from '@components/Divider';
 import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
-import type { MerchantTerm } from '../../types/reservation';
-
-interface ReservationTermsProps {
-  terms: MerchantTerm[];
-  acceptedTerms: Record<number, boolean>;
-  acceptedToS: boolean;
-  onToggleTerm: (id: number) => void;
-  onToggleToS: () => void;
-}
 
 const TermRow = ({
   isSelected,
@@ -46,12 +37,23 @@ const TermRow = ({
   </Pressable>
 );
 
-const ReservationTerms = ({ terms, acceptedTerms, acceptedToS, onToggleTerm, onToggleToS }: ReservationTermsProps) => {
+const ReservationTerms = () => {
   const t = useT();
   const { width } = useWindowDimensions();
   const languageCode = useUserStore((state) => state.selectedLanguage?.code) || 'el';
   // 16 padding each side + 24 checkbox + 8 spacer
   const htmlContentWidth = width - 32 - 24 - 8;
+
+  const reservationData = useReservationStore((state) => state.reservationData);
+  const acceptedTerms = useReservationStore((state) => state.acceptedTerms);
+  const acceptedToS = useReservationStore((state) => state.acceptedToS);
+  const acceptedReceiveUpdates = useReservationStore((state) => state.acceptedReceiveUpdates);
+  const toggleTerm = useReservationStore((state) => state.toggleTerm);
+  const toggleToS = useReservationStore((state) => state.toggleToS);
+  const toggleReceiveUpdates = useReservationStore((state) => state.toggleReceiveUpdates);
+
+  const terms = reservationData?.merchantTerms ?? [];
+  const producerName = reservationData?.producer.name ?? '';
 
   const handleTermsOfUsePress = () => {
     Linking.openURL(`${Config.BASE_URL_HOME}/gr-${languageCode}/terms`);
@@ -64,6 +66,12 @@ const ReservationTerms = ({ terms, acceptedTerms, acceptedToS, onToggleTerm, onT
         {t('Terms of Use.')}
       </Text>
       <Text style={styles.mandatory}> *</Text>
+    </Text>
+  );
+
+  const receiveUpdatesLabel = (
+    <Text style={styles.label}>
+      {t('I wish to receive updates from')} {producerName}.
     </Text>
   );
 
@@ -97,13 +105,15 @@ const ReservationTerms = ({ terms, acceptedTerms, acceptedToS, onToggleTerm, onT
             <TermRow
               isSelected={!!acceptedTerms[term.id]}
               label={termLabel}
-              onPress={() => onToggleTerm(term.id)}
+              onPress={() => toggleTerm(term.id)}
             />
             <Spacer spacing={6} />
           </React.Fragment>
         );
       })}
-      <TermRow isSelected={acceptedToS} label={tosLabel} onPress={onToggleToS} />
+      <TermRow isSelected={acceptedReceiveUpdates} label={receiveUpdatesLabel} onPress={toggleReceiveUpdates} />
+      <Spacer spacing={6} />
+      <TermRow isSelected={acceptedToS} label={tosLabel} onPress={toggleToS} />
       <Spacer spacing={20} />
     </View>
   );

@@ -36,7 +36,7 @@ const ReservationOrderSummary = (props: ReservationOrderSummaryProps) => {
         <Text style={styles.total}>
           {t('Total')}{' '}
           <Text style={styles.totalNumber}>
-            {totalPrice} {currency}
+            {totalPrice?.toFixed(2)} {currency}
           </Text>
         </Text>
         <Pressable style={styles.row} onPress={() => setIsExpanded((prev) => !prev)}>

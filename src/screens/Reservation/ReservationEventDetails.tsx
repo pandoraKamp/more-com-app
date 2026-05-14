@@ -21,7 +21,10 @@ const ReservationEventDetails = () => {
   const t = useT();
   const eventDate = useReservationStore((state) => state.reservationData?.eventDate);
   const eventName = useReservationStore((state) => state.reservationData?.playTitle);
-  const eventLocation = useReservationStore((state) => state.reservationData?.venue?.name);
+  const eventVenueName = useReservationStore((state) => state.reservationData?.venue?.name);
+  const eventAddress = useReservationStore((state) => state.reservationData?.venue?.address);
+  const eventCity = useReservationStore((state) => state.reservationData?.venue?.city);
+  const eventLocation = `${eventVenueName}${eventAddress ? ` - ${eventAddress}, ${eventCity}` : null}`;
   const eventImageUrl = useReservationStore((state) => state.reservationData?.eventImage?.imageUrl);
   const language = useUserStore.getState().selectedLanguage.code;
   const playUrl = useReservationStore((state) => state.reservationData?.playUrl);
