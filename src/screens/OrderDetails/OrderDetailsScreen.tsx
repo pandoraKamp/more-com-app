@@ -31,6 +31,8 @@ import { handleOrderStatusChange } from './helpers/orderPollingHelpers';
 import { useOrderPolling } from './hooks/useOrderPolling';
 import { usePurchaseTracking } from './hooks/usePurchaseTracking';
 import { useInAppReview } from './hooks/useInAppReview';
+import { logEvent, formatApiErrorParams } from '../../helpers/analyticsHelper';
+import { logBreadcrumb } from '../../helpers/breadcrumbs';
 
 import Spacer from '@components/Spacer';
 import OrderDetails from './OrderDetails';
@@ -119,7 +121,13 @@ const OrderDetailsScreen = ({ navigation }) => {
         eventPropertiesMutation.mutate(data.eventId);
       }
     },
-    onError: () => {
+    onError: (error) => {
+      logEvent('order_details_failed', formatApiErrorParams(error, { contentId }));
+      logBreadcrumb('OrderDetailsScreen: order details fetch failed', {
+        category: 'error',
+        level: 'error',
+        metadata: { contentId },
+      });
       setIsError(true);
       setIsRefreshing(false);
     },
@@ -131,7 +139,10 @@ const OrderDetailsScreen = ({ navigation }) => {
       setIsError(false);
       setOrderTickets(data);
     },
-    onError: () => setIsError(true),
+    onError: (error) => {
+      logEvent('order_tickets_failed', formatApiErrorParams(error, { contentId }));
+      setIsError(true);
+    },
   });
 
   const orderStatusMutation = useMutation({

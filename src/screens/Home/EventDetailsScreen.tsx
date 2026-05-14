@@ -9,10 +9,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useMutation } from '@tanstack/react-query';
 import { getCrashlytics, recordError } from '@react-native-firebase/crashlytics';
+import { useT } from '@transifex/react';
 
 import { isTokenExpired } from '../../../App';
 import { setRefreshing, setRefreshPromise } from '@api/tokenRefreshManager';
-import { useT } from '@transifex/react';
+import { logEvent } from '../../helpers/analyticsHelper';
+import { logError, logBreadcrumb } from '../../helpers/breadcrumbs';
 
 import { useAuthStore, useEventStore, useReservationStore, useUserStore } from '@store';
 import {
@@ -847,7 +849,18 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
     scrollY.current = currentScrollY;
   };
 
-  const renderError = () => {
+  const renderError = (errorDomain?: string, errorCode?: number, errorDesc?: string) => {
+    logEvent('event_details_render_error', {
+      error_domain: errorDomain ?? 'unknown',
+      error_code: String(errorCode ?? 'unknown'),
+      error_description: errorDesc ? errorDesc.substring(0, 100) : 'unknown',
+      url: (currentUrl || url || '').substring(0, 100),
+    });
+    logBreadcrumb('EventDetailsScreen: renderError triggered', {
+      category: 'error',
+      level: 'error',
+      metadata: { errorDomain, errorCode, errorDesc, url: currentUrl || url },
+    });
     return (
       <View style={StyleSheet.absoluteFill}>
         <ErrorScreen
@@ -885,17 +898,38 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         errorDescription.includes('ERR_CONNECTION') ||
         nativeEvent.didCrash === true
       ) {
+        const errorType = nativeEvent.didCrash ? 'webview_crash' : 'network_error';
+        logEvent('event_details_webview_error', {
+          error_type: errorType,
+          error_description: errorDescription.substring(0, 100),
+          url: currentUrl?.substring(0, 100) ?? 'unknown',
+        });
+        logBreadcrumb(`EventDetailsScreen: ${errorType}`, {
+          category: 'error',
+          level: 'error',
+          metadata: { errorDescription, url: currentUrl },
+        });
         setShowError(true);
         setWebViewLoading(false);
         return;
       }
 
       // For other errors, log but don't show error screen
+      logBreadcrumb('EventDetailsScreen: non-critical WebView error', {
+        category: 'error',
+        level: 'warning',
+        metadata: { errorDescription, url: currentUrl },
+      });
       setWebViewLoading(false);
       return;
     }
 
     // Fallback for errors without nativeEvent
+    logEvent('event_details_webview_error', {
+      error_type: 'unknown',
+      url: currentUrl?.substring(0, 100) ?? 'unknown',
+    });
+    logError('EventDetailsScreen: WebView error without nativeEvent', currentUrl ?? 'unknown');
     setShowError(true);
     setWebViewLoading(false);
   };
@@ -929,6 +963,15 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
 
     // Show error for server errors (5xx) and critical client errors (4xx) on main page
     if (statusCode >= 500 || (statusCode >= 400 && statusCode !== 404)) {
+      logEvent('event_details_http_error', {
+        status_code: String(statusCode),
+        url: url.substring(0, 100),
+      });
+      logBreadcrumb('EventDetailsScreen: HTTP error on main page', {
+        category: 'error',
+        level: 'error',
+        metadata: { statusCode, url },
+      });
       handleError();
     }
   };
