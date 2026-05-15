@@ -29,17 +29,12 @@ const ReservationProductCard = ({ item, currency }: ReservationProductCardProps)
     <>
       <Pressable style={styles.card} onPress={() => ref.current?.show()}>
         <View>
-          <FastImage
-            source={{ uri: `${Config.BASE_URL_HOME}${item.images[0]?.imageUrl}` }}
-            style={styles.image}
-          />
-          {tags.length > 0 && (
+          <FastImage source={{ uri: `${Config.BASE_URL_HOME}${item.images[0]?.imageUrl}` }} style={styles.image} />
+          {tags.length > 0 ? (
             <View style={productPartStyles.tagStack}>
-              {tags.map((kind) => (
-                <TagBadge key={kind} kind={kind} />
-              ))}
+              <TagBadge key={tags[0]} kind={tags[0]} />
             </View>
-          )}
+          ) : null}
         </View>
         <Spacer spacing={8} />
         <Text style={productPartStyles.productName} numberOfLines={1}>

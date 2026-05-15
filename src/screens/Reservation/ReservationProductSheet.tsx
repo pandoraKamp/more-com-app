@@ -19,44 +19,41 @@ interface ReservationProductSheetProps {
   currency: string;
 }
 
-const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductSheetProps>(
-  ({ item, currency }, ref) => {
-    const t = useT();
-    const imageSize = useWindowDimensions().width - 32;
-    const tags = getTagKinds(item);
-    const priceDisplay = getPriceDisplay(item.productOptions);
+const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductSheetProps>(({ item, currency }, ref) => {
+  const t = useT();
+  const imageSize = useWindowDimensions().width - 32;
+  const tags = getTagKinds(item);
+  const priceDisplay = getPriceDisplay(item.productOptions);
+  const totalStock = item?.productOptions.reduce((sum, o) => sum + o.quantity, 0);
 
-    return (
-      <ActionSheet ref={ref}>
-        <View style={styles.container}>
-          <Text style={styles.title}>{t('Select product')}</Text>
-          <Spacer spacing={24} />
-          <View>
-            <FastImage
-              source={{ uri: `${Config.BASE_URL_HOME}${item.images[0]?.imageUrl}` }}
-              style={{ width: imageSize, height: imageSize, borderRadius: 8 }}
-            />
-            {tags.length > 0 && (
-              <View style={productPartStyles.tagStack}>
-                {tags.map((kind) => (
-                  <TagBadge key={kind} kind={kind} />
-                ))}
-              </View>
-            )}
-          </View>
-          <Spacer spacing={16} />
-          <Text style={productPartStyles.productName} numberOfLines={1}>
-            {item.name}
-          </Text>
-          <Spacer spacing={4} />
-          <PriceRow display={priceDisplay} currency={currency} />
-          <Spacer spacing={24} />
-          <SecondaryButton label={t('Add')} onPress={() => {}} outline />
+  return (
+    <ActionSheet ref={ref}>
+      <View style={styles.container}>
+        <Text style={styles.title}>{t('Select product')}</Text>
+        <Spacer spacing={24} />
+        <View>
+          <FastImage
+            source={{ uri: `${Config.BASE_URL_HOME}${item.images[0]?.imageUrl}` }}
+            style={{ width: imageSize, height: imageSize, borderRadius: 8 }}
+          />
+          {tags.length > 0 ? (
+            <View style={productPartStyles.tagStack}>
+              <TagBadge key={tags[0]} kind={tags[0]} />
+            </View>
+          ) : null}
         </View>
-      </ActionSheet>
-    );
-  },
-);
+        <Spacer spacing={16} />
+        <Text style={productPartStyles.productName} numberOfLines={1}>
+          {item.name}
+        </Text>
+        <Spacer spacing={4} />
+        <PriceRow display={priceDisplay} currency={currency} />
+        <Spacer spacing={24} />
+        <SecondaryButton label={t('Add')} onPress={() => {}} outline isDisabled={totalStock === 0} />
+      </View>
+    </ActionSheet>
+  );
+});
 
 export default ReservationProductSheet;
 
