@@ -28,13 +28,24 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
   const productOptions = item?.productOptions;
   const totalStock = productOptions.reduce((sum, o) => sum + o.quantity, 0);
   const [optionsVisible, setOptionsVisible] = useState(false);
+  const [addedToCart, setAddedToCart] = useState(false);
+
+  const handleAddToCart = () => {
+    setAddedToCart(true);
+    setTimeout(() => ref?.current?.hide(), 1000);
+  };
 
   const handlePressAdd = () => {
-    if (productOptions?.length > 1) setOptionsVisible(true);
+    if (productOptions?.length > 1) {
+      setOptionsVisible(true);
+      return;
+    }
+    handleAddToCart();
   };
 
   const handlePressOption = () => {
     setOptionsVisible(false);
+    handleAddToCart();
   };
 
   const handleDismiss = () => {
@@ -42,7 +53,15 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
   };
 
   return (
-    <ActionSheet ref={ref}>
+    <ActionSheet
+      ref={ref}
+      gestureEnabled={true}
+      indicatorStyle={styles.indicator}
+      onOpen={() => {
+        setAddedToCart(false);
+        setOptionsVisible(false);
+      }}
+    >
       <Pressable style={styles.container} onPress={handleDismiss}>
         <Text style={styles.title}>{t('Select product')}</Text>
         <Spacer spacing={24} />
@@ -64,7 +83,13 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
         <Spacer spacing={4} />
         <PriceRow display={priceDisplay} currency={currency} />
         <Spacer spacing={24} />
-        <SecondaryButton label={t('Add')} onPress={handlePressAdd} outline isDisabled={totalStock === 0} />
+        <SecondaryButton
+          label={addedToCart ? t('Added') : t('Add')}
+          onPress={handlePressAdd}
+          outline
+          isDisabled={addedToCart || totalStock === 0}
+          icon={addedToCart ? 'success' : ''}
+        />
         {optionsVisible ? (
           <ScrollView style={styles.productOptions}>
             {productOptions?.map((option, index) => (
@@ -94,11 +119,12 @@ export default ReservationProductSheet;
 const styles = StyleSheet.create({
   container: {
     backgroundColor: Theme.colors.white,
-    paddingTop: 24,
+    paddingTop: 16,
     paddingHorizontal: 16,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
   },
+  indicator: { height: 0 },
   title: {
     color: Theme.colors.darkBlue[900],
     fontSize: Theme.fonts.fontSize.h7,
@@ -115,7 +141,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
     borderColor: Theme.colors.grey[600],
-    maxHeight: 312
+    maxHeight: 312,
   },
   optionContainer: {
     flex: 1,

@@ -1,6 +1,10 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, useColorScheme, View, Pressable } from 'react-native';
 import { useT } from '@transifex/react';
+
+import Spacer from '@components/Spacer';
+import { MoreIcons } from '@components/icons';
+
 import { Theme } from '@theme';
 
 type Props = {
@@ -8,11 +12,12 @@ type Props = {
   outline?: boolean;
   isDisabled?: boolean;
   fitContent?: boolean;
+  icon?: string;
   onPress: () => void;
 };
 
 const SecondaryButton = (props: Props) => {
-  const { outline = false, label, isDisabled = false, fitContent = false, onPress } = props;
+  const { outline = false, label, isDisabled = false, fitContent = false, icon, onPress } = props;
   const t = useT();
   const mode = useColorScheme();
   const styles = useMemo(() => createStyles(isDisabled), [isDisabled]);
@@ -37,6 +42,16 @@ const SecondaryButton = (props: Props) => {
           <Text style={[styles.label, pressed && styles.labelPressed]} numberOfLines={1}>
             {t(label)}
           </Text>
+          {icon && icon !== '' ? (
+            <>
+              <Spacer spacing={2} horizontal />
+              <MoreIcons
+                name={icon}
+                size={20}
+                color={isDisabled ? Theme.colors.darkBlue[200] : Theme.colors.purple[500]}
+              />
+            </>
+          ) : null}
         </View>
       )}
     </Pressable>
@@ -58,6 +73,7 @@ const createStyles = (isDisabled: boolean) =>
       justifyContent: 'center',
       alignItems: 'center',
       backgroundColor: 'transparent',
+      flexDirection: 'row',
     },
     label: {
       color: isDisabled ? Theme.colors.darkBlue[200] : Theme.colors.purple[500],
