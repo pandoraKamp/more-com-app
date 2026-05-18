@@ -12,6 +12,8 @@ import { getPriceDisplay, getTagKinds } from './reservationProductHelpers';
 import Spacer from '@components/Spacer';
 import SecondaryButton from '@components/buttons/SecondaryButton';
 import { TagBadge, PriceRow, productPartStyles } from './ReservationProductParts';
+import { MoreIcons } from '@components/icons';
+import ReservationImageView from './ReservationImageView';
 
 import { Theme } from '@theme';
 import type { StoreProduct } from '../../types/reservation';
@@ -30,6 +32,7 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
   const totalStock = productOptions.reduce((sum, o) => sum + o.quantity, 0);
   const [optionsVisible, setOptionsVisible] = useState(false);
   const [addedToCart, setAddedToCart] = useState(false);
+  const [showImage, setShowImage] = useState(false);
   const isExpired = useReservationStore((state) => state.isExpired);
 
   useEffect(() => {
@@ -83,6 +86,9 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
               <TagBadge key={tags[0]} kind={tags[0]} />
             </View>
           ) : null}
+          <Pressable style={styles.enlargeIcon} onPress={() => setShowImage(true)}>
+            <MoreIcons name={'zoom-in'} size={24} />
+          </Pressable>
         </View>
         <Spacer spacing={16} />
         <Text style={productPartStyles.productName} numberOfLines={1}>
@@ -103,7 +109,6 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
             {productOptions?.map((option, index) => (
               <React.Fragment key={option.id}>
                 <Pressable
-                  key={option.id}
                   style={({ pressed }) => [styles.optionContainer, pressed ? styles.pressedContainer : {}]}
                   onPress={handlePressOption}
                 >
@@ -123,6 +128,7 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
           </ScrollView>
         ) : null}
       </Pressable>
+      {showImage ? <ReservationImageView item={item} onClose={() => setShowImage(false)} /> : null}
     </ActionSheet>
   );
 });
@@ -176,5 +182,16 @@ const styles = StyleSheet.create({
   },
   soldOutLabel: {
     color: Theme.colors.darkBlue[200],
+  },
+  enlargeIcon: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    backgroundColor: Theme.colors.white,
+    borderRadius: 18,
+    height: 32,
+    width: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
