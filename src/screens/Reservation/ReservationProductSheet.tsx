@@ -1,11 +1,12 @@
 import React from 'react';
-import { forwardRef, useState } from 'react';
+import { forwardRef, useState, useEffect } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useT } from '@transifex/react';
 import Config from 'react-native-config';
 import FastImage from 'react-native-fast-image';
 import ActionSheet, { type ActionSheetRef } from 'react-native-actions-sheet';
 
+import { useReservationStore } from '@store';
 import { getPriceDisplay, getTagKinds } from './reservationProductHelpers';
 
 import Spacer from '@components/Spacer';
@@ -29,6 +30,13 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
   const totalStock = productOptions.reduce((sum, o) => sum + o.quantity, 0);
   const [optionsVisible, setOptionsVisible] = useState(false);
   const [addedToCart, setAddedToCart] = useState(false);
+  const isExpired = useReservationStore((state) => state.isExpired);
+
+  useEffect(() => {
+    if (isExpired) {
+      ref?.current?.hide();
+    }
+  }, [isExpired]);
 
   const handleAddToCart = () => {
     setAddedToCart(true);
@@ -99,10 +107,15 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
                   style={({ pressed }) => [styles.optionContainer, pressed ? styles.pressedContainer : {}]}
                   onPress={handlePressOption}
                 >
-                  <Text style={[styles.optionLabel, { flexShrink: 1 }]} numberOfLines={1}>
+                  <Text
+                    style={[styles.optionLabel, option?.quantity === 0 ? styles.soldOutLabel : {}, { flexShrink: 1 }]}
+                    numberOfLines={1}
+                  >
                     {option.name}
                   </Text>
-                  <Text style={styles.optionLabel}>{` - ${option.price}${currency}`}</Text>
+                  <Text
+                    style={[styles.optionLabel, option?.quantity === 0 ? styles.soldOutLabel : {}]}
+                  >{` - ${option.discountedPrice}${currency}`}</Text>
                 </Pressable>
                 {index < productOptions.length - 1 ? <Spacer spacing={4} /> : null}
               </React.Fragment>
@@ -160,5 +173,8 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.normal,
     includeFontPadding: false,
     lineHeight: 16,
+  },
+  soldOutLabel: {
+    color: Theme.colors.darkBlue[200],
   },
 });

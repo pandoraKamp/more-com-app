@@ -2,7 +2,7 @@ import type { ProductOption, StoreProduct } from '../../types/reservation';
 import { Theme } from '@theme';
 
 export const effectivePrice = (o: ProductOption): number =>
-  o.discountedPrice != null && o.discountedPrice !== 0 ? o.discountedPrice : o.price;
+  o.discountedPrice != null ? o.discountedPrice : o.price;
 
 export type PriceDisplay =
   | { kind: 'from'; lowest: number }

@@ -1,5 +1,5 @@
 import { useT } from '@transifex/react';
-import { Modal, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Config from 'react-native-config';
 import { useNavigation } from '@react-navigation/native';
 
@@ -26,33 +26,34 @@ const ReservationExpired = ({ visible }: Props) => {
     navigation.goBack();
   };
 
+  if (!visible) return null;
+
   return (
-    <Modal visible={visible} transparent animationType="fade">
-      <View style={styles.backdrop}>
-        <View style={styles.container}>
-          <MoreIcons name={'clock'} size={40} color={Theme.colors.orange[500]} />
-          <Spacer spacing={4} />
-          <Text style={styles.title}>{t('Reservation expired')}</Text>
-          <Spacer spacing={4} />
-          <Text style={styles.subtitle}>
-            {t(
-              'The time limit of your reservation has passed, so your reserved tickets are no longer on hold. Please make a new reservation to continue.',
-            )}
-          </Text>
-          <View style={styles.buttonContainer}>
-            <PrimaryButton primaryLabel={t('Start new reservation')} onPress={onPressStartNew} />
-          </View>
+    <View style={styles.backdrop}>
+      <View style={styles.container}>
+        <MoreIcons name={'clock'} size={40} color={Theme.colors.orange[500]} />
+        <Spacer spacing={4} />
+        <Text style={styles.title}>{t('Reservation expired')}</Text>
+        <Spacer spacing={4} />
+        <Text style={styles.subtitle}>
+          {t(
+            'The time limit of your reservation has passed, so your reserved tickets are no longer on hold. Please make a new reservation to continue.',
+          )}
+        </Text>
+        <View style={styles.buttonContainer}>
+          <PrimaryButton primaryLabel={t('Start new reservation')} onPress={onPressStartNew} />
         </View>
       </View>
-    </Modal>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   backdrop: {
-    flex: 1,
+    ...StyleSheet.absoluteFillObject,
     backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'flex-end',
+    zIndex: 9999,
   },
   container: {
     backgroundColor: 'white',
