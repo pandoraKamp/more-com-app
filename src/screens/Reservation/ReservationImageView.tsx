@@ -21,7 +21,7 @@ const ReservationImageView = ({ item, onClose }: ReservationImageViewProps) => {
   const { top } = useSafeAreaInsets();
 
   return (
-    <Modal style={{ backgroundColor: Theme.colors.white }} visible statusBarTranslucent>
+    <Modal style={{ backgroundColor: Theme.colors.white }} visible statusBarTranslucent animationType="slide">
       <GestureHandlerRootView style={styles.container}>
         <Zoomable isDoubleTapEnabled style={styles.zoomable}>
           <FastImage
