@@ -19,12 +19,14 @@ type ReservationStore = {
   ticketPersonData: Record<string, Record<string, string | boolean>>;
   countryCodes: CountryCode[];
   isExpired: boolean;
+  isAgeVerified: boolean;
   acceptedTerms: Record<number, boolean>;
   acceptedToS: boolean;
   acceptedReceiveUpdates: boolean;
 
   setReservationId: (id: string) => void;
   setIsExpired: (expired: boolean) => void;
+  setIsAgeVerified: (verified: boolean) => void;
   toggleTerm: (id: number) => void;
   toggleToS: () => void;
   toggleReceiveUpdates: () => void;
@@ -52,6 +54,7 @@ const initialState = {
   ticketPersonData: {} as Record<string, Record<string, string | boolean>>,
   countryCodes: [] as CountryCode[],
   isExpired: false,
+  isAgeVerified: false,
   acceptedTerms: {} as Record<number, boolean>,
   acceptedToS: false,
   acceptedReceiveUpdates: false,
@@ -65,6 +68,8 @@ export const useReservationStore = create<ReservationStore>()(
       setReservationId: (id) => set({ reservationId: id }),
 
       setIsExpired: (expired) => set({ isExpired: expired }),
+
+      setIsAgeVerified: (verified) => set({ isAgeVerified: verified }),
 
       toggleTerm: (id) =>
         set((state) => ({

@@ -14,6 +14,7 @@ import SecondaryButton from '@components/buttons/SecondaryButton';
 import { TagBadge, PriceRow, productPartStyles } from './ReservationProductParts';
 import { MoreIcons } from '@components/icons';
 import ReservationImageView from './ReservationImageView';
+import ReservationAgeVerificationSheet from './ReservationAgeVerificationSheet';
 
 import { Theme } from '@theme';
 import type { StoreProduct } from '../../types/reservation';
@@ -34,6 +35,9 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
   const [addedToCart, setAddedToCart] = useState(false);
   const [showImage, setShowImage] = useState(false);
   const isExpired = useReservationStore((state) => state.isExpired);
+  const isAgeVerified = useReservationStore((state) => state.isAgeVerified);
+  const setIsAgeVerified = useReservationStore((state) => state.setIsAgeVerified);
+  const [showAgeVerification, setShowAgeVerification] = useState(false);
 
   useEffect(() => {
     if (isExpired) {
@@ -46,12 +50,30 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
     setTimeout(() => ref?.current?.hide(), 1000);
   };
 
-  const handlePressAdd = () => {
+  const proceedWithAdd = () => {
     if (productOptions?.length > 1) {
       setOptionsVisible(true);
       return;
     }
     handleAddToCart();
+  };
+
+  const handlePressAdd = () => {
+    if (item.isAgeRestricted && !isAgeVerified) {
+      setShowAgeVerification(true);
+      return;
+    }
+    proceedWithAdd();
+  };
+
+  const handleAgeConfirmed = () => {
+    setIsAgeVerified(true);
+    setShowAgeVerification(false);
+    proceedWithAdd();
+  };
+
+  const handleAgeDeclined = () => {
+    setShowAgeVerification(false);
   };
 
   const handlePressOption = () => {
@@ -66,68 +88,76 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
   return (
     <ActionSheet
       ref={ref}
-      gestureEnabled={true}
+      gestureEnabled={!showAgeVerification}
       indicatorStyle={styles.indicator}
       onOpen={() => {
         setAddedToCart(false);
         setOptionsVisible(false);
+        setShowAgeVerification(false);
       }}
     >
-      <Pressable style={styles.container} onPress={handleDismiss}>
-        <Text style={styles.title}>{t('Select product')}</Text>
-        <Spacer spacing={24} />
-        <View>
-          <FastImage
-            source={{ uri: `${Config.BASE_URL_HOME_API}${item.images[0]?.imageUrl}` }}
-            style={{ width: imageSize, height: imageSize, borderRadius: 8 }}
-          />
-          {tags.length > 0 ? (
-            <View style={productPartStyles.tagStack}>
-              <TagBadge key={tags[0]} kind={tags[0]} />
-            </View>
-          ) : null}
-          <Pressable style={styles.enlargeIcon} onPress={() => setShowImage(true)}>
-            <MoreIcons name={'zoom-in'} size={24} />
-          </Pressable>
-        </View>
-        <Spacer spacing={16} />
-        <Text style={productPartStyles.productName} numberOfLines={1}>
-          {item.name}
-        </Text>
-        <Spacer spacing={4} />
-        <PriceRow display={priceDisplay} currency={currency} />
-        <Spacer spacing={24} />
-        <SecondaryButton
-          label={addedToCart ? t('Added') : t('Add')}
-          onPress={handlePressAdd}
-          outline
-          isDisabled={addedToCart || totalStock === 0}
-          icon={addedToCart ? 'success' : ''}
+      {showAgeVerification ? (
+        <ReservationAgeVerificationSheet
+          onConfirm={handleAgeConfirmed}
+          onDecline={handleAgeDeclined}
         />
-        {optionsVisible ? (
-          <ScrollView style={styles.productOptions}>
-            {productOptions?.map((option, index) => (
-              <React.Fragment key={option.id}>
-                <Pressable
-                  style={({ pressed }) => [styles.optionContainer, pressed ? styles.pressedContainer : {}]}
-                  onPress={handlePressOption}
-                >
-                  <Text
-                    style={[styles.optionLabel, option?.quantity === 0 ? styles.soldOutLabel : {}, { flexShrink: 1 }]}
-                    numberOfLines={1}
+      ) : (
+        <Pressable style={styles.container} onPress={handleDismiss}>
+          <Text style={styles.title}>{t('Select product')}</Text>
+          <Spacer spacing={24} />
+          <View>
+            <FastImage
+              source={{ uri: `${Config.BASE_URL_HOME_API}${item.images[0]?.imageUrl}` }}
+              style={{ width: imageSize, height: imageSize, borderRadius: 8 }}
+            />
+            {tags.length > 0 ? (
+              <View style={productPartStyles.tagStack}>
+                <TagBadge key={tags[0]} kind={tags[0]} />
+              </View>
+            ) : null}
+            <Pressable style={styles.enlargeIcon} onPress={() => setShowImage(true)}>
+              <MoreIcons name={'zoom-in'} size={24} />
+            </Pressable>
+          </View>
+          <Spacer spacing={16} />
+          <Text style={productPartStyles.productName} numberOfLines={1}>
+            {item.name}
+          </Text>
+          <Spacer spacing={4} />
+          <PriceRow display={priceDisplay} currency={currency} />
+          <Spacer spacing={24} />
+          <SecondaryButton
+            label={addedToCart ? t('Added') : t('Add')}
+            onPress={handlePressAdd}
+            outline
+            isDisabled={addedToCart || totalStock === 0}
+            icon={addedToCart ? 'success' : ''}
+          />
+          {optionsVisible ? (
+            <ScrollView style={styles.productOptions}>
+              {productOptions?.map((option, index) => (
+                <React.Fragment key={option.id}>
+                  <Pressable
+                    style={({ pressed }) => [styles.optionContainer, pressed ? styles.pressedContainer : {}]}
+                    onPress={handlePressOption}
                   >
-                    {option.name}
-                  </Text>
-                  <Text
-                    style={[styles.optionLabel, option?.quantity === 0 ? styles.soldOutLabel : {}]}
-                  >{` - ${option.discountedPrice}${currency}`}</Text>
-                </Pressable>
-                {index < productOptions.length - 1 ? <Spacer spacing={4} /> : null}
-              </React.Fragment>
-            ))}
-          </ScrollView>
-        ) : null}
-      </Pressable>
+                    <Text
+                      style={[styles.optionLabel, option?.quantity === 0 ? styles.soldOutLabel : {}, { flexShrink: 1 }]}
+                      numberOfLines={1}
+                    >
+                      {option.name}
+                    </Text>
+                    <Text
+                      style={[styles.optionLabel, option?.quantity === 0 ? styles.soldOutLabel : {}]}
+                    >{` - ${option.discountedPrice}${currency}`}</Text>
+                  </Pressable>
+                  {index < productOptions.length - 1 ? <Spacer spacing={4} /> : null}
+                </React.Fragment>
+              ))}
+            </ScrollView>
+          ) : null}
+        </Pressable>
+      )}
       {showImage ? <ReservationImageView item={item} onClose={() => setShowImage(false)} /> : null}
     </ActionSheet>
   );
