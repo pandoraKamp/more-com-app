@@ -73,6 +73,23 @@ post_install do |installer|
    FileUtils.mkdir_p(public_yoga_headers) unless Dir.exist?(public_yoga_headers)
    system("rsync -a #{private_yoga_headers}/ #{public_yoga_headers}")
 
+   # Fix fmt v11 consteval errors with Xcode 26+ Apple Clang.
+   # FMT_USE_CONSTEVAL=1 causes "call to consteval function is not a constant expression" errors.
+   fmt_base_h = "#{installer.sandbox.root}/fmt/include/fmt/base.h"
+   if File.exist?(fmt_base_h)
+     begin
+       system "chmod +w #{fmt_base_h}"
+       contents = File.read(fmt_base_h)
+       modified = contents.gsub(
+         /\/\/ Detect consteval.*?#endif\n/m,
+         "// Detect consteval -- disabled for Apple Clang (broken in Xcode 26+)\n#define FMT_USE_CONSTEVAL 0\n"
+       )
+       File.write(fmt_base_h, modified) if modified != contents
+     rescue => e
+       Pod::UI.warn "Failed to patch fmt base.h: #{e.message}"
+     end
+   end
+
    # Modify RCT-Folly Portability.h to disable coroutines (your tweak)
    Dir.glob(installer.sandbox.root + "RCT-Folly/folly/Portability.h") do |file|
      begin
