@@ -4,26 +4,36 @@ import { useT } from '@transifex/react';
 import Config from 'react-native-config';
 import { MoreIcons } from '@components/icons';
 
-import { useNearbyEvents } from '../../hooks/useNearbyEvents';
 import { useEventStore, useUserStore } from '@store';
 import { Theme } from '@theme';
 import Spacer from '@components/Spacer';
 import HomeCard from './HomeCard';
 import FastImage from 'react-native-fast-image';
 
+type NearbyEvent = {
+  eventId: number;
+  distance: number;
+  venueId: number;
+  venueName: string;
+  latitude: number;
+  longitude: number;
+};
+
 type NearbyEventsSectionProps = {
   onPressHeart: (id: number) => void;
   isLoading: boolean;
+  nearbyEvents: NearbyEvent[];
+  loading: boolean;
+  hasLocationPermission: boolean | null;
 };
 
 const left_blur = require('../../../assets/images/left_blur.png');
 const right_blur = require('../../../assets/images/right_blur.png');
 
 const NearbyEventsSection = (props: NearbyEventsSectionProps) => {
-  const { onPressHeart, isLoading: eventsLoading } = props;
+  const { onPressHeart, isLoading: eventsLoading, nearbyEvents, loading, hasLocationPermission } = props;
   const { selectedLanguage, selectedCountry } = useUserStore();
   const { events, favourites } = useEventStore();
-  const { nearbyEvents, loading, hasLocationPermission } = useNearbyEvents();
 
   const renderItem = useCallback(
     ({ item }: { item: string }) => {
@@ -77,7 +87,7 @@ const NearbyEventsSection = (props: NearbyEventsSectionProps) => {
           <Separator />
           <HomeCard isLoading={true} />
         </View>
-        <Spacer spacing={24} />
+        <Spacer spacing={16} />
       </>
     );
   }
@@ -103,8 +113,9 @@ const NearbyEventsSection = (props: NearbyEventsSectionProps) => {
         ItemSeparatorComponent={Separator}
         ListFooterComponent={HeaderFooter}
         ListHeaderComponent={HeaderFooter}
+        contentContainerStyle={{ paddingBottom: 8 }}
       />
-      <Spacer spacing={24} />
+      <Spacer spacing={16} />
     </>
   );
 };

@@ -8,7 +8,6 @@ import { useNearbyEvents } from '../../hooks/useNearbyEvents';
 import NearbyEventsSection from './NearbyEventsSection';
 import HomeSectionHeader from './HomeSectionHeader';
 import NearbyEventsNoPermissions from './NearbyEventsNoPermissions';
-import Spacer from '@components/Spacer';
 
 type NearbyEventsWrapperProps = {
   onPressHeart: (id: number) => void;
@@ -37,13 +36,19 @@ const NearbyEventsWrapper = ({ onPressHeart, isLoading }: NearbyEventsWrapperPro
   };
 
   // If permission is granted and loading, show skeleton
-  if (hasLocationPermission && (loading || isLoading)) {
+  if (loading || isLoading) {
     return (
       <>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: isLoading ? -16 : 0 }}>
           <HomeSectionHeader id="nearby" title={t('Near me')} isLoading={true} />
         </View>
-        <NearbyEventsSection onPressHeart={onPressHeart} isLoading={true} />
+        <NearbyEventsSection
+          onPressHeart={onPressHeart}
+          isLoading={true}
+          nearbyEvents={nearbyEvents}
+          loading={loading}
+          hasLocationPermission={hasLocationPermission}
+        />
       </>
     );
   }
@@ -64,7 +69,13 @@ const NearbyEventsWrapper = ({ onPressHeart, isLoading }: NearbyEventsWrapperPro
         <HomeSectionHeader id="nearby" title={t('Near me')} isLoading={false} />
         <LottieView loop={false} autoPlay={false} source={marker} style={styles.marker} ref={lottieRef} />
       </View>
-      <NearbyEventsSection onPressHeart={onPressHeart} isLoading={false} />
+      <NearbyEventsSection
+        onPressHeart={onPressHeart}
+        isLoading={false}
+        nearbyEvents={nearbyEvents}
+        loading={loading}
+        hasLocationPermission={hasLocationPermission}
+      />
     </>
   );
 };

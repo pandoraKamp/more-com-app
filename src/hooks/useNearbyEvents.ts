@@ -44,6 +44,11 @@ const haversineDistance = (lat1: number, lon1: number, lat2: number, lon2: numbe
   return R * c;
 };
 
+// Stop retrying once the user has denied the GPS/location precision dialog
+let locationServicesDenied = false;
+// Prevent concurrent getCurrentPosition calls (useFocusEffect fires multiple times)
+let locationRequestInFlight = false;
+
 export const useNearbyEvents = (): UseNearbyEventsReturn => {
   const [nearbyEvents, setNearbyEvents] = useState<NearbyEvent[]>([]);
   const [loading, setLoading] = useState(true);
@@ -69,17 +74,21 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
 
   // Request location permission
   const requestPermission = async (): Promise<void> => {
+    // Claim the lock immediately so AppState/focus events during the permission flow don't sneak in
+    locationRequestInFlight = true;
     setRequestingPermission(true);
     const { requestLocationPermission } = require('../helpers/permissions');
     return new Promise((resolve) => {
       requestLocationPermission(
         async () => {
+          locationServicesDenied = false;
           setHasLocationPermission(true);
           await getUserLocation();
           setRequestingPermission(false);
           resolve();
         },
         () => {
+          locationRequestInFlight = false;
           setHasLocationPermission(false);
           setRequestingPermission(false);
           resolve();
@@ -91,10 +100,13 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
 
   // Get user location
   const getUserLocation = async (): Promise<void> => {
+    console.log(`[NearbyEvents] getUserLocation — denied=${locationServicesDenied}`);
+    locationRequestInFlight = true;
     setLoading(true);
     try {
       Geolocation.getCurrentPosition(
         (position) => {
+          locationRequestInFlight = false;
           const location = {
             latitude: Number(position.coords.latitude),
             longitude: Number(position.coords.longitude),
@@ -103,8 +115,13 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
           setError(null);
         },
         (err) => {
-          console.error('Error getting location:', err);
-          setError('Unable to get your location');
+          locationRequestInFlight = false;
+          if (err.code === 2) {
+            locationServicesDenied = true;
+            setHasLocationPermission(false);
+          } else {
+            setError('Unable to get your location');
+          }
           setLoading(false);
         },
         { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 },
@@ -127,43 +144,51 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
     // Incrementally widen search radius until we have enough events or hit max radius
     while (foundEvents.length < MIN_EVENTS && currentRadius <= MAX_RADIUS_KM) {
       // Map events to their venues with distances
-      const eventsWithDistance = events.ids
-        .map((eventId: any) => {
-          const event = eventsById[eventId];
-          if (!event) {
-            return null;
-          }
+      const eventsWithDistance = events.ids.flatMap((eventId: any) => {
+        const event = eventsById[eventId];
+        if (!event) {
+          return [];
+        }
 
-          // Get venue ID from the event - it should be in event.venueId
-          const venueId = event.venueId;
-          if (!venueId) {
-            return null;
-          }
+        return event?.venueIds
+          ?.map((venueId: number) => {
+            if (!venueId) {
+              return null;
+            }
 
-          const venue = venuesById[venueId];
-          if (!venue) {
-            return null;
-          }
+            const venue = venuesById[venueId];
+            if (!venue) {
+              return null;
+            }
 
-          if (!venue.latitude || !venue.longitude) {
-            return null;
-          }
+            if (!venue.latitude || !venue.longitude) {
+              return null;
+            }
 
-          const distance = haversineDistance(location.latitude, location.longitude, venue.latitude, venue.longitude);
-
-          return {
-            eventId: Number(eventId),
-            distance,
-            venueId: venue.id,
-            venueName: venue.name,
-            latitude: venue.latitude,
-            longitude: venue.longitude,
-          };
-        })
-        .filter((item: any): item is NearbyEvent => item !== null);
-
+            const distance = haversineDistance(location.latitude, location.longitude, venue.latitude, venue.longitude);
+            return {
+              eventId: Number(eventId),
+              distance,
+              venueId: venue.id,
+              venueName: venue.name,
+              latitude: venue.latitude,
+              longitude: venue.longitude,
+            };
+          })
+          .filter((item: any): item is NearbyEvent => item !== null);
+      });
       // Filter by current radius
-      foundEvents = eventsWithDistance.filter((event: any) => event.distance <= currentRadius);
+      const eventsInRadius = eventsWithDistance.filter((event) => event.distance <= currentRadius);
+
+      // Deduplicate: keep only the closest venue for each event
+      const eventMap = new Map<number, NearbyEvent>();
+      for (const event of eventsInRadius) {
+        const existing = eventMap.get(event.eventId);
+        if (!existing || event.distance < existing.distance) {
+          eventMap.set(event.eventId, event);
+        }
+      }
+      foundEvents = Array.from(eventMap.values());
 
       // If we don't have enough events, increase radius
       if (foundEvents.length < MIN_EVENTS) {
@@ -187,8 +212,22 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
 
   // Function to fetch and update location if changed
   const updateLocationIfChanged = useCallback(async () => {
+    console.log(
+      `[NearbyEvents] updateLocationIfChanged — denied=${locationServicesDenied}, inFlight=${locationRequestInFlight}`,
+    );
+    if (locationServicesDenied) {
+      console.log('[NearbyEvents] skipping — locationServicesDenied');
+      return;
+    }
+    if (locationRequestInFlight) {
+      console.log('[NearbyEvents] skipping — inFlight');
+      return;
+    }
+    locationRequestInFlight = true;
     const granted = await checkPermission();
+    console.log(`[NearbyEvents] permission=${granted}`);
     if (granted) {
+      console.log('[NearbyEvents] calling getCurrentPosition');
       Geolocation.getCurrentPosition(
         (position) => {
           const newLocation = {
@@ -202,21 +241,30 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
             Math.abs(userLocation.latitude - newLocation.latitude) > 0.0001 ||
             Math.abs(userLocation.longitude - newLocation.longitude) > 0.0001;
 
+          locationRequestInFlight = false;
           if (locationChanged) {
             setUserLocation(newLocation);
             setError(null);
           } else {
             console.log('[NearbyEvents] Location unchanged, skipping recalculation');
+            setLoading(false);
           }
         },
         (err) => {
-          console.error('Error getting location:', err);
-          setError('Unable to get your location');
+          console.log(`[NearbyEvents] getCurrentPosition error code=${err.code}, denied=${locationServicesDenied}`);
+          locationRequestInFlight = false;
+          if (err.code === 2) {
+            locationServicesDenied = true;
+            setHasLocationPermission(false);
+          } else {
+            setError('Unable to get your location');
+          }
           setLoading(false);
         },
         { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 },
       );
     } else {
+      locationRequestInFlight = false;
       setLoading(false);
     }
   }, [userLocation]);
@@ -224,6 +272,7 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
   // Check location when screen comes into focus
   useFocusEffect(
     useCallback(() => {
+      console.log('[NearbyEvents] screen focused');
       updateLocationIfChanged();
     }, [updateLocationIfChanged]),
   );

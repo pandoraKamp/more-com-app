@@ -133,8 +133,9 @@ const HomeArtsSection = (props: HomeSectionProps) => {
         ListHeaderComponent={HeaderFooter}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfigRef.current}
+        contentContainerStyle={{ paddingVertical: 8 }}
       />
-      <Spacer spacing={24} />
+      <Spacer spacing={16} />
     </>
   );
 };

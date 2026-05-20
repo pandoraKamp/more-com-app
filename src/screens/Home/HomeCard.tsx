@@ -1,14 +1,17 @@
 import { StyleSheet, Text, View, Pressable } from 'react-native';
 import FastImage from 'react-native-fast-image';
+import LottieView from 'lottie-react-native';
+import { useEffect, useMemo, memo, useRef, useState } from 'react';
+import SkeletonContent from 'react-native-skeleton-content-nonexpo';
+import { useNavigation } from '@react-navigation/native';
+import Haptics from '@mhpdev/react-native-haptics';
+
+import { getEventDate } from '../../mappings/getEvents';
+import { useAuthStore, useEventStore, useUserStore } from '@store';
+
+import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
-import Spacer from '@components/Spacer';
-import { MoreIcons } from '@components/icons';
-import SkeletonContent from 'react-native-skeleton-content-nonexpo';
-import { useEventStore, useUserStore } from '@store';
-import { useNavigation } from '@react-navigation/native';
-import { useMemo, memo } from 'react';
-import { getEventDate } from '../../mappings/getEvents';
 
 type HomeCardProps = {
   id?: number;
@@ -23,13 +26,32 @@ type HomeCardProps = {
   onBannerClick?: (eventTitle: string, url: string) => void;
 };
 
+const favouriteAnimation = require('../../../assets/animations/Favourite.json');
+const unFavouriteAnimation = require('../../../assets/animations/Unfavourite.json');
+
 const HomeCard = (props: HomeCardProps) => {
   const { id, imageUrl, title, dates, venue, isFavorite, isLoading, url, onPressHeart, onBannerClick } = props;
   const { venues } = useEventStore();
+  const { isAuthenticated } = useAuthStore();
   const { fontScale, selectedLanguage, setCurrentUrl } = useUserStore();
   const navigation = useNavigation();
   const placeholderImage = require('../../../assets/images/placeholder.png');
   const date = useMemo(() => getEventDate(dates, selectedLanguage.code), [dates, selectedLanguage.code]);
+  const lottieRef = useRef<LottieView>(null);
+  const isPlayingRef = useRef(false);
+  const [lottieSource, setLottieSource] = useState(() => (isFavorite ? unFavouriteAnimation : favouriteAnimation));
+
+  useEffect(() => {
+    if (!isPlayingRef.current) {
+      setLottieSource(isFavorite ? unFavouriteAnimation : favouriteAnimation);
+    }
+  }, [isFavorite]);
+
+  useEffect(() => {
+    if (!isPlayingRef.current) {
+      lottieRef.current?.reset();
+    }
+  }, [lottieSource]);
 
   const handleCardPress = () => {
     if (url && title) {
@@ -47,11 +69,11 @@ const HomeCard = (props: HomeCardProps) => {
       layout={[
         { key: 'image', width: 223, height: 127, borderRadius: 8 },
         { key: 'spacer', width: 0, height: 8, borderRadius: 8 },
-        { key: 'title', width: 223, height: 18, borderRadius: 8 },
+        { key: 'title', width: 223, height: 18, borderRadius: 4 },
         { key: 'spacer1', width: 0, height: 26, borderRadius: 8 },
-        { key: 'caption1', width: 223, height: 12, borderRadius: 8 },
+        { key: 'caption1', width: 223, height: 12, borderRadius: 4 },
         { key: 'spacer2', width: 0, height: 4, borderRadius: 8 },
-        { key: 'caption2', width: 223, height: 12, borderRadius: 8 },
+        { key: 'caption2', width: 223, height: 12, borderRadius: 4 },
       ]}
     />
   ) : (
@@ -63,13 +85,26 @@ const HomeCard = (props: HomeCardProps) => {
       <Pressable
         style={[styles.favoriteButton, { height: 24 * fontScale, width: 24 * fontScale, borderRadius: 12 * fontScale }]}
         hitSlop={{ top: 22, bottom: 22, left: 22, right: 22 }}
-        onPress={() => onPressHeart(id)}
+        onPress={() => {
+          if (!isAuthenticated || isPlayingRef.current) return;
+          isPlayingRef.current = true;
+          !isFavorite && Haptics.impact('heavy');
+          lottieRef.current?.play();
+          onPressHeart(id);
+        }}
       >
         <View style={styles.heart}>
-          <MoreIcons
-            name={isFavorite ? 'filled_heart' : 'heart'}
-            size={12 * fontScale}
-            color={isFavorite ? Theme.colors.purple[500] : Theme.colors.darkBlue[900]}
+          <LottieView
+            ref={lottieRef}
+            source={lottieSource}
+            autoPlay={false}
+            loop={false}
+            style={{ height: fontScale > 1.2 ? 24 * fontScale : 24, width: fontScale > 1.2 ? 24 * fontScale : 24 }}
+            onAnimationFinish={() => {
+              isPlayingRef.current = false;
+              setLottieSource(isFavorite ? unFavouriteAnimation : favouriteAnimation);
+              lottieRef.current?.reset();
+            }}
           />
         </View>
       </Pressable>

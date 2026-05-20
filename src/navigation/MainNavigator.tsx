@@ -1,5 +1,5 @@
 /* eslint-disable react/no-unstable-nested-components */
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { Platform, StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -14,6 +14,7 @@ import { useAuthStore, useEventStore } from '@store';
 import { safeNavigate } from '../helpers/safeNavigation';
 import { navigationRef } from '../helpers/navigationTracking';
 import { logUserAction } from '../helpers/breadcrumbs';
+import useRemoteConfig from '../hooks/useRemoteConfig';
 
 // Screens
 import LoginPromptScreen from '@screens/LoginPromptScreen';
@@ -32,6 +33,7 @@ import OrderDetailsScreen from '@screens/OrderDetails/OrderDetailsScreen';
 
 //Components
 import ProfileBottomNavigationButton from '@screens/Profile/ProfileBottomNavigationButton';
+import UpdateModal from '@screens/Home/UpdateModal';
 
 // Constants
 import { PROFILE_ROUTES } from '../constants/routes';
@@ -124,6 +126,8 @@ export default function MainNavigator() {
   const insets = useSafeAreaInsets();
   const { isAuthenticated } = useAuthStore();
   const prevAuthRef = React.useRef(isAuthenticated);
+  const { shouldPromptUpdate, isInitialized: isRemoteConfigInitialized } = useRemoteConfig();
+  const { shouldPrompt } = useMemo(() => shouldPromptUpdate(), [shouldPromptUpdate, isRemoteConfigInitialized]);
 
   // Reset OrdersStack navigation when auth state changes
   // This clears stale OrderDetailsScreen from guest session after login
@@ -213,208 +217,211 @@ export default function MainNavigator() {
   };
 
   return (
-    <Tab.Navigator
-      id="MainTabs"
-      initialRouteName="Home"
-      screenOptions={({ route }) => ({
-        tabBarHideOnKeyboard: true,
-        // Freeze inactive screens to prevent ScreenStack.onUpdate crashes on Android
-        freezeOnBlur: true,
-        tabBarStyle: [
-          styles.tabBarContainer,
-          tabBarVisibility(route, isAuthenticated),
-          { height: Platform.OS === 'ios' ? 88 : 52 + insets.bottom },
-        ],
-        tabBarItemStyle: styles.itemContainer,
-        tabBarActiveTintColor: Theme.colors.purple[500],
-        tabBarInactiveTintColor: Theme.colors.grey[700],
-        tabBarLabel: ({ color, children }) => (
-          <Text style={[styles.label, { color }]} numberOfLines={1} allowFontScaling={false}>
-            {children}
-          </Text>
-        ),
-        headerShown: false,
-      })}
-    >
-      <Tab.Screen
-        name="HomeStack"
-        component={HomeStack}
-        options={{
-          title: t('Home'),
-          tabBarIcon: ({ color }) => <MoreIcons name="home" size={32} color={color} />,
-        }}
-        listeners={({ navigation }: any) => ({
-          tabPress: (e: any) => {
-            // Always prevent default and handle navigation ourselves for consistency
-            e.preventDefault();
+    <>
+      <Tab.Navigator
+        id="MainTabs"
+        initialRouteName="Home"
+        screenOptions={({ route }) => ({
+          tabBarHideOnKeyboard: true,
+          // Freeze inactive screens to prevent ScreenStack.onUpdate crashes on Android
+          freezeOnBlur: true,
+          tabBarStyle: [
+            styles.tabBarContainer,
+            tabBarVisibility(route, isAuthenticated),
+            { height: Platform.OS === 'ios' ? 88 : 52 + insets.bottom },
+          ],
+          tabBarItemStyle: styles.itemContainer,
+          tabBarActiveTintColor: Theme.colors.purple[500],
+          tabBarInactiveTintColor: Theme.colors.grey[700],
+          tabBarLabel: ({ color, children }) => (
+            <Text style={[styles.label, { color }]} numberOfLines={1} allowFontScaling={false}>
+              {children}
+            </Text>
+          ),
+          headerShown: false,
+        })}
+      >
+        <Tab.Screen
+          name="HomeStack"
+          component={HomeStack}
+          options={{
+            title: t('Home'),
+            tabBarIcon: ({ color }) => <MoreIcons name="home" size={32} color={color} />,
+          }}
+          listeners={({ navigation }: any) => ({
+            tabPress: (e: any) => {
+              // Always prevent default and handle navigation ourselves for consistency
+              e.preventDefault();
 
-            // Emit event immediately for responsive feedback
-            navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: 'HomeStack' });
+              // Emit event immediately for responsive feedback
+              navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: 'HomeStack' });
 
-            // Defer expensive state inspection and navigation to next animation frame
-            // This prevents UI lag by moving the work off the critical render path
-            requestAnimationFrame(() => {
-              try {
-                const state = navigation.getState();
-                const homeRoute = state?.routes?.find((r: any) => r.name === 'HomeStack');
-                const homeStackRoutes = homeRoute?.state?.routes;
-                const hasMultipleScreens = homeStackRoutes && homeStackRoutes.length > 1;
-
-                // Always navigate to ensure tab switches, but reset to Home if needed
-                safeNavigate(navigation, 'HomeStack', hasMultipleScreens ? { screen: 'Home' } : undefined, {
-                  skipFocusCheck: true,
-                });
-              } catch (error) {
-                console.error('Error in home tab navigation:', error);
-                // Fallback: attempt basic navigation
+              // Defer expensive state inspection and navigation to next animation frame
+              // This prevents UI lag by moving the work off the critical render path
+              requestAnimationFrame(() => {
                 try {
-                  navigation.navigate('HomeStack');
-                } catch (fallbackError) {
-                  console.error('Fallback navigation failed:', fallbackError);
+                  const state = navigation.getState();
+                  const homeRoute = state?.routes?.find((r: any) => r.name === 'HomeStack');
+                  const homeStackRoutes = homeRoute?.state?.routes;
+                  const hasMultipleScreens = homeStackRoutes && homeStackRoutes.length > 1;
+
+                  // Always navigate to ensure tab switches, but reset to Home if needed
+                  safeNavigate(navigation, 'HomeStack', hasMultipleScreens ? { screen: 'Home' } : undefined, {
+                    skipFocusCheck: true,
+                  });
+                } catch (error) {
+                  console.error('Error in home tab navigation:', error);
+                  // Fallback: attempt basic navigation
+                  try {
+                    navigation.navigate('HomeStack');
+                  } catch (fallbackError) {
+                    console.error('Fallback navigation failed:', fallbackError);
+                  }
                 }
-              }
-            });
-          },
-        })}
-      />
-      <Tab.Screen
-        name="FavouritesStack"
-        component={FavouritesStack}
-        options={{
-          title: t('Favourites'),
-          tabBarIcon: ({ color }) => <MoreIcons name="heart1" size={32} color={color} />,
-        }}
-        listeners={({ navigation, route }: any) => ({
-          tabPress: (e: any) => {
-            // Emit custom event
-            navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: route.name });
-          },
-        })}
-      />
-      <Tab.Screen
-        name="SearchStack"
-        component={SearchStack}
-        listeners={({ navigation, route }) => ({
-          tabPress: (e) => {
-            e.preventDefault();
-            safeNavigate(
-              navigation,
-              'SearchStack',
-              {
-                screen: 'Search',
-              },
-              { skipFocusCheck: true },
-            );
-            navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: route.name });
-          },
-        })}
-        options={{
-          title: t('Search'),
-          tabBarIcon: ({ color }) => <MoreIcons name="main-search" size={32} color={color} />,
-        }}
-      />
-      <Tab.Screen
-        name="OrdersStack"
-        component={OrdersStack}
-        options={{
-          title: t('Orders'),
-          tabBarIcon: ({ color }) => <MoreIcons name="ticket" size={32} color={color} />,
-        }}
-        listeners={({ navigation, route }: any) => ({
-          tabPress: (e: any) => {
-            // Log Orders tab press for crash monitoring
-            logUserAction('Tapped Orders tab', { tab: 'Orders' });
-
-            // Get current navigation state
-            const state = navigation.getState();
-            const ordersRouteIndex = state.routes.findIndex((r: any) => r.name === 'OrdersStack');
-            const ordersRoute = state.routes[ordersRouteIndex];
-            const ordersStackRoutes = ordersRoute?.state?.routes;
-            const ordersStackIndex = ordersRoute?.state?.index ?? 0;
-            const currentRoute = ordersStackRoutes?.[ordersStackIndex];
-
-            // Determine the correct root screen based on auth state
-            const rootScreen = isAuthenticated ? 'Orders' : 'Login';
-
-            // Check if we need to reset:
-            // 1. No routes in stack yet
-            // 2. Multiple screens stacked
-            // 3. Current route is not the correct root screen (handles stale state after login/logout)
-            const hasCorrectRootScreen = ordersStackRoutes?.some((r: any) => r.name === rootScreen);
-            const hasMultipleScreens = ordersStackRoutes && ordersStackRoutes.length > 1;
-            const isNotOnRootScreen = currentRoute && currentRoute.name !== rootScreen;
-            const shouldReset = !hasCorrectRootScreen || hasMultipleScreens || isNotOnRootScreen;
-
-            if (shouldReset) {
+              });
+            },
+          })}
+        />
+        <Tab.Screen
+          name="FavouritesStack"
+          component={FavouritesStack}
+          options={{
+            title: t('Favourites'),
+            tabBarIcon: ({ color }) => <MoreIcons name="heart1" size={32} color={color} />,
+          }}
+          listeners={({ navigation, route }: any) => ({
+            tabPress: (e: any) => {
+              // Emit custom event
+              navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: route.name });
+            },
+          })}
+        />
+        <Tab.Screen
+          name="SearchStack"
+          component={SearchStack}
+          listeners={({ navigation, route }) => ({
+            tabPress: (e) => {
               e.preventDefault();
-
-              // Use CommonActions.reset to properly clear stale navigation state
-              // This ensures OrderDetailsScreen from guest session is removed after login
-              navigation.dispatch(
-                CommonActions.reset({
-                  index: ordersRouteIndex,
-                  routes: state.routes.map((r: any, index: number) => {
-                    if (index === ordersRouteIndex) {
-                      return {
-                        ...r,
-                        state: {
-                          index: 0,
-                          routes: [{ name: rootScreen }],
-                        },
-                      };
-                    }
-                    return r;
-                  }),
-                }),
-              );
-            }
-
-            navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: route.name });
-          },
-        })}
-      />
-      <Tab.Screen
-        name="ProfileStack"
-        component={ProfileStack}
-        options={{
-          title: t('Profile'),
-          tabBarIcon: ({ color }) => <ProfileBottomNavigationButton color={color} />,
-        }}
-        listeners={({ navigation }: any) => ({
-          tabPress: (e: any) => {
-            const state = navigation.getState();
-            const profileRoute = state.routes.find((r: any) => r.name === 'ProfileStack');
-
-            // Check if we're currently NOT on the Profile root screen
-            // This handles:
-            // 1. Deep links that set NotificationDetailsScreen as the only route (cold start)
-            // 2. Normal navigation that stacks screens on top of Profile (warm start)
-            const profileStackRoutes = profileRoute?.state?.routes;
-
-            // Check if Profile screen is not in the stack at all, or if we have nested screens
-            const hasProfileScreen = profileStackRoutes?.some((route: any) => route.name === PROFILE_ROUTES.PROFILE);
-            const hasMultipleScreens = profileStackRoutes && profileStackRoutes.length > 1;
-            const shouldReset = !hasProfileScreen || hasMultipleScreens;
-
-            if (shouldReset) {
-              e.preventDefault();
-
-              // Navigate to ProfileStack and reset to Profile screen using safe navigation
               safeNavigate(
                 navigation,
-                'ProfileStack',
+                'SearchStack',
                 {
-                  screen: PROFILE_ROUTES.PROFILE,
+                  screen: 'Search',
                 },
                 { skipFocusCheck: true },
               );
-            }
+              navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: route.name });
+            },
+          })}
+          options={{
+            title: t('Search'),
+            tabBarIcon: ({ color }) => <MoreIcons name="main-search" size={32} color={color} />,
+          }}
+        />
+        <Tab.Screen
+          name="OrdersStack"
+          component={OrdersStack}
+          options={{
+            title: t('Orders'),
+            tabBarIcon: ({ color }) => <MoreIcons name="ticket" size={32} color={color} />,
+          }}
+          listeners={({ navigation, route }: any) => ({
+            tabPress: (e: any) => {
+              // Log Orders tab press for crash monitoring
+              logUserAction('Tapped Orders tab', { tab: 'Orders' });
 
-            navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: 'ProfileStack' });
-          },
-        })}
-      />
-    </Tab.Navigator>
+              // Get current navigation state
+              const state = navigation.getState();
+              const ordersRouteIndex = state.routes.findIndex((r: any) => r.name === 'OrdersStack');
+              const ordersRoute = state.routes[ordersRouteIndex];
+              const ordersStackRoutes = ordersRoute?.state?.routes;
+              const ordersStackIndex = ordersRoute?.state?.index ?? 0;
+              const currentRoute = ordersStackRoutes?.[ordersStackIndex];
+
+              // Determine the correct root screen based on auth state
+              const rootScreen = isAuthenticated ? 'Orders' : 'Login';
+
+              // Check if we need to reset:
+              // 1. No routes in stack yet
+              // 2. Multiple screens stacked
+              // 3. Current route is not the correct root screen (handles stale state after login/logout)
+              const hasCorrectRootScreen = ordersStackRoutes?.some((r: any) => r.name === rootScreen);
+              const hasMultipleScreens = ordersStackRoutes && ordersStackRoutes.length > 1;
+              const isNotOnRootScreen = currentRoute && currentRoute.name !== rootScreen;
+              const shouldReset = !hasCorrectRootScreen || hasMultipleScreens || isNotOnRootScreen;
+
+              if (shouldReset) {
+                e.preventDefault();
+
+                // Use CommonActions.reset to properly clear stale navigation state
+                // This ensures OrderDetailsScreen from guest session is removed after login
+                navigation.dispatch(
+                  CommonActions.reset({
+                    index: ordersRouteIndex,
+                    routes: state.routes.map((r: any, index: number) => {
+                      if (index === ordersRouteIndex) {
+                        return {
+                          ...r,
+                          state: {
+                            index: 0,
+                            routes: [{ name: rootScreen }],
+                          },
+                        };
+                      }
+                      return r;
+                    }),
+                  }),
+                );
+              }
+
+              navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: route.name });
+            },
+          })}
+        />
+        <Tab.Screen
+          name="ProfileStack"
+          component={ProfileStack}
+          options={{
+            title: t('Profile'),
+            tabBarIcon: ({ color }) => <ProfileBottomNavigationButton color={color} />,
+          }}
+          listeners={({ navigation }: any) => ({
+            tabPress: (e: any) => {
+              const state = navigation.getState();
+              const profileRoute = state.routes.find((r: any) => r.name === 'ProfileStack');
+
+              // Check if we're currently NOT on the Profile root screen
+              // This handles:
+              // 1. Deep links that set NotificationDetailsScreen as the only route (cold start)
+              // 2. Normal navigation that stacks screens on top of Profile (warm start)
+              const profileStackRoutes = profileRoute?.state?.routes;
+
+              // Check if Profile screen is not in the stack at all, or if we have nested screens
+              const hasProfileScreen = profileStackRoutes?.some((route: any) => route.name === PROFILE_ROUTES.PROFILE);
+              const hasMultipleScreens = profileStackRoutes && profileStackRoutes.length > 1;
+              const shouldReset = !hasProfileScreen || hasMultipleScreens;
+
+              if (shouldReset) {
+                e.preventDefault();
+
+                // Navigate to ProfileStack and reset to Profile screen using safe navigation
+                safeNavigate(
+                  navigation,
+                  'ProfileStack',
+                  {
+                    screen: PROFILE_ROUTES.PROFILE,
+                  },
+                  { skipFocusCheck: true },
+                );
+              }
+
+              navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: 'ProfileStack' });
+            },
+          })}
+        />
+      </Tab.Navigator>
+      {shouldPrompt ? <UpdateModal /> : null}
+    </>
   );
 }
 

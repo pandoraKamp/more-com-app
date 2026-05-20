@@ -128,8 +128,10 @@ export const Theme = {
   fonts: {
     fontFamily: {
       normal: 'AvertaPE-Regular',
-      italic: 'AvertaPE-RegularItalic',
+      italic: 'AvertaPE-Italic',
+      light: 'AvertaPE-Light',
       semibold: 'AvertaPE-Semibold',
+      extrabold: 'AvertaPE-Extrabold',
     },
     fontWeight: {
       regular: 'normal',

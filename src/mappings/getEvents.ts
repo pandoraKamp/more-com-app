@@ -208,6 +208,7 @@ export const mapEventGroups = (result: EventGroupResponse): Entity<EventEntity> 
       dates: groupDates,
       dateCreated: dayjs(event.createdDate),
       venueId: event.venueId,
+      venueIds: event.venueIds,
       venue: event.venueName,
       imageUrl: event.imageUrl ? `https://www.more.com${event.mobileImageUrl ?? event.imageUrl}` : null,
       redirectUrl: event.redirectUrl,

@@ -31,6 +31,8 @@ import { handleOrderStatusChange } from './helpers/orderPollingHelpers';
 import { useOrderPolling } from './hooks/useOrderPolling';
 import { usePurchaseTracking } from './hooks/usePurchaseTracking';
 import { useInAppReview } from './hooks/useInAppReview';
+import { logEvent, formatApiErrorParams } from '../../helpers/analyticsHelper';
+import { logBreadcrumb } from '../../helpers/breadcrumbs';
 
 import Spacer from '@components/Spacer';
 import OrderDetails from './OrderDetails';
@@ -90,6 +92,7 @@ const OrderDetailsScreen = ({ navigation }) => {
   const previousStatusRef = useRef<string | null>(null);
   const isTransitioningRef = useRef(false);
   const isInitialMountRef = useRef(true);
+  const ticketEmptyRetryRef = useRef(false);
 
   const setContentId = useOrdersStore((state) => state.setContentId);
   const storeContentId = useOrdersStore((state) => state.contentId);
@@ -118,7 +121,13 @@ const OrderDetailsScreen = ({ navigation }) => {
         eventPropertiesMutation.mutate(data.eventId);
       }
     },
-    onError: () => {
+    onError: (error) => {
+      logEvent('order_details_failed', formatApiErrorParams(error, { contentId }));
+      logBreadcrumb('OrderDetailsScreen: order details fetch failed', {
+        category: 'error',
+        level: 'error',
+        metadata: { contentId },
+      });
       setIsError(true);
       setIsRefreshing(false);
     },
@@ -130,7 +139,10 @@ const OrderDetailsScreen = ({ navigation }) => {
       setIsError(false);
       setOrderTickets(data);
     },
-    onError: () => setIsError(true),
+    onError: (error) => {
+      logEvent('order_tickets_failed', formatApiErrorParams(error, { contentId }));
+      setIsError(true);
+    },
   });
 
   const orderStatusMutation = useMutation({
@@ -213,9 +225,27 @@ const OrderDetailsScreen = ({ navigation }) => {
     isTransitioningRef.current = false;
     previousStatusRef.current = null;
     isInitialMountRef.current = true;
+    ticketEmptyRetryRef.current = false;
     clearOrderDetails();
     fetchAllData();
   }, [contentId]);
+
+  // Retry tickets once if they come back empty (e.g. server returned HTML on first attempt)
+  useEffect(() => {
+    if (orderTicketsMutation.isSuccess && !orderTickets && !ticketEmptyRetryRef.current) {
+      ticketEmptyRetryRef.current = true;
+      orderTicketsMutation.mutate();
+    }
+  }, [orderTicketsMutation.isSuccess, orderTickets.length]);
+
+  // Explicitly hide the tab bar - tabBarVisibility in screenOptions doesn't
+  // reliably detect the focused route on deep link navigation (cold/warm start)
+  useEffect(() => {
+    navigation.getParent()?.setOptions({ tabBarStyle: { display: 'none' } });
+    return () => {
+      navigation.getParent()?.setOptions({ tabBarStyle: undefined });
+    };
+  }, [navigation]);
 
   useEffect(() => {
     const unsubscribeFocus = navigation.addListener('focus', () => {
@@ -237,7 +267,7 @@ const OrderDetailsScreen = ({ navigation }) => {
   usePurchaseTracking({ contentId, isFromCheckout });
 
   // Trigger in-app review for completed orders without unpaid service fee
-  // useInAppReview();
+  useInAppReview();
 
   const {
     isLoading,

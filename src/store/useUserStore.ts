@@ -13,7 +13,11 @@ const userStorage = new MMKV({
 
 const mmkvStorage: StateStorage = {
   setItem: (name, value) => {
-    return userStorage.set(name, value);
+    try {
+      return userStorage.set(name, value);
+    } catch (e) {
+      console.warn(`[user-store] MMKV setItem failed for key "${name}":`, e);
+    }
   },
   getItem: (name) => {
     const value = userStorage.getString(name);
@@ -65,6 +69,8 @@ type UserStore = {
   setHasRespondedToTracking: (responded: boolean) => void;
   hasLoggedExistingLocationPermission: boolean;
   setHasLoggedExistingLocationPermission: (logged: boolean) => void;
+  showInAppReview: boolean;
+  setShowInAppReview: (show: boolean) => void;
   hasRequestedAppReview: boolean;
   setHasRequestedAppReview: (requested: boolean) => void;
   resetUserStore: () => void;
@@ -117,6 +123,8 @@ export const useUserStore = create<UserStore>()(
         setHasRespondedToTracking: (responded) => set({ hasRespondedToTracking: responded }),
         hasLoggedExistingLocationPermission: false,
         setHasLoggedExistingLocationPermission: (logged) => set({ hasLoggedExistingLocationPermission: logged }),
+        showInAppReview: false,
+        setShowInAppReview: (show) => set({ showInAppReview: show }),
         hasRequestedAppReview: false,
         setHasRequestedAppReview: (requested) => set({ hasRequestedAppReview: requested }),
         resetUserStore: () =>

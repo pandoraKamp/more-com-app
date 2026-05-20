@@ -107,10 +107,61 @@ export const setupRequestInterceptor = () => {
   );
 };
 
-// Response interceptor to handle 401 errors
+const isHtmlLoginPage = (response: any): boolean => {
+  const contentType = (response?.headers?.['content-type'] || '') as string;
+  if (contentType.includes('text/html')) return true;
+  const data = response?.data;
+  return typeof data === 'string' && (data as string).trimStart().startsWith('<!DOCTYPE');
+};
+
+// Response interceptor to handle 401 errors and HTML login page redirects
 export const setupResponseInterceptor = () => {
   axios.interceptors.response.use(
-    (response) => response,
+    async (response) => {
+      // The backend returns 200 with an HTML login page when the session expires
+      // instead of a proper 401. Detect this and treat it as an auth failure.
+      if (isHtmlLoginPage(response) && !(response.config as any)._retry) {
+        const originalRequest = response.config as AxiosRequestConfig & { _retry?: boolean };
+        originalRequest._retry = true;
+
+        if (isCurrentlyRefreshing()) {
+          return new Promise((resolve, reject) => {
+            failedQueue.push({ resolve, reject });
+          }).then(() => {
+            const newTokens = useAuthStore.getState().tokens;
+            if (newTokens && originalRequest.headers) {
+              originalRequest.headers.Authorization = `Bearer ${newTokens.accessToken}`;
+            }
+            return axios(originalRequest);
+          });
+        }
+
+        setRefreshing(true);
+        try {
+          const { refresh, tokens } = useAuthStore.getState();
+          if (!tokens?.refreshToken) throw new Error('No refresh token available');
+
+          const refreshOperation = refresh()
+            .then(() => processQueue())
+            .catch((err) => { processQueue(err); throw err; })
+            .finally(() => setRefreshing(false));
+
+          setRefreshPromise(refreshOperation);
+          await refreshOperation;
+
+          const newTokens = useAuthStore.getState().tokens;
+          if (newTokens && originalRequest.headers) {
+            originalRequest.headers.Authorization = `Bearer ${newTokens.accessToken}`;
+          }
+          return axios(originalRequest);
+        } catch (refreshError) {
+          const { logout } = useAuthStore.getState();
+          await logout();
+          return Promise.reject(refreshError);
+        }
+      }
+      return response;
+    },
     async (error: AxiosError) => {
       const originalRequest = error.config as AxiosRequestConfig & { _retry?: boolean };
 

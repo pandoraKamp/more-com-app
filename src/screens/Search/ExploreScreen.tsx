@@ -53,7 +53,6 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const subCategoryIdsFromRoute = route?.params?.subCategoryIds;
   const isFocused = useIsFocused();
   const flatListRef = useRef<any>(null);
-  const actionSheetRef = useRef<ActionSheetRef>(null);
   const favsRef = useRef<ActionSheetRef>(null);
   const { top } = useSafeAreaInsets();
   const tabBarHeight = useBottomTabBarHeight();
@@ -83,7 +82,6 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const categories = useEventStore((state) => state.categories);
   const subCategoryIds = useMemo(() => categories.byId[categoryId]?.subCategories || [], [categoryId, categories.byId]);
   const eventSettings = useEventStore((state) => state.eventSettings);
-  const isCategoryOptional = useEventStore((state) => state.isCategoryOptional);
   const resetFilters = useEventStore((state) => state.resetFilters);
   const setSelectedCategory = useEventStore((state) => state.setSelectedCategory);
   const setSelectedTags = useEventStore((state) => state.setSelectedTags);
@@ -424,20 +422,14 @@ const ExploreScreen = ({ route, navigation }: any) => {
     // Check if we came from same stack BEFORE resetting the flag
     const cameFromEventDetailsOrFilters = cameFromSameStackRef.current;
 
-    console.log('🔍 Screen focused. Came from EventDetails/Filters?', cameFromEventDetailsOrFilters);
-    console.log('📊 Current scroll offset:', currentScrollOffset.current);
-    console.log('📊 Saved scroll position:', savedScrollPositionRef.current);
-
     if (cameFromEventDetailsOrFilters) {
       // Coming back from EventDetails/Filters - DO NOTHING
       // Keep everything as is to preserve scroll position
       setIsLoading(false);
-      console.log('✅ Keeping everything as is');
 
       // Restore scroll position aggressively
       const savedPos = savedScrollPositionRef.current;
       if (savedPos > 0) {
-        console.log('🔄 Restoring scroll to:', savedPos);
         // Multiple attempts to ensure it works
         requestAnimationFrame(() => {
           flatListRef.current?.scrollToOffset({ offset: savedPos, animated: false });
@@ -666,6 +658,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
               <Animated.FlatList
                 ref={flatListRef}
                 data={displayData}
+                extraData={favourites.ids}
                 bounces={false}
                 keyExtractor={keyExtractor}
                 renderItem={renderItem}

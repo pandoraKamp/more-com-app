@@ -15,13 +15,17 @@ import {
 } from '../types/events';
 
 const userStorage = new MMKV({
-  id: 'token-storage',
+  id: 'event-storage',
   encryptionKey: 'to_be_replaced',
 });
 
 const mmkvStorage: StateStorage = {
   setItem: (name, value) => {
-    return userStorage.set(name, value);
+    try {
+      return userStorage.set(name, value);
+    } catch (e) {
+      console.warn(`[event-store] MMKV setItem failed for key "${name}":`, e);
+    }
   },
   getItem: (name) => {
     const value = userStorage.getString(name);
@@ -70,6 +74,7 @@ type EventStoreState = {
   recentlySearchedVenues: Result[];
   recentlySearchedArtists: Result[];
   selectedCategory: string;
+  selectedMapCategory: string;
   keyWords: {
     byId: {};
     ids: string[];
@@ -79,6 +84,7 @@ type EventStoreState = {
   setKeywords: (keywords: Entity<KeywordEntity>) => void;
   setSearchTiles: (searchTiles: Entity<SearchTileEntity>) => void;
   setSelectedCategory: (categoryId: string) => void;
+  setSelectedMapCategory: (categoryId: string) => void;
   setRecentlySearchedEvents: (eventIds: number[]) => void;
   setRecentlySearchedArtists: (artists: Result[] | ((prev: Result[]) => Result[])) => void;
   setHomeEvents: (homeEvents: Entity<HomeEventEntity>) => void;
@@ -188,6 +194,7 @@ const useEventStore = create(
       selectedTags: [],
       recentlySearchedEvents: [],
       selectedCategory: 'all',
+      selectedMapCategory: 'all',
       keyWords: { byId: {}, ids: [] },
       searchTiles: { byId: {}, ids: [] },
       resetFilters: () =>
@@ -201,6 +208,7 @@ const useEventStore = create(
       setKeywords: (keywords) => set({ keyWords: keywords }),
       setSearchTiles: (searchTiles) => set({ searchTiles }),
       setSelectedCategory: (categoryId: string) => set({ selectedCategory: categoryId }),
+      setSelectedMapCategory: (categoryId: string) => set({ selectedMapCategory: categoryId }),
       setHomeEvents: (homeEvents: Entity<HomeEventEntity>) => set({ homeEvents }),
       setCarouselEvents: (carouselEvents: Entity<CarouselEventEntity>) => set({ carouselEvents }),
       setHomeVenues: (homeVenues: Entity<HomeVenueEntity>) => set({ homeVenues }),
@@ -334,6 +342,7 @@ const useEventStore = create(
           tags: [],
           selectedTags: [],
           selectedCategory: 'all',
+          selectedMapCategory: 'all',
           keyWords: { byId: {}, ids: [] },
           searchTiles: { byId: {}, ids: [] },
           selectedKeyWord: null,

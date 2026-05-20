@@ -74,6 +74,7 @@ export type EventGroup = {
   nextEventDate: string;
   lastEventDate: string;
   venueId: number;
+  venueIds: number[];
   venueName: string;
   imageUrl: string;
   isRecentlyAdded: boolean;

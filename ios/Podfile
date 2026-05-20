@@ -54,6 +54,13 @@ target 'More' do
 end
 
 post_install do |installer|
+  # Firebase Swift pods that fail to compile under Swift 6 / Xcode 26+
+  swift5_pods = %w[
+    FirebaseRemoteConfigInterop
+    FirebaseSharedSwift
+    FirebaseSessions
+  ]
+
   installer.pods_project.targets.each do |target|
     target.build_configurations.each do |config|
       # Fix deployment target warnings
@@ -61,6 +68,11 @@ post_install do |installer|
 
       # Hermes projects usually already have this; safe to keep inherited.
       config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] ||= ['$(inherited)']
+
+      # Force Swift 5 language mode for pods not yet compatible with Swift 6
+      if swift5_pods.include?(target.name)
+        config.build_settings['SWIFT_VERSION'] = '5'
+      end
     end
   end
 
@@ -101,6 +113,19 @@ post_install do |installer|
      rescue => e
        Pod::UI.warn "Failed to modify Portability.h: #{e.message}"
      end
+   end
+
+   # Patch fmt base.h: disable consteval on all Apple clang (broken in Xcode 26+).
+   # fmt 11.x only disables it for __apple_build_version__ < 14000029, but newer
+   # Xcode still generates bad consteval code. Remove the version check entirely.
+   fmt_base_h = installer.sandbox.root + "fmt/include/fmt/base.h"
+   if File.exist?(fmt_base_h)
+     content = File.read(fmt_base_h)
+     patched = content.gsub(
+       '#elif defined(__apple_build_version__) && __apple_build_version__ < 14000029L',
+       '#elif defined(__apple_build_version__)'
+     )
+     File.write(fmt_base_h, patched) if patched != content
    end
 
    # Do NOT reference `config` here (it's out of scope).

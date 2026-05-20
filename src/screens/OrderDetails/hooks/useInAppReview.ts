@@ -3,6 +3,7 @@ import InAppReview from 'react-native-in-app-review';
 import { useOrdersStore } from '@store';
 import { useUserStore } from '../../../store/useUserStore';
 import { ORDER_STATUS } from '../../../constants/orderDetails';
+import useRemoteConfig from '../../../hooks/useRemoteConfig';
 
 /**
  * Hook to trigger in-app review when viewing a completed order without unpaid service fee.
@@ -16,8 +17,11 @@ import { ORDER_STATUS } from '../../../constants/orderDetails';
 export const useInAppReview = () => {
   const orderDetails = useOrdersStore((state) => state.orderDetails);
   const hasRequestedAppReview = useUserStore((state) => state.hasRequestedAppReview);
+  const showInAppReview = useUserStore((state) => state.showInAppReview);
+  const setShowInAppReview = useUserStore((state) => state.setShowInAppReview);
   const setHasRequestedAppReview = useUserStore((state) => state.setHasRequestedAppReview);
   const hasTriggeredReviewRef = useRef(false);
+  const { isInAppReviewEnabled, isLoading } = useRemoteConfig();
 
   useEffect(() => {
     const isCompleted = orderDetails?.status === ORDER_STATUS.COMPLETED;
@@ -32,7 +36,10 @@ export const useInAppReview = () => {
       isCompleted &&
       !hasUnpaidServiceFee &&
       !hasRequestedAppReview &&
-      !hasTriggeredReviewRef.current
+      !hasTriggeredReviewRef.current &&
+      isInAppReviewEnabled() &&
+      showInAppReview &&
+      !isLoading
     ) {
       hasTriggeredReviewRef.current = true;
 
@@ -58,6 +65,7 @@ export const useInAppReview = () => {
             // Mark as requested regardless of outcome
             // (we don't want to spam the user with review requests)
             setHasRequestedAppReview(true);
+            setShowInAppReview(false);
 
             if (hasFlowFinishedSuccessfully) {
               console.log('In-app review flow finished successfully');
@@ -67,8 +75,9 @@ export const useInAppReview = () => {
             console.log('In-app review error:', error);
             // Still mark as requested to avoid repeated attempts
             setHasRequestedAppReview(true);
+            setShowInAppReview(false);
           });
       }
     }
-  }, [orderDetails, hasRequestedAppReview, setHasRequestedAppReview]);
+  }, [orderDetails, hasRequestedAppReview, setHasRequestedAppReview, isInAppReviewEnabled, isLoading]);
 };

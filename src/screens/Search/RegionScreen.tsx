@@ -36,8 +36,10 @@ export const RegionScreen = (props: RegionScreenProps) => {
     const venueIds = new Set<number>();
     events.ids.forEach((eventId) => {
       const event = events.byId[eventId];
-      if (event?.venueId) {
-        venueIds.add(event.venueId);
+      if (event?.venueIds) {
+        event.venueIds.forEach((venueId: number) => {
+          venueIds.add(venueId);
+        });
       }
     });
     return venueIds;

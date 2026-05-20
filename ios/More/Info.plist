@@ -231,9 +231,11 @@
 	</array>
 	<key>UIAppFonts</key>
 	<array>
-		<string>AvertaPE-Regular.otf</string>
-		<string>AvertaPE-RegularItalic.otf</string>
-		<string>AvertaPE-Semibold.otf</string>
+		<string>AvertaPE-Regular.ttf</string>
+		<string>AvertaPE-Italic.ttf</string>
+		<string>AvertaPE-Semibold.ttf</string>
+		<string>AvertaPE-Extrabold.ttf</string>
+		<string>AvertaPE-Light.ttf</string>
 		<string>MoreIcons.ttf</string>
 	</array>
 	<key>UIBackgroundModes</key>

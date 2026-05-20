@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useRef, useCallback } from 'react';
 import { StyleSheet, Pressable } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
@@ -24,8 +24,11 @@ const CarouselItem = memo(
     onLoad: () => void;
     onBannerClick?: (eventTitle: string, url: string) => void;
   }) => {
-    const navigation = useNavigation();
+    const navigation = useNavigation<any>();
     const { setCurrentUrl } = useUserStore();
+    // CRASH-004 fix: Track if onLoadEnd already fired for THIS component instance
+    // Prevents infinite loop when parent re-renders with new onLoad reference
+    const hasCalledOnLoad = useRef(false);
 
     const handleOnPress = () => {
       if (isCarouselDragging) return;
@@ -34,13 +37,20 @@ const CarouselItem = memo(
       navigation.navigate('EventDetails');
     };
 
+    const handleLoadEnd = useCallback(() => {
+      if (!hasCalledOnLoad.current) {
+        hasCalledOnLoad.current = true;
+        onLoad();
+      }
+    }, [onLoad]);
+
     return (
       <Pressable style={styles.container} onPress={handleOnPress}>
         {!isImageLoaded && <CarouselItemSkeleton />}
         <FastImage
           source={{ uri, cache: FastImage.cacheControl.immutable }}
           style={styles.image}
-          onLoadEnd={onLoad}
+          onLoadEnd={handleLoadEnd}
           resizeMode={FastImage.resizeMode.cover}
         />
       </Pressable>

@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, StyleSheet, Modal } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { Portal } from 'react-native-portalize';
 import LottieView from 'lottie-react-native';
 import { Theme } from '@theme';
 
@@ -8,23 +9,28 @@ interface LoaderOverlayProps {
 }
 
 const LoaderOverlay: React.FC<LoaderOverlayProps> = ({ visible = true }) => {
+  if (!visible) return null;
+
   return (
-    <Modal visible={visible} transparent animationType="fade" statusBarTranslucent>
-      <View style={styles.background} />
-      <View style={styles.overlay}>
-        <LottieView source={require('../../assets/animations/loader.json')} autoPlay loop style={styles.lottie} />
+    <Portal>
+      <View style={styles.container} pointerEvents="auto">
+        <View style={styles.background} />
+        <View style={styles.overlay}>
+          <LottieView source={require('../../assets/animations/loader.json')} autoPlay loop style={styles.lottie} />
+        </View>
       </View>
-    </Modal>
+    </Portal>
   );
 };
 
 const styles = StyleSheet.create({
+  container: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 9999,
+    elevation: 9999,
+  },
   background: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
+    ...StyleSheet.absoluteFillObject,
     backgroundColor: Theme.colors.grey[300],
     opacity: 0.8,
   },

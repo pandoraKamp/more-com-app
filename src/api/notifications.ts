@@ -62,8 +62,8 @@ export const getAll = async ({ userId }: { userId: string }) => {
         Platform: 2,
         Country: country,
         Language: language,
-        PageSize: 128,
-      },
+        PageSize: 50,
+        PageNumber: 1,      },
     });
     return response.data;
   } catch (error: any) {
