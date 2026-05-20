@@ -1,7 +1,8 @@
 import Spacer from '@components/Spacer';
 import { useNavigation } from '@react-navigation/native';
 import { useT } from '@transifex/react';
-import { StyleSheet, Text, Pressable } from 'react-native';
+import { StyleSheet, Text, Pressable, Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
 
@@ -15,11 +16,16 @@ const MapButton = () => {
   const navigation = useNavigation();
   const tabBarHeight = useBottomTabBarHeight();
   const { isHuaweiDevice, fontScale } = useUserStore();
+  const { bottom } = useSafeAreaInsets();
+  const bottomInset = tabBarHeight + Platform.select({ ios: 18, android: bottom || 18 });
 
   return !isHuaweiDevice ? (
     <Pressable
       style={({ pressed }) => [
-        { bottom: tabBarHeight + 18, backgroundColor: pressed ? Theme.colors.purple[900] : Theme.colors.purple[500] },
+        {
+          bottom: bottomInset,
+          backgroundColor: pressed ? Theme.colors.purple[900] : Theme.colors.purple[500],
+        },
         styles.mapButton,
       ]}
       onPress={() => navigation.navigate('MapScreen' as never)}

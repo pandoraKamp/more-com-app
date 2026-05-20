@@ -10,12 +10,14 @@ import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
 import { useNotificationsStore, useUserStore } from '@store';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const NotificationsPremissions = () => {
   const t = useT();
   const { setHasCompletedNotificationStep, setHasAcceptedNotifications } = useUserStore();
   const { setVisitorNotificationId, setFcmToken } = useNotificationsStore();
-
+  const { bottom } = useSafeAreaInsets();
+  
   const handleSkip = () => {
     setHasAcceptedNotifications(false);
     setHasCompletedNotificationStep(true);
@@ -70,7 +72,7 @@ const NotificationsPremissions = () => {
         ))}
         <Spacer spacing={16} horizontal />
       </ScrollView>
-      <View style={{ paddingHorizontal: 16 }}>
+      <View style={{ paddingHorizontal: 16, paddingBottom: bottom || 24 }}>
         <Spacer spacing={24} />
         <PrimaryButton primaryLabel={t('Allow notifications')} onPress={handleNotificationsPress} />
         <Spacer spacing={16} />
