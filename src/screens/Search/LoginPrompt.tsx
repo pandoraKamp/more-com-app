@@ -12,16 +12,21 @@ import { Theme } from '@theme';
 type LoginPromptProps = {
   onPrimaryPress: () => void;
   onSecondaryPress: () => void;
-  onDismiss: () => void;
 };
 
 const LoginPrompt = forwardRef<ActionSheetRef, LoginPromptProps>((props, ref) => {
   const t = useT();
-  const { onPrimaryPress, onSecondaryPress, onDismiss } = props;
+  const { onPrimaryPress, onSecondaryPress } = props;
 
   return (
     <View style={{ width: '100%' }}>
-      <ActionSheet ref={ref} gestureEnabled={false} indicatorStyle={styles.indicator} onClose={onDismiss} useBottomSafeAreaPadding={false}>
+      <ActionSheet
+        ref={ref}
+        gestureEnabled={false}
+        indicatorStyle={styles.indicator}
+        useBottomSafeAreaPadding={false}
+        closable={false}
+      >
         <View style={styles.container}>
           <Spacer spacing={24} />
           <Image source={require('../../../assets/images/profile_3d.png')} resizeMode="contain" style={styles.image} />

@@ -1,8 +1,9 @@
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
 import { useMutation } from '@tanstack/react-query';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ActionSheetRef } from 'react-native-actions-sheet';
 
 import { getReservation, getCountryCodes } from '@api';
 import { logEvent, formatApiErrorParams } from '../../helpers/analyticsHelper';
@@ -14,7 +15,7 @@ import {
   mapCountryCodes,
   initTicketPersonData,
 } from '../../mappings/getReservation';
-import { useReservationStore } from '@store';
+import { useAuthStore, useReservationStore } from '@store';
 
 import ReservationSkeleton from './ReservationSkeleton';
 import ErrorScreen from '@components/errorHandling/ErrorScreen';
@@ -25,6 +26,8 @@ import ReservationTerms from './ReservationTerms';
 import ReservationOrderSummary from './ReservationOrderSummary';
 import ReservationExpired from './ReservationExpired';
 import ReservationProducts from './ReservationProducts';
+import LoginPrompt from '@screens/Search/LoginPrompt';
+import LoaderOverlay from '@components/LoaderOverlay';
 
 import type { StoreProduct } from '../../types/reservation';
 import { Theme } from '@theme';
@@ -38,11 +41,14 @@ const ReservationScreen = ({ route }: any) => {
   const { reservationId } = route.params as ReservationScreenParams;
   const t = useT();
   const insets = useSafeAreaInsets();
+  const loginRef = useRef<ActionSheetRef>(null);
+  const { isAuthenticated, login } = useAuthStore();
   const setReservationData = useReservationStore((state) => state.setReservationData);
   const setCountryCodes = useReservationStore((state) => state.setCountryCodes);
   const resetReservationStore = useReservationStore((state) => state.resetReservationStore);
   const reservationData = useReservationStore((state) => state.reservationData);
   const isExpired = useReservationStore((state) => state.isExpired);
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   const reservationMutation = useMutation({
     mutationFn: () => getReservation(reservationId),
@@ -85,6 +91,12 @@ const ReservationScreen = ({ route }: any) => {
   }, []);
 
   useEffect(() => {
+    if (!isAuthenticated) {
+      loginRef.current?.show();
+    }
+  }, [isAuthenticated, loginRef]);
+
+  useEffect(() => {
     return () => {
       resetReservationStore();
     };
@@ -94,33 +106,47 @@ const ReservationScreen = ({ route }: any) => {
   const isLoading = reservationMutation.isPending || countryCodesMutation.isPending;
   const isError = reservationMutation.isError;
 
-  if (isLoading || !reservationData) {
-    return <ReservationSkeleton />;
-  }
+  const handlePressLogin = async () => {
+    setIsLoggingIn(true);
+    await login().finally(() => {
+      setIsLoggingIn(false);
+      // Allow navigation and navigate to the reservation page
+      loginRef.current?.hide();
+    });
+  };
 
-  if (isError) {
-    return (
-      <ErrorScreen
-        onPressTryAgain={fetchAllData}
-        label={t('Try again')}
-        title={t('Oops! Something went wrong.')}
-        subtitle={t('Try again in a few seconds or check your connection.')}
-      />
-    );
-  }
+  const handleGuestPress = async () => {
+    // Allow navigation and navigate to the reservation page
+    loginRef.current?.hide();
+  };
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
-      <ReservationHeader />
-      <ScrollView contentContainerStyle={{ paddingBottom: 16 }} showsVerticalScrollIndicator={false}>
-        <ReservationEventDetails />
-        <ReservationContactDetails />
-        <ReservationProducts />
-        <ReservationTerms />
-      </ScrollView>
-      <ReservationOrderSummary />
-      <ReservationExpired visible={isExpired} />
-    </View>
+    <>
+      {isLoading || !reservationData ? (
+        <ReservationSkeleton />
+      ) : isError ? (
+        <ErrorScreen
+          onPressTryAgain={fetchAllData}
+          label={t('Try again')}
+          title={t('Oops! Something went wrong.')}
+          subtitle={t('Try again in a few seconds or check your connection.')}
+        />
+      ) : (
+        <View style={[styles.container, { paddingTop: insets.top }]}>
+          <ReservationHeader />
+          <ScrollView contentContainerStyle={{ paddingBottom: 16 }} showsVerticalScrollIndicator={false}>
+            <ReservationEventDetails />
+            <ReservationContactDetails />
+            <ReservationProducts />
+            <ReservationTerms />
+          </ScrollView>
+          <ReservationOrderSummary />
+          <ReservationExpired visible={isExpired} />
+        </View>
+      )}
+      <LoginPrompt ref={loginRef} onPrimaryPress={handlePressLogin} onSecondaryPress={handleGuestPress} />
+      <LoaderOverlay visible={isLoggingIn} />
+    </>
   );
 };
 

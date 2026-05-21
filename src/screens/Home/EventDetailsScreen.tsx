@@ -31,7 +31,6 @@ import { getFavourites } from '@api';
 import { mapFavourites } from '../../mappings/getFavourites';
 import { isReservationUrl, extractReservationId } from '../../helpers/reservationUrlUtils';
 
-import LoginPrompt from '@screens/Search/LoginPrompt';
 import LoaderOverlay from '@components/LoaderOverlay';
 import EventDetailsHeader from './components/EventDetailsHeader';
 import ErrorScreen from '@components/errorHandling/ErrorScreen';
@@ -56,7 +55,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const { currentUrl: url, setCurrentUrl: setStoreUrl } = useUserStore();
   const { login, tokens, refresh, authCookie } = useAuthStore();
   const webViewRef = useRef<WebView>(null);
-  const loginRef = useRef<ActionSheetRef>(null);
   const { selectedLanguage, selectedCountry } = useUserStore();
   const selectedCode = useMemo(() => selectedLanguage.code, [selectedLanguage]);
   const { setFavourites } = useEventStore();
@@ -427,72 +425,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
     scrollY.current = 0;
   }, [currentUrl]);
 
-  const handlePressLogin = () => {
-    loginRef.current?.hide();
-
-    // Wait for ActionSheet to fully dismiss before starting OAuth
-    // This is critical on iOS - OAuth browser can't open while ActionSheet is dismissing
-    setTimeout(() => {
-      login().then(async () => {
-        console.log('[Login] Login successful, waiting for authCookie...');
-
-        // Wait for authCookie to be fetched from backend (max 5 seconds)
-        let attempts = 0;
-        const maxAttempts = 50; // 50 * 100ms = 5 seconds max
-
-        while (attempts < maxAttempts) {
-          const freshAuthCookie = useAuthStore.getState().authCookie;
-          const freshAccessToken = useAuthStore.getState().tokens?.accessToken;
-
-          if (freshAuthCookie && freshAccessToken) {
-            // Setup cookies
-            await setupCookiesWithCache(false);
-
-            // On iOS, add extra delay to ensure cookies sync to WKHTTPCookieStore
-            // This is critical for cookie persistence in WKWebView
-            if (Platform.OS === 'ios') {
-              await new Promise((resolve) => setTimeout(resolve, 200));
-            }
-
-            console.log('[Login] Navigating to:', reservationUrl);
-
-            // Navigate to reservation with explicit cookie injection
-            if (reservationUrl) {
-              navigateToUrl(webViewRef, reservationUrl, 0, {
-                authCookie: freshAuthCookie,
-                accessToken: freshAccessToken,
-              });
-            }
-            return;
-          }
-
-          // Wait 100ms before checking again
-          await new Promise((resolve) => setTimeout(resolve, 100));
-          await new Promise((resolve) => setTimeout(resolve, 100));
-          attempts++;
-        }
-
-        // Timeout - cookie not available after 5 seconds
-      });
-    }, 500);
-  };
-
-  const handleGuestPress = async () => {
-    // Allow navigation and navigate to the reservation page
-    loginRef.current?.hide();
-    setAllowReservationNavigation(true);
-
-    // Explicitly clear auth cookies before navigating as guest
-    // This is critical for iOS emulators where cookies can persist
-    await clearAuthCookies();
-    webViewRef.current?.clearCache(true);
-
-    // Wait for cookies to be cleared before navigating
-    if (reservationUrl) {
-      navigateToUrl(webViewRef, reservationUrl, 300);
-    }
-  };
-
   const onOpenExternalLink = (loadRequest: ShouldStartLoadRequest) => {
     const { url: loadUrl } = loadRequest;
 
@@ -590,7 +522,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
       onNavigateToTickets: () => navigation.goBack(),
       onReservationWithoutAuth: (url) => {
         setReservationUrl(url);
-        loginRef.current?.show();
       },
       onLoginRequired: async () => {
         // Store the current URL before login
@@ -1411,12 +1342,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         />
       ) : null}
       <LoaderOverlay visible={showLoader} />
-      <LoginPrompt
-        ref={loginRef}
-        onPrimaryPress={handlePressLogin}
-        onSecondaryPress={handleGuestPress}
-        onDismiss={() => {}}
-      />
     </View>
   );
 };
