@@ -11,9 +11,10 @@ import {
 } from 'react-native';
 
 import Spacer from '@components/Spacer';
+import { IconButton } from '@components/buttons';
+import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
-import { IconButton } from '@components/buttons';
 
 export interface CustomFieldProps extends TextInputProps {
   inputRef?: RefObject<TextInput>;
@@ -25,6 +26,7 @@ export interface CustomFieldProps extends TextInputProps {
   minLengthErrorMessage?: string;
   height?: number;
   multiline?: boolean;
+  prefix?: string;
 }
 
 const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
@@ -38,13 +40,15 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
     secureTextEntry,
     onFocus: propsOnFocus,
     onBlur: propsOnBlur,
+    isDisabled,
+    prefix,
     ...otherTextInputProps
   } = props;
   const [isFocused, setIsFocused] = useState(false);
   const [errorText, setErrorText] = useState(helperText);
   const [inputStatus, setInputStatus] = useState(status);
   const [isSecure, setIsSecure] = useState(secureTextEntry);
-  const styles = createStyles(isFocused, errorText);
+  const styles = createStyles(isFocused, errorText, isDisabled);
 
   const onFocus = (e: NativeSyntheticEvent<TextInputFocusEventData>) => {
     setIsFocused(true);
@@ -72,9 +76,11 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
     <View style={styles.container}>
       {(label && (isFocused || value)) || errorText ? <Text style={[styles.floatingLabel, {}]}>{label}</Text> : null}
       <View style={styles.inputContainer}>
+        {prefix ? <Text style={styles.prefix}>{prefix}</Text> : null}
         <TextInput
           {...otherTextInputProps}
           ref={inputRef}
+          value={value}
           style={styles.input}
           placeholder={placeholder}
           placeholderTextColor={Theme.colors.darkBlue[300]}
@@ -82,10 +88,12 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
           onBlur={onBlur}
           onFocus={onFocus}
           secureTextEntry={isSecure}
+          editable={!isDisabled}
         />
         {secureTextEntry ? (
           <IconButton name={isSecure ? 'eyeOff' : 'eyeOn'} size={24} onPress={handlePressEye} />
         ) : null}
+        {isDisabled && value ? <MoreIcons name="check" size={24} color={Theme.colors.green[500]} /> : null}
       </View>
       {errorText ? (
         <View>
@@ -97,7 +105,7 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
   );
 };
 
-const createStyles = (isFocused: boolean, errorText: string) =>
+const createStyles = (isFocused: boolean, errorText: string, isDisabled: boolean | undefined) =>
   StyleSheet.create({
     container: {
       height: 48,
@@ -106,7 +114,7 @@ const createStyles = (isFocused: boolean, errorText: string) =>
       position: 'absolute',
       top: -10,
       left: 12,
-      backgroundColor: Theme.colors.grey[300],
+      backgroundColor: Theme.colors.white,
       paddingHorizontal: 2,
       fontSize: 12,
       color: errorText ? Theme.colors.red[500] : isFocused ? Theme.colors.purple[500] : Theme.colors.darkBlue[300],
@@ -120,6 +128,8 @@ const createStyles = (isFocused: boolean, errorText: string) =>
         ? Theme.colors.red[500]
         : isFocused
         ? Theme.colors.purple[500]
+        : isDisabled
+        ? Theme.colors.grey[600]
         : Theme.colors.darkBlue[300],
       borderRadius: 8,
       flexDirection: 'row',
@@ -127,10 +137,17 @@ const createStyles = (isFocused: boolean, errorText: string) =>
       justifyContent: 'space-between',
       paddingVertical: Platform.OS === 'android' ? 2 : 12,
       paddingHorizontal: 12,
+      backgroundColor: isDisabled ? Theme.colors.grey[200] : Theme.colors.white,
+    },
+    prefix: {
+      color: Theme.colors.darkBlue[900],
+      fontFamily: Theme.fonts.fontFamily.normal,
+      fontSize: Theme.fonts.fontSize.body2,
+      marginRight: 4,
     },
     input: {
       flex: 1,
-      color: Theme.colors.darkBlue[900],
+      color: isDisabled ? Theme.colors.darkBlue[300] : Theme.colors.darkBlue[900],
       fontFamily: Theme.fonts.fontFamily.normal,
       fontSize: Theme.fonts.fontSize.body2,
       ...Platform.select({

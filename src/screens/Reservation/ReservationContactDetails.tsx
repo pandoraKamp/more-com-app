@@ -1,9 +1,16 @@
+import { useState } from 'react';
+import { useT } from '@transifex/react';
+import { useController, useFormContext } from 'react-hook-form';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { useAuthStore, useReservationStore, useUserStore } from '@store';
+
+import CustomField from '@components/fields/CustomField';
 import { MoreIcons } from '@components/icons';
 import Spacer from '@components/Spacer';
-import { useUserStore } from '@store';
+
 import { Theme } from '@theme';
-import { useT } from '@transifex/react';
-import { StyleSheet, Text, View } from 'react-native';
+import type { ReservationFormValues } from './ReservationScreen';
 
 const ContactDetails = ({ icon, label }: { icon: string; label: string }) => {
   const t = useT();
@@ -18,8 +25,66 @@ const ContactDetails = ({ icon, label }: { icon: string; label: string }) => {
 
 const ReservationContactDetails = () => {
   const t = useT();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const phoneNumber = useUserStore((state) => state.user?.phonenumber);
   const emailAddress = useUserStore((state) => state.user?.email);
+  const [prefix, number] = phoneNumber ? phoneNumber.split(' ') : ['', ''];
+  const setShouldUpdateUserMobile = useReservationStore((state) => state.setShouldUpdateUserMobile);
+  const [isSelected, setSelected] = useState(true);
+  const { control } = useFormContext<ReservationFormValues>();
+  const { field } = useController<ReservationFormValues>({
+    name: 'phonenumber',
+    control,
+    rules: { required: true },
+  });
+
+  const onPress = () => {
+    setSelected((prev) => !prev);
+  };
+
+  if (!isAuthenticated) {
+    return null;
+  }
+
+  if (!number || (number && number.length <= 2)) {
+    // Handle the case of no phone number
+    return (
+      <View style={styles.container}>
+        <Spacer spacing={24} />
+        <Text style={styles.title}>{t('Contact information')}</Text>
+        <Spacer spacing={16} />
+        <CustomField label={t('Email')} value={emailAddress} isDisabled />
+        <Spacer spacing={16} />
+        <CustomField
+          label={t('Mobile number')}
+          prefix={`+${prefix!=='' ? prefix : '30'}`}
+          value={field.value}
+          onChangeText={field.onChange}
+          onBlur={() => {
+            field.onBlur();
+            if (field.value.length > 2) {
+              console.log('User entered phone number, setting shouldUpdateUserMobile to true');
+              setShouldUpdateUserMobile(true);
+            }
+          }}
+          isDisabled={false}
+          keyboardType="phone-pad"
+        />
+        <Spacer spacing={16} />
+        <Pressable style={styles.row} onPress={onPress} accessibilityRole="checkbox">
+          <MoreIcons
+            name={isSelected ? 'checkbox-true' : 'checkbox-false'}
+            size={16}
+            color={isSelected ? Theme.colors.purple[500] : Theme.colors.grey[600]}
+          />
+          <Spacer spacing={8} horizontal />
+          <Text style={{ flex: 1 }}>{t('Save info to my user account.')}</Text>
+        </Pressable>
+        <Spacer spacing={16} />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       <Spacer spacing={24} />
@@ -52,7 +117,7 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body1,
     fontFamily: Theme.fonts.fontFamily.normal,
     includeFontPadding: false,
-    lineHeight: Theme.fonts.fontSize.body1
+    lineHeight: Theme.fonts.fontSize.body1,
   },
 });
 

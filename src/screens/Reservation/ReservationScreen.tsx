@@ -4,6 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionSheetRef } from 'react-native-actions-sheet';
+import { useForm, FormProvider } from 'react-hook-form';
 
 import { getReservation, getCountryCodes } from '@api';
 import { logEvent, formatApiErrorParams } from '../../helpers/analyticsHelper';
@@ -37,6 +38,10 @@ export type ReservationScreenParams = {
   sourceStack: 'home' | 'search' | 'orders';
 };
 
+export type ReservationFormValues = {
+  phonenumber: string;
+};
+
 const ReservationScreen = ({ route }: any) => {
   const { reservationId } = route.params as ReservationScreenParams;
   const t = useT();
@@ -49,6 +54,14 @@ const ReservationScreen = ({ route }: any) => {
   const reservationData = useReservationStore((state) => state.reservationData);
   const isExpired = useReservationStore((state) => state.isExpired);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const form = useForm<ReservationFormValues>({
+    mode: 'onBlur',
+    defaultValues: {
+      phonenumber: '',
+    },
+  });
 
   const reservationMutation = useMutation({
     mutationFn: () => getReservation(reservationId),
@@ -84,6 +97,12 @@ const ReservationScreen = ({ route }: any) => {
     reservationMutation.mutate();
     countryCodesMutation.mutate();
   }, []);
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    fetchAllData();
+    setRefreshing(false);
+  };
 
   useEffect(() => {
     fetchAllData();
@@ -132,17 +151,24 @@ const ReservationScreen = ({ route }: any) => {
           subtitle={t('Try again in a few seconds or check your connection.')}
         />
       ) : (
-        <View style={[styles.container, { paddingTop: insets.top }]}>
-          <ReservationHeader />
-          <ScrollView contentContainerStyle={{ paddingBottom: 16 }} showsVerticalScrollIndicator={false}>
-            <ReservationEventDetails />
-            <ReservationContactDetails />
-            <ReservationProducts />
-            <ReservationTerms />
-          </ScrollView>
-          <ReservationOrderSummary />
-          <ReservationExpired visible={isExpired} />
-        </View>
+        <FormProvider {...form}>
+          <View style={[styles.container, { paddingTop: insets.top }]}>
+            <ReservationHeader />
+            <ScrollView
+              contentContainerStyle={{ paddingBottom: 16 }}
+              showsVerticalScrollIndicator={false}
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+            >
+              <ReservationEventDetails />
+              <ReservationContactDetails />
+              <ReservationProducts />
+              <ReservationTerms />
+            </ScrollView>
+            <ReservationOrderSummary />
+            <ReservationExpired visible={isExpired} />
+          </View>
+        </FormProvider>
       )}
       <LoginPrompt ref={loginRef} onPrimaryPress={handlePressLogin} onSecondaryPress={handleGuestPress} />
       <LoaderOverlay visible={isLoggingIn} />

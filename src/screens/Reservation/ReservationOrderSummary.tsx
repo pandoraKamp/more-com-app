@@ -1,15 +1,19 @@
 import React from 'react';
 import { useT } from '@transifex/react';
+import { useFormContext } from 'react-hook-form';
+import { useMutation } from '@tanstack/react-query';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useReservationStore } from '@store';
+import { updateUser } from '../../api/user';
+import { useReservationStore, useUserStore } from '@store';
 
 import { PrimaryButton } from '@components/buttons';
 import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
+import { User } from '@types';
 
 type ReservationOrderSummaryProps = {};
 
@@ -20,6 +24,39 @@ const ReservationOrderSummary = (props: ReservationOrderSummaryProps) => {
   const [collapsedHeight, setCollapsedHeight] = React.useState<number | undefined>(undefined);
   const currency = useReservationStore((state) => state.reservationData?.currency);
   const totalPrice = useReservationStore((state) => state.reservationData?.totalPrice);
+  const shouldUpdateMobile = useReservationStore((state) => state.shouldUpdateUserMobile);
+  const user = useUserStore()?.user;
+  const { getValues, handleSubmit } = useFormContext();
+  const { mutate: updateUserData } = useMutation({
+    mutationFn: (userData: Partial<User>) => updateUser(userData),
+  });
+
+  const handleSubmitButton = () => {
+    if (shouldUpdateMobile) {
+      handleSubmit(() =>
+        updateUserData({
+          id: user?.id,
+          phonenumber: `30 ${getValues('phonenumber')}`,
+          userName: user?.userName,
+          email: user?.email,
+          firstName: user?.firstName,
+          lastName: user?.lastName,
+          birthDate: user?.birthDate,
+          isTellerUser: user?.isTellerUser,
+          isVivaUser: user?.isVivaUser,
+          culture: user?.culture,
+          locale: user?.locale,
+          profilePhoto: user?.profilePhoto,
+          returnUrl: user?.returnUrl,
+          siteapp: user?.siteapp,
+          country: user?.country,
+          update_profilePhoto: false,
+        }),
+      )();
+    } else {
+      handleSubmit(() => {})();
+    }
+  };
 
   return (
     <View
@@ -48,7 +85,7 @@ const ReservationOrderSummary = (props: ReservationOrderSummaryProps) => {
         </Pressable>
       </View>
       <Spacer spacing={16} />
-      <PrimaryButton primaryLabel={t('Payment')} onPress={() => {}} />
+      <PrimaryButton primaryLabel={t('Payment')} onPress={handleSubmitButton} />
     </View>
   );
 };

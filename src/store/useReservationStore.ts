@@ -23,7 +23,8 @@ type ReservationStore = {
   acceptedTerms: Record<number, boolean>;
   acceptedToS: boolean;
   acceptedReceiveUpdates: boolean;
-
+  shouldUpdateUserMobile: boolean;
+  setShouldUpdateUserMobile: (shouldUpdate: boolean) => void;
   setReservationId: (id: string) => void;
   setIsExpired: (expired: boolean) => void;
   setIsAgeVerified: (verified: boolean) => void;
@@ -58,17 +59,19 @@ const initialState = {
   acceptedTerms: {} as Record<number, boolean>,
   acceptedToS: false,
   acceptedReceiveUpdates: false,
+  shouldUpdateUserMobile: false,
 };
 
 export const useReservationStore = create<ReservationStore>()(
   reactotronZustand(
     (set) => ({
       ...initialState,
-
       setReservationId: (id) => set({ reservationId: id }),
 
       setIsExpired: (expired) => set({ isExpired: expired }),
 
+      setShouldUpdateUserMobile: (shouldUpdate) => set({ shouldUpdateUserMobile: shouldUpdate }),
+      
       setIsAgeVerified: (verified) => set({ isAgeVerified: verified }),
 
       toggleTerm: (id) =>
@@ -88,9 +91,7 @@ export const useReservationStore = create<ReservationStore>()(
       setOptionQuantity: (productId, optionId, quantity) =>
         set((state) => ({
           products: state.products.map((p) =>
-            p.id === productId
-              ? { ...p, optionQuantities: { ...p.optionQuantities, [optionId]: quantity } }
-              : p,
+            p.id === productId ? { ...p, optionQuantities: { ...p.optionQuantities, [optionId]: quantity } } : p,
           ),
         })),
 
@@ -112,9 +113,7 @@ export const useReservationStore = create<ReservationStore>()(
             const prev = prevMap.get(fresh.id);
             if (!prev) return { ...fresh, optionQuantities: {} };
 
-            const freshOptionMap = new Map<number, ProductOption>(
-              fresh.productOptions.map((o) => [o.id, o]),
-            );
+            const freshOptionMap = new Map<number, ProductOption>(fresh.productOptions.map((o) => [o.id, o]));
             const newOptionQuantities: Record<number, number> = {};
 
             for (const [key, qty] of Object.entries(prev.optionQuantities) as [string, number][]) {
