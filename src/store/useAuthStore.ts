@@ -8,6 +8,8 @@ import { reactotronZustand } from '../config/ReactotronZustand';
 import { getClaims } from '../helpers/decodeToken';
 import useEventStore from './useEventsStore';
 import { Claims } from '../types/authentication';
+import { useUserStore } from './useUserStore';
+import { useOrdersStore } from './useOrdersStore';
 
 const authStorage = new MMKV({
   id: 'token-storage',
@@ -35,6 +37,7 @@ export type AuthStoreState = {
   setAuthCookie: (authCookie: string) => void;
   login: () => Promise<AuthorizeResult | false>;
   logout: () => Promise<void>;
+  completeLogout: () => Promise<void>;
   refresh: () => Promise<void>;
 };
 
@@ -69,6 +72,12 @@ export const useAuthStore = create<AuthStoreState>()(
               // Note: Favorites are cleared by SignOutButton component
             }
           }
+        },
+        completeLogout: async () => {
+          await get().logout();
+          useUserStore.getState().resetUserStore();
+          useEventStore.getState().resetFavourites();
+          useOrdersStore.getState().clearUserData();
         },
         refresh: async () => {
           const tokens = get().tokens;
