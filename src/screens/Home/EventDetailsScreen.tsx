@@ -325,19 +325,30 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
 
   // Update cookies whenever auth state changes
   const setupCookiesWithCache = async (clearAllFirst = false) => {
+    // Always read fresh auth values from the store — the component closure (authCookie, tokens)
+    // may be stale when this is called from async login flows before React re-renders.
+    const { authCookie: freshAuthCookie, tokens: freshTokens } = useAuthStore.getState();
     try {
       if (clearAllFirst) {
         if (Platform.OS === 'android') {
           webViewRef?.current?.clearCache(true);
         }
         if (Platform.OS === 'ios') {
-          await CookieManager.clearAll(true);
+          // Clear both stores: WKHTTPCookieStore (useWebKit=true) AND NSHTTPCookieStorage
+          // (useWebKit=false). sharedCookiesEnabled makes the WebView send cookies from both,
+          // so clearing only one leaves auth cookies in NSHTTPCookieStorage and they get sent.
+          await Promise.all([CookieManager.clearAll(true), CookieManager.clearAll(false)]);
           // On iOS, increment WebView key to force fresh instance after clearing cookies
           // WKWebView uses separate cookie store (WKHTTPCookieStore) that needs fresh instance
           setWebViewKey((prevKey) => prevKey + 1);
         }
       }
-      await setupCookies(authCookie, tokens?.accessToken, clearAllFirst);
+      await setupCookies(freshAuthCookie, freshTokens?.accessToken, clearAllFirst);
+
+      // Log BOTH stores before WebView renders — sharedCookiesEnabled means WebView reads from both
+      const wkStore = await CookieManager.getAll(true);   // WKHTTPCookieStore
+      const nsStore = await CookieManager.getAll(false);  // NSHTTPCookieStorage (sharedCookiesEnabled)
+
       setCookiesReady(true);
     } catch (error) {
       setCookiesReady(true);
@@ -349,8 +360,8 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
     // This ensures that if user logged out elsewhere, cookies are refreshed
     setCookiesReady(false);
 
-    // Always clear all cookies on mount to ensure no stale auth data
-    CookieManager.clearAll(true)
+    // Always clear all cookies on mount to ensure no stale auth data (both stores)
+    Promise.all([CookieManager.clearAll(true), CookieManager.clearAll(false)])
       .then(() => {
         // Increment WebView key to force fresh instance
         if (Platform.OS === 'ios') {
@@ -374,8 +385,8 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
       // User just logged out - aggressively clear everything
       setCookiesReady(false);
 
-      // Clear cookies and cache
-      CookieManager.clearAll(true).then(() => {
+      // Clear cookies and cache (both stores)
+      Promise.all([CookieManager.clearAll(true), CookieManager.clearAll(false)]).then(() => {
         webViewRef.current?.clearCache(true);
         // Force WebView to remount by changing its key
         // This is critical on iOS where cookies can persist in the WebView data store
@@ -391,21 +402,11 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         setCookiesReady(false);
         setupCookiesWithCache(true);
       } else {
-        // User logged in or token refreshed - update cookies and reload WebView
-        const userJustLoggedIn = !wasLoggedIn && isLoggedIn;
-
-        // On iOS, setup cookies first, then remount WebView after delay
-        // This ensures cookies are synced to WKHTTPCookieStore before WebView loads
-        if (userJustLoggedIn && Platform.OS === 'ios') {
-          setupCookiesWithCache(false).then(() => {
-            // Wait for cookies to sync before remounting WebView
-            setTimeout(() => {
-              setWebViewKey((prevKey) => prevKey + 1);
-            }, 100);
-          });
-        } else {
-          setupCookiesWithCache(false);
-        }
+        // User logged in or token refreshed - update cookies in both stores.
+        // Do NOT remount the WebView here: login handlers (handlePressLogin, onLoginRequired,
+        // challenge handler) already call navigateToUrl/reload after setting up cookies.
+        // A key increment here races with those navigations and leaves webViewLoading stuck.
+        setupCookiesWithCache(false);
       }
     }
 
@@ -1062,6 +1063,12 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
 
             // Reset error state on successful navigation
             setShowError(false);
+
+            // If we land on the login domain (OlympiacosTerms, mandatory redirects, etc.),
+            // the event URL will just redirect back here — mark that the next back press exits.
+            if (e.url.includes('login.more.com')) {
+              shouldExitOnNextBack.current = true;
+            }
 
             // Normalize URLs for comparison (remove /tickets/, trailing slashes, hashes, and queueittoken)
             const normalizeForComparison = (url: string) => {
