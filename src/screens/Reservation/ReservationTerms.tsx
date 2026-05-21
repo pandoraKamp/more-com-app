@@ -29,7 +29,7 @@ const TermRow = ({
   >
     <MoreIcons
       name={isSelected ? 'checkbox-true' : 'checkbox-false'}
-      size={24}
+      size={18}
       color={isSelected ? Theme.colors.purple[500] : Theme.colors.grey[600]}
     />
     <Spacer spacing={8} horizontal />
