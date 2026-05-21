@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import LottieView from 'lottie-react-native';
 
 import { useReservationStore } from '@store';
 
-import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
 
@@ -24,10 +24,13 @@ const ReservationCountDown = () => {
   };
 
   const [secondsLeft, setSecondsLeft] = useState(getSecondsLeft);
+  const totalSecondsRef = useRef<number>(getSecondsLeft());
 
   useEffect(() => {
     if (!expiresAt) return;
-    setSecondsLeft(getSecondsLeft());
+    const initial = getSecondsLeft();
+    totalSecondsRef.current = initial > 0 ? initial : 10 * 60;
+    setSecondsLeft(initial);
     const interval = setInterval(() => {
       const s = getSecondsLeft();
       setSecondsLeft(s);
@@ -40,10 +43,27 @@ const ReservationCountDown = () => {
   }, [expiresAt]);
 
   const isUrgent = secondsLeft < 30;
+  const progress = Math.max(0, Math.min(1, 1 - secondsLeft / totalSecondsRef.current));
 
   return (
     <View style={[styles.container, isUrgent && styles.containerUrgent]}>
-      <MoreIcons name="time" size={24} color={isUrgent ? Theme.colors.red[500] : Theme.colors.orange[500]} />
+      <LottieView
+        source={require('../../../assets/animations/Timer.json')}
+        progress={progress}
+        loop={false}
+        colorFilters={[
+          {
+            keypath: 'Shape Layer 4.Ellipse 1.Stroke 1',
+            color: isUrgent ? Theme.colors.red[500] : Theme.colors.orange[500],
+          },
+          {
+            keypath: 'Shape Layer 1.Ellipse 1.Stroke 1',
+            color: isUrgent ? Theme.colors.red[500] : Theme.colors.orange[500],
+          },
+        ]}
+        style={{ width: 18, height: 18, margin: 4 }}
+        resizeMode="contain"
+      />
       <Text style={[styles.countdownText, isUrgent && styles.countdownTextUrgent]}>{formatTime(secondsLeft)}</Text>
     </View>
   );
