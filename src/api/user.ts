@@ -1,5 +1,5 @@
 import { useAuthStore, useUserStore } from '@store';
-import { User } from '@types';
+import { City, User } from '@types';
 import Config from 'react-native-config';
 
 import { logEvent, formatApiErrorParams } from '../helpers/analyticsHelper';
@@ -45,7 +45,9 @@ export const updateUser = async (user?: Partial<User>, imageUri?: string) => {
     update_BirthDate: user?.birthDate !== undefined,
     BirthDate: user?.birthDate ?? '',
     update_Locale: user?.locale !== undefined,
-    locale: user?.locale ?? '',
+    Locale: user?.locale ?? '',
+    update_City: user?.city !== undefined,
+    City: user?.city ?? '',
     profilePhoto: user?.profilePhoto ?? undefined,
     update_profilePhoto: user?.update_profilePhoto,
   };
@@ -63,6 +65,21 @@ export const updateUser = async (user?: Partial<User>, imageUri?: string) => {
     logEvent('update_user_failed', formatApiErrorParams(error, payload));
     console.error('[User API] Error updating user:', error.response?.data || error.message);
     throw new Error('Failed to update user');
+  }
+};
+
+export const fetchCities = async (countryCode: string, lang: string = 'en'): Promise<City[]> => {
+  try {
+    const response = await httpClient.get<any[]>(
+      `${Config.BASE_URL_HOME_API}/site/data/common/cities.ashx?countryCode=${countryCode}&lang=${lang}`,
+    );
+    return (response.data ?? []).map((item: any) => ({
+      code: item.GeolocationId ?? item.geolocationId ?? '',
+      name: item.name ?? item.Name ?? '',
+    }));
+  } catch (error: any) {
+    console.error('[Cities API] Error fetching cities:', error);
+    return [];
   }
 };
 

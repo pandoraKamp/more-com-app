@@ -18,5 +18,6 @@ export const mapUserData = (data: any): User | undefined => {
     returnUrl: data.returnUrl,
     siteapp: data.siteapp,
     country: data.country,
+    city: data.city,
   };
 };

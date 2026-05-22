@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useForm } from 'react-hook-form';
 import { ActionSheetRef } from 'react-native-actions-sheet';
@@ -6,7 +6,7 @@ import Toast from 'react-native-toast-message';
 import { useT } from '@transifex/react';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
-import { fetchUser, updateUser } from '@api';
+import { fetchCities, fetchUser, updateUser } from '@api';
 import { formatDate, parseDate } from '../helpers/formUtils';
 
 import { PrimaryButton } from '@components/buttons';
@@ -22,18 +22,19 @@ import MobileField from './MobileField';
 import ImagePicker from './ImagePicker';
 import { getToastConfig } from '@components/toasts/toastConfig';
 import Container from '@components/Container';
+import CityField from './CityField';
 
 import { useUserStore } from '@store';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
-import { Country, StatusType, FormData, User } from '@types';
+import { City, Country, StatusType, FormData, User } from '@types';
 import { ProfileToastTypes } from '../../../constants/toast';
 import { mapUserData } from '../../../mappings/getUser';
 
 const countries = require('./components/CountriesList/countries.json') as Country[];
 
 const MyProfile = ({ route }) => {
-  const { setUser, user: storeUser } = useUserStore();
+  const { setUser, user: storeUser, cities, setCities } = useUserStore();
   const { data: user, refetch } = useQuery({
     queryKey: ['user'],
     queryFn: fetchUser,
@@ -73,7 +74,7 @@ const MyProfile = ({ route }) => {
   const [wantsToChangePhoto, setWantsToChangePhoto] = useState<boolean>(false);
   const [date, setDate] = useState<Date | null>(parseDate(user?.birthDate));
   const [prefix, number] = user?.phonenumber ? user.phonenumber.split(' ') : ['', ''];
-
+  const lang = useUserStore()?.selectedLanguage?.code ?? 'el';
   // Sync date when user data loads
   useEffect(() => {
     if (user?.birthDate) {
@@ -83,10 +84,31 @@ const MyProfile = ({ route }) => {
   const [selectedPrefix, setSelectedPrefix] = useState<Country>(() => {
     return countries.find((c) => c.dialCode === prefix);
   });
-
+  const countryCode = user?.locale?.toUpperCase();
   const [selectedCountry, setSelectedCountry] = useState<Country>(() => {
-    return countries.find((c) => c.countryCode === user?.locale?.toUpperCase());
+    return countries.find((c) => c.countryCode === countryCode);
   });
+  const { data: fetchedCities = [] } = useQuery({
+    queryKey: ['cities', selectedCountry?.countryCode, lang],
+    queryFn: () => fetchCities(selectedCountry?.countryCode ?? 'GR', lang ?? 'en'),
+    enabled: !!selectedCountry?.countryCode,
+  });
+
+  useEffect(() => {
+    if (fetchedCities.length > 0) {
+      setCities(fetchedCities);
+    }
+  }, [fetchedCities, setCities]);
+
+  const [cityOverride, setCityOverride] = useState<City | null | undefined>(undefined);
+
+  const selectedCity = useMemo(
+    () =>
+      cityOverride !== undefined
+        ? cityOverride
+        : cities.find((c) => c.code?.toString() === user?.city?.toString()) ?? null,
+    [cityOverride, cities, user?.city],
+  );
   const actionSheetRef = useRef<ActionSheetRef>(null);
 
   const {
@@ -104,6 +126,7 @@ const MyProfile = ({ route }) => {
       phonenumber: user?.phonenumber,
       birthDate: user?.birthDate ?? '',
       locale: user?.locale ?? 'GR',
+      city: user?.city ?? '',
     },
   });
 
@@ -228,7 +251,19 @@ const MyProfile = ({ route }) => {
               <CountryField
                 control={control}
                 selectedCountry={selectedCountry}
-                setSelectedCountry={setSelectedCountry}
+                setSelectedCountry={(country) => {
+                  setSelectedCountry(country);
+                  if (country.countryCode !== selectedCountry?.countryCode) {
+                    setCityOverride(null);
+                    setValue('city', '', { shouldDirty: true });
+                  }
+                }}
+              />
+              <Separator />
+              <CityField
+                control={control}
+                selectedCity={selectedCity}
+                setSelectedCity={setCityOverride}
               />
               <Separator />
             </View>
