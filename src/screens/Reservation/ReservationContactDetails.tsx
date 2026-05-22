@@ -11,7 +11,7 @@ import Spacer from '@components/Spacer';
 import GuestContactForm from './GuestContactForm';
 
 import { Theme } from '@theme';
-import type { ReservationFormValues } from './ReservationScreen';
+import type { ReservationFormValues } from '../../types/reservation';
 
 const ContactDetails = ({ icon, label }: { icon: string; label: string }) => {
   const t = useT();
@@ -91,7 +91,7 @@ const ReservationContactDetails = ({ onDropdownOpen }: { onDropdownOpen?: (y: nu
       <Spacer spacing={24} />
       <Text style={styles.title}>{t('Contact information')}</Text>
       <Spacer spacing={12} />
-      <ContactDetails icon="envelope" label={emailAddress} />
+      <ContactDetails icon="envelope" label={emailAddress ?? ''} />
       <Spacer spacing={4} />
       <ContactDetails icon="phone" label={`+${phoneNumber}`} />
       <Spacer spacing={20} />

@@ -1,22 +1,88 @@
-import { Platform, Pressable, StyleSheet } from 'react-native';
+import { useRef, useState } from 'react';
+import { Animated, Modal, Pressable, StyleSheet, TouchableWithoutFeedback, View } from 'react-native';
 
 import { Theme } from '@theme';
-import Spacer from '@components/Spacer';
 
 export interface DropdownFieldProps {
-  isExpanded: boolean;
-  children: React.ReactNode;
-  onPress?: () => void;
+  children: (isExpanded: boolean, chevronRotation: Animated.AnimatedInterpolation<string>) => React.ReactNode;
+  expandedComponent?: React.ReactNode;
+  expandedWidth?: number;
+  expandedHeight?: number;
+  onDropdownOpen?: (dropdownBottomY: number) => void;
 }
 
-const DropdownField = (props: DropdownFieldProps) => {
-  const { isExpanded, children, onPress } = props;
+const DropdownField = ({
+  children,
+  expandedComponent,
+  expandedWidth = 170,
+  expandedHeight = 290,
+  onDropdownOpen,
+}: DropdownFieldProps) => {
+  const [isExpanded, setExpanded] = useState(false);
+  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const buttonRef = useRef<View>(null);
+  const rotateAnim = useRef(new Animated.Value(0)).current;
+
+  const rotateInterpolation = rotateAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '180deg'],
+  });
+
+  const animateOpen = (duration: number) =>
+    Animated.timing(rotateAnim, { toValue: 1, duration, useNativeDriver: true }).start();
+
+  const animateClose = () =>
+    Animated.timing(rotateAnim, { toValue: 0, duration: 200, useNativeDriver: true }).start();
+
+  const handlePress = () => {
+    buttonRef.current?.measureInWindow((x, y, _w, h) => {
+      const dropdownBottom = y + h + 4 + expandedHeight;
+      if (onDropdownOpen) {
+        animateOpen(350);
+        onDropdownOpen(dropdownBottom);
+        setTimeout(() => {
+          buttonRef.current?.measureInWindow((x2, y2, _w2, h2) => {
+            setPosition({ x: x2, y: y2 + h2 + 4 });
+            setExpanded(true);
+          });
+        }, 350);
+      } else {
+        animateOpen(200);
+        setPosition({ x, y: y + h + 4 });
+        setExpanded(true);
+      }
+    });
+  };
+
+  const handleClose = () => {
+    animateClose();
+    setExpanded(false);
+  };
 
   return (
     <>
-      <Pressable style={styles.inputContainer} onPress={onPress}>
-        {children}
-      </Pressable>
+      <View ref={buttonRef} collapsable={false}>
+        <Pressable style={styles.inputContainer} onPress={handlePress}>
+          {children(isExpanded, rotateInterpolation)}
+        </Pressable>
+      </View>
+
+      <Modal visible={isExpanded} transparent animationType="none" onRequestClose={handleClose}>
+        <TouchableWithoutFeedback onPress={handleClose}>
+          <View style={{ flex: 1 }}>
+            <TouchableWithoutFeedback>
+              <View
+                style={[
+                  styles.expandedContainer,
+                  { top: position.y, left: position.x, width: expandedWidth, height: expandedHeight },
+                ]}
+              >
+                {expandedComponent}
+              </View>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
+      </Modal>
     </>
   );
 };
@@ -30,6 +96,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 12,
+    backgroundColor: Theme.colors.white,
+  },
+  expandedContainer: {
+    position: 'absolute',
+    padding: 12,
+    borderWidth: 1,
+    borderColor: Theme.colors.darkBlue[300],
+    borderRadius: 8,
     backgroundColor: Theme.colors.white,
   },
 });

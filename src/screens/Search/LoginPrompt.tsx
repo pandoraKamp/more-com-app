@@ -1,5 +1,5 @@
 import React, { forwardRef } from 'react';
-import { View, StyleSheet, Image, Text } from 'react-native';
+import { View, StyleSheet, Image, Text, Platform } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { useT } from '@transifex/react';
 
@@ -8,6 +8,7 @@ import { PrimaryButton } from '@components/buttons';
 import SecondaryButton from '@components/buttons/SecondaryButton';
 
 import { Theme } from '@theme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type LoginPromptProps = {
   onPrimaryPress: () => void;
@@ -17,6 +18,7 @@ type LoginPromptProps = {
 const LoginPrompt = forwardRef<ActionSheetRef, LoginPromptProps>((props, ref) => {
   const t = useT();
   const { onPrimaryPress, onSecondaryPress } = props;
+  const { bottom } = useSafeAreaInsets();
 
   return (
     <View style={{ width: '100%' }}>
@@ -24,10 +26,10 @@ const LoginPrompt = forwardRef<ActionSheetRef, LoginPromptProps>((props, ref) =>
         ref={ref}
         gestureEnabled={false}
         indicatorStyle={styles.indicator}
-        useBottomSafeAreaPadding={false}
+        useBottomSafeAreaPadding={true}
         closable={false}
       >
-        <View style={styles.container}>
+        <View style={[styles.container, { paddingBottom: Platform.OS === 'ios' ? bottom + 32 : 32 }]}>
           <Spacer spacing={24} />
           <Image source={require('../../../assets/images/profile_3d.png')} resizeMode="contain" style={styles.image} />
           <Spacer spacing={8} />
@@ -40,7 +42,6 @@ const LoginPrompt = forwardRef<ActionSheetRef, LoginPromptProps>((props, ref) =>
           <Spacer spacing={16} />
           <SecondaryButton label={t('Continue as a guest')} onPress={onSecondaryPress} outline />
         </View>
-        <Spacer spacing={32} />
       </ActionSheet>
     </View>
   );

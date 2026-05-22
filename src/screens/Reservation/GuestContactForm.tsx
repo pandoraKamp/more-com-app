@@ -1,8 +1,7 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useT } from '@transifex/react';
-import { SvgUri } from 'react-native-svg';
 import { useController, useFormContext } from 'react-hook-form';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useReservationStore } from '@store';
 
@@ -15,23 +14,13 @@ import SearchBox from '@screens/Search/SearchBox';
 import { Theme } from '@theme';
 import { CountryCode, ReservationFormValues } from '../../types/reservation';
 
-interface GuestContactFormProps {
-  onDropdownOpen?: (y: number) => void;
-}
-
-const GuestContactForm = ({ onDropdownOpen }: GuestContactFormProps) => {
+const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => void }) => {
   const t = useT();
   const setShouldUpdateUserMobile = useReservationStore((state) => state.setShouldUpdateUserMobile);
   const countryCodes = useReservationStore((state) => state.countryCodes);
-  const [isDropdownFocused, setDropdownFocused] = useState(false);
   const [countrySearch, setCountrySearch] = useState('');
-  const containerRef = useRef<View>(null);
   const { control } = useFormContext<ReservationFormValues>();
-  const { field } = useController<ReservationFormValues>({
-    name: 'phonenumber',
-    control,
-    rules: { required: true },
-  });
+  const { field } = useController<ReservationFormValues>({ name: 'phonenumber', control, rules: { required: true } });
   const { field: countryCodeField } = useController<ReservationFormValues>({
     name: 'countryCode',
     control,
@@ -57,7 +46,9 @@ const GuestContactForm = ({ onDropdownOpen }: GuestContactFormProps) => {
     (c) => c.name.toLowerCase().includes(countrySearch.toLowerCase()) || c.prefix.includes(countrySearch),
   );
 
-  const HeaderComponent = () => {
+  const selectedCountry = countryCodeField.value as unknown as CountryCode;
+
+  const CountryCodeList = () => {
     return (
       <>
         <SearchBox
@@ -67,42 +58,27 @@ const GuestContactForm = ({ onDropdownOpen }: GuestContactFormProps) => {
           setSearchPhrase={setCountrySearch}
         />
         <Spacer spacing={8} />
+        <ScrollView>
+          {filteredCodes.map((item, index) => (
+            <View key={item.code}>
+              {index > 0 && <Spacer spacing={8} />}
+              <Pressable
+                onPress={() => countryCodeField.onChange(item)}
+                style={({ pressed }) => [styles.listItemContainer, pressed ? styles.pressedContainer : {}]}
+              >
+                <Image source={{ uri: item.imageUrl }} style={styles.countryImage} />
+                <Spacer spacing={8} horizontal />
+                <Text style={styles.label}>{`+${item.prefix}`}</Text>
+              </Pressable>
+            </View>
+          ))}
+        </ScrollView>
       </>
     );
   };
-
-  const handleCountryCodePress = ({ item }: { item: CountryCode }) => {
-    setDropdownFocused(false);
-    setCountrySearch('');
-    onDropdownOpen?.(0);
-    countryCodeField.onChange(item);
-  };
-
-  const renderItem = ({ item }: { item: CountryCode }) => (
-    <View style={styles.listItemContainer}>
-      <SvgUri
-        width={18}
-        height={18}
-        uri={`https://cdn.viva.gr/app/images/icons/flags/${item.code}.svg`}
-        style={styles.countryImage}
-      />
-      <Spacer spacing={8} horizontal />
-      <Pressable
-        onPress={() => handleCountryCodePress({ item })}
-        style={({ pressed }) => [
-          styles.countryCodeContainer,
-          pressed ? styles.pressedContainer : {},
-        ]}
-      >
-        <Text style={styles.label}>{`+${item.prefix}`}</Text>
-      </Pressable>
-    </View>
-  );
-
-  const renderSeparator = () => <Spacer spacing={8} />;
-
+  
   return (
-    <View ref={containerRef} style={styles.container}>
+    <View style={styles.container}>
       <Spacer spacing={24} />
       <Text style={styles.title}>{t('Contact information')}</Text>
       <Spacer spacing={16} />
@@ -133,57 +109,38 @@ const GuestContactForm = ({ onDropdownOpen }: GuestContactFormProps) => {
         isDisabled={false}
       />
       <Spacer spacing={16} />
-      <View>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <DropdownField
-            isExpanded={isDropdownFocused}
-            onPress={() => {
-              const opening = !isDropdownFocused;
-              setDropdownFocused((prev) => !prev);
-              if (opening) {
-                containerRef.current?.measure((_x, _y, _w, _h, _px, py) => {
-                  onDropdownOpen?.(py);
-                });
-              }
-            }}
-          >
-            <SvgUri
-              width={18}
-              height={18}
-              uri={`https://cdn.viva.gr/app/images/icons/flags/${countryCodeField?.value?.code ?? 'GR'}.svg`}
-              style={{ borderRadius: 30, overflow: 'hidden' }}
-            />
-            <Spacer spacing={16} horizontal />
-            <MoreIcons name={isDropdownFocused ? 'chevron-up' : 'chevron-down'} size={24} />
-          </DropdownField>
-          <Spacer spacing={16} horizontal />
-          <CustomField
-            style={{ flex: 1 }}
-            label={t('Mobile number')}
-            value={field.value}
-            onChangeText={field.onChange}
-            prefix={`+${countryCodeField?.value?.prefix ?? '30'}`}
-            placeholder={t('Mobile number')}
-            onBlur={() => {
-              field.onBlur();
-              if (field.value.length > 2) {
-                setShouldUpdateUserMobile(true);
-              }
-            }}
-            isDisabled={false}
-            keyboardType="phone-pad"
-          />
-        </View>
-        {isDropdownFocused ? (
-          <View style={styles.dropdownContainer}>
-            <FlatList
-              data={filteredCodes}
-              ListHeaderComponent={HeaderComponent}
-              renderItem={renderItem}
-              ItemSeparatorComponent={renderSeparator}
-            />
-          </View>
-        ) : null}
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <DropdownField onDropdownOpen={onDropdownOpen} expandedComponent={<CountryCodeList />}>
+          {(_isExpanded, chevronRotation) => (
+            <>
+              <Image
+                source={{ uri: selectedCountry?.imageUrl ?? 'https://flagcdn.com/w20/gr.png' }}
+                style={styles.countryImage}
+              />
+              <Spacer spacing={16} horizontal />
+              <Animated.View style={{ transform: [{ rotate: chevronRotation }] }}>
+                <MoreIcons name="chevron-down" size={24} />
+              </Animated.View>
+            </>
+          )}
+        </DropdownField>
+        <Spacer spacing={16} horizontal />
+        <CustomField
+          style={{ flex: 1 }}
+          label={t('Mobile number')}
+          value={field.value}
+          onChangeText={field.onChange}
+          prefix={`+${selectedCountry?.prefix ?? '30'}`}
+          placeholder={t('Mobile number')}
+          onBlur={() => {
+            field.onBlur();
+            if (field.value.length > 2) {
+              setShouldUpdateUserMobile(true);
+            }
+          }}
+          isDisabled={false}
+          keyboardType="phone-pad"
+        />
       </View>
       <Spacer spacing={16} />
     </View>
@@ -208,23 +165,15 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
     lineHeight: Theme.fonts.fontSize.body1,
   },
-  dropdownContainer: {
-    position: 'absolute',
-    top: 52,
-    left: 0,
-    zIndex: 100,
-    padding: 12,
-    borderColor: Theme.colors.darkBlue[300],
-    borderWidth: 1,
-    borderRadius: 8,
-    backgroundColor: Theme.colors.white,
-    width: 170,
-    maxHeight: 290,
+  listItemContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 4,
+    paddingRight: 8,
+    borderRadius: 4,
   },
-  listItemContainer: { flexDirection: 'row', alignItems: 'center', paddingVertical: 4, paddingRight: 8 },
-  countryImage: { borderRadius: 30, overflow: 'hidden' },
-  countryCodeContainer: { paddingLeft: 8, borderRadius: 4, flex: 1, paddingVertical: 4, justifyContent: 'center' },
-  pressedContainer: { backgroundColor: Theme.colors.purple[50] }
+  countryImage: { width: 18, height: 18, borderRadius: 9, overflow: 'hidden' },
+  pressedContainer: { backgroundColor: Theme.colors.purple[50] },
 });
 
 export default GuestContactForm;

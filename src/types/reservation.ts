@@ -198,6 +198,7 @@ export type CountryCode = {
   code: string;
   name: string;
   prefix: string;
+  imageUrl: string;
 };
 
 export type ReservationScreenParams = {
@@ -207,4 +208,8 @@ export type ReservationScreenParams = {
 
 export type ReservationFormValues = {
   phonenumber: string;
+  countryCode: CountryCode | null;
+  firstName: string;
+  lastName: string;
+  email: string;
 };

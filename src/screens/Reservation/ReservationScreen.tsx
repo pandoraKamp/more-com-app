@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, StyleSheet, ScrollView } from 'react-native';
+import { View, StyleSheet, ScrollView, useWindowDimensions } from 'react-native';
 import { useMutation } from '@tanstack/react-query';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -37,8 +37,10 @@ const ReservationScreen = ({ route }: any) => {
   const { reservationId } = route.params as ReservationScreenParams;
   const t = useT();
   const insets = useSafeAreaInsets();
+  const { height: screenHeight } = useWindowDimensions();
   const loginRef = useRef<ActionSheetRef>(null);
   const scrollViewRef = useRef<ScrollView>(null);
+  const scrollOffsetRef = useRef(0);
   const { isAuthenticated, login } = useAuthStore();
   const setReservationData = useReservationStore((state) => state.setReservationData);
   const setCountryCodes = useReservationStore((state) => state.setCountryCodes);
@@ -47,16 +49,15 @@ const ReservationScreen = ({ route }: any) => {
   const isExpired = useReservationStore((state) => state.isExpired);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const countryCode = useReservationStore((state) => state.countryCodes.find((code) => code.code === ''));
 
   const form = useForm<ReservationFormValues>({
     mode: 'onBlur',
     defaultValues: {
       phonenumber: '',
       email: '',
-      firstname: '',
-      lastname: '',
-      countryCode: countryCode ? countryCode.code : '',
+      firstName: '',
+      lastName: '',
+      countryCode: null,
     },
   });
 
@@ -157,10 +158,20 @@ const ReservationScreen = ({ route }: any) => {
               showsVerticalScrollIndicator={false}
               refreshing={refreshing}
               onRefresh={onRefresh}
+              onScroll={(e) => { scrollOffsetRef.current = e.nativeEvent.contentOffset.y; }}
+              scrollEventThrottle={16}
             >
               <ReservationEventDetails />
               <ReservationContactDetails
-                onDropdownOpen={(y) => scrollViewRef.current?.scrollTo({ y, animated: true })}
+                onDropdownOpen={(dropdownBottomY) => {
+                  const visibleBottom = screenHeight - 120;
+                  if (dropdownBottomY > visibleBottom) {
+                    scrollViewRef.current?.scrollTo({
+                      y: scrollOffsetRef.current + (dropdownBottomY - visibleBottom) + 16,
+                      animated: true,
+                    });
+                  }
+                }}
               />
               <ReservationProducts />
               <ReservationTerms />
