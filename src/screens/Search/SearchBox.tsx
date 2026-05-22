@@ -11,13 +11,13 @@ type SearchBoxProps = {
   searchPhrase: string;
   placeholder?: string;
   hasBackButton?: boolean;
+  showldFocusOnMount?: boolean;
   setSearchPhrase: (term: string) => void;
 };
-const 
-SearchBox = forwardRef<TextInput, SearchBoxProps>((props, ref) => {
+const SearchBox = forwardRef<TextInput, SearchBoxProps>((props, ref) => {
   const navigation = useNavigation();
   const t = useT();
-  const { searchPhrase, placeholder, hasBackButton = true, setSearchPhrase } = props;
+  const { searchPhrase, placeholder, hasBackButton = true, showldFocusOnMount = true, setSearchPhrase } = props;
   const { fontScale } = useUserStore();
   const clearInput = () => {
     ref?.current?.clear();
@@ -55,7 +55,7 @@ SearchBox = forwardRef<TextInput, SearchBoxProps>((props, ref) => {
               numberOfLines={1}
               multiline={false}
               underlineColorAndroid="transparent"
-              autoFocus={true}
+              autoFocus={showldFocusOnMount}
               cursorColor={Theme.colors.purple[500]}
               selectionColor={Theme.colors.purple[500]}
             />

@@ -42,6 +42,7 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
     onBlur: propsOnBlur,
     isDisabled,
     prefix,
+    style,
     ...otherTextInputProps
   } = props;
   const [isFocused, setIsFocused] = useState(false);
@@ -73,7 +74,7 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
   }, [status]);
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, style]}>
       {(label && (isFocused || value)) || errorText ? <Text style={[styles.floatingLabel, {}]}>{label}</Text> : null}
       <View style={styles.inputContainer}>
         {prefix ? <Text style={styles.prefix}>{prefix}</Text> : null}

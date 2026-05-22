@@ -30,23 +30,15 @@ import ReservationProducts from './ReservationProducts';
 import LoginPrompt from '@screens/Search/LoginPrompt';
 import LoaderOverlay from '@components/LoaderOverlay';
 
-import type { StoreProduct } from '../../types/reservation';
+import type { ReservationFormValues, ReservationScreenParams, StoreProduct } from '../../types/reservation';
 import { Theme } from '@theme';
-
-export type ReservationScreenParams = {
-  reservationId: string;
-  sourceStack: 'home' | 'search' | 'orders';
-};
-
-export type ReservationFormValues = {
-  phonenumber: string;
-};
 
 const ReservationScreen = ({ route }: any) => {
   const { reservationId } = route.params as ReservationScreenParams;
   const t = useT();
   const insets = useSafeAreaInsets();
   const loginRef = useRef<ActionSheetRef>(null);
+  const scrollViewRef = useRef<ScrollView>(null);
   const { isAuthenticated, login } = useAuthStore();
   const setReservationData = useReservationStore((state) => state.setReservationData);
   const setCountryCodes = useReservationStore((state) => state.setCountryCodes);
@@ -55,11 +47,16 @@ const ReservationScreen = ({ route }: any) => {
   const isExpired = useReservationStore((state) => state.isExpired);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const countryCode = useReservationStore((state) => state.countryCodes.find((code) => code.code === ''));
 
   const form = useForm<ReservationFormValues>({
     mode: 'onBlur',
     defaultValues: {
       phonenumber: '',
+      email: '',
+      firstname: '',
+      lastname: '',
+      countryCode: countryCode ? countryCode.code : '',
     },
   });
 
@@ -155,15 +152,19 @@ const ReservationScreen = ({ route }: any) => {
           <View style={[styles.container, { paddingTop: insets.top }]}>
             <ReservationHeader />
             <ScrollView
+              ref={scrollViewRef}
               contentContainerStyle={{ paddingBottom: 16 }}
               showsVerticalScrollIndicator={false}
               refreshing={refreshing}
               onRefresh={onRefresh}
             >
               <ReservationEventDetails />
-              <ReservationContactDetails />
+              <ReservationContactDetails
+                onDropdownOpen={(y) => scrollViewRef.current?.scrollTo({ y, animated: true })}
+              />
               <ReservationProducts />
               <ReservationTerms />
+              <View style={{ height: 200 }} />
             </ScrollView>
             <ReservationOrderSummary />
             <ReservationExpired visible={isExpired} />

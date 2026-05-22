@@ -8,6 +8,7 @@ import { useAuthStore, useReservationStore, useUserStore } from '@store';
 import CustomField from '@components/fields/CustomField';
 import { MoreIcons } from '@components/icons';
 import Spacer from '@components/Spacer';
+import GuestContactForm from './GuestContactForm';
 
 import { Theme } from '@theme';
 import type { ReservationFormValues } from './ReservationScreen';
@@ -23,13 +24,14 @@ const ContactDetails = ({ icon, label }: { icon: string; label: string }) => {
   );
 };
 
-const ReservationContactDetails = () => {
+const ReservationContactDetails = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => void }) => {
   const t = useT();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const phoneNumber = useUserStore((state) => state.user?.phonenumber);
   const emailAddress = useUserStore((state) => state.user?.email);
   const [prefix, number] = phoneNumber ? phoneNumber.split(' ') : ['', ''];
   const setShouldUpdateUserMobile = useReservationStore((state) => state.setShouldUpdateUserMobile);
+  const countryCode = useReservationStore((state) => state.countryCodes.find((code) => code.code === prefix));
   const [isSelected, setSelected] = useState(true);
   const { control } = useFormContext<ReservationFormValues>();
   const { field } = useController<ReservationFormValues>({
@@ -43,7 +45,7 @@ const ReservationContactDetails = () => {
   };
 
   if (!isAuthenticated) {
-    return null;
+    return <GuestContactForm onDropdownOpen={onDropdownOpen} />;
   }
 
   if (!number || (number && number.length <= 2)) {
@@ -57,13 +59,12 @@ const ReservationContactDetails = () => {
         <Spacer spacing={16} />
         <CustomField
           label={t('Mobile number')}
-          prefix={`+${prefix!=='' ? prefix : '30'}`}
+          prefix={`+${prefix !== '' ? countryCode?.prefix : '30'}`}
           value={field.value}
           onChangeText={field.onChange}
           onBlur={() => {
             field.onBlur();
             if (field.value.length > 2) {
-              console.log('User entered phone number, setting shouldUpdateUserMobile to true');
               setShouldUpdateUserMobile(true);
             }
           }}
@@ -101,6 +102,7 @@ const ReservationContactDetails = () => {
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 16,
+    zIndex: 1,
   },
   title: {
     color: Theme.colors.darkBlue[900],

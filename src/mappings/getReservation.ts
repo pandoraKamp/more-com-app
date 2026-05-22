@@ -173,10 +173,12 @@ export const initTicketPersonData = (
 export const mapCountryCodes = (raw: any[]): CountryCode[] => {
   if (!Array.isArray(raw)) return [];
 
-  return raw.map((c) => ({
-    id: c.id ?? c.Id ?? 0,
-    code: c.code || c.Code || '',
-    name: c.name || c.Name || '',
-    prefix: c.prefix || c.Prefix || '',
-  }));
+  return raw
+    .filter((c) => c.prefix || c.Prefix)
+    .map((c) => ({
+      id: c.id ?? c.Id ?? 0,
+      code: c.code || c.Code || '',
+      name: c.name || c.Name || '',
+      prefix: c.prefix || c.Prefix || '',
+    }));
 };

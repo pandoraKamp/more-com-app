@@ -1,11 +1,6 @@
 // ─── Shared ───────────────────────────────────────────────────────────────────
 
-export type OrderStatus =
-  | 'Pending'
-  | 'InProgress'
-  | 'Completed'
-  | 'Canceled'
-  | 'Free';
+export type OrderStatus = 'Pending' | 'InProgress' | 'Completed' | 'Canceled' | 'Free';
 
 // ─── Get Reservation ─────────────────────────────────────────────────────────
 
@@ -189,9 +184,7 @@ export type FinalizeResponse = {
       Ticket:
         | Array<{
             '@id': string;
-            Field:
-              | Array<{ '@attributeid': string; '@reason': string }>
-              | { '@attributeid': string; '@reason': string };
+            Field: Array<{ '@attributeid': string; '@reason': string }> | { '@attributeid': string; '@reason': string };
           }>
         | { '@id': string; Field: Array<{ '@attributeid': string; '@reason': string }> };
     };
@@ -205,4 +198,13 @@ export type CountryCode = {
   code: string;
   name: string;
   prefix: string;
+};
+
+export type ReservationScreenParams = {
+  reservationId: string;
+  sourceStack: 'home' | 'search' | 'orders';
+};
+
+export type ReservationFormValues = {
+  phonenumber: string;
 };
