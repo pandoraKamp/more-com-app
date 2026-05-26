@@ -27,6 +27,7 @@ import ReservationTerms from './ReservationTerms';
 import ReservationOrderSummary from './ReservationOrderSummary';
 import ReservationExpired from './ReservationExpired';
 import ReservationProducts from './ReservationProducts';
+import ReservationShipping from './ReservationShipping';
 import LoginPrompt from '@screens/Search/LoginPrompt';
 import LoaderOverlay from '@components/LoaderOverlay';
 
@@ -58,6 +59,13 @@ const ReservationScreen = ({ route }: any) => {
       firstName: '',
       lastName: '',
       countryCode: null,
+      deliveryMethod: null,
+      shippingStreet: '',
+      shippingNumber: '',
+      shippingPostcode: '',
+      shippingArea: '',
+      shippingCity: '',
+      shippingCountry: '',
     },
   });
 
@@ -174,6 +182,7 @@ const ReservationScreen = ({ route }: any) => {
                 }}
               />
               <ReservationProducts />
+              <ReservationShipping />
               <ReservationTerms />
               <View style={{ height: 200 }} />
             </ScrollView>

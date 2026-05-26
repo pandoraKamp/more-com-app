@@ -37,6 +37,7 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
   const isExpired = useReservationStore((state) => state.isExpired);
   const isAgeVerified = useReservationStore((state) => state.isAgeVerified);
   const setIsAgeVerified = useReservationStore((state) => state.setIsAgeVerified);
+  const setOptionQuantity = useReservationStore((state) => state.setOptionQuantity);
   const [showAgeVerification, setShowAgeVerification] = useState(false);
 
   useEffect(() => {
@@ -45,7 +46,8 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
     }
   }, [isExpired]);
 
-  const handleAddToCart = () => {
+  const handleAddToCart = (optionId: number) => {
+    setOptionQuantity(item.id, optionId, 1);
     setAddedToCart(true);
     setTimeout(() => ref?.current?.hide(), 1000);
   };
@@ -55,7 +57,7 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
       setOptionsVisible(true);
       return;
     }
-    handleAddToCart();
+    handleAddToCart(productOptions[0].id);
   };
 
   const handlePressAdd = () => {
@@ -76,9 +78,9 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
     setShowAgeVerification(false);
   };
 
-  const handlePressOption = () => {
+  const handlePressOption = (optionId: number) => {
     setOptionsVisible(false);
-    handleAddToCart();
+    handleAddToCart(optionId);
   };
 
   const handleDismiss = () => {
@@ -139,7 +141,7 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
                 <React.Fragment key={option.id}>
                   <Pressable
                     style={({ pressed }) => [styles.optionContainer, pressed ? styles.pressedContainer : {}]}
-                    onPress={handlePressOption}
+                    onPress={() => handlePressOption(option.id)}
                   >
                     <Text
                       style={[styles.optionLabel, option?.quantity === 0 ? styles.soldOutLabel : {}, { flexShrink: 1 }]}

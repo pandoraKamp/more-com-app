@@ -212,4 +212,11 @@ export type ReservationFormValues = {
   firstName: string;
   lastName: string;
   email: string;
+  deliveryMethod: 'collect' | 'ship' | null;
+  shippingStreet: string;
+  shippingNumber: string;
+  shippingPostcode: string;
+  shippingArea: string;
+  shippingCity: string;
+  shippingCountry: string;
 };

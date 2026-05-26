@@ -19,6 +19,7 @@ import { Theme } from '@theme';
 export interface CustomFieldProps extends TextInputProps {
   inputRef?: RefObject<TextInput>;
   isDisabled?: boolean;
+  required?: boolean;
   status?: 'default' | 'warning' | 'error';
   label?: string;
   helperText?: string;
@@ -75,22 +76,35 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
 
   return (
     <View style={[styles.container, style]}>
-      {(label && (isFocused || value)) || errorText ? <Text style={[styles.floatingLabel, {}]}>{label}</Text> : null}
+      {(label && (isFocused || value)) || errorText ? (
+        <Text style={[styles.floatingLabel, {}]}>
+          {label}
+          <Text style={[styles.floatingLabel, styles.placeholderStar]}>{props.required ? '*' : ''}</Text>
+        </Text>
+      ) : null}
       <View style={styles.inputContainer}>
         {prefix ? <Text style={styles.prefix}>{prefix}</Text> : null}
-        <TextInput
-          {...otherTextInputProps}
-          ref={inputRef}
-          value={value}
-          style={styles.input}
-          placeholder={placeholder}
-          placeholderTextColor={Theme.colors.darkBlue[300]}
-          cursorColor={Theme.colors.purple[500]}
-          onBlur={onBlur}
-          onFocus={onFocus}
-          secureTextEntry={isSecure}
-          editable={!isDisabled}
-        />
+        <View style={{ flex: 1 }}>
+          <TextInput
+            {...otherTextInputProps}
+            ref={inputRef}
+            value={value}
+            style={styles.input}
+            cursorColor={Theme.colors.purple[500]}
+            onBlur={onBlur}
+            onFocus={onFocus}
+            secureTextEntry={isSecure}
+            editable={!isDisabled}
+          />
+          {!value && !isFocused ? (
+            <View style={[StyleSheet.absoluteFillObject, { justifyContent: 'center' }]} pointerEvents="none">
+              <Text style={styles.placeholder}>
+                {placeholder}
+                {props.required ? <Text style={styles.placeholderStar}>{'*'}</Text> : null}
+              </Text>
+            </View>
+          ) : null}
+        </View>
         {secureTextEntry ? (
           <IconButton name={isSecure ? 'eyeOff' : 'eyeOn'} size={24} onPress={handlePressEye} />
         ) : null}
@@ -162,6 +176,14 @@ const createStyles = (isFocused: boolean, errorText: string, isDisabled: boolean
       color: Theme.colors.red[500],
       fontFamily: Theme.fonts.fontFamily.normal,
       fontSize: Theme.fonts.fontSize.caption,
+    },
+    placeholder: {
+      color: Theme.colors.darkBlue[300],
+      fontFamily: Theme.fonts.fontFamily.normal,
+      fontSize: Theme.fonts.fontSize.body2,
+    },
+    placeholderStar: {
+      color: Theme.colors.red[500],
     },
   });
 

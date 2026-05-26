@@ -16,6 +16,7 @@ type ReservationStore = {
   tickets: ReservationTicket[];
   currency: string;
   donationAmount: number;
+  shippingFee: number;
   ticketPersonData: Record<string, Record<string, string | boolean>>;
   countryCodes: CountryCode[];
   isExpired: boolean;
@@ -25,6 +26,7 @@ type ReservationStore = {
   acceptedReceiveUpdates: boolean;
   shouldUpdateUserMobile: boolean;
   setShouldUpdateUserMobile: (shouldUpdate: boolean) => void;
+  setShippingFee: (fee: number) => void;
   setReservationId: (id: string) => void;
   setIsExpired: (expired: boolean) => void;
   setIsAgeVerified: (verified: boolean) => void;
@@ -52,6 +54,7 @@ const initialState = {
   tickets: [] as ReservationTicket[],
   currency: '',
   donationAmount: 0,
+  shippingFee: 0,
   ticketPersonData: {} as Record<string, Record<string, string | boolean>>,
   countryCodes: [] as CountryCode[],
   isExpired: false,
@@ -71,6 +74,8 @@ export const useReservationStore = create<ReservationStore>()(
       setIsExpired: (expired) => set({ isExpired: expired }),
 
       setShouldUpdateUserMobile: (shouldUpdate) => set({ shouldUpdateUserMobile: shouldUpdate }),
+
+      setShippingFee: (fee) => set({ shippingFee: fee }),
       
       setIsAgeVerified: (verified) => set({ isAgeVerified: verified }),
 

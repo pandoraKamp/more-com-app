@@ -24,6 +24,7 @@ const ReservationOrderSummary = (props: ReservationOrderSummaryProps) => {
   const [collapsedHeight, setCollapsedHeight] = React.useState<number | undefined>(undefined);
   const currency = useReservationStore((state) => state.reservationData?.currency);
   const totalPrice = useReservationStore((state) => state.reservationData?.totalPrice);
+  const shippingFee = useReservationStore((state) => state.shippingFee);
   const shouldUpdateMobile = useReservationStore((state) => state.shouldUpdateUserMobile);
   const user = useUserStore()?.user;
   const { getValues, handleSubmit } = useFormContext();
@@ -73,7 +74,7 @@ const ReservationOrderSummary = (props: ReservationOrderSummaryProps) => {
         <Text style={styles.total}>
           {t('Total')}{' '}
           <Text style={styles.totalNumber}>
-            {totalPrice?.toFixed(2)} {currency}
+            {((totalPrice ?? 0) + shippingFee).toFixed(2)} {currency}
           </Text>
         </Text>
         <Pressable style={styles.row} onPress={() => setIsExpanded((prev) => !prev)}>
@@ -84,6 +85,17 @@ const ReservationOrderSummary = (props: ReservationOrderSummaryProps) => {
           </View>
         </Pressable>
       </View>
+      {isExpanded && shippingFee > 0 ? (
+        <>
+          <Spacer spacing={8} />
+          <View style={styles.row}>
+            <Text style={styles.detailLabel}>{t('Shipping')}</Text>
+            <Text style={styles.detailValue}>
+              {shippingFee.toFixed(2)} {currency}
+            </Text>
+          </View>
+        </>
+      ) : null}
       <Spacer spacing={16} />
       <PrimaryButton primaryLabel={t('Payment')} onPress={handleSubmitButton} />
     </View>
@@ -123,6 +135,16 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.darkBlue[600],
+  },
+  detailLabel: {
+    fontSize: Theme.fonts.fontSize.body2,
+    fontFamily: Theme.fonts.fontFamily.normal,
+    color: Theme.colors.darkBlue[600],
+  },
+  detailValue: {
+    fontSize: Theme.fonts.fontSize.body2,
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    color: Theme.colors.darkBlue[900],
   },
   chevron: {
     height: 24,
