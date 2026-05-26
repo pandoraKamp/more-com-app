@@ -88,14 +88,14 @@ const MyProfile = ({ route }) => {
   const [selectedCountry, setSelectedCountry] = useState<Country>(() => {
     return countries.find((c) => c.countryCode === countryCode);
   });
-  const { data: fetchedCities = [] } = useQuery({
+  const { data: fetchedCities } = useQuery({
     queryKey: ['cities', selectedCountry?.countryCode, lang],
     queryFn: () => fetchCities(selectedCountry?.countryCode ?? 'GR', lang ?? 'en'),
     enabled: !!selectedCountry?.countryCode,
   });
 
   useEffect(() => {
-    if (fetchedCities.length > 0) {
+    if (fetchedCities !== undefined) {
       setCities(fetchedCities);
     }
   }, [fetchedCities, setCities]);
@@ -140,12 +140,12 @@ const MyProfile = ({ route }) => {
   const profileImage =
     wantsToClearPhoto || localProfileImage === ''
       ? undefined
-      : localProfileImage ||
-        (user?.profilePhoto ? `data:image/png;base64,${user?.profilePhoto}` : undefined);
+      : localProfileImage || (user?.profilePhoto ? `data:image/png;base64,${user?.profilePhoto}` : undefined);
 
   const onSubmit = (formData: FormData) => {
     const updatedUser = {
       ...formData,
+      update_City: false,
       update_profilePhoto: true,
       profilePhoto: profileImage,
     };
@@ -167,7 +167,7 @@ const MyProfile = ({ route }) => {
     {
       label: t('First Name'),
       name: 'firstName',
-      placeholder:  t('First Name'),
+      placeholder: t('First Name'),
       rules: {
         required: true,
       },
@@ -260,11 +260,7 @@ const MyProfile = ({ route }) => {
                 }}
               />
               <Separator />
-              <CityField
-                control={control}
-                selectedCity={selectedCity}
-                setSelectedCity={setCityOverride}
-              />
+              <CityField control={control} selectedCity={selectedCity} setSelectedCity={setCityOverride} />
               <Separator />
             </View>
           </View>
