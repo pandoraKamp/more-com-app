@@ -16,7 +16,7 @@ import {
   mapCountryCodes,
   initTicketPersonData,
 } from '../../mappings/getReservation';
-import { useAuthStore, useReservationStore } from '@store';
+import { useAuthStore, useReservationStore, useUserStore } from '@store';
 
 import ReservationSkeleton from './ReservationSkeleton';
 import ErrorScreen from '@components/errorHandling/ErrorScreen';
@@ -50,14 +50,17 @@ const ReservationScreen = ({ route }: any) => {
   const isExpired = useReservationStore((state) => state.isExpired);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const firstName = useUserStore((state) => state.user?.firstName);
+  const lastName = useUserStore((state) => state.user?.lastName);
+  const emailAddress = useUserStore((state) => state.user?.email);
 
   const form = useForm<ReservationFormValues>({
     mode: 'onBlur',
     defaultValues: {
       phonenumber: '',
-      email: '',
-      firstName: '',
-      lastName: '',
+      email: emailAddress || '',
+      firstName: firstName || '',
+      lastName: lastName || '',
       countryCode: null,
       deliveryMethod: null,
       shippingStreet: '',
@@ -166,7 +169,9 @@ const ReservationScreen = ({ route }: any) => {
               showsVerticalScrollIndicator={false}
               refreshing={refreshing}
               onRefresh={onRefresh}
-              onScroll={(e) => { scrollOffsetRef.current = e.nativeEvent.contentOffset.y; }}
+              onScroll={(e) => {
+                scrollOffsetRef.current = e.nativeEvent.contentOffset.y;
+              }}
               scrollEventThrottle={16}
             >
               <ReservationEventDetails />

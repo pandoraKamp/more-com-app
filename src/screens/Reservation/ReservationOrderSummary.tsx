@@ -37,7 +37,7 @@ const ReservationOrderSummary = (props: ReservationOrderSummaryProps) => {
       handleSubmit(() =>
         updateUserData({
           id: user?.id,
-          phonenumber: `30 ${getValues('phonenumber')}`,
+          phonenumber: `${getValues('countryCode') ?? '30'} ${getValues('phonenumber')}`,
           userName: user?.userName,
           email: user?.email,
           firstName: user?.firstName,
@@ -52,6 +52,8 @@ const ReservationOrderSummary = (props: ReservationOrderSummaryProps) => {
           siteapp: user?.siteapp,
           country: user?.country,
           update_profilePhoto: false,
+          city: user?.city,
+          update_city: false,
         }),
       )();
     } else {

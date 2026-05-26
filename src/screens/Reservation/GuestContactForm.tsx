@@ -48,7 +48,12 @@ const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => 
 
   const selectedCountry = countryCodeField.value as unknown as CountryCode;
 
-  const CountryCodeList = () => {
+  const handleOnSelectCountryCode = (item: CountryCode, close: () => void) => () => {
+    countryCodeField.onChange(item);
+    close();
+  };
+
+  const CountryCodeList = ({ close }: { close: () => void }) => {
     return (
       <>
         <SearchBox
@@ -63,7 +68,7 @@ const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => 
             <View key={item.code}>
               {index > 0 && <Spacer spacing={8} />}
               <Pressable
-                onPress={() => countryCodeField.onChange(item)}
+                onPress={handleOnSelectCountryCode(item, close)}
                 style={({ pressed }) => [styles.listItemContainer, pressed ? styles.pressedContainer : {}]}
               >
                 <Image source={{ uri: item.imageUrl }} style={styles.countryImage} />
@@ -110,7 +115,7 @@ const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => 
       />
       <Spacer spacing={16} />
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <DropdownField onDropdownOpen={onDropdownOpen} expandedComponent={<CountryCodeList />}>
+        <DropdownField onDropdownOpen={onDropdownOpen} expandedComponent={(close) => <CountryCodeList close={close} />}>
           {(_isExpanded, chevronRotation) => (
             <>
               <Image

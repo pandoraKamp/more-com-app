@@ -39,7 +39,16 @@ const ReservationContactDetails = ({ onDropdownOpen }: { onDropdownOpen?: (y: nu
     control,
     rules: { required: true },
   });
-
+  const { field: firstNameField } = useController<ReservationFormValues>({
+    name: 'firstName',
+    control,
+    rules: { required: true },
+  });
+  const { field: lastNameField } = useController<ReservationFormValues>({
+    name: 'lastName',
+    control,
+    rules: { required: true },
+  });
   const onPress = () => {
     setSelected((prev) => !prev);
   };
@@ -55,11 +64,29 @@ const ReservationContactDetails = ({ onDropdownOpen }: { onDropdownOpen?: (y: nu
         <Spacer spacing={24} />
         <Text style={styles.title}>{t('Contact information')}</Text>
         <Spacer spacing={16} />
+        <CustomField
+          label={t('First Name')}
+          placeholder={t('First Name')}
+          value={firstNameField.value}
+          onChangeText={firstNameField.onChange}
+          onBlur={firstNameField.onBlur}
+          isDisabled={false}
+        />
+        <Spacer spacing={16} />
+        <CustomField
+          label={t('Last Name')}
+          placeholder={t('Last Name')}
+          value={lastNameField.value}
+          onChangeText={lastNameField.onChange}
+          onBlur={lastNameField.onBlur}
+          isDisabled={false}
+        />
+        <Spacer spacing={16} />
         <CustomField label={t('Email')} value={emailAddress} isDisabled />
         <Spacer spacing={16} />
         <CustomField
           label={t('Mobile number')}
-          prefix={`+${prefix !== '' ? countryCode?.prefix : '30'}`}
+          prefix={`+${prefix !== '' && countryCode?.prefix ? countryCode?.prefix : '30'}`}
           value={field.value}
           onChangeText={field.onChange}
           onBlur={() => {

@@ -5,7 +5,7 @@ import { Theme } from '@theme';
 
 export interface DropdownFieldProps {
   children: (isExpanded: boolean, chevronRotation: Animated.AnimatedInterpolation<string>) => React.ReactNode;
-  expandedComponent?: React.ReactNode;
+  expandedComponent?: (close: () => void) => React.ReactNode;
   expandedWidth?: number;
   expandedHeight?: number;
   onDropdownOpen?: (dropdownBottomY: number) => void;
@@ -77,7 +77,7 @@ const DropdownField = ({
                   { top: position.y, left: position.x, width: expandedWidth, height: expandedHeight },
                 ]}
               >
-                {expandedComponent}
+                {expandedComponent?.(handleClose)}
               </View>
             </TouchableWithoutFeedback>
           </View>
