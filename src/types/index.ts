@@ -22,6 +22,7 @@ export type User = {
   returnUrl?: string;
   siteapp?: string;
   country?: string;
+  city?: string;
   update_profilePhoto?: boolean;
 };
 
@@ -30,6 +31,11 @@ export type Country = {
   countryCode: string;
   dialCode: string;
   image?: string;
+};
+
+export type City = {
+  code: string;
+  name: string;
 };
 
 export const StatusType = {
@@ -44,4 +50,4 @@ export const ImagePickerMode = {
   GALLERY: 'gallery',
 };
 
-export type FormData = Pick<User, 'firstName' | 'lastName' | 'email' | 'phonenumber' | 'birthDate' | 'locale'>;
+export type FormData = Pick<User, 'firstName' | 'lastName' | 'email' | 'phonenumber' | 'birthDate' | 'locale' | 'city'>;

@@ -1,6 +1,6 @@
 import { getUserCookie, login, logout, refreshUserToken } from './auth';
 import { otpIssue, renewPassword } from './security';
-import { fetchUser, updateUser, deleteUser } from './user';
+import { fetchUser, updateUser, deleteUser, fetchCities } from './user';
 import { linkUnregistered, getOrders } from './orders';
 import { getCount, getAll, getById, sendFcmToken, deleteFcmToken } from './notifications';
 import { fetchEventSettings } from './home';
@@ -32,6 +32,7 @@ export {
   deleteUser,
   refreshUserToken,
   fetchUser,
+  fetchCities,
   updateUser,
   otpIssue,
   renewPassword,

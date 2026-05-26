@@ -307,3 +307,56 @@ if (!visible) return null;
 **Status:** 🔧 Fix applied - **DEPLOY v1.3.1 ASAP**
 
 ---
+
+### iOS-003: DatePicker Fabric Incompatibility
+
+| Field | Value |
+|-------|-------|
+| Component | `react-native-date-picker` v5.0.12 with Fabric (New Architecture) |
+| Affected Screens | Profile / Birthday selection |
+| Errors | `NSInvalidArgumentException` on `minimumDate`, `EXC_BAD_ACCESS (SIGSEGV)` in Scheduler |
+| Platforms | iOS only (Android unaffected) |
+
+**Crash Types:**
+
+1. **NSInvalidArgumentException** - `RNDatePickerManager set_minimumDate:forView:withDefaultView:` failed when date string parsing was ambiguous
+2. **EXC_BAD_ACCESS (SIGSEGV)** - `facebook::react::Scheduler::uiManagerDidFinishTransaction` with "beaddead" sentinel pattern (use-after-free) when native DatePicker component lifecycle conflicted with Fabric renderer
+
+**Root Cause:** The `react-native-date-picker` library doesn't properly support React Native's New Architecture (Fabric) on iOS. The native component's lifecycle management conflicts with Fabric's rendering system, causing memory access violations during UI transactions.
+
+**Fix:** Platform-specific date picker implementation:
+```tsx
+// iOS: Use @react-native-community/datetimepicker (Fabric-compatible)
+// Android: Keep react-native-date-picker (works correctly)
+
+{Platform.OS === 'ios' ? (
+  <DateTimePicker
+    value={date}
+    onChange={(_, selectedDate) => { if (selectedDate) setDate(selectedDate); }}
+    mode="date"
+    display="spinner"
+    maximumDate={new Date()}
+    minimumDate={new Date(1940, 0, 1)}
+  />
+) : (
+  <DatePicker
+    date={date}
+    onDateChange={setDate}
+    mode="date"
+    maximumDate={new Date()}
+    minimumDate={new Date(1940, 0, 1)}
+  />
+)}
+```
+
+**Additional Fix:** Fixed date initialization bug where `onShow` callback was passing a function instead of a Date, causing the picker to always show current date instead of user's existing birth date.
+
+**Files Changed:**
+- `src/screens/Profile/MyProfile/DatePickerModal.tsx` - Platform-specific picker
+- `src/screens/Profile/MyProfile/DatePickerField.tsx` - Fixed `onShow` to pass parsed date
+- `src/screens/Profile/MyProfile/index.tsx` - Added useEffect to sync date when user data loads
+- `package.json` - Added `@react-native-community/datetimepicker`
+
+**Status:** 🔧 Fix applied (v1.3.1)
+
+---

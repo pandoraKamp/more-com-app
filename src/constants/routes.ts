@@ -15,6 +15,7 @@ export const PROFILE_ROUTES = {
   SELECT_LANGUAGE: 'SelectLanguage',
   SELECT_COUNTRY: 'SelectCountry',
   COUNTRIES_LIST: 'CountriesListScreen',
+  CITIES_LIST: 'CitiesListScreen',
   NOTIFICATION_SETTINGS: 'NotificationSettings',
   TERMS: 'Terms',
   PRIVACY_NOTICE: 'PrivacyNotice',

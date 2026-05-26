@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-import { User, StatusType } from '@types';
+import { City, User, StatusType } from '@types';
 import { ILanguage } from '@transifex/native';
 import { createJSONStorage, persist, StateStorage } from 'zustand/middleware';
 import { MMKV } from 'react-native-mmkv';
@@ -73,6 +73,10 @@ type UserStore = {
   setShowInAppReview: (show: boolean) => void;
   hasRequestedAppReview: boolean;
   setHasRequestedAppReview: (requested: boolean) => void;
+  cities: City[];
+  setCities: (cities: City[]) => void;
+  selectedCity: City | null;
+  setSelectedCity: (city: City | null) => void;
   resetUserStore: () => void;
 };
 
@@ -127,6 +131,10 @@ export const useUserStore = create<UserStore>()(
         setShowInAppReview: (show) => set({ showInAppReview: show }),
         hasRequestedAppReview: false,
         setHasRequestedAppReview: (requested) => set({ hasRequestedAppReview: requested }),
+        cities: [],
+        setCities: (cities) => set({ cities }),
+        selectedCity: null,
+        setSelectedCity: (city) => set({ selectedCity: city }),
         resetUserStore: () =>
           set((state) => ({
             ...state,
