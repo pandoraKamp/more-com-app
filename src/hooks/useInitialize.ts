@@ -4,7 +4,7 @@ import { checkNotifications } from 'react-native-permissions';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { getMessaging, getToken, onMessage } from '@react-native-firebase/messaging';
 
-import { fetchUser, getFavourites, getUserCookie } from '@api';
+import { fetchCities, fetchUser, getFavourites, getUserCookie } from '@api';
 import { useAuthStore, useEventStore, useUserStore, useNotificationsStore } from '@store';
 import { waitForRefresh } from '../api/tokenRefreshManager';
 import {
@@ -53,13 +53,13 @@ export const shouldRetryApiMutation = (failureCount: number, error: any): boolea
   return failureCount < 3;
 };
 
-export const getApiMutationRetryDelay = (attemptIndex: number): number =>
-  Math.min(1000 * 2 ** attemptIndex, 10000);
+export const getApiMutationRetryDelay = (attemptIndex: number): number => Math.min(1000 * 2 ** attemptIndex, 10000);
 
 const useInitialize = () => {
   const {
     user: appUser,
     setUser,
+    setCities,
     selectedLanguage,
     selectedCountry,
     hasAcceptedNotifications,
@@ -119,7 +119,10 @@ const useInitialize = () => {
             // Save that user has responded to the tracking dialog
             setHasRespondedToTracking(true);
           });
-          console.log(`📊 [${Platform.OS === 'ios' ? 'ATT' : 'Tracking'}] Permission request completed with status:`, status);
+          console.log(
+            `📊 [${Platform.OS === 'ios' ? 'ATT' : 'Tracking'}] Permission request completed with status:`,
+            status,
+          );
         } catch (error) {
           console.warn(`⚠️ [${Platform.OS === 'ios' ? 'ATT' : 'Tracking'}] Failed to request permission:`, error);
         }
@@ -172,7 +175,7 @@ const useInitialize = () => {
     queryKey: ['user'],
     queryFn: fetchUser,
     retry: 2,
-    staleTime: 0, 
+    staleTime: 0,
     enabled: isAuthenticated,
   });
 
@@ -182,6 +185,20 @@ const useInitialize = () => {
       setUser(mapUserData(fetchedUser));
     }
   }, [fetchedUser, setUser]);
+
+  const { data: cities } = useQuery({
+    queryKey: ['cities', appUser?.locale, selectedLanguage?.code],
+    queryFn: () => fetchCities(appUser?.locale ?? 'GR', selectedLanguage?.code ?? 'en'),
+    enabled: [!!selectedLanguage?.code, !!appUser?.locale].every(Boolean),
+    staleTime: Infinity,
+  });
+
+  useEffect(() => {
+    if (cities && cities.length > 0) {
+      setCities(cities);
+    }
+  }, [cities]);
+
   const { mutate: getEventSettings, isPending: eventSettingsLoading } = useMutation({
     mutationFn: fetchEventSettings,
     onSuccess: (result: EventSettingsResponse) => {
@@ -482,7 +499,11 @@ const useInitialize = () => {
 
         // Check if we need to fetch/renew the auth cookie
         // This handles cases where the cookie is missing or was never fetched
-        const { tokens: currentTokens, isAuthenticated: currentlyAuthenticated, authCookie: currentAuthCookie } = useAuthStore.getState();
+        const {
+          tokens: currentTokens,
+          isAuthenticated: currentlyAuthenticated,
+          authCookie: currentAuthCookie,
+        } = useAuthStore.getState();
 
         // Only fetch cookie if:
         // 1. User is authenticated

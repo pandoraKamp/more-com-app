@@ -86,11 +86,11 @@ const HomeCard = (props: HomeCardProps) => {
         style={[styles.favoriteButton, { height: 24 * fontScale, width: 24 * fontScale, borderRadius: 12 * fontScale }]}
         hitSlop={{ top: 22, bottom: 22, left: 22, right: 22 }}
         onPress={() => {
+          onPressHeart(id);
           if (!isAuthenticated || isPlayingRef.current) return;
           isPlayingRef.current = true;
           !isFavorite && Haptics.impact('heavy');
           lottieRef.current?.play();
-          onPressHeart(id);
         }}
       >
         <View style={styles.heart}>

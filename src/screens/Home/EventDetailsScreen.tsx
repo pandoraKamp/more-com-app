@@ -175,6 +175,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const navigationHistory = useRef<Array<{ url: string; timestamp: number }>>([]);
   const lastReservationToEventTime = useRef<number>(0);
   const lastInterceptedOrderId = useRef<string | null>(null);
+  const justResumedFromBackground = useRef(false);
   // Refs kept current every render so focus/AppState listeners avoid stale closures
   const currentUrlRef = useRef<string>(currentUrl);
   const initialUrlRef = useRef<string>(initialUrl);
