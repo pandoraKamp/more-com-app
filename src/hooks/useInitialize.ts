@@ -194,7 +194,7 @@ const useInitialize = () => {
   });
 
   useEffect(() => {
-    if (cities && cities.length > 0) {
+    if (cities !== undefined) {
       setCities(cities);
     }
   }, [cities]);
