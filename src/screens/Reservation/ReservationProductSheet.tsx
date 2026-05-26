@@ -118,7 +118,7 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
               </View>
             ) : null}
             <Pressable style={styles.enlargeIcon} onPress={() => setShowImage(true)}>
-              <MoreIcons name={'zoom-in'} size={24} />
+              <MoreIcons name={'enlarge'} size={24} />
             </Pressable>
           </View>
           <Spacer spacing={16} />
