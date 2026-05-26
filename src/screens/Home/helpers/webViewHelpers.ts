@@ -27,6 +27,7 @@ export const shouldSkipNavigationUpdate = (url: string): boolean => {
     url.includes('pay.google.com') ||
     url.includes('pdf') ||
     url.includes('queue-it.net') ||
+    url.includes('queue.more.com') ||
     url.includes('queueittoken') ||
     url.includes('vivapayments.com')
   );
