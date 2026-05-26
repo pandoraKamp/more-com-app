@@ -119,7 +119,7 @@ const MyProfile = ({ route }) => {
     trigger,
     formState: { isError, isDirty },
   } = useForm<FormData>({
-    defaultValues: {
+    values: {
       firstName: user?.firstName ?? '',
       lastName: user?.lastName ?? '',
       email: user?.email ?? '',
@@ -127,6 +127,9 @@ const MyProfile = ({ route }) => {
       birthDate: user?.birthDate ?? '',
       locale: user?.locale ?? 'GR',
       city: user?.city ?? '',
+    },
+    resetOptions: {
+      keepDirtyValues: true,
     },
   });
 
