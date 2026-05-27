@@ -1,15 +1,12 @@
-import { useState } from 'react';
 import { useT } from '@transifex/react';
 import { useController, useFormContext } from 'react-hook-form';
-import { Animated, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { useReservationStore } from '@store';
 
 import CustomField from '@components/fields/CustomField';
-import { MoreIcons } from '@components/icons';
+import CountryCodeDropdown from '@components/fields/CountryCodeDropdown';
 import Spacer from '@components/Spacer';
-import DropdownField from '@components/fields/DropdownField';
-import SearchBox from '@screens/Search/SearchBox';
 
 import { Theme } from '@theme';
 import { CountryCode, ReservationFormValues } from '../../types/reservation';
@@ -18,7 +15,6 @@ const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => 
   const t = useT();
   const setShouldUpdateUserMobile = useReservationStore((state) => state.setShouldUpdateUserMobile);
   const countryCodes = useReservationStore((state) => state.countryCodes);
-  const [countrySearch, setCountrySearch] = useState('');
   const { control } = useFormContext<ReservationFormValues>();
   const { field } = useController<ReservationFormValues>({ name: 'phonenumber', control, rules: { required: true } });
   const { field: countryCodeField } = useController<ReservationFormValues>({
@@ -42,46 +38,8 @@ const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => 
     rules: { required: true },
   });
 
-  const filteredCodes = countryCodes.filter(
-    (c) => c.name.toLowerCase().includes(countrySearch.toLowerCase()) || c.prefix.includes(countrySearch),
-  );
-
   const selectedCountry = countryCodeField.value as unknown as CountryCode;
 
-  const handleOnSelectCountryCode = (item: CountryCode, close: () => void) => () => {
-    countryCodeField.onChange(item);
-    close();
-  };
-
-  const CountryCodeList = ({ close }: { close: () => void }) => {
-    return (
-      <>
-        <SearchBox
-          hasBackButton={false}
-          showldFocusOnMount={false}
-          searchPhrase={countrySearch}
-          setSearchPhrase={setCountrySearch}
-        />
-        <Spacer spacing={8} />
-        <ScrollView>
-          {filteredCodes.map((item, index) => (
-            <View key={item.code}>
-              {index > 0 && <Spacer spacing={8} />}
-              <Pressable
-                onPress={handleOnSelectCountryCode(item, close)}
-                style={({ pressed }) => [styles.listItemContainer, pressed ? styles.pressedContainer : {}]}
-              >
-                <Image source={{ uri: item.imageUrl }} style={styles.countryImage} />
-                <Spacer spacing={8} horizontal />
-                <Text style={styles.label}>{`+${item.prefix}`}</Text>
-              </Pressable>
-            </View>
-          ))}
-        </ScrollView>
-      </>
-    );
-  };
-  
   return (
     <View style={styles.container}>
       <Spacer spacing={24} />
@@ -90,7 +48,7 @@ const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => 
       <CustomField
         label={t('First Name')}
         placeholder={t('First Name')}
-        value={firstNameField.value}
+        value={firstNameField.value as string}
         onChangeText={firstNameField.onChange}
         onBlur={firstNameField.onBlur}
         isDisabled={false}
@@ -99,7 +57,7 @@ const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => 
       <CustomField
         label={t('Last Name')}
         placeholder={t('Last Name')}
-        value={lastNameField.value}
+        value={lastNameField.value as string}
         onChangeText={lastNameField.onChange}
         onBlur={lastNameField.onBlur}
         isDisabled={false}
@@ -108,38 +66,30 @@ const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => 
       <CustomField
         label={t('Email')}
         placeholder={t('Email')}
-        value={emailAddressField.value}
+        value={emailAddressField.value as string}
         onChangeText={emailAddressField.onChange}
         onBlur={emailAddressField.onBlur}
         isDisabled={false}
       />
       <Spacer spacing={16} />
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <DropdownField onDropdownOpen={onDropdownOpen} expandedComponent={(close) => <CountryCodeList close={close} />}>
-          {(_isExpanded, chevronRotation) => (
-            <>
-              <Image
-                source={{ uri: selectedCountry?.imageUrl ?? 'https://flagcdn.com/w20/gr.png' }}
-                style={styles.countryImage}
-              />
-              <Spacer spacing={16} horizontal />
-              <Animated.View style={{ transform: [{ rotate: chevronRotation }] }}>
-                <MoreIcons name="chevron-down" size={24} />
-              </Animated.View>
-            </>
-          )}
-        </DropdownField>
+      <View style={styles.phoneRow}>
+        <CountryCodeDropdown
+          countryCodes={countryCodes}
+          selected={selectedCountry ?? null}
+          onSelect={(item) => countryCodeField.onChange(item)}
+          onDropdownOpen={onDropdownOpen}
+        />
         <Spacer spacing={16} horizontal />
         <CustomField
           style={{ flex: 1 }}
           label={t('Mobile number')}
-          value={field.value}
+          value={field.value as string}
           onChangeText={field.onChange}
           prefix={`+${selectedCountry?.prefix ?? '30'}`}
           placeholder={t('Mobile number')}
           onBlur={() => {
             field.onBlur();
-            if (field.value.length > 2) {
+            if ((field.value as string)?.length > 2) {
               setShouldUpdateUserMobile(true);
             }
           }}
@@ -163,22 +113,10 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.extrabold,
     includeFontPadding: false,
   },
-  label: {
-    color: Theme.colors.darkBlue[900],
-    fontSize: Theme.fonts.fontSize.body1,
-    fontFamily: Theme.fonts.fontFamily.normal,
-    includeFontPadding: false,
-    lineHeight: Theme.fonts.fontSize.body1,
-  },
-  listItemContainer: {
+  phoneRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 4,
-    paddingRight: 8,
-    borderRadius: 4,
   },
-  countryImage: { width: 18, height: 18, borderRadius: 9, overflow: 'hidden' },
-  pressedContainer: { backgroundColor: Theme.colors.purple[50] },
 });
 
 export default GuestContactForm;
