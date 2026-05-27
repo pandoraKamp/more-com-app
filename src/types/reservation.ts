@@ -4,6 +4,31 @@ export type OrderStatus = 'Pending' | 'InProgress' | 'Completed' | 'Canceled' | 
 
 // ─── Get Reservation ─────────────────────────────────────────────────────────
 
+export type PickListOption = {
+  dynamicPickListOptionID: string;
+  displayText: string;
+  optionValue: string;
+  sortOrder: number;
+};
+
+export type TicketPersonFormField = {
+  dynamicAttributeId: string;
+  dataTypeCode: number;
+  attributeName: string;
+  sortOrder: number;
+  required: boolean;
+  ticketPersonMap: string | null;
+  pickListOptions: PickListOption[];
+  content: string;
+  width: number;
+  visibleWhere: number;
+};
+
+export type TicketFormFieldValue = {
+  id: string;
+  value: string;
+};
+
 export type ReservationSeat = {
   id: number;
   name: string;
@@ -23,7 +48,7 @@ export type ReservationDiscount = {
 
 export type ReservationTicket = {
   id: number;
-  formFields: string[];
+  formFields: TicketFormFieldValue[];
   priceListItem: ReservationPriceListItem;
   discount: ReservationDiscount;
   price: number;
@@ -113,6 +138,7 @@ export type ReservationData = {
   merchantTerms: MerchantTerm[] | null;
   culture: string;
   totalPrice: number;
+  ticketPersonFormFields: TicketPersonFormField[];
 };
 
 export type ReservationResponse = {

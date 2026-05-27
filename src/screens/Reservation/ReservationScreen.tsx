@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, StyleSheet, ScrollView, useWindowDimensions } from 'react-native';
+import { Keyboard, RefreshControl, TouchableWithoutFeedback, View, StyleSheet, ScrollView, useWindowDimensions } from 'react-native';
 import { useMutation } from '@tanstack/react-query';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -30,6 +30,7 @@ import ReservationProducts from './ReservationProducts';
 import ReservationShipping from './ReservationShipping';
 import LoginPrompt from '@screens/Search/LoginPrompt';
 import LoaderOverlay from '@components/LoaderOverlay';
+import ReservationTicketInformation from './ReservationTicketInformation';
 
 import type { ReservationFormValues, ReservationScreenParams, StoreProduct } from '../../types/reservation';
 import { Theme } from '@theme';
@@ -148,6 +149,16 @@ const ReservationScreen = ({ route }: any) => {
     loginRef.current?.hide();
   };
 
+  const onDropdownOpen = (dropdownBottomY: number) => {
+    const visibleBottom = screenHeight - 120;
+    if (dropdownBottomY > visibleBottom) {
+      scrollViewRef.current?.scrollTo({
+        y: scrollOffsetRef.current + (dropdownBottomY - visibleBottom) + 16,
+        animated: true,
+      });
+    }
+  };
+
   return (
     <>
       {isLoading || !reservationData ? (
@@ -167,29 +178,25 @@ const ReservationScreen = ({ route }: any) => {
               ref={scrollViewRef}
               contentContainerStyle={{ paddingBottom: 16 }}
               showsVerticalScrollIndicator={false}
-              refreshing={refreshing}
-              onRefresh={onRefresh}
+              keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="on-drag"
+              refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
               onScroll={(e) => {
                 scrollOffsetRef.current = e.nativeEvent.contentOffset.y;
               }}
               scrollEventThrottle={16}
             >
-              <ReservationEventDetails />
-              <ReservationContactDetails
-                onDropdownOpen={(dropdownBottomY) => {
-                  const visibleBottom = screenHeight - 120;
-                  if (dropdownBottomY > visibleBottom) {
-                    scrollViewRef.current?.scrollTo({
-                      y: scrollOffsetRef.current + (dropdownBottomY - visibleBottom) + 16,
-                      animated: true,
-                    });
-                  }
-                }}
-              />
-              <ReservationProducts />
-              <ReservationShipping />
-              <ReservationTerms />
-              <View style={{ height: 200 }} />
+              <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+                <View>
+                  <ReservationEventDetails />
+                  <ReservationContactDetails onDropdownOpen={(dropdownBottomY) => onDropdownOpen(dropdownBottomY)} />
+                  <ReservationTicketInformation />
+                  <ReservationProducts />
+                  <ReservationShipping />
+                  <ReservationTerms />
+                  <View style={{ height: 200 }} />
+                </View>
+              </TouchableWithoutFeedback>
             </ScrollView>
             <ReservationOrderSummary />
             <ReservationExpired visible={isExpired} />

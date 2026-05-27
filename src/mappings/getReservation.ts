@@ -7,6 +7,8 @@ import type {
   PaymentMethod,
   MerchantTerm,
   CountryCode,
+  TicketPersonFormField,
+  TicketFormFieldValue,
 } from '../types/reservation';
 
 // ─── Products ────────────────────────────────────────────────────────────────
@@ -55,7 +57,12 @@ export const mapReservationTickets = (raw: any[]): ReservationTicket[] => {
 
   return raw.map((t) => ({
     id: t.id ?? t.Id ?? 0,
-    formFields: Array.isArray(t.formFields ?? t.FormFields) ? (t.formFields ?? t.FormFields) : [],
+    formFields: Array.isArray(t.formFields ?? t.FormFields)
+      ? (t.formFields ?? t.FormFields).map((f: any): TicketFormFieldValue => ({
+          id: f.id || f.Id || '',
+          value: f.value || f.Value || '',
+        }))
+      : [],
     priceListItem: {
       id: t.priceListItem?.id ?? t.PriceListItem?.Id ?? 0,
       name: t.priceListItem?.name || t.PriceListItem?.Name || '',
@@ -118,6 +125,31 @@ const mapMerchantTerms = (raw: any[]): MerchantTerm[] => {
   }));
 };
 
+// ─── Ticket person form fields ────────────────────────────────────────────────
+
+const mapTicketPersonFormFields = (raw: any[]): TicketPersonFormField[] => {
+  if (!Array.isArray(raw)) return [];
+  return raw.map((f) => ({
+    dynamicAttributeId: f.dynamicAttributeId || '',
+    dataTypeCode: f.dataTypeCode ?? 0,
+    attributeName: f.attributeName || '',
+    sortOrder: f.sortOrder ?? 0,
+    required: f.required ?? false,
+    ticketPersonMap: f.ticketPersonMap ?? null,
+    pickListOptions: Array.isArray(f.pickListOptions)
+      ? f.pickListOptions.map((o: any) => ({
+          dynamicPickListOptionID: o.dynamicPickListOptionID || '',
+          displayText: o.displayText || '',
+          optionValue: o.optionValue || '',
+          sortOrder: o.sortOrder ?? 0,
+        }))
+      : [],
+    content: f.content || '',
+    width: f.width ?? 100,
+    visibleWhere: f.visibleWhere ?? 1,
+  }));
+};
+
 // ─── Root mapper ─────────────────────────────────────────────────────────────
 
 /**
@@ -152,6 +184,9 @@ export const mapReservationData = (raw: any): ReservationData => ({
   merchantTerms: mapMerchantTerms(raw.merchantTerms ?? raw.MerchantTerms ?? []),
   culture: raw.culture || raw.Culture || 'en-US',
   totalPrice: raw.totalPrice ?? raw.TotalPrice ?? 0,
+  ticketPersonFormFields: mapTicketPersonFormFields(
+    raw.ticketPersonFormFields ?? raw.TicketPersonFormFields ?? [],
+  ),
 });
 
 // ─── Ticket person data ───────────────────────────────────────────────────────
@@ -164,7 +199,13 @@ export const initTicketPersonData = (
   tickets: ReservationTicket[],
 ): Record<string, Record<string, string | boolean>> =>
   tickets.reduce<Record<string, Record<string, string | boolean>>>(
-    (acc, ticket) => ({ ...acc, [String(ticket.id)]: {} }),
+    (acc, ticket) => ({
+      ...acc,
+      [String(ticket.id)]: ticket.formFields.reduce<Record<string, string | boolean>>(
+        (fieldAcc, field) => ({ ...fieldAcc, [field.id]: field.value }),
+        {},
+      ),
+    }),
     {},
   );
 

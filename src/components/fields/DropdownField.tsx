@@ -9,6 +9,7 @@ export interface DropdownFieldProps {
   expandedWidth?: number;
   expandedHeight?: number;
   onDropdownOpen?: (dropdownBottomY: number) => void;
+  onExpandedChange?: (isExpanded: boolean) => void;
 }
 
 const DropdownField = ({
@@ -17,11 +18,13 @@ const DropdownField = ({
   expandedWidth = 170,
   expandedHeight = 290,
   onDropdownOpen,
+  onExpandedChange,
 }: DropdownFieldProps) => {
   const [isExpanded, setExpanded] = useState(false);
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const buttonRef = useRef<View>(null);
   const rotateAnim = useRef(new Animated.Value(0)).current;
+  const styles = createStyles(isExpanded);
 
   const rotateInterpolation = rotateAnim.interpolate({
     inputRange: [0, 1],
@@ -31,8 +34,7 @@ const DropdownField = ({
   const animateOpen = (duration: number) =>
     Animated.timing(rotateAnim, { toValue: 1, duration, useNativeDriver: true }).start();
 
-  const animateClose = () =>
-    Animated.timing(rotateAnim, { toValue: 0, duration: 200, useNativeDriver: true }).start();
+  const animateClose = () => Animated.timing(rotateAnim, { toValue: 0, duration: 200, useNativeDriver: true }).start();
 
   const handlePress = () => {
     buttonRef.current?.measureInWindow((x, y, _w, h) => {
@@ -44,12 +46,14 @@ const DropdownField = ({
           buttonRef.current?.measureInWindow((x2, y2, _w2, h2) => {
             setPosition({ x: x2, y: y2 + h2 + 4 });
             setExpanded(true);
+            onExpandedChange?.(true);
           });
         }, 350);
       } else {
         animateOpen(200);
         setPosition({ x, y: y + h + 4 });
         setExpanded(true);
+        onExpandedChange?.(true);
       }
     });
   };
@@ -57,6 +61,7 @@ const DropdownField = ({
   const handleClose = () => {
     animateClose();
     setExpanded(false);
+    onExpandedChange?.(false);
   };
 
   return (
@@ -87,25 +92,26 @@ const DropdownField = ({
   );
 };
 
-const styles = StyleSheet.create({
-  inputContainer: {
-    height: 48,
-    borderWidth: 1,
-    borderColor: Theme.colors.darkBlue[300],
-    borderRadius: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 12,
-    backgroundColor: Theme.colors.white,
-  },
-  expandedContainer: {
-    position: 'absolute',
-    padding: 12,
-    borderWidth: 1,
-    borderColor: Theme.colors.darkBlue[300],
-    borderRadius: 8,
-    backgroundColor: Theme.colors.white,
-  },
-});
+const createStyles = (isExpanded: boolean) =>
+  StyleSheet.create({
+    inputContainer: {
+      height: 48,
+      borderWidth: 1,
+      borderColor: isExpanded ? Theme.colors.purple[500] : Theme.colors.darkBlue[300],
+      borderRadius: 8,
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 12,
+      backgroundColor: Theme.colors.white,
+    },
+    expandedContainer: {
+      position: 'absolute',
+      padding: 12,
+      borderWidth: 1,
+      borderColor: Theme.colors.darkBlue[300],
+      borderRadius: 8,
+      backgroundColor: Theme.colors.white,
+    },
+  });
 
 export default DropdownField;

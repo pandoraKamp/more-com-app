@@ -1,0 +1,121 @@
+import React from 'react';
+import {
+  Animated,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+
+import DropdownField from '@components/fields/DropdownField';
+import { MoreIcons } from '@components/icons';
+
+import { Theme } from '@theme';
+
+import type { PickListOption } from '../../types/reservation';
+
+type PicklistFieldProps = {
+  label: string;
+  required?: boolean;
+  options: PickListOption[];
+  value: string;
+  onChange: (v: string) => void;
+};
+
+const PicklistField = ({ label, required, options, value, onChange }: PicklistFieldProps) => {
+  const { width: screenWidth } = useWindowDimensions();
+  const selectedOption = options.find((o) => o.optionValue === value);
+  const expandedHeight = (options.length + 1) * 32;
+
+  return (
+    <View>
+      <DropdownField
+        expandedWidth={screenWidth - 64}
+        expandedHeight={expandedHeight}
+        expandedComponent={(close) => (
+          <ScrollView bounces={false}>
+            {options.map((option) => (
+              <Pressable
+                key={option.dynamicPickListOptionID}
+                style={({ pressed }) => [styles.optionRow, pressed && styles.optionRowPressed]}
+                onPress={() => {
+                  onChange(option.optionValue);
+                  close();
+                }}
+              >
+                <Text style={styles.optionText}>{option.displayText}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        )}
+      >
+        {(isExpanded, chevronRotation) => (
+          <>
+            {selectedOption || isExpanded ? (
+              <Text style={[styles.floatingLabel, isExpanded && styles.floatingLabelActive]}>
+                {label}
+                {required ? <Text style={styles.required}>{'*'}</Text> : null}
+              </Text>
+            ) : null}
+            <Text style={[styles.selectText, !selectedOption && styles.placeholderText]} numberOfLines={1}>
+              {selectedOption ? selectedOption.displayText : label}
+              {!selectedOption && required ? <Text style={styles.required}>{'*'}</Text> : null}
+            </Text>
+            <Animated.View style={{ transform: [{ rotate: chevronRotation }] }}>
+              <MoreIcons name="chevron-down" size={24} color={Theme.colors.darkBlue[900]} />
+            </Animated.View>
+          </>
+        )}
+      </DropdownField>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  floatingLabel: {
+    position: 'absolute',
+    top: -10,
+    left: 12,
+    backgroundColor: Theme.colors.white,
+    paddingHorizontal: 2,
+    fontSize: 12,
+    color: Theme.colors.darkBlue[300],
+    fontFamily: Theme.fonts.fontFamily.normal,
+    zIndex: 1,
+  },
+  floatingLabelActive: {
+    color: Theme.colors.purple[500],
+  },
+  required: {
+    color: Theme.colors.red[500],
+  },
+  selectText: {
+    flex: 1,
+    color: Theme.colors.darkBlue[900],
+    fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.body2,
+  },
+  placeholderText: {
+    color: Theme.colors.darkBlue[300],
+  },
+  optionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 6,
+    paddingHorizontal: 8,
+    borderRadius: 4,
+  },
+  optionRowPressed: {
+    backgroundColor: Theme.colors.purple[50],
+  },
+  optionText: {
+    color: Theme.colors.darkBlue[900],
+    fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.body1,
+    lineHeight: 22,
+  },
+});
+
+export default PicklistField;
