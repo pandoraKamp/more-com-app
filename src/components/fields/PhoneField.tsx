@@ -12,9 +12,11 @@ type PhoneFieldProps = {
   required?: boolean;
   value: string;
   onChangeText: (v: string) => void;
+  onBlur?: () => void;
   countryCodePrefix: string;
   onChangeCountryCode: (prefix: string) => void;
   countryCodes: CountryCode[];
+  onDropdownOpen?: (bottomY: number) => void;
 };
 
 const PhoneField = ({
@@ -22,9 +24,11 @@ const PhoneField = ({
   required,
   value,
   onChangeText,
+  onBlur,
   countryCodePrefix,
   onChangeCountryCode,
   countryCodes,
+  onDropdownOpen,
 }: PhoneFieldProps) => {
   const selected = countryCodes.find((c) => c.prefix === countryCodePrefix) ?? null;
 
@@ -34,6 +38,7 @@ const PhoneField = ({
         countryCodes={countryCodes}
         selected={selected}
         onSelect={(item) => onChangeCountryCode(item.prefix)}
+        onDropdownOpen={onDropdownOpen}
       />
       <Spacer spacing={8} horizontal />
       <CustomField
@@ -42,6 +47,7 @@ const PhoneField = ({
         placeholder={label}
         value={value}
         onChangeText={onChangeText}
+        onBlur={onBlur}
         required={required}
         keyboardType="phone-pad"
         prefix={`+${selected?.prefix ?? '30'}`}

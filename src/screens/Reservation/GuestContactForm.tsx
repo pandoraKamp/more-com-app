@@ -5,11 +5,11 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useReservationStore } from '@store';
 
 import CustomField from '@components/fields/CustomField';
-import CountryCodeDropdown from '@components/fields/CountryCodeDropdown';
+import PhoneField from '@components/fields/PhoneField';
 import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
-import { CountryCode, ReservationFormValues } from '../../types/reservation';
+import type { ReservationFormValues } from '../../types/reservation';
 
 const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => void }) => {
   const t = useT();
@@ -37,8 +37,6 @@ const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => 
     control,
     rules: { required: true },
   });
-
-  const selectedCountry = countryCodeField.value as unknown as CountryCode;
 
   return (
     <View style={styles.container}>
@@ -72,31 +70,21 @@ const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => 
         isDisabled={false}
       />
       <Spacer spacing={16} />
-      <View style={styles.phoneRow}>
-        <CountryCodeDropdown
-          countryCodes={countryCodes}
-          selected={selectedCountry ?? null}
-          onSelect={(item) => countryCodeField.onChange(item)}
-          onDropdownOpen={onDropdownOpen}
-        />
-        <Spacer spacing={16} horizontal />
-        <CustomField
-          style={{ flex: 1 }}
-          label={t('Mobile number')}
-          value={field.value as string}
-          onChangeText={field.onChange}
-          prefix={`+${selectedCountry?.prefix ?? '30'}`}
-          placeholder={t('Mobile number')}
-          onBlur={() => {
-            field.onBlur();
-            if ((field.value as string)?.length > 2) {
-              setShouldUpdateUserMobile(true);
-            }
-          }}
-          isDisabled={false}
-          keyboardType="phone-pad"
-        />
-      </View>
+      <PhoneField
+        label={t('Mobile number')}
+        value={field.value as string}
+        onChangeText={field.onChange}
+        onBlur={() => {
+          field.onBlur();
+          if ((field.value as string)?.length > 2) {
+            setShouldUpdateUserMobile(true);
+          }
+        }}
+        countryCodePrefix={(countryCodeField.value as string) ?? '30'}
+        onChangeCountryCode={countryCodeField.onChange}
+        countryCodes={countryCodes}
+        onDropdownOpen={onDropdownOpen}
+      />
       <Spacer spacing={16} />
     </View>
   );
@@ -113,10 +101,7 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.extrabold,
     includeFontPadding: false,
   },
-  phoneRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
+
 });
 
 export default GuestContactForm;

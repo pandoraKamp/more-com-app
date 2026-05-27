@@ -234,7 +234,7 @@ export type ReservationScreenParams = {
 
 export type ReservationFormValues = {
   phonenumber: string;
-  countryCode: CountryCode | null;
+  countryCode: string | null;
   firstName: string;
   lastName: string;
   email: string;
