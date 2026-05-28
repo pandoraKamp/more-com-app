@@ -17,6 +17,7 @@ type PhoneFieldProps = {
   onChangeCountryCode: (prefix: string) => void;
   countryCodes: CountryCode[];
   onDropdownOpen?: (bottomY: number) => void;
+  helperText?: string;
 };
 
 const PhoneField = ({
@@ -29,6 +30,7 @@ const PhoneField = ({
   onChangeCountryCode,
   countryCodes,
   onDropdownOpen,
+  helperText,
 }: PhoneFieldProps) => {
   const selected = countryCodes.find((c) => c.prefix === countryCodePrefix) ?? null;
 
@@ -51,6 +53,7 @@ const PhoneField = ({
         required={required}
         keyboardType="phone-pad"
         prefix={`+${selected?.prefix ?? '30'}`}
+        helperText={helperText}
       />
     </View>
   );
@@ -59,7 +62,6 @@ const PhoneField = ({
 const styles = StyleSheet.create({
   phoneRow: {
     flexDirection: 'row',
-    alignItems: 'center',
   },
 });
 

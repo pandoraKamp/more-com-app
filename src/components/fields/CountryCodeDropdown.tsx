@@ -69,9 +69,7 @@ const CountryCodeDropdown = ({ countryCodes, selected, onSelect, onDropdownOpen 
             source={{ uri: selected?.imageUrl ?? 'https://flagcdn.com/w20/gr.png' }}
             style={styles.flag}
           />
-          <Spacer spacing={6} horizontal />
-          <Text style={styles.prefixText}>{selected ? `+${selected.prefix}` : '+30'}</Text>
-          <Spacer spacing={4} horizontal />
+          <Spacer spacing={16} horizontal />
           <Animated.View style={{ transform: [{ rotate: chevronRotation }] }}>
             <MoreIcons name="chevron-down" size={24} color={Theme.colors.darkBlue[900]} />
           </Animated.View>

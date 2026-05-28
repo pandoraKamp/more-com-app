@@ -1,13 +1,17 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
+import { useFormContext } from 'react-hook-form';
 
-import { Theme } from '@theme';
-import Spacer from '@components/Spacer';
 import { useReservationStore } from '@store';
+import { useNationalityCertPattern } from './useNationalityCertPattern';
 
+import Spacer from '@components/Spacer';
 import ReservationExpandable from './ReservationExpandable';
 import TicketFormField from './TicketFormField';
+
+import type { ReservationFormValues } from '../../types/reservation';
+import { Theme } from '@theme';
 
 const ReservationTicketInformation = () => {
   const t = useT();
@@ -18,8 +22,13 @@ const ReservationTicketInformation = () => {
 
   const [expandedTicketId, setExpandedTicketId] = useState<number | null>(null);
 
-  // Default first ticket open once tickets load
-  React.useEffect(() => {
+  const { formState } = useFormContext<ReservationFormValues>();
+
+  const { displayFields, getCertOptions, shouldHideCertField, onNationalityChange } = useNationalityCertPattern(
+    ticketPersonFormFields ?? [],
+  );
+
+  useEffect(() => {
     if (tickets?.length) setExpandedTicketId(tickets[0].id);
   }, [tickets?.length]);
 
@@ -29,45 +38,74 @@ const ReservationTicketInformation = () => {
     setExpandedTicketId((prev) => (prev === ticketId ? null : ticketId));
   };
 
+  const isTicketComplete = (ticketId: string): boolean => {
+    const ticketErrors = (formState.errors.ticketPersonData as any)?.[ticketId];
+    if (ticketErrors && Object.keys(ticketErrors).length > 0) return false;
+
+    return displayFields
+      .filter((f) => f.required && !shouldHideCertField(ticketId, f))
+      .every((f) => !!ticketPersonData[ticketId]?.[f.dynamicAttributeId]);
+  };
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>{t('Ticket Information')}</Text>
       <Spacer spacing={16} />
-      {tickets.map((ticket, index) => (
-        <React.Fragment key={ticket.id}>
-          <ReservationExpandable
-            priceListName={ticket.priceListItem?.name}
-            discountName={ticket.discount?.name}
-            expanded={expandedTicketId === ticket.id}
-            onToggle={() => handleToggle(ticket.id)}
-          >
-            <Spacer spacing={16} />
-            {ticketPersonFormFields.map((field, fieldIndex) => (
-              <View key={field.dynamicAttributeId} style={fieldIndex > 0 ? styles.fieldSpacing : undefined}>
-                <TicketFormField
-                  field={field}
-                  value={ticketPersonData[String(ticket.id)]?.[field.dynamicAttributeId] ?? ''}
-                  onChange={(value) =>
-                    setTicketPersonField(String(ticket.id), field.dynamicAttributeId, value)
-                  }
-                  countryCodeValue={
-                    field.ticketPersonMap === 'Phone'
-                      ? ((ticketPersonData[String(ticket.id)]?.[`${field.dynamicAttributeId}_prefix`] as string) ?? '')
-                      : undefined
-                  }
-                  onChangeCountryCode={
-                    field.ticketPersonMap === 'Phone'
-                      ? (value) => setTicketPersonField(String(ticket.id), `${field.dynamicAttributeId}_prefix`, value)
-                      : undefined
-                  }
-                />
-              </View>
-            ))}
-            <Spacer spacing={8} />
-          </ReservationExpandable>
-          {index < tickets.length - 1 && <Spacer spacing={16} />}
-        </React.Fragment>
-      ))}
+      {tickets.map((ticket, index) => {
+        const ticketId = String(ticket.id);
+        const certTypeAttrId = displayFields.find((f) => f.ticketPersonMap === 'TypeOfCertificate')?.dynamicAttributeId;
+        const certificateType = certTypeAttrId ? (ticketPersonData[ticketId]?.[certTypeAttrId] as string | undefined) : undefined;
+
+        return (
+          <React.Fragment key={ticket.id}>
+            <ReservationExpandable
+              priceListName={ticket.priceListItem?.name}
+              discountName={ticket.discount?.name}
+              expanded={expandedTicketId === ticket.id}
+              completed={isTicketComplete(ticketId)}
+              onToggle={() => handleToggle(ticket.id)}
+            >
+              <Spacer spacing={16} />
+              {displayFields.map((field, fieldIndex) => {
+                if (shouldHideCertField(ticketId, field)) return null;
+
+                return (
+                  <View key={field.dynamicAttributeId} style={fieldIndex > 0 ? styles.fieldSpacing : undefined}>
+                    <TicketFormField
+                      name={`ticketPersonData.${ticketId}.${field.dynamicAttributeId}`}
+                      value={ticketPersonData[ticketId]?.[field.dynamicAttributeId] ?? ''}
+                      field={
+                        field.ticketPersonMap === 'TypeOfCertificate'
+                          ? { ...field, pickListOptions: getCertOptions(ticketId, field) }
+                          : field
+                      }
+                      onChange={(value) => {
+                        setTicketPersonField(ticketId, field.dynamicAttributeId, value);
+                        if (field.ticketPersonMap === 'Nationality') {
+                          onNationalityChange(ticketId);
+                        }
+                      }}
+                      countryCodeValue={
+                        field.ticketPersonMap === 'Phone'
+                          ? (ticketPersonData[ticketId]?.[`${field.dynamicAttributeId}_prefix`] as string) ?? ''
+                          : undefined
+                      }
+                      onChangeCountryCode={
+                        field.ticketPersonMap === 'Phone'
+                          ? (value) => setTicketPersonField(ticketId, `${field.dynamicAttributeId}_prefix`, value)
+                          : undefined
+                      }
+                      certificateType={field.ticketPersonMap === 'CertificationNumber' ? certificateType : undefined}
+                    />
+                  </View>
+                );
+              })}
+              <Spacer spacing={8} />
+            </ReservationExpandable>
+            {index < tickets.length - 1 && <Spacer spacing={16} />}
+          </React.Fragment>
+        );
+      })}
       <Spacer spacing={24} />
     </View>
   );

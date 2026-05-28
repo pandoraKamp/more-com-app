@@ -245,4 +245,5 @@ export type ReservationFormValues = {
   shippingArea: string;
   shippingCity: string;
   shippingCountry: string;
+  ticketPersonData: Record<string, Record<string, string | boolean>>;
 };

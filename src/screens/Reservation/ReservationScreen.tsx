@@ -56,7 +56,7 @@ const ReservationScreen = ({ route }: any) => {
   const emailAddress = useUserStore((state) => state.user?.email);
 
   const form = useForm<ReservationFormValues>({
-    mode: 'onBlur',
+    mode: 'onChange',
     defaultValues: {
       phonenumber: '',
       email: emailAddress || '',

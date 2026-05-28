@@ -124,7 +124,7 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
 const createStyles = (isFocused: boolean, errorText: string, isDisabled: boolean | undefined) =>
   StyleSheet.create({
     container: {
-      height: 48,
+      height: errorText ? 72 : 48,
     },
     floatingLabel: {
       position: 'absolute',

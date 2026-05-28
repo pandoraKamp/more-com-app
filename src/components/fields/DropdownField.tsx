@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Animated, Modal, Pressable, StyleSheet, TouchableWithoutFeedback, View } from 'react-native';
+import { Animated, Keyboard, Modal, Pressable, StyleSheet, TouchableWithoutFeedback, View } from 'react-native';
 
 import { Theme } from '@theme';
 
@@ -37,6 +37,7 @@ const DropdownField = ({
   const animateClose = () => Animated.timing(rotateAnim, { toValue: 0, duration: 200, useNativeDriver: true }).start();
 
   const handlePress = () => {
+    Keyboard.dismiss();
     buttonRef.current?.measureInWindow((x, y, _w, h) => {
       const dropdownBottom = y + h + 4 + expandedHeight;
       if (onDropdownOpen) {

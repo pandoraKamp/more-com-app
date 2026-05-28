@@ -8,13 +8,14 @@ import Spacer from '@components/Spacer';
 type ReservationExpandableProps = {
   priceListName: string;
   discountName: string | null;
+  completed: boolean;
   children?: ReactNode;
   expanded?: boolean;
   onToggle?: () => void;
 };
 
 const ReservationExpandable = (props: ReservationExpandableProps) => {
-  const { priceListName, discountName, children, expanded: controlledExpanded, onToggle } = props;
+  const { priceListName, discountName, completed, children, expanded: controlledExpanded, onToggle } = props;
   const [internalExpanded, setInternalExpanded] = useState(false);
 
   const isControlled = controlledExpanded !== undefined;
@@ -51,8 +52,8 @@ const ReservationExpandable = (props: ReservationExpandableProps) => {
           <View style={styles.simpleRow}>
             <View>
               <MoreIcons name="ticket" size={24} color={Theme.colors.darkBlue[900]} />
-              <View style={{ position: 'absolute', bottom: -1, right: -4 }}>
-                <MoreIcons name="question_mark" size={14} color={Theme.colors.grey[900]} />
+              <View style={{ position: 'absolute', bottom: -1, right: -6,  }}>
+                <MoreIcons name={completed ? "c-check-4" : "Exclude"} size={14} color={completed ? Theme.colors.green[500] : Theme.colors.grey[900]} />
               </View>
             </View>
             <Spacer spacing={8} horizontal />

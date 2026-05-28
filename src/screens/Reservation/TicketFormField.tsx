@@ -1,7 +1,14 @@
 import React from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import RenderHTML from 'react-native-render-html';
+import { useT } from '@transifex/react';
+import { useController, useFormContext } from 'react-hook-form';
 
+import {
+  validateTicketPersonField,
+  transformTicketPersonInput,
+  shouldEagerValidate,
+} from './ticketPersonUtils';
 import { useReservationStore } from '@store';
 
 import CustomField from '@components/fields/CustomField';
@@ -11,7 +18,7 @@ import DateField from '@components/fields/DateField';
 import CheckboxField from '@components/fields/CheckboxField';
 
 import { Theme } from '@theme';
-import type { TicketPersonFormField } from '../../types/reservation';
+import type { ReservationFormValues, TicketPersonFormField } from '../../types/reservation';
 
 export enum DataTypeCode {
   text = 0,
@@ -23,16 +30,65 @@ export enum DataTypeCode {
 }
 
 type TicketFormFieldProps = {
+  /** RHF field name: `ticketPersonData.${ticketId}.${field.dynamicAttributeId}` */
+  name: string;
   field: TicketPersonFormField;
   value: string | boolean;
   onChange: (value: string | boolean) => void;
   countryCodeValue?: string;
   onChangeCountryCode?: (value: string) => void;
+  /** Current value of the sibling TypeOfCertificate field — required for CertificationNumber AMKA validation. */
+  certificateType?: string;
 };
 
-const TicketFormField = ({ field, value, onChange, countryCodeValue, onChangeCountryCode }: TicketFormFieldProps) => {
+const TicketFormField = ({ name, field, value, onChange, countryCodeValue, onChangeCountryCode, certificateType }: TicketFormFieldProps) => {
   const { width: screenWidth } = useWindowDimensions();
   const countryCodes = useReservationStore((state) => state.countryCodes);
+  const t = useT();
+  const { control } = useFormContext<ReservationFormValues>();
+
+  const fieldErrors = {
+    invalidEmail: t('Invalid email address'),
+    invalidPhone: t('Invalid phone number'),
+    invalidAge: t('Age must be between 1 and 100'),
+    cardInvalid: t('Invalid card number'),
+    codeInvalid: t('Invalid code'),
+    invalidCertification: t('Please enter a valid number.'),
+  };
+
+  const { field: rhfField, fieldState } = useController({
+    name: name as any,
+    control,
+    shouldUnregister: true,
+    defaultValue: value ?? '',
+    rules: {
+      validate: (val) => {
+        const strVal = String(val ?? '');
+        if (!strVal) return true;
+        return validateTicketPersonField(field.ticketPersonMap, strVal, fieldErrors, certificateType) ?? true;
+      },
+    },
+  });
+
+  const errorText = fieldState.error?.message ?? '';
+
+  const handleChange = (val: string | boolean) => {
+    if (typeof val === 'string') {
+      const transformed = transformTicketPersonInput(field.ticketPersonMap, val);
+      rhfField.onChange(transformed);
+      onChange(transformed);
+      if (shouldEagerValidate(field.ticketPersonMap, transformed)) {
+        rhfField.onBlur();
+      }
+    } else {
+      rhfField.onChange(val);
+      onChange(val);
+    }
+  };
+
+  const handleBlur = () => {
+    rhfField.onBlur();
+  };
 
   if (field.dataTypeCode === DataTypeCode.warningMessage) {
     return (
@@ -54,8 +110,8 @@ const TicketFormField = ({ field, value, onChange, countryCodeValue, onChangeCou
     return (
       <CheckboxField
         content={field.content}
-        value={value === true || value === 'true'}
-        onChange={onChange}
+        value={rhfField.value === true || rhfField.value === 'true'}
+        onChange={handleChange}
       />
     );
   }
@@ -66,8 +122,8 @@ const TicketFormField = ({ field, value, onChange, countryCodeValue, onChangeCou
         label={field.attributeName}
         required={field.required}
         options={field.pickListOptions}
-        value={value as string}
-        onChange={onChange as (v: string) => void}
+        value={rhfField.value as string}
+        onChange={(v) => handleChange(v)}
       />
     );
   }
@@ -77,23 +133,24 @@ const TicketFormField = ({ field, value, onChange, countryCodeValue, onChangeCou
       <DateField
         label={field.attributeName}
         required={field.required}
-        value={value as string}
-        onChange={onChange as (v: string) => void}
+        value={rhfField.value as string}
+        onChange={(v) => handleChange(v)}
       />
     );
   }
-
 
   if (countryCodeValue !== undefined && onChangeCountryCode) {
     return (
       <PhoneField
         label={field.attributeName}
         required={field.required}
-        value={value as string}
-        onChangeText={(v) => onChange(v)}
+        value={rhfField.value as string}
+        onChangeText={(v) => handleChange(v)}
+        onBlur={handleBlur}
         countryCodePrefix={countryCodeValue}
         onChangeCountryCode={onChangeCountryCode}
         countryCodes={countryCodes}
+        helperText={errorText}
       />
     );
   }
@@ -102,10 +159,12 @@ const TicketFormField = ({ field, value, onChange, countryCodeValue, onChangeCou
     <CustomField
       label={field.attributeName}
       placeholder={field.attributeName}
-      value={value as string}
-      onChangeText={(text) => onChange(text)}
+      value={rhfField.value as string}
+      onChangeText={(text) => handleChange(text)}
+      onBlur={handleBlur}
       required={field.required}
       keyboardType={field.dataTypeCode === DataTypeCode.number ? 'numeric' : 'default'}
+      helperText={errorText}
     />
   );
 };
