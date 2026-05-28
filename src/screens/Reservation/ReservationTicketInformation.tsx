@@ -39,12 +39,12 @@ const ReservationTicketInformation = () => {
   };
 
   const isTicketComplete = (ticketId: string): boolean => {
-    const ticketErrors = (formState.errors.ticketPersonData as any)?.[ticketId];
-    if (ticketErrors && Object.keys(ticketErrors).length > 0) return false;
-
-    return displayFields
+    const filledRequiredFields = displayFields
       .filter((f) => f.required && !shouldHideCertField(ticketId, f))
       .every((f) => !!ticketPersonData[ticketId]?.[f.dynamicAttributeId]);
+
+    const ticketErrors = (formState.errors.ticketPersonData as any)?.[ticketId];
+    if (filledRequiredFields && ticketErrors && Object.keys(ticketErrors).length > 0) return false;
   };
 
   return (
@@ -54,7 +54,9 @@ const ReservationTicketInformation = () => {
       {tickets.map((ticket, index) => {
         const ticketId = String(ticket.id);
         const certTypeAttrId = displayFields.find((f) => f.ticketPersonMap === 'TypeOfCertificate')?.dynamicAttributeId;
-        const certificateType = certTypeAttrId ? (ticketPersonData[ticketId]?.[certTypeAttrId] as string | undefined) : undefined;
+        const certificateType = certTypeAttrId
+          ? (ticketPersonData[ticketId]?.[certTypeAttrId] as string | undefined)
+          : undefined;
 
         return (
           <React.Fragment key={ticket.id}>
@@ -102,7 +104,7 @@ const ReservationTicketInformation = () => {
               })}
               <Spacer spacing={8} />
             </ReservationExpandable>
-            {index < tickets.length - 1 && <Spacer spacing={16} />}
+            {index < tickets.length - 1 ? <Spacer spacing={16} /> : null}
           </React.Fragment>
         );
       })}
