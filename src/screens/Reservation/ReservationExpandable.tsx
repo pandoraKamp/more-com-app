@@ -1,5 +1,5 @@
 import React, { ReactNode, useEffect, useRef, useState } from 'react';
-import { Animated, LayoutAnimation, StyleSheet, Text, Pressable, View } from 'react-native';
+import { Animated, LayoutChangeEvent, StyleSheet, Text, Pressable, View } from 'react-native';
 
 import { Theme } from '@theme';
 import { MoreIcons } from '@components/icons';
@@ -22,6 +22,14 @@ const ReservationExpandable = (props: ReservationExpandableProps) => {
   const expanded = isControlled ? controlledExpanded : internalExpanded;
 
   const rotation = useRef(new Animated.Value(expanded ? 1 : 0)).current;
+  const animatedHeight = useRef(new Animated.Value(0)).current;
+  const contentHeightRef = useRef(0);
+  const [measured, setMeasured] = useState(false);
+  const expandedRef = useRef(expanded);
+
+  useEffect(() => {
+    expandedRef.current = expanded;
+  });
 
   useEffect(() => {
     Animated.timing(rotation, {
@@ -31,13 +39,41 @@ const ReservationExpandable = (props: ReservationExpandableProps) => {
     }).start();
   }, [expanded]);
 
+  useEffect(() => {
+    if (!measured) return;
+    Animated.timing(animatedHeight, {
+      toValue: expanded ? contentHeightRef.current : 0,
+      duration: 250,
+      useNativeDriver: false,
+    }).start();
+  }, [expanded, measured]);
+
+  const handleContentLayout = (e: LayoutChangeEvent) => {
+    const h = e.nativeEvent.layout.height;
+    // Ignore 0-height reports — these happen when the collapsed container constrains children
+    if (h === 0 || h === contentHeightRef.current) return;
+
+    const isFirstMeasure = contentHeightRef.current === 0;
+    contentHeightRef.current = h;
+
+    if (isFirstMeasure) {
+      animatedHeight.setValue(expandedRef.current ? h : 0);
+      setMeasured(true);
+    } else if (expandedRef.current) {
+      Animated.timing(animatedHeight, {
+        toValue: h,
+        duration: 200,
+        useNativeDriver: false,
+      }).start();
+    }
+  };
+
   const chevronRotation = rotation.interpolate({
     inputRange: [0, 1],
     outputRange: ['0deg', '180deg'],
   });
 
   const toggleExpand = () => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     if (onToggle) {
       onToggle();
     } else {
@@ -66,7 +102,11 @@ const ReservationExpandable = (props: ReservationExpandableProps) => {
           </Animated.View>
         </View>
       </Pressable>
-      {expanded && <View>{children}</View>}
+      <Animated.View style={measured ? { height: animatedHeight, overflow: 'hidden' } : { position: 'absolute', left: 0, right: 0, opacity: 0, pointerEvents: 'none' }}>
+        <View onLayout={handleContentLayout}>
+          {children}
+        </View>
+      </Animated.View>
     </View>
   );
 };
