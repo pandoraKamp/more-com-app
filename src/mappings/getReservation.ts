@@ -41,12 +41,13 @@ export const mapReservationProducts = (raw: any[]): ReservationProduct[] => {
     onSitePickupDetails: p.onSitePickupDetails ?? p.OnSitePickupDetails ?? null,
     shippingInfo: Array.isArray(p.shippingInfo ?? p.ShippingInfo)
       ? (p.shippingInfo ?? p.ShippingInfo).map((s: any) => ({
-          location: s.location || s.Location || 'Greece',
-          price: s.price ?? s.Price ?? 0,
+          location: s.location ?? s.Location ?? 1,
+          priceSingleUnit: s.priceSingleUnit ?? s.PriceSingleUnit ?? 0,
+          priceAdditionalUnit: s.priceAdditionalUnit ?? s.PriceAdditionalUnit ?? 0,
         }))
       : null,
     // Cart quantities are always empty on load — populated by user interaction
-    optionQuantities: {},
+    optionQuantities: [],
   }));
 };
 

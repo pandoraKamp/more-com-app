@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
+import { calculateShippingFee } from '../../utils/calculateShippingFee';
 import { useT } from '@transifex/react';
 import { useController, useFormContext, useWatch } from 'react-hook-form';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { useReservationStore } from '@store';
 
@@ -25,8 +26,12 @@ const ReservationShipping = () => {
   const { field: areaField } = useController({ control, name: 'shippingArea' });
   const { field: cityField } = useController({ control, name: 'shippingCity' });
 
-  const cartProducts = products.filter((p) => Object.values(p.optionQuantities).some((q) => q > 0));
+  const cartProducts = products.filter((p) => p.optionQuantities.some((q) => q.quantity > 0));
   const canShip = cartProducts.some((p) => p.canBeShipped);
+
+  useEffect(() => {
+    setShippingFee(calculateShippingFee(cartProducts, 'GR'));
+  }, [products]);
 
   if (!canShip) return null;
 

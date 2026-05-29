@@ -64,9 +64,13 @@ export type ProductOption = {
   maximumOrder: number;
 };
 
+// Matches ShippingLocation enum on the web: Greece=1, Europe=2, Worldwide=3
+export type ShippingLocation = 1 | 2 | 3;
+
 export type ShippingInfo = {
-  location: 'Greece' | 'Europe' | 'Worldwide';
-  price: number;
+  location: ShippingLocation;
+  priceSingleUnit: number;
+  priceAdditionalUnit: number;
 };
 
 export type ReservationProduct = {
@@ -84,7 +88,7 @@ export type ReservationProduct = {
 
 // ReservationProduct extended with cart state — used in the store, never sent to the API
 export type StoreProduct = ReservationProduct & {
-  optionQuantities: Record<number, number>;
+  optionQuantities: { optionId: number; quantity: number }[];
 };
 
 export type DonationCampaign = {
