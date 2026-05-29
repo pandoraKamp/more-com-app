@@ -95,9 +95,14 @@ export const useReservationStore = create<ReservationStore>()(
 
       setOptionQuantity: (productId, optionId, quantity) =>
         set((state) => ({
-          products: state.products.map((p) =>
-            p.id === productId ? { ...p, optionQuantities: { ...p.optionQuantities, [optionId]: quantity } } : p,
-          ),
+          products: state.products.map((p) => {
+            if (p.id !== productId) return p;
+            const exists = p.optionQuantities.some((q) => q.optionId === optionId);
+            const updated = exists
+              ? p.optionQuantities.map((q) => (q.optionId === optionId ? { ...q, quantity } : q))
+              : [...p.optionQuantities, { optionId, quantity }];
+            return { ...p, optionQuantities: updated };
+          }),
         })),
 
       setTicketPersonField: (ticketId, attributeId, value) =>
@@ -116,14 +121,13 @@ export const useReservationStore = create<ReservationStore>()(
 
           const reconciled: StoreProduct[] = freshProducts.map((fresh) => {
             const prev = prevMap.get(fresh.id);
-            if (!prev) return { ...fresh, optionQuantities: {} };
+            if (!prev) return { ...fresh, optionQuantities: [] };
 
             const freshOptionMap = new Map<number, ProductOption>(fresh.productOptions.map((o) => [o.id, o]));
-            const newOptionQuantities: Record<number, number> = {};
+            const newOptionQuantities: { optionId: number; quantity: number }[] = [];
 
-            for (const [key, qty] of Object.entries(prev.optionQuantities) as [string, number][]) {
+            for (const { optionId, quantity: qty } of prev.optionQuantities) {
               if (qty === 0) continue;
-              const optionId = Number(key);
               const freshOption = freshOptionMap.get(optionId);
               if (!freshOption) continue;
               const maxQty =
@@ -131,7 +135,7 @@ export const useReservationStore = create<ReservationStore>()(
                   ? Math.min(freshOption.maximumOrder, freshOption.quantity)
                   : freshOption.quantity;
               if (maxQty === 0) continue;
-              newOptionQuantities[optionId] = Math.min(qty, maxQty);
+              newOptionQuantities.push({ optionId, quantity: Math.min(qty, maxQty) });
             }
 
             return { ...fresh, optionQuantities: newOptionQuantities };

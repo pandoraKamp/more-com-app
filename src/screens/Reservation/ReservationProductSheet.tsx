@@ -8,6 +8,7 @@ import ActionSheet, { type ActionSheetRef } from 'react-native-actions-sheet';
 
 import { useReservationStore } from '@store';
 import { getPriceDisplay, getTagKinds } from './reservationProductHelpers';
+import { getMaxAllowedQty } from '../../helpers/reservationProducts';
 
 import Spacer from '@components/Spacer';
 import SecondaryButton from '@components/buttons/SecondaryButton';
@@ -39,6 +40,10 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
   const setIsAgeVerified = useReservationStore((state) => state.setIsAgeVerified);
   const setOptionQuantity = useReservationStore((state) => state.setOptionQuantity);
   const [showAgeVerification, setShowAgeVerification] = useState(false);
+  const isButtonDisabled =
+    addedToCart ||
+    totalStock === 0 ||
+    (productOptions?.length === 1 && item?.optionQuantities?.[0]?.quantity === getMaxAllowedQty(productOptions[0]));
 
   useEffect(() => {
     if (isExpired) {
@@ -47,8 +52,9 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
   }, [isExpired]);
 
   const handleAddToCart = (optionId: number) => {
-    setOptionQuantity(item.id, optionId, 1);
     setAddedToCart(true);
+    const currentQty = item.optionQuantities.find((q) => q.optionId === optionId)?.quantity || 0;
+    setOptionQuantity(item.id, optionId, currentQty + 1);
     setTimeout(() => ref?.current?.hide(), 1000);
   };
 
@@ -99,10 +105,7 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
       }}
     >
       {showAgeVerification ? (
-        <ReservationAgeVerificationSheet
-          onConfirm={handleAgeConfirmed}
-          onDecline={handleAgeDeclined}
-        />
+        <ReservationAgeVerificationSheet onConfirm={handleAgeConfirmed} onDecline={handleAgeDeclined} />
       ) : (
         <Pressable style={styles.container} onPress={handleDismiss}>
           <Text style={styles.title}>{t('Select product')}</Text>
@@ -132,30 +135,35 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
             label={addedToCart ? t('Added') : t('Add')}
             onPress={handlePressAdd}
             outline
-            isDisabled={addedToCart || totalStock === 0}
+            isDisabled={isButtonDisabled}
             icon={addedToCart ? 'success' : ''}
           />
           {optionsVisible ? (
             <ScrollView style={styles.productOptions}>
-              {productOptions?.map((option, index) => (
-                <React.Fragment key={option.id}>
-                  <Pressable
-                    style={({ pressed }) => [styles.optionContainer, pressed ? styles.pressedContainer : {}]}
-                    onPress={() => handlePressOption(option.id)}
-                  >
-                    <Text
-                      style={[styles.optionLabel, option?.quantity === 0 ? styles.soldOutLabel : {}, { flexShrink: 1 }]}
-                      numberOfLines={1}
+              {productOptions?.map((option, index) => {
+                const currentQty = item.optionQuantities.find((q) => q.optionId === option.id)?.quantity || 0;
+                const maxQty = getMaxAllowedQty(option);
+                const isOptionSoldOut = option.quantity === 0 || currentQty === maxQty;
+                return (
+                  <React.Fragment key={option.id}>
+                    <Pressable
+                      style={({ pressed }) => [styles.optionContainer, pressed ? styles.pressedContainer : {}]}
+                      onPress={() => handlePressOption(option.id)}
                     >
-                      {option.name}
-                    </Text>
-                    <Text
-                      style={[styles.optionLabel, option?.quantity === 0 ? styles.soldOutLabel : {}]}
-                    >{` - ${option.discountedPrice}${currency}`}</Text>
-                  </Pressable>
-                  {index < productOptions.length - 1 ? <Spacer spacing={4} /> : null}
-                </React.Fragment>
-              ))}
+                      <Text
+                        style={[styles.optionLabel, isOptionSoldOut ? styles.soldOutLabel : {}, { flexShrink: 1 }]}
+                        numberOfLines={1}
+                      >
+                        {option.name}
+                      </Text>
+                      <Text
+                        style={[styles.optionLabel, isOptionSoldOut ? styles.soldOutLabel : {}]}
+                      >{` - ${option.discountedPrice}${currency}`}</Text>
+                    </Pressable>
+                    {index < productOptions.length - 1 ? <Spacer spacing={4} /> : null}
+                  </React.Fragment>
+                );
+              })}
             </ScrollView>
           ) : null}
         </Pressable>
