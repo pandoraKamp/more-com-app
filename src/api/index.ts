@@ -24,7 +24,7 @@ import {
   addFavouriteArtist,
   deleteFavouriteArtist,
 } from './favourites';
-import { getReservation, finalizeReservation, getCountryCodes } from './reservation';
+import { getReservation, finalizeReservation, getCountryCodes, getGsisCompany } from './reservation';
 
 export {
   login,
@@ -64,4 +64,5 @@ export {
   getReservation,
   finalizeReservation,
   getCountryCodes,
+  getGsisCompany,
 };

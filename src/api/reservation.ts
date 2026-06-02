@@ -5,6 +5,7 @@ import type {
   FinalizePayload,
   FinalizeResponse,
   CountryCode,
+  GsisCompany,
 } from '../types/reservation';
 
 const BASE = Config.BASE_URL_HOME_API;
@@ -45,4 +46,13 @@ export const finalizeReservation = async (
 export const getCountryCodes = async (): Promise<CountryCode[]> => {
   const response = await httpClient.get<CountryCode[]>(`${BASE}/_api/country/all`);
   return response.data;
+};
+
+/**
+ * Looks up a Greek company by VAT number via GSIS.
+ * Endpoint: GET /_api/gsis/company/?vat={vat}
+ */
+export const getGsisCompany = async (vat: string): Promise<GsisCompany | null> => {
+  const response = await httpClient.get<GsisCompany>(`${BASE}/_api/gsis/company/?vat=${vat}`);
+  return response.data ?? null;
 };

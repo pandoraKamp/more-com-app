@@ -192,6 +192,18 @@ export type FinalizeTicketPerson = {
   attributes: FinalizeTicketAttribute[];
 };
 
+export type FinalizeBilling = {
+  type: 'receipt' | 'invoice';
+  vatNumber?: string;
+  companyName?: string;
+  business?: string;
+  taxOffice?: string;
+  address?: string;
+  city?: string;
+  postalCode?: string;
+  country?: string;
+};
+
 export type FinalizePayload = {
   reservationId: string;
   contact: FinalizeContact;
@@ -202,6 +214,7 @@ export type FinalizePayload = {
   acceptedTerms: number[];
   paymentMethod: string;
   sendSms: boolean;
+  billing?: FinalizeBilling;
 };
 
 export type FinalizeResponse = {
@@ -236,6 +249,18 @@ export type ReservationScreenParams = {
   sourceStack: 'home' | 'search' | 'orders';
 };
 
+export type BillingFormValues = {
+  type: 'receipt' | 'invoice';
+  vatNumber: string;
+  companyName: string;
+  business: string;
+  taxOffice: string;
+  address: string;
+  city: string;
+  postalCode: string;
+  country: string;
+};
+
 export type ReservationFormValues = {
   phonenumber: string;
   countryCode: string | null;
@@ -250,4 +275,16 @@ export type ReservationFormValues = {
   shippingCity: string;
   shippingCountry: string;
   ticketPersonData: Record<string, Record<string, string | boolean>>;
+  billing: BillingFormValues;
+};
+
+export type GsisCompany = {
+  vatNumber: string;
+  companyName: string;
+  businessActivity: string;
+  taxOffice: string;
+  address: string;
+  city: string;
+  postalCode: string;
+  country: string;
 };

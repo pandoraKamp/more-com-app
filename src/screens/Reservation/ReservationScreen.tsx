@@ -1,5 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Keyboard, RefreshControl, TouchableWithoutFeedback, View, StyleSheet, ScrollView, useWindowDimensions } from 'react-native';
+import {
+  Keyboard,
+  RefreshControl,
+  TouchableWithoutFeedback,
+  View,
+  StyleSheet,
+  ScrollView,
+  useWindowDimensions,
+} from 'react-native';
 import { useMutation } from '@tanstack/react-query';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -31,6 +39,7 @@ import ReservationShipping from './ReservationShipping';
 import LoginPrompt from '@screens/Search/LoginPrompt';
 import LoaderOverlay from '@components/LoaderOverlay';
 import ReservationTicketInformation from './ReservationTicketInformation';
+import ReservationBilling from './ReservationBilling';
 
 import type { ReservationFormValues, ReservationScreenParams, StoreProduct } from '../../types/reservation';
 import { Theme } from '@theme';
@@ -71,6 +80,17 @@ const ReservationScreen = ({ route }: any) => {
       shippingArea: '',
       shippingCity: '',
       shippingCountry: '',
+      billing: {
+        type: 'receipt',
+        vatNumber: '',
+        companyName: '',
+        business: '',
+        taxOffice: '',
+        address: '',
+        city: '',
+        postalCode: '',
+        country: '',
+      },
     },
   });
 
@@ -194,6 +214,7 @@ const ReservationScreen = ({ route }: any) => {
                   <ReservationTicketInformation />
                   <ReservationProducts />
                   <ReservationShipping />
+                  <ReservationBilling/>
                   <ReservationTerms />
                   <View style={{ height: 200 }} />
                 </View>
