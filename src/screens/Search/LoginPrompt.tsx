@@ -29,7 +29,7 @@ const LoginPrompt = forwardRef<ActionSheetRef, LoginPromptProps>((props, ref) =>
         useBottomSafeAreaPadding={true}
         closable={false}
       >
-        <View style={[styles.container, { paddingBottom: Platform.OS === 'ios' ? bottom + 32 : 32 }]}>
+        <View style={[styles.container, { paddingBottom: 32 }]}>
           <Spacer spacing={24} />
           <Image source={require('../../../assets/images/profile_3d.png')} resizeMode="contain" style={styles.image} />
           <Spacer spacing={8} />
