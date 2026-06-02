@@ -1,10 +1,12 @@
-import React, { useMemo } from 'react';
+import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { useT } from '@transifex/react';
 import { useFormContext } from 'react-hook-form';
 import { useMutation } from '@tanstack/react-query';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { LayoutChangeEvent, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ScrollView } from 'react-native-gesture-handler';
+import { ActionSheetRef } from 'react-native-actions-sheet';
 
 import { updateUser } from '../../api/user';
 import { useOrderTotal } from '../../hooks/useOrderTotal';
@@ -20,11 +22,13 @@ import ShippingSection from './ShippingSection';
 import { Theme } from '@theme';
 import { User } from '@types';
 
-const ReservationOrderSummary = () => {
+const SPRING = { damping: 20, stiffness: 180, overshootClamping: true } as const;
+
+const ReservationOrderSummary = forwardRef<ActionSheetRef>((_, ref) => {
   const t = useT();
   const insets = useSafeAreaInsets();
   const [isExpanded, setIsExpanded] = React.useState(false);
-  const [collapsedHeight, setCollapsedHeight] = React.useState<number | undefined>(undefined);
+  const [bottomBarHeight, setBottomBarHeight] = useState(0);
   const currency = useReservationStore((state) => state.reservationData?.currency);
   const shippingFee = useReservationStore((state) => state.shippingFee);
   const shouldUpdateMobile = useReservationStore((state) => state.shouldUpdateUserMobile);
@@ -40,6 +44,89 @@ const ReservationOrderSummary = () => {
   const { mutate: updateUserData } = useMutation({
     mutationFn: (userData: Partial<User>) => updateUser(userData),
   });
+
+  // Bottom bar slide-in (show/hide API)
+  const slideY = useSharedValue(400);
+
+  useImperativeHandle(ref, () => ({
+    show: () => {
+      slideY.value = withSpring(0, SPRING);
+    },
+    hide: () => {
+      slideY.value = withSpring(400, SPRING);
+    },
+    setModalVisible: (v) => {
+      slideY.value = withSpring(v ? 0 : 400, SPRING);
+    },
+    snapToOffset: () => {},
+    snapToIndex: () => {},
+    snapToRelativeOffset: () => {},
+    handleChildScrollEnd: () => {},
+    currentSnapIndex: () => 0,
+    modifyGesturesForLayout: () => {},
+    isGestureEnabled: () => false,
+    isOpen: () => slideY.value === 0,
+    ev: { subscribe: () => () => {}, publish: () => {} } as any,
+    keyboardHandler: () => {},
+    currentPayload: () => undefined as never,
+  }));
+
+  const bottomBarAnimStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: slideY.value }],
+  }));
+
+  // Drawer slide-up animation (peeks at peek section height when collapsed)
+  const drawerTranslateY = useSharedValue(1000);
+  const drawerHeightRef = useRef(0);
+  const peekHeightRef = useRef(0);
+
+  const onPeekLayout = (e: LayoutChangeEvent) => {
+    const h = e.nativeEvent.layout.height;
+    if (h > 0) peekHeightRef.current = h;
+  };
+
+  const onDrawerLayout = (e: LayoutChangeEvent) => {
+    const h = e.nativeEvent.layout.height;
+    if (h > 0) {
+      drawerHeightRef.current = h;
+      if (!isExpanded) {
+        drawerTranslateY.value = h - peekHeightRef.current;
+      }
+    }
+  };
+
+  const collapse = () => setIsExpanded(false);
+
+  useEffect(() => {
+    const collapsedOffset = drawerHeightRef.current - peekHeightRef.current;
+    drawerTranslateY.value = withSpring(isExpanded ? 0 : collapsedOffset || 1000, SPRING);
+  }, [isExpanded, drawerTranslateY]);
+
+  const drawerAnimStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: drawerTranslateY.value }],
+  }));
+
+  // Swipe-to-collapse gesture on the peek/handle section
+  const isExpandedRef = useRef(false);
+  useEffect(() => { isExpandedRef.current = isExpanded; }, [isExpanded]);
+
+  const panGesture = Gesture.Pan()
+    .runOnJS(true)
+    .onUpdate((e) => {
+      if (!isExpandedRef.current || e.translationY <= 0) return;
+      const collapsedOffset = drawerHeightRef.current - peekHeightRef.current;
+      drawerTranslateY.value = Math.min(e.translationY, collapsedOffset);
+    })
+    .onEnd((e) => {
+      if (!isExpandedRef.current) return;
+      const collapsedOffset = drawerHeightRef.current - peekHeightRef.current;
+      const shouldCollapse = e.velocityY > 200 || e.translationY > collapsedOffset * 0.2;
+      if (shouldCollapse) {
+        setIsExpanded(false);
+      } else {
+        drawerTranslateY.value = withSpring(0, SPRING);
+      }
+    });
 
   const handleSubmitButton = () => {
     if (shouldUpdateMobile) {
@@ -70,71 +157,107 @@ const ReservationOrderSummary = () => {
   };
 
   return (
-    <View
-      onLayout={(e) => {
-        if (!collapsedHeight) setCollapsedHeight(e.nativeEvent.layout.height);
-      }}
-      style={[
-        styles.container,
-        { paddingBottom: insets.bottom + 16 },
-        !isExpanded && collapsedHeight ? { maxHeight: collapsedHeight } : undefined,
-      ]}
-    >
-      <View style={styles.row}>
-        <Text style={styles.total}>
-          {t('Total')}{' '}
-          <Text style={styles.totalNumber}>
-            {total?.toFixed(2)} {currency}
-          </Text>
-        </Text>
-        <Pressable style={styles.row} onPress={() => setIsExpanded((prev) => !prev)}>
-          <Text style={styles.detailLabel}>{isExpanded ? t('Hide details') : t('View details')}</Text>
-          <Spacer spacing={8} horizontal />
-          <View style={styles.chevron}>
-            <IconButton
-              name={isExpanded ? 'chevron-down' : 'chevron-up'}
-              size={20}
-              color={Theme.colors.darkBlue[900]}
-              onPress={() => setIsExpanded((prev) => !prev)}
-            />
+    <>
+      {/* Backdrop */}
+      {isExpanded && <Pressable style={styles.backdrop} onPress={collapse} />}
+      {/* Drawer — slides up above the bottom bar, peeks at header height when collapsed */}
+      <Animated.View style={[styles.drawer, { bottom: bottomBarHeight }, drawerAnimStyle]} onLayout={onDrawerLayout}>
+        {/* Peek section: always visible when the drawer is shown */}
+        <GestureDetector gesture={panGesture}>
+        <View onLayout={onPeekLayout} style={styles.peekSection}>
+          <Spacer spacing={24} />
+          <View style={styles.barRow}>
+            <Text style={styles.total}>
+              {t('Total')}{' '}
+              <Text style={styles.totalNumber}>
+                {total?.toFixed(2)} {currency}
+              </Text>
+            </Text>
+            <Pressable style={styles.toggle} onPress={() => setIsExpanded((prev) => !prev)}>
+              <Text style={styles.detailLabel}>{isExpanded ? t('Hide details') : t('View details')}</Text>
+              <Spacer spacing={8} horizontal />
+              <View style={styles.chevron}>
+                <IconButton
+                  name={isExpanded ? 'chevron-down' : 'chevron-up'}
+                  size={20}
+                  color={Theme.colors.darkBlue[900]}
+                  onPress={() => setIsExpanded((prev) => !prev)}
+                />
+              </View>
+            </Pressable>
           </View>
-        </Pressable>
-      </View>
-      {isExpanded ? (
-        <ScrollView bounces={false}>
-          <Spacer spacing={16} />
+        </View>
+        </GestureDetector>
+        <ScrollView bounces={false} contentContainerStyle={styles.drawerContent} showsVerticalScrollIndicator={false}>
           <TicketSummarySection tickets={tickets ?? []} currency={currency} />
           {cartProducts.length > 0 ? (
             <ProductSummarySection products={cartProducts} currency={currency} onQuantityChange={setOptionQuantity} />
           ) : null}
           {canShip ? <ShippingSection shippingFee={shippingFee} currency={currency} /> : null}
+          <Spacer spacing={16} />
+          <Divider />
+          <Spacer spacing={16} />
         </ScrollView>
-      ) : null}
-      <Spacer spacing={16} />
-      <Divider />
-      <Spacer spacing={16} />
-      <PrimaryButton primaryLabel={t('Payment')} onPress={handleSubmitButton} />
-    </View>
+      </Animated.View>
+      {/* Fixed bottom bar */}
+      <View
+        style={[styles.bottomBar, { paddingBottom: insets.bottom + 16 }, bottomBarAnimStyle]}
+        onLayout={(e) => setBottomBarHeight(e.nativeEvent.layout.height)}
+      >
+        <PrimaryButton primaryLabel={t('Payment')} onPress={handleSubmitButton} />
+      </View>
+    </>
   );
-};
+});
 
 const styles = StyleSheet.create({
-  row: {
+  backdrop: {
+    position: 'absolute',
+    top: -2000,
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: 'rgba(0,0,0,0.3)',
+  },
+  drawer: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    maxHeight: '80%',
+    backgroundColor: Theme.colors.white,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+    shadowColor: Theme.colors.black,
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  drawerContent: {
+    paddingHorizontal: 16,
+  },
+  bottomBar: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    paddingHorizontal: 16,
+    backgroundColor: Theme.colors.white,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: Theme.colors.grey[300],
+  },
+  peekSection: {
+    paddingHorizontal: 16,
+    paddingBottom: 16,
+  },
+  barRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  container: {
-    paddingHorizontal: 16,
-    paddingTop: 24,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    backgroundColor: Theme.colors.white,
-    elevation: 4,
-    shadowColor: Theme.colors.black,
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+  toggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   total: {
     fontSize: Theme.fonts.fontSize.body1,

@@ -38,6 +38,7 @@ import { Theme } from '@theme';
 const ReservationScreen = ({ route }: any) => {
   const { reservationId } = route.params as ReservationScreenParams;
   const t = useT();
+  const summaryRef = useRef<ActionSheetRef>(null);
   const insets = useSafeAreaInsets();
   const { height: screenHeight } = useWindowDimensions();
   const loginRef = useRef<ActionSheetRef>(null);
@@ -198,7 +199,7 @@ const ReservationScreen = ({ route }: any) => {
                 </View>
               </TouchableWithoutFeedback>
             </ScrollView>
-            <ReservationOrderSummary />
+            <ReservationOrderSummary ref={summaryRef} />
             <ReservationExpired visible={isExpired} />
           </View>
         </FormProvider>
