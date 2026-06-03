@@ -16,7 +16,7 @@ import { useForm, FormProvider } from 'react-hook-form';
 
 import { getReservation, getCountryCodes } from '@api';
 import { logEvent, formatApiErrorParams } from '../../helpers/analyticsHelper';
-import { logBreadcrumb } from '../../helpers/breadcrumbs';
+import { logBreadcrumb, logScreenView } from '../../helpers/breadcrumbs';
 import {
   mapReservationData,
   mapReservationProducts,
@@ -137,6 +137,7 @@ const ReservationScreen = ({ route }: any) => {
 
   useEffect(() => {
     fetchAllData();
+    logScreenView('ReservationScreen', { reservation_id: reservationId });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
