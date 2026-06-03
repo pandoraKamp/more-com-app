@@ -26,7 +26,7 @@ const LoginPrompt = forwardRef<ActionSheetRef, LoginPromptProps>((props, ref) =>
         ref={ref}
         gestureEnabled={false}
         indicatorStyle={styles.indicator}
-        useBottomSafeAreaPadding={true}
+        useBottomSafeAreaPadding={false}
         closable={false}
       >
         <View style={[styles.container, { paddingBottom: 32 }]}>
