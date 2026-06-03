@@ -1,16 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
-import { useFormContext } from 'react-hook-form';
 
 import { useReservationStore } from '@store';
+import { isTicketPersonComplete } from './ticketPersonUtils';
 import { useNationalityCertPattern } from './useNationalityCertPattern';
 
 import Spacer from '@components/Spacer';
 import ReservationExpandable from './ReservationExpandable';
 import TicketFormField from './TicketFormField';
 
-import type { ReservationFormValues } from '../../types/reservation';
+import { PRODUCER_ID_KOK, type TicketPersonFormField } from '../../types/reservation';
 import { Theme } from '@theme';
 
 const ReservationTicketInformation = () => {
@@ -18,11 +18,17 @@ const ReservationTicketInformation = () => {
   const tickets = useReservationStore((state) => state.reservationData?.tickets);
   const ticketPersonFormFields = useReservationStore((state) => state.reservationData?.ticketPersonFormFields);
   const ticketPersonData = useReservationStore((state) => state.ticketPersonData);
+  const data = useReservationStore((state) => state.reservationData);
   const setTicketPersonField = useReservationStore((state) => state.setTicketPersonField);
-
   const [expandedTicketId, setExpandedTicketId] = useState<number | null>(null);
 
-  const { formState } = useFormContext<ReservationFormValues>();
+  const isKokEvent =
+    data?.producer?.id === PRODUCER_ID_KOK && ticketPersonFormFields?.some((f) => f.ticketPersonMap === 'Age');
+
+  const kokAgeField = useMemo(
+    () => (isKokEvent ? ticketPersonFormFields?.find((f) => f.ticketPersonMap === 'Age') ?? null : null),
+    [isKokEvent, ticketPersonFormFields],
+  );
 
   const { displayFields, getCertOptions, shouldHideCertField, onNationalityChange } = useNationalityCertPattern(
     ticketPersonFormFields ?? [],
@@ -31,20 +37,23 @@ const ReservationTicketInformation = () => {
   useEffect(() => {
     if (tickets?.length) setExpandedTicketId(tickets[0].id);
   }, [tickets?.length]);
+  
+    const isTicketFormComplete = useCallback(
+    (ticketId: number, fields: TicketPersonFormField[]) =>
+      isTicketPersonComplete(
+        ticketId,
+        fields,
+        ticketPersonData,
+        isKokEvent,
+        kokAgeField?.dynamicAttributeId,
+      ),
+    [ticketPersonData, isKokEvent, kokAgeField],
+  );
 
   if (!tickets?.length || !ticketPersonFormFields?.length) return null;
 
   const handleToggle = (ticketId: number) => {
     setExpandedTicketId((prev) => (prev === ticketId ? null : ticketId));
-  };
-
-  const isTicketComplete = (ticketId: string): boolean => {
-    const filledRequiredFields = displayFields
-      .filter((f) => f.required && !shouldHideCertField(ticketId, f))
-      .every((f) => !!ticketPersonData[ticketId]?.[f.dynamicAttributeId]);
-
-    const ticketErrors = (formState.errors.ticketPersonData as any)?.[ticketId];
-    if (filledRequiredFields && ticketErrors && Object.keys(ticketErrors).length > 0) return false;
   };
 
   return (
@@ -64,7 +73,7 @@ const ReservationTicketInformation = () => {
               priceListName={ticket.priceListItem?.name}
               discountName={ticket.discount?.name}
               expanded={expandedTicketId === ticket.id}
-              completed={isTicketComplete(ticketId)}
+              completed={isTicketFormComplete(ticket.id, displayFields)}
               onToggle={() => handleToggle(ticket.id)}
             >
               <Spacer spacing={16} />

@@ -1,3 +1,6 @@
+import { TicketPersonData, TicketPersonFormField } from '../../types/reservation';
+import { DataTypeCode } from './TicketFormField';
+
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MEMBER_CARD_REGEX = /^[MK]\d{8}$/;
 const FINANCIAL_SUPPORT_COUPON_REGEX = /^G\d{8}$/;
@@ -113,4 +116,46 @@ export function shouldEagerValidate(ticketPersonMap: string | null, value: strin
     default:
       return false;
   }
+}
+
+export const KOK_AGE_CONDITIONAL_MAPS = new Set(['TypeOfCertificate', 'CertificationNumber', 'SportsCard']);
+
+export function isKokAgeEligible(
+  ticketId: number | string,
+  ticketPersonData: TicketPersonData,
+  kokAgeFieldId: string | undefined,
+): boolean {
+  if (!kokAgeFieldId) return false;
+  const rawAge = ticketPersonData[ticketId]?.[kokAgeFieldId];
+  const age = rawAge ? parseInt(rawAge, 10) : NaN;
+  return !isNaN(age) && age >= 14;
+}
+
+// Returns true when all required fields for a single ticket are filled,
+// respecting the KOK age-gate (conditional fields are skipped when age < 14).
+// Pass kokAgeFieldId (from getKokAgeFieldId) — undefined means not a KOK event.
+export function isTicketPersonComplete(
+  ticketId: number,
+  ticketPersonFormFields: TicketPersonFormField[],
+  ticketPersonData: TicketPersonData,
+  isKokEvent?: boolean,
+  kokAgeFieldId?: string | undefined,
+): boolean {
+  const ageEligible = kokAgeFieldId ? isKokAgeEligible(ticketId, ticketPersonData, kokAgeFieldId) : true;
+  console.log(ticketPersonData, ticketPersonFormFields);
+  for (const field of ticketPersonFormFields) {
+    if (!field.required) continue;
+    if (field.dataTypeCode === DataTypeCode.warningMessage) continue;
+    if (isKokEvent && field.ticketPersonMap && KOK_AGE_CONDITIONAL_MAPS.has(field.ticketPersonMap) && !ageEligible)
+      continue;
+
+    const value = ticketPersonData[ticketId]?.[field.dynamicAttributeId];
+    if (field.dataTypeCode === DataTypeCode.checkbox) {
+      if (!value) return false;
+    } else {
+      if (!value) return false;
+    }
+  }
+
+  return true;
 }
