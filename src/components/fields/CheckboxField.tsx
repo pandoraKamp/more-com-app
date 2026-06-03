@@ -1,5 +1,5 @@
 import React from 'react';
-import { Linking, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Linking, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import RenderHTML from 'react-native-render-html';
 
 import { IconButton } from '@components/buttons';
@@ -10,10 +10,11 @@ import { Theme } from '@theme';
 export interface CheckboxFieldProps {
   content: string;
   value: boolean;
+  required?: boolean;
   onChange: (value: boolean) => void;
 }
 
-const CheckboxField: React.FC<CheckboxFieldProps> = ({ content, value, onChange }) => {
+const CheckboxField: React.FC<CheckboxFieldProps> = ({ content, value, onChange, required }) => {
   const { width: contentWidth } = useWindowDimensions();
 
   return (
@@ -46,6 +47,7 @@ const CheckboxField: React.FC<CheckboxFieldProps> = ({ content, value, onChange 
         }}
         systemFonts={[Theme.fonts.fontFamily.normal, Theme.fonts.fontFamily.semibold]}
       />
+      {required && <Text style={styles.required}>*</Text>}
     </View>
   );
 };
@@ -55,6 +57,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: 48,
+  },
+  required: {
+    color: Theme.colors.red[500],
   },
 });
 

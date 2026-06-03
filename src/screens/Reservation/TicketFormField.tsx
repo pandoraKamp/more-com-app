@@ -112,6 +112,7 @@ const TicketFormField = ({ name, field, value, onChange, countryCodeValue, onCha
         content={field.content}
         value={rhfField.value === true || rhfField.value === 'true'}
         onChange={handleChange}
+        required={field.required}
       />
     );
   }
