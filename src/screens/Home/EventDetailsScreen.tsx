@@ -34,6 +34,7 @@ import LoginPrompt from '@screens/Search/LoginPrompt';
 import LoaderOverlay from '@components/LoaderOverlay';
 import EventDetailsHeader from './components/EventDetailsHeader';
 import ErrorScreen from '@components/errorHandling/ErrorScreen';
+import ReservationPrompt from '@screens/Search/ReservationPrompt';
 
 import { Theme } from '@theme';
 
@@ -55,6 +56,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const { login, tokens, refresh, authCookie } = useAuthStore();
   const webViewRef = useRef<WebView>(null);
   const loginRef = useRef<ActionSheetRef>(null);
+  const reservationRef = useRef<ActionSheetRef>(null);
   const { selectedLanguage, selectedCountry } = useUserStore();
   const selectedCode = useMemo(() => selectedLanguage.code, [selectedLanguage]);
   const { setFavourites } = useEventStore();
@@ -62,6 +64,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   // Helper function to check if URL is order-related (order-details or order-history)
   const isOrderUrl = (urlToCheck: string | undefined) =>
     urlToCheck?.includes('order-details') || urlToCheck?.includes('order-history');
+  const isReservationUrl = (urlToCheck: string | undefined) => urlToCheck?.includes('/reservation/');
 
   // Get event ID from route params (from deep link)
   const urlFromRoute = useMemo(() => {
@@ -663,6 +666,11 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   };
 
   const onHeaderBackButtonPress = () => {
+    if (isReservationUrl(currentUrl)) {
+      //block back navigation and prompt reservation actionsheet
+      reservationRef.current?.show();
+      return true;
+    }
     // Helper function to normalize URL by removing '/tickets/' segment, trailing slashes, and hash fragments
     const normalizeUrl = (urlString: string) => {
       return urlString
@@ -1395,6 +1403,15 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         ref={loginRef}
         onPrimaryPress={handlePressLogin}
         onSecondaryPress={handleGuestPress}
+        onDismiss={() => {}}
+      />
+      <ReservationPrompt
+        ref={reservationRef}
+        onPrimaryPress={() => reservationRef.current?.hide()}
+        onSecondaryPress={() => {
+          webViewRef?.current?.goBack();
+          reservationRef.current?.hide();
+        }}
         onDismiss={() => {}}
       />
     </View>
