@@ -28,14 +28,12 @@ const OrderDetailsHeader = ({
   const handleBackPress = () => {
     // Check if we can actually go back (handles deeplink with killed app scenario)
     const canGoBackResult = navigation.canGoBack();
-    console.log('🔙 handleBackPress - canGoBack:', canGoBackResult, 'isAuthenticated:', isAuthenticated);
 
     if (canGoBackResult) {
       navigation.goBack();
     } else if (isAuthenticated) {
       // For authenticated users without navigation history (e.g., deeplink with killed app),
       // navigate to Orders screen using popToTop + navigate pattern for reliable Tab navigation
-      console.log('🔙 Navigating to OrdersStack > Orders');
       navigation.reset({
         index: 0,
         routes: [
@@ -46,7 +44,6 @@ const OrderDetailsHeader = ({
       });
     } else {
       // For unauthenticated users, navigate to Home tab since Orders screen requires auth
-      console.log('🔙 Navigating to Home (unauthenticated)');
       navigation.navigate('HomeStack' as any, { screen: 'Home' });
     }
   };

@@ -57,7 +57,6 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
             await Intercom.loginUnidentifiedUser();
             await updateUserParameters();
           } catch (error) {
-            console.log(error);
           }
         }
       })();

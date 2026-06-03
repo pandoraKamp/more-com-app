@@ -119,10 +119,6 @@ const useInitialize = () => {
             // Save that user has responded to the tracking dialog
             setHasRespondedToTracking(true);
           });
-          console.log(
-            `📊 [${Platform.OS === 'ios' ? 'ATT' : 'Tracking'}] Permission request completed with status:`,
-            status,
-          );
         } catch (error) {
           console.warn(`⚠️ [${Platform.OS === 'ios' ? 'ATT' : 'Tracking'}] Failed to request permission:`, error);
         }
@@ -255,7 +251,6 @@ const useInitialize = () => {
   const { mutate: sendNotificationToken } = useMutation({
     mutationFn: sendFcmToken,
     onSuccess: (result: any) => {
-      console.log('FCM token sent successfully', result);
     },
     onError: () => {},
   });
@@ -447,7 +442,6 @@ const useInitialize = () => {
     // Check initial notification status
     const checkInitialStatus = async () => {
       const { status } = await checkNotifications();
-      console.log({ status, hasAcceptedNotifications, fcmToken });
       if (status === 'denied' || status === 'blocked') {
         // User returned from settings!
         // Delete their fcm token
@@ -517,7 +511,6 @@ const useInitialize = () => {
         const needsCookieFetch = !currentAuthCookie && currentlyAuthenticated && currentTokens?.accessToken;
 
         if (needsCookieFetch && !cookieFetchInProgressRef.current) {
-          console.log('🔄 Auth cookie missing - fetching from backend');
           cookieFetchInProgressRef.current = true;
 
           try {
@@ -535,10 +528,8 @@ const useInitialize = () => {
 
               setAuthCookie(cookie);
               lastFetchedAccessTokenRef.current = latestTokens.accessToken;
-              console.log('✅ Auth cookie fetched and stored successfully');
             }
           } catch (error) {
-            console.error('❌ Failed to fetch auth cookie on foreground:', error);
             // Don't retry immediately - will retry on next foreground event
           } finally {
             cookieFetchInProgressRef.current = false;
@@ -576,7 +567,6 @@ const useInitialize = () => {
 
     // Mark as in progress to prevent concurrent fetches
     cookieFetchInProgressRef.current = true;
-    console.log('🔄 Auth cookie missing - fetching from backend');
 
     const fetchAuthCookie = async () => {
       try {
@@ -588,12 +578,10 @@ const useInitialize = () => {
 
         // Double-check cookie doesn't exist (another effect might have fetched it)
         if (latestState.authCookie) {
-          console.log('⏭️ Auth cookie already exists, skipping fetch');
           return;
         }
 
         if (latestState.tokens?.accessToken) {
-          console.log('📡 Calling getUserCookie API');
           const cookie = await getAuthCookie({
             AccessToken: latestState.tokens.accessToken,
             IdToken: latestState.tokens.idToken,
@@ -603,10 +591,8 @@ const useInitialize = () => {
           // Success - store the cookie
           setAuthCookie(cookie);
           lastFetchedAccessTokenRef.current = latestState.tokens.accessToken;
-          console.log('✅ Auth cookie fetched and stored successfully');
         }
       } catch (error) {
-        console.error('❌ Failed to fetch auth cookie:', error);
         // Don't retry automatically - will retry on next app foreground
         lastFetchedAccessTokenRef.current = null;
       } finally {

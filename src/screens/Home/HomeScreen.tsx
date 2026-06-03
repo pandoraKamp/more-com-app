@@ -102,7 +102,6 @@ const HomeScreen = () => {
       setFavourites(normalized);
     },
     onError: () => {
-      console.log('error fetching user');
     },
   });
 

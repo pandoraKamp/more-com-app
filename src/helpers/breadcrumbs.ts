@@ -198,9 +198,7 @@ export const getBreadcrumbHistory = (): string[] => {
  * Print breadcrumb history to console
  */
 export const printBreadcrumbHistory = () => {
-  console.log('\n=== BREADCRUMB HISTORY ===');
   breadcrumbHistory.forEach((crumb) => console.log(crumb));
-  console.log('==========================\n');
 };
 
 /**

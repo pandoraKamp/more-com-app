@@ -21,8 +21,6 @@ export const getBarcodeUrl = (paymentCode: string | number, travelBaseUrl?: stri
  */
 export const convertImageToPDFAndShare = async (imageUri: string, filename: string): Promise<boolean> => {
   try {
-    console.log('[PDF] Converting image to PDF:', imageUri);
-    console.log('[PDF] Platform:', Platform.OS);
 
     // Normalize the image path based on platform
     // On Android, react-native-pdf-from-image expects file:// URIs
@@ -41,19 +39,14 @@ export const convertImageToPDFAndShare = async (imageUri: string, filename: stri
       }
     }
 
-    console.log('[PDF] Normalized image path:', normalizedImagePath);
-
     // Create PDF from the captured image
     const { filePath } = await createPdf({
       imagePaths: [normalizedImagePath],
       name: filename,
     });
 
-    console.log('[PDF] PDF created at:', filePath);
-
     // Share the PDF using the common sharePDF function
     const wasShared = await sharePDF(filePath, 'Cash Payment Receipt');
-    console.log('[PDF] Share result:', wasShared);
 
     // Cleanup after delay
     const cleanupPath = imageUri.startsWith('file://') ? imageUri.replace('file://', '') : imageUri;
@@ -61,7 +54,6 @@ export const convertImageToPDFAndShare = async (imageUri: string, filename: stri
       try {
         await ReactNativeBlobUtil.fs.unlink(filePath.replace('file://', ''));
         await ReactNativeBlobUtil.fs.unlink(cleanupPath);
-        console.log('[PDF] Cleaned up temporary files');
       } catch (e) {
         // Ignore cleanup errors
       }
@@ -79,7 +71,6 @@ export const convertImageToPDFAndShare = async (imageUri: string, filename: stri
  * Downloads a PDF using native fetch API (avoids HTTP/2 issues on Android)
  */
 const downloadWithFetch = async (url: string, filePath: string, headers: Record<string, string>): Promise<string> => {
-  console.log('[PDF Download] Using fetch API for download');
 
   const response = await fetch(url, {
     method: 'GET',
@@ -134,7 +125,6 @@ const downloadWithBlobUtil = async (
   filePath: string,
   headers: Record<string, string>,
 ): Promise<string> => {
-  console.log('[PDF Download] Using ReactNativeBlobUtil for download');
 
   const response = await ReactNativeBlobUtil.config({
     path: filePath,
@@ -177,9 +167,6 @@ export const downloadPDF = async (url: string, filename: string, maxRetries: num
   const downloadDir = Platform.OS === 'ios' ? dirs.DocumentDir : dirs.CacheDir;
   const filePath = `${downloadDir}/${filename}.pdf`;
 
-  console.log('[PDF Download] Starting download from:', url);
-  console.log('[PDF Download] Saving to:', filePath);
-
   // Get authentication from store
   const authCookie = useAuthStore.getState().authCookie;
 
@@ -193,19 +180,15 @@ export const downloadPDF = async (url: string, filename: string, maxRetries: num
 
   if (authCookie) {
     headers['Cookie'] = authCookie;
-    console.log('[PDF Download] Using auth cookie:', authCookie.substring(0, 50) + '...');
   } else {
     console.warn('[PDF Download] No auth cookie found - request may fail');
   }
-
-  console.log('[PDF Download] Using auth headers:', Object.keys(headers));
 
   let lastError: Error | null = null;
   let useFetchFallback = false;
 
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
-      console.log(`[PDF Download] Attempt ${attempt}/${maxRetries}${useFetchFallback ? ' (using fetch)' : ''}`);
 
       // Clean up any existing file from previous attempt
       const fileExists = await ReactNativeBlobUtil.fs.exists(filePath);
@@ -216,16 +199,13 @@ export const downloadPDF = async (url: string, filename: string, maxRetries: num
       // On Android, use fetch API fallback after HTTP/2 errors
       if (Platform.OS === 'android' && useFetchFallback) {
         const result = await downloadWithFetch(url, filePath, headers);
-        console.log('[PDF Download] Download successful (via fetch)');
         return result;
       } else {
         const result = await downloadWithBlobUtil(url, filePath, headers);
-        console.log('[PDF Download] Download successful');
         return result;
       }
     } catch (error: any) {
       lastError = error;
-      console.error(`[PDF Download] Attempt ${attempt} failed:`, error?.message || error);
 
       // Check if this is an HTTP/2 stream error (Android specific)
       const isHttp2Error = error?.message?.includes('stream was reset') || error?.message?.includes('INTERNAL_ERROR');
@@ -240,13 +220,11 @@ export const downloadPDF = async (url: string, filename: string, maxRetries: num
       if (isRetryable && attempt < maxRetries) {
         // On Android, switch to fetch API fallback after HTTP/2 errors
         if (Platform.OS === 'android' && isHttp2Error && !useFetchFallback) {
-          console.log('[PDF Download] Switching to fetch API fallback due to HTTP/2 error');
           useFetchFallback = true;
         }
 
         // Wait before retrying (exponential backoff: 1s, 2s, 4s)
         const delay = Math.pow(2, attempt - 1) * 1000;
-        console.log(`[PDF Download] Retrying in ${delay}ms...`);
         await new Promise((resolve) => setTimeout(resolve, delay));
       } else if (!isRetryable) {
         // Non-retryable error, throw immediately

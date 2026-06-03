@@ -99,8 +99,6 @@ export const addToCalendar = async (t: any, orderDetails: OrderDetails): Promise
     const options = Platform.OS === 'android' ? { sync: true } : undefined;
     const eventId = await RNCalendarEvents.saveEvent(orderDetails.eventName, eventConfig, options as any);
 
-    console.log('[Calendar] Event created with ID:', eventId);
-
     if (eventId) {
       Toast.show({
         ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS],

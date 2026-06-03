@@ -14,7 +14,6 @@ export const linking = {
     const orderDetailsMatch = path.match(/^\/?search\/event\/order-details\/([^/?]+)/);
     if (orderDetailsMatch) {
       const contentId = orderDetailsMatch[1];
-      console.log('🔗 Order details deep link → contentId:', contentId);
 
       // Use the correct back-stack route based on auth state.
       // Authenticated stack has 'Orders'; unauthenticated stack has 'Login'.
@@ -51,7 +50,6 @@ export const linking = {
       };
     }
 
-    console.log('🔗 Incoming path:', path);
 
     // Android "Bouncer" - exclude paths that should open in browser
     // iOS handles this via AASA, but Android's assetlinks.json doesn't support exclusions
@@ -89,7 +87,6 @@ export const linking = {
     const isExcluded = excludedPatterns.some((pattern) => normalizedPath.includes(pattern.toLowerCase()));
 
     if (isExcluded) {
-      console.log('🚫 Path excluded, opening in browser:', path);
       const { Platform } = require('react-native');
       if (Platform.OS === 'android') {
         // Use Chrome Custom Tabs - stays in-app, no deep link loop
@@ -120,7 +117,6 @@ export const linking = {
     // Example: /gr-el/user/account/ or /user/account/
     const userAccountMatch = path.match(/^\/?([a-z]{2}-[a-z]{2}\/)?user\/account\/?(?:\?.*)?$/i);
     if (userAccountMatch) {
-      console.log('🔗 User account URL → navigating to Profile tab');
       return {
         routes: [
           {
@@ -152,7 +148,6 @@ export const linking = {
 
     if (artistMatch) {
       const artistSlug = artistMatch[1].replace(/\/$/, ''); // Remove trailing slash
-      console.log('🔗 Artist URL → navigating to EventDetails with artist:', artistSlug);
 
       return {
         routes: [
@@ -188,7 +183,6 @@ export const linking = {
 
     if (orderMatch) {
       const orderId = orderMatch[1].replace(/\/$/, ''); // Remove trailing slash
-      console.log('🔗 Order details URL → navigating to EventDetails with order:', orderId);
 
       return {
         routes: [
@@ -225,7 +219,6 @@ export const linking = {
 
     if (venueMatch) {
       const venueSlug = venueMatch[1].replace(/\/$/, ''); // Remove trailing slash
-      console.log('🔗 Venue URL → navigating to EventDetails with venue:', venueSlug);
 
       return {
         routes: [
@@ -263,7 +256,6 @@ export const linking = {
 
     if (cityMatch) {
       const cityName = cityMatch[1].replace(/\/$/, ''); // Remove trailing slash
-      console.log('🔗 City URL → navigating to ExploreScreen with city:', cityName);
 
       return {
         routes: [
@@ -302,7 +294,6 @@ export const linking = {
 
     if (tagsMatch) {
       const tagName = tagsMatch[1];
-      console.log('🔗 Tags URL → navigating to ExploreScreen with tag:', tagName);
 
       return {
         routes: [
@@ -363,7 +354,6 @@ export const linking = {
 
     for (const mapping of specialCategoryMappings) {
       if (mapping.pattern.test(path)) {
-        console.log('🔗 Special category URL → navigating to ExploreScreen with:', mapping.params);
         return {
           routes: [
             {
@@ -414,8 +404,6 @@ export const linking = {
         const category = categoryNormalization[rawCategory] || rawCategory; // e.g., "music"
         const eventGroupId = segments.slice(1).join('/'); // e.g., "festival/release-athens-2026/megadeth/sepultura"
 
-        console.log('🔗 Web URL transformed → category:', category, 'eventGroupId:', eventGroupId);
-
         return {
           routes: [
             {
@@ -442,7 +430,6 @@ export const linking = {
         // Only category, no event - go to explore with that category
         const rawCategory = segments[0];
         const category = categoryNormalization[rawCategory] || rawCategory;
-        console.log('🔗 Web URL (category only) → category:', category);
 
         return {
           routes: [
@@ -468,7 +455,6 @@ export const linking = {
         };
       } else if (segments.length === 0) {
         // No segments - just /tickets/ - go to explore with "all" category
-        console.log('🔗 Web URL (no category) → navigating to ExploreScreen with categoryId: all');
 
         return {
           routes: [
@@ -571,7 +557,6 @@ export const linking = {
     // These should open the homescreen
     const rootOrLocaleMatch = path.match(/^\/?([a-z]{2}-[a-z]{2})?\/?$/i);
     if (rootOrLocaleMatch) {
-      console.log('🔗 Root or locale-only path → navigating to Home');
       return {
         routes: [
           {
@@ -598,7 +583,6 @@ export const linking = {
     // Use default behavior from React Navigation for other paths
     const { getStateFromPath } = require('@react-navigation/native');
     const state = getStateFromPath(path, config);
-    console.log('🔗 Default parsed state:', JSON.stringify(state, null, 2));
     return state;
   },
 
@@ -649,11 +633,9 @@ export const linking = {
                 path: 'event/:category/:eventGroupId',
                 parse: {
                   category: (category) => {
-                    console.log('📍 Parsing category:', category);
                     return category;
                   },
                   eventGroupId: (eventGroupId) => {
-                    console.log('📍 Parsing eventGroupId:', eventGroupId);
                     return eventGroupId;
                   },
                 },
@@ -692,7 +674,6 @@ export const linking = {
   subscribe(listener) {
     // Listen for deep link events
     const onReceiveURL = ({ url }) => {
-      console.log('🎯 Deep link URL received in subscribe:', url);
       listener(url);
     };
 
@@ -702,7 +683,6 @@ export const linking = {
     // Also check for initial URL on app launch
     require('react-native').Linking.getInitialURL().then((url) => {
       if (url) {
-        console.log('🎯 Initial URL on app launch:', url);
       }
     });
 

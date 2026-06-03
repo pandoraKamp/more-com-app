@@ -139,29 +139,14 @@ export const useOrderPolling = ({
     // CRITICAL: Don't poll if data is stale (from a different order)
     // Wait for fresh data before deciding to poll
     if (isStaleData) {
-      console.log('[Polling Debug] Skipping - data is stale, waiting for fresh data');
       return;
     }
-
-    console.log('[Polling Debug]', {
-      status,
-      areTicketsEnabled,
-      areProductsEnabled,
-      isUnpaidServiceFee,
-      shouldPoll,
-      didPoll: didPollRef.current,
-      hasStartedPolling: hasStartedPollingRef.current,
-      didRefetch: didRefetchRef.current,
-      hasExistingInterval: !!pollingIntervalRef.current,
-    });
 
     if (shouldPoll) {
       // Only start polling interval if there isn't one already running
       if (!pollingIntervalRef.current) {
         hasStartedPollingRef.current = true;
-        console.log('[Polling Debug] Starting polling interval');
         pollingIntervalRef.current = setInterval(() => {
-          console.log('[Polling Debug] Polling tick - calling orderStatusMutation.mutate()');
           didPollRef.current = true;
           orderStatusMutation.mutate();
           // Refetch tickets for delayed delivery orders to detect when isDeliveryAllowed becomes true
@@ -173,7 +158,6 @@ export const useOrderPolling = ({
     } else {
       // Clear any existing interval
       if (pollingIntervalRef.current) {
-        console.log('[Polling Debug] Clearing polling interval - shouldPoll is false');
         clearInterval(pollingIntervalRef.current);
         pollingIntervalRef.current = null;
       }
@@ -181,7 +165,6 @@ export const useOrderPolling = ({
       // Only refetch if we actually polled AND haven't refetched yet
       // This matches website's behavior: only refetch when didPoll is true (lines 286-326)
       if (didPollRef.current && !didRefetchRef.current) {
-        console.log('[Polling Debug] Polling complete - refetching all data');
         didRefetchRef.current = true;
         didPollRef.current = false;
         orderDetailsMutation.mutate();
@@ -194,7 +177,6 @@ export const useOrderPolling = ({
 
     return () => {
       if (pollingIntervalRef.current) {
-        console.log('[Polling Debug] Cleanup - clearing polling interval');
         clearInterval(pollingIntervalRef.current);
         pollingIntervalRef.current = null;
       }

@@ -34,7 +34,6 @@ export default function CountriesList({
   const translatedCountries = useMemo(() => getCountries(t), [t]);
   const countries = useMemo(() => getSectionedCountries(translatedCountries), [translatedCountries]);
 
-  console.log({ countries });
   const countriesData = useMemo(() => {
     const filteredCountries: {
       title: string;

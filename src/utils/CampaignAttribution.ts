@@ -31,20 +31,20 @@ interface CampaignParams {
 const extractUTMParams = (url: string): CampaignParams => {
   try {
     if (__DEV__) {
-      console.log('📊 [Campaign Attribution] Parsing URL:', url);
+      // console.log('📊 [Campaign Attribution] Parsing URL:', url);
     }
 
     // Split URL to get query string
     const queryString = url.split('?')[1];
     if (!queryString) {
       if (__DEV__) {
-        console.log('📊 [Campaign Attribution] No query string found');
+        // console.log('📊 [Campaign Attribution] No query string found');
       }
       return {};
     }
 
     if (__DEV__) {
-      console.log('📊 [Campaign Attribution] Query string:', queryString);
+      // console.log('📊 [Campaign Attribution] Query string:', queryString);
     }
 
     const params: CampaignParams = {};
@@ -54,7 +54,7 @@ const extractUTMParams = (url: string): CampaignParams => {
     const paramsMap: { [key: string]: string } = {};
 
     if (__DEV__) {
-      console.log('📊 [Campaign Attribution] Query pairs:', pairs);
+      // console.log('📊 [Campaign Attribution] Query pairs:', pairs);
     }
 
     pairs.forEach((pair) => {
@@ -66,13 +66,13 @@ const extractUTMParams = (url: string): CampaignParams => {
         paramsMap[decodedKey] = decodedValue;
 
         if (__DEV__) {
-          console.log(`📊 [Campaign Attribution] Parsed param: ${decodedKey} = ${decodedValue}`);
+          // console.log(`📊 [Campaign Attribution] Parsed param: ${decodedKey} = ${decodedValue}`);
         }
       }
     });
 
     if (__DEV__) {
-      console.log('📊 [Campaign Attribution] All parsed params:', JSON.stringify(paramsMap, null, 2));
+      // console.log('📊 [Campaign Attribution] All parsed params:', JSON.stringify(paramsMap, null, 2));
     }
 
     // Extract standard UTM parameters
@@ -89,7 +89,7 @@ const extractUTMParams = (url: string): CampaignParams => {
     if (paramsMap.creative_id) params.creative_id = paramsMap.creative_id;
 
     if (__DEV__) {
-      console.log('📊 [Campaign Attribution] Final extracted params:', JSON.stringify(params, null, 2));
+      // console.log('📊 [Campaign Attribution] Final extracted params:', JSON.stringify(params, null, 2));
     }
 
     return params;
@@ -109,8 +109,8 @@ const saveCampaignParams = (params: CampaignParams) => {
     campaignStorage.set('campaign_timestamp', timestamp);
 
     if (__DEV__) {
-      console.log('📊 [Campaign Attribution] Saved campaign params:');
-      console.log(JSON.stringify(params, null, 2));
+      // console.log('📊 [Campaign Attribution] Saved campaign params:');
+      // console.log(JSON.stringify(params, null, 2));
     }
   } catch (error) {
     console.error('Error saving campaign params:', error);
@@ -157,9 +157,9 @@ export const logCampaignAttribution = async (params: CampaignParams) => {
     await logEvent(analyticsInstance, 'campaign_details', eventParams);
 
     if (__DEV__) {
-      console.log('📊 [Campaign Attribution] Event logged to Firebase:');
-      console.log('Event name: campaign_details');
-      console.log('Parameters:', JSON.stringify(eventParams, null, 2));
+      // console.log('📊 [Campaign Attribution] Event logged to Firebase:');
+      // console.log('Event name: campaign_details');
+      // console.log('Parameters:', JSON.stringify(eventParams, null, 2));
     }
 
     // Set user properties for campaign attribution
@@ -174,7 +174,7 @@ export const logCampaignAttribution = async (params: CampaignParams) => {
     }
 
     if (__DEV__) {
-      console.log('📊 [Campaign Attribution] User properties set');
+      // console.log('📊 [Campaign Attribution] User properties set');
     }
   } catch (error) {
     console.error('Error logging campaign attribution:', error);
@@ -218,7 +218,7 @@ export const initializeCampaignTracking = async () => {
 
       if (initialUrl) {
         if (__DEV__) {
-          console.log('📊 [Campaign Attribution] Initial URL detected:', initialUrl);
+          // console.log('📊 [Campaign Attribution] Initial URL detected:', initialUrl);
         }
         await handleDeepLink(initialUrl);
       }
@@ -227,7 +227,7 @@ export const initializeCampaignTracking = async () => {
     // Listen for deep links when app is already open
     const subscription = Linking.addEventListener('url', ({ url }) => {
       if (__DEV__) {
-        console.log('📊 [Campaign Attribution] Deep link received:', url);
+        // console.log('📊 [Campaign Attribution] Deep link received:', url);
       }
       handleDeepLink(url);
     });
@@ -273,8 +273,8 @@ export const logEventWithAttribution = async (
     await logEvent(analyticsInstance, eventName, enrichedParams);
 
     if (__DEV__) {
-      console.log(`📊 [Campaign Attribution] Event with attribution: ${eventName}`);
-      console.log('Parameters:', JSON.stringify(enrichedParams, null, 2));
+      // console.log(`📊 [Campaign Attribution] Event with attribution: ${eventName}`);
+      // console.log('Parameters:', JSON.stringify(enrichedParams, null, 2));
     }
   } catch (error) {
     console.error('Error logging event with attribution:', error);
@@ -288,7 +288,7 @@ export const clearCampaignData = () => {
   try {
     campaignStorage.clearAll();
     if (__DEV__) {
-      console.log('📊 [Campaign Attribution] Campaign data cleared');
+      // console.log('📊 [Campaign Attribution] Campaign data cleared');
     }
   } catch (error) {
     console.error('Error clearing campaign data:', error);

@@ -63,20 +63,16 @@ export const requestLocationPermission = async (
             onPress: () => {
               // Listen for app returning from settings
               const subscription = AppState.addEventListener('change', async (nextAppState) => {
-                console.log('[Permissions] AppState changed:', nextAppState);
                 if (nextAppState === 'active') {
                   subscription.remove();
                   const newResult = await check(permission);
-                  console.log('[Permissions] Permission after settings:', newResult);
                   if (newResult === RESULTS.GRANTED) {
-                    console.log('[Permissions] Logging granted event from settings flow');
                     logEvent('location_permission_granted', {
                       platform: Platform.OS,
                       userId: useUserStore.getState().user?.id || 'unknown',
                     });
                     onPermissionsGranted();
                   } else {
-                    console.log('[Permissions] Permission still not granted');
                     onDeny?.();
                   }
                 }
@@ -100,7 +96,6 @@ export const requestLocationPermission = async (
       userId: useUserStore.getState().user?.id || 'unknown',
     });
   } else {
-    console.log('Location permission not granted:', result);
     onDeny?.();
     logEvent('location_permission_denied', {
       platform: Platform.OS,
@@ -125,13 +120,10 @@ export const requestBiometricsPermissions = async (onPermissionsGranted: () => v
       onPermissionsGranted();
       break;
     case RESULTS.DENIED:
-      console.log('Biometrics permission denied by user');
       break;
     case RESULTS.BLOCKED:
-      console.log('Biometrics permission blocked (user must enable in settings)');
       break;
     default:
-      console.log('Biometrics permission status:', result);
   }
 };
 
@@ -157,9 +149,7 @@ export const requestNotificationPermission = async (
               {
                 text: 'Open Settings',
                 onPress: () => {
-                  console.log('iOS: Open Settings pressed, calling onSettingsPress');
                   onSettingsPress?.();
-                  console.log('iOS: onSettingsPress called, opening settings');
                   openSettings();
                 },
               },
@@ -178,7 +168,6 @@ export const requestNotificationPermission = async (
       // Android 13+ requires POST_NOTIFICATIONS permission
       if (Platform.Version >= 33) {
         const result = await request(PERMISSIONS.ANDROID.POST_NOTIFICATIONS);
-        console.log('Android notification permission result:', result);
 
         if (result === RESULTS.GRANTED) {
           permissionGranted = true;
@@ -189,9 +178,7 @@ export const requestNotificationPermission = async (
             {
               text: 'Open Settings',
               onPress: () => {
-                console.log('Android: Open Settings pressed, calling onSettingsPress');
                 onSettingsPress?.();
-                console.log('Android: onSettingsPress called, opening settings');
                 openSettings();
               },
             },
@@ -199,7 +186,6 @@ export const requestNotificationPermission = async (
           return;
         } else if (result === RESULTS.DENIED) {
           // User denied, but can ask again - continue onboarding
-          console.log('Notification permission denied, continuing onboarding');
           onDeny?.();
           return;
         }
@@ -221,7 +207,6 @@ export const requestNotificationPermission = async (
           const setFcmToken = useNotificationsStore.getState().setFcmToken;
           setFcmToken(fcmToken);
         } else {
-          console.log('Firebase messaging permission not granted');
         }
       } catch (firebaseError) {
         // Firebase might not be available on Huawei devices (HMS only)
@@ -232,7 +217,6 @@ export const requestNotificationPermission = async (
       onPermissionsGranted?.();
     } else {
       // No permission granted, still continue onboarding
-      console.log('Notification permission not granted, continuing onboarding');
       onDeny?.();
     }
   } catch (error) {

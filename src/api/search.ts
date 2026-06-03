@@ -21,6 +21,5 @@ export const fetchSearchResults = async (searchTerm: string) => {
     return response.data;
   } catch (error: any) {
     logEvent('search_failed', formatApiErrorParams(error, { searchTerm }));
-    console.log('failed to fetch search results', error);
   }
 };

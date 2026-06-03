@@ -1105,7 +1105,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
 
             if (e.url.includes('logout')) {
               if (isTokenExpired(tokens.accessTokenExpirationDate)) {
-                console.log('expired token, refreshing...');
 
                 // Stop the WebView from proceeding with logout
                 webViewRef.current?.stopLoading();
@@ -1113,7 +1112,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
                 setRefreshing(true);
                 const refreshOperation = refresh()
                   .then(async () => {
-                    console.log('Token refreshed successfully, updating cookies...');
 
                     // Setup new auth cookies in WebView
                     await setupCookiesWithCache(false);
@@ -1126,7 +1124,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
                     if (originUrl) {
                       // Decode and navigate to the original destination
                       const decodedOrigin = decodeURIComponent(originUrl);
-                      console.log('Navigating to reservation URL:', decodedOrigin);
                       setTimeout(() => {
                         webViewRef.current?.injectJavaScript(`window.location.href = "${decodedOrigin}";`);
                       }, 500);
@@ -1282,15 +1279,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
                 hasVisitedCheckoutPage.current ||
                 isCheckoutUrlInHistory(currentUrl) ||
                 navigationHistory.current.some((entry) => isCheckoutUrlInHistory(entry.url));
-
-              console.log('[EventDetails] Intercepting order details, navigating to native OrderDetailsScreen:', {
-                contentId,
-                fromUrl: e.url,
-                previousUrl: currentUrl,
-                hasVisitedCheckoutPage: hasVisitedCheckoutPage.current,
-                navigationHistory: navigationHistory.current.map((h) => h.url),
-                comingFromCheckout,
-              });
 
               // Reset the checkout tracking after using it
               hasVisitedCheckoutPage.current = false;

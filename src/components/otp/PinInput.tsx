@@ -29,8 +29,6 @@ const PinInput = (props: PinInputProps) => {
     .map(() => useRef<TextInput>(null));
 
   const handleChange = (text: string, index: number) => {
-    console.log('handle change', text, 'index', index);
-
     // Strip all non-numeric characters
     const numericText = text.replace(/\D/g, '');
 
@@ -69,8 +67,6 @@ const PinInput = (props: PinInputProps) => {
   };
 
   const handleKeyPress = (e: NativeSyntheticEvent<TextInputKeyPressEventData>, index: number) => {
-    console.log('handle key press', e.nativeEvent.key, otp)
-
     const key = e.nativeEvent.key;
 
     // Allow backspace

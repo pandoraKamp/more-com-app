@@ -38,7 +38,6 @@ export async function refreshUserToken({ refreshToken }: { refreshToken: string 
       errorMessage.includes('Token expired') ||
       errorDescription.includes('expired')
     ) {
-      console.log('Refresh token is invalid or expired');
       return false;
     }
 
@@ -110,7 +109,6 @@ export const getUserCookie = async ({
 
     // Validate the response - if it's HTML (login page), the auth failed
     const data = response.data;
-    console.log('getUserCookie response type:', typeof data, 'starts with:', typeof data === 'string' ? data.substring(0, 50) : 'not a string');
 
     if (typeof data === 'string') {
       const trimmedData = data.trim();

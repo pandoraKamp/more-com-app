@@ -100,7 +100,6 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
 
   // Get user location
   const getUserLocation = async (): Promise<void> => {
-    console.log(`[NearbyEvents] getUserLocation — denied=${locationServicesDenied}`);
     locationRequestInFlight = true;
     setLoading(true);
     try {
@@ -212,22 +211,15 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
 
   // Function to fetch and update location if changed
   const updateLocationIfChanged = useCallback(async () => {
-    console.log(
-      `[NearbyEvents] updateLocationIfChanged — denied=${locationServicesDenied}, inFlight=${locationRequestInFlight}`,
-    );
     if (locationServicesDenied) {
-      console.log('[NearbyEvents] skipping — locationServicesDenied');
       return;
     }
     if (locationRequestInFlight) {
-      console.log('[NearbyEvents] skipping — inFlight');
       return;
     }
     locationRequestInFlight = true;
     const granted = await checkPermission();
-    console.log(`[NearbyEvents] permission=${granted}`);
     if (granted) {
-      console.log('[NearbyEvents] calling getCurrentPosition');
       Geolocation.getCurrentPosition(
         (position) => {
           const newLocation = {
@@ -246,12 +238,10 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
             setUserLocation(newLocation);
             setError(null);
           } else {
-            console.log('[NearbyEvents] Location unchanged, skipping recalculation');
             setLoading(false);
           }
         },
         (err) => {
-          console.log(`[NearbyEvents] getCurrentPosition error code=${err.code}, denied=${locationServicesDenied}`);
           locationRequestInFlight = false;
           if (err.code === 2) {
             locationServicesDenied = true;
@@ -272,7 +262,6 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
   // Check location when screen comes into focus
   useFocusEffect(
     useCallback(() => {
-      console.log('[NearbyEvents] screen focused');
       updateLocationIfChanged();
     }, [updateLocationIfChanged]),
   );
@@ -281,7 +270,6 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (nextAppState) => {
       if (nextAppState === 'active') {
-        console.log('[NearbyEvents] App came to foreground, checking location');
         updateLocationIfChanged();
       }
     });

@@ -34,14 +34,12 @@ export const initializeCrashlytics = async (userName?: string): Promise<{ device
     // Disable Crashlytics in debug builds to avoid polluting production dashboard
     if (__DEV__) {
       await setCrashlyticsCollectionEnabled(crashlyticsInstance, false);
-      console.log('🚫 Crashlytics collection disabled in development mode');
       return null;
     }
 
     // Enable Crashlytics collection in production builds
     // Once set to true, all reports are automatically sent
     await setCrashlyticsCollectionEnabled(crashlyticsInstance, true);
-    console.log('✅ Crashlytics collection enabled - reports will be sent automatically');
 
     // Import enhanced monitoring utilities
     const { setDeviceAttributes, startANRDetection, trackSessionQuality } = require('./performanceMonitoring');
@@ -72,12 +70,9 @@ export const initializeCrashlytics = async (userName?: string): Promise<{ device
       log(crashlyticsInstance, `User logged in: ${userName}`);
     }
 
-    console.log('✅ Crashlytics initialized successfully with enhanced monitoring');
-
     // Return correlation data for Clarity initialization
     return correlationData;
   } catch (error) {
-    console.error('❌ Error initializing Crashlytics:', error);
     return null;
   }
 };
@@ -95,11 +90,9 @@ export const initializeAnalytics = async (userName?: string) => {
     // This will be updated when user responds to ATT/consent dialog
     const { updateAnalyticsConsent } = require('./analyticsHelper');
     await updateAnalyticsConsent(false);
-    console.log('📊 [Firebase Analytics] Default consent set to denied');
 
     // Enable Analytics collection
     await setAnalyticsCollectionEnabled(analyticsInstance, true);
-    console.log('✅ Firebase Analytics collection enabled');
 
     // Initialize campaign tracking (must be done before logging events)
     const campaignSubscription = await initializeCampaignTracking();
@@ -133,17 +126,13 @@ export const initializeAnalytics = async (userName?: string) => {
     // Set user properties for better segmentation
     if (userName && !__DEV__) {
       await setAnalyticsUserId(analyticsInstance, userName);
-      console.log(`📊 [Firebase Analytics] User ID set: ${userName}`);
     }
-
-    console.log('✅ Firebase Analytics initialized successfully');
 
     // Return cleanup function for campaign subscription
     return () => {
       campaignSubscription?.remove();
     };
   } catch (error) {
-    console.error('❌ Error initializing Firebase Analytics:', error);
   }
 };
 
@@ -177,11 +166,6 @@ export const initializeFacebookSDK = () => {
       return; // Exit early on Android
     }
 
-    // iOS: Use JS bridge normally
-    if (__DEV__) {
-      console.log('🔵 [Meta SDK] iOS: Starting configuration...');
-    }
-
     const loadAndLogEvents = async () => {
       try {
         // Use require instead of dynamic import for React Native compatibility
@@ -192,7 +176,6 @@ export const initializeFacebookSDK = () => {
 
         if (__DEV__) {
           console.log('🔵 [Meta SDK] iOS: SDK initialized successfully');
-          console.log('🔵 [Meta SDK] iOS: Auto-activation enabled via native Settings.isAutoLogAppEventsEnabled');
         }
 
         // Note: activateApp is called automatically by the native SDK when isAutoLogAppEventsEnabled = true
@@ -213,7 +196,6 @@ export const initializeFacebookSDK = () => {
           console.log('🔵 [Meta SDK] Configuration complete ✓');
         }
       } catch (error) {
-        console.error('🔴 [Meta SDK] Error loading Facebook SDK:', error);
       }
     };
 
@@ -253,7 +235,6 @@ export const initializeClarity = async (
 
       // Register callback BEFORE initializing (so it catches the session start)
       Clarity.startNewSession(async (claritySessionId) => {
-        console.log(`📹 Clarity session started: ${claritySessionId}`);
 
         // Link Clarity session with Crashlytics for correlation
         const { linkClaritySession } = require('./sessionCorrelation');
@@ -282,23 +263,18 @@ export const initializeClarity = async (
         // Set user ID (MUST be set before session starts recording)
         Clarity.setCustomUserId(deviceId);
         log(getCrashlytics(), `✅ Clarity User ID set: ${deviceId}`);
-        console.log(`👤 Clarity User ID set immediately after init: ${deviceId}`);
 
         // Set session correlation tags
         Clarity.setCustomTag('session_id', sessionId);
         Clarity.setCustomTag('user_id', deviceId);
         Clarity.setCustomTag('session_start_time', new Date().toISOString());
 
-        console.log(`🔗 Clarity tags set: session_id=${sessionId}, user_id=${deviceId}`);
       } else if (userName) {
         // Fallback: Use userName if correlation data not available
         Clarity.setCustomUserId(userName);
-        console.log(`👤 Clarity User ID set (fallback): ${userName}`);
       }
 
-      console.log('✅ Clarity initialized successfully with enhanced tracking and user correlation');
     } catch (error) {
-      console.error('❌ Error initializing Clarity:', error);
       log(getCrashlytics(), `❌ Error initializing Clarity: ${error}`);
     }
   } else if (__DEV__) {
@@ -332,7 +308,6 @@ export const initializeTikTokSDK = async (userName?: string): Promise<boolean> =
     const success = await TikTokEvents.initialize(appId, tiktokAppId, __DEV__);
 
     if (!success) {
-      console.warn('🟡 [TikTok SDK] Failed to initialize');
       return false;
     }
 
@@ -349,10 +324,8 @@ export const initializeTikTokSDK = async (userName?: string): Promise<boolean> =
       }
     }
 
-    console.log('✅ TikTok SDK initialized successfully');
     return true;
   } catch (error) {
-    console.error('❌ Error initializing TikTok SDK:', error);
     return false;
   }
 };

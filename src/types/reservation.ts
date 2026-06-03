@@ -288,3 +288,8 @@ export type GsisCompany = {
   postalCode: string;
   country: string;
 };
+
+export type TicketPersonData = Record<number, Record<string, string | null | undefined>>;
+
+export const PRODUCER_ID_OLYMPIACOS = 2538;
+export const PRODUCER_ID_KOK = 4420;

@@ -66,13 +66,8 @@ export const useInAppReview = () => {
             // (we don't want to spam the user with review requests)
             setHasRequestedAppReview(true);
             setShowInAppReview(false);
-
-            if (hasFlowFinishedSuccessfully) {
-              console.log('In-app review flow finished successfully');
-            }
           })
           .catch((error) => {
-            console.log('In-app review error:', error);
             // Still mark as requested to avoid repeated attempts
             setHasRequestedAppReview(true);
             setShowInAppReview(false);

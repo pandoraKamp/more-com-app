@@ -215,7 +215,6 @@ export const httpClient = {
             params: requestConfig.params as Record<string, any>,
           })
         ).catch((nativeError) => {
-          console.log('Native HTTP failed, falling back to axios:', nativeError);
           return axios.get<T>(url, requestConfig);
         });
       }
@@ -253,7 +252,6 @@ export const httpClient = {
             headers: requestConfig.headers as Record<string, string>,
           })
         ).catch((nativeError) => {
-          console.log('Native HTTP failed, falling back to axios:', nativeError);
           return axios.post<T>(url, data, requestConfig);
         });
       }

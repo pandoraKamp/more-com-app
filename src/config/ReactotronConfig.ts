@@ -21,12 +21,10 @@ const getReactotronHost = () => {
     if (Platform.OS === 'android') {
       // For Android with USB, use adb reverse
       // Run: adb reverse tcp:9090 tcp:9090
-      console.log('Reactotron connecting to: localhost (use adb reverse tcp:9090 tcp:9090)');
       return 'localhost';
     } else {
       // For iOS simulator, use localhost
       // For physical iOS device, replace with your Mac's local IP address
-      console.log('Reactotron connecting to: localhost');
       return 'localhost';
     }
   }

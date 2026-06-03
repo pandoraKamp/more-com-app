@@ -21,7 +21,6 @@ export const handleNotificationNavigation = (
           // Enable the in-app review prompt for order details if the remote config flag is enabled
           setShowInAppReview(true);
         }
-        console.log('Opening deep link:', deeplink);
         // Use setTimeout with 0 to ensure navigation happens after the current call stack
         setTimeout(() => {
           Linking.openURL(deeplink);

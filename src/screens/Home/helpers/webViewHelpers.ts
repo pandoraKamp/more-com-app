@@ -42,10 +42,6 @@ export const injectCookies = (
   authCookie: string | undefined,
   accessToken: string | undefined,
 ): void => {
-  console.log('[Cookie Injection] Starting injection...');
-  console.log('[Cookie Injection] authCookie:', authCookie ? `${authCookie.substring(0, 20)}...` : 'undefined');
-  console.log('[Cookie Injection] accessToken:', accessToken ? `${accessToken.substring(0, 20)}...` : 'undefined');
-
   const cookieScript = `
     (function() {
       try {
