@@ -80,13 +80,21 @@ export function useNationalityCertPattern(ticketPersonFormFields: TicketPersonFo
   };
 
   /** Clears TypeOfCertificate and CertificationNumber when nationality changes (both Zustand and RHF). */
-  const onNationalityChange = (ticketId: string) => {
+  const onNationalityChange = (ticketId: string, newNationalityValue: string) => {
     if (!hasNationalityCertPattern) return;
     const certTypeField = sortedFields.find((f) => f.ticketPersonMap === TYPE_OF_CERT_MAP);
     const certNumField = sortedFields.find((f) => f.ticketPersonMap === CERT_NUMBER_MAP);
     if (certTypeField) {
-      setTicketPersonField(ticketId, certTypeField.dynamicAttributeId, '');
-      setValue(`ticketPersonData.${ticketId}.${certTypeField.dynamicAttributeId}` as any, '', { shouldValidate: false });
+      const allOptions = [...certTypeField.pickListOptions].sort((a, b) => a.sortOrder - b.sortOrder);
+      let filtered = allOptions;
+      if (newNationalityValue === GREEK_NATIONALITY_VALUE) {
+        filtered = allOptions.filter((o) => GREEK_CERT_OPTION_VALUES.has(o.optionValue));
+      } else if (newNationalityValue === OTHER_NATIONALITY_VALUE) {
+        filtered = allOptions.filter((o) => OTHER_CERT_OPTION_VALUES.has(o.optionValue));
+      }
+      const certTypeValue = filtered.length === 1 ? filtered[0].optionValue : '';
+      setTicketPersonField(ticketId, certTypeField.dynamicAttributeId, certTypeValue);
+      setValue(`ticketPersonData.${ticketId}.${certTypeField.dynamicAttributeId}` as any, certTypeValue, { shouldValidate: false });
     }
     if (certNumField) {
       setTicketPersonField(ticketId, certNumField.dynamicAttributeId, '');

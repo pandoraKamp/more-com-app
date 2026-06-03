@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
 
@@ -93,7 +93,7 @@ const ReservationTicketInformation = () => {
                       onChange={(value) => {
                         setTicketPersonField(ticketId, field.dynamicAttributeId, value);
                         if (field.ticketPersonMap === 'Nationality') {
-                          onNationalityChange(ticketId);
+                          onNationalityChange(ticketId, value as string);
                         }
                       }}
                       countryCodeValue={

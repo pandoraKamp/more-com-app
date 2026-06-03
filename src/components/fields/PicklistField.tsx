@@ -1,13 +1,5 @@
 import React from 'react';
-import {
-  Animated,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { Animated, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import DropdownField from '@components/fields/DropdownField';
 import { MoreIcons } from '@components/icons';
@@ -26,14 +18,17 @@ type PicklistFieldProps = {
 
 const PicklistField = ({ label, required, options, value, onChange }: PicklistFieldProps) => {
   const { width: screenWidth } = useWindowDimensions();
-  const selectedOption = options.find((o) => o.optionValue === value);
+  const selectedOption =
+    options.find((o) => o.optionValue === value) ?? (options.length === 1 ? options[0] : undefined);
   const expandedHeight = (options.length + 1) * 32;
+  const isEditable = options.length > 1;
 
   return (
     <View>
       <DropdownField
         expandedWidth={screenWidth - 64}
         expandedHeight={expandedHeight}
+        editable={isEditable}
         expandedComponent={(close) => (
           <ScrollView bounces={false}>
             {options.map((option) => (
@@ -59,12 +54,19 @@ const PicklistField = ({ label, required, options, value, onChange }: PicklistFi
                 {required ? <Text style={styles.required}>{'*'}</Text> : null}
               </Text>
             ) : null}
-            <Text style={[styles.selectText, !selectedOption && styles.placeholderText]} numberOfLines={1}>
+            <Text
+              style={[styles.selectText, !selectedOption && styles.placeholderText, !isEditable && styles.disabledText]}
+              numberOfLines={1}
+            >
               {selectedOption ? selectedOption.displayText : label}
               {!selectedOption && required ? <Text style={styles.required}>{'*'}</Text> : null}
             </Text>
             <Animated.View style={{ transform: [{ rotate: chevronRotation }] }}>
-              <MoreIcons name="chevron-down" size={24} color={Theme.colors.darkBlue[900]} />
+              <MoreIcons
+                name={isEditable ? 'chevron-down' : 'check'}
+                size={24}
+                color={isEditable ? Theme.colors.darkBlue[900] : Theme.colors.green[500]}
+              />
             </Animated.View>
           </>
         )}
@@ -98,6 +100,9 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
   },
   placeholderText: {
+    color: Theme.colors.darkBlue[300],
+  },
+  disabledText: {
     color: Theme.colors.darkBlue[300],
   },
   optionRow: {

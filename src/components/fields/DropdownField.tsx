@@ -10,6 +10,7 @@ export interface DropdownFieldProps {
   expandedHeight?: number;
   onDropdownOpen?: (dropdownBottomY: number) => void;
   onExpandedChange?: (isExpanded: boolean) => void;
+  editable?: boolean;
 }
 
 const DropdownField = ({
@@ -19,6 +20,7 @@ const DropdownField = ({
   expandedHeight = 290,
   onDropdownOpen,
   onExpandedChange,
+  editable = true,
 }: DropdownFieldProps) => {
   const [isExpanded, setExpanded] = useState(false);
   const [position, setPosition] = useState({ x: 0, y: 0 });
@@ -37,6 +39,7 @@ const DropdownField = ({
   const animateClose = () => Animated.timing(rotateAnim, { toValue: 0, duration: 200, useNativeDriver: true }).start();
 
   const handlePress = () => {
+    if (!editable) return;
     Keyboard.dismiss();
     buttonRef.current?.measureInWindow((x, y, _w, h) => {
       const dropdownBottom = y + h + 4 + expandedHeight;
@@ -68,7 +71,7 @@ const DropdownField = ({
   return (
     <>
       <View ref={buttonRef} collapsable={false}>
-        <Pressable style={styles.inputContainer} onPress={handlePress}>
+        <Pressable style={[styles.inputContainer, !editable && styles.disabledInput]} onPress={handlePress}>
           {children(isExpanded, rotateInterpolation)}
         </Pressable>
       </View>
@@ -104,6 +107,10 @@ const createStyles = (isExpanded: boolean) =>
       alignItems: 'center',
       paddingHorizontal: 12,
       backgroundColor: Theme.colors.white,
+    },
+    disabledInput: {
+      backgroundColor: Theme.colors.grey[200],
+      borderColor: Theme.colors.grey[600]
     },
     expandedContainer: {
       position: 'absolute',
