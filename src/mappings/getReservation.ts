@@ -59,10 +59,12 @@ export const mapReservationTickets = (raw: any[]): ReservationTicket[] => {
   return raw.map((t) => ({
     id: t.id ?? t.Id ?? 0,
     formFields: Array.isArray(t.formFields ?? t.FormFields)
-      ? (t.formFields ?? t.FormFields).map((f: any): TicketFormFieldValue => ({
-          id: f.id || f.Id || '',
-          value: f.value || f.Value || '',
-        }))
+      ? (t.formFields ?? t.FormFields).map(
+          (f: any): TicketFormFieldValue => ({
+            id: f.id || f.Id || '',
+            value: f.value || f.Value || '',
+          }),
+        )
       : [],
     priceListItem: {
       id: t.priceListItem?.id ?? t.PriceListItem?.Id ?? 0,
@@ -78,6 +80,8 @@ export const mapReservationTickets = (raw: any[]): ReservationTicket[] => {
       name: t.seat?.name || t.Seat?.Name || '',
       row: t.seat?.row || t.Seat?.Row,
       section: t.seat?.section || t.Seat?.Section,
+      number: t.seat?.number || t.Seat?.Number,
+      isNumbered: t.seat?.isNumbered ?? t.Seat?.IsNumbered ?? false,
     },
   }));
 };
@@ -89,17 +93,27 @@ const mapDonationCampaign = (raw: any): DonationCampaign | null => {
 
   return {
     id: raw.id ?? raw.Id ?? 0,
-    name: raw.name || raw.Name || '',
+    title: raw.title || raw.Title || '',
     description: raw.description || raw.Description || '',
-    imageUrl: raw.imageUrl || raw.ImageUrl,
     minAmount: raw.minAmount ?? raw.MinAmount ?? 0,
     maxAmount: raw.maxAmount ?? raw.MaxAmount ?? 0,
+    defaultAmount: raw.defaultAmount ?? raw.DefaultAmount ?? 0,
+    stepAmount: raw.stepAmount ?? raw.StepAmount ?? 0,
     minAmountPerTicket: raw.minAmountPerTicket ?? raw.MinAmountPerTicket ?? 0,
-    step: raw.step ?? raw.Step ?? 1,
-    isAmountInPercent: raw.isAmountInPercent ?? raw.IsAmountInPercent ?? false,
-    isPerTicketAmountInPercent: raw.isPerTicketAmountInPercent ?? raw.IsPerTicketAmountInPercent ?? false,
-    from: raw.from || raw.From,
-    to: raw.to || raw.To,
+    maxAmountPerTicket: raw.maxAmountPerTicket ?? raw.MaxAmountPerTicket ?? 0,
+    activeFrom: raw.activeFrom ?? raw.ActiveFrom ?? null,
+    activeTo: raw.activeTo ?? raw.ActiveTo ?? null,
+    disableAmountTyping: raw.disableAmountTyping ?? raw.DisableAmountTyping ?? false,
+    amountIsInPercent: raw.amountIsInPercent ?? raw.AmountIsInPercent ?? false,
+    perTicketAmountIsInPercent: raw.perTicketAmountIsInPercent ?? raw.PerTicketAmountIsInPercent ?? false,
+    donationImageUrl:
+      `https://www.more.com/${raw.donationImageUrl}` || `https://www.more.com/${raw.DonationImageUrl}` || '',
+    quantityBased: raw.quantityBased ?? raw.QuantityBased ?? false,
+    minQuantity: raw.minQuantity ?? raw.MinQuantity ?? 0,
+    maxQuantity: raw.maxQuantity ?? raw.MaxQuantity ?? 0,
+    donationAmountLabel: raw.donationAmountLabel || raw.DonationAmountLabel || '',
+    currencyCode: raw.currencyCode || raw.CurrencyCode || '',
+    currencySymbol: raw.currencySymbol || raw.CurrencySymbol || '',
   };
 };
 
@@ -171,9 +185,10 @@ export const mapReservationData = (raw: any): ReservationData => ({
   playTitle: raw.playTitle || raw.PlayTitle || '',
   eventDate: raw.eventDate || raw.EventDate || '',
   playUrl: raw.playUrl || raw.PlayUrl || '',
-  eventImage: raw.eventImage?.imageUrl || raw.EventImage?.ImageUrl
-    ? { imageUrl: raw.eventImage?.imageUrl || raw.EventImage?.ImageUrl || '' }
-    : null,
+  eventImage:
+    raw.eventImage?.imageUrl || raw.EventImage?.ImageUrl
+      ? { imageUrl: raw.eventImage?.imageUrl || raw.EventImage?.ImageUrl || '' }
+      : null,
   producer: {
     name: raw.producer?.name || raw.Producer?.Name || '',
     id: raw.producer?.id ?? raw.Producer?.Id ?? 0,
@@ -185,9 +200,7 @@ export const mapReservationData = (raw: any): ReservationData => ({
   merchantTerms: mapMerchantTerms(raw.merchantTerms ?? raw.MerchantTerms ?? []),
   culture: raw.culture || raw.Culture || 'en-US',
   totalPrice: raw.totalPrice ?? raw.TotalPrice ?? 0,
-  ticketPersonFormFields: mapTicketPersonFormFields(
-    raw.ticketPersonFormFields ?? raw.TicketPersonFormFields ?? [],
-  ),
+  ticketPersonFormFields: mapTicketPersonFormFields(raw.ticketPersonFormFields ?? raw.TicketPersonFormFields ?? []),
 });
 
 // ─── Ticket person data ───────────────────────────────────────────────────────
@@ -196,9 +209,7 @@ export const mapReservationData = (raw: any): ReservationData => ({
  * Builds the initial empty per-ticket form data map keyed by ticket ID.
  * Each ticket starts with an empty record — fields are populated by user input.
  */
-export const initTicketPersonData = (
-  tickets: ReservationTicket[],
-): Record<string, Record<string, string | boolean>> =>
+export const initTicketPersonData = (tickets: ReservationTicket[]): Record<string, Record<string, string | boolean>> =>
   tickets.reduce<Record<string, Record<string, string | boolean>>>(
     (acc, ticket) => ({
       ...acc,

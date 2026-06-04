@@ -1,0 +1,279 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Image, Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import RenderHTML from 'react-native-render-html';
+import { useT } from '@transifex/react';
+
+import { useReservationStore } from '@store';
+import { isDonationActive, getDonationAmountBounds, computeDonationDefaultAmount } from '../../utils/donationUtils';
+
+import Spacer from '@components/Spacer';
+import CustomField from '@components/fields/CustomField';
+
+import { Theme } from '@theme';
+
+const ReservationDonations = () => {
+  const t = useT();
+  const donationCampaign = useReservationStore((state) => state.reservationData?.donationCampaign);
+  const tickets = useReservationStore((state) => state.tickets);
+  const currency = useReservationStore((state) => state.currency);
+  const donationAmount = useReservationStore((state) => state.donationAmount);
+  const setDonationAmount = useReservationStore((state) => state.setDonationAmount);
+  const [editingValue, setEditingValue] = useState<string | null>(null);
+  const [imgError, setImgError] = useState(false);
+  const [errorText, setErrorText] = useState('');
+  const donationActive = isDonationActive(donationCampaign);
+  const stepAmount = donationCampaign?.stepAmount ?? 1;
+  const { min: minAmount, max: maxAmount } = useMemo(
+    () => (donationCampaign ? getDonationAmountBounds(donationCampaign, tickets) : { min: 0, max: Infinity }),
+    [donationCampaign, tickets],
+  );
+  const ticketsTotal = useMemo(() => tickets.reduce((sum, ticket) => sum + (ticket.price ?? 0), 0), [tickets]);
+  const defaultAmount = useMemo(
+    () => (donationCampaign ? computeDonationDefaultAmount(donationCampaign, tickets, ticketsTotal) : 0),
+    [donationCampaign, tickets, ticketsTotal],
+  );
+
+  useEffect(() => {
+    setDonationAmount(defaultAmount ?? 0);
+  }, [defaultAmount]);
+
+  if (!donationActive || !donationCampaign) return null;
+
+  const currencySymbol = donationCampaign.currencySymbol ?? currency;
+  const disabled = minAmount > 0 && minAmount === maxAmount;
+  const amountFromStore = donationAmount ?? 0;
+  const formatNonZeroValue = (amount: number) => (amount > 0 ? `${amount.toFixed(2)} ${currencySymbol}` : '');
+  const formatValue = (amount: number) => (amount >= 0 ? `${amount.toFixed(2)} ${currencySymbol}` : '');
+  const stripCurrency = (v: string) => (v ?? '').replace(currencySymbol, '').replace(/\s/g, '').replace(',', '.');
+
+  const toNumber = (v: string) => {
+    const n = parseFloat(stripCurrency(v));
+    return Number.isFinite(n) ? n : 0;
+  };
+  const fieldValue = editingValue !== null ? editingValue : formatNonZeroValue(amountFromStore);
+
+  const handleIncrement = () => {
+    setDonationAmount(amountFromStore + stepAmount);
+    setEditingValue(null);
+    setErrorText('');
+    if (amountFromStore + stepAmount > maxAmount) {
+      setErrorText(
+        `${t('Donation amount must be between ')}${formatValue(minAmount)}${t(' and ')}${formatValue(maxAmount)}`,
+      );
+    }
+  };
+
+  const handleDecrement = () => {
+    setDonationAmount(amountFromStore - stepAmount);
+    setEditingValue(null);
+    setErrorText('');
+    if (amountFromStore - stepAmount < minAmount || amountFromStore - stepAmount > maxAmount) {
+
+      setErrorText(
+        `${t('Donation amount must be between ')}${formatValue(minAmount)}${t(' and ')}${formatValue(maxAmount)}`,
+      );
+    }
+  };
+
+  const handleInputChange = (text: string) => {
+    const cleaned = text.replace(currencySymbol, '').replace(/\s/g, '');
+    if (cleaned === '') {
+      setEditingValue('');
+      setErrorText('');
+      return;
+    }
+    if (/^\d*([.,]\d{0,2})?$/.test(cleaned)) {
+      setEditingValue(cleaned);
+    }
+  };
+
+  const handleBlur = () => {
+    if (editingValue === null) return;
+    setDonationAmount(editingValue.trim() === '' ? 0 : toNumber(editingValue));
+    setEditingValue(null);
+  };
+
+  const showImage = !!donationCampaign.donationImageUrl && !imgError;
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.sectionTitle}>{t('Additional Items')}</Text>
+      <Spacer spacing={16} />
+      <View style={styles.card}>
+        {showImage ? (
+          <Image
+            source={{ uri: donationCampaign.donationImageUrl }}
+            style={styles.image}
+            onError={() => setImgError(true)}
+            resizeMode="contain"
+          />
+        ) : null}
+        <Spacer spacing={12} />
+        <View style={styles.content}>
+          <View style={styles.textBlock}>
+            <Text style={styles.title}>{donationCampaign.title}</Text>
+            {!!donationCampaign.description ? (
+              <RenderHTML
+                source={{ html: donationCampaign.description }}
+                baseStyle={{
+                  color: Theme.colors.darkBlue[900],
+                  fontFamily: Theme.fonts.fontFamily.normal,
+                  fontSize: Theme.fonts.fontSize.body2,
+                }}
+                tagsStyles={{
+                  p: { margin: 0, padding: 0 },
+                  body: { margin: 0, padding: 0 },
+                  a: { color: Theme.colors.purple[500] },
+                }}
+                renderersProps={{
+                  a: {
+                    onPress: (_: unknown, href: string, htmlAttribs: Record<string, string>) =>
+                      Linking.openURL(htmlAttribs?.href ?? href),
+                  },
+                }}
+                systemFonts={[Theme.fonts.fontFamily.normal, Theme.fonts.fontFamily.semibold]}
+              />
+            ) : null}
+          </View>
+        </View>
+        <Spacer spacing={20} />
+        <View style={styles.fieldRow}>
+          <CustomField
+            style={{ flex: 1 }}
+            height={40}
+            label={t(donationCampaign?.donationAmountLabel ?? 'Donation Amount')}
+            placeholder={t('Donation Amount')}
+            value={fieldValue}
+            onChangeText={handleInputChange}
+            onBlur={handleBlur}
+            keyboardType="decimal-pad"
+            editable={!disabled && !donationCampaign.disableAmountTyping}
+            helperText={errorText}
+          />
+          <Spacer spacing={20} horizontal />
+          <TouchableOpacity
+            style={[styles.stepButton, (disabled || amountFromStore <= 0) && styles.stepButtonDisabled]}
+            onPress={handleDecrement}
+            disabled={disabled || amountFromStore <= 0}
+            activeOpacity={0.7}
+          >
+            <Text style={[styles.stepButtonText, (disabled || amountFromStore <= 0) && styles.stepButtonTextDisabled]}>
+              {'\u2212'}
+            </Text>
+          </TouchableOpacity>
+          <Spacer spacing={16} horizontal />
+          <TouchableOpacity
+            style={[styles.stepButton, disabled && styles.stepButtonDisabled]}
+            onPress={handleIncrement}
+            disabled={disabled}
+            activeOpacity={0.7}
+          >
+            <Text style={[styles.stepButtonText, disabled && styles.stepButtonTextDisabled]}>+</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+      <Spacer spacing={16} />
+    </View>
+  );
+};
+
+export default ReservationDonations;
+
+const htmlBaseStyle = {
+  color: Theme.colors.darkBlue[900],
+  fontFamily: Theme.fonts.fontFamily.normal,
+  fontSize: Theme.fonts.fontSize.body2,
+};
+
+const styles = StyleSheet.create({
+  container: {
+    paddingHorizontal: 16,
+  },
+  sectionTitle: {
+    color: Theme.colors.darkBlue[900],
+    fontSize: Theme.fonts.fontSize.h7,
+    fontFamily: Theme.fonts.fontFamily.extrabold,
+    includeFontPadding: false,
+  },
+  card: {
+    borderWidth: 1,
+    borderColor: Theme.colors.grey[600],
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingTop: 8,
+    paddingBottom: 12,
+  },
+  content: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  image: {
+    width: 68,
+    height: 68,
+    borderRadius: 8,
+  },
+  textBlock: {
+    flex: 1,
+  },
+  title: {
+    color: Theme.colors.darkBlue[900],
+    fontSize: Theme.fonts.fontSize.body1,
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    includeFontPadding: false,
+  },
+  fieldRow: {
+    flexDirection: 'row',
+  },
+  inputWrapper: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: Theme.colors.purple[500],
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    minHeight: 48,
+    justifyContent: 'center',
+  },
+  inputWrapperDisabled: {
+    borderColor: Theme.colors.grey[600],
+  },
+  inputLabel: {
+    color: Theme.colors.grey[800],
+    fontSize: Theme.fonts.fontSize.caption,
+    fontFamily: Theme.fonts.fontFamily.normal,
+    includeFontPadding: false,
+  },
+  input: {
+    color: Theme.colors.darkBlue[900],
+    fontSize: Theme.fonts.fontSize.body1,
+    fontFamily: Theme.fonts.fontFamily.normal,
+    includeFontPadding: false,
+    padding: 0,
+  },
+  inputDisabled: {
+    color: Theme.colors.grey[700],
+  },
+  stepButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: Theme.colors.darkBlue[300],
+    backgroundColor: Theme.colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepButtonDisabled: {
+    borderColor: Theme.colors.grey[600],
+  },
+  stepButtonText: {
+    fontSize: 20,
+    color: Theme.colors.darkBlue[900],
+    fontFamily: Theme.fonts.fontFamily.normal,
+    lineHeight: 24,
+    includeFontPadding: false,
+  },
+  stepButtonTextDisabled: {
+    color: Theme.colors.grey[600],
+  },
+});

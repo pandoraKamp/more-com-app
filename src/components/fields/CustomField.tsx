@@ -44,13 +44,14 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
     isDisabled,
     prefix,
     style,
+    height,
     ...otherTextInputProps
   } = props;
   const [isFocused, setIsFocused] = useState(false);
   const [errorText, setErrorText] = useState(helperText);
   const [inputStatus, setInputStatus] = useState(status);
   const [isSecure, setIsSecure] = useState(secureTextEntry);
-  const styles = createStyles(isFocused, errorText, isDisabled);
+  const styles = createStyles(isFocused, errorText, isDisabled, height);
 
   const onFocus = (e: NativeSyntheticEvent<TextInputFocusEventData>) => {
     setIsFocused(true);
@@ -121,10 +122,10 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
   );
 };
 
-const createStyles = (isFocused: boolean, errorText: string, isDisabled: boolean | undefined) =>
+const createStyles = (isFocused: boolean, errorText: string, isDisabled: boolean | undefined, height: number | undefined) =>
   StyleSheet.create({
     container: {
-      height: errorText ? 72 : 48,
+      height: errorText ? 72 : height ?? 48,
     },
     floatingLabel: {
       position: 'absolute',
@@ -138,7 +139,7 @@ const createStyles = (isFocused: boolean, errorText: string, isDisabled: boolean
       zIndex: 1,
     },
     inputContainer: {
-      height: 48,
+      height: height ?? 48,
       borderWidth: 1,
       borderColor: errorText
         ? Theme.colors.red[500]

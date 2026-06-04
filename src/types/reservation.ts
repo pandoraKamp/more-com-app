@@ -91,20 +91,29 @@ export type StoreProduct = ReservationProduct & {
   optionQuantities: { optionId: number; quantity: number }[];
 };
 
-export type DonationCampaign = {
+export interface DonationCampaign {
   id: number;
-  name: string;
+  title: string;
   description: string;
-  imageUrl?: string;
+  donationImageUrl: string;
+  defaultAmount: number;
   minAmount: number;
   maxAmount: number;
-  minAmountPerTicket: number;
-  step: number;
-  isAmountInPercent: boolean;
-  isPerTicketAmountInPercent: boolean;
-  from?: string;
-  to?: string;
-};
+  stepAmount: number;
+  minAmountPerTicket?: number | null;
+  maxAmountPerTicket?: number | null;
+  activeFrom?: string | null;
+  activeTo?: string | null;
+  disableAmountTyping: boolean;
+  minQuantity: number;
+  maxQuantity: number;
+  amountIsInPercent: boolean;
+  perTicketAmountIsInPercent: boolean;
+  donationAmountLabel?: string | null;
+  quantityBased: boolean;
+  currencyCode?: string | null;
+  currencySymbol?: string | null;
+}
 
 export type PaymentMethod = {
   type: 'Smart' | 'Api' | 'Cash' | 'Iris';

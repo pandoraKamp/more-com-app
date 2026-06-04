@@ -40,6 +40,7 @@ import LoginPrompt from '@screens/Search/LoginPrompt';
 import LoaderOverlay from '@components/LoaderOverlay';
 import ReservationTicketInformation from './ReservationTicketInformation';
 import ReservationBilling from './ReservationBilling';
+import ReservationDonations from './ReservationDonations';
 
 import type { ReservationFormValues, ReservationScreenParams, StoreProduct } from '../../types/reservation';
 import { Theme } from '@theme';
@@ -215,7 +216,8 @@ const ReservationScreen = ({ route }: any) => {
                   <ReservationTicketInformation />
                   <ReservationProducts />
                   <ReservationShipping />
-                  <ReservationBilling/>
+                  <ReservationDonations />
+                  <ReservationBilling />
                   <ReservationTerms />
                   <View style={{ height: 200 }} />
                 </View>
