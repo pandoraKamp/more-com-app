@@ -14,7 +14,7 @@ export const getPriceDisplay = (options: ProductOption[]): PriceDisplay => {
 
   if (options.length === 1) {
     const o = options[0];
-    const hasDiscount = o.discountedPrice != null && o.discountedPrice !== 0 && o.discountedPrice !== o.price;
+    const hasDiscount = o.discountedPrice != null && o.discountedPrice !== o.price;
     if (hasDiscount) {
       return { kind: 'discount', original: o.price, discounted: o.discountedPrice! };
     }

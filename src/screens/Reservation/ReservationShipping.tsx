@@ -95,7 +95,7 @@ const ReservationShipping = () => {
         required
       />
       <Spacer spacing={16} />
-      <CustomField label={t('Country')} value={t('Greece')} editable={false} required />
+      <CustomField label={t('Country')} value={t('Greece')} required isDisabled/>
       <Spacer spacing={24} />
     </View>
   );

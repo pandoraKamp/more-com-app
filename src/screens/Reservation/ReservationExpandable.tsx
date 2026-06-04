@@ -4,10 +4,10 @@ import { Animated, LayoutChangeEvent, StyleSheet, Text, Pressable, View } from '
 import { Theme } from '@theme';
 import { MoreIcons } from '@components/icons';
 import Spacer from '@components/Spacer';
+import { ReservationTicket } from '../../types/reservation';
 
 type ReservationExpandableProps = {
-  priceListName: string;
-  discountName: string | null;
+  ticket: ReservationTicket;
   completed: boolean;
   children?: ReactNode;
   expanded?: boolean;
@@ -15,7 +15,13 @@ type ReservationExpandableProps = {
 };
 
 const ReservationExpandable = (props: ReservationExpandableProps) => {
-  const { priceListName, discountName, completed, children, expanded: controlledExpanded, onToggle } = props;
+  const { ticket, completed, children, expanded: controlledExpanded, onToggle } = props;
+  const priceListName = ticket.priceListItem?.name ?? '';
+  const discountName = ticket.discount?.name ?? '';
+  const section = ticket.seat?.section ?? null;
+  const row = ticket.seat?.row ?? null;
+  const number = ticket.seat?.number ?? null;
+  const isNumbered = ticket?.seat?.isNumbered ?? false;
   const [internalExpanded, setInternalExpanded] = useState(false);
 
   const isControlled = controlledExpanded !== undefined;
@@ -85,27 +91,47 @@ const ReservationExpandable = (props: ReservationExpandableProps) => {
     <View style={styles.container}>
       <Pressable onPress={toggleExpand}>
         <View style={styles.row}>
-          <View style={styles.simpleRow}>
-            <View>
-              <MoreIcons name="ticket" size={24} color={Theme.colors.darkBlue[900]} />
-              <View style={{ position: 'absolute', bottom: -1, right: -6,  }}>
-                <MoreIcons name={completed ? "c-check-4" : "Exclude"} size={14} color={completed ? Theme.colors.green[500] : Theme.colors.grey[900]} />
+          <View>
+            <View style={styles.simpleRow}>
+              <View>
+                <MoreIcons name="ticket" size={24} color={Theme.colors.darkBlue[900]} />
+                <View style={{ position: 'absolute', bottom: -1, right: -6 }}>
+                  <MoreIcons
+                    name={completed ? 'c-check-4' : 'Exclude'}
+                    size={14}
+                    color={completed ? Theme.colors.green[500] : Theme.colors.grey[900]}
+                  />
+                </View>
+              </View>
+              <Spacer spacing={10} horizontal />
+              <View>
+                <Text style={styles.title} numberOfLines={1}>
+                  {priceListName} - <Text style={[styles.title, styles.italics]}>{discountName}</Text>
+                </Text>
+                {true ? (
+                  <Text style={styles.subtitle} numberOfLines={1}>
+                    {section} -{' '}
+                    <Text style={styles.subtitle}>
+                      {row}/{number}
+                    </Text>
+                  </Text>
+                ) : null}
               </View>
             </View>
-            <Spacer spacing={8} horizontal />
-            <Text style={styles.title} numberOfLines={1}>
-              {priceListName} - <Text style={[styles.title, styles.italics]}>{discountName}</Text>
-            </Text>
           </View>
           <Animated.View style={{ transform: [{ rotate: chevronRotation }] }}>
             <MoreIcons name="chevron-down" size={24} color={Theme.colors.darkBlue[900]} />
           </Animated.View>
         </View>
       </Pressable>
-      <Animated.View style={measured ? { height: animatedHeight, overflow: 'hidden' } : { position: 'absolute', left: 0, right: 0, opacity: 0, pointerEvents: 'none' }}>
-        <View onLayout={handleContentLayout}>
-          {children}
-        </View>
+      <Animated.View
+        style={
+          measured
+            ? { height: animatedHeight, overflow: 'hidden' }
+            : { position: 'absolute', left: 0, right: 0, opacity: 0, pointerEvents: 'none' }
+        }
+      >
+        <View onLayout={handleContentLayout}>{children}</View>
       </Animated.View>
     </View>
   );
@@ -133,6 +159,11 @@ const styles = StyleSheet.create({
   italics: {
     fontFamily: Theme.fonts.fontFamily.italic,
     fontStyle: 'italic',
+  },
+  subtitle: {
+    fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.body2,
+    color: Theme.colors.darkBlue[300],
   },
 });
 

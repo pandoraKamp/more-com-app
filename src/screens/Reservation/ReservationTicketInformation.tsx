@@ -70,8 +70,7 @@ const ReservationTicketInformation = () => {
         return (
           <React.Fragment key={ticket.id}>
             <ReservationExpandable
-              priceListName={ticket.priceListItem?.name}
-              discountName={ticket.discount?.name}
+              ticket={ticket}
               expanded={expandedTicketId === ticket.id}
               completed={isTicketFormComplete(ticket.id, displayFields)}
               onToggle={() => handleToggle(ticket.id)}
