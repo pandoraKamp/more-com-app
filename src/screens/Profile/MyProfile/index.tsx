@@ -95,6 +95,13 @@ const MyProfile = ({ route }) => {
   });
 
   useEffect(() => {
+    if (countryCode) {
+      const country = countries.find((c) => c.countryCode === countryCode);
+      setSelectedCountry(country);
+    }
+  },[countryCode]);
+
+  useEffect(() => {
     if (fetchedCities !== undefined) {
       setCities(fetchedCities);
     }
