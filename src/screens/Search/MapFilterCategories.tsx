@@ -35,15 +35,19 @@ const CategoryChip = memo(({ categoryId, isSelected, onPress }: CategoryChipProp
   );
 });
 
-const MapFilterCategories = () => {
+const MapFilterCategories = ({ selectedCategories, setSelectedCategories }: { selectedCategories: string[]; setSelectedCategories: (categories: string[]) => void }) => {
   const categories = useEventStore((state) => state.categories);
   const events = useEventStore((state) => state.events);
-  const selectedCategory = useEventStore((state) => state.selectedMapCategory);
-  const setSelectedCategory = useEventStore((state) => state.setSelectedMapCategory);
 
-  const onCategorySelect = useCallback((categoryId: string) => {
-    setSelectedCategory(categoryId);
-  }, [setSelectedCategory]);
+  const onCategorySelect = useCallback(
+    (categoryId: string) => {
+      const next = selectedCategories.includes(categoryId)
+        ? selectedCategories.filter((id) => id !== categoryId)
+        : [...selectedCategories, categoryId];
+      setSelectedCategories(next);
+    },
+    [selectedCategories, setSelectedCategories],
+  );
 
   // Get categories that have at least one event
   const categoriesWithEvents = useMemo(() => {
@@ -76,25 +80,19 @@ const MapFilterCategories = () => {
   }, [categories, categoriesWithEvents]);
 
   const menuItemsData = useMemo(
-    () => menuItems.map((id) => ({ id, isSelected: selectedCategory === id })),
-    [menuItems, selectedCategory],
+    () => menuItems.map((id) => ({ id, isSelected: selectedCategories.includes(id) })),
+    [menuItems, selectedCategories],
   );
 
   const handlePress = useCallback(
-    (categoryId: string, isSelected: boolean) => {
-      onCategorySelect(isSelected ? 'all' : categoryId);
+    (categoryId: string) => {
+      onCategorySelect(categoryId);
     },
     [onCategorySelect],
   );
 
   const renderItem = ({ item }: { item: { id: string; isSelected: boolean } }) => {
-    return (
-      <CategoryChip
-        categoryId={item.id}
-        isSelected={item.isSelected}
-        onPress={() => handlePress(item.id, item.isSelected)}
-      />
-    );
+    return <CategoryChip categoryId={item.id} isSelected={item.isSelected} onPress={() => handlePress(item.id)} />;
   };
 
   return (
@@ -105,6 +103,7 @@ const MapFilterCategories = () => {
         keyExtractor={(item) => item.id}
         horizontal
         showsHorizontalScrollIndicator={false}
+        ListHeaderComponent={<Spacer spacing={16} horizontal />}
         ListFooterComponent={<Spacer spacing={16} horizontal />}
         ItemSeparatorComponent={() => <Spacer spacing={8} horizontal />}
       />

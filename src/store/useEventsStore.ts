@@ -74,7 +74,7 @@ type EventStoreState = {
   recentlySearchedVenues: Result[];
   recentlySearchedArtists: Result[];
   selectedCategory: string;
-  selectedMapCategory: string;
+  selectedMapCategories: string[];
   keyWords: {
     byId: {};
     ids: string[];
@@ -84,7 +84,7 @@ type EventStoreState = {
   setKeywords: (keywords: Entity<KeywordEntity>) => void;
   setSearchTiles: (searchTiles: Entity<SearchTileEntity>) => void;
   setSelectedCategory: (categoryId: string) => void;
-  setSelectedMapCategory: (categoryId: string) => void;
+  setSelectedMapCategories: (categoryIds: string[]) => void;
   setRecentlySearchedEvents: (eventIds: number[]) => void;
   setRecentlySearchedArtists: (artists: Result[] | ((prev: Result[]) => Result[])) => void;
   setHomeEvents: (homeEvents: Entity<HomeEventEntity>) => void;
@@ -194,7 +194,7 @@ const useEventStore = create(
       selectedTags: [],
       recentlySearchedEvents: [],
       selectedCategory: 'all',
-      selectedMapCategory: 'all',
+      selectedMapCategories: [],
       keyWords: { byId: {}, ids: [] },
       searchTiles: { byId: {}, ids: [] },
       resetFilters: () =>
@@ -208,7 +208,7 @@ const useEventStore = create(
       setKeywords: (keywords) => set({ keyWords: keywords }),
       setSearchTiles: (searchTiles) => set({ searchTiles }),
       setSelectedCategory: (categoryId: string) => set({ selectedCategory: categoryId }),
-      setSelectedMapCategory: (categoryId: string) => set({ selectedMapCategory: categoryId }),
+      setSelectedMapCategories: (categoryIds: string[]) => set({ selectedMapCategories: categoryIds }),
       setHomeEvents: (homeEvents: Entity<HomeEventEntity>) => set({ homeEvents }),
       setCarouselEvents: (carouselEvents: Entity<CarouselEventEntity>) => set({ carouselEvents }),
       setHomeVenues: (homeVenues: Entity<HomeVenueEntity>) => set({ homeVenues }),
@@ -342,7 +342,7 @@ const useEventStore = create(
           tags: [],
           selectedTags: [],
           selectedCategory: 'all',
-          selectedMapCategory: 'all',
+          selectedMapCategories: [],
           keyWords: { byId: {}, ids: [] },
           searchTiles: { byId: {}, ids: [] },
           selectedKeyWord: null,

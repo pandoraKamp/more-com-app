@@ -1,19 +1,20 @@
 import { useFormContext } from 'react-hook-form';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { InteractionManager, Platform, StyleSheet, View } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import Geolocation from 'react-native-geolocation-service';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useEventStore, useUserStore } from '@store';
 import { requestLocationPermission } from '../../helpers/permissions';
 import { useFilteredEvents } from '../../hooks/useFilterEvents';
+import { getNearbyVenues } from '../../helpers/locationUtils';
 
 import CustomMap from '@screens/Search/CustomMap';
 import MapsCarousel from './MapsCarousel';
 import MapScreenHeader from './MapScreenHeader';
 
 import { FORM_FIELDS, SORTING_VALUES } from '../../constants/search';
-import { getNearbyVenues } from '../../helpers/locationUtils';
 
 const MapScreen = ({ navigation, route }: any) => {
   const redirectUrl = route?.params?.redirectUrl;
@@ -29,9 +30,9 @@ const MapScreen = ({ navigation, route }: any) => {
   const venues = useEventStore((state) => state.venues);
   const selectedTags = useEventStore((state) => state.selectedTags);
   const eventSettings = useEventStore((state) => state.eventSettings);
-  const selectedCategory = useEventStore((state) => state.selectedMapCategory);
+  const selectedCategories = useEventStore((state) => state.selectedMapCategories);
   const resetFilters = useEventStore((state) => state.resetFilters);
-  const setSelectedMapCategory = useEventStore((state) => state.setSelectedMapCategory);
+  const setSelectedMapCategories = useEventStore((state) => state.setSelectedMapCategories);
 
   const { getValues, formState, reset } = useFormContext();
   const [
@@ -61,13 +62,17 @@ const MapScreen = ({ navigation, route }: any) => {
     () => (hasSelectedNearMe ? getNearbyVenues(venues.byId, venues.ids, userCoords, 200) : []),
     [hasSelectedNearMe, userCoords, venues],
   );
-  const isAllEvents = useMemo(() => selectedCategory === 'all' || !selectedCategory, [selectedCategory]);
+  const areaFilter = useMemo(() => [...selectedAreas, ...selectedVenueIds], [selectedAreas, selectedVenueIds]);
+  const isAllEvents = selectedCategories.length === 0;
+  // filteredEventIds: stable set of ALL category/filter-matching events (no viewport restriction).
+  // This is passed to CustomMap so `points` (and therefore cluster counts) don't change on every pan.
   const filteredEventIds = useFilteredEvents({
     shouldFilter: formState.isSubmitted || !formState.isDirty,
     events,
     venues,
-    categoryId: selectedCategory,
+    categoryId: '',
     isAllEvents,
+    categoryIds: selectedCategories,
     selectedSubCategoryIds: [],
     selectedAreas: [...selectedAreas, ...selectedVenueIds],
     range,
@@ -78,8 +83,17 @@ const MapScreen = ({ navigation, route }: any) => {
     hasSelectedSeats,
     eventSettings,
     tags: [...selectedTags, ...tags],
-    eventIds: visibleEvents,
+    // eventIds intentionally omitted — using all events so the map marker set is stable
   });
+
+  // carouselEventIds: the viewport-visible subset of filteredEventIds — what the carousel shows.
+  // visibleEvents (state set by CustomMap's handleRegionChangeGeneric) holds events in the viewport.
+  // We intersect with filteredEventIds to ensure only category/filter-matching events appear.
+  const filteredSet = useMemo(() => new Set(filteredEventIds), [filteredEventIds]);
+  const carouselEventIds = useMemo(
+    () => visibleEvents.filter((id) => filteredSet.has(id)),
+    [visibleEvents, filteredSet],
+  );
 
   const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(null);
   const [isMapReady, setIsMapReady] = useState(false);
@@ -127,18 +141,102 @@ const MapScreen = ({ navigation, route }: any) => {
         longitudeDelta: 0.025,
       };
 
-      console.log('Animating to user location:', region);
       // Use animateToRegion with a callback to ensure it completes
       (mapRef.current as any).animateToRegion(region, 1000);
-    } else {
-      console.log('mapRef.current is null or component unmounted, cannot animate');
     }
   };
+
+  // Pending area-filter region: set when filter changes, consumed when screen is focused.
+  // Storing it in a ref (instead of animating immediately) prevents animating while the
+  // MapView is off-screen, which would silently complete without firing onRegionChangeComplete
+  // and leave the native map in a state where newly committed markers are never redrawn.
+  const pendingAreaRegionRef = useRef<{ latitude: number; longitude: number }[] | null>(null);
+  const isScreenFocusedRef = useRef(true); // MapScreen starts focused
+  const prevAreaFilterRef = useRef<(string | number)[]>([]);
+  const areaFilterInitializedRef = useRef(false);
+
+  // Track screen focus so we know whether it's safe to animate immediately.
+  useFocusEffect(
+    useCallback(() => {
+      isScreenFocusedRef.current = true;
+      // Fire any animation that was deferred while the screen was off-screen.
+      if (pendingAreaRegionRef.current && mapRef.current && isMapReady) {
+        const coordinates = pendingAreaRegionRef.current;
+        pendingAreaRegionRef.current = null;
+        // Small delay to let the navigation transition finish before animating.
+        const t = setTimeout(() => {
+          if (isMountedRef.current && mapRef.current) {
+            (mapRef.current as any).fitToCoordinates(coordinates, {
+              edgePadding: { top: 120, right: 50, bottom: 80, left: 50 },
+              animated: true,
+            });
+          }
+        }, 300);
+        return () => {
+          clearTimeout(t);
+          isScreenFocusedRef.current = false;
+        };
+      }
+      return () => {
+        isScreenFocusedRef.current = false;
+      };
+    }, [isMapReady]),
+  );
+
+  // When areaFilter changes, compute the bounding region and either animate immediately
+  // (if the screen is focused) or defer to the next focus event.
+  useEffect(() => {
+    if (!isMapReady) return;
+
+    // Skip the first time — user-location animation handles the initial position.
+    if (!areaFilterInitializedRef.current) {
+      areaFilterInitializedRef.current = true;
+      prevAreaFilterRef.current = areaFilter;
+      return;
+    }
+
+    const prev = prevAreaFilterRef.current;
+    const changed =
+      areaFilter.length !== prev.length || areaFilter.some((id, i) => id !== prev[i]);
+    prevAreaFilterRef.current = areaFilter;
+
+    if (!changed || areaFilter.length === 0) return;
+
+    const areaFilterSet = new Set(areaFilter);
+    const matchingVenues = venues.ids
+      .map((id) => venues.byId[id])
+      .filter(
+        (venue) =>
+          venue?.latitude != null &&
+          venue?.longitude != null &&
+          (areaFilterSet.has(venue.area) ||
+            areaFilterSet.has(venue.city) ||
+            areaFilterSet.has(venue.id) ||
+            areaFilterSet.has(venue.areaId)),
+      );
+
+    if (matchingVenues.length === 0) return;
+
+    const coordinates = matchingVenues.map((v) => ({
+      latitude: Number(v.latitude),
+      longitude: Number(v.longitude),
+    }));
+
+    if (isScreenFocusedRef.current && mapRef.current) {
+      // Screen is visible — fit immediately.
+      (mapRef.current as any).fitToCoordinates(coordinates, {
+        edgePadding: { top: 120, right: 50, bottom: 80, left: 50 },
+        animated: true,
+      });
+    } else {
+      // Screen is off-screen — defer to next focus event.
+      pendingAreaRegionRef.current = coordinates as any;
+    }
+  }, [areaFilter, isMapReady]);
 
   // Animate to user location when both map is ready AND location is obtained
   useEffect(() => {
     if (isMapReady && userLocation && mapRef.current) {
-      console.log('Both map ready and location available, animating to user location');
       // Small delay to ensure everything is ready
       animationTimerRef.current = setTimeout(() => {
         if (isMountedRef.current && mapRef.current) {
@@ -175,10 +273,15 @@ const MapScreen = ({ navigation, route }: any) => {
       sorting: SORTING_VALUES.POPULARITY,
       selectedTags: [],
     });
+    reset();
     resetFilters();
+    setSelectedMapCategories([]);
+  }, []);
+
+  //clear screen filters on unmount
+  useEffect(() => {
     // Clean up filters when component unmounts
     return () => {
-      setSelectedMapCategory('all');
       reset();
       resetFilters();
     };
@@ -193,22 +296,16 @@ const MapScreen = ({ navigation, route }: any) => {
             longitude: Number(position.coords.longitude),
           };
 
-          console.log('Got user location:', location);
           setUserLocation(location);
         },
-        (error) => {
-          console.log(error.code, error.message);
-        },
+        () => {},
         { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 },
       );
-    } catch (error) {
-      console.log('Error getting location from Huawei HMS:', error);
-    }
+    } catch {}
   };
 
   // Handle map ready event
   const handleMapReady = () => {
-    console.log('Map ready called');
     setIsMapReady(true);
     // Animation will happen via useEffect when both isMapReady and userLocation are set
   };
@@ -217,10 +314,7 @@ const MapScreen = ({ navigation, route }: any) => {
     <View style={styles.container}>
       <View style={{ flex: 1 }}>
         <View style={[styles.headerWrapper, { top }]}>
-          <MapScreenHeader
-            onSearchPress={() => navigation.navigate('SearchScreen')}
-            redirectUrl={redirectUrl}
-          />
+          <MapScreenHeader onSearchPress={() => navigation.navigate('SearchScreen')} redirectUrl={redirectUrl} />
         </View>
         {isScreenReady ? (
           <CustomMap
@@ -228,6 +322,7 @@ const MapScreen = ({ navigation, route }: any) => {
             userLocation={userLocation}
             visibleEvents={visibleEvents}
             filteredEventIds={filteredEventIds}
+            areaFilter={areaFilter}
             setVisibleEvents={setVisibleEvents}
             selectedEventId={selectedEventId}
             setSelectedEventId={setSelectedEventId}
@@ -238,10 +333,10 @@ const MapScreen = ({ navigation, route }: any) => {
             onMapReady={handleMapReady}
           />
         ) : null}
-        {showEvents && filteredEventIds.length > 0 ? (
+        {showEvents && carouselEventIds.length > 0 ? (
           <MapsCarousel
             selectedEventId={selectedEventId}
-            visibleEvents={filteredEventIds}
+            visibleEvents={carouselEventIds}
             mapRef={mapRef}
             setSelectedEventId={setSelectedEventId}
             isProgrammaticScrollRef={isProgrammaticScrollRef}

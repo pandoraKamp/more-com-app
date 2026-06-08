@@ -75,9 +75,12 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const selectedCitiesFromStore = useEventStore((state) => state.selectedCities);
   const selectedKeyWordFromStore = useEventStore((state) => state.selectedKeyWord);
   // Use route params as fallback until store updates
-  const selectedCitiesFromParams = selectedCitiesFromStore.length > 0
-    ? selectedCitiesFromStore
-    : (selectedCityFromRoute ? [Number(selectedCityFromRoute)] : []);
+  const selectedCitiesFromParams =
+    selectedCitiesFromStore.length > 0
+      ? selectedCitiesFromStore
+      : selectedCityFromRoute
+      ? [Number(selectedCityFromRoute)]
+      : [];
   const selectedKeyWord = selectedKeyWordFromStore ?? selectedKeyWordFromRoute;
   const categories = useEventStore((state) => state.categories);
   const subCategoryIds = useMemo(() => categories.byId[categoryId]?.subCategories || [], [categoryId, categories.byId]);
@@ -88,6 +91,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const setSelectedCities = useEventStore((state) => state.setSelectedCities);
   const setSelectedKeyWord = useEventStore((state) => state.setSelectedKeyWord);
   const setSelectedSubCategoryIds = useEventStore((state) => state.setSelectedSubCategoryIds);
+  const setSelectedMapCategories = useEventStore((state) => state.setSelectedMapCategories);
 
   const { onHeartPress } = useHeartToggle({
     onAuthRequired: () => favsRef.current?.show(),
@@ -207,7 +211,9 @@ const ExploreScreen = ({ route, navigation }: any) => {
       selectedTagFromRoute !== undefined ||
       selectedCityFromRoute !== undefined ||
       selectedKeyWordFromRoute !== undefined ||
-      (subCategoryIdsFromRoute !== undefined && Array.isArray(subCategoryIdsFromRoute) && subCategoryIdsFromRoute.length > 0);
+      (subCategoryIdsFromRoute !== undefined &&
+        Array.isArray(subCategoryIdsFromRoute) &&
+        subCategoryIdsFromRoute.length > 0);
 
     // Check if form has any non-default filter values
     const hasFormFilters =
@@ -263,7 +269,9 @@ const ExploreScreen = ({ route, navigation }: any) => {
       selectedTagFromRoute !== undefined ||
       selectedCityFromRoute !== undefined ||
       selectedKeyWordFromRoute !== undefined ||
-      (subCategoryIdsFromRoute !== undefined && Array.isArray(subCategoryIdsFromRoute) && subCategoryIdsFromRoute.length > 0);
+      (subCategoryIdsFromRoute !== undefined &&
+        Array.isArray(subCategoryIdsFromRoute) &&
+        subCategoryIdsFromRoute.length > 0);
 
     // When deeplink params are present and have changed, reset all filters first
     // to ensure only the new deeplink params are applied (EVP-10560)
@@ -356,6 +364,15 @@ const ExploreScreen = ({ route, navigation }: any) => {
       }
     };
   }, [previousCategory]);
+
+  // Reset form to last submitted values when navigating back without submitting
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('focus', (e) => {
+      setSelectedMapCategories([]);
+    });
+
+    return unsubscribe;
+  }, [navigation]);
 
   //clear screen filters on unmount
   useEffect(() => {
@@ -516,12 +533,17 @@ const ExploreScreen = ({ route, navigation }: any) => {
   // Without the deferred check, this effect would fire immediately on old paginatedEvents
   // (before the new subcategory filter has been applied) and hide the skeleton too early.
   useEffect(() => {
-    const isDeferredReady =
-      JSON.stringify(deferredSelectedSubCategoryIds) === JSON.stringify(selectedSubCategoryIds);
+    const isDeferredReady = JSON.stringify(deferredSelectedSubCategoryIds) === JSON.stringify(selectedSubCategoryIds);
     if (isCategoryFiltering && isDeferredReady && paginatedEvents.length > 0) {
       setIsCategoryFiltering(false);
     }
-  }, [isCategoryFiltering, paginatedEvents.length, deferredSelectedSubCategoryIds, selectedSubCategoryIds, setIsCategoryFiltering]);
+  }, [
+    isCategoryFiltering,
+    paginatedEvents.length,
+    deferredSelectedSubCategoryIds,
+    selectedSubCategoryIds,
+    setIsCategoryFiltering,
+  ]);
 
   // Clear filtering state when FlatList has finished rendering the new content
   const handleContentSizeChange = useCallback(() => {

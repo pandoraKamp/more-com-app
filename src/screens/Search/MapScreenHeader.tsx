@@ -22,7 +22,7 @@ const MapScreenHeader = ({ redirectUrl, onSearchPress }: MapScreenHeaderProps) =
   const { resetFilters } = useEventStore();
   const { reset, formState } = useFormContext();
   const { fontScale } = useUserStore();
-  const selectedMapCategory = useEventStore((state) => state.selectedMapCategory);
+  const selectedMapCategories = useEventStore((state) => state.selectedMapCategories);
 
   const resetScreen = useCallback(() => {
     reset();
@@ -39,8 +39,8 @@ const MapScreenHeader = ({ redirectUrl, onSearchPress }: MapScreenHeaderProps) =
   }, [redirectUrl, navigation, resetScreen]);
 
   const handleFiltersPress = useCallback(() => {
-    (navigation as any).navigate('FiltersScreen', { redirectUrl: 'MapScreen', selectedMapCategory });
-  }, [navigation, selectedMapCategory]);
+    (navigation as any).navigate('FiltersScreen', { redirectUrl: 'MapScreen' });
+  }, [navigation]);
 
   return (
     <View style={styles.container}>
@@ -67,7 +67,7 @@ const MapScreenHeader = ({ redirectUrl, onSearchPress }: MapScreenHeaderProps) =
         <Text style={styles.filterText}>{t('Filters')}</Text>
         <Spacer spacing={4} horizontal />
         <MoreIcons name="filters-horizontal" color={Theme.colors.purple[500]} size={24} />
-        {formState?.isSubmitted || selectedMapCategory !== 'all' ? <View style={styles.dotMarker} /> : null}
+        {formState?.isSubmitted || selectedMapCategories.length > 0 ? <View style={styles.dotMarker} /> : null}
       </TouchableOpacity>
     </View>
   );

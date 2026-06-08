@@ -16,6 +16,7 @@ type CustomMapProps = {
   userLocation: { latitude: number; longitude: number } | null;
   visibleEvents: number[];
   filteredEventIds?: number[];
+  areaFilter?: (string | number)[];
   isHuaweiDevice: boolean;
   carouselRef?: React.RefObject<<T>(props: React.PropsWithChildren<T>) => JSX.Element>;
   isProgrammaticScrollRef: React.RefObject<boolean>;
@@ -38,6 +39,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     setSelectedEventId,
     onMapReady,
     filteredEventIds,
+    areaFilter,
   } = props;
   const superClusterRef = useRef(null);
   const currentRegionRef = useRef<any>(null);
@@ -47,6 +49,11 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   const isAdjustingRef = useRef(false);
   const initialAnimationCompleteRef = useRef(false);
   const isMarkerPressRef = useRef(false);
+  // Always-current snapshot of visibleEvents — used inside timer callbacks where the closure may be stale
+  const visibleEventsRef = useRef<number[]>(props.visibleEvents);
+  // Always-current snapshot of filteredEventIds — used in handleRegionChangeGeneric to limit
+  // the event pool to category-filtered events when a marker press triggered the call.
+  const filteredEventIdsRef = useRef<number[] | undefined>(filteredEventIds);
   const justPressedMarkerRef = useRef(false);
   const isMountedRef = useRef(true);
   const swipeCheckIntervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -65,6 +72,10 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   const [mapIsReallyReady, setMapIsReallyReady] = React.useState(false);
   const [mapKey, setMapKey] = useState(0);
   const [selectedVenueId, setSelectedVenueId] = useState<number | null>(null);
+  // Bumped after an area-filter animation settles so memoizedMarkers re-evaluates
+  // with the updated currentRegionRef zoom, giving markers fresh keys that force
+  // the native MapView to remount and redraw them.
+  const [markerRefreshKey, setMarkerRefreshKey] = useState(0);
 
   // Force map re-render when screen regains focus after being in different stack
   // This fixes markers not appearing when returning from HomeScreen
@@ -103,19 +114,21 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
 
   const points = useMemo(() => {
     const eventIdsToShow = filteredEventIds ?? events.ids;
+    const areaFilterSet = areaFilter && areaFilter.length > 0 ? new Set(areaFilter) : null;
+    const venueMatchesAreaFilter = (venue: any) =>
+      areaFilterSet!.has(venue.area) ||
+      areaFilterSet!.has(venue.city) ||
+      areaFilterSet!.has(venue.id) ||
+      areaFilterSet!.has(venue.areaId);
 
     // Use filtered event IDs if provided, otherwise use all events
-    return eventIdsToShow.flatMap((eventId) => {
+    const points = eventIdsToShow.flatMap((eventId) => {
       const event = events.byId?.[eventId];
       if (!event) return [];
       if (event.tags?.includes(TAG_TITLES.streaming)) return [];
 
       if (event?.venueIds && event.venueIds.length > 1) {
-        // DEBUG: Check for duplicate venueIds in the event
         const uniqueVenueIds = [...new Set(event.venueIds as number[])];
-        if (uniqueVenueIds.length !== event.venueIds.length) {
-          console.log(`[points] Event ${eventId} has duplicate venueIds:`, event.venueIds);
-        }
 
         return uniqueVenueIds
           .map((venueId) => {
@@ -123,6 +136,8 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
             const venue = venues.byId[venueId];
             // Skip events with undefined coordinates
             if (venue.latitude == null || venue.longitude == null) return null;
+            // When area filter is active, only show venues matching the filter
+            if (areaFilterSet && !venueMatchesAreaFilter(venue)) return null;
             return {
               eventId,
               venueId,
@@ -149,7 +164,8 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
         };
       }
     });
-  }, [filteredEventIds, events.ids, events.byId, venues.byId]);
+    return points;
+  }, [filteredEventIds, events.ids, events.byId, venues.byId, areaFilter]);
 
   const handleRegionChangeGeneric = (
     latitude,
@@ -187,7 +203,16 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       effectiveLatMin = latMin + carouselLatRange;
     }
 
-    const visibleEventIds = events.ids.filter((eventId) => {
+    // Always use the category-filtered event pool so that:
+    // 1. Visible-event calculation only considers category-matching events
+    // 2. Distance-sorting picks from the right set (no cross-category noise)
+    // filteredEventIdsRef is kept in sync on every render so it's always current.
+    const eventPool =
+      filteredEventIdsRef.current != null && filteredEventIdsRef.current.length > 0
+        ? filteredEventIdsRef.current
+        : events.ids;
+
+    const visibleEventIds = eventPool.filter((eventId) => {
       const event = events.byId[eventId];
       // Ensure event exists and has venue data
       if (!event) return false;
@@ -211,25 +236,15 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       });
     });
 
-    // Include any cluster events that should be preserved (from recently pressed cluster)
-    // This ensures all events from a pressed cluster appear in the carousel
+    // Include any cluster events that should be preserved (from recently pressed cluster).
+    // Since eventPool is already category-filtered, clusterEventIdsRef entries from cluster
+    // presses are also filtered — no need for an extra check here.
     if (clusterEventIdsRef.current.length > 0) {
       for (const eventId of clusterEventIdsRef.current) {
         if (!visibleEventIds.includes(eventId)) {
           visibleEventIds.push(eventId);
         }
       }
-    }
-
-    // DEBUG: Log how many events were found in bounds
-    if (overrideSelectedEventId !== undefined && overrideSelectedEventId !== null) {
-      console.log(
-        `[handleRegionChangeGeneric] visibleEventIds after bounds filter: count=${
-          visibleEventIds.length
-        }, includes override=${visibleEventIds.includes(
-          overrideSelectedEventId,
-        )}, clusterEvents=${clusterEventIdsRef.current.join(',')}`,
-      );
     }
 
     const visibleSet = new Set(visibleEventIds);
@@ -366,7 +381,6 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       setShowEvents(false);
       // Clear cluster events since selection is being cleared
       clusterEventIdsRef.current = [];
-      // Always update when clearing selection
       setVisibleEvents(limitedVisible);
       return;
     }
@@ -393,11 +407,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     currentRegionRef.current = region;
     previousRegionRef.current = region;
 
-    // DEBUG: Log region change with approximate zoom level
-    // Zoom level approximation: zoom = log2(360 / latitudeDelta)
-    const approxZoom = Math.log2(360 / latitudeDelta);
-    const prevClusterCount = clusterRenderCountRef.current;
-    clusterRenderCountRef.current = 0; // Reset for new region
+    clusterRenderCountRef.current = 0;
     lastRegionChangeTimeRef.current = Date.now();
 
     // Don't calculate visible events until user location is available
@@ -922,8 +932,10 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     const onClusterPress = () => {
       // If cluster can't expand further, treat it as a venue cluster
       if (leafEventId) {
-        // Store all event IDs from this cluster so they're preserved in visible events
-        clusterEventIdsRef.current = leafEventIds;
+        // Preserve all currently visible events AND the cluster's leaf events.
+        // Without this, standalone markers visible alongside the cluster disappear when
+        // handleRegionChangeGeneric runs after the animation and only finds cluster events.
+        clusterEventIdsRef.current = [...new Set([...props.visibleEvents, ...leafEventIds])];
         // Pass cluster's center coordinate so map centers on cluster position, not event's venue
         onMarkerPress(leafEventId, firstLeafVenueId ?? undefined, coordinate);
         return;
@@ -945,11 +957,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       ? Math.floor(Math.log2(360 / currentRegionRef.current.latitudeDelta) * 2) / 2
       : 10;
 
-    // Include zoom bucket and venue IDs in key to force unmount of stale clusters
-    const venueIdsSuffix = leafVenueIds.length > 0 ? `-v${leafVenueIds.sort().join('_')}` : '';
-    const clusterKey = `cluster-${id}-z${currentZoom}-${mapKey}${venueIdsSuffix}${
-      isClusterSelected ? `-selected` : ''
-    }`;
+    const clusterKey = `cluster-${id}-z${currentZoom}-${mapKey}${isClusterSelected ? `-selected` : ''}`;
 
     return (
       <Marker
@@ -1051,6 +1059,11 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
         // Wait for animation to complete, then open carousel
         const openCarouselTimer = setTimeout(() => {
           if (isMountedRef.current) {
+            // Preserve all events that were visible before this press so nearby markers don't
+            // disappear when the carousel zone exclusion shrinks the effective visible area.
+            // visibleEventsRef always holds the latest value even inside this stale closure.
+            clusterEventIdsRef.current = [...new Set([...visibleEventsRef.current, ...clusterEventIdsRef.current])];
+
             // Always recalculate visible events when opening carousel to apply carousel zone exclusion
             // Use the NEW animated region coordinates, not currentRegionRef which may not be updated yet
             // This ensures we calculate visible events based on the post-animation position
@@ -1083,6 +1096,9 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
 
         return; // Exit early - carousel will open after animation
       }
+
+      // Preserve all currently visible events before the carousel zone exclusion shrinks the set
+      clusterEventIdsRef.current = [...new Set([...visibleEventsRef.current, ...clusterEventIdsRef.current])];
 
       // Always recalculate visible events when opening carousel to apply carousel zone exclusion
       if (currentRegionRef.current) {
@@ -1142,6 +1158,10 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     [setSelectedEventId, setShowEvents],
   );
 
+  // Keep refs in sync so timer callbacks always read the latest value
+  visibleEventsRef.current = props.visibleEvents;
+  filteredEventIdsRef.current = filteredEventIds;
+
   // Initialize currentRegionRef when userLocation loads
   // Don't calculate visible events here - let handleRegionChange do it after map animation
   useEffect(() => {
@@ -1182,15 +1202,31 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       }
     : GREECE_COORDS;
 
+  // Stable string key that changes when the area filter selection changes.
+  const areaFilterKey = areaFilter?.join('|') ?? '';
+
+  // After an area-filter animation settles (~800ms from MapScreen), re-evaluate
+  // memoizedMarkers so renderMarkers() runs with the updated currentRegionRef.
+  // This gives markers fresh zoom-based keys → React remounts them → native redraws.
+  useEffect(() => {
+    if (!areaFilterKey) return;
+    const timer = setTimeout(() => {
+      if (isMountedRef.current) {
+        setMarkerRefreshKey((k) => k + 1);
+      }
+    }, 900);
+    return () => clearTimeout(timer);
+  }, [areaFilterKey]);
+
   // Memoize markers to prevent unnecessary re-renders and reduce flickering
-  // Only regenerate when points, selectedEventId, or mapKey changes
+  // Only regenerate when points, selectedEventId, mapKey, areaFilter, or markerRefreshKey changes
   // Note: Removed currentRegionRef from dependencies because it's a ref and causes unnecessary re-renders
   // The zoom level is already handled via marker keys inside renderMarkers()
   const memoizedMarkers = useMemo(() => {
     if (!mapIsReallyReady) return null;
     return renderMarkers();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mapIsReallyReady, points.length, selectedEventId, selectedVenueId, mapKey]);
+  }, [mapIsReallyReady, points.length, selectedEventId, selectedVenueId, mapKey, areaFilterKey, markerRefreshKey]);
 
   return (
     <MapView
