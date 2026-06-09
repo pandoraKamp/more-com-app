@@ -170,10 +170,7 @@ const handle401Error = async <T = any>(
       // Retry the original request
       return retryFn();
     } catch (refreshError) {
-      // If refresh fails, logout the user
-      const { logout } = useAuthStore.getState();
-      await logout();
-
+      await useAuthStore.getState().completeLogout();
       throw refreshError;
     }
   }

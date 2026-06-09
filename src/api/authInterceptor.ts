@@ -155,8 +155,7 @@ export const setupResponseInterceptor = () => {
           }
           return axios(originalRequest);
         } catch (refreshError) {
-          const { logout } = useAuthStore.getState();
-          await logout();
+          await useAuthStore.getState().completeLogout();
           return Promise.reject(refreshError);
         }
       }
@@ -212,10 +211,7 @@ export const setupResponseInterceptor = () => {
 
           return axios(originalRequest);
         } catch (refreshError) {
-          // If refresh fails, logout the user
-          const { logout } = useAuthStore.getState();
-          await logout();
-
+          await useAuthStore.getState().completeLogout();
           return Promise.reject(refreshError);
         }
       }

@@ -65,12 +65,11 @@ export const useAuthStore = create<AuthStoreState>()(
           const tokens = get().tokens;
 
           if (isAuthenticated && tokens) {
-            const result = await logout({ accessToken: tokens.accessToken, refreshToken: tokens.refreshToken });
-
-            if (result) {
-              set({ isAuthenticated: false, isExternalAccount: false, tokens: undefined, authCookie: undefined });
-              // Note: Favorites are cleared by SignOutButton component
-            }
+            // Clear local state immediately — revocation is best-effort.
+            // Gating state clearing on revoke() success causes a zombie state
+            // when the server rejects revocation of already-expired tokens.
+            set({ isAuthenticated: false, isExternalAccount: false, tokens: undefined, authCookie: undefined });
+            logout({ accessToken: tokens.accessToken, refreshToken: tokens.refreshToken });
           }
         },
         completeLogout: async () => {
@@ -113,13 +112,12 @@ export const useAuthStore = create<AuthStoreState>()(
               } else {
                 // result is false - token is truly invalid/expired
                 console.log('Refresh token is invalid or expired, logging out user');
-                const logout_result = await logout({ accessToken: tokens.accessToken, refreshToken: tokens.refreshToken });
-
-                if (logout_result) {
-                  set({ isAuthenticated: false, isExternalAccount: false, tokens: undefined, authCookie: undefined });
-                  // Clear favorites when token refresh fails
-                  useEventStore.getState().setFavourites({ byId: {}, ids: [] });
-                }
+                // Clear local state immediately — revocation is best-effort.
+                set({ isAuthenticated: false, isExternalAccount: false, tokens: undefined, authCookie: undefined });
+                useUserStore.getState().resetUserStore();
+                useEventStore.getState().resetFavourites();
+                useOrdersStore.getState().clearUserData();
+                logout({ accessToken: tokens.accessToken, refreshToken: tokens.refreshToken });
               }
             } catch (error) {
               // Network error or temporary issue - keep the user logged in
@@ -136,9 +134,15 @@ export const useAuthStore = create<AuthStoreState>()(
         name: 'auth-storage',
         storage: createJSONStorage(() => mmkvStorage),
         onRehydrateStorage: () => {
-          return (error) => {
+          return (state, error) => {
             if (error) {
               console.log('Auth store hydration error:', error);
+            } else if (!state?.isAuthenticated) {
+              // Covers existing users who were silently logged out —
+              // auth store cleared but user/orders/events stores were not.
+              useUserStore.getState().resetUserStore();
+              useEventStore.getState().resetFavourites();
+              useOrdersStore.getState().clearUserData();
             }
           };
         },
