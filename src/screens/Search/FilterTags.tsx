@@ -86,7 +86,7 @@ const FilterTags = () => {
   }, [onChange]);
 
   return (
-    <View>
+    <View style={{ paddingHorizontal: 16 }}>
       <View style={styles.row}>
         <MoreIcons name="tags" size={24} color={Theme.colors.darkBlue[900]} />
         <Text style={styles.label}>{t('Tags')}</Text>

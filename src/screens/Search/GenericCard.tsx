@@ -163,11 +163,15 @@ const GenericCard = (props: GenericCardProps) => {
         style={styles.favoriteButton}
         hitSlop={{ top: 22, bottom: 22, left: 22, right: 22 }}
         onPress={() => {
-          onHeartPress(id);
-          if (!isAuthenticated || isPlayingRef.current) return;
+          if (!isAuthenticated) {
+            onHeartPress(id);
+            return;
+          }
+          if (isPlayingRef.current) return;
           isPlayingRef.current = true;
           !isFavorite && Haptics.impact('heavy');
           lottieRef.current?.play();
+          setTimeout(() => onHeartPress(id), 0);
         }}
       >
         <LottieView

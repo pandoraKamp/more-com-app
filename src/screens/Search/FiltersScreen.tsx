@@ -36,7 +36,8 @@ const FiltersScreen = ({ navigation, route }: any) => {
   const tags = useEventStore((state) => state.tags);
   const venues = useEventStore((state) => state.venues);
   const setIsCategoryFiltering = useEventStore((state) => state.setIsCategoryFiltering);
-  const setStoreSelectedMapCategory = useEventStore((state) => state.setSelectedMapCategory);
+  const selectedMapCategories = useEventStore((state) => state.selectedMapCategories);
+  const setStoreSelectedMapCategories = useEventStore((state) => state.setSelectedMapCategories);
   const { handleSubmit, reset, watch, getValues, formState } = useFormContext();
   const isMapScreen = redirectUrl === 'MapScreen';
   const [
@@ -61,10 +62,6 @@ const FiltersScreen = ({ navigation, route }: any) => {
 
   const [expandedFilter, setExpandedFilter] = useState<string | null>(null);
 
-  // Map filter: single category selection (local state, not persisted in store)
-  const initialMapCategory = route?.params?.selectedMapCategory || null;
-  const [selectedMapCategory, setSelectedMapCategory] = useState<string | null>(initialMapCategory);
-
   // Store the form values when screen first opens (represents currently applied filters)
   const initialValuesRef = useRef<any>(null);
 
@@ -86,6 +83,7 @@ const FiltersScreen = ({ navigation, route }: any) => {
     [hasSelectedParking, hasSelectedSeats, selectedAccessibility],
   );
   const formattedSorting = useMemo(() => getFormattedStorting(sorting), [sorting]);
+  const [selectedMapCategoriesLocal, setSelectedMapCategoriesLocal] = useState<string[]>(selectedMapCategories);
 
   const handleCancel = useCallback(() => {
     // Clear all filters to default values
@@ -115,17 +113,15 @@ const FiltersScreen = ({ navigation, route }: any) => {
       selectedTags: [],
     });
     if (isMapScreen) {
-      setSelectedMapCategory(null);
-      setStoreSelectedMapCategory('all');
+      setStoreSelectedMapCategories([]);
     }
     setIsCategoryFiltering(true);
     if (isMapScreen) {
-      // Navigate back to MapScreen with selected category
-      navigation.navigate('MapScreen', { selectedMapCategory });
+      navigation.navigate('MapScreen');
     } else {
       navigation.goBack();
     }
-  }, [reset, redirectUrl]);
+  }, [reset, redirectUrl, isMapScreen, setStoreSelectedMapCategories, setIsCategoryFiltering, navigation]);
 
   const handleSearch = useCallback(() => {
     handleSubmit(() => {})();
@@ -133,12 +129,20 @@ const FiltersScreen = ({ navigation, route }: any) => {
     initialValuesRef.current = getValues();
     setIsCategoryFiltering(true);
     if (isMapScreen) {
-      // Navigate back to MapScreen with selected category
-      navigation.navigate('MapScreen', { selectedMapCategory });
+      setStoreSelectedMapCategories(selectedMapCategoriesLocal);
+      navigation.navigate('MapScreen');
     } else {
       navigation.goBack();
     }
-  }, [handleSubmit, getValues, navigation, setIsCategoryFiltering, redirectUrl, selectedMapCategory]);
+  }, [
+    handleSubmit,
+    getValues,
+    navigation,
+    setIsCategoryFiltering,
+    isMapScreen,
+    setStoreSelectedMapCategories,
+    selectedMapCategoriesLocal,
+  ]);
 
   const handleLocationSearch = useCallback(() => {
     navigation.navigate('LocationSearchScreen');
@@ -158,10 +162,19 @@ const FiltersScreen = ({ navigation, route }: any) => {
 
   return (
     <Container containerStyle={styles.container} hasHorizontalPadding={false}>
-      <Header title={t('Filters')} canGoBack={true} goBackDestination={redirectUrl} />
+      <View style={{ paddingHorizontal: 16 }}>
+        <Header title={t('Filters')} canGoBack={true} goBackDestination={redirectUrl} />
+      </View>
       <ScrollView showsVerticalScrollIndicator={false}>
-        {isMapScreen ? <MapFilterCategories /> : tags.length > 0 ? <FilterTags /> : null}
-        <View style={{ flex: 1, paddingRight: 16 }}>
+        {isMapScreen ? (
+          <MapFilterCategories
+            selectedCategories={selectedMapCategoriesLocal}
+            setSelectedCategories={setSelectedMapCategoriesLocal}
+          />
+        ) : tags.length > 0 ? (
+          <FilterTags />
+        ) : null}
+        <View style={{ flex: 1, paddingHorizontal: 16 }}>
           <FiltersExpandable
             label={t('When')}
             selectedValue={selectedDates}
@@ -182,25 +195,29 @@ const FiltersScreen = ({ navigation, route }: any) => {
             <LocationFilter onPress={handleLocationSearch} />
           </FiltersExpandable>
           <Spacer spacing={8} />
-          <FiltersExpandable
-            label={t('Facilities')}
-            selectedValue={formattedAccessibility}
-            defaultValue={formattedAccessibility ?? 'Any'}
-            expanded={expandedFilter === 'facilities'}
-            onToggle={() => setExpandedFilter(expandedFilter === 'facilities' ? null : 'facilities')}
-          >
-            <AccessibilityFilter />
-          </FiltersExpandable>
+          {!isMapScreen ? (
+            <FiltersExpandable
+              label={t('Facilities')}
+              selectedValue={formattedAccessibility}
+              defaultValue={formattedAccessibility ?? 'Any'}
+              expanded={expandedFilter === 'facilities'}
+              onToggle={() => setExpandedFilter(expandedFilter === 'facilities' ? null : 'facilities')}
+            >
+              <AccessibilityFilter />
+            </FiltersExpandable>
+          ) : null}
           <Spacer spacing={8} />
-          <FiltersExpandable
-            label={t('Sorting')}
-            selectedValue={t(formattedSorting)}
-            defaultValue={'Default'}
-            expanded={expandedFilter === 'sorting'}
-            onToggle={() => setExpandedFilter(expandedFilter === 'sorting' ? null : 'sorting')}
-          >
-            <SortingFilter />
-          </FiltersExpandable>
+          {!isMapScreen ? (
+            <FiltersExpandable
+              label={t('Sorting')}
+              selectedValue={t(formattedSorting)}
+              defaultValue={'Default'}
+              expanded={expandedFilter === 'sorting'}
+              onToggle={() => setExpandedFilter(expandedFilter === 'sorting' ? null : 'sorting')}
+            >
+              <SortingFilter />
+            </FiltersExpandable>
+          ) : null}
         </View>
       </ScrollView>
       <View style={styles.buttonContainer}>
@@ -211,7 +228,7 @@ const FiltersScreen = ({ navigation, route }: any) => {
           primaryLabel={t('Search')}
           onSecondaryPress={handleCancel}
           onPrimaryPress={handleSearch}
-          isSecondaryDisabled={!formState?.isDirty && !formState?.isSubmitted}
+          isSecondaryDisabled={!formState?.isDirty && !formState?.isSubmitted && selectedMapCategories.length === 0}
         />
       </View>
     </Container>
@@ -219,7 +236,7 @@ const FiltersScreen = ({ navigation, route }: any) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Theme.colors.white, paddingLeft: 16 },
+  container: { flex: 1, backgroundColor: Theme.colors.white },
   buttonContainer: {
     paddingTop: 24,
     marginBottom: Platform.OS === 'ios' ? 48 : 32,

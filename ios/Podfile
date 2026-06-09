@@ -128,6 +128,49 @@ post_install do |installer|
      File.write(fmt_base_h, patched) if patched != content
    end
 
+   # Ensure all codegen "Generate Specs" script phases always run before compilation.
+   # Without alwaysOutOfDate, Xcode's build system skips these phases on clean/archive builds
+   # and fails with "Build input file cannot be found" for JSI-generated .mm/.cpp files.
+   # For ReactCodegen specifically, also move Generate Specs to be the FIRST build phase
+   # so it runs before all the "Copy X Public Headers" phases. Without this ordering,
+   # stale/empty generated headers get exported to framework consumers (e.g. RNScreens)
+   # before the fresh content is written, causing "No member named 'RNSSearchBarComponentDescriptor'".
+   installer.pods_project.targets.each do |target|
+     target.build_phases.each do |phase|
+       if phase.respond_to?(:name) && phase.name == '[CP-User] Generate Specs'
+         phase.always_out_of_date = '1'
+         if target.name == 'ReactCodegen'
+           # Move Generate Specs first so headers are fresh before Copy phases run
+           target.build_phases.delete(phase)
+           target.build_phases.unshift(phase)
+
+           # Collect all generated source files from the ReactCodegen Sources phase
+           # and declare them as outputs so Xcode 26's strict build system doesn't
+           # reject them as "Build input file cannot be found" before the script runs.
+           generated_paths = []
+           target.source_build_phase.files.each do |bf|
+             next unless bf.file_ref.respond_to?(:real_path)
+             rp = bf.file_ref.real_path.to_s rescue nil
+             next if rp.nil? || rp.include?('dummy.m')
+             if rp.include?('/build/generated/ios/')
+               # Express as $(PODS_ROOT)/../build/generated/ios/...
+               rel = rp.sub(%r{.*/build/generated/ios/}, '$(PODS_ROOT)/../build/generated/ios/')
+               generated_paths << rel
+             end
+           end
+
+           unless generated_paths.empty?
+             xcfilelist_path = "#{installer.sandbox.root}/Target Support Files/ReactCodegen/ReactCodegen-codegen-output-files.xcfilelist"
+             File.write(xcfilelist_path, generated_paths.uniq.sort.join("\n") + "\n")
+             phase.output_file_list_paths ||= []
+             xcfilelist_ref = "${PODS_ROOT}/Target Support Files/ReactCodegen/ReactCodegen-codegen-output-files.xcfilelist"
+             phase.output_file_list_paths << xcfilelist_ref unless phase.output_file_list_paths.include?(xcfilelist_ref)
+           end
+         end
+       end
+     end
+   end
+
    # Do NOT reference `config` here (it's out of scope).
   react_native_post_install(
     installer,

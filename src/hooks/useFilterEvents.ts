@@ -32,6 +32,7 @@ type UseFilteredEventsParams = {
   venues: VenuesStore;
   categoryId: string | number;
   isAllEvents: boolean;
+  categoryIds?: (string | number)[]; // Multi-select categories (MapScreen only)
   selectedSubCategoryIds: (string | number)[];
   selectedAreas: (string | number)[];
   range: { startDate: Dayjs; endDate: Dayjs };
@@ -51,6 +52,7 @@ export function useFilteredEvents({
   venues,
   categoryId,
   isAllEvents,
+  categoryIds,
   selectedSubCategoryIds,
   selectedAreas,
   range,
@@ -63,6 +65,10 @@ export function useFilteredEvents({
   eventSettings,
   eventIds,
 }: UseFilteredEventsParams): number[] {
+  const categoryIdSet = useMemo(
+    () => (categoryIds && categoryIds.length > 0 ? new Set(categoryIds.map(String)) : null),
+    [categoryIds],
+  );
   // Memoize expensive Set creations
   const nearbyVenueSet = useMemo(() => new Set(nearbyVenues), [nearbyVenues]);
   const selectedAreaSet = useMemo(() => new Set(selectedAreas), [selectedAreas]);
@@ -141,7 +147,9 @@ export function useFilteredEvents({
       }
 
       // 3. Filter by category
-      if (!isAllEvents && event.categoryId !== categoryId) return false;
+      if (categoryIdSet) {
+        if (!categoryIdSet.has(String(event.categoryId))) return false;
+      } else if (!isAllEvents && event.categoryId !== categoryId) return false;
 
       // 4. Filter by subcategories (optimized with Set lookup)
       if (hasSubCategoryFilter) {
@@ -203,6 +211,7 @@ export function useFilteredEvents({
     venues.byId,
     categoryId,
     isAllEvents,
+    categoryIdSet,
     selectedSubCategorySet,
     selectedAreaSet,
     selectedAreas,
