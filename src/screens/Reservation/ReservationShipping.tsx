@@ -1,103 +1,92 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { calculateShippingFee } from '../../utils/calculateShippingFee';
 import { useT } from '@transifex/react';
-import { useController, useFormContext, useWatch } from 'react-hook-form';
-import { StyleSheet, Text, View } from 'react-native';
+import { useFormContext } from 'react-hook-form';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useReservationStore } from '@store';
 
-import CustomField from '@components/fields/CustomField';
+import RadioButton from '@components/buttons/RadioButton';
 import Spacer from '@components/Spacer';
+import ShippingFields from './ShippingFields';
 
 import { Theme } from '@theme';
-import type { ReservationFormValues } from '../../types/reservation';
+import { DeliveryMethod, type ReservationFormValues } from '../../types/reservation';
 
 const ReservationShipping = () => {
   const t = useT();
   const products = useReservationStore((s) => s.products);
   const setShippingFee = useReservationStore((s) => s.setShippingFee);
-
-  const { control, setValue } = useFormContext<ReservationFormValues>();
-  const deliveryMethod = useWatch({ control, name: 'deliveryMethod' });
-
-  const { field: streetField } = useController({ control, name: 'shippingStreet' });
-  const { field: numberField } = useController({ control, name: 'shippingNumber' });
-  const { field: postcodeField } = useController({ control, name: 'shippingPostcode' });
-  const { field: areaField } = useController({ control, name: 'shippingArea' });
-  const { field: cityField } = useController({ control, name: 'shippingCity' });
-
-  const cartProducts = products.filter((p) => p.optionQuantities.some((q) => q.quantity > 0));
+  const { setValue, watch } = useFormContext<ReservationFormValues>();
+  const deliveryMethodId = watch('deliveryMethodId');
+  const cartProducts = useMemo(
+    () => products.filter((p) => p.optionQuantities.some((q) => q.quantity > 0)),
+    [products],
+  );
   const canShip = cartProducts.some((p) => p.canBeShipped);
+  const canCollectOnSite = cartProducts.length > 0 && cartProducts.every((p) => p.canBeCollectedOnSite);
 
   useEffect(() => {
     setShippingFee(calculateShippingFee(cartProducts, 'GR'));
-  }, [products]);
+    if (canCollectOnSite) {
+      setValue('deliveryMethodId', DeliveryMethod.Collect);
+    } else {
+      setValue('deliveryMethodId', DeliveryMethod.Ship);
+    }
+  }, [cartProducts, canShip, canCollectOnSite]);
 
-  if (!canShip) return null;
+  if (!cartProducts) {
+    return null;
+  }
+
+  const deliveryOptions: { value: DeliveryMethod; label: string }[] = [
+    { value: DeliveryMethod.Collect, label: t('Collect at venue') },
+    { value: DeliveryMethod.Ship, label: t('Delivery to your address.') },
+  ];
+
+  const handleSelectType = (type: DeliveryMethod) => {
+    if (type === deliveryMethodId) return;
+    setValue('deliveryMethodId', type);
+  };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>{t('Shipping Address')}</Text>
-      <Spacer spacing={16} />
-      <CustomField
-        style={styles.streetField}
-        label={t('Street')}
-        placeholder={t('Street')}
-        value={streetField.value}
-        onChangeText={streetField.onChange}
-        onBlur={streetField.onBlur}
-        isDisabled={false}
-        required
-      />
-      <Spacer spacing={16} />
-      <CustomField
-        style={styles.numberField}
-        label={t('No.')}
-        placeholder={t('No.')}
-        value={numberField.value}
-        onChangeText={numberField.onChange}
-        onBlur={numberField.onBlur}
-        isDisabled={false}
-        keyboardType="numeric"
-        required
-      />
-      <Spacer spacing={16} />
-      <CustomField
-        style={styles.postcodeField}
-        label={t('Postcode')}
-        placeholder={t('Postcode')}
-        value={postcodeField.value}
-        onChangeText={postcodeField.onChange}
-        onBlur={postcodeField.onBlur}
-        isDisabled={false}
-        keyboardType="numeric"
-        required
-      />
-      <Spacer spacing={16} />
-      <CustomField
-        style={styles.areaField}
-        label={t('Region')}
-        placeholder={t('Region')}
-        value={areaField.value}
-        onChangeText={areaField.onChange}
-        onBlur={areaField.onBlur}
-        isDisabled={false}
-        required
-      />
-      <Spacer spacing={16} />
-      <CustomField
-        label={t('City')}
-        placeholder={t('City')}
-        value={cityField.value}
-        onChangeText={cityField.onChange}
-        onBlur={cityField.onBlur}
-        isDisabled={false}
-        required
-      />
-      <Spacer spacing={16} />
-      <CustomField label={t('Country')} value={t('Greece')} required isDisabled/>
+    <>
+      {canShip && canCollectOnSite ? (
+        <View style={styles.container}>
+          <Text style={styles.title}>{t('Delivery method')}</Text>
+          <Spacer spacing={16} />
+          <View style={styles.deliveryContainer}>
+            {deliveryOptions.map((option, index) => (
+              <Pressable
+                key={option.value}
+                style={[styles.radioOption, index !== deliveryOptions.length - 1 && { paddingBottom: 16 }]}
+                onPress={() => handleSelectType(option.value)}
+              >
+                <RadioButton selected={deliveryMethodId === option.value} />
+                <Spacer spacing={8} horizontal />
+                <Text style={styles.radioLabel}>{option.label}</Text>
+              </Pressable>
+            ))}
+            {deliveryMethodId === DeliveryMethod.Ship ? (
+              <>
+                <Spacer spacing={16} />
+                <Text style={styles.subtitle}>{t('Shipping address')}</Text>
+                <Spacer spacing={16} />
+                <ShippingFields />
+              </>
+            ) : null}
+          </View>
+        </View>
+      ) : null}
+      {canShip && !canCollectOnSite ? (
+        <View style={styles.container}>
+          <Text style={styles.title}>{t('Shipping Address')}</Text>
+          <Spacer spacing={16} />
+          <ShippingFields />
+        </View>
+      ) : null}
       <Spacer spacing={24} />
-    </View>
+    </>
   );
 };
 
@@ -113,33 +102,15 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.extrabold,
     includeFontPadding: false,
   },
-  radioGroup: {
-    borderWidth: 1,
-    borderColor: Theme.colors.grey[600],
-    borderRadius: 8,
-    padding: 16,
+  subtitle: {
+    color: Theme.colors.darkBlue[900],
+    fontSize: Theme.fonts.fontSize.body1,
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    includeFontPadding: false,
   },
   radioOption: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  radioOuter: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: Theme.colors.grey[700],
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  radioOuterSelected: {
-    borderColor: Theme.colors.purple[500],
-  },
-  radioInner: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: Theme.colors.purple[500],
   },
   radioLabel: {
     color: Theme.colors.darkBlue[900],
@@ -147,39 +118,10 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.normal,
     includeFontPadding: false,
   },
-  radioLabelSelected: {
-    fontFamily: Theme.fonts.fontFamily.semibold,
-  },
-  infoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  infoBox: {
-    backgroundColor: Theme.colors.grey[300],
+  deliveryContainer: {
+    padding: 16,
     borderRadius: 8,
-    padding: 12,
-  },
-  infoText: {
-    color: Theme.colors.darkBlue[600],
-    fontSize: Theme.fonts.fontSize.body2,
-    fontFamily: Theme.fonts.fontFamily.normal,
-    includeFontPadding: false,
-    lineHeight: 20,
-  },
-  addressRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-  },
-  streetField: {
-    flex: 2,
-  },
-  numberField: {
-    flex: 1,
-  },
-  postcodeField: {
-    flex: 1,
-  },
-  areaField: {
-    flex: 2,
+    borderWidth: 1,
+    borderColor: Theme.colors.grey[600],
   },
 });

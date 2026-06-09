@@ -74,7 +74,7 @@ const ReservationScreen = ({ route }: any) => {
       firstName: firstName || '',
       lastName: lastName || '',
       countryCode: null,
-      deliveryMethod: null,
+      deliveryMethodId: null,
       shippingStreet: '',
       shippingNumber: '',
       shippingPostcode: '',

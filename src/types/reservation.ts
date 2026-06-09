@@ -276,7 +276,7 @@ export type ReservationFormValues = {
   firstName: string;
   lastName: string;
   email: string;
-  deliveryMethod: 'collect' | 'ship' | null;
+  deliveryMethodId: DeliveryMethod;
   shippingStreet: string;
   shippingNumber: string;
   shippingPostcode: string;
@@ -302,3 +302,8 @@ export type TicketPersonData = Record<number, Record<string, string | null | und
 
 export const PRODUCER_ID_OLYMPIACOS = 2538;
 export const PRODUCER_ID_KOK = 4420;
+
+export enum DeliveryMethod {
+  Collect = "2",
+  Ship = "3",
+}

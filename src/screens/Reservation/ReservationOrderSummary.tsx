@@ -18,9 +18,12 @@ import Divider from '@components/Divider';
 import TicketSummarySection from './TicketSummarySection';
 import ProductSummarySection from './ProductSummarySection';
 import ShippingSection from './ShippingSection';
+import DonationSection from './DonationSection';
+import CollectSection from './CollectSection';
 
 import { Theme } from '@theme';
 import { User } from '@types';
+import { DeliveryMethod } from '../../types/reservation';
 
 const SPRING = { damping: 20, stiffness: 180, overshootClamping: true } as const;
 
@@ -31,6 +34,7 @@ const ReservationOrderSummary = forwardRef<ActionSheetRef>((_, ref) => {
   const [bottomBarHeight, setBottomBarHeight] = useState(0);
   const currency = useReservationStore((state) => state.reservationData?.currency);
   const shippingFee = useReservationStore((state) => state.shippingFee);
+  const donationAmount = useReservationStore((state) => state.donationAmount);
   const shouldUpdateMobile = useReservationStore((state) => state.shouldUpdateUserMobile);
   const tickets = useReservationStore((state) => state.reservationData?.tickets);
   const products = useReservationStore((state) => state.products);
@@ -44,7 +48,7 @@ const ReservationOrderSummary = forwardRef<ActionSheetRef>((_, ref) => {
   const { mutate: updateUserData } = useMutation({
     mutationFn: (userData: Partial<User>) => updateUser(userData),
   });
-
+  const deliveryMethod = getValues('deliveryMethodId');
   // Bottom bar slide-in (show/hide API)
   const slideY = useSharedValue(400);
 
@@ -193,7 +197,9 @@ const ReservationOrderSummary = forwardRef<ActionSheetRef>((_, ref) => {
           {cartProducts.length > 0 ? (
             <ProductSummarySection products={cartProducts} currency={currency} onQuantityChange={setOptionQuantity} />
           ) : null}
+          {donationAmount ? <DonationSection donationAmount={donationAmount} currency={currency} /> : null}
           {canShip ? <ShippingSection shippingFee={shippingFee} currency={currency} /> : null}
+          {deliveryMethod === DeliveryMethod.Collect ? <CollectSection /> : null}
           <Spacer spacing={16} />
           <Divider />
           <Spacer spacing={16} />
