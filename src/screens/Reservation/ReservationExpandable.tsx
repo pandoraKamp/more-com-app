@@ -108,7 +108,7 @@ const ReservationExpandable = (props: ReservationExpandableProps) => {
                 <Text style={styles.title} numberOfLines={1}>
                   {priceListName} - <Text style={[styles.title, styles.italics]}>{discountName}</Text>
                 </Text>
-                {true ? (
+                {isNumbered ? (
                   <Text style={styles.subtitle} numberOfLines={1}>
                     {section} -{' '}
                     <Text style={styles.subtitle}>
