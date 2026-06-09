@@ -60,7 +60,7 @@ const ReservationEventDetails = () => {
       <Spacer spacing={16} />
       <Divider color={Theme.colors.grey[600]} />
       <Spacer spacing={8} />
-      <View style={styles.simpleRow}>
+      <View style={[styles.simpleRow, { paddingHorizontal: 2 }]}>
         <Text style={styles.ticketText}>{ticketNo > 1 ? t('Tickets') : t('Ticket')}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Text style={styles.ticketNoText}>{ticketNo}</Text>
@@ -86,6 +86,7 @@ const styles = StyleSheet.create({
   },
   simpleRow: {
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'space-between',
   },
   image: {
@@ -101,7 +102,7 @@ const styles = StyleSheet.create({
   },
   ticketText: {
     color: Theme.colors.darkBlue[900],
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.body1,
     fontFamily: Theme.fonts.fontFamily.normal,
     includeFontPadding: false,
   },

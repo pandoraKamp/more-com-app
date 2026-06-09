@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, Keyboard, Modal, Pressable, StyleSheet, TouchableWithoutFeedback, View } from 'react-native';
 
 import { Theme } from '@theme';
@@ -68,6 +68,10 @@ const DropdownField = ({
     onExpandedChange?.(false);
   };
 
+  useEffect(() => {
+    if (!editable && isExpanded) handleClose();
+  }, [editable]);
+
   return (
     <>
       <View ref={buttonRef} collapsable={false}>
@@ -99,7 +103,7 @@ const DropdownField = ({
 const createStyles = (isExpanded: boolean) =>
   StyleSheet.create({
     inputContainer: {
-      height: 48,
+      height: 40,
       borderWidth: 1,
       borderColor: isExpanded ? Theme.colors.purple[500] : Theme.colors.darkBlue[300],
       borderRadius: 8,

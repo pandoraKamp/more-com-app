@@ -125,7 +125,7 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
 const createStyles = (isFocused: boolean, errorText: string, isDisabled: boolean | undefined, height: number | undefined) =>
   StyleSheet.create({
     container: {
-      height: errorText ? 72 : height ?? 48,
+      height: errorText ? 64 : height ?? 40,
     },
     floatingLabel: {
       position: 'absolute',
@@ -139,7 +139,7 @@ const createStyles = (isFocused: boolean, errorText: string, isDisabled: boolean
       zIndex: 1,
     },
     inputContainer: {
-      height: height ?? 48,
+      height: height ?? 40,
       borderWidth: 1,
       borderColor: errorText
         ? Theme.colors.red[500]
@@ -152,21 +152,20 @@ const createStyles = (isFocused: boolean, errorText: string, isDisabled: boolean
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingVertical: Platform.OS === 'android' ? 2 : 12,
       paddingHorizontal: 12,
       backgroundColor: isDisabled ? Theme.colors.grey[200] : Theme.colors.white,
     },
     prefix: {
       color: Theme.colors.darkBlue[900],
       fontFamily: Theme.fonts.fontFamily.normal,
-      fontSize: Theme.fonts.fontSize.body2,
+      fontSize: Theme.fonts.fontSize.body1,
       marginRight: 4,
     },
     input: {
       flex: 1,
       color: isDisabled ? Theme.colors.darkBlue[300] : Theme.colors.darkBlue[900],
       fontFamily: Theme.fonts.fontFamily.normal,
-      fontSize: Theme.fonts.fontSize.body2,
+      fontSize: Theme.fonts.fontSize.body1,
       ...Platform.select({
         ios: {
           paddingTop: 0,
@@ -182,7 +181,7 @@ const createStyles = (isFocused: boolean, errorText: string, isDisabled: boolean
     placeholder: {
       color: Theme.colors.darkBlue[300],
       fontFamily: Theme.fonts.fontFamily.normal,
-      fontSize: Theme.fonts.fontSize.body2,
+      fontSize: Theme.fonts.fontSize.body1,
     },
     placeholderStar: {
       color: Theme.colors.red[500],

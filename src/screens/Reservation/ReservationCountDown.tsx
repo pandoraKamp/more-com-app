@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
     borderColor: Theme.colors.orange[500],
     flexDirection: 'row',
     alignItems: 'center',
-    width: 73,
+    width: 78,
   },
   containerUrgent: {
     backgroundColor: Theme.colors.red[50],

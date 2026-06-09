@@ -93,7 +93,7 @@ const createStyles = (mode: ColorSchemeName, isDisabled: boolean) =>
       textAlign: 'center',
       textAlignVertical: 'center',
       color: isDisabled ? Theme.colors.darkBlue[200] : Theme.colors.white,
-      fontSize: Theme.fonts.fontSize.body2,
+      fontSize: Theme.fonts.fontSize.body1,
       fontFamily: Theme.fonts.fontFamily.semibold,
       includeFontPadding: false,
       alignSelf: 'center',

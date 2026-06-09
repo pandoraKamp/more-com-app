@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Animated, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { useReservationStore } from '@store';
+
 import DropdownField from './DropdownField';
 import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
@@ -18,11 +20,10 @@ type CountryCodeDropdownProps = {
 
 const CountryCodeDropdown = ({ countryCodes, selected, onSelect, onDropdownOpen }: CountryCodeDropdownProps) => {
   const [search, setSearch] = useState('');
+  const isExpired = useReservationStore((state) => state.isExpired);
 
   const filtered = countryCodes.filter(
-    (c) =>
-      c.name.toLowerCase().includes(search.toLowerCase()) ||
-      c.prefix.includes(search),
+    (c) => c.name.toLowerCase().includes(search.toLowerCase()) || c.prefix.includes(search),
   );
 
   const expandedHeight = Math.min(filtered.length * 48 + 80, 320);
@@ -32,6 +33,7 @@ const CountryCodeDropdown = ({ countryCodes, selected, onSelect, onDropdownOpen 
       expandedWidth={240}
       expandedHeight={expandedHeight}
       onDropdownOpen={onDropdownOpen}
+      editable={!isExpired}
       expandedComponent={(close) => (
         <>
           <SearchBox
@@ -51,12 +53,11 @@ const CountryCodeDropdown = ({ countryCodes, selected, onSelect, onDropdownOpen 
                   close();
                 }}
               >
-                <Image source={{ uri: item.imageUrl }} style={styles.flag} />
+                <View style={styles.flagContainer}>
+                  <Image source={{ uri: item.imageUrl }} style={styles.flag} />
+                </View>
                 <Spacer spacing={8} horizontal />
                 <Text style={styles.optionText}>{`+${item.prefix}`}</Text>
-                {selected?.code === item.code ? (
-                  <MoreIcons name="check" size={18} color={Theme.colors.purple[500]} />
-                ) : null}
               </Pressable>
             ))}
           </ScrollView>
@@ -65,10 +66,9 @@ const CountryCodeDropdown = ({ countryCodes, selected, onSelect, onDropdownOpen 
     >
       {(_isExpanded, chevronRotation) => (
         <>
-          <Image
-            source={{ uri: selected?.imageUrl ?? 'https://flagcdn.com/w20/gr.png' }}
-            style={styles.flag}
-          />
+          <View style={styles.flagContainer}>
+            <Image source={{ uri: selected?.imageUrl ?? 'https://flagcdn.com/w80/gr.png' }} style={styles.flag} />
+          </View>
           <Spacer spacing={16} horizontal />
           <Animated.View style={{ transform: [{ rotate: chevronRotation }] }}>
             <MoreIcons name="chevron-down" size={24} color={Theme.colors.darkBlue[900]} />
@@ -80,15 +80,15 @@ const CountryCodeDropdown = ({ countryCodes, selected, onSelect, onDropdownOpen 
 };
 
 const styles = StyleSheet.create({
-  flag: {
+  flagContainer: {
     width: 20,
     height: 20,
     borderRadius: 10,
+    overflow: 'hidden',
   },
-  prefixText: {
-    color: Theme.colors.darkBlue[900],
-    fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body2,
+  flag: {
+    width: 25,
+    height: 20,
   },
   optionRow: {
     flexDirection: 'row',

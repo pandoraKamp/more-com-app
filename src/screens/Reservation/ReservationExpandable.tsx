@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
   title: {
     lineHeight: 24,
     fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.body1,
     color: Theme.colors.darkBlue[900],
   },
   italics: {
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.body1,
     color: Theme.colors.darkBlue[300],
   },
 });

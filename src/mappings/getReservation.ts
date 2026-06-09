@@ -233,6 +233,6 @@ export const mapCountryCodes = (raw: any[]): CountryCode[] => {
       code: c.code || c.Code || '',
       name: c.name || c.Name || '',
       prefix: c.prefix || c.Prefix || '',
-      imageUrl: `https://flagcdn.com/w20/${(c.code || c.Code || '').toLowerCase()}.png`,
+      imageUrl: `https://flagcdn.com/w80/${(c.code || c.Code || '').toLowerCase()}.png`,
     }));
 };

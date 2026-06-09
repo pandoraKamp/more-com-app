@@ -62,13 +62,13 @@ const styles = StyleSheet.create({
     width: 84,
   },
   title: {
-    fontSize: Theme.fonts.fontSize.body1,
-    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontSize: Theme.fonts.fontSize.h7,
+    fontFamily: Theme.fonts.fontFamily.extrabold,
     color: Theme.colors.darkBlue[900],
     textAlign: 'center',
   },
   subtitle: {
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.body1,
     fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.darkBlue[900],
     textAlign: 'center',
