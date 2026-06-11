@@ -16,9 +16,8 @@ import Divider from '@components/Divider';
 
 import { Theme } from '@theme';
 
-const LocationSearchScreen = ({ navigation, route }: any) => {
+const LocationSearchScreen = ({ navigation }: any) => {
   const t = useT();
-  const { redirectUrl = 'FiltersScreen' } = route?.params || {};
   const searchInputRef = useRef<TextInput>(null);
   const { venueAreas, venues } = useEventStore();
   const [searchPhrase, setSearchPhrase] = useState<string>(null);
@@ -85,7 +84,7 @@ const LocationSearchScreen = ({ navigation, route }: any) => {
       ...(venueSection.data.length > 0 ? [venueSection] : []),
     ];
 
-    setFilteredAreas(filtered);
+    setFilteredAreas(filtered as any);
   }, [searchPhrase, venueAreas, venues]);
 
   const getUserLocation = async () => {
@@ -180,7 +179,7 @@ const LocationSearchScreen = ({ navigation, route }: any) => {
 
   return (
     <Container containerStyle={styles.container}>
-      <Header title={t('Search location')} canGoBack={true} goBackDestination={redirectUrl} />
+      <Header title={t('Search location')} canGoBack={true} />
       <SearchBox
         ref={searchInputRef}
         searchPhrase={searchPhrase}
@@ -190,7 +189,7 @@ const LocationSearchScreen = ({ navigation, route }: any) => {
       />
       <Spacer spacing={16} />
       <Pressable
-        onPress={() => requestLocationPermission(getUserLocation)}
+        onPress={() => requestLocationPermission(getUserLocation, undefined, true)}
         style={({ pressed }) => [styles.locationContainer, pressed && { opacity: 0.6 }]}
       >
         <MoreIcons name="gps-1" size={24} color={Theme.colors.darkBlue[900]} />

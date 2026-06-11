@@ -39,7 +39,7 @@ const FiltersScreen = ({ navigation, route }: any) => {
   const selectedMapCategories = useEventStore((state) => state.selectedMapCategories);
   const setStoreSelectedMapCategories = useEventStore((state) => state.setSelectedMapCategories);
   const { handleSubmit, reset, watch, getValues, formState } = useFormContext();
-  const isMapScreen = redirectUrl === 'MapScreen';
+  const isMapScreen = redirectUrl === 'MapScreen' || redirectUrl === 'LocationSearchScreen';
   const [
     range,
     areas,

@@ -75,7 +75,7 @@ export const getMarkedDates = (range, screenWidth: number) => {
 
 export const onDayPress = (day: { dateString: string }, value, onChange) => {
   const selected = day.dateString;
-
+  if (dayjs(selected).isBefore(dayjs(), 'day')) return;
   if (!value?.startDate || (value?.startDate && value?.endDate)) {
     onChange({ startDate: selected, endDate: null });
   } else if (dayjs(selected).isBefore(dayjs(value.startDate))) {

@@ -1,44 +1,29 @@
-import { memo, useCallback } from 'react';
+import { memo } from 'react';
 import { useT } from '@transifex/react';
-import { useFormContext } from 'react-hook-form';
 import { useNavigation } from '@react-navigation/native';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { useEventStore, useUserStore } from '@store';
+import { useUserStore } from '@store';
 import { IconButton } from '@components/buttons';
 import { MoreIcons } from '@components/icons';
 import Spacer from '@components/Spacer';
 import { Theme } from '@theme';
 
 type SearchHeaderProps = {
-  redirectUrl?: string | boolean;
   opacity?: any;
   hasBackButton?: boolean;
   onPress: () => void;
 };
 
-const SearchHeader = ({ redirectUrl, hasBackButton = true, onPress, opacity }: SearchHeaderProps) => {
+const SearchHeader = ({ hasBackButton = true, onPress, opacity }: SearchHeaderProps) => {
   const navigation = useNavigation();
   const t = useT();
-  const { resetFilters } = useEventStore();
-  const { reset } = useFormContext();
   const { fontScale } = useUserStore();
 
-  const resetScreen = useCallback(() => {
-    reset();
-    resetFilters();
-  }, [reset, resetFilters]);
-
   const handleBack = () => {
-    if (redirectUrl) {
-      navigation.navigate(redirectUrl as never);
-      resetScreen();
-    } else {
-      // Check if we can go back in the current stack
-      if (navigation.canGoBack()) {
-        navigation.goBack();
-      }
+    if (navigation.canGoBack()) {
+      navigation.goBack();
     }
   };
 
@@ -100,5 +85,5 @@ const styles = StyleSheet.create({
 export default memo(
   SearchHeader,
   (prev, next) =>
-    prev.onPress === next.onPress && prev.redirectUrl === next.redirectUrl && prev.opacity === next.opacity,
+    prev.onPress === next.onPress && prev.opacity === next.opacity,
 );

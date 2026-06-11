@@ -10,36 +10,25 @@ import { MoreIcons } from '@components/icons';
 import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
+import { SEARCH_ROUTES } from '../../constants/routes';
 
 type MapScreenHeaderProps = {
-  redirectUrl?: string | boolean;
   onSearchPress: () => void;
 };
 
-const MapScreenHeader = ({ redirectUrl, onSearchPress }: MapScreenHeaderProps) => {
+const MapScreenHeader = ({ onSearchPress }: MapScreenHeaderProps) => {
   const navigation = useNavigation();
   const t = useT();
-  const { resetFilters } = useEventStore();
-  const { reset, formState } = useFormContext();
+  const { formState } = useFormContext();
   const { fontScale } = useUserStore();
   const selectedMapCategories = useEventStore((state) => state.selectedMapCategories);
 
-  const resetScreen = useCallback(() => {
-    reset();
-    resetFilters();
-  }, [reset, resetFilters]);
-
   const handleBack = useCallback(() => {
-    if (redirectUrl) {
-      navigation.navigate(redirectUrl as never);
-      resetScreen();
-    } else if (navigation.canGoBack()) {
-      navigation.goBack();
-    }
-  }, [redirectUrl, navigation, resetScreen]);
+    navigation.goBack();
+  }, [navigation]);
 
   const handleFiltersPress = useCallback(() => {
-    (navigation as any).navigate('FiltersScreen', { redirectUrl: 'MapScreen' });
+    (navigation as any).navigate(SEARCH_ROUTES.FILTERS_SCREEN, { redirectUrl: SEARCH_ROUTES.MAP_SCREEN });
   }, [navigation]);
 
   return (

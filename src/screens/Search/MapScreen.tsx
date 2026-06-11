@@ -8,16 +8,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useEventStore, useUserStore } from '@store';
 import { requestLocationPermission } from '../../helpers/permissions';
 import { useFilteredEvents } from '../../hooks/useFilterEvents';
-import { getNearbyVenues } from '../../helpers/locationUtils';
+import { useNearbyEvents } from '../../hooks/useNearbyEvents';
 
 import CustomMap from '@screens/Search/CustomMap';
 import MapsCarousel from './MapsCarousel';
 import MapScreenHeader from './MapScreenHeader';
 
 import { FORM_FIELDS, SORTING_VALUES } from '../../constants/search';
+import { SEARCH_ROUTES } from '../../constants/routes';
 
 const MapScreen = ({ navigation, route }: any) => {
-  const redirectUrl = route?.params?.redirectUrl;
   const selectedMapCategory = route?.params?.selectedMapCategory || null;
   const mapRef = useRef(null);
   const isProgrammaticScrollRef = useRef(false);
@@ -37,7 +37,7 @@ const MapScreen = ({ navigation, route }: any) => {
   const { getValues, formState, reset } = useFormContext();
   const [
     range,
-    userCoords,
+    ,
     selectedAreas,
     selectedAccessibility,
     hasSelectedParking,
@@ -58,11 +58,15 @@ const MapScreen = ({ navigation, route }: any) => {
     FORM_FIELDS.SORTING,
     FORM_FIELDS.SELECTED_TAGS,
   ]);
+  const { nearbyEvents } = useNearbyEvents();
   const nearbyVenueIds = useMemo(
-    () => (hasSelectedNearMe ? getNearbyVenues(venues.byId, venues.ids, userCoords, 200) : []),
-    [hasSelectedNearMe, userCoords, venues],
+    () => (hasSelectedNearMe ? nearbyEvents.map((e) => e.venueId) : []),
+    [hasSelectedNearMe, nearbyEvents],
   );
-  const areaFilter = useMemo(() => [...selectedAreas, ...selectedVenueIds], [selectedAreas, selectedVenueIds]);
+  const areaFilter = useMemo(
+    () => [...selectedAreas, ...selectedVenueIds, ...(hasSelectedNearMe ? nearbyVenueIds : [])],
+    [selectedAreas, selectedVenueIds, hasSelectedNearMe, nearbyVenueIds],
+  );
   const isAllEvents = selectedCategories.length === 0;
   // filteredEventIds: stable set of ALL category/filter-matching events (no viewport restriction).
   // This is passed to CustomMap so `points` (and therefore cluster counts) don't change on every pan.
@@ -196,8 +200,7 @@ const MapScreen = ({ navigation, route }: any) => {
     }
 
     const prev = prevAreaFilterRef.current;
-    const changed =
-      areaFilter.length !== prev.length || areaFilter.some((id, i) => id !== prev[i]);
+    const changed = areaFilter.length !== prev.length || areaFilter.some((id, i) => id !== prev[i]);
     prevAreaFilterRef.current = areaFilter;
 
     if (!changed || areaFilter.length === 0) return;
@@ -217,22 +220,48 @@ const MapScreen = ({ navigation, route }: any) => {
 
     if (matchingVenues.length === 0) return;
 
-    const coordinates = matchingVenues.map((v) => ({
-      latitude: Number(v.latitude),
-      longitude: Number(v.longitude),
-    }));
+    const coordinates = matchingVenues
+      .map((v) => ({ latitude: Number(v.latitude), longitude: Number(v.longitude) }))
+      .filter((c) => c.latitude >= 34.8 && c.latitude <= 42.0 && c.longitude >= 19.6 && c.longitude <= 29.7);
+
+    if (coordinates.length === 0) return;
 
     if (isScreenFocusedRef.current && mapRef.current) {
-      // Screen is visible — fit immediately.
-      (mapRef.current as any).fitToCoordinates(coordinates, {
-        edgePadding: { top: 120, right: 50, bottom: 80, left: 50 },
-        animated: true,
-      });
+      // Screen is visible — small delay to let any ongoing navigation transition settle.
+      setTimeout(() => {
+        if (isMountedRef.current && mapRef.current) {
+          (mapRef.current as any).fitToCoordinates(coordinates, {
+            edgePadding: { top: 120, right: 50, bottom: 80, left: 50 },
+            animated: true,
+          });
+        }
+      }, 300);
     } else {
       // Screen is off-screen — defer to next focus event.
       pendingAreaRegionRef.current = coordinates as any;
     }
   }, [areaFilter, isMapReady]);
+
+  // When "near me" is selected, fit the map to the nearby venue coordinates.
+  useEffect(() => {
+    if (!hasSelectedNearMe || !isMapReady || nearbyEvents.length === 0) return;
+    const coordinates = nearbyEvents
+      .map((e) => ({ latitude: e.latitude, longitude: e.longitude }))
+      .filter((c) => c.latitude >= 34.8 && c.latitude <= 42.0 && c.longitude >= 19.6 && c.longitude <= 29.7);
+    if (coordinates.length === 0) return;
+    if (isScreenFocusedRef.current && mapRef.current) {
+      setTimeout(() => {
+        if (isMountedRef.current && mapRef.current) {
+          (mapRef.current as any).fitToCoordinates(coordinates, {
+            edgePadding: { top: 120, right: 50, bottom: 80, left: 50 },
+            animated: true,
+          });
+        }
+      }, 1000);
+    } else {
+      pendingAreaRegionRef.current = coordinates as any;
+    }
+  }, [hasSelectedNearMe, nearbyEvents, isMapReady]);
 
   // Animate to user location when both map is ready AND location is obtained
   useEffect(() => {
@@ -314,7 +343,7 @@ const MapScreen = ({ navigation, route }: any) => {
     <View style={styles.container}>
       <View style={{ flex: 1 }}>
         <View style={[styles.headerWrapper, { top }]}>
-          <MapScreenHeader onSearchPress={() => navigation.navigate('SearchScreen')} redirectUrl={redirectUrl} />
+          <MapScreenHeader onSearchPress={() => navigation.navigate(SEARCH_ROUTES.SEARCH_SCREEN)} />
         </View>
         {isScreenReady ? (
           <CustomMap

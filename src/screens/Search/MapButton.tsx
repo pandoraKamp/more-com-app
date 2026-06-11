@@ -1,5 +1,5 @@
 import Spacer from '@components/Spacer';
-import { useNavigation } from '@react-navigation/native';
+import { StackActions, useNavigation } from '@react-navigation/native';
 import { useT } from '@transifex/react';
 import { StyleSheet, Text, Pressable, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -28,7 +28,7 @@ const MapButton = () => {
         },
         styles.mapButton,
       ]}
-      onPress={() => navigation.navigate('MapScreen' as never)}
+      onPress={() => navigation.dispatch(StackActions.push('MapScreen' as never))}
     >
       <MoreIcons name="location-marker" color={Theme.colors.white} size={24 * fontScale} />
       <Spacer spacing={2} horizontal />

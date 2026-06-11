@@ -1,3 +1,50 @@
+export const ROOT_ROUTES = {
+  APP: 'App',
+  ONBOARDING: 'Onboarding',
+};
+
+export const TAB_ROUTES = {
+  HOME_STACK: 'HomeStack',
+  FAVOURITES_STACK: 'FavouritesStack',
+  SEARCH_STACK: 'SearchStack',
+  ORDERS_STACK: 'OrdersStack',
+  PROFILE_STACK: 'ProfileStack',
+};
+
+export const COMMON_ROUTES = {
+  EVENT_DETAILS: 'EventDetails',
+  ORDER_DETAILS: 'OrderDetailsScreen',
+};
+
+export const HOME_ROUTES = {
+  HOME: 'Home',
+};
+
+export const ORDERS_ROUTES = {
+  ORDERS: 'Orders',
+};
+
+export const FAVOURITES_ROUTES = {
+  FAVOURITES: 'Favourites',
+};
+
+export const SEARCH_ROUTES = {
+  SEARCH: 'Search',
+  SEARCH_SCREEN: 'SearchScreen',
+  EXPLORE_SCREEN: 'ExploreScreen',
+  MAP_SCREEN: 'MapScreen',
+  FILTERS_SCREEN: 'FiltersScreen',
+  LOCATION_SEARCH: 'LocationSearchScreen',
+  REGION_SCREEN: 'RegionScreen',
+  VENUE_SCREEN: 'VenueScreen',
+};
+
+export const ONBOARDING_ROUTES = {
+  ONBOARDING_SCREEN: 'OnboardingScreen',
+  LOGIN_SCREEN: 'LoginScreen',
+  LOGIN: 'Login',
+};
+
 export const RESERVATION_ROUTES = {
   RESERVATION: 'ReservationScreen',
   SMART_CHECKOUT: 'SmartCheckoutScreen',

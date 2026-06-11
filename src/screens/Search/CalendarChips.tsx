@@ -1,6 +1,6 @@
 import dayjs, { Dayjs } from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
-import React, { Dispatch, SetStateAction, useCallback, useMemo } from 'react';
+import React, { Dispatch, SetStateAction, useCallback, useEffect, useMemo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useController, useFormContext } from 'react-hook-form';
 import { useT } from '@transifex/react';
@@ -19,6 +19,9 @@ const CalendarChips = (props: CalendarChipsProps) => {
   const {
     field: { value, onChange },
   } = useController({ name: 'selectedChipId', control });
+  const {
+    field: { value: rangeValue },
+  } = useController({ name: 'range', control });
   const t = useT();
 
   const date_chips = useMemo(
@@ -37,7 +40,7 @@ const CalendarChips = (props: CalendarChipsProps) => {
         id: 3,
         label: 'This week',
         range: {
-          startDate: dayjs().startOf('isoWeek').format('YYYY-MM-DD'),
+          startDate: dayjs().format('YYYY-MM-DD'),
           endDate: dayjs().endOf('isoWeek').format('YYYY-MM-DD'),
         },
       },
@@ -60,6 +63,15 @@ const CalendarChips = (props: CalendarChipsProps) => {
     ],
     [],
   );
+
+  useEffect(() => {
+    const match = date_chips.find(
+      chip =>
+        chip.range.startDate === rangeValue?.startDate &&
+        chip.range.endDate === rangeValue?.endDate,
+    );
+    onChange(match ? match.id : null);
+  }, [rangeValue]);
 
   const onPressChip = useCallback((item: any, isSelected: boolean) => {
     onChange(isSelected ? null : item.id);

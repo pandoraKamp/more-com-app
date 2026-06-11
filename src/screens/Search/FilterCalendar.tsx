@@ -17,7 +17,7 @@ type FilterCalendarProps = {};
 const FilterCalendar = (props: FilterCalendarProps) => {
   const [visibleMonth, setVisibleMonth] = useState(dayjs());
   const { width: screenWidth } = useWindowDimensions();
-  const { control, setValue } = useFormContext();
+  const { control } = useFormContext();
   const {
     field: { value, onChange },
   } = useController({ name: 'range', control });
@@ -36,7 +36,6 @@ const FilterCalendar = (props: FilterCalendarProps) => {
 
   const onDayPressHandler = useCallback(
     (day: { dateString: string }) => {
-      setValue('selectedChipId', null);
       onDayPress(day, value, onChange);
     },
     [value, onChange],
