@@ -142,7 +142,6 @@ export function isTicketPersonComplete(
   kokAgeFieldId?: string | undefined,
 ): boolean {
   const ageEligible = kokAgeFieldId ? isKokAgeEligible(ticketId, ticketPersonData, kokAgeFieldId) : true;
-  console.log(ticketPersonData, ticketPersonFormFields);
   for (const field of ticketPersonFormFields) {
     if (!field.required) continue;
     if (field.dataTypeCode === DataTypeCode.warningMessage) continue;

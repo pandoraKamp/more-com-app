@@ -56,7 +56,6 @@ const styles = StyleSheet.create({
   checkboxRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 48,
   },
   required: {
     color: Theme.colors.red[500],
