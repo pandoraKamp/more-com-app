@@ -118,11 +118,20 @@ export function useFilteredEvents({
         }
       }
 
-      // 2. Filter by selected areas
-      if (hasAreaFilter) {
-        //Check if event has multiple venues
-        if (event.venueIds && event.venueIds.length > 1) {
-          const hasMatch = event.venueIds.some((venueId) => {
+      // 2. Filter by location: area OR near me (union when both active).
+      // When only one is active it behaves as a strict filter; when both are active
+      // an event passes if it satisfies either condition.
+      if (hasAreaFilter || hasSelectedNearMe) {
+        const venueIdsToCheck: number[] =
+          (event as any).venueIds?.length > 0
+            ? (event as any).venueIds
+            : event.venueId
+              ? [event.venueId]
+              : [];
+
+        const matchesArea =
+          hasAreaFilter &&
+          venueIdsToCheck.some((venueId) => {
             const venue = venues.byId[venueId];
             if (!venue) return false;
             return (
@@ -132,18 +141,11 @@ export function useFilteredEvents({
               selectedAreaSet.has(venue.areaId)
             );
           });
-          if (!hasMatch) return false;
-        } else {
-          const venueId = event.venueId;
-          const venue = venues.byId[venueId];
-          if (!venue) return false;
-          const matchLocation =
-            selectedAreaSet.has(venue.area) ||
-            selectedAreaSet.has(venue.city) ||
-            selectedAreaSet.has(venue.id) ||
-            selectedAreaSet.has(venue.areaId);
-          if (!matchLocation) return false;
-        }
+
+        const matchesNearMe =
+          hasSelectedNearMe && venueIdsToCheck.some((vId) => nearbyVenueSet.has(vId));
+
+        if (!matchesArea && !matchesNearMe) return false;
       }
 
       // 3. Filter by category
@@ -156,15 +158,6 @@ export function useFilteredEvents({
         const eventSubIds = event.subCategoryIds || [];
         const hasMatch = eventSubIds.some((sid) => selectedSubCategorySet.has(sid));
         if (!hasMatch) return false;
-      }
-
-      // 5. Filter by nearby venues
-      if (hasSelectedNearMe) {
-        const ev = event as any;
-        const venueIdsToCheck: number[] =
-          ev.venueIds && ev.venueIds.length > 0 ? ev.venueIds : ev.venueId ? [ev.venueId] : [];
-        const isNearby = venueIdsToCheck.some((vId) => nearbyVenueSet.has(vId));
-        if (!isNearby) return false;
       }
 
       // 6. Filter by accessibility
