@@ -13,12 +13,14 @@ import { getMaxAllowedQty } from '../../helpers/reservationProducts';
 import Spacer from '@components/Spacer';
 import SecondaryButton from '@components/buttons/SecondaryButton';
 import { TagBadge, PriceRow, productPartStyles } from './ReservationProductParts';
-import { MoreIcons } from '@components/icons';
 import ReservationImageView from './ReservationImageView';
 import ReservationAgeVerificationSheet from './ReservationAgeVerificationSheet';
 
 import { Theme } from '@theme';
 import type { StoreProduct } from '../../types/reservation';
+import LottieIconButton from './LottieIconButton';
+
+const expandAnimation = require('../../../assets/animations/Expand.json');
 
 interface ReservationProductSheetProps {
   item: StoreProduct;
@@ -120,9 +122,13 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
                 <TagBadge key={tags[0]} kind={tags[0]} />
               </View>
             ) : null}
-            <Pressable style={styles.enlargeIcon} onPress={() => setShowImage(true)}>
-              <MoreIcons name={'enlarge'} size={24} />
-            </Pressable>
+            <LottieIconButton
+              source={expandAnimation}
+              onPress={() => setShowImage(true)}
+              size={24}
+              triggerOnFinish
+              style={styles.enlargeIcon}
+            />
           </View>
           <Spacer spacing={16} />
           <Text style={productPartStyles.productName} numberOfLines={1}>

@@ -1,15 +1,21 @@
 import React from 'react';
 import { useT } from '@transifex/react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { getMaxAllowedQty, getMinQty } from '../../helpers/reservationProducts';
 
 import Spacer from '@components/Spacer';
 import Divider from '@components/Divider';
-import { IconButton } from '@components/buttons';
+import LottieIconButton from './LottieIconButton';
 
 import { Theme } from '@theme';
 import { StoreProduct } from '../../types/reservation';
+
+const minusActive = require('../../../assets/animations/Minus_animation.json');
+const minusDisabled = require('../../../assets/animations/Minus_disabled.json');
+const plusActive = require('../../../assets/animations/Plus animation.json');
+const plusDisabled = require('../../../assets/animations/Plus_disabled.json');
+const binAnimation = require('../../../assets/animations/Bin.json');
 
 type ProductSummarySectionProps = {
   products: StoreProduct[];
@@ -69,36 +75,30 @@ const ProductSummarySection = ({ products, currency, onQuantityChange }: Product
                 <Spacer spacing={8} />
                 <View style={styles.simpleRow}>
                   <View style={styles.stepper}>
-                    <Pressable
-                      onPress={() => {
-                        if (entry.quantity > minQty) {
-                          onQuantityChange(product.id, entry.optionId, entry.quantity - 1);
-                        }
-                      }}
+                    <LottieIconButton
+                      source={entry.quantity <= minQty ? minusDisabled : minusActive}
+                      onPress={() => onQuantityChange(product.id, entry.optionId, entry.quantity - 1)}
+                      disabled={entry.quantity <= minQty}
+                      size={24}
                       style={styles.stepperButton}
-                    >
-                      <Text style={[styles.stepperText, entry.quantity <= minQty ? styles.disabled : {}]}>-</Text>
-                    </Pressable>
+                    />
                     <View style={styles.stepperValue}>
                       <Text style={styles.stepperText}>{entry.quantity}</Text>
                     </View>
-                    <Pressable
-                      onPress={() => {
-                        if (entry.quantity < maxQty) {
-                          onQuantityChange(product.id, entry.optionId, entry.quantity + 1);
-                        }
-                      }}
+                    <LottieIconButton
+                      source={entry.quantity >= maxQty ? plusDisabled : plusActive}
+                      onPress={() => onQuantityChange(product.id, entry.optionId, entry.quantity + 1)}
+                      disabled={entry.quantity >= maxQty}
+                      size={32}
                       style={[styles.stepperButton, styles.stepperButtonRight]}
-                    >
-                      <Text style={[styles.stepperText, entry.quantity >= maxQty ? styles.disabled : {}]}>+</Text>
-                    </Pressable>
+                    />
                   </View>
                   <Spacer spacing={16} horizontal />
-                  <IconButton
-                    size={32}
-                    name={'bin'}
-                    color={Theme.colors.darkBlue[900]}
+                  <LottieIconButton
+                    source={binAnimation}
                     onPress={() => handleRemoveProduct(product.id, entry.optionId)}
+                    size={24}
+                    triggerOnFinish
                   />
                 </View>
                 {entryIndex < product.optionQuantities.length - 1 && <Spacer spacing={12} />}
@@ -141,8 +141,8 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   stepperButton: {
-    paddingVertical: 8,
-    paddingHorizontal: 15,
+    width: 40,
+    height: 40,
     alignItems: 'center',
     justifyContent: 'center',
     borderRightWidth: 1,
@@ -154,15 +154,12 @@ const styles = StyleSheet.create({
   },
   stepperText: {
     fontSize: Theme.fonts.fontSize.body1,
-    fontFamily: Theme.fonts.fontFamily.normal,
+    fontFamily: Theme.fonts.fontFamily.semibold,
     color: Theme.colors.darkBlue[900],
   },
   stepperValue: {
     flex: 1,
     alignItems: 'center',
-  },
-  disabled: {
-    color: Theme.colors.darkBlue[300],
   },
 });
 
