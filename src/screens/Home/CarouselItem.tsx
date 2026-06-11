@@ -5,6 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 
 import CarouselItemSkeleton from './CarouselItemSkeleton';
 import { useUserStore } from '@store';
+import { COMMON_ROUTES } from '../../constants/routes';
 
 const CarouselItem = memo(
   ({
@@ -34,7 +35,7 @@ const CarouselItem = memo(
       if (isCarouselDragging) return;
       onBannerClick?.(eventTitle, url);
       setCurrentUrl(url);
-      navigation.navigate('EventDetails');
+      navigation.navigate(COMMON_ROUTES.EVENT_DETAILS);
     };
 
     const handleLoadEnd = useCallback(() => {

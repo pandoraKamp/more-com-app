@@ -1,5 +1,6 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { FormProvider, useForm } from 'react-hook-form';
 
 import HomeScreen from '../screens/Home/HomeScreen';
 import EventDetailsScreen from '../screens/Home/EventDetailsScreen';
@@ -8,22 +9,67 @@ import SmartCheckoutScreen from '@screens/SmartCheckout/SmartCheckoutScreen';
 import OrderDetailsScreen from '@screens/OrderDetails/OrderDetailsScreen';
 import Notifications from '@screens/Profile/Settings/NotificationsScreen';
 import NotificationDetailsScreen from '@screens/Profile/Settings/NotificationDetailsScreen';
+import ExploreScreen from '@screens/Search/ExploreScreen';
+import MapScreen from '@screens/Search/MapScreen';
+import FiltersScreen from '@screens/Search/FiltersScreen';
+import LocationSearchScreen from '@screens/Search/LocationSearchScreen';
+import RegionScreen from '@screens/Search/RegionScreen';
+import VenueScreen from '@screens/Search/VenueScreen';
+import SearchScreen from '@screens/Search/SearchScreen';
 
-import { PROFILE_ROUTES, RESERVATION_ROUTES } from '../constants/routes';
+import { PROFILE_ROUTES, RESERVATION_ROUTES, HOME_ROUTES, COMMON_ROUTES, SEARCH_ROUTES } from '../constants/routes';
+import { SORTING_VALUES } from '../constants/search';
 
 const Stack = createNativeStackNavigator();
 
 const HomeStack = () => {
+  const methods = useForm({
+    defaultValues: {
+      range: { startDate: null, endDate: null },
+      selectedChipId: null,
+      selectedAreas: [],
+      selectedVenueIds: [],
+      selectedNearMe: false,
+      userCoords: { altitude: null, latitude: null },
+      selectedAccessibility: {
+        hasWheelchair: false,
+        hasRestroom: false,
+        hasRamps: false,
+        hasEmergencyExits: false,
+        hasElevator: false,
+        hasParking: false,
+        hasHearingAid: false,
+        hasVisualAid: false,
+        hasCompanion: false,
+        hasServiceDogsAllowed: false,
+        hasSubtitles: false,
+      },
+      hasSelectedParking: null,
+      hasSelectedSeats: null,
+      sorting: SORTING_VALUES.POPULARITY,
+      selectedTags: [],
+    },
+  });
+
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="Home" component={HomeScreen} options={{ animation: 'none' }} />
-      <Stack.Screen name="EventDetails" component={EventDetailsScreen} options={{ animation: 'none' }} />
-      <Stack.Screen name={RESERVATION_ROUTES.RESERVATION} component={ReservationScreen} options={{ animation: 'none' }} />
-      <Stack.Screen name={RESERVATION_ROUTES.SMART_CHECKOUT} component={SmartCheckoutScreen} options={{ animation: 'none' }} />
-      <Stack.Screen name="OrderDetailsScreen" component={OrderDetailsScreen} options={{ animation: 'none' }} />
-      <Stack.Screen name={PROFILE_ROUTES.NOTIFICATIONS} component={Notifications} options={{ animation: 'none' }} />
-      <Stack.Screen name={PROFILE_ROUTES.NOTIFICATION_DETAILS} component={NotificationDetailsScreen} options={{ animation: 'none' }} />
-    </Stack.Navigator>
+    <FormProvider {...methods}>
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        <Stack.Screen name={HOME_ROUTES.HOME} component={HomeScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={COMMON_ROUTES.EVENT_DETAILS} component={EventDetailsScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={RESERVATION_ROUTES.RESERVATION} component={ReservationScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={RESERVATION_ROUTES.SMART_CHECKOUT} component={SmartCheckoutScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={COMMON_ROUTES.ORDER_DETAILS} component={OrderDetailsScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={PROFILE_ROUTES.NOTIFICATIONS} component={Notifications} options={{ animation: 'none' }} />
+        <Stack.Screen name={PROFILE_ROUTES.NOTIFICATION_DETAILS} component={NotificationDetailsScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={SEARCH_ROUTES.EXPLORE_SCREEN} component={ExploreScreen} options={{ animation: 'none', gestureEnabled: false }} />
+        <Stack.Screen name={SEARCH_ROUTES.MAP_SCREEN} component={MapScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={SEARCH_ROUTES.FILTERS_SCREEN} component={FiltersScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={SEARCH_ROUTES.LOCATION_SEARCH} component={LocationSearchScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={SEARCH_ROUTES.REGION_SCREEN} component={RegionScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={SEARCH_ROUTES.VENUE_SCREEN} component={VenueScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={SEARCH_ROUTES.SEARCH_SCREEN} component={SearchScreen} options={{ animation: 'none' }} />
+      </Stack.Navigator>
+    </FormProvider>
   );
 };
 

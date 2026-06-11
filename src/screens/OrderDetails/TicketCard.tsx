@@ -19,6 +19,7 @@ import GovBarcode from './GovBarcode';
 import { Theme } from '@theme';
 import { OrderTicket } from '../../types/orderDetails';
 import { ORDER_STATUS } from '../../constants/orderDetails';
+import { COMMON_ROUTES, TAB_ROUTES } from '../../constants/routes';
 
 const placeholder = require('../../../assets/images/barcode_placeholder.png');
 const gov_placeholder = require('../../../assets/images/gov_verfication.png');
@@ -55,11 +56,11 @@ const TicketCard = ({
             }`;
             setCurrentUrl(eventUrl);
             if (isAuthenticated) {
-              navigation.push('EventDetails');
+              navigation.push(COMMON_ROUTES.EVENT_DETAILS);
             } else {
               // For unauthenticated users, navigate through HomeStack which has EventDetails
-              navigation.navigate('HomeStack', {
-                screen: 'EventDetails',
+              navigation.navigate(TAB_ROUTES.HOME_STACK, {
+                screen: COMMON_ROUTES.EVENT_DETAILS,
                 params: { url: eventUrl },
               });
             }

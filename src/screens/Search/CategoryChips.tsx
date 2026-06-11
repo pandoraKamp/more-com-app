@@ -1,13 +1,16 @@
-import { IconButton } from '@components/buttons';
-import Spacer from '@components/Spacer';
-import { useNavigation } from '@react-navigation/native';
-import { useEventStore, useUserStore } from '@store';
-import { Theme } from '@theme';
-import { useT } from '@transifex/react';
-import { CATEGORIES, CATEGORY_TILE_IMAGES, CATEGORY_TILE_TITLES } from '../../constants/search';
 import React, { memo, useCallback, useMemo, useRef, useState, useEffect } from 'react';
-import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Image, Pressable, StyleSheet, Text } from 'react-native';
+import { useT } from '@transifex/react';
+import { useNavigation } from '@react-navigation/native';
+
+import { useEventStore, useUserStore } from '@store';
+
+import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
+
+import { Theme } from '@theme';
+import { CATEGORIES, CATEGORY_TILE_IMAGES, CATEGORY_TILE_TITLES } from '../../constants/search';
+import { SEARCH_ROUTES } from '../../constants/routes';
 
 // Memoized chip component to prevent unnecessary re-renders
 const ChipItem = memo(({ subCategoryId, isSelected, isAllEvents, name, categoryName, onPress }: any) => {
@@ -167,7 +170,7 @@ const CategoryChips = (props) => {
       setSelectedCategory(subCategoryId);
 
       // Push navigation with the previous category stored
-      (navigation as any).push('ExploreScreen', {
+      (navigation as any).push(SEARCH_ROUTES.EXPLORE_SCREEN, {
         previousCategory: currentCategory,
         newCategory: subCategoryId,
       });

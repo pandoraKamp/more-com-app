@@ -36,7 +36,7 @@ import ProfileBottomNavigationButton from '@screens/Profile/ProfileBottomNavigat
 import UpdateModal from '@screens/Home/UpdateModal';
 
 // Constants
-import { PROFILE_ROUTES } from '../constants/routes';
+import { PROFILE_ROUTES, TAB_ROUTES, HOME_ROUTES, ORDERS_ROUTES, FAVOURITES_ROUTES, COMMON_ROUTES, ONBOARDING_ROUTES, SEARCH_ROUTES } from '../constants/routes';
 
 const Stack = createNativeStackNavigator();
 
@@ -72,7 +72,7 @@ export const AuthenticatedNavigator = ({ isAuthenticated, children, tabName }) =
       ) : (
         <>
           <Stack.Screen
-            name="Login"
+            name={ONBOARDING_ROUTES.LOGIN}
             children={() => <LoginPromptScreen tabName={tabName} />}
             options={{ animation: 'none' }}
           />
@@ -98,7 +98,7 @@ export const AuthenticatedNavigator = ({ isAuthenticated, children, tabName }) =
             options={{ animation: 'none' }}
           />
           <Stack.Screen name={PROFILE_ROUTES.HELP_CENTER} component={HelpCenter} options={{ animation: 'none' }} />
-          <Stack.Screen name={'OrderDetailsScreen'} component={OrderDetailsScreen} options={{ animation: 'none' }} />
+          <Stack.Screen name={COMMON_ROUTES.ORDER_DETAILS} component={OrderDetailsScreen} options={{ animation: 'none' }} />
         </>
       )}
     </Stack.Navigator>
@@ -109,13 +109,13 @@ export const AuthenticatedNavigator = ({ isAuthenticated, children, tabName }) =
 const getInitialRouteForTab = (tabName: string): string => {
   switch (tabName) {
     case 'Orders':
-      return 'Orders';
+      return ORDERS_ROUTES.ORDERS;
     case 'Favourites':
-      return 'Favourites';
+      return FAVOURITES_ROUTES.FAVOURITES;
     case 'Profile':
       return PROFILE_ROUTES.PROFILE;
     default:
-      return 'Login';
+      return ONBOARDING_ROUTES.LOGIN;
   }
 };
 
@@ -145,11 +145,11 @@ export default function MainNavigator() {
       const mainTabState = appRoute?.state;
       if (!mainTabState) return;
 
-      const ordersRouteIndex = mainTabState.routes.findIndex((r: any) => r.name === 'OrdersStack');
+      const ordersRouteIndex = mainTabState.routes.findIndex((r: any) => r.name === TAB_ROUTES.ORDERS_STACK);
       if (ordersRouteIndex === -1) return;
 
       // Determine the correct root screen based on new auth state
-      const rootScreen = isAuthenticated ? 'Orders' : 'Login';
+      const rootScreen = isAuthenticated ? ORDERS_ROUTES.ORDERS : ONBOARDING_ROUTES.LOGIN;
 
       // Reset the entire navigation state with OrdersStack reset to root screen
       navigationRef.dispatch(
@@ -162,7 +162,7 @@ export default function MainNavigator() {
                 state: {
                   ...appR.state,
                   routes: appR.state.routes.map((r: any) => {
-                    if (r.name === 'OrdersStack') {
+                    if (r.name === TAB_ROUTES.ORDERS_STACK) {
                       return {
                         ...r,
                         state: {
@@ -197,17 +197,17 @@ export default function MainNavigator() {
   }, []);
 
   const tabBarVisibility = (route, isAuthenticated) => {
-    const routeName = getFocusedRouteNameFromRoute(route) ?? 'Home';
+    const routeName = getFocusedRouteNameFromRoute(route) ?? HOME_ROUTES.HOME;
     if (
-      routeName === 'Profile' ||
-      routeName === 'Home' ||
+      routeName === PROFILE_ROUTES.PROFILE ||
+      routeName === HOME_ROUTES.HOME ||
       routeName === 'HomeScreen' ||
-      routeName === 'Search' ||
-      routeName === 'ExploreScreen' ||
-      routeName === 'Orders' ||
-      routeName === 'Favourites' ||
-      routeName === 'Login' ||
-      routeName === 'LoginErrorScreen' ||
+      routeName === SEARCH_ROUTES.SEARCH ||
+      routeName === SEARCH_ROUTES.EXPLORE_SCREEN ||
+      routeName === ORDERS_ROUTES.ORDERS ||
+      routeName === FAVOURITES_ROUTES.FAVOURITES ||
+      routeName === ONBOARDING_ROUTES.LOGIN ||
+      routeName === PROFILE_ROUTES.LOGIN_ERROR ||
       (routeName === 'MyProfile' && !isAuthenticated) ||
       (routeName === 'SettingsLandingScreen' && !isAuthenticated)
     ) {
@@ -220,7 +220,7 @@ export default function MainNavigator() {
     <>
       <Tab.Navigator
         id="MainTabs"
-        initialRouteName="Home"
+        initialRouteName={HOME_ROUTES.HOME}
         screenOptions={({ route }) => ({
           tabBarHideOnKeyboard: true,
           // Freeze inactive screens to prevent ScreenStack.onUpdate crashes on Android
@@ -242,7 +242,7 @@ export default function MainNavigator() {
         })}
       >
         <Tab.Screen
-          name="HomeStack"
+          name={TAB_ROUTES.HOME_STACK}
           component={HomeStack}
           options={{
             title: t('Home'),
@@ -254,26 +254,26 @@ export default function MainNavigator() {
               e.preventDefault();
 
               // Emit event immediately for responsive feedback
-              navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: 'HomeStack' });
+              navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: TAB_ROUTES.HOME_STACK });
 
               // Defer expensive state inspection and navigation to next animation frame
               // This prevents UI lag by moving the work off the critical render path
               requestAnimationFrame(() => {
                 try {
                   const state = navigation.getState();
-                  const homeRoute = state?.routes?.find((r: any) => r.name === 'HomeStack');
+                  const homeRoute = state?.routes?.find((r: any) => r.name === TAB_ROUTES.HOME_STACK);
                   const homeStackRoutes = homeRoute?.state?.routes;
                   const hasMultipleScreens = homeStackRoutes && homeStackRoutes.length > 1;
 
                   // Always navigate to ensure tab switches, but reset to Home if needed
-                  safeNavigate(navigation, 'HomeStack', hasMultipleScreens ? { screen: 'Home' } : undefined, {
+                  safeNavigate(navigation, TAB_ROUTES.HOME_STACK, hasMultipleScreens ? { screen: HOME_ROUTES.HOME } : undefined, {
                     skipFocusCheck: true,
                   });
                 } catch (error) {
                   console.error('Error in home tab navigation:', error);
                   // Fallback: attempt basic navigation
                   try {
-                    navigation.navigate('HomeStack');
+                    navigation.navigate(TAB_ROUTES.HOME_STACK);
                   } catch (fallbackError) {
                     console.error('Fallback navigation failed:', fallbackError);
                   }
@@ -283,7 +283,7 @@ export default function MainNavigator() {
           })}
         />
         <Tab.Screen
-          name="FavouritesStack"
+          name={TAB_ROUTES.FAVOURITES_STACK}
           component={FavouritesStack}
           options={{
             title: t('Favourites'),
@@ -297,16 +297,16 @@ export default function MainNavigator() {
           })}
         />
         <Tab.Screen
-          name="SearchStack"
+          name={TAB_ROUTES.SEARCH_STACK}
           component={SearchStack}
           listeners={({ navigation, route }) => ({
             tabPress: (e) => {
               e.preventDefault();
               safeNavigate(
                 navigation,
-                'SearchStack',
+                TAB_ROUTES.SEARCH_STACK,
                 {
-                  screen: 'Search',
+                  screen: SEARCH_ROUTES.SEARCH,
                 },
                 { skipFocusCheck: true },
               );
@@ -319,7 +319,7 @@ export default function MainNavigator() {
           }}
         />
         <Tab.Screen
-          name="OrdersStack"
+          name={TAB_ROUTES.ORDERS_STACK}
           component={OrdersStack}
           options={{
             title: t('Orders'),
@@ -332,14 +332,14 @@ export default function MainNavigator() {
 
               // Get current navigation state
               const state = navigation.getState();
-              const ordersRouteIndex = state.routes.findIndex((r: any) => r.name === 'OrdersStack');
+              const ordersRouteIndex = state.routes.findIndex((r: any) => r.name === TAB_ROUTES.ORDERS_STACK);
               const ordersRoute = state.routes[ordersRouteIndex];
               const ordersStackRoutes = ordersRoute?.state?.routes;
               const ordersStackIndex = ordersRoute?.state?.index ?? 0;
               const currentRoute = ordersStackRoutes?.[ordersStackIndex];
 
               // Determine the correct root screen based on auth state
-              const rootScreen = isAuthenticated ? 'Orders' : 'Login';
+              const rootScreen = isAuthenticated ? ORDERS_ROUTES.ORDERS : ONBOARDING_ROUTES.LOGIN;
 
               // Check if we need to reset:
               // 1. No routes in stack yet
@@ -379,7 +379,7 @@ export default function MainNavigator() {
           })}
         />
         <Tab.Screen
-          name="ProfileStack"
+          name={TAB_ROUTES.PROFILE_STACK}
           component={ProfileStack}
           options={{
             title: t('Profile'),
@@ -388,7 +388,7 @@ export default function MainNavigator() {
           listeners={({ navigation }: any) => ({
             tabPress: (e: any) => {
               const state = navigation.getState();
-              const profileRoute = state.routes.find((r: any) => r.name === 'ProfileStack');
+              const profileRoute = state.routes.find((r: any) => r.name === TAB_ROUTES.PROFILE_STACK);
 
               // Check if we're currently NOT on the Profile root screen
               // This handles:
@@ -407,7 +407,7 @@ export default function MainNavigator() {
                 // Navigate to ProfileStack and reset to Profile screen using safe navigation
                 safeNavigate(
                   navigation,
-                  'ProfileStack',
+                  TAB_ROUTES.PROFILE_STACK,
                   {
                     screen: PROFILE_ROUTES.PROFILE,
                   },
@@ -415,7 +415,7 @@ export default function MainNavigator() {
                 );
               }
 
-              navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: 'ProfileStack' });
+              navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: TAB_ROUTES.PROFILE_STACK });
             },
           })}
         />

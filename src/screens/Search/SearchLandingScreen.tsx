@@ -19,6 +19,7 @@ import FilterChips from '@screens/Search/FilterChips';
 import { Theme } from '@theme';
 import { SearchTileEntity } from '../../types/events';
 import { CATEGORIES } from '../../constants/search';
+import { COMMON_ROUTES, SEARCH_ROUTES } from '../../constants/routes';
 
 const SearchLandingScreen = () => {
   const t = useT();
@@ -44,11 +45,11 @@ const SearchLandingScreen = () => {
 
   const handleNavigateToVenue = useCallback((url: string) => {
     setCurrentUrl(url);
-    navigation.navigate('EventDetails');
+    navigation.navigate(COMMON_ROUTES.EVENT_DETAILS);
   }, []);
 
   const handleNavigateToCategory = useCallback((categoryId: string) => {
-    navigation.navigate('ExploreScreen', { redirectUrl: 'Search' });
+    navigation.navigate(SEARCH_ROUTES.EXPLORE_SCREEN, { redirectUrl: SEARCH_ROUTES.SEARCH });
     setSelectedCategory(categoryId);
   }, []);
 
@@ -60,21 +61,21 @@ const SearchLandingScreen = () => {
       if (tags.length > 0) {
         setSelectedTags(tags);
         setSelectedCategory('all');
-        navigation.navigate('ExploreScreen', { redirectUrl: 'Search' });
+        navigation.navigate(SEARCH_ROUTES.EXPLORE_SCREEN, { redirectUrl: SEARCH_ROUTES.SEARCH });
       } else if (areaIds.length > 0) {
         setSelectedCities(areaIds);
         setSelectedCategory('all');
-        navigation.navigate('ExploreScreen', { redirectUrl: 'Search' });
+        navigation.navigate(SEARCH_ROUTES.EXPLORE_SCREEN, { redirectUrl: SEARCH_ROUTES.SEARCH });
       } else if (categoryId) {
         setSelectedCategory(categoryId);
         if (subCategoryIds.length > 0) {
           setSelectedSubCategoryIds(subCategoryIds);
         }
-        navigation.navigate('ExploreScreen', { redirectUrl: 'Search' });
+        navigation.navigate(SEARCH_ROUTES.EXPLORE_SCREEN, { redirectUrl: SEARCH_ROUTES.SEARCH });
       } else if (subCategoryIds.length > 0) {
         setSelectedSubCategoryIds(subCategoryIds);
         setSelectedCategory('all');
-        navigation.navigate('ExploreScreen', { redirectUrl: 'Search' });
+        navigation.navigate(SEARCH_ROUTES.EXPLORE_SCREEN, { redirectUrl: SEARCH_ROUTES.SEARCH });
       }
     },
     [navigation, setSelectedCategory, setSelectedTags, setSelectedCities, setSelectedSubCategoryIds],
@@ -93,7 +94,7 @@ const SearchLandingScreen = () => {
       return (
         <>
           <View style={{ paddingHorizontal: 16 }}>
-            <SearchHeader onPress={() => navigation.navigate('SearchScreen')} hasBackButton={false} />
+            <SearchHeader onPress={() => navigation.navigate(SEARCH_ROUTES.SEARCH_SCREEN)} hasBackButton={false} />
           </View>
           {selectedCountry === 'GR' && (
             <>

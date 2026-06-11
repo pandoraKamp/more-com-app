@@ -9,6 +9,7 @@ import { useIsFocused } from '@react-navigation/native';
 import { useUserStore } from '@store';
 
 import NotificationsPremissions from './NotificationsPermissions';
+import { ONBOARDING_ROUTES } from '../../constants/routes';
 
 import { Theme } from '@theme';
 import Spacer from '@components/Spacer';
@@ -45,7 +46,7 @@ const OnboardingScreen = ({ navigation }) => {
 
   // ActionSheet onClose will run after it's fully closed
   const handleActionSheetClose = () => {
-    navigation.navigate('LoginScreen');
+    navigation.navigate(ONBOARDING_ROUTES.LOGIN_SCREEN);
   };
 
   useEffect(() => {

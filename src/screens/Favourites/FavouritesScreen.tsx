@@ -21,6 +21,7 @@ import Spacer from '@components/Spacer';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 import { HomeToastTypes } from '../../constants/toast';
 import { Theme } from '@theme';
+import { SEARCH_ROUTES } from '../../constants/routes';
 
 const Separator = () => <Spacer spacing={8} />;
 
@@ -67,10 +68,7 @@ const FavouritesScreen = ({ navigation }) => {
 
   const handleNavigation = useCallback(() => {
     setSelectedCategory('all');
-    navigation.navigate('SearchStack', {
-      screen: 'ExploreScreen',
-      params: { redirectUrl: 'FavouritesStack' },
-    });
+    navigation.navigate(SEARCH_ROUTES.EXPLORE_SCREEN);
   }, [navigation, setSelectedCategory]);
 
   const EmptyState = useCallback(() => <FavouritesEmptyState onPress={handleNavigation} />, [handleNavigation]);

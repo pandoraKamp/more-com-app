@@ -8,6 +8,7 @@ import { IconButton } from '@components/buttons';
 import { useAuthStore } from '@store';
 
 import { Theme } from '@theme';
+import { ORDERS_ROUTES, TAB_ROUTES, HOME_ROUTES } from '../../constants/routes';
 
 const OrderDetailsHeader = ({
   title,
@@ -38,13 +39,13 @@ const OrderDetailsHeader = ({
         index: 0,
         routes: [
           {
-            name: 'Orders',
+            name: ORDERS_ROUTES.ORDERS,
           },
         ],
       });
     } else {
       // For unauthenticated users, navigate to Home tab since Orders screen requires auth
-      navigation.navigate('HomeStack' as any, { screen: 'Home' });
+      navigation.navigate(TAB_ROUTES.HOME_STACK as any, { screen: HOME_ROUTES.HOME });
     }
   };
 

@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import dayjs from 'dayjs';
-import { useNavigation } from '@react-navigation/native';
+import { StackActions, useNavigation } from '@react-navigation/native';
 import Config from 'react-native-config';
 import { useT } from '@transifex/react';
 
@@ -13,6 +13,7 @@ import { MoreIcons } from '@components/icons';
 import OrderListItemRow from '@screens/Orders/OrderListItemRow';
 
 import { Theme } from '@theme';
+import { COMMON_ROUTES } from '../../constants/routes';
 
 const placeholderImage = require('../../../assets/images/placeholder.png');
 
@@ -34,7 +35,7 @@ const ReservationEventDetails = () => {
   const handlePress = () => {
     if (playUrl) {
       setCurrentUrl(`${Config.MINI_SITE_URL}${playUrl}`);
-      navigation.push('EventDetails');
+      navigation.dispatch(StackActions.push(COMMON_ROUTES.EVENT_DETAILS));
     }
   };
   const formatDate = (date: string, format: string) => dayjs(date).locale(language).format(format);

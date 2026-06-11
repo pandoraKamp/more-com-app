@@ -7,23 +7,23 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import OnboardingScreen from '@screens/Onboarding/OnboardingScreen';
 
 //theme
-import { Theme } from '@theme';
 import SignIn from '@screens/Onboarding/SignIn';
+import { ONBOARDING_ROUTES } from '../constants/routes';
 
 const Stack = createNativeStackNavigator();
 
 export default function OnboardingStack() {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName={'OnboardingScreen'}>
+    <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName={ONBOARDING_ROUTES.ONBOARDING_SCREEN}>
       <Stack.Screen
-        name="OnboardingScreen"
+        name={ONBOARDING_ROUTES.ONBOARDING_SCREEN}
         component={OnboardingScreen}
         options={{
           animation: 'fade',
         }}
       />
       <Stack.Screen
-        name="LoginScreen"
+        name={ONBOARDING_ROUTES.LOGIN_SCREEN}
         component={SignIn}
         options={{
           animation: 'fade',

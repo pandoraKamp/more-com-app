@@ -16,7 +16,7 @@ import OrderDetailsScreen from '@screens/OrderDetails/OrderDetailsScreen';
 
 //theme
 import { Theme } from '@theme';
-import { RESERVATION_ROUTES } from '../constants/routes';
+import { RESERVATION_ROUTES, ORDERS_ROUTES, COMMON_ROUTES } from '../constants/routes';
 
 const Stack = createNativeStackNavigator();
 
@@ -24,9 +24,9 @@ export default function OrdersStack() {
   const { isAuthenticated } = useAuthStore();
 
   return (
-    <AuthenticatedNavigator isAuthenticated={isAuthenticated} tabName={'Orders'}>
+    <AuthenticatedNavigator isAuthenticated={isAuthenticated} tabName={ORDERS_ROUTES.ORDERS}>
       <Stack.Screen
-        name="Orders"
+        name={ORDERS_ROUTES.ORDERS}
         component={OrderHistory}
         options={{
           animation: 'none',
@@ -35,7 +35,7 @@ export default function OrdersStack() {
         }}
       />
       <Stack.Screen
-        name="EventDetails"
+        name={COMMON_ROUTES.EVENT_DETAILS}
         component={EventDetailsScreen}
         options={{
           animation: 'none',
@@ -58,7 +58,7 @@ export default function OrdersStack() {
         }}
       />
       <Stack.Screen
-        name="OrderDetailsScreen"
+        name={COMMON_ROUTES.ORDER_DETAILS}
         component={OrderDetailsScreen}
         options={{
           animation: 'none',

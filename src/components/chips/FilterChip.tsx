@@ -5,6 +5,7 @@ import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import { Theme } from '@theme';
 import { useNavigation } from '@react-navigation/native';
 import { useEventStore, useUserStore } from '@store';
+import { COMMON_ROUTES, SEARCH_ROUTES } from '../../constants/routes';
 
 type Props = {
   title: string;
@@ -32,17 +33,17 @@ const FilterChip = (props: Props) => {
   const handlePress = () => {
     const { categoryId, subCategoryIds, tags, areaId } = filters || {};
     if (type === 'event' || type === 'link') {
-      navigation.navigate('EventDetails');
+      navigation.navigate(COMMON_ROUTES.EVENT_DETAILS);
       setCurrentUrl(url);
     }
     if (tags.length > 0) {
       setSelectedKeyWord(title);
       setSelectedTags(tags);
       setSelectedCategory('all');
-      navigation.navigate('ExploreScreen');
+      navigation.navigate(SEARCH_ROUTES.EXPLORE_SCREEN);
     }
     if (categoryId) {
-      navigation.navigate('ExploreScreen');
+      navigation.navigate(SEARCH_ROUTES.EXPLORE_SCREEN);
       setSelectedKeyWord(title);
       // Ensure selected category is valid given subcategories
       if (categories.byId[categoryId]?.subCategories.some((subCatId) => subCategoryIds.includes(subCatId.toString()))) {
@@ -53,7 +54,7 @@ const FilterChip = (props: Props) => {
       }
     }
     if (areaId) {
-      navigation.navigate('ExploreScreen');
+      navigation.navigate(SEARCH_ROUTES.EXPLORE_SCREEN);
       setSelectedKeyWord(title);
       setSelectedCategory('all');
       setSelectedCities([areaId]);

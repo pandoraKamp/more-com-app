@@ -12,6 +12,7 @@ import { MoreIcons } from '@components/icons';
 import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
+import { SEARCH_ROUTES } from '../../constants/routes';
 
 const LocationFilter = ({ onPress }) => {
   const t = useT();
@@ -24,11 +25,11 @@ const LocationFilter = ({ onPress }) => {
   const selectedAreas = useMemo(() => getSelectedAreas(areas, venues), [areas, venues]);
 
   const onRegionPress = () => {
-    navigation.navigate('RegionScreen');
+    navigation.navigate(SEARCH_ROUTES.REGION_SCREEN);
   };
 
   const onVenuePress = () => {
-    navigation.navigate('VenueScreen');
+    navigation.navigate(SEARCH_ROUTES.VENUE_SCREEN);
   };
 
   const PressableSection = ({

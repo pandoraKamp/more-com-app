@@ -23,7 +23,7 @@ import SafeView from '@components/SafeView';
 
 import { Theme } from '@theme';
 import { ORDER_TYPES } from '../../constants/orders';
-import { PROFILE_ROUTES } from '../../constants/routes';
+import { PROFILE_ROUTES, TAB_ROUTES } from '../../constants/routes';
 
 const OrderHistory = ({ navigation }) => {
   const t = useT();
@@ -319,7 +319,7 @@ const OrderHistory = ({ navigation }) => {
           title={t('Mobile number missing')}
           subtitle={t('To view your orders, add to your profile the mobile number used to book your tickets.')}
           label={t('Go to profile')}
-          onPressTryAgain={() => safeNavigate(navigation, 'ProfileStack', { screen: PROFILE_ROUTES.MY_PROFILE })}
+          onPressTryAgain={() => safeNavigate(navigation, TAB_ROUTES.PROFILE_STACK, { screen: PROFILE_ROUTES.MY_PROFILE })}
         />
       </Container>
     );

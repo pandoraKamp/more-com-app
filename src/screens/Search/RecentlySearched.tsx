@@ -15,6 +15,7 @@ import { MoreIcons } from '@components/icons';
 import SecondaryButton from '@components/buttons/SecondaryButton';
 
 import { Theme } from '@theme';
+import { COMMON_ROUTES } from '../../constants/routes';
 
 const SWIPE_THRESHOLD = -80;
 const SCREEN_WIDTH = Dimensions.get('window').width;
@@ -122,7 +123,7 @@ const RecentlySearched = () => {
   const handleNavigateToEvent = useCallback(
     (url: string) => {
       setCurrentUrl(`${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${url}`);
-      navigation.navigate('EventDetails');
+      navigation.navigate(COMMON_ROUTES.EVENT_DETAILS);
     },
     [selectedCountry, selectedLanguage],
   );

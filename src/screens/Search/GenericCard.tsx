@@ -12,6 +12,7 @@ import { getEventDate } from '../../mappings/getEvents';
 import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
+import { COMMON_ROUTES } from '../../constants/routes';
 
 const favouriteAnimation = require('../../../assets/animations/Favourite.json');
 const unFavouriteAnimation = require('../../../assets/animations/Unfavourite.json');
@@ -91,7 +92,7 @@ const GenericCard = (props: GenericCardProps) => {
       onBannerClick?.(title, url);
     }
     setCurrentUrl(url);
-    navigation.navigate('EventDetails');
+    navigation.navigate(COMMON_ROUTES.EVENT_DETAILS);
   };
 
   return isLoading ? (

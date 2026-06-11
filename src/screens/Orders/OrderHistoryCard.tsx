@@ -16,6 +16,7 @@ import CompanyLogo from './CompanyLogo';
 import { Theme } from '@theme';
 import { ORDER_TYPE } from '../../constants/orders';
 import { EntertainmentOrder, Entity, FerryOrder } from '../../types/orders';
+import { COMMON_ROUTES } from '../../constants/routes';
 
 type OrderHistoryCardProps = {
   orderId: string;
@@ -101,7 +102,7 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
       if (contentId) {
         // Navigate to native order details screen
         setContentId(contentId);
-        navigation.navigate('OrderDetailsScreen', { contentId });
+        navigation.navigate(COMMON_ROUTES.ORDER_DETAILS, { contentId });
       } else {
         // Fallback to WebView if contentId extraction fails
         setCurrentUrl(`${Config.MINI_SITE_URL}/${selectedCode}${order.orderHistoryPath}`);

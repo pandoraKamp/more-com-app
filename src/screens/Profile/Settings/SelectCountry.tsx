@@ -12,6 +12,7 @@ import Spacer from '@components/Spacer';
 
 import { Country } from '@types';
 import { getCountries } from '../../../constants/home';
+import { TAB_ROUTES, HOME_ROUTES } from '../../../constants/routes';
 
 const SelectCountry = ({ navigation }) => {
   const t = useT();
@@ -27,7 +28,7 @@ const SelectCountry = ({ navigation }) => {
     navigation.popToTop();
 
     // Navigate to HomeStack
-    navigation.getParent()?.getParent()?.navigate('HomeStack', { screen: 'Home' });
+    navigation.getParent()?.getParent()?.navigate(TAB_ROUTES.HOME_STACK, { screen: HOME_ROUTES.HOME });
   };
 
   const renderItem = useMemo(

@@ -1,3 +1,11 @@
+const {
+  TAB_ROUTES,
+  HOME_ROUTES,
+  ORDERS_ROUTES,
+  SEARCH_ROUTES,
+  COMMON_ROUTES,
+} = require('../constants/routes');
+
 export const linking = {
   prefixes: [
     'morecom://',
@@ -20,7 +28,7 @@ export const linking = {
       // Both are registered in AuthenticatedNavigator so index:1 lands on OrderDetailsScreen.
       const { useAuthStore } = require('../store/useAuthStore');
       const isAuthenticated = useAuthStore.getState().isAuthenticated;
-      const backRoute = isAuthenticated ? { name: 'Orders' } : { name: 'Login' };
+      const backRoute = isAuthenticated ? { name: ORDERS_ROUTES.ORDERS } : { name: 'Login' };
 
       return {
         routes: [
@@ -29,13 +37,13 @@ export const linking = {
             state: {
               routes: [
                 {
-                  name: 'OrdersStack',
+                  name: TAB_ROUTES.ORDERS_STACK,
                   state: {
                     index: 1,
                     routes: [
                       backRoute,
                       {
-                        name: 'OrderDetailsScreen',
+                        name: COMMON_ROUTES.ORDER_DETAILS,
                         params: {
                           contentId,
                         },
@@ -106,7 +114,7 @@ export const linking = {
           {
             name: 'App',
             state: {
-              routes: [{ name: 'HomeStack', state: { routes: [{ name: 'Home' }] } }],
+              routes: [{ name: TAB_ROUTES.HOME_STACK, state: { routes: [{ name: HOME_ROUTES.HOME }] } }],
             },
           },
         ],
@@ -124,7 +132,7 @@ export const linking = {
             state: {
               routes: [
                 {
-                  name: 'ProfileStack',
+                  name: TAB_ROUTES.PROFILE_STACK,
                   state: {
                     routes: [
                       {
@@ -156,11 +164,11 @@ export const linking = {
             state: {
               routes: [
                 {
-                  name: 'SearchStack',
+                  name: TAB_ROUTES.SEARCH_STACK,
                   state: {
                     routes: [
                       {
-                        name: 'EventDetails',
+                        name: COMMON_ROUTES.EVENT_DETAILS,
                         params: {
                           artist: artistSlug,
                         },
@@ -191,11 +199,11 @@ export const linking = {
             state: {
               routes: [
                 {
-                  name: 'SearchStack',
+                  name: TAB_ROUTES.SEARCH_STACK,
                   state: {
                     routes: [
                       {
-                        name: 'EventDetails',
+                        name: COMMON_ROUTES.EVENT_DETAILS,
                         params: {
                           category: 'order-details',
                           eventGroupId: orderId,
@@ -227,11 +235,11 @@ export const linking = {
             state: {
               routes: [
                 {
-                  name: 'SearchStack',
+                  name: TAB_ROUTES.SEARCH_STACK,
                   state: {
                     routes: [
                       {
-                        name: 'EventDetails',
+                        name: COMMON_ROUTES.EVENT_DETAILS,
                         params: {
                           venue: venueSlug,
                         },
@@ -264,11 +272,11 @@ export const linking = {
             state: {
               routes: [
                 {
-                  name: 'SearchStack',
+                  name: TAB_ROUTES.SEARCH_STACK,
                   state: {
                     routes: [
                       {
-                        name: 'ExploreScreen',
+                        name: SEARCH_ROUTES.EXPLORE_SCREEN,
                         params: {
                           categoryId: 'all',
                           selectedKeyWord: cityName.toLowerCase(),
@@ -302,11 +310,11 @@ export const linking = {
             state: {
               routes: [
                 {
-                  name: 'SearchStack',
+                  name: TAB_ROUTES.SEARCH_STACK,
                   state: {
                     routes: [
                       {
-                        name: 'ExploreScreen',
+                        name: SEARCH_ROUTES.EXPLORE_SCREEN,
                         params: {
                           categoryId: 'all',
                           selectedTag: tagName,
@@ -361,11 +369,11 @@ export const linking = {
               state: {
                 routes: [
                   {
-                    name: 'SearchStack',
+                    name: TAB_ROUTES.SEARCH_STACK,
                     state: {
                       routes: [
                         {
-                          name: 'ExploreScreen',
+                          name: SEARCH_ROUTES.EXPLORE_SCREEN,
                           params: mapping.params,
                         },
                       ],
@@ -411,11 +419,11 @@ export const linking = {
               state: {
                 routes: [
                   {
-                    name: 'SearchStack',
+                    name: TAB_ROUTES.SEARCH_STACK,
                     state: {
                       routes: [
                         {
-                          name: 'EventDetails',
+                          name: COMMON_ROUTES.EVENT_DETAILS,
                           params: { category, eventGroupId },
                         },
                       ],
@@ -438,11 +446,11 @@ export const linking = {
               state: {
                 routes: [
                   {
-                    name: 'SearchStack',
+                    name: TAB_ROUTES.SEARCH_STACK,
                     state: {
                       routes: [
                         {
-                          name: 'ExploreScreen',
+                          name: SEARCH_ROUTES.EXPLORE_SCREEN,
                           params: { categoryId: category },
                         },
                       ],
@@ -463,11 +471,11 @@ export const linking = {
               state: {
                 routes: [
                   {
-                    name: 'SearchStack',
+                    name: TAB_ROUTES.SEARCH_STACK,
                     state: {
                       routes: [
                         {
-                          name: 'ExploreScreen',
+                          name: SEARCH_ROUTES.EXPLORE_SCREEN,
                           params: { categoryId: 'all' },
                         },
                       ],
@@ -503,11 +511,11 @@ export const linking = {
               state: {
                 routes: [
                   {
-                    name: 'SearchStack',
+                    name: TAB_ROUTES.SEARCH_STACK,
                     state: {
                       routes: [
                         {
-                          name: 'EventDetails',
+                          name: COMMON_ROUTES.EVENT_DETAILS,
                           params: {
                             category,
                             eventGroupId,
@@ -530,11 +538,11 @@ export const linking = {
               state: {
                 routes: [
                   {
-                    name: 'SearchStack',
+                    name: TAB_ROUTES.SEARCH_STACK,
                     state: {
                       routes: [
                         {
-                          name: 'EventDetails',
+                          name: COMMON_ROUTES.EVENT_DETAILS,
                           params: {
                             category: '',
                             eventGroupId: segments[0],
@@ -564,11 +572,11 @@ export const linking = {
             state: {
               routes: [
                 {
-                  name: 'HomeStack',
+                  name: TAB_ROUTES.HOME_STACK,
                   state: {
                     routes: [
                       {
-                        name: 'Home',
+                        name: HOME_ROUTES.HOME,
                       },
                     ],
                   },

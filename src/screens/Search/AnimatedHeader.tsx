@@ -9,10 +9,10 @@ import SearchHeader from './SearchHeader';
 import ExploreHeader from './ExploreHeader';
 
 import { Theme } from '@theme';
+import { SEARCH_ROUTES } from '../../constants/routes';
 
 interface AnimatedHeaderProps {
   navigation: any;
-  redirectUrl?: boolean | string;
   categoryId: string;
   isAllEvents: boolean;
   scrollY: Animated.SharedValue<number>;
@@ -22,7 +22,6 @@ interface AnimatedHeaderProps {
 
 const AnimatedHeader: React.FC<AnimatedHeaderProps> = ({
   navigation,
-  redirectUrl,
   categoryId,
   isAllEvents,
   scrollY,
@@ -104,8 +103,7 @@ const AnimatedHeader: React.FC<AnimatedHeaderProps> = ({
     <View style={[styles.header, { paddingTop: topInset }]} pointerEvents="box-none">
       <View style={[styles.searchHeader]} pointerEvents="box-none">
         <SearchHeader
-          onPress={() => navigation.navigate('SearchScreen')}
-          redirectUrl={redirectUrl}
+          onPress={() => navigation.navigate(SEARCH_ROUTES.SEARCH_SCREEN)}
           opacity={searchBarOpacity}
         />
       </View>

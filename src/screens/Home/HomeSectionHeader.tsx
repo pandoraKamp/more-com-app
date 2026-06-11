@@ -9,6 +9,7 @@ import { MoreIcons } from '@components/icons';
 import { Theme } from '@theme';
 import { artSections } from '../../constants/home';
 import { useEventStore } from '@store';
+import { SEARCH_ROUTES } from '../../constants/routes';
 
 type HomeSectionHeaderProps = { id: string; title: string; isLoading: boolean; categoryId?: number };
 
@@ -20,7 +21,7 @@ const HomeSectionHeader = (props: HomeSectionHeaderProps) => {
 
   const handleNavigation = () => {
     setSelectedCategory(categoryId);
-    navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { redirectUrl: 'HomeStack' } });
+    (navigation as any).navigate(SEARCH_ROUTES.EXPLORE_SCREEN);
   };
 
   return isLoading ? (

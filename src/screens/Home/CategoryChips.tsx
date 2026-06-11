@@ -5,6 +5,7 @@ import { useCallback, useMemo } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import CategoryChip from './CategoryChip';
 import { useNavigation } from '@react-navigation/native';
+import { SEARCH_ROUTES } from '../../constants/routes';
 
 type CategoryChipsProps = {
   isLoading: boolean;
@@ -24,8 +25,8 @@ const CategoryChips = (props: CategoryChipsProps) => {
   }, [categories]);
 
   const handleNavigateToCategory = useCallback((categoryId: string) => {
-    navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { redirectUrl: 'HomeStack' } });
     setSelectedCategory(categoryId);
+    (navigation as any).navigate(SEARCH_ROUTES.EXPLORE_SCREEN);
   }, []);
 
   const renderItem = useMemo(

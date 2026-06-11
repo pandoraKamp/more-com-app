@@ -5,6 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import { Theme } from '@theme';
 import { useEventStore, useUserStore } from '@store';
 import LottieView from 'lottie-react-native';
+import { SEARCH_ROUTES } from '../../constants/routes';
 
 type HomeBannerProps = {
   isLoading: boolean;
@@ -22,8 +23,8 @@ const HomeBanner = (props: HomeBannerProps) => {
   const navigation = useNavigation();
   const { setSelectedCategory } = useEventStore();
   const handleNavigation = () => {
-    navigation.navigate('SearchStack', { screen: 'ExploreScreen', params: { redirectUrl: 'Home' } });
     setSelectedCategory('all');
+    (navigation as any).navigate(SEARCH_ROUTES.EXPLORE_SCREEN);
   };
 
   return isLoading ? null : (

@@ -10,6 +10,7 @@ import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
 import { useUserStore } from '@store';
+import { SEARCH_ROUTES } from '../../constants/routes';
 
 const MapButton = () => {
   const t = useT();
@@ -28,7 +29,7 @@ const MapButton = () => {
         },
         styles.mapButton,
       ]}
-      onPress={() => navigation.dispatch(StackActions.push('MapScreen' as never))}
+      onPress={() => navigation.dispatch(StackActions.push(SEARCH_ROUTES.MAP_SCREEN as never))}
     >
       <MoreIcons name="location-marker" color={Theme.colors.white} size={24 * fontScale} />
       <Spacer spacing={2} horizontal />

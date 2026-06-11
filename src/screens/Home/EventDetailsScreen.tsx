@@ -36,7 +36,7 @@ import EventDetailsHeader from './components/EventDetailsHeader';
 import ErrorScreen from '@components/errorHandling/ErrorScreen';
 
 import { Theme } from '@theme';
-import { RESERVATION_ROUTES } from '../../constants/routes';
+import { RESERVATION_ROUTES, TAB_ROUTES, HOME_ROUTES, ORDERS_ROUTES, COMMON_ROUTES } from '../../constants/routes';
 
 const SCROLL_TRACKING_SCRIPT = `
   (function() {
@@ -501,23 +501,23 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
               state: {
                 index: 3,
                 routes: [
-                  { name: 'HomeStack' },
-                  { name: 'FavouritesStack' },
-                  { name: 'SearchStack' },
+                  { name: TAB_ROUTES.HOME_STACK },
+                  { name: TAB_ROUTES.FAVOURITES_STACK },
+                  { name: TAB_ROUTES.SEARCH_STACK },
                   {
-                    name: 'OrdersStack',
+                    name: TAB_ROUTES.ORDERS_STACK,
                     state: {
                       routes: [
-                        { name: 'Orders' },
+                        { name: ORDERS_ROUTES.ORDERS },
                         {
-                          name: 'OrderDetailsScreen',
+                          name: COMMON_ROUTES.ORDER_DETAILS,
                           params: { contentId: interceptContentId, isFromCheckout: comingFromCheckout },
                         },
                       ],
                       index: 1,
                     },
                   },
-                  { name: 'ProfileStack' },
+                  { name: TAB_ROUTES.PROFILE_STACK },
                 ],
               },
             },
@@ -623,17 +623,17 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
             navigation.dispatch(
               CommonActions.reset({
                 index: 0,
-                routes: [{ name: 'Home' }],
+                routes: [{ name: HOME_ROUTES.HOME }],
               }),
             );
             // Then navigate to the returnTo destination
             tabNav.navigate(returnTo);
           } else {
-            navigation.navigate('Home');
+            navigation.navigate(HOME_ROUTES.HOME);
           }
         } else {
           // Default: navigate to Home
-          navigation.navigate('Home');
+          navigation.navigate(HOME_ROUTES.HOME);
         }
       }
     };
@@ -652,7 +652,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
       }
 
       // Navigate to HomeStack
-      rootNav.navigate('HomeStack', { screen: 'Home' });
+      rootNav.navigate(TAB_ROUTES.HOME_STACK, { screen: HOME_ROUTES.HOME });
 
       return true;
     }
@@ -769,20 +769,20 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
                   state: {
                     index: 3,
                     routes: [
-                      { name: 'HomeStack' },
-                      { name: 'FavouritesStack' },
-                      { name: 'SearchStack' },
+                      { name: TAB_ROUTES.HOME_STACK },
+                      { name: TAB_ROUTES.FAVOURITES_STACK },
+                      { name: TAB_ROUTES.SEARCH_STACK },
                       {
-                        name: 'OrdersStack',
+                        name: TAB_ROUTES.ORDERS_STACK,
                         state: {
                           routes: [
-                            { name: 'Orders' },
-                            { name: 'OrderDetailsScreen', params: { contentId, isFromCheckout: comingFromCheckout } },
+                            { name: ORDERS_ROUTES.ORDERS },
+                            { name: COMMON_ROUTES.ORDER_DETAILS, params: { contentId, isFromCheckout: comingFromCheckout } },
                           ],
                           index: 1,
                         },
                       },
-                      { name: 'ProfileStack' },
+                      { name: TAB_ROUTES.PROFILE_STACK },
                     ],
                   },
                 },
@@ -1293,23 +1293,23 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
                       state: {
                         index: 3,
                         routes: [
-                          { name: 'HomeStack' },
-                          { name: 'FavouritesStack' },
-                          { name: 'SearchStack' },
+                          { name: TAB_ROUTES.HOME_STACK },
+                          { name: TAB_ROUTES.FAVOURITES_STACK },
+                          { name: TAB_ROUTES.SEARCH_STACK },
                           {
-                            name: 'OrdersStack',
+                            name: TAB_ROUTES.ORDERS_STACK,
                             state: {
                               routes: [
-                                { name: 'Orders' },
+                                { name: ORDERS_ROUTES.ORDERS },
                                 {
-                                  name: 'OrderDetailsScreen',
+                                  name: COMMON_ROUTES.ORDER_DETAILS,
                                   params: { contentId, isFromCheckout: comingFromCheckout },
                                 },
                               ],
                               index: 1,
                             },
                           },
-                          { name: 'ProfileStack' },
+                          { name: TAB_ROUTES.PROFILE_STACK },
                         ],
                       },
                     },

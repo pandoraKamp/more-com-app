@@ -12,6 +12,7 @@ import { MoreIcons } from '@components/icons';
 import WhitePrimaryButton from '@components/buttons/WhitePrimaryButton';
 
 import { Theme } from '@theme';
+import { COMMON_ROUTES, TAB_ROUTES } from '../../constants/routes';
 
 const ServiceFeeWarning = () => {
   const t = useT();
@@ -25,10 +26,10 @@ const ServiceFeeWarning = () => {
     const paymentUrl = getServiceFeePaymentUrl(ticketContentId);
     setCurrentUrl(paymentUrl);
     if (isAuthenticated) {
-      navigation.push('EventDetails');
+      navigation.push(COMMON_ROUTES.EVENT_DETAILS);
     } else {
-      navigation.navigate('HomeStack', {
-        screen: 'EventDetails',
+      navigation.navigate(TAB_ROUTES.HOME_STACK, {
+        screen: COMMON_ROUTES.EVENT_DETAILS,
         params: {
           url: paymentUrl,
           returnTo: 'OrdersStack',

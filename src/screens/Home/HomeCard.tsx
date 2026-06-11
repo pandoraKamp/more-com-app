@@ -12,6 +12,7 @@ import { useAuthStore, useEventStore, useUserStore } from '@store';
 import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
+import { COMMON_ROUTES } from '../../constants/routes';
 
 type HomeCardProps = {
   id?: number;
@@ -58,7 +59,7 @@ const HomeCard = (props: HomeCardProps) => {
       onBannerClick?.(title, url);
     }
     setCurrentUrl(url);
-    navigation.navigate('EventDetails');
+    navigation.navigate(COMMON_ROUTES.EVENT_DETAILS);
   };
 
   return isLoading ? (

@@ -13,7 +13,7 @@ import ReservationScreen from '@screens/Reservation/ReservationScreen';
 import { useAuthStore } from '@store';
 
 //constants
-import { RESERVATION_ROUTES } from '../constants/routes';
+import { RESERVATION_ROUTES, FAVOURITES_ROUTES, COMMON_ROUTES, SEARCH_ROUTES } from '../constants/routes';
 
 const Stack = createNativeStackNavigator();
 
@@ -21,15 +21,15 @@ export default function FavouritesStack() {
   const { isAuthenticated } = useAuthStore();
 
   return (
-    <AuthenticatedNavigator isAuthenticated={isAuthenticated} tabName="Favourites">
+    <AuthenticatedNavigator isAuthenticated={isAuthenticated} tabName={FAVOURITES_ROUTES.FAVOURITES}>
       <Stack.Screen
-        name="Favourites"
+        name={FAVOURITES_ROUTES.FAVOURITES}
         component={FavouritesScreen}
         options={{
           animation: 'none',
         }}
       />
-      <Stack.Screen name="EventDetails" component={EventDetailsScreen} options={{ animation: 'none' }} />
+      <Stack.Screen name={COMMON_ROUTES.EVENT_DETAILS} component={EventDetailsScreen} options={{ animation: 'none' }} />
       <Stack.Screen
         name={RESERVATION_ROUTES.RESERVATION}
         component={ReservationScreen}
@@ -40,7 +40,7 @@ export default function FavouritesStack() {
         component={SmartCheckoutScreen}
         options={{ animation: 'none' }}
       />
-      <Stack.Screen name="OrderDetailsScreen" component={OrderDetailsScreen} options={{ animation: 'none' }} />
+      <Stack.Screen name={COMMON_ROUTES.ORDER_DETAILS} component={OrderDetailsScreen} options={{ animation: 'none' }} />
     </AuthenticatedNavigator>
   );
 }

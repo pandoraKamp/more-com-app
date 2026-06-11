@@ -10,6 +10,7 @@ import { PrimaryButton } from '@components/buttons';
 import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
+import { TAB_ROUTES, SEARCH_ROUTES } from '../../constants/routes';
 
 const emptyStateImage = require('../../../assets/images/ticket_empty_state.png');
 
@@ -25,9 +26,9 @@ const OrdersEmptyState = ({ selected, onPress }: { selected: string; onPress: ()
 
   const handleNavigation = useCallback(() => {
     setSelectedCategory('all');
-    navigation.navigate('SearchStack', {
-      screen: 'ExploreScreen',
-      params: { redirectUrl: 'OrdersStack' },
+    navigation.navigate(TAB_ROUTES.SEARCH_STACK, {
+      screen: SEARCH_ROUTES.EXPLORE_SCREEN,
+      params: { redirectUrl: TAB_ROUTES.ORDERS_STACK },
     });
   }, [navigation, setSelectedCategory]);
 

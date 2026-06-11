@@ -28,6 +28,7 @@ import { Theme } from '@theme';
 import { FORM_FIELDS, SORTING_VALUES } from '../../constants/search';
 import { HomeToastTypes } from '../../constants/toast';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
+import { SEARCH_ROUTES } from '../../constants/routes';
 
 const PAGE_SIZE = 50;
 
@@ -44,7 +45,6 @@ const EmptyState = () => {
 };
 
 const ExploreScreen = ({ route, navigation }: any) => {
-  const redirectUrl = route?.params?.redirectUrl || 'Search';
   const previousCategory = route?.params?.previousCategory;
   const categoryIdFromRoute = route?.params?.categoryId;
   const selectedTagFromRoute = route?.params?.selectedTag;
@@ -609,7 +609,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const onPressFilters = () => {
     cameFromSameStackRef.current = true;
     cameFromFiltersRef.current = true;
-    navigation.navigate('FiltersScreen');
+    navigation.navigate(SEARCH_ROUTES.FILTERS_SCREEN);
   };
 
   const keyExtractor = useCallback((item: number) => item.toString(), []);
@@ -669,7 +669,6 @@ const ExploreScreen = ({ route, navigation }: any) => {
           <>
             <AnimatedHeader
               navigation={navigation}
-              redirectUrl={redirectUrl}
               categoryId={categoryId}
               isAllEvents={isAllEvents}
               onPressFilters={onPressFilters}

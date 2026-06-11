@@ -17,7 +17,7 @@ import VenueScreen from '@screens/Search/VenueScreen';
 import OrderDetailsScreen from '@screens/OrderDetails/OrderDetailsScreen';
 
 import { SORTING_VALUES } from '../constants/search';
-import { RESERVATION_ROUTES } from '../constants/routes';
+import { RESERVATION_ROUTES, SEARCH_ROUTES, TAB_ROUTES, COMMON_ROUTES } from '../constants/routes';
 import { useEventStore } from '@store';
 import { navigationEvents, NAVIGATION_EVENTS } from './navigationEvents';
 
@@ -65,14 +65,14 @@ const SearchStack = () => {
       resetFilters();
 
       // Only reset navigation to root when SearchStack tab is pressed
-      if (data?.routeName === 'SearchStack') {
+      if (data?.routeName === TAB_ROUTES.SEARCH_STACK) {
         const state = navigation.getState();
-        const searchRoute = state.routes.find((r: any) => r.name === 'SearchStack');
+        const searchRoute = state.routes.find((r: any) => r.name === TAB_ROUTES.SEARCH_STACK);
 
         if (searchRoute?.state && searchRoute.state.index !== 0) {
           navigation.reset({
             index: 0,
-            routes: [{ name: 'SearchStack' as never }],
+            routes: [{ name: TAB_ROUTES.SEARCH_STACK as never }],
           });
         }
       }
@@ -93,21 +93,21 @@ const SearchStack = () => {
         }}
       >
         <Stack.Screen
-          name="Search"
+          name={SEARCH_ROUTES.SEARCH}
           component={SearchScreenHOC}
           options={{
             animation: 'none',
           }}
         />
         <Stack.Screen
-          name="SearchScreen"
+          name={SEARCH_ROUTES.SEARCH_SCREEN}
           component={SearchScreen}
           options={{
             animation: 'none',
           }}
         />
         <Stack.Screen
-          name="ExploreScreen"
+          name={SEARCH_ROUTES.EXPLORE_SCREEN}
           component={ExploreScreen}
           options={{
             animation: 'none',
@@ -115,14 +115,14 @@ const SearchStack = () => {
           }}
         />
         <Stack.Screen
-          name="MapScreen"
+          name={SEARCH_ROUTES.MAP_SCREEN}
           component={MapScreen}
           options={{
             animation: 'none',
           }}
         />
         <Stack.Screen
-          name="EventDetails"
+          name={COMMON_ROUTES.EVENT_DETAILS}
           component={EventDetailsScreen}
           options={{
             animation: 'none',
@@ -130,30 +130,30 @@ const SearchStack = () => {
         />
         <Stack.Screen name={RESERVATION_ROUTES.RESERVATION} component={ReservationScreen} options={{ animation: 'none' }} />
         <Stack.Screen name={RESERVATION_ROUTES.SMART_CHECKOUT} component={SmartCheckoutScreen} options={{ animation: 'none' }} />
-        <Stack.Screen name="OrderDetailsScreen" component={OrderDetailsScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={COMMON_ROUTES.ORDER_DETAILS} component={OrderDetailsScreen} options={{ animation: 'none' }} />
         <Stack.Screen
-          name="FiltersScreen"
+          name={SEARCH_ROUTES.FILTERS_SCREEN}
           component={FiltersScreen}
           options={{
             animation: 'none',
           }}
         />
         <Stack.Screen
-          name="LocationSearchScreen"
+          name={SEARCH_ROUTES.LOCATION_SEARCH}
           component={LocationSearchScreen}
           options={{
             animation: 'none',
           }}
         />
         <Stack.Screen
-          name="RegionScreen"
+          name={SEARCH_ROUTES.REGION_SCREEN}
           component={RegionScreen}
           options={{
             animation: 'none',
           }}
         />
         <Stack.Screen
-          name="VenueScreen"
+          name={SEARCH_ROUTES.VENUE_SCREEN}
           component={VenueScreen}
           options={{
             animation: 'none',

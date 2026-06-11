@@ -10,6 +10,7 @@ import { useUserStore } from '@store';
 import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
+import { SEARCH_ROUTES } from '../../constants/routes';
 
 type MapsBannerProps = {
   isLoading: boolean;
@@ -30,7 +31,7 @@ const MapsBanner = forwardRef((props: MapsBannerProps, ref) => {
   const containerRef = useRef<View>(null);
 
   const handleNavigation = () => {
-    navigation.navigate('SearchStack', { screen: 'MapScreen', params: { redirectUrl: 'Home' } });
+    (navigation as any).navigate(SEARCH_ROUTES.MAP_SCREEN);
   };
 
   return isLoading || isHuaweiDevice ? (

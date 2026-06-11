@@ -27,10 +27,11 @@ import ButtonPair from '@components/buttons/ButtonPair';
 
 import { FORM_FIELDS, SORTING_VALUES } from '../../constants/search';
 import { Theme } from '@theme';
+import { SEARCH_ROUTES } from '../../constants/routes';
 
 const FiltersScreen = ({ navigation, route }: any) => {
   const t = useT();
-  const { redirectUrl = 'ExploreScreen' } = route?.params || {};
+  const { redirectUrl = SEARCH_ROUTES.EXPLORE_SCREEN } = route?.params || {};
 
   // Use selectors to prevent unnecessary re-renders
   const tags = useEventStore((state) => state.tags);
@@ -117,7 +118,7 @@ const FiltersScreen = ({ navigation, route }: any) => {
     }
     setIsCategoryFiltering(true);
     if (isMapScreen) {
-      navigation.navigate('MapScreen');
+      navigation.navigate(SEARCH_ROUTES.MAP_SCREEN);
     } else {
       navigation.goBack();
     }
@@ -130,7 +131,7 @@ const FiltersScreen = ({ navigation, route }: any) => {
     setIsCategoryFiltering(true);
     if (isMapScreen) {
       setStoreSelectedMapCategories(selectedMapCategoriesLocal);
-      navigation.navigate('MapScreen');
+      navigation.navigate(SEARCH_ROUTES.MAP_SCREEN);
     } else {
       navigation.goBack();
     }
@@ -145,7 +146,7 @@ const FiltersScreen = ({ navigation, route }: any) => {
   ]);
 
   const handleLocationSearch = useCallback(() => {
-    navigation.navigate('LocationSearchScreen');
+    navigation.navigate(SEARCH_ROUTES.LOCATION_SEARCH);
   }, [navigation]);
 
   // Reset form to last submitted values when navigating back without submitting
