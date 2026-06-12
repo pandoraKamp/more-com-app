@@ -65,11 +65,12 @@ const ReservationScreen = ({ route }: any) => {
   const firstName = useUserStore((state) => state.user?.firstName);
   const lastName = useUserStore((state) => state.user?.lastName);
   const emailAddress = useUserStore((state) => state.user?.email);
+  const phoneNumber = useUserStore((state) => state.user?.phonenumber);
 
   const form = useForm<ReservationFormValues>({
-    mode: 'onChange',
+    mode: 'all',
     defaultValues: {
-      phonenumber: '',
+      phonenumber: phoneNumber || '',
       email: emailAddress || '',
       firstName: firstName || '',
       lastName: lastName || '',
@@ -92,6 +93,9 @@ const ReservationScreen = ({ route }: any) => {
         postalCode: '',
         country: '',
       },
+      acceptedToS: false,
+      acceptedReceiveUpdates: false,
+      merchantTerms: {},
     },
   });
 

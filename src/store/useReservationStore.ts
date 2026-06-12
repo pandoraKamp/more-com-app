@@ -8,6 +8,7 @@ import type {
   ReservationTicket,
   CountryCode,
 } from '../types/reservation';
+import { PRODUCER_ID_KOK } from '../types/reservation';
 
 type ReservationStore = {
   reservationId: string | null;
@@ -21,10 +22,13 @@ type ReservationStore = {
   countryCodes: CountryCode[];
   isExpired: boolean;
   isAgeVerified: boolean;
+  isKokEvent: boolean;
+  paymentUrl: string | null;
   acceptedTerms: Record<number, boolean>;
   acceptedToS: boolean;
   acceptedReceiveUpdates: boolean;
   shouldUpdateUserMobile: boolean;
+  setPaymentUrl: (url: string) => void;
   setShouldUpdateUserMobile: (shouldUpdate: boolean) => void;
   setShippingFee: (fee: number) => void;
   setReservationId: (id: string) => void;
@@ -59,6 +63,8 @@ const initialState = {
   countryCodes: [] as CountryCode[],
   isExpired: false,
   isAgeVerified: false,
+  isKokEvent: false,
+  paymentUrl: null,
   acceptedTerms: {} as Record<number, boolean>,
   acceptedToS: false,
   acceptedReceiveUpdates: false,
@@ -76,7 +82,8 @@ export const useReservationStore = create<ReservationStore>()(
       setShouldUpdateUserMobile: (shouldUpdate) => set({ shouldUpdateUserMobile: shouldUpdate }),
 
       setShippingFee: (fee) => set({ shippingFee: fee }),
-      
+      setPaymentUrl: (url) => set({ paymentUrl: url }),
+
       setIsAgeVerified: (verified) => set({ isAgeVerified: verified }),
 
       toggleTerm: (id) =>
@@ -89,7 +96,16 @@ export const useReservationStore = create<ReservationStore>()(
       toggleReceiveUpdates: () => set((state) => ({ acceptedReceiveUpdates: !state.acceptedReceiveUpdates })),
 
       setReservationData: (data, products, tickets, ticketPersonData) =>
-        set({ reservationData: data, products, tickets, currency: data.currency, ticketPersonData }),
+        set({
+          reservationData: data,
+          products,
+          tickets,
+          currency: data.currency,
+          ticketPersonData,
+          isKokEvent:
+            data.producer?.id === PRODUCER_ID_KOK &&
+            data.ticketPersonFormFields.some((f) => f.ticketPersonMap === 'Age'),
+        }),
 
       setCountryCodes: (codes) => set({ countryCodes: codes }),
 

@@ -114,7 +114,7 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
       </View>
       {errorText ? (
         <View>
-          <Spacer spacing={8} />
+          <Spacer spacing={4} />
           <Text style={styles.helper}>{errorText}</Text>
         </View>
       ) : null}
@@ -122,7 +122,12 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
   );
 };
 
-const createStyles = (isFocused: boolean, errorText: string, isDisabled: boolean | undefined, height: number | undefined) =>
+const createStyles = (
+  isFocused: boolean,
+  errorText: string,
+  isDisabled: boolean | undefined,
+  height: number | undefined,
+) =>
   StyleSheet.create({
     container: {
       height: errorText ? 64 : height ?? 40,
@@ -179,7 +184,7 @@ const createStyles = (isFocused: boolean, errorText: string, isDisabled: boolean
       fontSize: Theme.fonts.fontSize.caption,
     },
     placeholder: {
-      color: Theme.colors.darkBlue[300],
+      color: errorText ? Theme.colors.red[500] : Theme.colors.darkBlue[300],
       fontFamily: Theme.fonts.fontFamily.normal,
       fontSize: Theme.fonts.fontSize.body1,
     },

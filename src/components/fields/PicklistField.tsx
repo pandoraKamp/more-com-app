@@ -13,15 +13,17 @@ type PicklistFieldProps = {
   required?: boolean;
   options: PickListOption[];
   value: string;
+  helperText: string;
   onChange: (v: string) => void;
 };
 
-const PicklistField = ({ label, required, options, value, onChange }: PicklistFieldProps) => {
+const PicklistField = ({ label, required, options, value, helperText, onChange }: PicklistFieldProps) => {
   const { width: screenWidth } = useWindowDimensions();
   const selectedOption =
     options.find((o) => o.optionValue === value) ?? (options.length === 1 ? options[0] : undefined);
   const expandedHeight = (options.length + 1) * 32;
   const isEditable = options.length > 1;
+  const styles = createStyles(helperText);
 
   return (
     <View>
@@ -29,6 +31,7 @@ const PicklistField = ({ label, required, options, value, onChange }: PicklistFi
         expandedWidth={screenWidth - 64}
         expandedHeight={expandedHeight}
         editable={isEditable}
+        helperText={helperText}
         expandedComponent={(close) => (
           <ScrollView bounces={false}>
             {options.map((option) => (
@@ -75,52 +78,53 @@ const PicklistField = ({ label, required, options, value, onChange }: PicklistFi
   );
 };
 
-const styles = StyleSheet.create({
-  floatingLabel: {
-    position: 'absolute',
-    top: -10,
-    left: 12,
-    backgroundColor: Theme.colors.white,
-    paddingHorizontal: 2,
-    fontSize: 12,
-    color: Theme.colors.darkBlue[300],
-    fontFamily: Theme.fonts.fontFamily.normal,
-    zIndex: 1,
-  },
-  floatingLabelActive: {
-    color: Theme.colors.purple[500],
-  },
-  required: {
-    color: Theme.colors.red[500],
-  },
-  selectText: {
-    flex: 1,
-    color: Theme.colors.darkBlue[900],
-    fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body2,
-  },
-  placeholderText: {
-    color: Theme.colors.darkBlue[300],
-  },
-  disabledText: {
-    color: Theme.colors.darkBlue[300],
-  },
-  optionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 6,
-    paddingHorizontal: 8,
-    borderRadius: 4,
-  },
-  optionRowPressed: {
-    backgroundColor: Theme.colors.purple[50],
-  },
-  optionText: {
-    color: Theme.colors.darkBlue[900],
-    fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body1,
-    lineHeight: 22,
-  },
-});
+const createStyles = (helperText: string) =>
+  StyleSheet.create({
+    floatingLabel: {
+      position: 'absolute',
+      top: -10,
+      left: 12,
+      backgroundColor: Theme.colors.white,
+      paddingHorizontal: 2,
+      fontSize: 12,
+      color: Theme.colors.darkBlue[300],
+      fontFamily: Theme.fonts.fontFamily.normal,
+      zIndex: 1,
+    },
+    floatingLabelActive: {
+      color: Theme.colors.purple[500],
+    },
+    required: {
+      color: helperText ? Theme.colors.red[500] : Theme.colors.red[500],
+    },
+    selectText: {
+      flex: 1,
+      color: Theme.colors.darkBlue[900],
+      fontFamily: Theme.fonts.fontFamily.normal,
+      fontSize: Theme.fonts.fontSize.body1,
+    },
+    placeholderText: {
+      color: helperText ? Theme.colors.red[500] : Theme.colors.darkBlue[300],
+    },
+    disabledText: {
+      color: Theme.colors.darkBlue[300],
+    },
+    optionRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingVertical: 6,
+      paddingHorizontal: 8,
+      borderRadius: 4,
+    },
+    optionRowPressed: {
+      backgroundColor: Theme.colors.purple[50],
+    },
+    optionText: {
+      color: Theme.colors.darkBlue[900],
+      fontFamily: Theme.fonts.fontFamily.normal,
+      fontSize: Theme.fonts.fontSize.body1,
+      lineHeight: 22,
+    },
+  });
 
 export default PicklistField;

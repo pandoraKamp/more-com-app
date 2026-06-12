@@ -1,79 +1,61 @@
 import React from 'react';
-import { Linking, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { Config } from 'react-native-config';
-import RenderHtml from 'react-native-render-html';
+import { useController, useFormContext } from 'react-hook-form';
 
 import { useReservationStore, useUserStore } from '@store';
 
-import { MoreIcons } from '@components/icons';
+import CheckboxField from '@components/fields/CheckboxField';
 import Divider from '@components/Divider';
 import Spacer from '@components/Spacer';
 
+import type { ReservationFormValues } from '../../types/reservation';
 import { Theme } from '@theme';
 
-const TermRow = ({
-  isSelected,
-  label,
-  onPress,
-}: {
-  isSelected: boolean;
-  label: React.ReactNode;
-  onPress: () => void;
-}) => (
-  <Pressable
-    style={styles.row}
-    onPress={onPress}
-    accessibilityRole="checkbox"
-    accessibilityState={{ checked: isSelected }}
-  >
-    <MoreIcons
-      name={isSelected ? 'checkbox-true' : 'checkbox-false'}
-      size={18}
-      color={isSelected ? Theme.colors.purple[500] : Theme.colors.grey[600]}
+const MerchantTermField = ({ termId, html, isMandatory }: { termId: number; html: string; isMandatory: boolean }) => {
+  const t = useT();
+  const { control } = useFormContext<ReservationFormValues>();
+  const { field, fieldState } = useController<ReservationFormValues>({
+    name: `merchantTerms.${termId}` as any,
+    control,
+    rules: { required: isMandatory ? t('You must accept this term to continue') : false },
+  });
+
+  return (
+    <CheckboxField
+      content={html}
+      value={!!field.value}
+      required={isMandatory}
+      helperText={fieldState.error?.message ?? ''}
+      onChange={(v) => field.onChange(v)}
     />
-    <Spacer spacing={8} horizontal />
-    <View style={styles.labelContainer}>{label}</View>
-  </Pressable>
-);
+  );
+};
 
 const ReservationTerms = () => {
   const t = useT();
-  const { width } = useWindowDimensions();
   const languageCode = useUserStore((state) => state.selectedLanguage?.code) || 'el';
-  // 16 padding each side + 24 checkbox + 8 spacer
-  const htmlContentWidth = width - 32 - 24 - 8;
-
   const reservationData = useReservationStore((state) => state.reservationData);
-  const acceptedTerms = useReservationStore((state) => state.acceptedTerms);
-  const acceptedToS = useReservationStore((state) => state.acceptedToS);
-  const acceptedReceiveUpdates = useReservationStore((state) => state.acceptedReceiveUpdates);
-  const toggleTerm = useReservationStore((state) => state.toggleTerm);
-  const toggleToS = useReservationStore((state) => state.toggleToS);
-  const toggleReceiveUpdates = useReservationStore((state) => state.toggleReceiveUpdates);
+  const { control } = useFormContext<ReservationFormValues>();
 
   const terms = reservationData?.merchantTerms ?? [];
   const producerName = reservationData?.producer.name ?? '';
 
-  const handleTermsOfUsePress = () => {
-    Linking.openURL(`${Config.BASE_URL_HOME}/gr-${languageCode}/terms`);
-  };
+  const tosUrl = `${Config.BASE_URL_HOME}/gr-${languageCode}/terms`;
+  const tosHtml = `${t("I accept More.com's")} <a href="${tosUrl}">${t('Terms of Use.')}</a>`;
+  const receiveUpdatesHtml = `${t('I wish to receive updates from')} ${producerName}.`;
 
-  const tosLabel = (
-    <Text style={styles.label}>
-      {t("I accept More.com's ")}
-      <Text style={styles.link} onPress={handleTermsOfUsePress}>
-        {t('Terms of Use.')}
-      </Text>
-      <Text style={styles.mandatory}> *</Text>
-    </Text>
-  );
+  const { field: tosField, fieldState: tosState } = useController<ReservationFormValues>({
+    name: 'acceptedToS',
+    control,
+    rules: { required: t('You must accept the Terms of Use to continue') },
+  });
 
-  const receiveUpdatesLabel = (
-    <Text style={styles.label}>
-      {t('I wish to receive updates from')} {producerName}.
-    </Text>
-  );
+  const { field: updatesField } = useController<ReservationFormValues>({
+    name: 'acceptedReceiveUpdates',
+    control,
+  });
 
   return (
     <View style={styles.container}>
@@ -81,39 +63,26 @@ const ReservationTerms = () => {
       <Spacer spacing={20} />
       {terms.map((term) => {
         const html = term.isMandatory ? `${term.text}<span class="mandatory"> *</span>` : term.text;
-        const termLabel = (
-          <RenderHtml
-            contentWidth={htmlContentWidth}
-            source={{ html }}
-            tagsStyles={{
-              body: { margin: 0, padding: 0 },
-              span: { fontFamily: Theme.fonts.fontFamily.normal },
-              p: { margin: 0, padding: 0 },
-              a: { color: Theme.colors.purple[500] },
-            }}
-            classesStyles={{ mandatory: { color: Theme.colors.red[500] } }}
-            baseStyle={{
-              fontSize: Theme.fonts.fontSize.body2,
-              fontFamily: Theme.fonts.fontFamily.normal,
-              color: Theme.colors.darkBlue[900],
-              lineHeight: 20,
-            }}
-          />
-        );
         return (
           <React.Fragment key={term.id}>
-            <TermRow
-              isSelected={!!acceptedTerms[term.id]}
-              label={termLabel}
-              onPress={() => toggleTerm(term.id)}
-            />
+            <MerchantTermField termId={term.id} html={html} isMandatory={term.isMandatory} />
             <Spacer spacing={6} />
           </React.Fragment>
         );
       })}
-      <TermRow isSelected={acceptedReceiveUpdates} label={receiveUpdatesLabel} onPress={toggleReceiveUpdates} />
+      <CheckboxField
+        content={receiveUpdatesHtml}
+        value={!!updatesField.value}
+        onChange={(v) => updatesField.onChange(v)}
+      />
       <Spacer spacing={6} />
-      <TermRow isSelected={acceptedToS} label={tosLabel} onPress={toggleToS} />
+      <CheckboxField
+        content={tosHtml}
+        value={!!tosField.value}
+        required
+        helperText={tosState.error?.message ?? ''}
+        onChange={(v) => tosField.onChange(v)}
+      />
       <Spacer spacing={20} />
     </View>
   );
@@ -122,25 +91,6 @@ const ReservationTerms = () => {
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 16,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  labelContainer: {
-    flex: 1,
-  },
-  label: {
-    fontSize: Theme.fonts.fontSize.body2,
-    fontFamily: Theme.fonts.fontFamily.normal,
-    color: Theme.colors.darkBlue[900],
-    lineHeight: 20,
-  },
-  mandatory: {
-    color: Theme.colors.red[500],
-  },
-  link: {
-    color: Theme.colors.purple[500],
   },
 });
 

@@ -62,6 +62,7 @@ const TicketFormField = ({ name, field, value, onChange, countryCodeValue, onCha
     shouldUnregister: true,
     defaultValue: value ?? '',
     rules: {
+      required: field.required ? t('This field is required') : false,
       validate: (val) => {
         const strVal = String(val ?? '');
         if (!strVal) return true;
@@ -113,6 +114,7 @@ const TicketFormField = ({ name, field, value, onChange, countryCodeValue, onCha
         value={rhfField.value === true || rhfField.value === 'true'}
         onChange={handleChange}
         required={field.required}
+        helperText={errorText}
       />
     );
   }
@@ -125,6 +127,7 @@ const TicketFormField = ({ name, field, value, onChange, countryCodeValue, onCha
         options={field.pickListOptions}
         value={rhfField.value as string}
         onChange={(v) => handleChange(v)}
+        helperText={errorText}
       />
     );
   }

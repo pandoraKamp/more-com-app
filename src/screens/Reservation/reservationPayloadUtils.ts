@@ -1,0 +1,149 @@
+import type {
+  CountryCode,
+  DeliveryMethod,
+  FinalizePayload,
+  ReservationFormValues,
+  ReservationTicket,
+  StoreProduct,
+  TicketPersonFormField,
+} from '../../types/reservation';
+
+const NAME_MAPS = new Set(['FirstName', 'LastName']);
+
+/** Strip characters not valid in a name field (mirrors web's filterNameInput). */
+function filterNameInput(value: string): string {
+  return value.replace(/[^a-zA-ZÀ-ÿ\s'-]/g, '');
+}
+
+/**
+ * Resolves mobile digits and mobileCountryCode from form values.
+ * - Logged-in users store phone as "prefix digits" (e.g. "30 6912345678")
+ * - Guests have digits in phonenumber and the prefix in countryCode (e.g. "30")
+ */
+function getMobileFields(
+  phonenumber: string,
+  countryCode: string | null,
+  countryCodes: CountryCode[],
+): { mobile: string; mobileCountryCode: string } {
+  if (phonenumber?.includes(' ')) {
+    const spaceIdx = phonenumber.indexOf(' ');
+    const prefix = phonenumber.slice(0, spaceIdx);
+    const number = phonenumber.slice(spaceIdx + 1);
+    const code = countryCodes.find((c) => c.prefix === prefix)?.code ?? '';
+    return { mobile: number, mobileCountryCode: code };
+  }
+  const code = countryCode
+    ? (countryCodes.find((c) => c.prefix === countryCode)?.code ?? '')
+    : '';
+  return { mobile: phonenumber, mobileCountryCode: code };
+}
+
+function getSelectedProducts(products: StoreProduct[]) {
+  return products.flatMap((p) =>
+    p.optionQuantities
+      .filter((q) => q.quantity > 0)
+      .map((q) => ({
+        productId: p.id,
+        optionId: q.optionId,
+        quantity: q.quantity,
+      })),
+  );
+}
+
+function getTicketPersons(
+  tickets: ReservationTicket[],
+  ticketPersonData: Record<string, Record<string, string | boolean>>,
+  ticketPersonFormFields: TicketPersonFormField[],
+) {
+  const nameAttributeIds = new Set(
+    ticketPersonFormFields
+      .filter((f) => f.ticketPersonMap !== null && NAME_MAPS.has(f.ticketPersonMap))
+      .map((f) => f.dynamicAttributeId),
+  );
+
+  return tickets.map((ticket) => ({
+    ticketId: ticket.id,
+    seatId: ticket.seat?.id,
+    attributes: Object.entries(ticketPersonData[ticket.id] ?? {})
+      .filter(([, value]) => value !== null && value !== '' && value !== false)
+      .map(([attributeId, dynamicValue]) => ({
+        ticketId: ticket.id,
+        attributeId,
+        dynamicValue: nameAttributeIds.has(attributeId)
+          ? filterNameInput(String(dynamicValue))
+          : String(dynamicValue),
+      })),
+  }));
+}
+
+export function buildFinalizePayload(
+  values: ReservationFormValues,
+  paymentMethod: string,
+  reservationId: string,
+  products: StoreProduct[],
+  tickets: ReservationTicket[],
+  ticketPersonData: Record<string, Record<string, string | boolean>>,
+  ticketPersonFormFields: TicketPersonFormField[],
+  donationAmount: number,
+  acceptedTerms: Record<number, boolean>,
+  countryCodes: CountryCode[],
+): FinalizePayload {
+  const { mobile, mobileCountryCode } = getMobileFields(
+    values.phonenumber,
+    values.countryCode,
+    countryCodes,
+  );
+
+  const requiresShipping = values.deliveryMethodId === ('3' as DeliveryMethod);
+
+  const shippingContact = requiresShipping
+    ? {
+        firstName: values.firstName,
+        lastName: values.lastName,
+        mobile: values.phonenumber,
+        address: `${values.shippingStreet ?? ''} ${values.shippingNumber ?? ''}`.trim(),
+        city: values.shippingCity ?? '',
+        country: values.shippingCountry ?? '',
+        area: values.shippingArea ?? '',
+        postalCode: values.shippingPostcode ?? '',
+      }
+    : undefined;
+
+  const acceptedTermsArray = Object.entries(acceptedTerms)
+    .filter(([, accepted]) => accepted)
+    .map(([id]) => Number(id));
+
+  const billing =
+    values.billing?.type === 'invoice'
+      ? {
+          type: values.billing.type as 'receipt' | 'invoice',
+          vatNumber: values.billing.vatNumber,
+          companyName: values.billing.companyName,
+          business: values.billing.business,
+          taxOffice: values.billing.taxOffice,
+          address: values.billing.address,
+          city: values.billing.city,
+          postalCode: values.billing.postalCode,
+          country: values.billing.country,
+        }
+      : { type: 'receipt' as const };
+
+  return {
+    reservationId,
+    contact: {
+      firstName: values.firstName,
+      lastName: values.lastName,
+      email: values.email,
+      mobile,
+      mobileCountryCode,
+    },
+    ...(shippingContact && { shippingContact }),
+    products: getSelectedProducts(products),
+    donationAmount: donationAmount > 0 ? donationAmount : null,
+    ticketPersons: getTicketPersons(tickets, ticketPersonData, ticketPersonFormFields),
+    acceptedTerms: acceptedTermsArray,
+    paymentMethod,
+    billing,
+    sendSms: false,
+  };
+}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Linking, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Linking, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import RenderHTML from 'react-native-render-html';
 
 import { IconButton } from '@components/buttons';
@@ -11,19 +11,20 @@ export interface CheckboxFieldProps {
   content: string;
   value: boolean;
   required?: boolean;
+  helperText?: string;
   onChange: (value: boolean) => void;
 }
 
-const CheckboxField: React.FC<CheckboxFieldProps> = ({ content, value, onChange, required }) => {
+const CheckboxField: React.FC<CheckboxFieldProps> = ({ content, helperText, value, onChange, required }) => {
   const { width: contentWidth } = useWindowDimensions();
 
   return (
-    <View style={styles.checkboxRow}>
+    <View style={[styles.checkboxRow, helperText ? {} : { alignItems: 'center' }]}>
       <IconButton
         onPress={() => onChange(!value)}
         name={value ? 'checkbox-true' : 'checkbox-false'}
         size={20}
-        color={value ? Theme.colors.purple[500] : Theme.colors.grey[600]}
+        color={helperText ? Theme.colors.red[500] : value ? Theme.colors.purple[500] : Theme.colors.grey[600]}
       />
       <Spacer spacing={8} horizontal />
       <View style={styles.labelContainer}>
@@ -51,6 +52,12 @@ const CheckboxField: React.FC<CheckboxFieldProps> = ({ content, value, onChange,
           }}
           systemFonts={[Theme.fonts.fontFamily.normal, Theme.fonts.fontFamily.semibold]}
         />
+        {helperText ? (
+          <View>
+            <Spacer spacing={4} />
+            <Text style={styles.helper}>{helperText}</Text>
+          </View>
+        ) : null}
       </View>
     </View>
   );
@@ -59,10 +66,14 @@ const CheckboxField: React.FC<CheckboxFieldProps> = ({ content, value, onChange,
 const styles = StyleSheet.create({
   checkboxRow: {
     flexDirection: 'row',
-    alignItems: 'center',
   },
   labelContainer: {
     flex: 1,
+  },
+  helper: {
+    color: Theme.colors.red[500],
+    fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.caption,
   },
 });
 

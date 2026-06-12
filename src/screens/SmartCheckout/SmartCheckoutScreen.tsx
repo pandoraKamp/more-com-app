@@ -5,7 +5,7 @@ import { CommonActions } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getCrashlytics, recordError } from '@react-native-firebase/crashlytics';
 
-import { useAuthStore } from '@store';
+import { useAuthStore, useReservationStore } from '@store';
 
 import { generateCookieInjectionScript } from '@screens/Home/helpers';
 import LoaderOverlay from '@components/LoaderOverlay';
@@ -74,6 +74,7 @@ const navigateToOrderDetails = (navigation: any, contentId: string) => {
 
 const SmartCheckoutScreen = ({ navigation, route }: any) => {
   const { checkoutUrl } = route.params as SmartCheckoutScreenParams;
+  const paymentUrl = useReservationStore((s) => s.paymentUrl);
   const insets = useSafeAreaInsets();
   const { authCookie, tokens } = useAuthStore();
   const webViewRef = useRef<WebView>(null);
@@ -169,7 +170,7 @@ const SmartCheckoutScreen = ({ navigation, route }: any) => {
       <SmartCheckoutHealder onBackPress={() => navigation.goBack()} buttonTranslateY={buttonTranslateY} />
       <WebView
         ref={webViewRef}
-        source={{ uri: checkoutUrl }}
+        source={{ uri: checkoutUrl || paymentUrl }}
         originWhitelist={['*']}
         javaScriptEnabled={true}
         sharedCookiesEnabled={true}

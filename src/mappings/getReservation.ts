@@ -19,6 +19,7 @@ const mapProductOption = (o: any): ProductOption => ({
   price: o.price ?? o.Price ?? 0,
   discountedPrice: o.discountedPrice ?? o.DiscountedPrice ?? null,
   quantity: o.quantity ?? o.Quantity ?? 0,
+  minimumOrder: o.minimumOrder ?? o.minimumOrder ?? 0,
   maximumOrder: o.maximumOrder ?? o.MaximumOrder ?? 0,
 });
 
