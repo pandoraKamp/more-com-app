@@ -62,6 +62,7 @@ export type ProductOption = {
   discountedPrice?: number | null;
   quantity: number;
   maximumOrder: number;
+  minimumOrder: number;
 };
 
 // Matches ShippingLocation enum on the web: Greece=1, Europe=2, Worldwide=3
@@ -285,6 +286,9 @@ export type ReservationFormValues = {
   shippingCountry: string;
   ticketPersonData: Record<string, Record<string, string | boolean>>;
   billing: BillingFormValues;
+  acceptedToS: boolean;
+  acceptedReceiveUpdates: boolean;
+  merchantTerms: Record<string, boolean>;
 };
 
 export type GsisCompany = {

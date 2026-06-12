@@ -8,7 +8,7 @@ import ActionSheet, { type ActionSheetRef } from 'react-native-actions-sheet';
 
 import { useReservationStore } from '@store';
 import { getPriceDisplay, getTagKinds } from './reservationProductHelpers';
-import { getMaxAllowedQty } from '../../helpers/reservationProducts';
+import { getMaxAllowedQty, getMinQty } from '../../helpers/reservationProducts';
 
 import Spacer from '@components/Spacer';
 import SecondaryButton from '@components/buttons/SecondaryButton';
@@ -17,7 +17,7 @@ import ReservationImageView from './ReservationImageView';
 import ReservationAgeVerificationSheet from './ReservationAgeVerificationSheet';
 
 import { Theme } from '@theme';
-import type { StoreProduct } from '../../types/reservation';
+import type { ProductOption, StoreProduct } from '../../types/reservation';
 import LottieIconButton from './LottieIconButton';
 
 const expandAnimation = require('../../../assets/animations/Expand.json');
@@ -53,10 +53,12 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
     }
   }, [isExpired]);
 
-  const handleAddToCart = (optionId: number) => {
+  const handleAddToCart = (option: ProductOption) => {
+    const optionId = option.id;
+    const minQty = getMinQty(option);
     setAddedToCart(true);
     const currentQty = item.optionQuantities.find((q) => q.optionId === optionId)?.quantity || 0;
-    setOptionQuantity(item.id, optionId, currentQty + 1);
+    setOptionQuantity(item.id, optionId, currentQty < minQty ? minQty : currentQty + 1);
     setTimeout(() => ref?.current?.hide(), 1000);
   };
 
@@ -65,7 +67,7 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
       setOptionsVisible(true);
       return;
     }
-    handleAddToCart(productOptions[0].id);
+    handleAddToCart(productOptions[0]);
   };
 
   const handlePressAdd = () => {
@@ -86,9 +88,9 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
     setShowAgeVerification(false);
   };
 
-  const handlePressOption = (optionId: number) => {
+  const handlePressOption = (option: ProductOption) => {
     setOptionsVisible(false);
-    handleAddToCart(optionId);
+    handleAddToCart(option);
   };
 
   const handleDismiss = () => {
@@ -154,7 +156,7 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
                   <React.Fragment key={option.id}>
                     <Pressable
                       style={({ pressed }) => [styles.optionContainer, pressed ? styles.pressedContainer : {}]}
-                      onPress={() => handlePressOption(option.id)}
+                      onPress={() => handlePressOption(option)}
                     >
                       <Text
                         style={[styles.optionLabel, isOptionSoldOut ? styles.soldOutLabel : {}, { flexShrink: 1 }]}
