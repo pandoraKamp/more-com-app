@@ -61,7 +61,6 @@ const ReservationContactDetails = ({ onDropdownOpen }: { onDropdownOpen?: (y: nu
     // Handle the case of no phone number
     return (
       <View style={styles.container}>
-        <Spacer spacing={24} />
         <Text style={styles.title}>{t('Contact information')}</Text>
         <Spacer spacing={16} />
         <CustomField
@@ -108,20 +107,19 @@ const ReservationContactDetails = ({ onDropdownOpen }: { onDropdownOpen?: (y: nu
           <Spacer spacing={8} horizontal />
           <Text style={{ flex: 1 }}>{t('Save info to my user account.')}</Text>
         </Pressable>
-        <Spacer spacing={16} />
+        <Spacer spacing={24} />
       </View>
     );
   }
 
   return (
     <View style={styles.container}>
-      <Spacer spacing={24} />
       <Text style={styles.title}>{t('Contact information')}</Text>
       <Spacer spacing={12} />
       <ContactDetails icon="envelope" label={emailAddress ?? ''} />
       <Spacer spacing={4} />
       <ContactDetails icon="phone" label={`+${phoneNumber}`} />
-      <Spacer spacing={20} />
+      <Spacer spacing={24} />
     </View>
   );
 };

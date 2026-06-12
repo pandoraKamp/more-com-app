@@ -40,7 +40,6 @@ const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => 
 
   return (
     <View style={styles.container}>
-      <Spacer spacing={24} />
       <Text style={styles.title}>{t('Contact information')}</Text>
       <Spacer spacing={16} />
       <CustomField
@@ -85,7 +84,7 @@ const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => 
         countryCodes={countryCodes}
         onDropdownOpen={onDropdownOpen}
       />
-      <Spacer spacing={16} />
+      <Spacer spacing={24} />
     </View>
   );
 };

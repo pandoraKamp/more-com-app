@@ -172,7 +172,7 @@ const ReservationDonations = () => {
           </TouchableOpacity>
         </View>
       </View>
-      <Spacer spacing={16} />
+      <Spacer spacing={24} />
     </View>
   );
 };

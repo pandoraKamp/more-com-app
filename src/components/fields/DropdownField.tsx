@@ -105,7 +105,7 @@ const createStyles = (isExpanded: boolean) =>
     inputContainer: {
       height: 40,
       borderWidth: 1,
-      borderColor: isExpanded ? Theme.colors.purple[500] : Theme.colors.darkBlue[300],
+      borderColor: Theme.colors.darkBlue[300],
       borderRadius: 8,
       flexDirection: 'row',
       alignItems: 'center',

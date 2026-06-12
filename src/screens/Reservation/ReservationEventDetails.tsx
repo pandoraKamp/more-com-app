@@ -41,39 +41,42 @@ const ReservationEventDetails = () => {
   const formatDate = (date: string, format: string) => dayjs(date).locale(language).format(format);
 
   return (
-    <View style={styles.container}>
-      <View style={styles.simpleRow}>
-        <FastImage
-          source={{ uri: `https://www.more.com/getattachment/${eventImageUrl}/image.png` }}
-          defaultSource={placeholderImage}
-          style={styles.image}
-        />
-        <Spacer spacing={8} horizontal />
-        <View style={{ flex: 1 }}>
-          <Pressable onPress={handlePress}>
-            <Text style={styles.eventName}>{eventName}</Text>
-          </Pressable>
-          <View style={{ flexGrow: 1 }} />
-          <OrderListItemRow title={formatDate(dayjs(eventDate), 'D MMM YYYY, HH:mm')} icon={'calendar'} />
-          <OrderListItemRow title={eventLocation} icon={'location-marker'} />
-        </View>
-      </View>
-      <Spacer spacing={16} />
-      <Divider color={Theme.colors.grey[600]} />
-      <Spacer spacing={8} />
-      <View style={[styles.simpleRow, { paddingHorizontal: 2 }]}>
-        <Text style={styles.ticketText}>{ticketNo > 1 ? t('Tickets') : t('Ticket')}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Text style={styles.ticketNoText}>{ticketNo}</Text>
-          <Spacer spacing={2} horizontal />
-          <MoreIcons
-            color={Theme.colors.purple[500]}
-            size={24}
-            name={ticketNo > 1 ? 'multiple-tickets' : 'profile-ticket'}
+    <>
+      <View style={styles.container}>
+        <View style={styles.simpleRow}>
+          <FastImage
+            source={{ uri: `https://www.more.com/getattachment/${eventImageUrl}/image.png` }}
+            defaultSource={placeholderImage}
+            style={styles.image}
           />
+          <Spacer spacing={8} horizontal />
+          <View style={{ flex: 1 }}>
+            <Pressable onPress={handlePress}>
+              <Text style={styles.eventName}>{eventName}</Text>
+            </Pressable>
+            <View style={{ flexGrow: 1 }} />
+            <OrderListItemRow title={formatDate(dayjs(eventDate), 'D MMM YYYY, HH:mm')} icon={'calendar'} />
+            <OrderListItemRow title={eventLocation} icon={'location-marker'} />
+          </View>
+        </View>
+        <Spacer spacing={16} />
+        <Divider color={Theme.colors.grey[600]} />
+        <Spacer spacing={8} />
+        <View style={[styles.simpleRow, { paddingHorizontal: 2 }]}>
+          <Text style={styles.ticketText}>{ticketNo > 1 ? t('Tickets') : t('Ticket')}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text style={styles.ticketNoText}>{ticketNo}</Text>
+            <Spacer spacing={2} horizontal />
+            <MoreIcons
+              color={Theme.colors.purple[500]}
+              size={24}
+              name={ticketNo > 1 ? 'multiple-tickets' : 'profile-ticket'}
+            />
+          </View>
         </View>
       </View>
-    </View>
+      <Spacer spacing={24} />
+    </>
   );
 };
 

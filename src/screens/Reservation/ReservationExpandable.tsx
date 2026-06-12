@@ -91,7 +91,7 @@ const ReservationExpandable = (props: ReservationExpandableProps) => {
     <View style={styles.container}>
       <Pressable onPress={toggleExpand}>
         <View style={styles.row}>
-          <View>
+          <View style={{ flex: 1 }}>
             <View style={styles.simpleRow}>
               <View>
                 <MoreIcons name="ticket" size={24} color={Theme.colors.darkBlue[900]} />
@@ -104,8 +104,8 @@ const ReservationExpandable = (props: ReservationExpandableProps) => {
                 </View>
               </View>
               <Spacer spacing={10} horizontal />
-              <View>
-                <Text style={styles.title} numberOfLines={1}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.title} numberOfLines={2}>
                   {priceListName} - <Text style={[styles.title, styles.italics]}>{discountName}</Text>
                 </Text>
                 {isNumbered ? (
@@ -139,18 +139,21 @@ const ReservationExpandable = (props: ReservationExpandableProps) => {
 
 const styles = StyleSheet.create({
   container: {
+    flex: 1,
     borderWidth: 1,
     borderColor: Theme.colors.grey[600],
     borderRadius: 8,
     padding: 16,
   },
   row: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  simpleRow: { flexDirection: 'row', alignItems: 'center' },
+  simpleRow: { flex: 1, flexDirection: 'row', alignItems: 'center' },
   title: {
+    flex: 1,
     lineHeight: 24,
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body1,
