@@ -11,6 +11,7 @@ import { ActionSheetRef } from 'react-native-actions-sheet';
 import { updateUser } from '../../api/user';
 import { useOrderTotal } from '../../hooks/useOrderTotal';
 import { useReservationStore, useUserStore } from '@store';
+import { buildFinalizePayload } from './reservationPayloadUtils';
 
 import { IconButton, PrimaryButton } from '@components/buttons';
 import Spacer from '@components/Spacer';
@@ -21,9 +22,11 @@ import ShippingSection from './ShippingSection';
 import DonationSection from './DonationSection';
 import CollectSection from './CollectSection';
 
+import { useSubmitReservation } from '../../hooks/useSubmitReservation';
+
 import { Theme } from '@theme';
 import { User } from '@types';
-import { DeliveryMethod } from '../../types/reservation';
+import { DeliveryMethod, ReservationFormValues } from '../../types/reservation';
 
 const SPRING = { damping: 20, stiffness: 180, overshootClamping: true } as const;
 
@@ -39,12 +42,17 @@ const ReservationOrderSummary = forwardRef<ActionSheetRef>((_, ref) => {
   const tickets = useReservationStore((state) => state.reservationData?.tickets);
   const products = useReservationStore((state) => state.products);
   const setOptionQuantity = useReservationStore((state) => state.setOptionQuantity);
+  const reservationId = useReservationStore((state) => state.reservationId);
+  const ticketPersonData = useReservationStore((state) => state.ticketPersonData);
+  const ticketPersonFormFields = useReservationStore((state) => state.reservationData?.ticketPersonFormFields);
+  const acceptedTerms = useReservationStore((state) => state.acceptedTerms);
+  const countryCodes = useReservationStore((state) => state.countryCodes);
   const ticketsTotal = useMemo(() => tickets?.reduce((sum, t) => sum + (t.price ?? 0), 0), [tickets]);
   const total = useOrderTotal(ticketsTotal, shippingFee ?? 0);
   const cartProducts = products.filter((p) => p.optionQuantities.some((q) => q.quantity > 0));
   const canShip = cartProducts.some((p) => p.canBeShipped);
   const user = useUserStore()?.user;
-  const { getValues, handleSubmit } = useFormContext();
+  const { getValues, handleSubmit } = useFormContext<ReservationFormValues>();
   const { mutate: updateUserData } = useMutation({
     mutationFn: (userData: Partial<User>) => updateUser(userData),
   });
@@ -74,6 +82,13 @@ const ReservationOrderSummary = forwardRef<ActionSheetRef>((_, ref) => {
     keyboardHandler: () => {},
     currentPayload: () => undefined as never,
   }));
+
+  const {
+    submitReservation,
+    isSubmitting: isSubmittingReservation,
+    error: submitError,
+    clearError: clearSubmitError,
+  } = useSubmitReservation();
 
   const bottomBarAnimStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: slideY.value }],
@@ -112,7 +127,9 @@ const ReservationOrderSummary = forwardRef<ActionSheetRef>((_, ref) => {
 
   // Swipe-to-collapse gesture on the peek/handle section
   const isExpandedRef = useRef(false);
-  useEffect(() => { isExpandedRef.current = isExpanded; }, [isExpanded]);
+  useEffect(() => {
+    isExpandedRef.current = isExpanded;
+  }, [isExpanded]);
 
   const panGesture = Gesture.Pan()
     .runOnJS(true)
@@ -133,37 +150,52 @@ const ReservationOrderSummary = forwardRef<ActionSheetRef>((_, ref) => {
     });
 
   const handleSubmitButton = () => {
-    if (shouldUpdateMobile) {
-      handleSubmit(() =>
-        updateUserData({
-          id: user?.id,
-          phonenumber: `${getValues('countryCode') ?? '30'} ${getValues('phonenumber')}`,
-          userName: user?.userName,
-          email: user?.email,
-          firstName: user?.firstName,
-          lastName: user?.lastName,
-          birthDate: user?.birthDate,
-          isTellerUser: user?.isTellerUser,
-          isVivaUser: user?.isVivaUser,
-          culture: user?.culture,
-          locale: user?.locale,
-          profilePhoto: user?.profilePhoto,
-          returnUrl: user?.returnUrl,
-          siteapp: user?.siteapp,
-          country: user?.country,
-          update_profilePhoto: false,
-          city: user?.city,
-        }),
-      )();
-    } else {
-      handleSubmit(() => {})();
-    }
+    handleSubmit(
+      (values) => {
+        if (shouldUpdateMobile) {
+          updateUserData({
+            id: user?.id,
+            phonenumber: `${getValues('countryCode') ?? '30'} ${getValues('phonenumber')}`,
+            userName: user?.userName,
+            email: user?.email,
+            firstName: user?.firstName,
+            lastName: user?.lastName,
+            birthDate: user?.birthDate,
+            isTellerUser: user?.isTellerUser,
+            isVivaUser: user?.isVivaUser,
+            culture: user?.culture,
+            locale: user?.locale,
+            profilePhoto: user?.profilePhoto,
+            returnUrl: user?.returnUrl,
+            siteapp: user?.siteapp,
+            country: user?.country,
+            update_profilePhoto: false,
+            city: user?.city,
+          });
+        }
+
+        const payload = buildFinalizePayload(
+          values,
+          'Smart',
+          reservationId ?? '',
+          products,
+          tickets ?? [],
+          ticketPersonData,
+          ticketPersonFormFields ?? [],
+          donationAmount,
+          acceptedTerms,
+          countryCodes,
+        );
+        submitReservation(payload);
+      },
+      () => {}, // form is invalid — handleSubmit already sets field errors, nothing else to do
+    )();
   };
 
   return (
     <>
       {/* Backdrop */}
-      {isExpanded && <Pressable style={styles.backdrop} onPress={collapse} />}
+      {isExpanded ? <Pressable style={styles.backdrop} onPress={collapse} /> : null}
       {/* Drawer — slides up above the bottom bar, peeks at header height when collapsed */}
       <Animated.View style={[styles.drawer, { bottom: bottomBarHeight }, drawerAnimStyle]} onLayout={onDrawerLayout}>
         {/* Peek section: always visible when the drawer is shown */}
@@ -210,7 +242,12 @@ const ReservationOrderSummary = forwardRef<ActionSheetRef>((_, ref) => {
         style={[styles.bottomBar, { paddingBottom: insets.bottom + 16 }, bottomBarAnimStyle]}
         onLayout={(e) => setBottomBarHeight(e.nativeEvent.layout.height)}
       >
-        <PrimaryButton primaryLabel={t('Payment')} onPress={handleSubmitButton} />
+        <PrimaryButton
+          primaryLabel={t('Payment')}
+          onPress={handleSubmitButton}
+          isLoading={isSubmittingReservation}
+          isDisabled={isSubmittingReservation}
+        />
       </View>
     </>
   );
