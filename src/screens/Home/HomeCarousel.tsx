@@ -1,5 +1,5 @@
 import React, { useCallback, useRef, useState, useEffect } from 'react';
-import { Dimensions, StyleSheet, View } from 'react-native';
+import { useWindowDimensions, StyleSheet, View } from 'react-native';
 import Carousel from 'react-native-reanimated-carousel';
 import { useIsFocused } from '@react-navigation/native';
 import Config from 'react-native-config';
@@ -28,7 +28,7 @@ const HomeCarousel = (props: Props) => {
   const { carouselEvents: events } = useEventStore((state) => ({
     carouselEvents: state.carouselEvents,
   }));
-  const { width: screenWidth } = Dimensions.get('window');
+  const { width: screenWidth } = useWindowDimensions();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loadedImages, setLoadedImages] = useState<Set<string>>(new Set());
   // Use ref to track loaded images for stable callback (prevents infinite loop in onLoadEnd)
