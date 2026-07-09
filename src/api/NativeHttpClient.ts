@@ -114,8 +114,12 @@ export class NativeHttpClient {
     }
   }
 
-  static async delete<T = any>(url: string, config?: { headers?: Record<string, string> }): Promise<{ data: T }> {
-    const response = await this.request('DELETE', url, config?.headers);
+  static async delete<T = any>(url: string, body?: any, config?: { headers?: Record<string, string> }): Promise<{ data: T }> {
+    const headers = {
+      'Content-Type': 'application/json',
+      ...config?.headers,
+    };
+    const response = await this.request('DELETE', url, headers, body);
     throwIfErrorStatus(response);
 
     try {

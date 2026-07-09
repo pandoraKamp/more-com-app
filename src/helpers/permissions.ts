@@ -1,5 +1,7 @@
-import { Alert, AppState, Platform } from 'react-native';
+import { Alert, AppState, Platform, NativeModules } from 'react-native';
 import { openSettings, check, PERMISSIONS, request, requestNotifications, RESULTS } from 'react-native-permissions';
+
+const { LocationPermissionModule } = NativeModules;
 import {
   getMessaging,
   getToken,
@@ -45,6 +47,68 @@ export const requestLocationPermission = async (
   }
   const result = await request(permission);
   if (result === RESULTS.GRANTED) {
+    // On Android 11+, if the grant is "Only this time" (FLAG_PERMISSION_ONE_TIME) and the
+    // permission is still active (same process session), react-native-permissions returns
+    // GRANTED without showing any dialog. We call requestPermissions() unconditionally via
+    // a native module — Android re-shows the dialog for active one-time grants so the user
+    // can re-confirm or upgrade to "While using the app" (EVP-12453).
+    if (Platform.OS === 'android' && LocationPermissionModule) {
+      const oneTimeResult: string = await LocationPermissionModule.requestIfOneTime();
+      if (oneTimeResult === 'granted') {
+        logEvent('location_permission_granted', {
+          platform: Platform.OS,
+          userId: useUserStore.getState().user?.id || 'unknown',
+        });
+        onPermissionsGranted();
+        return;
+      } else if (oneTimeResult === 'denied') {
+        onDeny?.();
+        logEvent('location_permission_denied', {
+          platform: Platform.OS,
+          userId: useUserStore.getState().user?.id || 'unknown',
+        });
+        return;
+      } else if (oneTimeResult === 'blocked') {
+        if (showSettingsAlert) {
+          Alert.alert(
+            'Location Permission Required',
+            'Location access is blocked. Please enable it in Settings to view the map with your current location.',
+            [
+              { text: 'Cancel', style: 'cancel', onPress: () => onDeny?.() },
+              {
+                text: 'Open Settings',
+                onPress: () => {
+                  const subscription = AppState.addEventListener('change', async (nextAppState) => {
+                    if (nextAppState === 'active') {
+                      subscription.remove();
+                      const newResult = await check(permission);
+                      if (newResult === RESULTS.GRANTED) {
+                        logEvent('location_permission_granted', {
+                          platform: Platform.OS,
+                          userId: useUserStore.getState().user?.id || 'unknown',
+                        });
+                        onPermissionsGranted();
+                      } else {
+                        onDeny?.();
+                      }
+                    }
+                  });
+                  openSettings();
+                },
+              },
+            ],
+          );
+          logEvent('location_permission_denied', {
+            platform: Platform.OS,
+            userId: useUserStore.getState().user?.id || 'unknown',
+          });
+        } else {
+          onDeny?.();
+        }
+        return;
+      }
+      // oneTimeResult === 'use_default': not a one-time grant, proceed as normally granted
+    }
     logEvent('location_permission_granted', {
       platform: Platform.OS,
       userId: useUserStore.getState().user?.id || 'unknown',

@@ -1,9 +1,13 @@
-import React, { forwardRef, useState } from 'react';
-import { Platform, StyleSheet, Dimensions } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import React, { forwardRef, useState, useEffect, useRef, memo } from 'react';
+import { Platform, StyleSheet, Dimensions, InteractionManager, View } from 'react-native';
 import MapView from 'react-native-map-clustering';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useIsFocused } from '@react-navigation/native';
 
-import { useEventStore } from '@store';
+// Module-level: persists the last valid map region across CustomMap unmount/remount.
+let _lastRegion: { latitude: number; longitude: number; latitudeDelta: number; longitudeDelta: number } | null = null;
+
+import { useEventStore, useUserStore } from '@store';
 import { useMapRefs } from './hooks/useMapRefs';
 import { useMapPoints } from './hooks/useMapPoints';
 import { useVisibleEvents } from './hooks/useVisibleEvents';
@@ -32,8 +36,9 @@ type CustomMapProps = {
 };
 
 const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
-  const { bottom: bottomInset } = useSafeAreaInsets();
+  const { top: topInset, bottom: bottomInset } = useSafeAreaInsets();
   const { venues, events } = useEventStore();
+  const isFocused = useIsFocused();
   const {
     userLocation,
     setVisibleEvents,
@@ -44,17 +49,16 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     filteredEventIds,
     areaFilter,
   } = props;
-
+  const fontScale = useUserStore((s) => s.fontScale);
   const SCREEN_HEIGHT = Dimensions.get('window').height;
-  // Carousel: height (110-120px) + bottom offset (40px) + actual safe area inset + small buffer (10px)
-  const CAROUSEL_ZONE_HEIGHT = (Platform.OS === 'android' ? 120 : 110) + 40 + bottomInset + 10;
-  // Header occupies top area:
-  // - Safe area top (notch/dynamic island): varies by device
-  // - Search header height: ~50-60px
-  // Total: ~100-120px to be safe
-  const HEADER_ZONE_HEIGHT = 120;
-  // Consider a marker at edge if it's in the outer 20% of visible screen
-  const EDGE_THRESHOLD = 0.2;
+  // Carousel: height (110-120px) + bottom offset (40px) + actual safe area inset + buffer (40px).
+  // The 40px buffer covers the map pin visual height so markers at the bbox boundary
+  // aren't clipped by the carousel overlay.
+  const CAROUSEL_ZONE_HEIGHT = (Platform.OS === 'android' ? 120 : 110) * fontScale + 40 + bottomInset;
+  // Header occupies top area (full-width search bar):
+  const HEADER_ZONE_HEIGHT = topInset + 44 + 24;
+  // Consider a marker at edge if it's in the outer 40% of visible screen
+  const EDGE_THRESHOLD = 0.4;
 
   const [selectedVenueId, setSelectedVenueId] = useState<number | null>(null);
 
@@ -69,6 +73,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
   const { handleRegionChangeGeneric, handleRegionChange } = useVisibleEvents({
     events,
     venues,
+    points,
     visibleEvents: props.visibleEvents,
     selectedEventId,
     userLocation,
@@ -82,6 +87,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     refs: {
       filteredEventIdsRef: refs.filteredEventIdsRef,
       clusterEventIdsRef: refs.clusterEventIdsRef,
+      superClusterRef: refs.superClusterRef,
       isAdjustingRef: refs.isAdjustingRef,
       isMarkerPressRef: refs.isMarkerPressRef,
       isAnimatingRef: refs.isAnimatingRef,
@@ -102,6 +108,28 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     lastRegionChangeTimeRef: refs.lastRegionChangeTimeRef,
   });
 
+  // Stable ref so the effect below always calls the latest handleRegionChangeGeneric
+  const handleRegionChangeGenericRef = useRef(handleRegionChangeGeneric);
+  handleRegionChangeGenericRef.current = handleRegionChangeGeneric;
+
+  // When the filtered event pool size changes (e.g. filter applied or cleared), immediately
+  // recalculate visible events using the current region. Without this, the carousel
+  // stays empty until the next user-triggered map movement.
+  // Using pool SIZE (primitive) as the dependency — avoids re-firing on new array references
+  // with the same content, which would cause an infinite loop.
+  const filteredPoolSize = filteredEventIds?.length ?? events.ids.length;
+  useEffect(() => {
+    const region = refs.currentRegionRef.current;
+    if (!region || !region.latitudeDelta || !isFinite(region.latitudeDelta)) return;
+    handleRegionChangeGenericRef.current(
+      region.latitude,
+      region.longitude,
+      region.latitudeDelta,
+      region.longitudeDelta,
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filteredPoolSize]);
+
   const mapRef = ref as React.RefObject<MapView>;
 
   useEdgeMarkerAdjustment({
@@ -114,6 +142,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     HEADER_ZONE_HEIGHT,
     SCREEN_HEIGHT,
     EDGE_THRESHOLD,
+    superClusterRef: refs.superClusterRef,
     isUserSwipingRef: props.isUserSwipingRef,
     handleRegionChangeGeneric,
     refs: {
@@ -140,7 +169,6 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     setSelectedEventId,
     setSelectedVenueId,
     setShowEvents,
-    visibleEvents: props.visibleEvents,
     CAROUSEL_ZONE_HEIGHT,
     SCREEN_HEIGHT,
     handleRegionChangeGeneric,
@@ -154,7 +182,7 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       justPressedMarkerRef: refs.justPressedMarkerRef,
       justOpenedCarouselRef: refs.justOpenedCarouselRef,
       clusterEventIdsRef: refs.clusterEventIdsRef,
-      visibleEventsRef: refs.visibleEventsRef,
+      lastTappedClusterCoordRef: refs.lastTappedClusterCoordRef,
       miscTimersRef: refs.miscTimersRef,
       lastMarkerPressTimeRef: refs.lastMarkerPressTimeRef,
       initialAnimationCompleteRef: refs.initialAnimationCompleteRef,
@@ -173,10 +201,60 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     selectedVenueId,
     onMarkerPress,
     areaFilterKey,
-    currentRegionRef: refs.currentRegionRef,
     isMountedRef: refs.isMountedRef,
     onMapReady,
   });
+
+  // When mapKey increments (screen gains focus), memoizedMarkers re-renders with the
+  // same marker keys so no MapView remount happens. But the clustering library still
+  // needs a region-change event to re-cluster and display markers. We trigger one by
+  // animating to a region with a tiny latitudeDelta perturbation (0.01%), which guarantees
+  // onRegionChangeComplete fires even on Android where a same-region animate is a no-op.
+  // handleRegionChangeGeneric is also called directly to update the carousel immediately.
+  useEffect(() => {
+    const region = refs.currentRegionRef.current;
+    console.log(`[CustomMap] mapKey=${mapKey} effect fired region=${JSON.stringify(region)}`);
+    // Guard against undefined/NaN deltas — currentRegionRef may briefly hold only
+    // {lat, lng} (no deltas) while the map initialises before the first onRegionChangeComplete.
+    if (!region || !region.latitudeDelta || !isFinite(region.latitudeDelta)) return;
+
+    // Update the carousel immediately with the current region.
+    handleRegionChangeGenericRef.current(
+      region.latitude,
+      region.longitude,
+      region.latitudeDelta,
+      region.longitudeDelta,
+    );
+
+    // When _lastRegion is null (e.g. after "Clear all" filters), useInitializeMap will fire
+    // animateToUserLocation which triggers its own onRegionChangeComplete — no nudge needed.
+    // Nudging here would race with that animation and cause the Maps SDK rendering thread to
+    // burst (page fault storm → main thread starvation → ANR).
+    if (!_lastRegion) return;
+
+    // Tiny imperceptible nudge ensures onRegionChangeComplete fires on Android (EVP-12419).
+    const nudgedRegion = { ...region, latitudeDelta: region.latitudeDelta * 1.0001 };
+
+    if (Platform.OS === 'android') {
+      // On Android, useFocusEffect fires at the START of the navigation pop animation.
+      // Calling animateToRegion while the screen is still sliding in causes
+      // onRegionChangeComplete to be dropped or fire with stale clustering state →
+      // bullets disappear until the user manually zooms (EVP-12423).
+      // Wait for all interactions (navigation animation) to finish before nudging,
+      // and re-read the latest region in case fitToCoordinates updated it in the meantime.
+      const task = InteractionManager.runAfterInteractions(() => {
+        if (!refs.isMountedRef.current || !mapRef.current) return;
+        const latestRegion = refs.currentRegionRef.current;
+        if (!latestRegion?.latitudeDelta || !isFinite(latestRegion.latitudeDelta)) return;
+        const lateNudge = { ...latestRegion, latitudeDelta: latestRegion.latitudeDelta * 1.0001 };
+        (mapRef.current as any).animateToRegion(lateNudge, 1);
+      });
+      return () => task.cancel();
+    }
+
+    (mapRef.current as any)?.animateToRegion(nudgedRegion, 1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mapKey]);
 
   const renderCluster = useClusterRenderer({
     events,
@@ -195,24 +273,32 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
     },
   });
 
-  const initialRegion = userLocation
-    ? {
-        latitude: userLocation.latitude,
-        longitude: userLocation.longitude,
-        latitudeDelta: 0.025,
-        longitudeDelta: 0.025,
-      }
-    : GREECE_COORDS;
+  const initialRegion =
+    _lastRegion ??
+    (userLocation
+      ? {
+          latitude: userLocation.latitude,
+          longitude: userLocation.longitude,
+          latitudeDelta: 0.025,
+          longitudeDelta: 0.025,
+        }
+      : GREECE_COORDS);
 
-  return (
+  const onRegionChangeComplete = (region) => {
+    if (refs.initialAnimationCompleteRef.current) {
+      _lastRegion = region;
+    }
+    handleRegionChange(region);
+  };
+
+  return isFocused ? (
     <MapView
-      key={Platform.OS === 'android' ? `map-${mapKey}` : undefined}
       ref={ref}
       style={StyleSheet.absoluteFillObject}
       initialRegion={initialRegion}
       showsUserLocation={false}
       renderCluster={renderCluster}
-      onRegionChangeComplete={handleRegionChange}
+      onRegionChangeComplete={onRegionChangeComplete}
       onMapReady={handleMapReady}
       onPress={onMapPress}
       rotateEnabled={false}
@@ -234,7 +320,18 @@ const CustomMap = forwardRef<MapView, CustomMapProps>((props, ref) => {
       {memoizedMarkers}
       {renderUserMarker}
     </MapView>
-  );
+  ) : null;
 });
 
 export default CustomMap;
+
+// Exposed so callers (e.g. FiltersScreen "Clear all") can reset the persisted region,
+// ensuring the map returns to user location on the next mount instead of the stale region.
+export function resetLastMapRegion() {
+  _lastRegion = null;
+}
+
+// Returns the current persisted region (null on first-ever visit or after reset).
+export function getLastMapRegion() {
+  return _lastRegion;
+}

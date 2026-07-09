@@ -91,6 +91,8 @@ export interface OrderTicket {
   arrivalTime: string;
   isGovWalletEnabled: boolean;
   govStatus: string;
+  govShowBarcode: boolean;
+  publicCode: string;
   isDeliveryAllowed: boolean;
   allowCancel: boolean;
   cancellationPolicy: number;

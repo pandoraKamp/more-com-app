@@ -41,7 +41,7 @@ const LoginPrompt = forwardRef<ActionSheetRef, LoginPromptProps>((props, ref) =>
           <Spacer spacing={24} />
           <PrimaryButton primaryLabel={t('Sign up')} onPress={() => login()} />
         </View>
-        <Spacer spacing={Platform.OS === 'android' ? 32 : 48} />
+        <Spacer spacing={Platform.OS === 'android' ? 0 : 48} />
       </ActionSheet>
     </View>
   );

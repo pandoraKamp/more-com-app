@@ -15,10 +15,14 @@ const TicketTitle = ({ totalTickets, currentTicket }: { totalTickets: number; cu
   const cancelledTicketsCount = useOrdersStore()?.orderDetails?.cancelledTicketsCount || 0;
   const isCancelled = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.CANCELLED;
   const tickets = useOrdersStore()?.orderTickets || [];
-  const pendingGovTickets = tickets.filter((ticket: OrderTicket) => ticket.govStatus === ORDER_STATUS.PENDING).length;
+  const pendingGovTickets = tickets.filter(
+    (ticket: OrderTicket) =>
+      ticket.govStatus === ORDER_STATUS.PENDING && ticket.status !== ORDER_STATUS.CANCELLED && !ticket.govShowBarcode,
+  ).length;
   const hasCancelledTickets = !isCancelled && cancelledTicketsCount > 0;
   const isGovWalletEnabled = useOrdersStore()?.orderDetails?.isGovWalletEnabled ?? false;
   const showPendingGovInfo = isGovWalletEnabled && pendingGovTickets > 0 && !isCancelled;
+  const totalGovTickets = totalTickets - cancelledTicketsCount;
 
   return (
     <View style={{ paddingHorizontal: 16 }}>
@@ -45,8 +49,8 @@ const TicketTitle = ({ totalTickets, currentTicket }: { totalTickets: number; cu
             <Spacer spacing={4} horizontal />
             <Text style={styles.pendingGovText}>
               {pendingGovTickets === 1
-                ? `${pendingGovTickets}/${totalTickets} ${t('requires verification')}`
-                : `${pendingGovTickets}/${totalTickets} ${t('require verification')}`}
+                ? `${pendingGovTickets}/${totalGovTickets} ${t('requires verification')}`
+                : `${pendingGovTickets}/${totalGovTickets} ${t('require verification')}`}
             </Text>
           </View>
         ) : null}

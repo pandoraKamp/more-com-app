@@ -90,6 +90,7 @@ const SearchStack = () => {
       <Stack.Navigator
         screenOptions={{
           headerShown: false,
+          freezeOnBlur: true,
         }}
       >
         <Stack.Screen
@@ -119,6 +120,7 @@ const SearchStack = () => {
           component={MapScreen}
           options={{
             animation: 'none',
+            freezeOnBlur: false,
           }}
         />
         <Stack.Screen

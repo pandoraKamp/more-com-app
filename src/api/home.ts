@@ -71,6 +71,11 @@ export const fetchEventSettings = async () => {
     });
     return response.data;
   } catch (error: any) {
+    if (error?.code === 'RESPONSE_TOO_LARGE') {
+      // Response exceeds safe size limit — use MMKV-persisted eventSettings from previous session.
+      // Return null to signal onSuccess to skip setEventSettings and preserve cached data.
+      return null;
+    }
     logEvent('get_event_settings_failed', formatApiErrorParams(error));
     throw error;
   }

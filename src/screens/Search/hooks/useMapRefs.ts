@@ -32,11 +32,15 @@ export function useMapRefs({ userLocation }: UseMapRefsParams) {
   const justAdjustedMapRef = useRef(false); // Prevents recalculation right after map adjustment
   const lastMarkerPressTimeRef = useRef(0); // Track last marker press time for debouncing
   const clusterEventIdsRef = useRef<number[]>([]); // Track events from pressed cluster to preserve them
+  const lastTappedClusterCoordRef = useRef<{ latitude: number; longitude: number } | null>(null); // Centroid of the most recently tapped supercluster
 
-  // Initialize currentRegionRef when userLocation loads
-  // Don't calculate visible events here - let handleRegionChange do it after map animation
+  // Initialize currentRegionRef when userLocation loads.
+  // Only write if no full region (with deltas) has been set yet — once onRegionChangeComplete
+  // has fired we have a proper region with latitudeDelta/longitudeDelta and we must not
+  // overwrite it with a delta-less {lat, lng} seed (which would break the mapKey nudge guard
+  // and wipe the filter region on every screen unfreeze).
   useEffect(() => {
-    if (userLocation) {
+    if (userLocation && !currentRegionRef.current?.latitudeDelta) {
       currentRegionRef.current = userLocation;
     }
   }, [userLocation]);
@@ -80,5 +84,6 @@ export function useMapRefs({ userLocation }: UseMapRefsParams) {
     justAdjustedMapRef,
     lastMarkerPressTimeRef,
     clusterEventIdsRef,
+    lastTappedClusterCoordRef,
   };
 }

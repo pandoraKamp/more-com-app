@@ -13,9 +13,9 @@ class MainActivity : ReactActivity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     RNBootSplash.init(this, R.style.BootTheme)
-    super.onCreate(null)
 
-    // Enable edge-to-edge and make navigation bar transparent
+    // Must be set before super.onCreate() so that initialWindowMetrics captured
+    // by react-native-safe-area-context already reflects the edge-to-edge layout.
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
       WindowCompat.setDecorFitsSystemWindows(window, false)
       window.navigationBarColor = android.graphics.Color.TRANSPARENT
@@ -24,6 +24,13 @@ class MainActivity : ReactActivity() {
         window.isNavigationBarContrastEnforced = false
       }
     }
+
+    super.onCreate(null)
+
+    // Reset window background to white after splash — the AppTheme sets it to the
+    // purple splash color (#703eff), which bleeds through the transparent nav bar
+    // on devices where the tab bar doesn't fully cover the bottom safe area.
+    window.setBackgroundDrawableResource(android.R.color.white)
   }
 
   /**

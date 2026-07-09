@@ -21,24 +21,24 @@ const usePermissions = () => {
   };
 
   const checkPhotoLibraryPermission = async () => {
-    let permission;
-    if (Platform.OS === 'ios') {
-      permission = PERMISSIONS.IOS.PHOTO_LIBRARY; 
-    } else {
-      permission = Platform.Version >= 33 ? PERMISSIONS.ANDROID.READ_MEDIA_IMAGES : PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE;
+    // On Android, the system photo picker (used for avatar selection) handles its
+    // own access — no READ_MEDIA_IMAGES permission is needed or declared.
+    if (Platform.OS === 'android') {
+      setPhotoLibraryPermission(RESULTS.GRANTED);
+      return RESULTS.GRANTED;
     }
+    const permission = PERMISSIONS.IOS.PHOTO_LIBRARY;
     const status = await check(permission);
     setPhotoLibraryPermission(status);
     return status;
   };
 
   const requestPhotoLibraryPermission = async () => {
-    let permission;
-    if (Platform.OS === 'ios') {
-      permission = PERMISSIONS.IOS.PHOTO_LIBRARY; 
-    } else {
-      permission = Platform.Version >= 33 ? PERMISSIONS.ANDROID.READ_MEDIA_IMAGES : PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE;
+    if (Platform.OS === 'android') {
+      setPhotoLibraryPermission(RESULTS.GRANTED);
+      return RESULTS.GRANTED;
     }
+    const permission = PERMISSIONS.IOS.PHOTO_LIBRARY;
     const status = await request(permission);
     setPhotoLibraryPermission(status);
     return status;

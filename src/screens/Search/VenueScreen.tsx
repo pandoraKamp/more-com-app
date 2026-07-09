@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { SectionList, StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { useController, useFormContext } from 'react-hook-form';
@@ -20,8 +20,9 @@ export const VenueScreen = () => {
   const { venues, events } = useEventStore();
   const { control } = useFormContext();
   const {
-    field: { value: selectedVenues, onChange },
+    field: { value: selectedVenuesForm, onChange },
   } = useController({ name: 'selectedVenueIds', control });
+  const [selectedVenues, setSelectedVenues] = useState<string[]>(selectedVenuesForm);
 
   // Build a Set of venue IDs that have active events
   const venuesWithEvents = useMemo(() => {
@@ -48,9 +49,10 @@ export const VenueScreen = () => {
   const sections = useMemo(() => groupByFirstLetter(venuesList), [venuesList]);
 
   const toggleSelection = (region: string) => {
-    onChange(
-      selectedVenues.includes(region) ? selectedVenues.filter((r) => r !== region) : [...selectedVenues, region],
-    );
+    const next = selectedVenues.includes(region)
+      ? selectedVenues.filter((r) => r !== region)
+      : [...selectedVenues, region];
+    setSelectedVenues(next);
   };
 
   const renderItem = useMemo(
@@ -90,13 +92,18 @@ export const VenueScreen = () => {
 
   const renderSeparator = useMemo(() => () => <Spacer spacing={8} />, []);
 
+  const onDone = () => {
+    onChange(selectedVenues);
+    navigation.goBack();
+  };
+
   const onDismiss = () => {
     navigation.goBack();
   };
 
   return (
     <Container containerStyle={styles.container}>
-      <BottomSheetHeader title={t('Choose venue')} hasBackButton={true} onClose={onDismiss} onDone={onDismiss} />
+      <BottomSheetHeader title={t('Choose venue')} hasBackButton={true} onClose={onDismiss} onDone={onDone} />
       <SectionList
         sections={sections}
         initialNumToRender={100}

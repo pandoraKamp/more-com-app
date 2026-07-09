@@ -329,6 +329,62 @@ export const trackSessionQuality = async () => {
 };
 
 /**
+ * Clarity memory pressure guard.
+ *
+ * Pauses Clarity recording when Java heap usage exceeds PAUSE_THRESHOLD_MB and
+ * resumes it once it drops back below RESUME_THRESHOLD_MB. This prevents the
+ * Clarity SDK's background threads from triggering OOM when the app heap is
+ * nearly exhausted (observed in crash logs: failed to allocate 24–32 bytes in
+ * com.microsoft.clarity after heavy MapScreen↔FiltersScreen navigation).
+ *
+ * Thresholds are conservative — all known devices have a 256MB max heap.
+ * At 180MB used the heap has ~76MB left, which is enough to warn; at 200MB
+ * (78% of 256MB) the risk of fragmentation-induced OOM is significant.
+ */
+const CLARITY_PAUSE_THRESHOLD_MB = 180;
+const CLARITY_RESUME_THRESHOLD_MB = 140;
+const CLARITY_MEMORY_CHECK_INTERVAL_MS = 5000;
+let clarityMemoryGuardInterval: ReturnType<typeof setInterval> | null = null;
+let clarityPausedByGuard = false;
+
+export const startClarityMemoryGuard = () => {
+  if (__DEV__) return;
+  if (clarityMemoryGuardInterval) return; // already running
+
+  clarityMemoryGuardInterval = setInterval(async () => {
+    try {
+      const usedMemory = await DeviceInfo.getUsedMemory();
+      const usedMB = Math.round(usedMemory / 1024 / 1024);
+
+      if (!clarityPausedByGuard && usedMB >= CLARITY_PAUSE_THRESHOLD_MB) {
+        const paused = await Clarity.pause();
+        if (paused) {
+          clarityPausedByGuard = true;
+          setAttribute(crashlyticsInstance, 'clarity_paused_at_mb', usedMB.toString());
+          log(crashlyticsInstance, `⚠️ Clarity paused: used_memory=${usedMB}MB >= ${CLARITY_PAUSE_THRESHOLD_MB}MB threshold`);
+        }
+      } else if (clarityPausedByGuard && usedMB <= CLARITY_RESUME_THRESHOLD_MB) {
+        const resumed = await Clarity.resume();
+        if (resumed) {
+          clarityPausedByGuard = false;
+          setAttribute(crashlyticsInstance, 'clarity_resumed_at_mb', usedMB.toString());
+          log(crashlyticsInstance, `✅ Clarity resumed: used_memory=${usedMB}MB <= ${CLARITY_RESUME_THRESHOLD_MB}MB threshold`);
+        }
+      }
+    } catch (error) {
+      // Never throw from a guard — silently continue
+    }
+  }, CLARITY_MEMORY_CHECK_INTERVAL_MS);
+};
+
+export const stopClarityMemoryGuard = () => {
+  if (clarityMemoryGuardInterval) {
+    clearInterval(clarityMemoryGuardInterval);
+    clarityMemoryGuardInterval = null;
+  }
+};
+
+/**
  * ANR Detection Simulation
  * Log when main thread is potentially blocked
  */

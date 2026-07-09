@@ -63,7 +63,7 @@ export const deleteFavourite = async (eventId: number) => {
   if (!cmsNodeId) throw new Error('Event not found');
 
   try {
-    const response = await httpClient.delete(`${Config.BASE_URL_HOME_API}/_api/favourites/${cmsNodeId}`, {
+    const response = await httpClient.delete(`${Config.BASE_URL_HOME_API}/_api/favourites/${cmsNodeId}`, undefined, {
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },
@@ -191,7 +191,7 @@ export const deleteFavouriteArtist = async (nodeId: number) => {
   };
 
   try {
-    const response = await httpClient.delete(`${Config.BASE_URL_HOME_API}/_api/artists/${nodeId}/follow`, {
+    const response = await httpClient.delete(`${Config.BASE_URL_HOME_API}/_api/artists/${nodeId}/follow`, undefined, {
       headers,
       withCredentials: true,
     });

@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef } from 'react';
 import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import LocationPremissions from './LocationPermissions';
 import LottieView from 'lottie-react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaInsets, initialWindowMetrics } from 'react-native-safe-area-context';
 import { useIsFocused } from '@react-navigation/native';
 
 import { useUserStore } from '@store';
+import { SplashContext } from '../../../InitializationWrapper';
 
 import NotificationsPremissions from './NotificationsPermissions';
 import { ONBOARDING_ROUTES } from '../../constants/routes';
@@ -22,9 +23,10 @@ const OnboardingScreen = ({ navigation }) => {
   const lottieRef = useRef<LottieView>(null);
   const fade = useRef(new Animated.Value(0)).current;
   const { top } = useSafeAreaInsets();
+  const bottomInset = initialWindowMetrics?.insets.bottom ?? 0;
   const { hasAcceptedTerms, hasCompletedLocationStep, hasCompletedNotificationStep } = useUserStore();
   const isFocused = useIsFocused();
-  const sheetShownRef = useRef(false);
+  const isSplashDone = useContext(SplashContext);
 
   const FIRST_STEP = !hasAcceptedTerms;
   const SECOND_STEP = hasAcceptedTerms && !hasCompletedLocationStep;
@@ -50,34 +52,17 @@ const OnboardingScreen = ({ navigation }) => {
   };
 
   useEffect(() => {
-    const id = setTimeout(() => {
-      Animated.timing(fade, {
-        toValue: 1,
-        duration: 500,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }).start(() => {
-        lottieRef.current?.play();
-        actionSheetRef?.current?.show();
-        sheetShownRef.current = true;
-      });
-    }, 300);
-
-    // Safety timeout: Force show ActionSheet after 2 seconds if it hasn't shown
-    // This prevents users from being stuck on onboarding screen on devices where
-    // Lottie animation or ActionSheet rendering fails (e.g., Redmi 12, Xiaomi devices)
-    const safetyTimeout = setTimeout(() => {
-      if (!sheetShownRef.current) {
-        actionSheetRef?.current?.show();
-        sheetShownRef.current = true;
-      }
-    }, 2000);
-
-    return () => {
-      clearTimeout(id);
-      clearTimeout(safetyTimeout);
-    };
-  }, [fade]);
+    if (!isSplashDone) return;
+    Animated.timing(fade, {
+      toValue: 1,
+      duration: 500,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start(() => {
+      lottieRef.current?.play();
+      actionSheetRef.current?.show();
+    });
+  }, [isSplashDone, fade]);
 
   return (
     <View style={styles.container}>
@@ -98,7 +83,7 @@ const OnboardingScreen = ({ navigation }) => {
             {FIRST_STEP ? <Terms /> : null}
             {SECOND_STEP ? <LocationPremissions /> : null}
             {THIRD_STEP ? <NotificationsPremissions /> : null}
-            <Spacer spacing={Platform.OS === 'ios' ? 48 : 32} />
+            <Spacer spacing={Platform.OS === 'ios' ? 48 : Math.max(32, bottomInset)} />
           </ActionSheet>
         </View>
       )}
@@ -111,7 +96,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: Theme.colors.purple[500],
+    backgroundColor: Theme.colors.white,
   },
   lottie: {
     width: '100%',

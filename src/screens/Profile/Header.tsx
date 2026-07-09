@@ -9,11 +9,13 @@ export default function Header({
   canGoBack = true,
   right,
   goBackDestination,
+  onBack,
 }: {
   title?: string;
   canGoBack?: boolean;
   right?: JSX.Element;
   goBackDestination?: string;
+  onBack?: () => void;
 }) {
   const navigation = useNavigation();
   return (
@@ -25,9 +27,7 @@ export default function Header({
             size={24}
             color={Theme.colors.darkBlue[900]}
             onPress={() =>
-              goBackDestination
-                ? navigation.navigate(goBackDestination)
-                : navigation.goBack()
+              onBack ? onBack() : goBackDestination ? (navigation as any).navigate(goBackDestination) : navigation.goBack()
             }
           />
         ) : null}

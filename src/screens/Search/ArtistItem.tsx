@@ -1,9 +1,9 @@
 import { useT } from '@transifex/react';
 import Toast from 'react-native-toast-message';
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Text, Pressable, View, StyleSheet } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useIsFocused } from '@react-navigation/native';
 
 import { useAuthStore } from '@store';
 import { addFavouriteArtist, deleteFavouriteArtist } from '@api';
@@ -18,46 +18,35 @@ import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
 interface ArtistItemProps {
   result: Result;
-  refetchTrigger?: number;
   onPress: () => void;
   onAuthRequired?: () => void;
 }
 
-const ArtistItem: React.FC<ArtistItemProps> = ({ result, refetchTrigger, onPress, onAuthRequired }) => {
+const ArtistItem: React.FC<ArtistItemProps> = ({ result, onPress, onAuthRequired }) => {
   const t = useT();
   const queryClient = useQueryClient();
-  const isFocused = useIsFocused();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const authCookie = useAuthStore((state) => state.authCookie);
 
-  const {
-    mutate: fetchFollowStatus,
-    data: followStatus,
-    isPending: isLoadingStatus,
-  } = useArtistFollowStatus(result.resultId);
-  const [isFollowing, setIsFollowing] = useState(false);
+  const { data: followStatus, isPending: isLoadingStatus, refetch } = useArtistFollowStatus(result.resultId);
 
-  // Fetch follow status when screen is focused and authenticated
-  // This ensures we refetch when returning from EventDetails after cache is cleared
-  useEffect(() => {
-    if (isFocused && isAuthenticated && authCookie && result.resultId) {
-      const cachedData = queryClient.getQueryData(['artistFollowStatus', result.resultId]);
-      if (cachedData === undefined) {
-        fetchFollowStatus();
+  useFocusEffect(
+    useCallback(() => {
+      if (isAuthenticated) {
+        setOptimisticFollowing(null);
+        refetch();
       }
-    }
-  }, [isFocused, isAuthenticated, authCookie, result.resultId, fetchFollowStatus, queryClient, refetchTrigger]);
+    }, [isAuthenticated, refetch]),
+  );
+
+  // Optimistic state: null means "use server state", boolean means "mid-mutation"
+  const [optimisticFollowing, setOptimisticFollowing] = useState<boolean | null>(null);
+
+  // Derive isFollowing directly — no useEffect needed.
+  // Optimistic value takes priority during a mutation; otherwise use server state.
+  const isFollowing = optimisticFollowing !== null ? optimisticFollowing : followStatus !== undefined;
 
   // Only show loading if authenticated
   const isLoading = isAuthenticated && isLoadingStatus;
-
-  // Sync local state with API response only for this specific artist
-  useEffect(() => {
-    if (followStatus !== undefined && followStatus !== null && typeof followStatus !== 'string') {
-      // Only update if we have valid data (not HTML/string response)
-      setIsFollowing(!!followStatus);
-    }
-  }, [followStatus]);
 
   const { mutate: toggleFollow, isPending: isToggling } = useMutation({
     mutationFn: async (following: boolean) => {
@@ -67,17 +56,14 @@ const ArtistItem: React.FC<ArtistItemProps> = ({ result, refetchTrigger, onPress
         return await addFavouriteArtist(result.resultId);
       }
     },
-    onMutate: async (following: boolean) => {
-      // Optimistically update UI
-      setIsFollowing(!following);
+    onMutate: (following: boolean) => {
+      setOptimisticFollowing(!following);
     },
     onSuccess: () => {
-      // Invalidate and refetch
       queryClient.invalidateQueries({ queryKey: ['artistFollowStatus', result.resultId] });
     },
-    onError: (_error, following) => {
-      // Revert optimistic update on error
-      setIsFollowing(following);
+    onError: () => {
+      setOptimisticFollowing(null);
       Toast.show(HomeToastTypes[TOAST_TYPES.ERROR]);
     },
   });

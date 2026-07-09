@@ -1,4 +1,4 @@
-import { Dimensions, StyleSheet, Text, View, ViewStyle, Pressable } from 'react-native';
+import { Dimensions, Platform, StyleSheet, Text, View, ViewStyle, Pressable } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import { useNavigation } from '@react-navigation/native';
@@ -67,21 +67,39 @@ const GenericCard = (props: GenericCardProps) => {
   const date = useMemo(() => getEventDate(dates, selectedLanguage.code), [dates, selectedLanguage.code]);
   const lottieRef = useRef<LottieView>(null);
   const isPlayingRef = useRef(false);
+  const isFavoriteRef = useRef(isFavorite);
+  const pendingPlayRef = useRef(false);
+  const isFirstRender = useRef(true);
+  const [animKey, setAnimKey] = useState(0);
   const [lottieSource, setLottieSource] = useState(() =>
     isFavorite ? unFavouriteAnimation : favouriteAnimation,
   );
 
   useEffect(() => {
+    isFavoriteRef.current = isFavorite;
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    // External isFavorite change (e.g. fetch, rollback) — remount to correct frame
     if (!isPlayingRef.current) {
       setLottieSource(isFavorite ? unFavouriteAnimation : favouriteAnimation);
+      setAnimKey(k => k + 1);
     }
   }, [isFavorite]);
 
+  // After remount triggered by press, play the newly-loaded animation.
+  // On iOS, also explicitly reset to frame 0 when not playing — without this,
+  // the first few cards in a FlatList can show the last frame of unFavouriteAnimation
+  // (white heart) instead of frame 0 (purple heart) on initial mount.
   useEffect(() => {
-    if (!isPlayingRef.current) {
+    if (pendingPlayRef.current) {
+      pendingPlayRef.current = false;
+      lottieRef.current?.play();
+    } else if (Platform.OS === 'ios') {
       lottieRef.current?.reset();
     }
-  }, [lottieSource]);
+  }, [animKey]);
 
   const handleCardPress = () => {
     if (onPress) {
@@ -171,11 +189,22 @@ const GenericCard = (props: GenericCardProps) => {
           if (isPlayingRef.current) return;
           isPlayingRef.current = true;
           !isFavorite && Haptics.impact('heavy');
-          lottieRef.current?.play();
+          // Switch to the correct animation for this direction.
+          // Use key-based remount so Android gets a clean native init at frame 0,
+          // avoiding the bridge-timing flash that reset() causes.
+          const correctSource = isFavorite ? unFavouriteAnimation : favouriteAnimation;
+          if (lottieSource !== correctSource) {
+            pendingPlayRef.current = true;
+            setLottieSource(correctSource);
+            setAnimKey(k => k + 1);
+          } else {
+            lottieRef.current?.play();
+          }
           setTimeout(() => onHeartPress(id), 0);
         }}
       >
         <LottieView
+          key={animKey}
           ref={lottieRef}
           source={lottieSource}
           autoPlay={false}
@@ -183,8 +212,14 @@ const GenericCard = (props: GenericCardProps) => {
           style={{ height: fontScale > 1.2 ? 24 * fontScale : 24, width: fontScale > 1.2 ? 24 * fontScale : 24 }}
           onAnimationFinish={() => {
             isPlayingRef.current = false;
-            setLottieSource(isFavorite ? unFavouriteAnimation : favouriteAnimation);
-            lottieRef.current?.reset();
+            // Stay at the last frame — it's already the correct visual state.
+            // Source will be switched (with a clean remount) on the next tap.
+            // If isFavorite rolled back during the animation, fix display now.
+            const playedFavourite = lottieSource === favouriteAnimation;
+            if (playedFavourite !== isFavoriteRef.current) {
+              setLottieSource(isFavoriteRef.current ? unFavouriteAnimation : favouriteAnimation);
+              setAnimKey(k => k + 1);
+            }
           }}
         />
       </Pressable>

@@ -238,11 +238,15 @@ class HttpModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaMo
                 if (responseBody != null) {
                     val gzipSource = GzipSource(responseBody.source())
                     val buffer = Buffer()
-                    buffer.writeAll(gzipSource)
+                    // Limit decompression to 12MB to prevent OOM on large responses
+                    val MAX_DECOMPRESS_BYTES = 12 * 1024 * 1024L
+                    buffer.write(gzipSource, MAX_DECOMPRESS_BYTES)
+                    gzipSource.close()
                     val decompressedBody = buffer.readByteString()
 
                     return@Interceptor originalResponse.newBuilder()
                         .removeHeader("Content-Encoding")
+                        .header("Content-Length", decompressedBody.size.toString())
                         .body(decompressedBody.toResponseBody(responseBody.contentType()))
                         .build()
                 }
@@ -330,7 +334,35 @@ class HttpModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaMo
 
                 override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) {
                     try {
-                        val responseBody = response.body?.string() ?: ""
+                        // Cap at 12MB: readUtf8() converts UTF-8 → Java String (UTF-16),
+                        // which can double the byte size. A 12MB body → ≤12MB String allocation,
+                        // safe even on a constrained heap. All known APIs return <1MB.
+                        val MAX_RESPONSE_BYTES = 12 * 1024 * 1024L // 12MB
+                        val body = response.body
+                        val responseBody: String
+                        if (body != null) {
+                            val contentLength = body.contentLength()
+                            if (contentLength > MAX_RESPONSE_BYTES) {
+                                body.close()
+                                response.close()
+                                Log.e("HttpModule", "Response too large: $contentLength bytes for ${call.request().url}")
+                                promise.reject("RESPONSE_TOO_LARGE", "Response too large (${contentLength / 1024 / 1024}MB), max 12MB")
+                                return
+                            }
+                            val source = body.source()
+                            source.request(MAX_RESPONSE_BYTES + 1)
+                            val buffered = source.buffer
+                            if (buffered.size > MAX_RESPONSE_BYTES) {
+                                body.close()
+                                response.close()
+                                Log.e("HttpModule", "Response body exceeds 12MB for ${call.request().url}")
+                                promise.reject("RESPONSE_TOO_LARGE", "Response body exceeds 12MB limit")
+                                return
+                            }
+                            responseBody = buffered.readUtf8()
+                        } else {
+                            responseBody = ""
+                        }
                         Log.d("HttpModule", "Response status: ${response.code}, body length: ${responseBody.length}")
 
                         val result = Arguments.createMap()

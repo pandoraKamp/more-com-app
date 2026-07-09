@@ -42,7 +42,7 @@ export const initializeCrashlytics = async (userName?: string): Promise<{ device
     await setCrashlyticsCollectionEnabled(crashlyticsInstance, true);
 
     // Import enhanced monitoring utilities
-    const { setDeviceAttributes, startANRDetection, trackSessionQuality } = require('./performanceMonitoring');
+    const { setDeviceAttributes, startANRDetection, trackSessionQuality, startClarityMemoryGuard } = require('./performanceMonitoring');
     const { initializeSessionCorrelation } = require('./sessionCorrelation');
 
     // Initialize session correlation (links Crashlytics with Clarity)
@@ -57,6 +57,10 @@ export const initializeCrashlytics = async (userName?: string): Promise<{ device
 
     // Start ANR detection (monitors main thread health)
     startANRDetection();
+
+    // Start Clarity memory guard — pauses recording when heap is under pressure
+    // to prevent Clarity's background threads from triggering OOM crashes
+    startClarityMemoryGuard();
 
     // Log app startup
     log(crashlyticsInstance, 'App started successfully');

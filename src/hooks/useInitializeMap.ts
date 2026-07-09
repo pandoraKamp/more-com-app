@@ -1,10 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
-import { InteractionManager, Platform } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, AppStateStatus, InteractionManager, Platform } from 'react-native';
+import FastImage from 'react-native-fast-image';
 import Geolocation from 'react-native-geolocation-service';
+import { useFocusEffect } from '@react-navigation/native';
 import { useFormContext } from 'react-hook-form';
 
 import { useEventStore } from '@store';
+import { getLastMapRegion } from '../screens/Search/CustomMap';
 import { requestLocationPermission } from '../helpers/permissions';
+
 import { SORTING_VALUES } from '../constants/search';
 
 const INITIAL_FORM_VALUES = {
@@ -52,9 +56,22 @@ export function useInitializeMap() {
     try {
       Geolocation.getCurrentPosition(
         (position) => {
-          setUserLocation({
-            latitude: Number(position.coords.latitude),
-            longitude: Number(position.coords.longitude),
+          const newLat = Number(position.coords.latitude);
+          const newLng = Number(position.coords.longitude);
+          // Use functional update so we can compare against the previous value.
+          // If coords haven't meaningfully changed, return the SAME object reference —
+          // this prevents downstream useEffect([userLocation]) hooks from re-firing
+          // (and re-triggering animateToUserLocation) every time freezeOnBlur causes
+          // the mount effect to run again on screen unfreeze.
+          setUserLocation((prev) => {
+            if (
+              prev &&
+              Math.abs(prev.latitude - newLat) < 0.0001 &&
+              Math.abs(prev.longitude - newLng) < 0.0001
+            ) {
+              return prev;
+            }
+            return { latitude: newLat, longitude: newLng };
           });
         },
         () => {},
@@ -71,6 +88,21 @@ export function useInitializeMap() {
       );
     }
   };
+
+  // Clear FastImage's decoded-bitmap memory cache when the app is backgrounded.
+  // On iOS, EventMarker uses FastImage for marker images — clearing releases decoded
+  // bitmaps that are not needed while the app is invisible.
+  // On Android, marker images are loaded via Glide (MarkerImageView) — Glide's memory
+  // is cleared natively via MainApplication.onTrimMemory/onLowMemory. FastImage.clearMemoryCache()
+  // still runs to release any FastImage bitmaps used elsewhere (carousel cards, etc.).
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (nextState: AppStateStatus) => {
+      if (nextState === 'background') {
+        FastImage.clearMemoryCache();
+      }
+    });
+    return () => subscription.remove();
+  }, []);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -101,10 +133,44 @@ export function useInitializeMap() {
     };
   }, []);
 
+  // When true, region-filter navigation has taken ownership — skip user location animation.
+  const suppressUserLocationAnimationRef = useRef(false);
+
+  // Keep latest values in refs so the focus callback below never goes stale.
+  const isMapReadyRef = useRef(isMapReady);
+  isMapReadyRef.current = isMapReady;
+  const userLocationRef = useRef(userLocation);
+  userLocationRef.current = userLocation;
+
+  // Re-fire the animation every time MapScreen gains focus, so that "delete filters"
+  // (which calls resetLastMapRegion() then navigates back) triggers the zoom-to-user
+  // animation even though isMapReady and userLocation haven't changed.
+  // Skips on first focus — the initial useEffect below already handles that case.
+  const isFirstFocusRef = useRef(true);
+  useFocusEffect(
+    useCallback(() => {
+      if (isFirstFocusRef.current) {
+        isFirstFocusRef.current = false;
+        return;
+      }
+      if (
+        isMapReadyRef.current &&
+        userLocationRef.current &&
+        mapRef.current &&
+        !suppressUserLocationAnimationRef.current &&
+        !getLastMapRegion()
+      ) {
+        // animateToUserLocation(userLocationRef.current.latitude, userLocationRef.current.longitude);
+      }
+    }, []),
+  );
+
   useEffect(() => {
-    if (isMapReady && userLocation && mapRef.current) {
+    // Skip if there is a persisted region — the map will render at _lastRegion directly,
+    // so animating to user location would override the region the user was last viewing.
+    if (isMapReady && userLocation && mapRef.current && !suppressUserLocationAnimationRef.current && !getLastMapRegion()) {
       animationTimerRef.current = setTimeout(() => {
-        if (isMountedRef.current && mapRef.current) {
+        if (isMountedRef.current && mapRef.current && !suppressUserLocationAnimationRef.current && !getLastMapRegion()) {
           animateToUserLocation(userLocation.latitude, userLocation.longitude);
         }
       }, 300);
@@ -122,5 +188,6 @@ export function useInitializeMap() {
     isMapReady,
     userLocation,
     handleMapReady,
+    suppressUserLocationAnimationRef,
   };
 }

@@ -207,10 +207,8 @@ export function useClusterRenderer({
     const onClusterPress = () => {
       // If cluster can't expand further, treat it as a venue cluster
       if (leafEventId) {
-        // Preserve all currently visible events AND the cluster's leaf events.
-        // Without this, standalone markers visible alongside the cluster disappear when
-        // handleRegionChangeGeneric runs after the animation and only finds cluster events.
-        clusterEventIdsRef.current = [...new Set([...visibleEvents, ...leafEventIds])];
+        // Only include the events that are actual members of THIS cluster 
+        clusterEventIdsRef.current = [...new Set(leafEventIds)];
         // Pass cluster's center coordinate so map centers on cluster position, not event's venue
         onMarkerPress(leafEventId, firstLeafVenueId ?? undefined, coordinate);
         return;

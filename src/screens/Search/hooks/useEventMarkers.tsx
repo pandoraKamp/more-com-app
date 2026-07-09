@@ -15,10 +15,15 @@ type UseEventMarkersParams = {
   selectedVenueId: number | null;
   onMarkerPress: (eventId: number, venueId?: number) => void;
   areaFilterKey: string;
-  currentRegionRef: MutableRefObject<any>;
   isMountedRef: MutableRefObject<boolean>;
   onMapReady?: () => void;
 };
+
+// Module-level: persists across MapScreen remounts for the lifetime of the JS bundle.
+// Each FilterScreen → Search → MapScreen navigation remounts this hook (new component
+// instance), resetting useRef(new Set()). A module-level set prevents the tracking
+// window from reopening on return visits where all marker images are already cached.
+const _seenMarkerIds = new Set<string>();
 
 export function useEventMarkers({
   points,
@@ -28,25 +33,45 @@ export function useEventMarkers({
   selectedVenueId,
   onMarkerPress,
   areaFilterKey,
-  currentRegionRef,
   isMountedRef,
   onMapReady,
 }: UseEventMarkersParams) {
   const [mapIsReallyReady, setMapIsReallyReady] = useState(false);
-  const [mapKey, setMapKey] = useState(0);
-  // Bumped after an area-filter animation settles so memoizedMarkers re-evaluates
-  // with the updated currentRegionRef zoom, giving markers fresh keys that force
-  // the native MapView to remount and redraw them.
+  // Bumped after an area-filter animation settles so memoizedMarkers re-evaluates,
+  // propagating any coordinate or prop updates to the native MapView.
   const [markerRefreshKey, setMarkerRefreshKey] = useState(0);
+  // Brief window where tracksViewChanges=true so the Maps SDK re-snapshots markers
+  // after their async images (MarkerImage native drawable) finish loading.
+  // Starts as FALSE — the points effect below enables it only when genuinely new
+  // markers appear (not seen in _seenMarkerIds). This prevents the 1500ms tracking
+  // window from reopening on every MapScreen remount (each remount previously uploaded
+  // ~200 new GL textures to the Maps SDK → GL mtrack grew ~11MB/visit → OOM at ~140MB).
+  const [trackingActive, setTrackingActive] = useState(false);
 
-  // Force map re-render when screen regains focus after being in different stack
-  // This fixes markers not appearing when returning from HomeScreen
-  useFocusEffect(
-    useCallback(() => {
-      // Increment mapKey to force MapView remount
-      setMapKey((prev) => prev + 1);
-    }, []),
-  );
+
+  // Reset tracking window after images have had time to load asynchronously.
+  useEffect(() => {
+    if (!trackingActive) return;
+    const timer = setTimeout(() => {
+      if (isMountedRef.current) {
+        setTrackingActive(false);
+      }
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [trackingActive]);
+
+  // Re-enable tracking ONLY when points contains genuinely new markers (event+venue
+  // pairs not previously seen across all MapScreen mounts in this session).
+  // Using module-level _seenMarkerIds so the set survives component remounts.
+  useEffect(() => {
+    if (points.length === 0) return;
+    const hasNewMarkers = points.some((p) => !_seenMarkerIds.has(`${p.eventId}-${p.venueId}`));
+    if (hasNewMarkers) {
+      setTrackingActive(true);
+      // Register all current markers as "seen" so future mounts don't re-track them.
+      points.forEach((p) => _seenMarkerIds.add(`${p.eventId}-${p.venueId}`));
+    }
+  }, [points]);
 
   const handleMapReady = () => {
     // Wait one frame so the GL surface is actually mounted
@@ -73,8 +98,9 @@ export function useEventMarkers({
 
   const renderUserMarker = useMemo(() => {
     if (!userLocation) return null;
-    return userLocation ? (
+    return (
       <Marker
+        key={`user-location`}
         coordinate={userLocation}
         zIndex={1000}
         tracksViewChanges={true}
@@ -83,7 +109,7 @@ export function useEventMarkers({
       >
         <CustomUserMarker />
       </Marker>
-    ) : null;
+    );
   }, [userLocation]);
 
   const renderMarkers = () => {
@@ -96,9 +122,19 @@ export function useEventMarkers({
       const event = events?.byId[eventId];
       const isMultiVenue = event?.venueIds?.length > 1;
 
-      // For multi-venue events: require both eventId AND venueId to match
-      // For single-venue events: just match eventId
-      const isSelected = selectedEventId === eventId && (!isMultiVenue || selectedVenueId === venueId);
+      // Mirror cluster selection logic: for multi-venue events, if selectedVenueId is null
+      // or not part of this event (carousel swipe scenario), select all venue markers for the
+      // event. If selectedVenueId IS one of this event's venues, only select the matching marker.
+      let isSelected: boolean;
+      if (selectedEventId !== eventId) {
+        isSelected = false;
+      } else if (!isMultiVenue) {
+        isSelected = true;
+      } else {
+        const eventVenueIds: number[] = event?.venueIds || [];
+        const isSelectedVenuePartOfEvent = selectedVenueId !== null && eventVenueIds.includes(selectedVenueId);
+        isSelected = !isSelectedVenuePartOfEvent || selectedVenueId === venueId;
+      }
 
       const imageUrl = event?.imageUrl;
 
@@ -106,20 +142,15 @@ export function useEventMarkers({
       if (imageUrl) markersWithImages++;
       else markersWithoutImages++;
 
-      // Calculate zoom bucket to include in marker key (same as clusters)
-      // Use 0.5 increments for finer granularity to prevent ghost markers
-      const currentZoom = currentRegionRef.current?.latitudeDelta
-        ? Math.floor(Math.log2(360 / currentRegionRef.current.latitudeDelta) * 2) / 2
-        : 10;
+      // Key includes selection state only — NOT zoom or mapKey.
+      // Zoom was removed because area-filter fitToCoordinates changes zoom, causing all 200
+      // markers to get new keys → mass unmount+remount → 200 MarkerImageView bitmap allocations
+      // → OOM spike, and tracksViewChanges=false on fresh mounts → blank markers.
+      // mapKey exclusion is unchanged: it would trigger a full ClusterMapView remount.
+      // Selection remounts only 2 markers (prev/next selected), which is acceptable.
+      const markerKey = `marker-${eventId}-${venueId}${isSelected ? '-selected' : ''}`;
 
-      // Include zoom bucket and selection state in key to force proper updates
-      const markerKey = `marker-${eventId}-${venueId}-z${currentZoom}-${mapKey}${isSelected ? '-selected' : ''}`;
-
-      // Enable tracksViewChanges to allow marker visual updates when selection changes
-      // On Android: always needed for async image loading
-      // On iOS: needed when selected OR for multi-venue events
-      const isMultiVenueEvent = event?.venueIds?.length > 1;
-      const shouldTrack = Platform.OS === 'android' || isSelected || isMultiVenueEvent;
+      const shouldTrack = trackingActive || isSelected;
 
       // Larger hitSlop on iOS to account for animated scale and improve touch accuracy
       const hitSlop =
@@ -148,15 +179,13 @@ export function useEventMarkers({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   };
 
-  // Memoize markers to prevent unnecessary re-renders and reduce flickering
-  // Only regenerate when points, selectedEventId, mapKey, areaFilter, or markerRefreshKey changes
-  // Note: Removed currentRegionRef from dependencies because it's a ref and causes unnecessary re-renders
-  // The zoom level is already handled via marker keys inside renderMarkers()
+  // Memoize markers to prevent unnecessary re-renders and reduce flickering.
+  // Only regenerate when points, selectedEventId, mapKey, areaFilter, or markerRefreshKey changes.
   const memoizedMarkers = useMemo(() => {
     if (!mapIsReallyReady) return null;
     return renderMarkers();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mapIsReallyReady, points.length, selectedEventId, selectedVenueId, mapKey, areaFilterKey, markerRefreshKey]);
+  }, [mapIsReallyReady, points, selectedEventId, selectedVenueId, areaFilterKey, markerRefreshKey, trackingActive]);
 
-  return { memoizedMarkers, renderUserMarker, mapKey, handleMapReady };
+  return { memoizedMarkers, renderUserMarker, handleMapReady, trackingActive };
 }

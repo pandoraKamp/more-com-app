@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useT } from '@transifex/react';
-import { View, StyleSheet, Text, Pressable, Linking } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View, StyleSheet, Text, useWindowDimensions, Pressable, Linking } from 'react-native';
 
 import Config from 'react-native-config';
 import { useUserStore } from '@store';
@@ -14,7 +13,6 @@ import { Theme } from '@theme';
 
 const Terms = () => {
   const t = useT();
-  const { bottom } = useSafeAreaInsets();
   const [isSelected, setIsSelected] = useState(false);
   const { selectedLanguage, setHasAcceptedTerms } = useUserStore();
 
@@ -61,7 +59,7 @@ const Terms = () => {
           </Text>
         </Pressable>
       </View>
-      <View style={[styles.buttonContainer, { paddingBottom: bottom || 24 }]}>
+      <View style={styles.buttonContainer}>
         <PrimaryButton primaryLabel={t('Done')} onPress={onButtonPress} isDisabled={!isSelected} />
       </View>
     </View>

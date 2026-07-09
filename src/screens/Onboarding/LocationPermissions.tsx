@@ -1,8 +1,7 @@
 import { useRef } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, Platform, StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { requestLocationPermission } from '../../helpers/permissions';
 import { useUserStore } from '@store';
@@ -20,7 +19,6 @@ const LocationPremissions = () => {
   const pressHandler = () => {
     setHasCompletedLocationStep(true);
   };
-  const { bottom } = useSafeAreaInsets();
 
   return (
     <View style={styles.container}>
@@ -32,12 +30,10 @@ const LocationPremissions = () => {
       <View style={styles.imageContainer}>
         <Image source={require('../../../assets/images/location_icon.png')} style={styles.image} />
         <Spacer spacing={24} />
-        <View style={{ paddingBottom: bottom || 24 }}>
-          <PrimaryButton
-            primaryLabel={t('Current location')}
-            onPress={() => requestLocationPermission(pressHandler, () => actionSheetRef.current?.show())}
-          />
-        </View>
+        <PrimaryButton
+          primaryLabel={t("Current location")}
+          onPress={() => requestLocationPermission(pressHandler, () => actionSheetRef.current?.show())}
+        />
       </View>
       <ActionSheet
         ref={actionSheetRef}

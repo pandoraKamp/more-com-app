@@ -134,6 +134,29 @@ export const addToGooglePay = async (contentId: string, ticketId: number): Promi
 };
 
 /**
+ * Add a single ticket to Samsung Wallet
+ * Opens the backend URL which generates a signed JWT and redirects to Samsung Wallet
+ *
+ * @param contentId - Order/reservation GUID
+ * @param ticketId - Individual ticket ID
+ */
+export const addToSamsungWallet = async (contentId: string, ticketId: number): Promise<void> => {
+  if (Platform.OS !== 'android') {
+    console.warn('[Wallet] Samsung Wallet is only available on Android');
+    return;
+  }
+
+  const url = `${Config.MINI_SITE_URL}/_api/ticket-management/GetSamsungWalletPass/${contentId}/${ticketId}`;
+
+  try {
+    await Linking.openURL(url);
+  } catch (error) {
+    console.error('[Wallet] Failed to open Samsung Wallet:', error);
+    throw error;
+  }
+};
+
+/**
  * Check if the device can add passes to Apple Wallet
  * Only works on iOS devices
  */

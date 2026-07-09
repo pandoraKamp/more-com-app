@@ -6,6 +6,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { useAuthStore, useOrdersStore, useUserStore } from '@store';
 import { formatEventDateTime } from '@utils/orderDetailsHelpers';
+import useIsSamsungDevice from '../../hooks/useIsSamsungDevice';
 
 import ItemCard from '@components/ItemCard';
 import ItemHeader from '@components/ItemHeader';
@@ -45,6 +46,8 @@ const TicketCard = ({
   const country = useUserStore()?.selectedCountry;
   const setCurrentUrl = useUserStore()?.setCurrentUrl;
   const isGov = useOrdersStore()?.orderDetails?.isGovWalletEnabled ?? false;
+  const govShowBarcode = ticket?.govShowBarcode ?? false;
+  const isSamsungDevice = useIsSamsungDevice();
 
   return (
     <ItemCard isCancelled={isCancelled} isPending={isPending} isDelayed={isDelayed}>
@@ -118,7 +121,13 @@ const TicketCard = ({
           </View>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
-          <GovBarcode ticketId={ticket.id} status={ticket.govStatus} />
+          <GovBarcode
+            barcode={ticket?.barcode}
+            qrCode={ticket?.publicCode}
+            ticketId={ticket.id}
+            status={ticket.govStatus}
+            govShowBarcode={govShowBarcode}
+          />
         </>
       ) : null}
       {hasBothCanceledAndActive && isCancelled && !isGov ? (
@@ -143,7 +152,7 @@ const TicketCard = ({
           </View>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
-          <View style={[styles.imageContainer]}>
+          <View style={[styles.imageContainer, { minHeight: isSamsungDevice ? 291 : 242 }]}>
             <Image source={gov_placeholder} style={styles.govImage} blurRadius={2} />
           </View>
         </>
@@ -159,7 +168,7 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
   },
-  imageContainer: { alignItems: 'center', minHeight: 126 },
+  imageContainer: { alignItems: 'center' },
   image: { width: '100%', height: 132 },
   govImage: { width: 342, height: 168 },
 });

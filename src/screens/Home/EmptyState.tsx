@@ -39,7 +39,13 @@ const EmptyState = ({ selectedCountry }: { selectedCountry: string }) => {
         style={[StyleSheet.absoluteFillObject, { transform: [{ scale: 1.2 }] }]}
       />
       <View style={{ width: '100%' }}>
-        <ActionSheet ref={actionSheetRef} gestureEnabled={false} defaultOverlayOpacity={0} useBottomSafeAreaPadding={false}>
+        <ActionSheet
+          ref={actionSheetRef}
+          gestureEnabled={false}
+          defaultOverlayOpacity={0}
+          useBottomSafeAreaPadding={false}
+          closeOnPressBack={false}
+        >
           {mode === 'main' ? (
             <View style={styles.actionSheet}>
               <Spacer spacing={16} />

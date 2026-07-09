@@ -3,6 +3,7 @@ package com.more.morecom
 
 import android.app.Application
 import android.util.Log
+import androidx.appcompat.app.AppCompatDelegate
 import com.facebook.react.PackageList
 import com.facebook.react.ReactApplication
 import com.facebook.react.ReactHost
@@ -38,6 +39,8 @@ class MainApplication : Application(), ReactApplication {
               add(HttpPackage())
               // Add custom marker image view for map markers
               add(MarkerImagePackage())
+              // One-time location permission handler (EVP-12453)
+              add(LocationPermissionPackage())
             }
  
         override fun getJSMainModuleName(): String = "index"
@@ -52,6 +55,7 @@ class MainApplication : Application(), ReactApplication {
     get() = getDefaultReactHost(applicationContext, reactNativeHost)
  
   override fun onCreate() {
+    AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
     super.onCreate()
 
     // Initialize Firebase FIRST - it doesn't depend on React Native

@@ -3,4 +3,5 @@ export const ORDER_STATUS = {
   CANCELLED: 'CN',
   PENDING: 'PE',
   IN_PROGRESS: 'IN',
+  NO_GOV: 'NG',
 };

@@ -35,6 +35,12 @@ const LocationSearchScreen = ({ navigation }: any) => {
     field: { onChange: onChangeUserCoords },
   } = useController({ name: 'userCoords', control });
 
+  const normalize = (str: string) =>
+    str
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+
   useEffect(() => {
     searchInputRef?.current?.focus();
   }, [searchInputRef]);
@@ -43,7 +49,7 @@ const LocationSearchScreen = ({ navigation }: any) => {
     const lowerSearch = searchPhrase?.toLowerCase() || '';
 
     const regionMatches = venueAreas.ids
-      .filter((areaId) => areaId.toLowerCase().includes(lowerSearch))
+      .filter((areaId) => normalize(areaId).toLowerCase().includes(lowerSearch))
       .map((areaId) => ({ id: areaId, name: areaId }));
 
     const citySections = venueAreas.ids
@@ -54,7 +60,7 @@ const LocationSearchScreen = ({ navigation }: any) => {
         if (!matchingCities?.length) return null;
         return {
           id: `2-${areaId}`,
-          title: `Region | ${areaId}`,
+          title: `${t('Region')} | ${areaId}`,
           data: matchingCities.map((cityId) => ({ id: cityId, name: cityId })),
         };
       })
@@ -87,7 +93,11 @@ const LocationSearchScreen = ({ navigation }: any) => {
     setFilteredAreas(filtered as any);
   }, [searchPhrase, venueAreas, venues]);
 
+  const isRequestingLocation = useRef(false);
+
   const getUserLocation = async () => {
+    if (isRequestingLocation.current) return;
+    isRequestingLocation.current = true;
     try {
       Geolocation.getCurrentPosition(
         (position) => {
@@ -100,11 +110,13 @@ const LocationSearchScreen = ({ navigation }: any) => {
         },
         (error) => {
           console.log(error.code, error.message);
+          isRequestingLocation.current = false;
         },
         { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 },
       );
     } catch (error) {
       console.log('Error getting location from Huawei HMS:', error);
+      isRequestingLocation.current = false;
     }
   };
 
@@ -122,7 +134,7 @@ const LocationSearchScreen = ({ navigation }: any) => {
         const cityIds = venueAreas.byId[areaId]?.cityIds ?? [];
         return {
           id: `2-${areaId}`,
-          title: `Region | ${areaId}`,
+          title: `${t('Region')} | ${areaId}`,
           data: cityIds.map((cityId) => ({
             id: cityId,
             name: cityId,

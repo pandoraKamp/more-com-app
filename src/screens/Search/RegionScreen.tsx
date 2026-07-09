@@ -27,8 +27,9 @@ export const RegionScreen = (props: RegionScreenProps) => {
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
   const { control } = useFormContext();
   const {
-    field: { value: areas, onChange },
+    field: { value: areasForm, onChange },
   } = useController({ name: 'selectedAreas', control });
+  const [areas, setAreas] = useState<string[]>(areasForm);
   const currentRegion = region ?? selectedRegion;
 
   // Build a Set of venue IDs that have active events
@@ -92,7 +93,8 @@ export const RegionScreen = (props: RegionScreenProps) => {
   }, [currentRegion, venueAreas, regionList, citiesWithEvents]);
 
   const toggleSelection = (region: string) => {
-    onChange(areas.includes(region) ? areas.filter((r) => r !== region) : [...areas, region]);
+    const next = areas.includes(region) ? areas.filter((r) => r !== region) : [...areas, region];
+    setAreas(next);
   };
 
   const renderItem = useCallback(
@@ -128,6 +130,11 @@ export const RegionScreen = (props: RegionScreenProps) => {
 
   const renderSeparator = useMemo(() => () => <Spacer spacing={8} />, []);
 
+  const onDone = () => {
+    onChange(areas);
+    navigation.goBack();
+  };
+
   const onDismiss = () => {
     navigation.goBack();
   };
@@ -141,10 +148,9 @@ export const RegionScreen = (props: RegionScreenProps) => {
         onDone={
           selectedRegion
             ? () => {
-                onDismiss();
                 setSelectedRegion(null);
               }
-            : onDismiss
+            : onDone
         }
       />
       <SectionList

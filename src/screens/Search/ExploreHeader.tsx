@@ -1,13 +1,12 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
-import { useFormContext } from 'react-hook-form';
 
 import { useEventStore } from '@store';
 
 import Spacer from '@components/Spacer';
-import { MoreIcons } from '@components/icons';
 import CategoryChips from './CategoryChips';
+import FiltersButton from './FiltersButton';
 
 import { Theme } from '@theme';
 import { CATEGORY_TILE_TITLES, KEYWORD_TITLES } from '../../constants/search';
@@ -23,8 +22,6 @@ const ExploreHeader = React.memo((props: ExploreHeaderProps) => {
   const { selectedKeyWord, categories } = useEventStore();
   const categoryName = categories.byId[categoryId]?.name;
 
-  const { formState } = useFormContext();
-
   return (
     <View key={categoryId}>
       <View style={styles.titleContainer}>
@@ -33,12 +30,7 @@ const ExploreHeader = React.memo((props: ExploreHeaderProps) => {
             ? t(KEYWORD_TITLES[selectedKeyWord]) || t(selectedKeyWord)
             : t(CATEGORY_TILE_TITLES[categoryId]) || t(categoryName)}
         </Text>
-        <TouchableOpacity style={styles.row} onPress={onPressFilters}>
-          <Text style={styles.filterButton}>{t('Filters')}</Text>
-          <Spacer spacing={4} horizontal />
-          <MoreIcons name="filters-horizontal" color={Theme.colors.purple[500]} size={24} />
-          {formState?.isSubmitted ? <View style={styles.dotMarker} /> : null}
-        </TouchableOpacity>
+        <FiltersButton onPress={onPressFilters} style={styles.row} dotStyle={styles.dotMarker} />
       </View>
       <CategoryChips isAllEvents={isAllEvents} categoryId={categoryId} />
       <Spacer spacing={24} />
@@ -60,11 +52,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   row: { flexDirection: 'row', alignItems: 'center' },
-  filterButton: {
-    fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.body2,
-    color: Theme.colors.purple[500],
-  },
   dotMarker: {
     height: 4,
     width: 4,

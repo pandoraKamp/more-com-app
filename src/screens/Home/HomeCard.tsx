@@ -40,19 +40,30 @@ const HomeCard = (props: HomeCardProps) => {
   const date = useMemo(() => getEventDate(dates, selectedLanguage.code), [dates, selectedLanguage.code]);
   const lottieRef = useRef<LottieView>(null);
   const isPlayingRef = useRef(false);
+  const isFavoriteRef = useRef(isFavorite);
+  const pendingPlayRef = useRef(false);
+  const isFirstRender = useRef(true);
+  const [animKey, setAnimKey] = useState(0);
   const [lottieSource, setLottieSource] = useState(() => (isFavorite ? unFavouriteAnimation : favouriteAnimation));
 
   useEffect(() => {
+    isFavoriteRef.current = isFavorite;
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
     if (!isPlayingRef.current) {
       setLottieSource(isFavorite ? unFavouriteAnimation : favouriteAnimation);
+      setAnimKey(k => k + 1);
     }
   }, [isFavorite]);
 
   useEffect(() => {
-    if (!isPlayingRef.current) {
-      lottieRef.current?.reset();
+    if (pendingPlayRef.current) {
+      pendingPlayRef.current = false;
+      lottieRef.current?.play();
     }
-  }, [lottieSource]);
+  }, [animKey]);
 
   const handleCardPress = () => {
     if (url && title) {
@@ -94,12 +105,20 @@ const HomeCard = (props: HomeCardProps) => {
           if (isPlayingRef.current) return;
           isPlayingRef.current = true;
           !isFavorite && Haptics.impact('heavy');
-          lottieRef.current?.play();
+          const correctSource = isFavorite ? unFavouriteAnimation : favouriteAnimation;
+          if (lottieSource !== correctSource) {
+            pendingPlayRef.current = true;
+            setLottieSource(correctSource);
+            setAnimKey(k => k + 1);
+          } else {
+            lottieRef.current?.play();
+          }
           setTimeout(() => onPressHeart(id), 0);
         }}
       >
         <View style={styles.heart}>
           <LottieView
+            key={animKey}
             ref={lottieRef}
             source={lottieSource}
             autoPlay={false}
@@ -107,8 +126,11 @@ const HomeCard = (props: HomeCardProps) => {
             style={{ height: fontScale > 1.2 ? 24 * fontScale : 24, width: fontScale > 1.2 ? 24 * fontScale : 24 }}
             onAnimationFinish={() => {
               isPlayingRef.current = false;
-              setLottieSource(isFavorite ? unFavouriteAnimation : favouriteAnimation);
-              lottieRef.current?.reset();
+              const playedFavourite = lottieSource === favouriteAnimation;
+              if (playedFavourite !== isFavoriteRef.current) {
+                setLottieSource(isFavoriteRef.current ? unFavouriteAnimation : favouriteAnimation);
+                setAnimKey(k => k + 1);
+              }
             }}
           />
         </View>

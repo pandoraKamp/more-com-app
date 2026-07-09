@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { StyleSheet, ScrollView, RefreshControl } from 'react-native';
+import { StyleSheet, ScrollView, RefreshControl, Platform } from 'react-native';
 import { useRoute } from '@react-navigation/native';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 import { useT } from '@transifex/react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   getEventProperties,
@@ -54,6 +55,7 @@ import CalendarButton from './CalendarButton';
 import { ORDER_STATUS } from '../../constants/orderDetails';
 import { OrderDetailsToastTypes } from '../../constants/toast';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
+import { Theme } from '@theme';
 
 const showErrorToast = () => Toast.show(OrderDetailsToastTypes[TOAST_TYPES.ERROR]);
 
@@ -61,6 +63,7 @@ const OrderDetailsScreen = ({ navigation }) => {
   const t = useT();
   const route = useRoute();
   const queryClient = useQueryClient();
+  const insets = useSafeAreaInsets();
   const { contentId, isFromCheckout } = route.params as { contentId: string; isFromCheckout?: boolean };
   const orderDetails = useOrdersStore((state) => state.orderDetails);
   const orderTickets = useOrdersStore((state) => state.orderTickets);
@@ -243,7 +246,19 @@ const OrderDetailsScreen = ({ navigation }) => {
   useEffect(() => {
     navigation.getParent()?.setOptions({ tabBarStyle: { display: 'none' } });
     return () => {
-      navigation.getParent()?.setOptions({ tabBarStyle: undefined });
+      navigation.getParent()?.setOptions({
+        tabBarStyle: [
+          { height: Platform.OS === 'ios' ? 88 : 52 + insets.bottom },
+          {
+            position: 'absolute',
+            borderWidth: 0,
+            shadowOpacity: 0,
+            borderTopWidth: 1,
+            borderTopColor: Theme.colors.grey[300],
+            backgroundColor: Theme.colors.white,
+          },
+        ],
+      });
     };
   }, [navigation]);
 

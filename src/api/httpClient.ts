@@ -294,11 +294,14 @@ export const httpClient = {
     return axios.put<T>(url, data, requestConfig);
   },
 
-  delete: async <T = any>(url: string, config?: AxiosRequestConfig): Promise<{ data: T }> => {
+  delete: async <T = any>(url: string, data?: any, config?: AxiosRequestConfig): Promise<{ data: T }> => {
     // Initialize config and headers if they don't exist
     const requestConfig = config || {};
     if (!requestConfig.headers) {
       requestConfig.headers = {};
+    }
+    if (data !== undefined) {
+      requestConfig.data = data;
     }
 
     await handleTokenRefresh(url, requestConfig);
@@ -311,8 +314,8 @@ export const httpClient = {
 
     if (isAndroid) {
       try {
-        logNativeRequest('DELETE', url);
-        const response = await NativeHttpClient.delete<T>(url, {
+        logNativeRequest('DELETE', url, data);
+        const response = await NativeHttpClient.delete<T>(url, data, {
           headers: requestConfig.headers as Record<string, string>,
         });
         logNativeResponse('DELETE', url, response);
@@ -320,7 +323,7 @@ export const httpClient = {
       } catch (error: any) {
         logNativeError('DELETE', url, error);
         return handle401Error(error, () =>
-          NativeHttpClient.delete<T>(url, {
+          NativeHttpClient.delete<T>(url, data, {
             headers: requestConfig.headers as Record<string, string>,
           })
         ).catch((nativeError) => {

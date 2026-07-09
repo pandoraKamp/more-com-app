@@ -82,6 +82,10 @@
 -keep class com.facebook.react.defaults.** { *; }
 -keep class com.facebook.react.internal.** { *; }
 
+# Lottie - prevent R8 from stripping JSON model classes used by the animation parser
+-keep class com.airbnb.lottie.** { *; }
+-dontwarn com.airbnb.lottie.**
+
 # TikTok Business SDK ProGuard rules
 -keep class com.tiktok.** { *; }
 -keep class com.bytedance.** { *; }

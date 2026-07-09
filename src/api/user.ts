@@ -90,7 +90,7 @@ export const deleteUser = async () => {
     return undefined;
   }
   try {
-    const response = await httpClient.delete<User>(`${Config.BASE_URL_LOGIN}/api/Users`, {
+    const response = await httpClient.delete<User>(`${Config.BASE_URL_LOGIN}/api/Users`, undefined, {
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },

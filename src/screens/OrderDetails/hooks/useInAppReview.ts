@@ -68,9 +68,15 @@ export const useInAppReview = () => {
             setShowInAppReview(false);
           })
           .catch((error) => {
-            // Still mark as requested to avoid repeated attempts
-            setHasRequestedAppReview(true);
-            setShowInAppReview(false);
+            // Don't permanently block if the scene wasn't ready — it can be retried next time.
+            // Only suppress future attempts for unrecoverable errors.
+            if (error?.code !== '25') {
+              setHasRequestedAppReview(true);
+              setShowInAppReview(false);
+            } else {
+              // Reset the session ref so the next mount can retry
+              hasTriggeredReviewRef.current = false;
+            }
           });
       }
     }

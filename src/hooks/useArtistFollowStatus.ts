@@ -1,26 +1,22 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import { getFavouriteArtist } from '@api';
+import { useAuthStore } from '@store';
 
 export const useArtistFollowStatus = (artistId: number) => {
-  const queryClient = useQueryClient();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const authCookie = useAuthStore((state) => state.authCookie);
 
-  return useMutation({
-    mutationKey: ['artistFollowStatus', artistId],
-    mutationFn: async () => {
-      const result = await getFavouriteArtist(artistId);
-      return result;
-    },
+  return useQuery({
+    queryKey: ['artistFollowStatus', artistId],
+    queryFn: () => getFavouriteArtist(artistId),
+    enabled: !!isAuthenticated && !!authCookie && !!artistId,
     retry: false,
-    onSuccess: (data) => {
-      // Only cache valid data (not HTML/error responses)
-      if (data && typeof data !== 'string') {
-        queryClient.setQueryData(['artistFollowStatus', artistId], data);
-      }
-    },
-    onError: (error) => {
-      console.error('Failed to fetch artist follow status:', error);
-      // Don't cache error state
+    staleTime: 0,
+    select: (data) => {
+      // Ignore HTML/error string responses
+      if (!data || typeof data === 'string') return undefined;
+      return data;
     },
   });
 };

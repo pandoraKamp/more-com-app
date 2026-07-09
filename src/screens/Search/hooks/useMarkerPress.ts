@@ -10,7 +10,7 @@ type MarkerPressRefs = {
   justPressedMarkerRef: React.MutableRefObject<boolean>;
   justOpenedCarouselRef: React.MutableRefObject<boolean>;
   clusterEventIdsRef: React.MutableRefObject<number[]>;
-  visibleEventsRef: React.MutableRefObject<number[]>;
+  lastTappedClusterCoordRef: React.MutableRefObject<{ latitude: number; longitude: number } | null>;
   miscTimersRef: React.MutableRefObject<NodeJS.Timeout[]>;
   lastMarkerPressTimeRef: React.MutableRefObject<number>;
   initialAnimationCompleteRef: React.MutableRefObject<boolean>;
@@ -26,7 +26,6 @@ type UseMarkerPressParams = {
   setSelectedEventId: (id: number | null) => void;
   setSelectedVenueId: (id: number | null) => void;
   setShowEvents: (show: boolean) => void;
-  visibleEvents: number[];
   CAROUSEL_ZONE_HEIGHT: number;
   SCREEN_HEIGHT: number;
   handleRegionChangeGeneric: (
@@ -48,7 +47,6 @@ export function useMarkerPress({
   setSelectedEventId,
   setSelectedVenueId,
   setShowEvents,
-  visibleEvents,
   CAROUSEL_ZONE_HEIGHT,
   SCREEN_HEIGHT,
   handleRegionChangeGeneric,
@@ -64,7 +62,7 @@ export function useMarkerPress({
     justPressedMarkerRef,
     justOpenedCarouselRef,
     clusterEventIdsRef,
-    visibleEventsRef,
+    lastTappedClusterCoordRef,
     miscTimersRef,
     lastMarkerPressTimeRef,
     initialAnimationCompleteRef,
@@ -78,26 +76,26 @@ export function useMarkerPress({
   const onMarkerPress = useCallback(
     (eventId: number, venueId?: number, clusterCoordinate?: { latitude: number; longitude: number }) => {
       // Debounce marker presses to prevent carousel flickering from rapid taps
-      // If a marker was pressed very recently, ignore this press
       const now = Date.now();
       const timeSinceLastPress = now - lastMarkerPressTimeRef.current;
-      const MARKER_PRESS_DEBOUNCE = 800; // Minimum time between marker presses
+      const MARKER_PRESS_DEBOUNCE = 800;
 
       if (timeSinceLastPress < MARKER_PRESS_DEBOUNCE) {
+        console.log(`[onMarkerPress] DEBOUNCED eventId=${eventId} venueId=${venueId} timeSinceLast=${timeSinceLastPress}ms`);
         return;
       }
 
+      console.log(`[onMarkerPress] eventId=${eventId} venueId=${venueId} clusterCoord=${JSON.stringify(clusterCoordinate)} currentSelectedEventId=${selectedEventId}`);
       lastMarkerPressTimeRef.current = now;
 
-      // Mark initial animation as complete when user interacts with the map
-      // This ensures edge marker adjustments work when swiping carousel
-      initialAnimationCompleteRef.current = true;
+      // Track the tapped cluster's centroid so edge marker adjustment can use it
+      // for all carousel events that came from this cluster expansion, rather than
+      // chasing individual venue positions and oscillating the map left/right.
+      lastTappedClusterCoordRef.current = clusterCoordinate ?? null;
 
-      // Set flag to prevent clearing visible events during recalculation
+      initialAnimationCompleteRef.current = true;
       isMarkerPressRef.current = true;
 
-      // Set flag to prevent onMapPress from clearing selection
-      // Extended to 500ms to cover the full animation (300ms) plus buffer
       justPressedMarkerRef.current = true;
       const justPressedTimer = setTimeout(() => {
         if (isMountedRef.current) {
@@ -106,18 +104,14 @@ export function useMarkerPress({
       }, 500);
       miscTimersRef.current.push(justPressedTimer);
 
-      // Clear the swipe flag immediately - user has stopped swiping and tapped a marker
       if (isUserSwipingRef?.current) {
         isUserSwipingRef.current = false;
       }
 
-      // Always center the map on the tapped marker (or cluster center if provided)
       const event = events.byId[eventId];
-      // Use the passed venueId parameter first (for multi-venue events), fallback to event.venueId
       const targetVenueId = venueId ?? event?.venueId;
       const venue = targetVenueId ? venues.byId[targetVenueId] : null;
 
-      // Use cluster coordinate if provided (for cluster taps), otherwise use event's venue
       const targetLat = clusterCoordinate?.latitude ?? (venue?.latitude != null ? Number(venue.latitude) : null);
       const targetLng = clusterCoordinate?.longitude ?? (venue?.longitude != null ? Number(venue.longitude) : null);
 
@@ -133,18 +127,43 @@ export function useMarkerPress({
         const markerLat = targetLat;
         const markerLng = targetLng;
 
-        // Calculate the center point accounting for carousel at bottom
-        // The visible area is reduced by the carousel height, so we offset the center upward
         const carouselScreenPercentage = CAROUSEL_ZONE_HEIGHT / SCREEN_HEIGHT;
         const carouselLatOffset = (latitudeDelta * carouselScreenPercentage) / 2;
 
-        // Center the marker in the visible area (above the carousel)
         const newLatitude = markerLat - carouselLatOffset;
         const newLongitude = markerLng;
         const newLatitudeDelta = latitudeDelta;
         const newLongitudeDelta = currentRegionRef.current.longitudeDelta;
 
-        // Re-enabled: Animate to center marker
+        // Immediately compute visible events for the target region and open the carousel —
+        // no need to wait for the animation since we pass the destination coords directly.
+        // For cluster taps (clusterCoordinate present), the renderer just populated
+        // clusterEventIdsRef with the cluster's leaf event IDs — preserve them so
+        // handleRegionChangeGeneric can restrict the carousel to only this cluster's events.
+        // For individual marker taps, clear stale cluster events (EVP-12448).
+        if (!clusterCoordinate) {
+          clusterEventIdsRef.current = [];
+        }
+        handleRegionChangeGenericRef.current(newLatitude, newLongitude, newLatitudeDelta, newLongitudeDelta, eventId);
+
+        setSelectedEventId(eventId);
+        setSelectedVenueId(venueId ?? null);
+        setShowEvents(true);
+
+        previousRegionRef.current = currentRegionRef.current;
+
+        justOpenedCarouselRef.current = true;
+        const justOpenedTimer = setTimeout(() => {
+          if (isMountedRef.current) {
+            justOpenedCarouselRef.current = false;
+          }
+        }, 1200);
+        miscTimersRef.current.push(justOpenedTimer);
+
+        isMarkerPressRef.current = false;
+
+        // Start map animation after state updates. Reset isAnimatingRef after the
+        // animation finishes so edge-adjustment can run on subsequent selectedEventId changes.
         if (isMountedRef.current && !isAnimatingRef.current) {
           isAnimatingRef.current = true;
           (mapRef.current as any).animateToRegion(
@@ -154,85 +173,45 @@ export function useMarkerPress({
               latitudeDelta: newLatitudeDelta,
               longitudeDelta: newLongitudeDelta,
             },
-            300, // Quick 300ms animation
+            300,
           );
+          const animEndTimer = setTimeout(() => {
+            if (isMountedRef.current) {
+              isAnimatingRef.current = false;
+            }
+          }, 400); // 300ms animation + 100ms buffer
+          miscTimersRef.current.push(animEndTimer);
         }
 
-        // Wait for animation to complete, then open carousel
-        const openCarouselTimer = setTimeout(() => {
-          if (isMountedRef.current) {
-            // Preserve all events that were visible before this press so nearby markers don't
-            // disappear when the carousel zone exclusion shrinks the effective visible area.
-            // visibleEventsRef always holds the latest value even inside this stale closure.
-            clusterEventIdsRef.current = [...new Set([...visibleEventsRef.current, ...clusterEventIdsRef.current])];
-
-            // Always recalculate visible events when opening carousel to apply carousel zone exclusion
-            // Use the NEW animated region coordinates, not currentRegionRef which may not be updated yet
-            // This ensures we calculate visible events based on the post-animation position
-            handleRegionChangeGenericRef.current(newLatitude, newLongitude, newLatitudeDelta, newLongitudeDelta, eventId);
-
-            // Open carousel - React 18 batches these updates with the handleRegionChangeGeneric call above
-            // Set ref first so useEffect knows this is an internal selection (not carousel swipe)
-            setSelectedEventId(eventId);
-            setSelectedVenueId(venueId ?? null);
-            setShowEvents(true);
-
-            // Reset previous region to current to prevent stale comparison after animation
-            previousRegionRef.current = currentRegionRef.current;
-
-            // Block recalculations to prevent carousel flickering when switching markers
-            justOpenedCarouselRef.current = true;
-            const justOpenedTimer = setTimeout(() => {
-              if (isMountedRef.current) {
-                justOpenedCarouselRef.current = false;
-              }
-            }, 1200); // Extended to 1200ms to keep carousel stable when switching markers
-            miscTimersRef.current.push(justOpenedTimer);
-
-            // Clear animation and marker press flags
-            isAnimatingRef.current = false;
-            isMarkerPressRef.current = false;
-          }
-        }, 350); // Wait for animation to complete
-        miscTimersRef.current.push(openCarouselTimer);
-
-        return; // Exit early - carousel will open after animation
+        return;
       }
 
-      // Preserve all currently visible events before the carousel zone exclusion shrinks the set
-      clusterEventIdsRef.current = [...new Set([...visibleEventsRef.current, ...clusterEventIdsRef.current])];
-
-      // Always recalculate visible events when opening carousel to apply carousel zone exclusion
+      // Non-animation path (marker has no valid coordinates)
+      clusterEventIdsRef.current = [];
       if (currentRegionRef.current) {
         const { latitude, longitude, latitudeDelta, longitudeDelta } = currentRegionRef.current;
-        // Recalculate - React 18 will batch this with the setState calls below
         handleRegionChangeGenericRef.current(latitude, longitude, latitudeDelta, longitudeDelta, eventId);
       }
 
-      // Open carousel - React 18 batches these updates
       setSelectedEventId(eventId);
       setSelectedVenueId(venueId ?? null);
       setShowEvents(true);
 
-      // Reset previous region to prevent stale comparison
       previousRegionRef.current = currentRegionRef.current;
 
-      // Block recalculations to prevent carousel flickering when switching markers
       justOpenedCarouselRef.current = true;
       const justOpenedTimerImmediate = setTimeout(() => {
         if (isMountedRef.current) {
           justOpenedCarouselRef.current = false;
         }
-      }, 1200); // Extended to 1200ms to keep carousel stable when switching markers
+      }, 1200);
       miscTimersRef.current.push(justOpenedTimerImmediate);
 
-      // Clear marker press flag
       isMarkerPressRef.current = false;
     },
     [
       setSelectedEventId,
       setShowEvents,
-      visibleEvents,
       events.byId,
       venues.byId,
       mapRef,
@@ -243,7 +222,6 @@ export function useMarkerPress({
 
   const onMapPress = useCallback(
     (event: any) => {
-      // Don't clear selection if a marker was just pressed
       if (justPressedMarkerRef.current) {
         return;
       }
@@ -252,9 +230,7 @@ export function useMarkerPress({
       setSelectedVenueId(null);
       setShowEvents(false);
 
-      // Clear the carousel opened flag to allow recalculations
       justOpenedCarouselRef.current = false;
-      // Clear cluster events since carousel is closing
       clusterEventIdsRef.current = [];
     },
     [setSelectedEventId, setShowEvents],

@@ -52,10 +52,14 @@ export default function CitiesList({
   const cities = useUserStore((state) => state.cities);
   const selectedCity = useUserStore((state) => state.selectedCity);
 
+  const normalize = (str: string) =>
+    str
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+
   const sectionsData = useMemo(() => {
-    const source = searchText
-      ? cities?.filter((city) => city.name.toLowerCase().includes(searchText.toLowerCase()))
-      : cities;
+    const source = searchText ? cities?.filter((city) => normalize(city.name).includes(normalize(searchText))) : cities;
     return getSectionedCities(source ?? []);
   }, [cities, searchText]);
 
@@ -89,6 +93,21 @@ export default function CitiesList({
     return selectedCity ? <SelectedCityItem city={selectedCity} selected={selectedCity.code === selectedCode} /> : null;
   }, [selectedCity, selectedCode]);
 
+  const Footer = () => <Spacer spacing={74} />;
+
+  const renderSectionHeader = useCallback(
+    ({ section }) =>
+      section.data.length > 0 ? (
+        <>
+          <Spacer spacing={16} />
+          {section.title !== sectionsWithData[0]?.title && <Divider />}
+          <Spacer spacing={16} />
+          <SectionHeader section={section as { title: string }} />
+        </>
+      ) : null,
+    [sectionsData],
+  );
+
   return (
     <View style={{ height: '100%' }}>
       <View style={styles.headerContainer}>
@@ -98,28 +117,12 @@ export default function CitiesList({
       <SectionList
         sections={sectionsWithData}
         renderItem={renderItem}
-        renderSectionHeader={({ section }) =>
-          section.data.length > 0 ? (
-            <>
-              {section.title !== sectionsWithData[0]?.title && (
-                <>
-                  <Spacer spacing={16} />
-                  <Divider />
-                  <Spacer spacing={16} />
-                </>
-              )}
-              <SectionHeader section={section as { title: string }} />
-              <Spacer spacing={16} />
-              <Divider />
-              <Spacer spacing={16} />
-            </>
-          ) : null
-        }
+        renderSectionHeader={renderSectionHeader}
         ListHeaderComponent={sectionsWithData.length > 0 ? Header : undefined}
         keyExtractor={(item) => item.code}
         ItemSeparatorComponent={() => <Separator margin={16} />}
         ListEmptyComponent={EmptyState}
-        ListFooterComponent={<Spacer spacing={32} />}
+        ListFooterComponent={Footer}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="always"

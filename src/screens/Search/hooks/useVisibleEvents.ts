@@ -1,8 +1,10 @@
 import { useRef } from 'react';
+import { MapPoint } from './useMapPoints';
 
 type VisibleEventsRefs = {
   filteredEventIdsRef: React.MutableRefObject<number[] | undefined>;
   clusterEventIdsRef: React.MutableRefObject<number[]>;
+  superClusterRef: React.MutableRefObject<any>;
   isAdjustingRef: React.MutableRefObject<boolean>;
   isMarkerPressRef: React.MutableRefObject<boolean>;
   isAnimatingRef: React.MutableRefObject<boolean>;
@@ -23,6 +25,7 @@ type VisibleEventsRefs = {
 type UseVisibleEventsParams = {
   events: any;
   venues: any;
+  points: MapPoint[];
   visibleEvents: number[];
   selectedEventId: number | null;
   userLocation: { latitude: number; longitude: number } | null;
@@ -42,6 +45,7 @@ type UseVisibleEventsParams = {
 export function useVisibleEvents({
   events,
   venues,
+  points,
   visibleEvents,
   selectedEventId,
   userLocation,
@@ -59,6 +63,7 @@ export function useVisibleEvents({
   const {
     filteredEventIdsRef,
     clusterEventIdsRef,
+    superClusterRef,
     isAdjustingRef,
     isMarkerPressRef,
     isAnimatingRef,
@@ -128,29 +133,79 @@ export function useVisibleEvents({
         ? filteredEventIdsRef.current
         : events.ids;
 
-    const visibleEventIds = eventPool.filter((eventId) => {
-      const event = events.byId[eventId];
-      // Ensure event exists and has venue data
-      if (!event) return false;
+    // Determine which events have a visible marker (cluster or individual) on screen.
+    // Using superClusterRef.getClusters() is the correct approach: a venue's raw coordinate
+    // can be inside the viewport bbox while its rendered cluster centroid is off-screen,
+    // causing carousel items whose marker the user cannot see (EVP-12453 follow-up).
+    // Fallback to raw bbox check when supercluster isn't ready yet.
 
-      // Get all venue IDs for this event
-      const eventVenueIds = event.venueIds?.length > 0 ? event.venueIds : event.venueId ? [event.venueId] : [];
-      if (eventVenueIds.length === 0) return false;
+    // Helper: extract eventId from a supercluster GeoJSON feature (leaf or point)
+    const extractEventIdFromFeature = (feature: any): number | null => {
+      const ident = feature.properties?.identifier;
+      if (ident && typeof ident === 'string') {
+        const m = ident.match(/event-(\d+)/);
+        if (m) return Number(m[1]);
+      }
+      if (feature.properties?.eventId) return Number(feature.properties.eventId);
+      if (feature.geometry?.coordinates) {
+        const [lng, lat] = feature.geometry.coordinates;
+        const match = points.find(
+          (p) =>
+            Math.abs(p.coordinates.latitude - lat) < 0.0001 &&
+            Math.abs(p.coordinates.longitude - lng) < 0.0001,
+        );
+        if (match) return match.eventId;
+      }
+      return null;
+    };
 
-      // Check if ANY of the event's venues are visible
-      return eventVenueIds.some((venueId: number) => {
-        const venue = venues.byId[venueId];
-        if (!venue || venue.latitude == null || venue.longitude == null) return false;
-
-        // Use effectiveLatMin (includes full screen if carousel hidden, excludes bottom if visible)
-        return (
-          venue.latitude >= effectiveLatMin &&
-          venue.latitude <= effectiveLatMax &&
-          venue.longitude >= lngMin &&
-          venue.longitude <= lngMax
+    // Bbox fallback (used when supercluster isn't populated yet)
+    const bboxVisibleIds = (): number[] => {
+      const coordsByEventId = new Map<number, { latitude: number; longitude: number }[]>();
+      for (const point of (points ?? [])) {
+        const list = coordsByEventId.get(point.eventId) ?? [];
+        list.push(point.coordinates);
+        coordsByEventId.set(point.eventId, list);
+      }
+      return eventPool.filter((eventId: number) => {
+        const coords = coordsByEventId.get(eventId);
+        if (!coords || coords.length === 0) return false;
+        return coords.some((c) =>
+          c.latitude >= effectiveLatMin &&
+          c.latitude <= effectiveLatMax &&
+          c.longitude >= lngMin &&
+          c.longitude <= lngMax,
         );
       });
-    });
+    };
+
+    let visibleEventIds: number[];
+    const sc = superClusterRef?.current;
+    if (sc && isFinite(latitudeDelta) && latitudeDelta > 0) {
+      try {
+        const zoom = Math.round(Math.log2(360 / latitudeDelta));
+        const bbox: [number, number, number, number] = [lngMin, effectiveLatMin, lngMax, effectiveLatMax];
+        const features: any[] = sc.getClusters(bbox, zoom) || [];
+        const onScreenIds = new Set<number>();
+        for (const feature of features) {
+          if (feature.properties?.cluster) {
+            const leaves: any[] = sc.getLeaves(feature.properties.cluster_id, Infinity) || [];
+            for (const leaf of leaves) {
+              const eid = extractEventIdFromFeature(leaf);
+              if (eid != null) onScreenIds.add(eid);
+            }
+          } else {
+            const eid = extractEventIdFromFeature(feature);
+            if (eid != null) onScreenIds.add(eid);
+          }
+        }
+        visibleEventIds = eventPool.filter((id: number) => onScreenIds.has(id));
+      } catch (_e) {
+        visibleEventIds = bboxVisibleIds();
+      }
+    } else {
+      visibleEventIds = bboxVisibleIds();
+    }
 
     console.log(
       '[handleRegionChangeGeneric]',
@@ -164,11 +219,8 @@ export function useVisibleEvents({
       'lngMax:', lngMax.toFixed(4),
     );
 
-    // Include cluster events that are within 3× the current viewport.
-    // The 3× padding preserves events slightly outside the viewport (e.g. hidden by the carousel
-    // zone) while excluding events that are geographically far away from the cluster tap location.
     if (clusterEventIdsRef.current.length > 0) {
-      const paddedFactor = 1.5; // 1.5× each direction = 3× total viewport span
+      const paddedFactor = 1.5;
       for (const eventId of clusterEventIdsRef.current) {
         if (visibleEventIds.includes(eventId)) continue;
         const ev = events.byId[eventId];
@@ -178,7 +230,7 @@ export function useVisibleEvents({
         const vLat = Number(v.latitude);
         const vLng = Number(v.longitude);
         if (
-          vLat >= latitude - latitudeDelta * paddedFactor &&
+          vLat >= effectiveLatMin &&
           vLat <= latitude + latitudeDelta * paddedFactor &&
           vLng >= longitude - longitudeDelta * paddedFactor &&
           vLng <= longitude + longitudeDelta * paddedFactor
@@ -186,8 +238,6 @@ export function useVisibleEvents({
           visibleEventIds.push(eventId);
         }
       }
-      // Clear after use in a settled state so stale cluster events don't leak into
-      // future carousel updates when the user pans to a completely different region.
       if (overrideSelectedEventId === undefined && !isAdjustingRef.current && !isMarkerPressRef.current) {
         clusterEventIdsRef.current = [];
       }
@@ -196,13 +246,6 @@ export function useVisibleEvents({
     const visibleSet = new Set(visibleEventIds);
     const stillVisible = visibleEvents.filter((id) => visibleSet.has(id));
     const newVisible = [...visibleSet].filter((id) => !stillVisible.includes(id));
-
-    console.log(
-      '[handleRegionChangeGeneric] finalVisible:', visibleEventIds.length,
-      'stillVisible:', stillVisible.length,
-      'newVisible:', newVisible.length,
-      'prevCarousel:', visibleEvents.length,
-    );
 
     // If the carousel shifted to a completely different area (no overlap with previous events),
     // cancel any queued swipe-check adjustment — it was for the old area and is now stale.
@@ -216,10 +259,11 @@ export function useVisibleEvents({
     }
 
 
-    // If no visible events found, clear them (unless we're in the middle of a map adjustment or marker press)
+    // If no visible events found, clear them (unless we're in the middle of a map adjustment, marker press, or animation)
     if (visibleEventIds.length === 0) {
-      // Only keep previous events during brief map adjustments or marker presses to prevent flickering
-      if (isAdjustingRef.current || isMarkerPressRef.current) {
+      // Keep previous events during adjustments, marker presses, and map animations.
+      // Supercluster can transiently return 0 results mid-animation — clearing here causes a flash.
+      if (isAdjustingRef.current || isMarkerPressRef.current || isAnimatingRef.current) {
         return;
       }
       setVisibleEvents([]);
@@ -437,9 +481,16 @@ export function useVisibleEvents({
       clearTimeout(regionChangeTimerRef.current);
     }
 
-    // Debounce to avoid too many updates - reduced to 50ms for faster response
+    // Debounce to avoid too many updates - reduced to 50ms for faster response.
+    // Guard inside the callback too: a debounce queued just before a marker press
+    // can fire during the justOpened / justAdjusted window with stale coordinates.
     regionChangeTimerRef.current = setTimeout(() => {
-      if (isMountedRef.current) {
+      if (
+        isMountedRef.current &&
+        !justOpenedCarouselRef.current &&
+        !justAdjustedMapRef.current &&
+        !isMarkerPressRef.current
+      ) {
         handleRegionChangeGeneric(latitude, longitude, latitudeDelta, longitudeDelta);
       }
     }, 50);

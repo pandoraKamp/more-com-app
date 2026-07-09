@@ -109,10 +109,12 @@ export const mapOrderTickets = (data: any[]): OrderTicket[] => {
     customTime: ticket.customTime || ticket.CustomTime || '',
     isGovWalletEnabled: ticket.isGovWalletEnabled ?? ticket.IsGovWalletEnabled ?? false,
     govStatus: ticket.govStatus || ticket.GovStatus || '',
+    govShowBarcode: ticket.govShowBarcode ?? ticket.GovShowBarcode ?? false,
     isDeliveryAllowed: ticket.isDeliveryAllowed ?? ticket.IsDeliveryAllowed ?? false,
     allowCancel: ticket.allowCancel ?? ticket.AllowCancel ?? false,
     cancellationPolicy: ticket.cancellationPolicy || ticket.CancellationPolicy || 0,
     cancelUntil: ticket.cancelUntil || ticket.CancelUntil || '',
+    publicCode: ticket.publicCode || ticket.PublicCode || "",
   }));
 };
 
@@ -204,7 +206,6 @@ export const mapOrderLayoutInfo = (data: any): OrderLayoutInfo => {
  * Backend returns an array with a single producer object
  */
 export const mapOrderProducersInfo = (data: any): OrderProducersInfo | null => {
-
   // Backend returns an array, take the first element
   const producer = Array.isArray(data) ? data[0] : data;
 

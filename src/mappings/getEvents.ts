@@ -265,7 +265,7 @@ export const mapVenueData = (
       venueEntities.byId[id] = { id, name, latitude, longitude, city, area, venueUrl, areaId };
       venueEntities.ids.push(id);
 
-      if (city) {
+      if (city && city !== '' && city !== '-' && !city.includes('[OLD]')) {
         if (!venueCities.byId[city]) {
           venueCities.byId[city] = { city, venueIds: [], area };
           venueCities.ids.push(city);
@@ -273,7 +273,7 @@ export const mapVenueData = (
         venueCities.byId[city].venueIds.push(id);
       }
 
-      if (area) {
+      if (area && area !== "-" && !area.includes('[OLD]')) {
         if (!venueAreas.byId[area]) {
           venueAreas.byId[area] = { area, cityIds: [] };
           venueAreas.ids.push(area);
@@ -281,7 +281,7 @@ export const mapVenueData = (
         }
         // Use Set to track cities instead of includes() which is O(n)
         const citySet = areaCitySets.get(area);
-        if (city && citySet && !citySet.has(city)) {
+        if (city && city !== '-' && !city.includes('[OLD]') && citySet && !citySet.has(city)) {
           venueAreas.byId[area].cityIds.push(city);
           citySet.add(city);
         }

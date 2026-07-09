@@ -4,7 +4,7 @@ import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { useT } from '@transifex/react';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import CookieManager from '@react-native-cookies/cookies';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 
 import { useAuthStore, useEventStore, useNotificationsStore, useOrdersStore, useUserStore } from '@store';
 import { deleteFcmToken } from '@api';
@@ -31,24 +31,19 @@ const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref
   const { clearUserData } = useOrdersStore();
   const { isLoading, onDismiss, onPress } = props;
   const [isLogginOut, setIsLoggingOut] = useState(false);
-  const { mutate: deleteNotificationToken } = useMutation({
-    mutationFn: deleteFcmToken,
-    onSuccess: (result: any) => {
-      console.log('FCM token deleted successfully', result);
-    },
-    onError: () => {},
-  });
-
   const onSignOut = useCallback(async () => {
     // Dismiss the modal first
     setIsLoggingOut(true);
     onDismiss();
 
-    if (user?.id) {
-      deleteNotificationToken({ userId: user.id, fcmToken: fcmToken });
+    // Delete FCM token before logout so auth tokens are still valid for the request
+    if (user?.id && fcmToken) {
+      try {
+        await deleteFcmToken({ userId: user.id, fcmToken: fcmToken });
+      } catch (_) {}
     }
 
-    // Logout FIRST to set isAuthenticated = false and prevent any queries from triggering
+    // Logout to set isAuthenticated = false and prevent any queries from triggering
     await logout();
 
     // Clear cookies to prevent stale cookies
@@ -78,7 +73,6 @@ const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref
     queryClient,
     user,
     fcmToken,
-    deleteNotificationToken,
   ]);
 
   return isLoading || !user ? (
@@ -113,7 +107,7 @@ const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref
           onPrimaryPress={onSignOut}
           horizontal
         />
-        <Spacer spacing={Platform.OS === 'android' ? 32 : 48} />
+        <Spacer spacing={Platform.OS === 'android' ? 0 : 48} />
       </ActionSheet>
       <LoaderOverlay visible={isLogginOut} />
     </View>

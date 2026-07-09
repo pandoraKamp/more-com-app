@@ -1,26 +1,36 @@
 import React, { useState } from 'react';
-import { View, TouchableOpacity, StyleSheet, Platform, ActivityIndicator, Alert, Text } from 'react-native';
-import { addToAppleWallet, addToGooglePay } from '@utils/walletPasses';
-import { Theme } from '@theme';
-import FastImage from 'react-native-fast-image';
 import { useT } from '@transifex/react';
+import FastImage from 'react-native-fast-image';
+import { View, TouchableOpacity, StyleSheet, Platform } from 'react-native';
+
+import useIsSamsungDevice from '../../hooks/useIsSamsungDevice';
+import { addToAppleWallet, addToGooglePay, addToSamsungWallet } from '@utils/walletPasses';
+
 import AnimatedSpinner from '@components/spinners/AnimatedSpinner';
+import Spacer from '@components/Spacer';
+
+import { Theme } from '@theme';
+import { ORDER_STATUS } from '../../constants/orderDetails';
 
 interface WalletButtonsProps {
   contentId: string;
   ticketId: number;
   status: string;
+  isGov?: boolean;
 }
 
 const apple_wallet = require('../../../assets/images/apple_wallet.png');
 const google_pay = require('../../../assets/images/google_wallet.png');
+const samsung_pay = require('../../../assets/images/samsung_button.png');
 
-const WalletButtons: React.FC<WalletButtonsProps> = ({ contentId, ticketId, status }) => {
-  const [isLoading, setIsLoading] = useState(false);
+const WalletButtons: React.FC<WalletButtonsProps> = ({ contentId, ticketId, status, isGov = false }) => {
   const t = useT();
+  const isSamsungDevice = useIsSamsungDevice();
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSamsungLoading, setIsSamsungLoading] = useState(false);
 
   // Only show for completed tickets
-  if (status !== 'CO') {
+  if (status !== ORDER_STATUS.COMPLETED && !isGov) {
     return null;
   }
 
@@ -44,6 +54,15 @@ const WalletButtons: React.FC<WalletButtonsProps> = ({ contentId, ticketId, stat
     }
   };
 
+  const handleSamsungPay = async () => {
+    setIsSamsungLoading(true);
+    try {
+      await addToSamsungWallet(contentId, ticketId);
+    } finally {
+      setIsSamsungLoading(false);
+    }
+  };
+
   if (Platform.OS === 'ios') {
     return (
       <TouchableOpacity onPress={handleAppleWallet} disabled={isLoading} style={styles.container} activeOpacity={0.7}>
@@ -63,23 +82,47 @@ const WalletButtons: React.FC<WalletButtonsProps> = ({ contentId, ticketId, stat
 
   if (Platform.OS === 'android') {
     return (
-      <TouchableOpacity
-        onPress={handleGooglePay}
-        disabled={isLoading}
-        style={styles.googlePayButton}
-        activeOpacity={0.7}
-      >
-        <FastImage
-          source={google_pay}
-          style={{ width: 230, height: 32, opacity: isLoading ? 0.3 : 1 }}
-          resizeMode={FastImage.resizeMode.contain}
-        />
-        {isLoading ? (
-          <View style={styles.spinner}>
-            <AnimatedSpinner isDisabled={false} />
-          </View>
+      <>
+        {isSamsungDevice ? (
+          <>
+            <TouchableOpacity
+              onPress={handleSamsungPay}
+              disabled={isLoading || isSamsungLoading}
+              style={styles.samsungPayButton}
+              activeOpacity={0.7}
+            >
+              <FastImage
+                source={samsung_pay}
+                style={{ width: 230, height: 37, opacity: isLoading ? 0.3 : 1 }}
+                resizeMode={FastImage.resizeMode.contain}
+              />
+              {isSamsungLoading ? (
+                <View style={styles.spinner}>
+                  <AnimatedSpinner isDisabled={false} />
+                </View>
+              ) : null}
+            </TouchableOpacity>
+            <Spacer spacing={12} />
+          </>
         ) : null}
-      </TouchableOpacity>
+        <TouchableOpacity
+          onPress={handleGooglePay}
+          disabled={isLoading || isSamsungLoading}
+          style={styles.googlePayButton}
+          activeOpacity={0.7}
+        >
+          <FastImage
+            source={google_pay}
+            style={{ width: 230, height: 32, opacity: isLoading ? 0.3 : 1 }}
+            resizeMode={FastImage.resizeMode.contain}
+          />
+          {isLoading ? (
+            <View style={styles.spinner}>
+              <AnimatedSpinner isDisabled={false} />
+            </View>
+          ) : null}
+        </TouchableOpacity>
+      </>
     );
   }
 
@@ -91,12 +134,18 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     width: 183,
     height: 32,
-    borderRadius: 8
+    borderRadius: 8,
   },
   googlePayButton: {
     alignSelf: 'center',
     width: 223,
     height: 32,
+    borderRadius: 6.66,
+  },
+  samsungPayButton: {
+    alignSelf: 'center',
+    width: 223,
+    height: 37,
     borderRadius: 6.66,
   },
   spinner: {

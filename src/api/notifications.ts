@@ -133,15 +133,15 @@ export const sendFcmToken = async ({ userId, fcmToken }: { userId: string; fcmTo
 
 export const deleteFcmToken = async ({ userId, fcmToken }: { userId: string; fcmToken: string }) => {
   const accessToken = useAuthStore.getState().tokens?.accessToken;
-
-  // Build URL with query params since httpClient.delete doesn't support body
   const params = new URLSearchParams();
   params.append('UserId', userId);
-  params.append('DeviceToken', fcmToken);
   const url = `${Config.BASE_URL_LOGIN}/api/notifications/token?${params.toString()}`;
+  const payload = {
+    DeviceToken: fcmToken,
+  };
 
   try {
-    const response = await httpClient.delete<NotificationEntity>(url, {
+    const response = await httpClient.delete<NotificationEntity>(url, payload, {
       headers: accessToken
         ? {
             Authorization: `Bearer ${accessToken}`,

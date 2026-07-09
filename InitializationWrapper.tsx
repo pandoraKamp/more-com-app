@@ -1,4 +1,4 @@
-import { PropsWithChildren, useCallback, useEffect, useRef, useState } from 'react';
+import { PropsWithChildren, createContext, useCallback, useEffect, useRef, useState } from 'react';
 import Intercom from '@intercom/intercom-react-native';
 import RNBootSplash from 'react-native-bootsplash';
 import LottieView from 'lottie-react-native';
@@ -9,6 +9,8 @@ import { getUserLocale } from '@utils/localizationUtils';
 
 import SplashScreen from '@screens/SplashScreen';
 import useInitialize from './src/hooks/useInitialize';
+
+export const SplashContext = createContext(false);
 
 export default function InitializationWrapper({ children }: PropsWithChildren) {
   const { selectedLanguage } = useUserStore();
@@ -65,12 +67,26 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
     return () => task.cancel();
   }, [user, updateUserParameters, selectedLanguage]);
 
-  // Hide bootsplash and start lottie animation once SplashScreen is ready
+  const onSplashReady = useCallback(() => setIsSplashReady(true), []);
+  const onSplashDone = useCallback(() => setIsSplashDone(true), []);
+
   useEffect(() => {
     if (isSplashReady) {
-      RNBootSplash.hide({ fade: true })?.then(() => ref?.current?.play());
+      RNBootSplash.hide({ fade: false });
+      ref.current?.play();
     }
   }, [isSplashReady]);
 
-  return isSplashDone ? <>{children}</> : <SplashScreen ref={ref} onReady={() => setIsSplashReady(true)} onAnimationFinish={() => setIsSplashDone(true)} />;
+  return (
+    <SplashContext.Provider value={isSplashDone}>
+      {isSplashDone && children}
+      {!isSplashDone && (
+        <SplashScreen
+          ref={ref}
+          onReady={onSplashReady}
+          onAnimationFinish={onSplashDone}
+        />
+      )}
+    </SplashContext.Provider>
+  );
 }

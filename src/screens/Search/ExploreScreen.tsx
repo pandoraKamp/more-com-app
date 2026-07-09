@@ -12,7 +12,7 @@ import Toast from 'react-native-toast-message';
 import { useAuthStore, useEventStore, useUserStore } from '@store';
 import { useFilteredEvents } from '../../hooks/useFilterEvents';
 import { useSortEvents } from '../../hooks/useSortEvents';
-import { getNearbyVenues } from '../../helpers/locationUtils';
+import { useNearbyEvents } from '../../hooks/useNearbyEvents';
 import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
 
 import AnimatedHeader from './AnimatedHeader';
@@ -104,7 +104,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const { getValues, formState, reset } = useFormContext();
   const [
     range,
-    userCoords,
+    ,
     selectedAreas,
     selectedAccessibility,
     hasSelectedParking,
@@ -127,9 +127,11 @@ const ExploreScreen = ({ route, navigation }: any) => {
   ]);
 
   const HEADER_HEIGHT = selectedKeyWord || subCategoryIds.length === 0 ? 112 : 182;
+  const { nearbyEvents } = useNearbyEvents();
+
   const nearbyVenueIds = useMemo(
-    () => (shouldRunFiltering && hasSelectedNearMe ? getNearbyVenues(venues.byId, venues.ids, userCoords, 200) : []),
-    [shouldRunFiltering, hasSelectedNearMe, userCoords, venues],
+    () => (shouldRunFiltering && hasSelectedNearMe ? nearbyEvents.map((e) => e.venueId) : []),
+    [shouldRunFiltering, hasSelectedNearMe, nearbyEvents],
   );
 
   const selectedCities = useMemo(

@@ -82,21 +82,26 @@ const MapsCarousel = (props: MapsCarouselProps) => {
       return;
     }
 
-    // If visible events changed, we must scroll to keep carousel in sync
-    // even if the index number stays the same (different data at same index)
-    const forceScroll = eventsChanged && index !== -1;
+    // Only force-scroll when events changed AND the items at or before the selected index
+    // actually shifted. If new events were only appended after the selection, the carousel
+    // position is already correct — scrolling would cause a needless flash.
+    const prefixUnchanged =
+      eventsChanged &&
+      index !== -1 &&
+      prevVisibleEventsRef.current.length <= index
+        ? false
+        : eventsChanged &&
+          index !== -1 &&
+          prevVisibleEventsRef.current.slice(0, index + 1).every((id, i) => id === visibleEvents[i]);
+    const forceScroll = eventsChanged && index !== -1 && !prefixUnchanged;
 
-    // Skip scroll if user is swiping UNLESS events changed (zoom/pan scenario)
+    // Skip scroll if user is swiping UNLESS the position actually changed
     if (isUserSwipingRef.current && !forceScroll) {
       return;
     }
 
-    // Only scroll if:
-    // 1. The selected event ID changed, OR
-    // 2. The visible events array changed (which might affect the index) OR
-    // 3. The index changed
     const indexChanged = index !== lastScrolledIndexRef.current;
-    const shouldScroll = index !== -1 && (selectedEventId !== lastScrolledEventIdRef.current || eventsChanged || indexChanged);
+    const shouldScroll = index !== -1 && (selectedEventId !== lastScrolledEventIdRef.current || forceScroll || indexChanged);
 
     if (shouldScroll) {
       // Mark that we're doing a programmatic scroll
@@ -110,8 +115,9 @@ const MapsCarousel = (props: MapsCarouselProps) => {
         clearTimeout(scrollFlagTimerRef.current);
       }
 
-      // When events changed, delay the scroll slightly to ensure carousel has processed the new data
-      const scrollDelay = eventsChanged ? 100 : 0;
+      // Give the carousel one tick to process new data before scrolling.
+      // 50ms is enough for the layout pass; the old 100ms was unnecessarily long.
+      const scrollDelay = forceScroll ? 50 : 0;
 
       scrollTimerRef.current = setTimeout(() => {
         if (ref.current && isMountedRef.current) {
@@ -141,11 +147,18 @@ const MapsCarousel = (props: MapsCarouselProps) => {
 
       // Only update selection once we've fully settled (user-initiated snap)
       const eventId = visibleEvents[index];
+      const event = events.byId[eventId];
+      const isMultiVenue = event?.venueIds?.length > 1;
+
+      console.log(
+        `[MapsCarousel] onSnapToItem index=${index} eventId=${eventId} isMultiVenue=${isMultiVenue} prevSelectedEventId=${selectedEventId}`,
+      );
+
       if (eventId !== selectedEventId) {
         setSelectedEventId(eventId);
       }
     },
-    [visibleEvents, selectedEventId, setSelectedEventId],
+    [visibleEvents, selectedEventId, setSelectedEventId, events.byId],
   );
 
   const renderItem = useCallback(
@@ -254,7 +267,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
         swipingRef.current = false;
       }, 600); // Extended to 600ms for smooth completion
     },
-    [swipingRef],
+    [swipingRef, selectedEventId],
   );
 
   // Calculate initial index based on selected event
@@ -277,7 +290,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
           autoPlay={false}
           data={visibleEvents}
           width={PAGE_WIDTH}
-          height={CAROUSEL_HEIGHT}
+          height={CAROUSEL_HEIGHT + 16}
           style={{
             width: SCREEN_WIDTH,
           }}

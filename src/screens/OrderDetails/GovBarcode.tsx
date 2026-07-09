@@ -1,39 +1,95 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useT } from '@transifex/react';
 import Toast from 'react-native-toast-message';
 import FastImage from 'react-native-fast-image';
 import { StyleSheet, Text, View } from 'react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
 
+import { useOrdersStore } from '@store';
+import useIsSamsungDevice from '../../hooks/useIsSamsungDevice';
+
 import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
 import { IconButton } from '@components/buttons';
+import WalletButtons from './WalletButtons';
 
 import { Theme } from '@theme';
 import { ORDER_STATUS } from '../../constants/orderDetails';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 import { OrderDetailsToastTypes } from '../../constants/toast';
 
-const GovBarcode = ({ ticketId, status }: { ticketId: number; status: typeof ORDER_STATUS }) => {
+const GovBarcode = ({
+  ticketId,
+  barcode,
+  qrCode = '',
+  govShowBarcode,
+  status,
+}: {
+  ticketId: number;
+  barcode: number;
+  qrCode: string;
+  status: typeof ORDER_STATUS;
+  govShowBarcode: boolean;
+}) => {
   const t = useT();
-  const qrCode = '2' + ticketId.toString().padStart(11, '0');
+  const contentId = useOrdersStore()?.contentId;
+  const isSamsungDevice = useIsSamsungDevice();
+  const UIStatus = govShowBarcode ? ORDER_STATUS.NO_GOV : status;
+  const govBarcode = govShowBarcode ? barcode : qrCode;
 
   const UI_MAPPER = {
     [ORDER_STATUS.COMPLETED]: {
-      title: t('Successful verification'),
+      title: (
+        <Text style={[styles.semiboldText, { color: Theme.colors.green[500] }]}>{t('Successful verification')}</Text>
+      ),
       icon: 'check',
-      subtitle: t('Scan the QR code in gov.gr wallet '),
+      subtitle: t('Find your ticket in gov.gr wallet'),
       borderColor: Theme.colors.green[500],
       backgroundColor: Theme.colors.green[50],
+      bottomComponent: (
+        <View style={{ flex: 1, justifyContent: 'center' }}>
+          <Text style={styles.normalText}>{t('Find your ticket in gov.gr wallet')}</Text>
+        </View>
+      ),
     },
     [ORDER_STATUS.PENDING]: {
-      title: t('Pending verification'),
+      title: (
+        <Text style={[styles.semiboldText, { color: Theme.colors.orange[500] }]}>{t('Pending verification')}</Text>
+      ),
       icon: 'clock',
-      subtitle: t('Find your ticket in gov.gr wallet'),
+      subtitle: t('Scan the QR code in gov.gr wallet '),
       borderColor: Theme.colors.orange[500],
       backgroundColor: Theme.colors.orange[50],
+      bottomComponent: (
+        <View style={{ flex: 1, justifyContent: 'center' }}>
+          <Text style={styles.normalText}>{t('Scan the QR code in gov.gr wallet')}</Text>
+        </View>
+      ),
+    },
+    [ORDER_STATUS.NO_GOV]: {
+      title: (
+        <>
+          <Text style={styles.normalText}>
+            {t('This ticket can be used to enter the stadium. ')}
+            <Text style={styles.semiboldText}>{t('No verification is required ')}</Text>
+            <Text style={styles.normalText}>{t('through Gov.gr Wallet.')}</Text>
+          </Text>
+          <Spacer spacing={7} />
+        </>
+      ),
+      icon: null,
+      subtitle: null,
+      borderColor: Theme.colors.grey[500],
+      backgroundColor: Theme.colors.white,
+      bottomComponent: (
+        <>
+          <Spacer spacing={24} />
+          <WalletButtons contentId={contentId} ticketId={ticketId} status={status} isGov={true} />
+        </>
+      ),
     },
   };
+  const component = UI_MAPPER[UIStatus];
 
   const copyToClipboard = useCallback(() => {
     if (qrCode) {
@@ -50,20 +106,19 @@ const GovBarcode = ({ ticketId, status }: { ticketId: number; status: typeof ORD
     <View
       style={[
         styles.container,
-        { backgroundColor: UI_MAPPER[status]?.backgroundColor, borderColor: UI_MAPPER[status]?.borderColor },
+        {
+          backgroundColor: component?.backgroundColor,
+          borderColor: component?.borderColor,
+          minHeight: isSamsungDevice ? 291 : 242,
+        },
       ]}
     >
-      <View style={styles.row}>
-        <MoreIcons name={UI_MAPPER[status]?.icon} size={24} color={UI_MAPPER[status]?.borderColor} />
-        <Spacer spacing={4} horizontal />
-        <Text style={[styles.semiboldText, { color: UI_MAPPER[status]?.borderColor }]}>{UI_MAPPER[status]?.title}</Text>
-      </View>
-      <Spacer spacing={4} />
-      <Text style={styles.normalText}>{UI_MAPPER[status]?.subtitle}</Text>
-      <Spacer spacing={16} />
+      {component.icon ? <MoreIcons name={component.icon} size={24} color={component?.borderColor} /> : null}
+      {component?.title}
+      <Spacer spacing={24} />
       <FastImage
         source={{
-          uri: `https://travel.viva.gr/cmstemplates/vivatravelaspx/data/common/barcode.ashx?code=${qrCode}&type=qrcode&width=64&height=64&hideText=true&linewidth=4`,
+          uri: `https://travel.viva.gr/cmstemplates/vivatravelaspx/data/common/barcode.ashx?code=${govBarcode}&type=qrcode&width=64&height=64&hideText=true&linewidth=4`,
           priority: FastImage.priority.high,
         }}
         style={{ width: 64, height: 64 }}
@@ -71,23 +126,24 @@ const GovBarcode = ({ ticketId, status }: { ticketId: number; status: typeof ORD
       />
       <Spacer spacing={8} />
       <View style={styles.codeRow}>
-        <Text style={styles.normalText}>{qrCode}</Text>
-        <IconButton name="copy" onPress={copyToClipboard} size={24} style={styles.copyButton} />
+        <Text style={styles.normalText}>{govBarcode}</Text>
+        {govShowBarcode ? null : (
+          <IconButton name="copy" onPress={copyToClipboard} size={24} style={styles.copyButton} />
+        )}
       </View>
+      {component?.bottomComponent}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    padding: 8,
+    paddingTop: 16,
+    paddingHorizontal: 8,
+    paddingBottom: 8,
     borderRadius: 8,
     borderWidth: 1,
     alignItems: 'center',
-  },
-  row: {
-    alignItems: 'center',
-    flexDirection: 'row',
   },
   codeRow: {
     flexDirection: 'row',

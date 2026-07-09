@@ -81,7 +81,7 @@ export default function RootNavigator() {
     <NavigationContainer
       ref={navigationRef}
       linking={linking as any}
-      fallback={<View style={{ flex: 1, backgroundColor: Theme.colors.purple[500] }} />}
+      fallback={<View style={{ flex: 1, backgroundColor: Theme.colors.white }} />}
       onReady={handleNavigationReady}
       onStateChange={trackNavigationStateChange}
     >

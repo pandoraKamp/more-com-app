@@ -1,82 +1,82 @@
-// SplashScreen.js
-import React, { forwardRef, useEffect, useRef } from 'react';
-import { StyleSheet, View, Platform, StatusBar } from 'react-native';
+import React, { forwardRef, useImperativeHandle, useRef } from 'react';
+import { StyleSheet, View, StatusBar } from 'react-native';
 import LottieView from 'lottie-react-native';
 import { Theme } from '@theme';
+
+import splashAnimation from '../../assets/animations/splashscreen_idea_4_opt.json';
+const ANIMATION_DURATION_MS = Math.ceil((splashAnimation.op / splashAnimation.fr) * 1000);
 
 interface SplashScreenProps {
   onAnimationFinish?: () => void;
   onReady?: () => void;
 }
 
-const SplashScreen = forwardRef<LottieView, SplashScreenProps>((props, ref) => {
+const SplashScreen = React.memo(forwardRef<LottieView, SplashScreenProps>((props, ref) => {
   const { onAnimationFinish, onReady } = props;
+  const lottieRef = useRef<LottieView>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const hasFinishedRef = useRef(false);
+  const hasStartedPlayingRef = useRef(false);
 
-  const handleFinish = () => {
+  const finish = () => {
     if (hasFinishedRef.current) return;
     hasFinishedRef.current = true;
-
-    // Clear timeout if animation finished successfully
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
     }
-
     onAnimationFinish?.();
   };
 
-  const handleLayout = () => {
-    // Notify parent that splash screen is rendered and painted
-    // Add small delay to ensure the purple background is actually painted
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        onReady?.();
-      });
-    });
+  useImperativeHandle(ref, () => {
+    const instance = lottieRef.current!;
+    return Object.create(instance, {
+      play: {
+        value: (...args: Parameters<LottieView['play']>) => {
+          hasStartedPlayingRef.current = true;
+          timeoutRef.current = setTimeout(finish, ANIMATION_DURATION_MS);
+          instance?.play(...args);
+        },
+      },
+    }) as LottieView;
+  });
+
+  const handleFinish = () => {
+    if (!hasStartedPlayingRef.current) return;
+    finish();
   };
 
-  useEffect(() => {
-    // Safety timeout: Force finish after 5 seconds if Lottie animation fails
-    // This prevents users from being stuck on splash screen on devices where
-    // Lottie rendering fails (e.g., Redmi 12, budget Android devices)
-    timeoutRef.current = setTimeout(() => {
-      if (!hasFinishedRef.current) {
-        handleFinish();
-      }
-    }, 5000);
-
-    return () => {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-    };
-  }, []);
-
   return (
-    <View style={styles.container} onLayout={handleLayout}>
-      <StatusBar barStyle="dark-content" backgroundColor={'transparent'} translucent />
+    <View style={styles.container} onLayout={() => onReady?.()}>
+      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
       <LottieView
-        ref={ref}
-        source={require('../../assets/animations/Splash_screen_confetti.json')}
+        ref={lottieRef}
+        source={splashAnimation}
         autoPlay={false}
         loop={false}
         renderMode="AUTOMATIC"
+        hardwareAccelerationAndroid
         onAnimationFinish={handleFinish}
-        style={[StyleSheet.absoluteFillObject, Platform.OS === 'android' ? { transform: [{ scale: 1.08 }] } : null]}
+        style={styles.lottie}
       />
     </View>
   );
-});
+}));
 
 export default SplashScreen;
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    backgroundColor: Theme.colors.purple[500],
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: Theme.colors.white,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  lottie: {
+    position: 'absolute',
+    top: -8,
+    left: -8,
+    right: -8,
+    bottom: -8,
   },
 });

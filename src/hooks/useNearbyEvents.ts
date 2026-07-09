@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import Geolocation from 'react-native-geolocation-service';
 import { check, PERMISSIONS, RESULTS } from 'react-native-permissions';
@@ -55,6 +55,8 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
   const [error, setError] = useState<string | null>(null);
   const [hasLocationPermission, setHasLocationPermission] = useState<boolean | null>(null);
   const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(null);
+  const userLocationRef = useRef(userLocation);
+  userLocationRef.current = userLocation;
   const [shouldFetch, setShouldFetch] = useState(0);
   const [requestingPermission, setRequestingPermission] = useState(false);
 
@@ -227,11 +229,13 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
             longitude: Number(position.coords.longitude),
           };
 
-          // Only update if location changed (check with small threshold for GPS drift)
+          // Only update if location changed (check with small threshold for GPS drift).
+          // Use ref to avoid stale closure — callback must not depend on userLocation state.
+          const currentLocation = userLocationRef.current;
           const locationChanged =
-            !userLocation ||
-            Math.abs(userLocation.latitude - newLocation.latitude) > 0.0001 ||
-            Math.abs(userLocation.longitude - newLocation.longitude) > 0.0001;
+            !currentLocation ||
+            Math.abs(currentLocation.latitude - newLocation.latitude) > 0.0001 ||
+            Math.abs(currentLocation.longitude - newLocation.longitude) > 0.0001;
 
           locationRequestInFlight = false;
           if (locationChanged) {
@@ -257,7 +261,7 @@ export const useNearbyEvents = (): UseNearbyEventsReturn => {
       locationRequestInFlight = false;
       setLoading(false);
     }
-  }, [userLocation]);
+  }, []);
 
   // Check location when screen comes into focus
   useFocusEffect(

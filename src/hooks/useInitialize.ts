@@ -197,9 +197,12 @@ const useInitialize = () => {
 
   const { mutate: getEventSettings, isPending: eventSettingsLoading } = useMutation({
     mutationFn: fetchEventSettings,
-    onSuccess: (result: EventSettingsResponse) => {
-      const eventSettings = mapEventSettings(result);
-      setEventSettings({ eventSettings });
+    onSuccess: (result: EventSettingsResponse | null) => {
+      if (result !== null) {
+        const eventSettings = mapEventSettings(result);
+        setEventSettings({ eventSettings });
+      }
+      // null means RESPONSE_TOO_LARGE — MMKV-persisted eventSettings already in store
       markAsFetched('eventSettings');
       inFlightCallsRef.current.delete('eventSettings');
     },

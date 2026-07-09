@@ -1,0 +1,21 @@
+diff --git a/node_modules/react-native-in-app-review/ios/RNInAppReviewIOS.swift b/node_modules/react-native-in-app-review/ios/RNInAppReviewIOS.swift
+index bbb3071..75b7ded 100644
+--- a/node_modules/react-native-in-app-review/ios/RNInAppReviewIOS.swift
++++ b/node_modules/react-native-in-app-review/ios/RNInAppReviewIOS.swift
+@@ -8,11 +8,12 @@ class RNInAppReviewIOS: NSObject {
+   @objc
+   func requestReview (_ resolve: @escaping RCTPromiseResolveBlock, rejecter reject: RCTPromiseRejectBlock) -> Void {
+     if #available(iOS 14.0, *) {
+-      let activeWindowScene = UIApplication.shared.connectedScenes.filter { scene in
+-        return scene.activationState == .foregroundActive && scene is UIWindowScene
+-      }.first
++      let scenes = UIApplication.shared.connectedScenes
++      let windowScene = (scenes.first(where: { $0.activationState == .foregroundActive && $0 is UIWindowScene })
++        ?? scenes.first(where: { $0.activationState == .foregroundInactive && $0 is UIWindowScene })
++        ?? scenes.first(where: { $0 is UIWindowScene })) as? UIWindowScene
+ 
+-      if let scene = activeWindowScene as? UIWindowScene {
++      if let scene = windowScene {
+           if #available(iOS 16.0, *) {
+               Task {
+                   await MainActor.run {

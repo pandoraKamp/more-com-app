@@ -14,6 +14,7 @@ import Item from './Item';
 
 import { Country } from '@types';
 import { Theme } from '@theme';
+import Divider from '@components/Divider';
 
 const AnimatedSectionList = Animated.createAnimatedComponent(SectionList);
 
@@ -34,6 +35,12 @@ export default function CountriesList({
   const translatedCountries = useMemo(() => getCountries(t), [t]);
   const countries = useMemo(() => getSectionedCountries(translatedCountries), [translatedCountries]);
 
+  const normalize = (str: string) =>
+    str
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+
   const countriesData = useMemo(() => {
     const filteredCountries: {
       title: string;
@@ -47,7 +54,7 @@ export default function CountriesList({
           data: d.data.filter((a) => {
             const enhancedDialCode = `+${a.dialCode}`;
             return (
-              a.name.toLowerCase().includes(searchText.toLowerCase()) ||
+              normalize(a.name).toLowerCase().includes(searchText.toLowerCase()) ||
               (hasAreaCodes && enhancedDialCode.includes(searchText.trim()))
             );
           }),
@@ -103,6 +110,21 @@ export default function CountriesList({
     return totalItems === 0 ? [] : countriesData;
   }, [countriesData]);
 
+  const Footer = () => <Spacer spacing={74} />;
+
+  const renderSectionHeader = useCallback(
+    ({ section }) =>
+      section.data && section.data.length > 0 ? (
+        <>
+          <Spacer spacing={16} />
+          {section.title !== sectionsWithData[0]?.title && <Divider />}
+          <Spacer spacing={16} />
+          <SectionHeader section={section as unknown as { title: string }} />
+        </>
+      ) : null,
+    [sectionsWithData],
+  );
+
   return (
     <View style={{ height: '100%' }}>
       <View style={[styles.headerContainer]}>
@@ -112,11 +134,7 @@ export default function CountriesList({
       <SectionList
         sections={sectionsWithData}
         renderItem={renderItem}
-        renderSectionHeader={({ section }) =>
-          section.data && section.data.length > 0 ? (
-            <SectionHeader section={section as unknown as { title: string }} />
-          ) : null
-        }
+        renderSectionHeader={renderSectionHeader}
         ListHeaderComponent={sectionsWithData.length > 0 ? Header : undefined}
         ItemSeparatorComponent={ItemSeparatorComponent}
         keyExtractor={(item) => item.name}
@@ -128,7 +146,7 @@ export default function CountriesList({
         keyboardShouldPersistTaps="always"
         contentContainerStyle={{ top: 48 }}
         ListEmptyComponent={EmptyState}
-        ListFooterComponent={<Spacer spacing={32} />}
+        ListFooterComponent={Footer}
       />
     </View>
   );

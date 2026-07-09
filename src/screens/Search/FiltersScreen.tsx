@@ -78,7 +78,15 @@ const FiltersScreen = ({ navigation, route }: any) => {
     () => getSelectedAreas([...areas, ...selectedVenues], venues),
     [areas, selectedVenues, venues],
   );
-  const formattedAreas = useMemo(() => getFormattedAreas(selectedAreas), [selectedAreas]);
+  const formattedAreas = useMemo(
+    () =>
+      hasSelectedNearMe && selectedAreas.length === 0
+        ? t('Near me')
+        : hasSelectedNearMe
+        ? t('{selected} selected_multiple', { selected: selectedAreas.length + 1 })
+        : getFormattedAreas(selectedAreas),
+    [selectedAreas, hasSelectedNearMe],
+  );
   const formattedAccessibility = useMemo(
     () => getSelectedAccessibility(hasSelectedParking, hasSelectedSeats, selectedAccessibility),
     [hasSelectedParking, hasSelectedSeats, selectedAccessibility],
@@ -86,9 +94,37 @@ const FiltersScreen = ({ navigation, route }: any) => {
   const formattedSorting = useMemo(() => getFormattedStorting(sorting), [sorting]);
   const [selectedMapCategoriesLocal, setSelectedMapCategoriesLocal] = useState<string[]>(selectedMapCategories);
 
+  const hasActiveFilters = useMemo(() => {
+    const hasDateFilter = range?.startDate != null || range?.endDate != null;
+    const hasAreaFilter = (areas?.length ?? 0) > 0 || (selectedVenues?.length ?? 0) > 0 || !!hasSelectedNearMe;
+    const hasAccessibilityFilter = selectedAccessibility ? Object.values(selectedAccessibility).some(Boolean) : false;
+    const hasParkingFilter = hasSelectedParking != null;
+    const hasSeatsFilter = hasSelectedSeats != null;
+    const hasSortingFilter = sorting !== SORTING_VALUES.POPULARITY;
+    return (
+      hasDateFilter ||
+      hasAreaFilter ||
+      hasAccessibilityFilter ||
+      hasParkingFilter ||
+      hasSeatsFilter ||
+      hasSortingFilter ||
+      selectedMapCategoriesLocal.length > 0
+    );
+  }, [
+    range,
+    areas,
+    selectedVenues,
+    hasSelectedNearMe,
+    selectedAccessibility,
+    hasSelectedParking,
+    hasSelectedSeats,
+    sorting,
+    selectedMapCategoriesLocal,
+  ]);
+
   const handleCancel = useCallback(() => {
     // Clear all filters to default values
-    reset({
+    const clearedValues = {
       range: { startDate: null, endDate: null },
       selectedChipId: null,
       selectedAreas: [],
@@ -112,9 +148,14 @@ const FiltersScreen = ({ navigation, route }: any) => {
       hasSelectedSeats: null,
       sorting: SORTING_VALUES.POPULARITY,
       selectedTags: [],
-    });
+    };
+    reset(clearedValues);
+    // Update initialValuesRef so the beforeRemove listener doesn't restore the old filter values
+    initialValuesRef.current = clearedValues;
     if (isMapScreen) {
       setStoreSelectedMapCategories([]);
+      // Reset persisted map region so the next map mount returns to user location
+      resetLastMapRegion();
     }
     setIsCategoryFiltering(true);
     if (isMapScreen) {
@@ -129,12 +170,7 @@ const FiltersScreen = ({ navigation, route }: any) => {
     // Update the initial values ref to reflect newly applied filters
     initialValuesRef.current = getValues();
     setIsCategoryFiltering(true);
-    if (isMapScreen) {
-      setStoreSelectedMapCategories(selectedMapCategoriesLocal);
-      navigation.navigate(SEARCH_ROUTES.MAP_SCREEN);
-    } else {
-      navigation.goBack();
-    }
+    navigation.goBack();
   }, [
     handleSubmit,
     getValues,
@@ -164,7 +200,7 @@ const FiltersScreen = ({ navigation, route }: any) => {
   return (
     <Container containerStyle={styles.container} hasHorizontalPadding={false}>
       <View style={{ paddingHorizontal: 16 }}>
-        <Header title={t('Filters')} canGoBack={true} goBackDestination={redirectUrl} />
+        <Header title={t('Filters')} canGoBack={true} />
       </View>
       <ScrollView showsVerticalScrollIndicator={false}>
         {isMapScreen ? (
@@ -188,7 +224,7 @@ const FiltersScreen = ({ navigation, route }: any) => {
           <Spacer spacing={8} />
           <FiltersExpandable
             label={t('Where')}
-            selectedValue={hasSelectedNearMe ? t('Near me') : formattedAreas}
+            selectedValue={formattedAreas}
             defaultValue={'Anywhere'}
             expanded={expandedFilter === 'where'}
             onToggle={() => setExpandedFilter(expandedFilter === 'where' ? null : 'where')}
@@ -229,7 +265,7 @@ const FiltersScreen = ({ navigation, route }: any) => {
           primaryLabel={t('Search')}
           onSecondaryPress={handleCancel}
           onPrimaryPress={handleSearch}
-          isSecondaryDisabled={!formState?.isDirty && !formState?.isSubmitted && selectedMapCategories.length === 0}
+          isSecondaryDisabled={!hasActiveFilters}
         />
       </View>
     </Container>

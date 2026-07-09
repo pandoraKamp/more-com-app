@@ -20,7 +20,7 @@ const SheetItem = (props: SheetItemProps) => {
 
   return (
     <View style={styles.row} key={item}>
-      <Pressable style={styles.row} key={item} onPress={onToggle}>
+      <Pressable style={styles.row} key={item} onPress={onToggle} hitSlop={{ top: 4, bottom: 4 }}>
         <MoreIcons
           name={isSelected ? 'checkbox-true' : 'checkbox-false'}
           size={24}

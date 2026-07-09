@@ -67,6 +67,7 @@ export function useMapPoints(
           },
         };
       }
+      return [];
     });
     return points;
   }, [filteredEventIds, events.ids, events.byId, venues.byId, areaFilter]);

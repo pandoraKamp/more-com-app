@@ -51,20 +51,20 @@ const SelectLanguage = ({ navigation }) => {
     };
   }, []);
 
+  const prevLocalLanguageRef = React.useRef(selectedLanguage);
+
   useEffect(() => {
-    if (selectedLanguageLocal.code !== selectedLanguage.code) {
-      // Make sure toast text uses the latest t (SettingsToastTypes must be built with current t)
+    if (selectedLanguageLocal.code !== prevLocalLanguageRef.current.code) {
       Toast.show(SettingsToastTypes[TOAST_TYPES.SUCCESS]);
+      prevLocalLanguageRef.current = selectedLanguageLocal;
     }
-  }, [selectedLanguageLocal, selectedLanguage]);
+  }, [selectedLanguageLocal]);
 
   // When user taps a language:
   const handleOnLanguagePress = async (item: ILanguage) => {
-    // set locale first
-    // tx.setCurrentLocale might be async — await if it returns a promise
-    await tx.setCurrentLocale(item.code);
+    if (item.code === selectedLanguageLocal.code) return;
 
-    // update local selection and trigger toast
+    await tx.setCurrentLocale(item.code);
     setSelectedLanguageLocal(item);
     setChangedLanguage(true);
   };

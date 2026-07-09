@@ -5,7 +5,7 @@ import { useIsFocused, useNavigation } from '@react-navigation/native';
 import Config from 'react-native-config';
 import Toast from 'react-native-toast-message';
 import { ActionSheetRef } from 'react-native-actions-sheet';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 
 import { useAuthStore, useUserStore } from '@store';
 import useEventStore from '../../store/useEventsStore';
@@ -30,7 +30,6 @@ import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
 const SearchScreen = () => {
   const t = useT();
-  const queryClient = useQueryClient();
   const {
     events,
     venues,
@@ -50,7 +49,6 @@ const SearchScreen = () => {
   const [filteredEvents, setFilteredEvents] = useState<Result[]>([]);
   const [filteredVenues, setFilteredVenues] = useState<Result[]>([]);
   const [filteredArtists, setFilteredArtists] = useState<Result[]>([]);
-  const [refetchTrigger, setRefetchTrigger] = useState(0);
   const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
@@ -140,26 +138,11 @@ const SearchScreen = () => {
       // Add delay on Android to ensure screen transition is complete
       const timeout = setTimeout(() => {
         inputRef.current?.focus();
-      }, 100);
+      }, Platform.OS === 'android' ? 300 : 100);
       return () => clearTimeout(timeout);
     }
   }, [isFocused]);
 
-  // Refetch artist follow statuses when navigating back to this screen
-  useEffect(() => {
-    const unsubscribe = navigation.addListener('focus', () => {
-      if (isAuthenticated) {
-        // Remove all artist follow status cache to force refetch
-        queryClient.removeQueries({
-          queryKey: ['artistFollowStatus'],
-        });
-        // Trigger refetch in all ArtistItem components
-        setRefetchTrigger(prev => prev + 1);
-      }
-    });
-
-    return unsubscribe;
-  }, [navigation, isAuthenticated, queryClient]);
 
   const renderSectionHeader = useMemo(
     () =>
@@ -269,7 +252,6 @@ const SearchScreen = () => {
         return (
           <ArtistItem
             result={result}
-            refetchTrigger={refetchTrigger}
             onPress={() => {
               setCurrentUrl(`${Config.MINI_SITE_URL}${result.url}`);
               setRecentlySearchedArtists((prev) =>
@@ -281,7 +263,7 @@ const SearchScreen = () => {
           />
         );
       },
-    [filteredArtists, setCurrentUrl, setRecentlySearchedArtists, handleNavigateToEventOrVenue, refetchTrigger],
+    [filteredArtists, setCurrentUrl, setRecentlySearchedArtists, handleNavigateToEventOrVenue],
   );
 
   const Separator = useMemo(
