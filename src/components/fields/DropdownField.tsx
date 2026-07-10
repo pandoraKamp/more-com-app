@@ -114,7 +114,7 @@ const createStyles = (helperText?: string) =>
     inputContainer: {
       height: 40,
       borderWidth: 1,
-      borderColor: helperText ? Theme.colors.red[500] : Theme.colors.grey[600],
+      borderColor: helperText ? Theme.colors.red[500] : Theme.colors.darkBlue[300],
       borderRadius: 8,
       flexDirection: 'row',
       alignItems: 'center',
