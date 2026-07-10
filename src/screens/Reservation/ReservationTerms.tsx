@@ -9,6 +9,7 @@ import { useReservationStore, useUserStore } from '@store';
 import CheckboxField from '@components/fields/CheckboxField';
 import Divider from '@components/Divider';
 import Spacer from '@components/Spacer';
+import RegisteredFieldView from './RegisteredFieldView';
 
 import type { ReservationFormValues } from '../../types/reservation';
 import { Theme } from '@theme';
@@ -61,28 +62,32 @@ const ReservationTerms = () => {
     <View style={styles.container}>
       <Divider color={Theme.colors.grey[600]} />
       <Spacer spacing={20} />
-      {terms.map((term) => {
-        const html = term.isMandatory ? `${term.text}<span class="mandatory"> *</span>` : term.text;
-        return (
-          <React.Fragment key={term.id}>
-            <MerchantTermField termId={term.id} html={html} isMandatory={term.isMandatory} />
-            <Spacer spacing={6} />
-          </React.Fragment>
-        );
-      })}
+      <RegisteredFieldView fieldName="merchantTerms">
+        {terms.map((term) => {
+          const html = term.isMandatory ? `${term.text}<span class="mandatory"> *</span>` : term.text;
+          return (
+            <React.Fragment key={term.id}>
+              <MerchantTermField termId={term.id} html={html} isMandatory={term.isMandatory} />
+              <Spacer spacing={6} />
+            </React.Fragment>
+          );
+        })}
+      </RegisteredFieldView>
       <CheckboxField
         content={receiveUpdatesHtml}
         value={!!updatesField.value}
         onChange={(v) => updatesField.onChange(v)}
       />
       <Spacer spacing={6} />
-      <CheckboxField
-        content={tosHtml}
-        value={!!tosField.value}
-        required
-        helperText={tosState.error?.message ?? ''}
-        onChange={(v) => tosField.onChange(v)}
-      />
+      <RegisteredFieldView fieldName="acceptedToS">
+        <CheckboxField
+          content={tosHtml}
+          value={!!tosField.value}
+          required
+          helperText={tosState.error?.message ?? ''}
+          onChange={(v) => tosField.onChange(v)}
+        />
+      </RegisteredFieldView>
       <Spacer spacing={20} />
     </View>
   );

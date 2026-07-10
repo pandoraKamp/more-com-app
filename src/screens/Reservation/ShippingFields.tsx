@@ -4,6 +4,7 @@ import { useT } from '@transifex/react';
 
 import Spacer from '@components/Spacer';
 import CustomField from '@components/fields/CustomField';
+import RegisteredFieldView from './RegisteredFieldView';
 
 import { ReservationFormValues } from '../../types/reservation';
 
@@ -18,61 +19,71 @@ const ShippingFields = () => {
 
   return (
     <>
-      <CustomField
-        style={styles.field}
-        label={t('Street')}
-        placeholder={t('Street')}
-        value={streetField.value}
-        onChangeText={streetField.onChange}
-        onBlur={streetField.onBlur}
-        isDisabled={false}
-        required
-      />
+      <RegisteredFieldView fieldName="shippingStreet">
+        <CustomField
+          style={styles.field}
+          label={t('Street')}
+          placeholder={t('Street')}
+          value={streetField.value}
+          onChangeText={streetField.onChange}
+          onBlur={streetField.onBlur}
+          isDisabled={false}
+          required
+        />
+      </RegisteredFieldView>
       <Spacer spacing={16} />
-      <CustomField
-        style={styles.field}
-        label={t('No.')}
-        placeholder={t('No.')}
-        value={numberField.value}
-        onChangeText={numberField.onChange}
-        onBlur={numberField.onBlur}
-        isDisabled={false}
-        keyboardType="numeric"
-        required
-      />
+      <RegisteredFieldView fieldName="shippingNumber">
+        <CustomField
+          style={styles.field}
+          label={t('No.')}
+          placeholder={t('No.')}
+          value={numberField.value}
+          onChangeText={numberField.onChange}
+          onBlur={numberField.onBlur}
+          isDisabled={false}
+          keyboardType="numeric"
+          required
+        />
+      </RegisteredFieldView>
       <Spacer spacing={16} />
-      <CustomField
-        style={styles.field}
-        label={t('Postcode')}
-        placeholder={t('Postcode')}
-        value={postcodeField.value}
-        onChangeText={postcodeField.onChange}
-        onBlur={postcodeField.onBlur}
-        isDisabled={false}
-        keyboardType="numeric"
-        required
-      />
+      <RegisteredFieldView fieldName="shippingPostcode">
+        <CustomField
+          style={styles.field}
+          label={t('Postcode')}
+          placeholder={t('Postcode')}
+          value={postcodeField.value}
+          onChangeText={postcodeField.onChange}
+          onBlur={postcodeField.onBlur}
+          isDisabled={false}
+          keyboardType="numeric"
+          required
+        />
+      </RegisteredFieldView>
       <Spacer spacing={16} />
-      <CustomField
-        style={styles.field}
-        label={t('Region')}
-        placeholder={t('Region')}
-        value={areaField.value}
-        onChangeText={areaField.onChange}
-        onBlur={areaField.onBlur}
-        isDisabled={false}
-        required
-      />
+      <RegisteredFieldView fieldName="shippingArea">
+        <CustomField
+          style={styles.field}
+          label={t('Region')}
+          placeholder={t('Region')}
+          value={areaField.value}
+          onChangeText={areaField.onChange}
+          onBlur={areaField.onBlur}
+          isDisabled={false}
+          required
+        />
+      </RegisteredFieldView>
       <Spacer spacing={16} />
-      <CustomField
-        label={t('City')}
-        placeholder={t('City')}
-        value={cityField.value}
-        onChangeText={cityField.onChange}
-        onBlur={cityField.onBlur}
-        isDisabled={false}
-        required
-      />
+      <RegisteredFieldView fieldName="shippingCity">
+        <CustomField
+          label={t('City')}
+          placeholder={t('City')}
+          value={cityField.value}
+          onChangeText={cityField.onChange}
+          onBlur={cityField.onBlur}
+          isDisabled={false}
+          required
+        />
+      </RegisteredFieldView>
       <Spacer spacing={16} />
       <CustomField label={t('Country')} value={t('Greece')} required isDisabled />
     </>

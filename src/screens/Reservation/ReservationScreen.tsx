@@ -1,11 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Keyboard,
-  RefreshControl,
-  TouchableWithoutFeedback,
   View,
   StyleSheet,
-  ScrollView,
   useWindowDimensions,
 } from 'react-native';
 import { useMutation } from '@tanstack/react-query';
@@ -28,40 +24,29 @@ import { useAuthStore, useReservationStore, useUserStore } from '@store';
 
 import ReservationSkeleton from './ReservationSkeleton';
 import ErrorScreen from '@components/errorHandling/ErrorScreen';
-import ReservationHeader from './ReservationHeader';
-import ReservationEventDetails from './ReservationEventDetails';
-import ReservationContactDetails from './ReservationContactDetails';
-import ReservationTerms from './ReservationTerms';
-import ReservationOrderSummary from './ReservationOrderSummary';
-import ReservationExpired from './ReservationExpired';
-import ReservationProducts from './ReservationProducts';
-import ReservationShipping from './ReservationShipping';
 import LoginPrompt from '@screens/Search/LoginPrompt';
 import LoaderOverlay from '@components/LoaderOverlay';
-import ReservationTicketInformation from './ReservationTicketInformation';
-import ReservationBilling from './ReservationBilling';
-import ReservationDonations from './ReservationDonations';
+import { ReservationFieldProvider } from './ReservationFieldContext';
+import ReservationForm from './ReservationForm';
 
 import type { ReservationFormValues, ReservationScreenParams, StoreProduct } from '../../types/reservation';
+import { DeliveryMethod } from '../../types/reservation';
 import { Theme } from '@theme';
 
-const ReservationScreen = ({ route }: any) => {
+
+const ReservationScreenContent = ({ route }: any) => {
   const { reservationId } = route.params as ReservationScreenParams;
   const t = useT();
   const summaryRef = useRef<ActionSheetRef>(null);
   const insets = useSafeAreaInsets();
   const { height: screenHeight } = useWindowDimensions();
   const loginRef = useRef<ActionSheetRef>(null);
-  const scrollViewRef = useRef<ScrollView>(null);
-  const scrollOffsetRef = useRef(0);
   const { isAuthenticated, login } = useAuthStore();
   const setReservationData = useReservationStore((state) => state.setReservationData);
   const setCountryCodes = useReservationStore((state) => state.setCountryCodes);
   const resetReservationStore = useReservationStore((state) => state.resetReservationStore);
   const reservationData = useReservationStore((state) => state.reservationData);
-  const isExpired = useReservationStore((state) => state.isExpired);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
   const firstName = useUserStore((state) => state.user?.firstName);
   const lastName = useUserStore((state) => state.user?.lastName);
   const emailAddress = useUserStore((state) => state.user?.email);
@@ -75,7 +60,7 @@ const ReservationScreen = ({ route }: any) => {
       firstName: firstName || '',
       lastName: lastName || '',
       countryCode: null,
-      deliveryMethodId: null,
+      deliveryMethodId: null as unknown as DeliveryMethod,
       shippingStreet: '',
       shippingNumber: '',
       shippingPostcode: '',
@@ -134,11 +119,6 @@ const ReservationScreen = ({ route }: any) => {
     countryCodesMutation.mutate();
   }, []);
 
-  const onRefresh = () => {
-    setRefreshing(true);
-    fetchAllData();
-    setRefreshing(false);
-  };
 
   useEffect(() => {
     fetchAllData();
@@ -166,24 +146,12 @@ const ReservationScreen = ({ route }: any) => {
     setIsLoggingIn(true);
     await login().finally(() => {
       setIsLoggingIn(false);
-      // Allow navigation and navigate to the reservation page
       loginRef.current?.hide();
     });
   };
 
   const handleGuestPress = async () => {
-    // Allow navigation and navigate to the reservation page
     loginRef.current?.hide();
-  };
-
-  const onDropdownOpen = (dropdownBottomY: number) => {
-    const visibleBottom = screenHeight - 120;
-    if (dropdownBottomY > visibleBottom) {
-      scrollViewRef.current?.scrollTo({
-        y: scrollOffsetRef.current + (dropdownBottomY - visibleBottom) + 16,
-        animated: true,
-      });
-    }
   };
 
   return (
@@ -200,35 +168,10 @@ const ReservationScreen = ({ route }: any) => {
       ) : (
         <FormProvider {...form}>
           <View style={[styles.container, { paddingTop: insets.top }]}>
-            <ReservationHeader />
-            <ScrollView
-              ref={scrollViewRef}
-              contentContainerStyle={{ paddingBottom: 16 }}
-              showsVerticalScrollIndicator={false}
-              keyboardShouldPersistTaps="handled"
-              keyboardDismissMode="on-drag"
-              refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-              onScroll={(e) => {
-                scrollOffsetRef.current = e.nativeEvent.contentOffset.y;
-              }}
-              scrollEventThrottle={16}
-            >
-              <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-                <View>
-                  <ReservationEventDetails />
-                  <ReservationContactDetails onDropdownOpen={(dropdownBottomY) => onDropdownOpen(dropdownBottomY)} />
-                  <ReservationTicketInformation />
-                  <ReservationProducts />
-                  <ReservationShipping />
-                  <ReservationDonations />
-                  <ReservationBilling />
-                  <ReservationTerms />
-                  <View style={{ height: 200 }} />
-                </View>
-              </TouchableWithoutFeedback>
-            </ScrollView>
-            <ReservationOrderSummary ref={summaryRef} />
-            <ReservationExpired visible={isExpired} />
+            <ReservationForm
+              summaryRef={summaryRef}
+              screenHeight={screenHeight}
+            />
           </View>
         </FormProvider>
       )}
@@ -237,6 +180,12 @@ const ReservationScreen = ({ route }: any) => {
     </>
   );
 };
+
+const ReservationScreen = ({ route }: any) => (
+  <ReservationFieldProvider>
+    <ReservationScreenContent route={route} />
+  </ReservationFieldProvider>
+);
 
 const styles = StyleSheet.create({
   container: {

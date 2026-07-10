@@ -7,6 +7,7 @@ import { useReservationStore } from '@store';
 import CustomField from '@components/fields/CustomField';
 import PhoneField from '@components/fields/PhoneField';
 import Spacer from '@components/Spacer';
+import RegisteredFieldView from './RegisteredFieldView';
 
 import { Theme } from '@theme';
 import type { ReservationFormValues } from '../../types/reservation';
@@ -42,33 +43,40 @@ const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => 
     <View style={styles.container}>
       <Text style={styles.title}>{t('Contact information')}</Text>
       <Spacer spacing={16} />
-      <CustomField
-        label={t('First Name')}
-        placeholder={t('First Name')}
-        value={firstNameField.value as string}
-        onChangeText={firstNameField.onChange}
-        onBlur={firstNameField.onBlur}
-        isDisabled={false}
-      />
+      <RegisteredFieldView fieldName="firstName">
+        <CustomField
+          label={t('First Name')}
+          placeholder={t('First Name')}
+          value={firstNameField.value as string}
+          onChangeText={firstNameField.onChange}
+          onBlur={firstNameField.onBlur}
+          isDisabled={false}
+        />
+      </RegisteredFieldView>
       <Spacer spacing={16} />
-      <CustomField
-        label={t('Last Name')}
-        placeholder={t('Last Name')}
-        value={lastNameField.value as string}
-        onChangeText={lastNameField.onChange}
-        onBlur={lastNameField.onBlur}
-        isDisabled={false}
-      />
+      <RegisteredFieldView fieldName="lastName">
+        <CustomField
+          label={t('Last Name')}
+          placeholder={t('Last Name')}
+          value={lastNameField.value as string}
+          onChangeText={lastNameField.onChange}
+          onBlur={lastNameField.onBlur}
+          isDisabled={false}
+        />
+      </RegisteredFieldView>
       <Spacer spacing={16} />
-      <CustomField
-        label={t('Email')}
-        placeholder={t('Email')}
-        value={emailAddressField.value as string}
-        onChangeText={emailAddressField.onChange}
-        onBlur={emailAddressField.onBlur}
-        isDisabled={false}
-      />
+      <RegisteredFieldView fieldName="email">
+        <CustomField
+          label={t('Email')}
+          placeholder={t('Email')}
+          value={emailAddressField.value as string}
+          onChangeText={emailAddressField.onChange}
+          onBlur={emailAddressField.onBlur}
+          isDisabled={false}
+        />
+      </RegisteredFieldView>
       <Spacer spacing={16} />
+      <RegisteredFieldView fieldName="countryCode">
       <PhoneField
         label={t('Mobile number')}
         value={field.value as string}
@@ -84,6 +92,7 @@ const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => 
         countryCodes={countryCodes}
         onDropdownOpen={onDropdownOpen}
       />
+      </RegisteredFieldView>
       <Spacer spacing={24} />
     </View>
   );

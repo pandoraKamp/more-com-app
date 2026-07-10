@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
 
@@ -9,11 +9,16 @@ import { useNationalityCertPattern } from './useNationalityCertPattern';
 import Spacer from '@components/Spacer';
 import ReservationExpandable from './ReservationExpandable';
 import TicketFormField from './TicketFormField';
+import RegisteredFieldView from './RegisteredFieldView';
 
 import { PRODUCER_ID_KOK, type TicketPersonFormField } from '../../types/reservation';
 import { Theme } from '@theme';
 
-const ReservationTicketInformation = () => {
+export type ReservationTicketInformationRef = {
+  expandToFirstError: (errors: any) => string | null;
+};
+
+const ReservationTicketInformation = forwardRef<ReservationTicketInformationRef>((_, ref) => {
   const t = useT();
   const tickets = useReservationStore((state) => state.reservationData?.tickets);
   const ticketPersonFormFields = useReservationStore((state) => state.reservationData?.ticketPersonFormFields);
@@ -50,6 +55,25 @@ const ReservationTicketInformation = () => {
     [ticketPersonData, isKokEvent, kokAgeField],
   );
 
+  useImperativeHandle(ref, () => ({
+    expandToFirstError: (errors: any) => {
+      const ticketErrors = errors?.ticketPersonData;
+      if (!ticketErrors || !tickets) return null;
+      for (const ticket of tickets) {
+        const ticketId = String(ticket.id);
+        const ticketFieldErrors = ticketErrors[ticketId];
+        if (ticketFieldErrors) {
+          const attrId = Object.keys(ticketFieldErrors)[0];
+          if (attrId) {
+            setExpandedTicketId(ticket.id);
+            return `ticketPersonData.${ticketId}.${attrId}`;
+          }
+        }
+      }
+      return null;
+    },
+  }));
+
   if (!tickets?.length || !ticketPersonFormFields?.length) return null;
 
   const handleToggle = (ticketId: number) => {
@@ -57,7 +81,7 @@ const ReservationTicketInformation = () => {
   };
 
   return (
-    <View style={styles.container}>
+    <RegisteredFieldView fieldName="ticketPersonData" style={styles.container}>
       <Text style={styles.title}>{t('Ticket Information')}</Text>
       <Spacer spacing={16} />
       {tickets.map((ticket, index) => {
@@ -79,8 +103,9 @@ const ReservationTicketInformation = () => {
               {displayFields.map((field, fieldIndex) => {
                 if (shouldHideCertField(ticketId, field)) return null;
 
+                const fieldName = `ticketPersonData.${ticketId}.${field.dynamicAttributeId}`;
                 return (
-                  <View key={field.dynamicAttributeId} style={fieldIndex > 0 ? styles.fieldSpacing : undefined}>
+                  <RegisteredFieldView key={field.dynamicAttributeId} fieldName={fieldName} style={fieldIndex > 0 ? styles.fieldSpacing : undefined}>
                     <TicketFormField
                       name={`ticketPersonData.${ticketId}.${field.dynamicAttributeId}`}
                       value={ticketPersonData[ticketId]?.[field.dynamicAttributeId] ?? ''}
@@ -107,7 +132,7 @@ const ReservationTicketInformation = () => {
                       }
                       certificateType={field.ticketPersonMap === 'CertificationNumber' ? certificateType : undefined}
                     />
-                  </View>
+                  </RegisteredFieldView>
                 );
               })}
               <Spacer spacing={8} />
@@ -117,9 +142,9 @@ const ReservationTicketInformation = () => {
         );
       })}
       <Spacer spacing={24} />
-    </View>
+    </RegisteredFieldView>
   );
-};
+});
 
 const styles = StyleSheet.create({
   container: {

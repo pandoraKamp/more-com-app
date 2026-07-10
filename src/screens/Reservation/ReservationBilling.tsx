@@ -10,6 +10,7 @@ import CustomField from '@components/fields/CustomField';
 import Spacer from '@components/Spacer';
 import RadioButton from '@components/buttons/RadioButton';
 import LoaderOverlay from '@components/LoaderOverlay';
+import RegisteredFieldView from './RegisteredFieldView';
 
 import { Theme } from '@theme';
 import type { GsisCompany, ReservationFormValues } from '../../types/reservation';
@@ -137,7 +138,7 @@ const ReservationBilling = () => {
               {t('Enter your VAT number to auto-fill your company details.')}
             </Text>
             <Spacer spacing={16} />
-            <View style={styles.vatRow}>
+            <RegisteredFieldView fieldName="billing.vatNumber" style={styles.vatRow}>
               <CustomField
                 style={styles.vatField}
                 label={t('VAT Number')}
@@ -150,7 +151,7 @@ const ReservationBilling = () => {
                 helperText={vatError ?? undefined}
                 required
               />
-            </View>
+            </RegisteredFieldView>
             {validVat ? (
               <>
                 <Spacer spacing={16} />

@@ -30,7 +30,9 @@ import { DeliveryMethod, ReservationFormValues } from '../../types/reservation';
 
 const SPRING = { damping: 20, stiffness: 180, overshootClamping: true } as const;
 
-const ReservationOrderSummary = forwardRef<ActionSheetRef>((_, ref) => {
+type Props = { onScrollToFirstError?: () => void };
+
+const ReservationOrderSummary = forwardRef<ActionSheetRef, Props>(({ onScrollToFirstError }, ref) => {
   const t = useT();
   const insets = useSafeAreaInsets();
   const [isExpanded, setIsExpanded] = React.useState(false);
@@ -188,7 +190,7 @@ const ReservationOrderSummary = forwardRef<ActionSheetRef>((_, ref) => {
         );
         submitReservation(payload);
       },
-      () => {}, // form is invalid — handleSubmit already sets field errors, nothing else to do
+      () => { onScrollToFirstError?.(); }, // form is invalid — scroll to the first problematic field
     )();
   };
 
