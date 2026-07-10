@@ -117,7 +117,8 @@ export interface DonationCampaign {
 }
 
 export type PaymentMethod = {
-  type: 'Smart' | 'Api' | 'Cash' | 'Iris';
+  type: 0 | 1 | 2 | 3;
+  name: 'smart' | '' | 'cash' | 'iris';
   isActive: boolean;
 };
 
@@ -308,6 +309,6 @@ export const PRODUCER_ID_OLYMPIACOS = 2538;
 export const PRODUCER_ID_KOK = 4420;
 
 export enum DeliveryMethod {
-  Collect = "2",
-  Ship = "3",
+  Collect = '2',
+  Ship = '3',
 }

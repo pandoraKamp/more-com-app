@@ -124,8 +124,9 @@ const mapPaymentMethods = (raw: any[]): PaymentMethod[] => {
   if (!Array.isArray(raw)) return [];
 
   return raw.map((m) => ({
-    type: m.type || m.Type || 'Smart',
-    isActive: m.isActive ?? m.IsActive ?? false,
+    name: m.name || m.Name || '',
+    type: m.type || m.Type || 0,
+    isActive: m.active ?? m.Active ?? false,
   }));
 };
 
