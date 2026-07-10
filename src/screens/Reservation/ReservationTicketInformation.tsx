@@ -63,10 +63,13 @@ const ReservationTicketInformation = forwardRef<ReservationTicketInformationRef>
         const ticketId = String(ticket.id);
         const ticketFieldErrors = ticketErrors[ticketId];
         if (ticketFieldErrors) {
-          const attrId = Object.keys(ticketFieldErrors)[0];
-          if (attrId) {
+          // Walk displayFields in visual order to find the first errored field
+          const firstVisibleField = displayFields.find(
+            (f) => !shouldHideCertField(ticketId, f) && ticketFieldErrors[f.dynamicAttributeId],
+          );
+          if (firstVisibleField) {
             setExpandedTicketId(ticket.id);
-            return `ticketPersonData.${ticketId}.${attrId}`;
+            return `ticketPersonData.${ticketId}.${firstVisibleField.dynamicAttributeId}`;
           }
         }
       }

@@ -11,11 +11,12 @@ import { ReservationFormValues } from '../../types/reservation';
 const ShippingFields = () => {
   const t = useT();
   const { control } = useFormContext<ReservationFormValues>();
-  const { field: streetField } = useController({ control, name: 'shippingStreet' });
-  const { field: numberField } = useController({ control, name: 'shippingNumber' });
-  const { field: postcodeField } = useController({ control, name: 'shippingPostcode' });
-  const { field: areaField } = useController({ control, name: 'shippingArea' });
-  const { field: cityField } = useController({ control, name: 'shippingCity' });
+  const requiredMsg = t('This field is mandatory');
+  const { field: streetField, fieldState: streetState } = useController({ control, name: 'shippingStreet', rules: { required: requiredMsg } });
+  const { field: numberField, fieldState: numberState } = useController({ control, name: 'shippingNumber', rules: { required: requiredMsg } });
+  const { field: postcodeField, fieldState: postcodeState } = useController({ control, name: 'shippingPostcode', rules: { required: requiredMsg } });
+  const { field: areaField, fieldState: areaState } = useController({ control, name: 'shippingArea', rules: { required: requiredMsg } });
+  const { field: cityField, fieldState: cityState } = useController({ control, name: 'shippingCity', rules: { required: requiredMsg } });
 
   return (
     <>
@@ -29,6 +30,7 @@ const ShippingFields = () => {
           onBlur={streetField.onBlur}
           isDisabled={false}
           required
+          helperText={streetState.error?.message}
         />
       </RegisteredFieldView>
       <Spacer spacing={16} />
@@ -43,6 +45,7 @@ const ShippingFields = () => {
           isDisabled={false}
           keyboardType="numeric"
           required
+          helperText={numberState.error?.message}
         />
       </RegisteredFieldView>
       <Spacer spacing={16} />
@@ -57,6 +60,7 @@ const ShippingFields = () => {
           isDisabled={false}
           keyboardType="numeric"
           required
+          helperText={postcodeState.error?.message}
         />
       </RegisteredFieldView>
       <Spacer spacing={16} />
@@ -70,6 +74,7 @@ const ShippingFields = () => {
           onBlur={areaField.onBlur}
           isDisabled={false}
           required
+          helperText={areaState.error?.message}
         />
       </RegisteredFieldView>
       <Spacer spacing={16} />
@@ -82,6 +87,7 @@ const ShippingFields = () => {
           onBlur={cityField.onBlur}
           isDisabled={false}
           required
+          helperText={cityState.error?.message}
         />
       </RegisteredFieldView>
       <Spacer spacing={16} />
