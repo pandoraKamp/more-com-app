@@ -12,6 +12,7 @@ type Props = {
   horizontal?: boolean;
   outline?: boolean;
   isLoading?: boolean;
+  primaryFirst?: boolean;
   onSecondaryPress: () => void;
   onPrimaryPress: () => void;
 };
@@ -21,6 +22,7 @@ const ButtonPair = (props: Props) => {
     horizontal = false,
     outline = true,
     isLoading = false,
+    primaryFirst = false,
     secondaryLabel,
     primaryLabel,
     isPrimaryDisabled,
@@ -31,23 +33,47 @@ const ButtonPair = (props: Props) => {
 
   return horizontal ? (
     <View style={styles.container}>
-      <View style={styles.buttonContainer}>
-        <SecondaryButton
-          label={secondaryLabel}
-          isDisabled={isSecondaryDisabled}
-          onPress={onSecondaryPress}
-          outline={outline}
-        />
-      </View>
-      <Spacer spacing={16} horizontal />
-      <View style={styles.buttonContainer}>
-        <PrimaryButton
-          primaryLabel={primaryLabel}
-          isDisabled={isPrimaryDisabled}
-          onPress={onPrimaryPress}
-          isLoading={isLoading}
-        />
-      </View>
+      {primaryFirst ? (
+        <>
+          <View style={styles.buttonContainer}>
+            <PrimaryButton
+              primaryLabel={primaryLabel}
+              isDisabled={isPrimaryDisabled}
+              onPress={onPrimaryPress}
+              isLoading={isLoading}
+            />
+          </View>
+          <Spacer spacing={16} horizontal />
+          <View style={styles.buttonContainer}>
+            <SecondaryButton
+              label={secondaryLabel}
+              isDisabled={isSecondaryDisabled}
+              onPress={onSecondaryPress}
+              outline={outline}
+            />
+          </View>
+        </>
+      ) : (
+        <>
+          <View style={styles.buttonContainer}>
+            <SecondaryButton
+              label={secondaryLabel}
+              isDisabled={isSecondaryDisabled}
+              onPress={onSecondaryPress}
+              outline={outline}
+            />
+          </View>
+          <Spacer spacing={16} horizontal />
+          <View style={styles.buttonContainer}>
+            <PrimaryButton
+              primaryLabel={primaryLabel}
+              isDisabled={isPrimaryDisabled}
+              onPress={onPrimaryPress}
+              isLoading={isLoading}
+            />
+          </View>
+        </>
+      )}
     </View>
   ) : (
     <View>

@@ -116,9 +116,11 @@ export interface DonationCampaign {
   currencySymbol?: string | null;
 }
 
+export type PaymentMethodName = 'smart' | '' | 'cash' | 'iris';
+
 export type PaymentMethod = {
   type: 0 | 1 | 2 | 3;
-  name: 'smart' | '' | 'cash' | 'iris';
+  name: PaymentMethodName;
   isActive: boolean;
 };
 

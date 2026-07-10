@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { StyleSheet, Text, useColorScheme, View, Pressable } from 'react-native';
+import { Image, ImageSourcePropType, StyleSheet, Text, useColorScheme, View, Pressable } from 'react-native';
 import { useT } from '@transifex/react';
 
 import Spacer from '@components/Spacer';
@@ -13,11 +13,12 @@ type Props = {
   isDisabled?: boolean;
   fitContent?: boolean;
   icon?: string;
+  image?: ImageSourcePropType;
   onPress: () => void;
 };
 
 const SecondaryButton = (props: Props) => {
-  const { outline = false, label, isDisabled = false, fitContent = false, icon, onPress } = props;
+  const { outline = false, label, isDisabled = false, fitContent = false, icon, image, onPress } = props;
   const t = useT();
   const mode = useColorScheme();
   const styles = useMemo(() => createStyles(isDisabled), [isDisabled]);
@@ -39,6 +40,12 @@ const SecondaryButton = (props: Props) => {
             },
           ]}
         >
+          {image != null ? (
+            <>
+              <Image source={image} style={styles.image} />
+              <Spacer spacing={8} horizontal />
+            </>
+          ) : null}
           <Text style={[styles.label, pressed && styles.labelPressed]} numberOfLines={1}>
             {t(label)}
           </Text>
@@ -67,7 +74,7 @@ const createStyles = (isDisabled: boolean) =>
       alignSelf: 'center',
     },
     innerContainer: {
-      paddingVertical: 12,
+      paddingVertical: 10,
       paddingHorizontal: 16,
       borderRadius: 24,
       justifyContent: 'center',
@@ -85,6 +92,7 @@ const createStyles = (isDisabled: boolean) =>
     labelPressed: {
       color: Theme.colors.purple[900],
     },
+    image: { height: 24, width: 24 }
   });
 
 export default SecondaryButton;

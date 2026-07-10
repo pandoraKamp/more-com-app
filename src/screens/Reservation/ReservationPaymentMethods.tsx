@@ -1,0 +1,182 @@
+import React, { useRef } from 'react';
+import { useT } from '@transifex/react';
+import { useFormContext } from 'react-hook-form';
+import { useMutation } from '@tanstack/react-query';
+import { StyleSheet, Text, View } from 'react-native';
+import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
+
+import { updateUser } from '@api';
+import { useReservationStore, useUserStore } from '@store';
+import { buildFinalizePayload } from './reservationPayloadUtils';
+import { useSubmitReservation } from '../../hooks/useSubmitReservation';
+
+import Spacer from '@components/Spacer';
+import { PrimaryButton } from '@components/buttons';
+import ButtonPair from '@components/buttons/ButtonPair';
+import SecondaryButton from '@components/buttons/SecondaryButton';
+
+import { User } from '@types';
+import { Theme } from '@theme';
+import { PaymentMethod, PaymentMethodName, ReservationFormValues } from '../../types/reservation';
+
+type ReservationPaymentMethodsProps = {
+  onScrollToFirstError: () => void;
+};
+
+const irisLogo = require('../../../assets/images/Logo_iris.png');
+
+const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
+  const t = useT();
+  const { onScrollToFirstError } = props;
+  const ref = useRef<ActionSheetRef>(null);
+  const reservationId = useReservationStore((state) => state.reservationId);
+  const ticketPersonData = useReservationStore((state) => state.ticketPersonData);
+  const ticketPersonFormFields = useReservationStore((state) => state.reservationData?.ticketPersonFormFields);
+  const acceptedTerms = useReservationStore((state) => state.acceptedTerms);
+  const countryCodes = useReservationStore((state) => state.countryCodes);
+  const tickets = useReservationStore((state) => state.reservationData?.tickets);
+  const products = useReservationStore((state) => state.products);
+  const donationAmount = useReservationStore((state) => state.donationAmount);
+  const shouldUpdateMobile = useReservationStore((state) => state.shouldUpdateUserMobile);
+  const paymentMethods = useReservationStore((state) => state.reservationData?.paymentMethods);
+  const user = useUserStore()?.user;
+  const { getValues, handleSubmit } = useFormContext<ReservationFormValues>();
+  const { mutate: updateUserData } = useMutation({
+    mutationFn: (userData: Partial<User>) => updateUser(userData),
+  });
+  const { submitReservation, isSubmitting: isSubmittingReservation } = useSubmitReservation();
+  const alternativePaymentMethods = paymentMethods?.filter(
+    (method: PaymentMethod) => method.isActive && method.type !== 0,
+  );
+
+  const BUTTON_MAPPER = {
+    ['cash']: {
+      label: t('Pay later'),
+    },
+    ['iris']: {
+      label: t('Instant money transfer'),
+      image: irisLogo,
+    },
+  };
+
+  const handleSubmitButton = (paymentMethod: PaymentMethodName) => {
+    handleSubmit(
+      (values) => {
+        if (shouldUpdateMobile) {
+          updateUserData({
+            id: user?.id,
+            phonenumber: `${getValues('countryCode') ?? '30'} ${getValues('phonenumber')}`,
+            userName: user?.userName,
+            email: user?.email,
+            firstName: user?.firstName,
+            lastName: user?.lastName,
+            birthDate: user?.birthDate,
+            isTellerUser: user?.isTellerUser,
+            isVivaUser: user?.isVivaUser,
+            culture: user?.culture,
+            locale: user?.locale,
+            profilePhoto: user?.profilePhoto,
+            returnUrl: user?.returnUrl,
+            siteapp: user?.siteapp,
+            country: user?.country,
+            update_profilePhoto: false,
+            city: user?.city,
+          });
+        }
+
+        const payload = buildFinalizePayload(
+          values,
+          paymentMethod,
+          reservationId ?? '',
+          products,
+          tickets ?? [],
+          ticketPersonData,
+          ticketPersonFormFields ?? [],
+          donationAmount,
+          acceptedTerms,
+          countryCodes,
+        );
+        submitReservation(payload);
+      },
+      () => {
+        onScrollToFirstError?.();
+      }, // form is invalid — scroll to the first problematic field
+    )();
+  };
+
+  const handlePressSubmit = (paymentMethod: PaymentMethodName) => {
+    ref?.current?.hide();
+    handleSubmitButton(paymentMethod);
+  };
+
+  return (
+    <>
+      {alternativePaymentMethods?.length === 0 ? (
+        <PrimaryButton
+          primaryLabel={t('Payment')}
+          onPress={() => handleSubmitButton('smart')}
+          isLoading={isSubmittingReservation}
+          isDisabled={isSubmittingReservation}
+        />
+      ) : (
+        <ButtonPair
+          primaryLabel={t('Pay now')}
+          secondaryLabel={t('Other options')}
+          onPrimaryPress={() => handleSubmitButton('smart')}
+          horizontal
+          onSecondaryPress={() => {
+            ref?.current?.show();
+          }}
+          primaryFirst
+        />
+      )}
+      <ActionSheet ref={ref}>
+        <View style={styles.container}>
+          <Text style={styles.title}>{t('Book now & pay later')}</Text>
+          <Spacer spacing={24} />
+          <Text style={styles.subtitle}>{t('Payment should be completed before your reservation expires.')}</Text>
+          <Spacer spacing={24} />
+          <PrimaryButton
+            primaryLabel={t('Pay now')}
+            onPress={() => handlePressSubmit('smart')}
+            isLoading={isSubmittingReservation}
+            isDisabled={isSubmittingReservation}
+          />
+          {alternativePaymentMethods?.map((method: PaymentMethod) => {
+            const button = BUTTON_MAPPER[method.name];
+            return (
+              <React.Fragment key={method.type}>
+                <Spacer spacing={16} />
+                <SecondaryButton
+                  label={button.label}
+                  image={button.image}
+                  onPress={() => handlePressSubmit(method?.name)}
+                  outline={true}
+                  isDisabled={isSubmittingReservation}
+                />
+              </React.Fragment>
+            );
+          })}
+        </View>
+      </ActionSheet>
+    </>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { paddingHorizontal: 16, paddingTop: 24 },
+  title: {
+    color: Theme.colors.darkBlue[900],
+    fontSize: Theme.fonts.fontSize.h7,
+    fontFamily: Theme.fonts.fontFamily.extrabold,
+    includeFontPadding: false,
+  },
+  subtitle: {
+    color: Theme.colors.darkBlue[900],
+    fontSize: Theme.fonts.fontSize.body1,
+    fontFamily: Theme.fonts.fontFamily.normal,
+    includeFontPadding: false,
+  },
+});
+
+export default ReservationPaymentMethods;
