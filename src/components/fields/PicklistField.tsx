@@ -52,7 +52,13 @@ const PicklistField = ({ label, required, options, value, helperText, onChange }
         {(isExpanded, chevronRotation) => (
           <>
             {selectedOption || isExpanded ? (
-              <Text style={[styles.floatingLabel, isExpanded && styles.floatingLabelActive]}>
+              <Text
+                style={[
+                  styles.floatingLabel,
+                  isExpanded && styles.floatingLabelActive,
+                  helperText && styles.required,
+                ]}
+              >
                 {label}
                 {required ? <Text style={styles.required}>{'*'}</Text> : null}
               </Text>
@@ -95,7 +101,7 @@ const createStyles = (helperText: string) =>
       color: Theme.colors.purple[500],
     },
     required: {
-      color: helperText ? Theme.colors.red[500] : Theme.colors.red[500],
+      color: Theme.colors.red[500],
     },
     selectText: {
       flex: 1,
