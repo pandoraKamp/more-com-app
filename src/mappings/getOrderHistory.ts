@@ -5,10 +5,13 @@ import { sortOrdersByEventDate } from '../utils/orderSortingHelpers';
 import { useUserStore } from '@store';
 
 type ResponseOrders = {
-  Pagination: {
-    seasonOrdersCount: number;
-    totalOrderCount: number;
+  pagination: {
     currentPage: number;
+    maxNumberOfPages: number;
+    hasEvent: boolean;
+    hasFerry: boolean;
+    hasSeason: boolean;
+    hasStreaming: boolean;
   };
   entertainment: EntertainmentOrderDTO[];
   ferry: FerryOrderDTO[];
@@ -54,14 +57,14 @@ export const mapOrderHistory = (orders: ResponseOrders, isPast: boolean = false)
 
 const getOrderStatus = ({
   status,
-  numberOfTickets,
+  numberOfDeletedTickets,
   numberOfProducts,
 }: {
   status: 'CO' | 'CN' | 'IN' | 'PE';
-  numberOfTickets: number;
+  numberOfDeletedTickets: number;
   numberOfProducts: number;
 }) => {
-  if (status === 'CN' || (numberOfTickets === 0 && numberOfProducts === 0)) return ORDER_STATUS.CANCELLED;
+  if (status === 'CN' || (numberOfDeletedTickets > 0)) return ORDER_STATUS.CANCELLED;
   if (status === 'CO') return ORDER_STATUS.COMPLETED;
   if (status === 'PE') return ORDER_STATUS.PENDING;
   if (status === 'IN') return ORDER_STATUS.IN_PROGRESS;
@@ -101,12 +104,13 @@ export const mapEntertainmentOrders = (
         type: ORDER_TYPE.ENTERTAINMENT,
         status: getOrderStatus({
           status: order.orderStatus,
-          numberOfTickets: order.numberOfTickets,
+          numberOfDeletedTickets: order.numberOfDeletedTickets,
           numberOfProducts: order.numberOfProducts,
         }),
         tickets: order.numberOfTickets,
+        numberOfDeletedTickets: order.numberOfDeletedTickets,
         products: order.numberOfProducts,
-        imageUrl: order.featuredImage,
+        imageUrl: `https://www.more.com/getattachment/${order.featuredImage}`,
         title: order.title,
         date: order.eventDate,
         eventDate: order.eventDate,
@@ -139,7 +143,7 @@ export const mapFerryOrders = (orders: FerryOrderDTO[]): Entity<FerryOrder> => {
         id: order.orderId,
         type: ORDER_TYPE.FERRY,
         status: order.isCancelled ? ORDER_STATUS.CANCELLED : ORDER_STATUS.COMPLETED,
-        outboundDeparturePort: order.outbountDeparturePort,
+        outboundDeparturePort: order.outboundDeparturePort,
         inboundDeparturePort: order.inboundDeparturePort,
         outboundArrivalPort: order.outboundArrivalPort,
         inboundArrivalPort: order.inboundArrivalPort,

@@ -94,7 +94,7 @@ const OrderHistory = ({ navigation }) => {
         setPastResponse(data);
       } else {
         setActiveResponse(data);
-        setHasSeasonActive(data?.pagination?.seasonOrderCount > 0);
+        setHasSeasonActive(data?.pagination?.hasSeason === true);
       }
 
       const prev = isPast ? pastTickets : activeTickets;

@@ -41,15 +41,15 @@ export const getOrders = async ({ isPast, page }: { isPast?: boolean; page?: num
   }
 
   try {
-    const response = await httpClient.get(`${Config.BASE_URL_LOGIN}/api/Orders/Orders/page`, {
+    const response = await httpClient.get(`${Config.BASE_URL_LOGIN}/api/Orders/Orders/v2/page`, {
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },
       params: {
+        prioritizeSeason: true,
         pageNumber: page,
         past: isPast,
         pageSize: 20,
-        expand: true,
       },
     });
     return response.data;

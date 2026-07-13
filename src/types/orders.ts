@@ -51,6 +51,7 @@ export type EntertainmentOrderDTO = {
   venue: string;
   numberOfTickets: number;
   numberOfProducts: number;
+  numberOfDeletedTickets: number;
   featuredImage: string;
   isSeasonTicket: boolean;
   dateCreated: string;
@@ -58,7 +59,7 @@ export type EntertainmentOrderDTO = {
 
 export type FerryOrderDTO = {
   orderId: string;
-  outbountDeparturePort: string;
+  outboundDeparturePort: string;
   inboundDeparturePort: string;
   outboundArrivalPort: string;
   inboundArrivalPort: string;
