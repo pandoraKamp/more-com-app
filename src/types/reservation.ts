@@ -44,6 +44,7 @@ export type ReservationPriceListItem = {
 export type ReservationDiscount = {
   id: number;
   name: string;
+  isKidsTicket?: boolean;
 };
 
 export type ReservationTicket = {
@@ -272,6 +273,7 @@ export type BillingFormValues = {
   city: string;
   postalCode: string;
   country: string;
+  isGreekCompany?: boolean;
 };
 
 export type ReservationFormValues = {

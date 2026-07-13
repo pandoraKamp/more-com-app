@@ -100,7 +100,7 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
           />
           {!value && !isFocused ? (
             <View style={[StyleSheet.absoluteFillObject, { justifyContent: 'center' }]} pointerEvents="none">
-              <Text style={styles.placeholder}>
+              <Text style={styles.placeholder} numberOfLines={1}>
                 {placeholder}
                 {props.required ? <Text style={styles.placeholderStar}>{'*'}</Text> : null}
               </Text>

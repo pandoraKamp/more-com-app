@@ -46,7 +46,6 @@ const PhoneField = ({
       <CustomField
         style={{ flex: 1 }}
         label={label}
-        placeholder={label}
         value={value}
         onChangeText={onChangeText}
         onBlur={onBlur}

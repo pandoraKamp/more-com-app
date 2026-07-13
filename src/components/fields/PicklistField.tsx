@@ -21,7 +21,7 @@ const PicklistField = ({ label, required, options, value, helperText, onChange }
   const { width: screenWidth } = useWindowDimensions();
   const selectedOption =
     options.find((o) => o.optionValue === value) ?? (options.length === 1 ? options[0] : undefined);
-  const expandedHeight = (options.length + 1) * 32;
+  const expandedHeight = Math.min((options.length + 1) * 32, 280);
   const isEditable = options.length > 1;
   const styles = createStyles(helperText);
 

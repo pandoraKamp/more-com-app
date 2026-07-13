@@ -74,6 +74,7 @@ export const mapReservationTickets = (raw: any[]): ReservationTicket[] => {
     discount: {
       id: t.discount?.id ?? t.Discount?.Id ?? 0,
       name: t.discount?.name || t.Discount?.Name || '',
+      isKidsTicket: t.discount?.isKidsTicket ?? t.Discount?.IsKidsTicket ?? false,
     },
     price: t.price ?? t.Price ?? 0,
     seat: {
@@ -81,6 +82,7 @@ export const mapReservationTickets = (raw: any[]): ReservationTicket[] => {
       name: t.seat?.name || t.Seat?.Name || '',
       row: t.seat?.row || t.Seat?.Row,
       section: t.seat?.section || t.Seat?.Section,
+
       number: t.seat?.number || t.Seat?.Number,
       isNumbered: t.seat?.isNumbered ?? t.Seat?.IsNumbered ?? false,
     },

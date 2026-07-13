@@ -1,4 +1,4 @@
-import { TicketPersonData, TicketPersonFormField } from '../../types/reservation';
+import { ReservationTicket, TicketPersonData, TicketPersonFormField } from '../../types/reservation';
 import { DataTypeCode } from './TicketFormField';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -118,6 +118,157 @@ export function shouldEagerValidate(ticketPersonMap: string | null, value: strin
   }
 }
 
+// ─── Dynamic field visibility ────────────────────────────────────────────────
+
+type VisibleWhenCondition = {
+  gate?: string[];
+  [key: string]: string[] | undefined;
+};
+
+type FieldContentJson = {
+  visibleWhen?: VisibleWhenCondition;
+};
+
+/**
+ * Returns false when the field's `content` declares a `visibleWhen` condition
+ * that isn't satisfied for the given ticket. Returns true in all other cases
+ * (including unparseable content, no condition, or a satisfied condition).
+ *
+ * Currently supported conditions:
+ *   - `gate`: the ticket's seat section must be one of the listed values.
+ */
+export function isFieldVisible(field: TicketPersonFormField, ticket: ReservationTicket): boolean {
+  if (!field.content) return true;
+
+  let parsed: FieldContentJson;
+  try {
+    parsed = JSON.parse(field.content);
+  } catch {
+    return true; // non-JSON content (e.g. HTML warning messages) — always visible
+  }
+
+  const { visibleWhen } = parsed;
+  if (!visibleWhen) return true;
+
+  if (visibleWhen.gate) {
+    // Gate is stored as e.g. "ΘΥΡΑ 3" in priceListItem.name.
+    // Extract the numeric part and zero-pad to match values like "03".
+    const match = ticket.priceListItem?.name?.match(/\d+/);
+    const gateValue = match ? match[0].padStart(2, '0') : '';
+    return visibleWhen.gate.includes(gateValue);
+  }
+
+  return true;
+}
+
+// ─── AMKA age cap (EVP-11021) ────────────────────────────────────────────────
+
+const KIDS_TICKET_AGE_CAP = 16;
+
+function extractAmkaDob(value: string, today: Date): Date | null {
+  if (!/^\d{6}/.test(value)) return null;
+  const day = parseInt(value.substring(0, 2), 10);
+  const month = parseInt(value.substring(2, 4), 10);
+  const yearTwoDigits = parseInt(value.substring(4, 6), 10);
+  if (!day || !month || month < 1 || month > 12) return null;
+
+  const build = (fullYear: number): Date | null => {
+    const d = new Date(fullYear, month - 1, day);
+    if (d.getFullYear() !== fullYear || d.getMonth() !== month - 1 || d.getDate() !== day) return null;
+    return d;
+  };
+
+  const twentyHundreds = build(2000 + yearTwoDigits);
+  if (twentyHundreds && twentyHundreds.getTime() <= today.getTime()) return twentyHundreds;
+  return build(1900 + yearTwoDigits);
+}
+
+/** Returns true if the AMKA holder is strictly younger than 16 years old relative to `today`. */
+export function isAmkaHolderMinor(amka: string, today: Date): boolean {
+  const dob = extractAmkaDob(amka, today);
+  if (!dob) return false;
+  const ageCap = new Date(dob.getFullYear() + KIDS_TICKET_AGE_CAP, dob.getMonth(), dob.getDate());
+  return today.getTime() < ageCap.getTime();
+}
+
+// ─── AMKA cross-ticket validation (EVP-11038 + EVP-11021) ───────────────────
+
+export type AmkaValidationError = {
+  ticketId: string;
+  attributeId: string;
+  message: string;
+};
+
+/**
+ * Validates AMKA values across all tickets:
+ * - Duplicate AMKAs within the same order (EVP-11038)
+ * - AMKA holder not a minor for kids-ticket discounts (EVP-11021)
+ *
+ * Returns an array of errors. Empty means valid.
+ */
+export function collectAmkaErrors(
+  tickets: ReservationTicket[],
+  ticketPersonData: Record<string, Record<string, string | boolean>>,
+  ticketPersonFormFields: TicketPersonFormField[],
+  messages: { amkaNotMinor: string; amkaDuplicate: string },
+): AmkaValidationError[] {
+  const typeOfCertField = ticketPersonFormFields.find((f) => f.ticketPersonMap === 'TypeOfCertificate');
+  const certNumberField = ticketPersonFormFields.find((f) => f.ticketPersonMap === 'CertificationNumber');
+  const amkaField = ticketPersonFormFields.find((f) => f.ticketPersonMap === 'Amka');
+
+  const today = new Date();
+  const amkaEntries: Array<{ ticketId: string; attributeId: string; value: string }> = [];
+  const errors: AmkaValidationError[] = [];
+
+  for (const ticket of tickets) {
+    const ticketId = String(ticket.id);
+
+    if (typeOfCertField && certNumberField) {
+      const certType = ticketPersonData[ticketId]?.[typeOfCertField.dynamicAttributeId] as string | undefined;
+      const certNumber = ticketPersonData[ticketId]?.[certNumberField.dynamicAttributeId] as string | undefined;
+
+      if (certType === AMKA_CERTIFICATE_VALUE && certNumber) {
+        const trimmed = certNumber.trim();
+        if (isValidAmka(trimmed)) {
+          amkaEntries.push({ ticketId, attributeId: certNumberField.dynamicAttributeId, value: trimmed });
+          if (ticket.discount?.isKidsTicket && !isAmkaHolderMinor(trimmed, today)) {
+            errors.push({ ticketId, attributeId: certNumberField.dynamicAttributeId, message: messages.amkaNotMinor });
+          }
+        }
+      }
+    }
+
+    if (amkaField) {
+      const amkaValue = ticketPersonData[ticketId]?.[amkaField.dynamicAttributeId] as string | undefined;
+      if (amkaValue) {
+        const trimmed = amkaValue.trim();
+        if (isValidAmka(trimmed)) {
+          amkaEntries.push({ ticketId, attributeId: amkaField.dynamicAttributeId, value: trimmed });
+          if (ticket.discount?.isKidsTicket && !isAmkaHolderMinor(trimmed, today)) {
+            errors.push({ ticketId, attributeId: amkaField.dynamicAttributeId, message: messages.amkaNotMinor });
+          }
+        }
+      }
+    }
+  }
+
+  // Deduplicate: mark each entry that shares a value with another
+  const seenCount = new Map<string, number>();
+  for (const entry of amkaEntries) {
+    seenCount.set(entry.value, (seenCount.get(entry.value) ?? 0) + 1);
+  }
+  for (const entry of amkaEntries) {
+    if ((seenCount.get(entry.value) ?? 0) > 1) {
+      const alreadyErrored = errors.some((e) => e.ticketId === entry.ticketId && e.attributeId === entry.attributeId);
+      if (!alreadyErrored) {
+        errors.push({ ticketId: entry.ticketId, attributeId: entry.attributeId, message: messages.amkaDuplicate });
+      }
+    }
+  }
+
+  return errors;
+}
+
 export const KOK_AGE_CONDITIONAL_MAPS = new Set(['TypeOfCertificate', 'CertificationNumber', 'SportsCard']);
 
 export function isKokAgeEligible(
@@ -126,7 +277,7 @@ export function isKokAgeEligible(
   kokAgeFieldId: string | undefined,
 ): boolean {
   if (!kokAgeFieldId) return false;
-  const rawAge = ticketPersonData[ticketId]?.[kokAgeFieldId];
+  const rawAge = ticketPersonData[ticketId as number]?.[kokAgeFieldId];
   const age = rawAge ? parseInt(rawAge, 10) : NaN;
   return !isNaN(age) && age >= 14;
 }
@@ -135,16 +286,18 @@ export function isKokAgeEligible(
 // respecting the KOK age-gate (conditional fields are skipped when age < 14).
 // Pass kokAgeFieldId (from getKokAgeFieldId) — undefined means not a KOK event.
 export function isTicketPersonComplete(
-  ticketId: number,
+  ticket: ReservationTicket,
   ticketPersonFormFields: TicketPersonFormField[],
   ticketPersonData: TicketPersonData,
   isKokEvent?: boolean,
   kokAgeFieldId?: string | undefined,
 ): boolean {
+  const ticketId = ticket.id;
   const ageEligible = kokAgeFieldId ? isKokAgeEligible(ticketId, ticketPersonData, kokAgeFieldId) : true;
   for (const field of ticketPersonFormFields) {
     if (!field.required) continue;
     if (field.dataTypeCode === DataTypeCode.warningMessage) continue;
+    if (!isFieldVisible(field, ticket)) continue;
     if (isKokEvent && field.ticketPersonMap && KOK_AGE_CONDITIONAL_MAPS.has(field.ticketPersonMap) && !ageEligible)
       continue;
 

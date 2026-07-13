@@ -8,6 +8,7 @@ import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { updateUser } from '@api';
 import { useReservationStore, useUserStore } from '@store';
 import { buildFinalizePayload } from './reservationPayloadUtils';
+import { collectAmkaErrors } from './ticketPersonUtils';
 import { useSubmitReservation } from '../../hooks/useSubmitReservation';
 
 import Spacer from '@components/Spacer';
@@ -40,7 +41,7 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
   const shouldUpdateMobile = useReservationStore((state) => state.shouldUpdateUserMobile);
   const paymentMethods = useReservationStore((state) => state.reservationData?.paymentMethods);
   const user = useUserStore()?.user;
-  const { getValues, handleSubmit } = useFormContext<ReservationFormValues>();
+  const { getValues, handleSubmit, setError } = useFormContext<ReservationFormValues>();
   const { mutate: updateUserData } = useMutation({
     mutationFn: (userData: Partial<User>) => updateUser(userData),
   });
@@ -62,6 +63,40 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
   const handleSubmitButton = (paymentMethod: PaymentMethodName) => {
     handleSubmit(
       (values) => {
+        // Issue 1 & 2: Cross-ticket AMKA duplicate + kids ticket age cap
+        const amkaErrors = collectAmkaErrors(
+          tickets ?? [],
+          ticketPersonData,
+          ticketPersonFormFields ?? [],
+          {
+            amkaNotMinor: t('This AMKA does not meet the age requirement for a kids ticket (under 16).'),
+            amkaDuplicate: t('The same AMKA cannot be used for more than one ticket.'),
+          },
+        );
+        if (amkaErrors.length > 0) {
+          for (const err of amkaErrors) {
+            setError(`ticketPersonData.${err.ticketId}.${err.attributeId}` as any, { message: err.message });
+          }
+          setTimeout(() => onScrollToFirstError?.(), 0);
+          return;
+        }
+
+        // Issue 3: Foreign company billing — all fields required when isGreekCompany === false
+        if (values.billing.type === 'invoice' && values.billing.isGreekCompany === false) {
+          const foreignFields = ['companyName', 'business', 'taxOffice', 'address', 'city', 'postalCode', 'country'] as const;
+          let hasForeignError = false;
+          for (const fieldName of foreignFields) {
+            if (!values.billing[fieldName]?.trim()) {
+              setError(`billing.${fieldName}` as any, { message: t('This field is required') });
+              hasForeignError = true;
+            }
+          }
+          if (hasForeignError) {
+            setTimeout(() => onScrollToFirstError?.(), 0);
+            return;
+          }
+        }
+
         if (shouldUpdateMobile) {
           updateUserData({
             id: user?.id,
@@ -143,7 +178,7 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
             isDisabled={isSubmittingReservation}
           />
           {alternativePaymentMethods?.map((method: PaymentMethod) => {
-            const button = BUTTON_MAPPER[method.name];
+            const button = BUTTON_MAPPER[method.name as keyof typeof BUTTON_MAPPER];
             return (
               <React.Fragment key={method.type}>
                 <Spacer spacing={16} />

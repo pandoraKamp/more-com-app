@@ -9,7 +9,7 @@ import {
   transformTicketPersonInput,
   shouldEagerValidate,
 } from './ticketPersonUtils';
-import { useReservationStore } from '@store';
+import { useReservationStore, useUserStore } from '@store';
 
 import CustomField from '@components/fields/CustomField';
 import PhoneField from '@components/fields/PhoneField';
@@ -18,7 +18,7 @@ import DateField from '@components/fields/DateField';
 import CheckboxField from '@components/fields/CheckboxField';
 
 import { Theme } from '@theme';
-import type { ReservationFormValues, TicketPersonFormField } from '../../types/reservation';
+import type { PickListOption, ReservationFormValues, TicketPersonFormField } from '../../types/reservation';
 
 export enum DataTypeCode {
   text = 0,
@@ -44,6 +44,7 @@ type TicketFormFieldProps = {
 const TicketFormField = ({ name, field, value, onChange, countryCodeValue, onChangeCountryCode, certificateType }: TicketFormFieldProps) => {
   const { width: screenWidth } = useWindowDimensions();
   const countryCodes = useReservationStore((state) => state.countryCodes);
+  const cities = useUserStore((state) => state.cities);
   const t = useT();
   const { control } = useFormContext<ReservationFormValues>();
 
@@ -90,6 +91,43 @@ const TicketFormField = ({ name, field, value, onChange, countryCodeValue, onCha
   const handleBlur = () => {
     rhfField.onBlur();
   };
+
+  if (field.ticketPersonMap === 'Country') {
+    const countryOptions: PickListOption[] = countryCodes.map((c) => ({
+      dynamicPickListOptionID: c.code,
+      displayText: c.name,
+      optionValue: c.code,
+      sortOrder: 0,
+    }));
+    return (
+      <PicklistField
+        label={field.attributeName}
+        required={field.required}
+        options={countryOptions}
+        value={rhfField.value as string}
+        onChange={(v) => handleChange(v)}
+        helperText={errorText}
+      />
+    );
+  }
+
+  if (field.ticketPersonMap === 'City') {
+    return (
+      <PicklistField
+        label={field.attributeName}
+        required={field.required}
+        options={cities.map((c) => ({
+          dynamicPickListOptionID: c.code,
+          displayText: c.name,
+          optionValue: c.code,
+          sortOrder: 0,
+        }))}
+        value={rhfField.value as string}
+        onChange={(v) => handleChange(v)}
+        helperText={errorText}
+      />
+    );
+  }
 
   if (field.dataTypeCode === DataTypeCode.warningMessage) {
     return (
