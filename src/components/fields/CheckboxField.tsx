@@ -1,9 +1,9 @@
 import React from 'react';
-import { Linking, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import RenderHTML from 'react-native-render-html';
 
-import { IconButton } from '@components/buttons';
 import Spacer from '@components/Spacer';
+import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
 
@@ -19,9 +19,11 @@ const CheckboxField: React.FC<CheckboxFieldProps> = ({ content, helperText, valu
   const { width: contentWidth } = useWindowDimensions();
 
   return (
-    <View style={[styles.checkboxRow, helperText ? {} : { alignItems: 'center' }]}>
-      <IconButton
-        onPress={() => onChange(!value)}
+    <Pressable
+      style={[styles.checkboxRow, helperText ? {} : { alignItems: 'center' }]}
+      onPress={() => onChange(!value)}
+    >
+      <MoreIcons
         name={value ? 'checkbox-true' : 'checkbox-false'}
         size={20}
         color={helperText ? Theme.colors.red[500] : value ? Theme.colors.purple[500] : Theme.colors.grey[600]}
@@ -59,7 +61,7 @@ const CheckboxField: React.FC<CheckboxFieldProps> = ({ content, helperText, valu
           </View>
         ) : null}
       </View>
-    </View>
+    </Pressable>
   );
 };
 
