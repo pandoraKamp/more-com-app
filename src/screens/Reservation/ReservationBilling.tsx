@@ -1,58 +1,73 @@
 import React, { useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
-import { useController, useFormContext } from 'react-hook-form';
+import { useController, useFormContext, useWatch } from 'react-hook-form';
 
 import { getGsisCompany } from '@api';
 import { useReservationStore } from '@store';
 
 import CustomField from '@components/fields/CustomField';
+import PicklistField from '@components/fields/PicklistField';
 import Spacer from '@components/Spacer';
 import RadioButton from '@components/buttons/RadioButton';
 import LoaderOverlay from '@components/LoaderOverlay';
 import RegisteredFieldView from './RegisteredFieldView';
 
 import { Theme } from '@theme';
-import type { GsisCompany, ReservationFormValues } from '../../types/reservation';
+import type { BillingFormValues, GsisCompany, ReservationFormValues } from '../../types/reservation';
 
 type AutoFilledField = {
   name: keyof Pick<
-    ReservationFormValues['billing'],
+    BillingFormValues,
     'companyName' | 'business' | 'taxOffice' | 'address' | 'city' | 'postalCode' | 'country'
   >;
   label: string;
 };
+
+const AUTO_FILLED_FIELDS: AutoFilledField[] = [
+  { name: 'companyName', label: 'Company Name' },
+  { name: 'business', label: 'Business Activity' },
+  { name: 'taxOffice', label: 'Tax Office' },
+  { name: 'address', label: 'Address' },
+  { name: 'city', label: 'City' },
+  { name: 'postalCode', label: 'Postal Code' },
+  { name: 'country', label: 'Country' },
+];
 
 const ReservationBilling = () => {
   const t = useT();
   const showBilling = useReservationStore(
     (state) => state.reservationData?.allowInvoicing && state.reservationData?.totalPrice !== 0,
   );
+  const countryCodes = useReservationStore((state) => state.countryCodes);
 
-  const { control, setValue, getValues } = useFormContext<ReservationFormValues>();
+  const {
+    control,
+    setValue,
+    getValues,
+    formState: { errors },
+  } = useFormContext<ReservationFormValues>();
   const { field: typeField } = useController({ control, name: 'billing.type' });
-  const { field: vatField } = useController({ control, name: 'billing.vatNumber' });
 
-  const [validVat, setValidVat] = useState(false);
+  const billingValues = useWatch({ control, name: 'billing' });
+  const isGreekCompany = billingValues.isGreekCompany !== false;
+
+  const [vatInputValue, setVatInputValue] = useState('');
   const [vatError, setVatError] = useState<string | null>(null);
   const [vatLoading, setVatLoading] = useState(false);
   const lastValidatedVat = useRef<string | null>(null);
 
-  const autoFilledFields: AutoFilledField[] = [
-    { name: 'companyName', label: t('Company Name') },
-    { name: 'business', label: t('Business Activity') },
-    { name: 'taxOffice', label: t('Tax Office') },
-    { name: 'address', label: t('Address') },
-    { name: 'city', label: t('City') },
-    { name: 'postalCode', label: t('Postal Code') },
-    { name: 'country', label: t('Country') },
-  ];
+  const billingErrors = (errors.billing ?? {}) as Record<string, { message?: string } | undefined>;
 
   const clearAutoFilledFields = () => {
-    autoFilledFields.forEach(({ name }) => setValue(`billing.${name}`, ''));
-    setValidVat(false);
+    AUTO_FILLED_FIELDS.forEach(({ name }) => setValue(`billing.${name}`, ''));
     setVatError(null);
     lastValidatedVat.current = null;
+  };
+
+  const resetVat = () => {
+    setVatInputValue('');
+    setValue('billing.vatNumber', '');
   };
 
   const handleVatLookup = async (vat: string) => {
@@ -73,45 +88,54 @@ const ReservationBilling = () => {
         setValue('billing.city', company.city ?? '');
         setValue('billing.postalCode', company.postalCode ?? '');
         setValue('billing.country', company.country ?? '');
-        setValidVat(true);
       } else {
         setVatError(t('Invalid VAT number'));
-        setValidVat(false);
       }
     } catch {
       setVatError(t('Invalid VAT number'));
-      setValidVat(false);
     } finally {
       setVatLoading(false);
     }
   };
 
   const handleVatChange = (text: string) => {
-    const numeric = text.replace(/\D/g, '');
-    vatField.onChange(numeric);
-
-    if (validVat || vatError) clearAutoFilledFields();
-
-    if (numeric.length === 9) {
-      handleVatLookup(numeric);
+    if (isGreekCompany) {
+      const numeric = text.replace(/\D/g, '');
+      setVatInputValue(numeric);
+      setValue('billing.vatNumber', numeric);
+      if (getValues('billing.companyName') || vatError) clearAutoFilledFields();
+      if (numeric.length === 9) handleVatLookup(numeric);
+    } else {
+      setVatInputValue(text);
+      setValue('billing.vatNumber', text);
     }
   };
 
   const handleSelectType = (type: 'receipt' | 'invoice') => {
     if (type === typeField.value) return;
     typeField.onChange(type);
-    setValue('billing.vatNumber', '');
+    resetVat();
+    setValue('billing.isGreekCompany', true);
     clearAutoFilledFields();
   };
 
-    if (!showBilling) {
-      return null;
-    }
+  const handleCompanyTypeToggle = () => {
+    setValue('billing.isGreekCompany', !isGreekCompany);
+    resetVat();
+    clearAutoFilledFields();
+  };
+
+  if (!showBilling) {
+    return null;
+  }
 
   const billingOptions: { value: 'receipt' | 'invoice'; label: string }[] = [
     { value: 'receipt', label: t('Receipt') },
     { value: 'invoice', label: t('Invoice') },
   ];
+
+  const validVat = !!billingValues.companyName && isGreekCompany;
+  const showFieldsGrid = validVat || !isGreekCompany;
 
   return (
     <View style={styles.container}>
@@ -129,48 +153,99 @@ const ReservationBilling = () => {
             <Text style={styles.radioLabel}>{option.label}</Text>
           </Pressable>
         ))}
-        {typeField.value === 'invoice' ? (
+
+        {typeField.value === 'invoice' && (
           <>
             <Spacer spacing={16} />
             <Text style={styles.invoiceSubtitle}>{t('Invoice Details')}</Text>
             <Spacer spacing={2} />
             <Text style={styles.invoiceDescription}>
-              {t('Enter your VAT number to auto-fill your company details.')}
+              {isGreekCompany
+                ? t('Enter your VAT number to auto-fill your company details.')
+                : t('Enter your company details manually.')}{' '}
+              <Text style={styles.toggleLink} onPress={handleCompanyTypeToggle}>
+                {isGreekCompany ? t('Not a Greek company?') : t('Greek company?')}
+              </Text>
             </Text>
+
             <Spacer spacing={16} />
             <RegisteredFieldView fieldName="billing.vatNumber" style={styles.vatRow}>
               <CustomField
+                key={isGreekCompany ? 'greek' : 'foreign'}
                 style={styles.vatField}
                 label={t('VAT Number')}
                 placeholder={t('VAT Number')}
-                keyboardType="numeric"
-                maxLength={9}
-                value={vatField.value}
+                keyboardType={isGreekCompany ? 'numeric' : 'default'}
+                maxLength={isGreekCompany ? 9 : undefined}
+                value={vatInputValue}
                 onChangeText={handleVatChange}
-                status={vatError ? 'error' : 'default'}
-                helperText={vatError ?? undefined}
+                status={vatError || billingErrors.vatNumber ? 'error' : 'default'}
+                helperText={vatError ?? billingErrors.vatNumber?.message ?? undefined}
                 required
               />
             </RegisteredFieldView>
-            {validVat ? (
+
+            {showFieldsGrid && (
               <>
                 <Spacer spacing={16} />
-                {autoFilledFields.map(({ name, label }, index) => (
-                  <React.Fragment key={name}>
-                    <CustomField
-                      key={name}
-                      style={name === 'companyName' ? styles.fullWidth : styles.halfWidth}
-                      label={label}
-                      value={getValues(`billing.${name}`)}
-                      isDisabled
-                    />
-                    {index === autoFilledFields.length - 1 ? null : <Spacer spacing={16} />}
-                  </React.Fragment>
-                ))}
+                {AUTO_FILLED_FIELDS.map(({ name, label }, index) => {
+                  const fieldValue = billingValues[name] ?? '';
+                  const hasError = !isGreekCompany && !!billingErrors[name];
+                  const helperText = !isGreekCompany ? billingErrors[name]?.message : undefined;
+
+                  let fieldElement: React.ReactNode;
+                  if (name === 'country') {
+                    const options = countryCodes.map((c) => ({
+                      dynamicPickListOptionID: c.code,
+                      displayText: c.name,
+                      optionValue: c.code,
+                      sortOrder: 0,
+                    }));
+                    fieldElement = isGreekCompany ? (
+                      <CustomField
+                        style={styles.halfWidth}
+                        label={t(label)}
+                        placeholder={t(label)}
+                        value={fieldValue}
+                        isDisabled
+                      />
+                    ) : (
+                      <PicklistField
+                        label={t(label)}
+                        required
+                        options={options}
+                        value={fieldValue}
+                        onChange={(v) => setValue('billing.country', v)}
+                        helperText={helperText ?? ''}
+                      />
+                    );
+                  } else {
+                    fieldElement = (
+                      <CustomField
+                        style={name === 'companyName' ? styles.fullWidth : styles.halfWidth}
+                        label={t(label)}
+                        placeholder={t(label)}
+                        value={fieldValue}
+                        onChangeText={(text) => setValue(`billing.${name}`, text)}
+                        isDisabled={isGreekCompany}
+                        required={!isGreekCompany}
+                        status={hasError ? 'error' : 'default'}
+                        helperText={helperText}
+                      />
+                    );
+                  }
+
+                  return (
+                    <React.Fragment key={name}>
+                      {fieldElement}
+                      {index < AUTO_FILLED_FIELDS.length - 1 ? <Spacer spacing={16} /> : null}
+                    </React.Fragment>
+                  );
+                })}
               </>
-            ) : null}
+            )}
           </>
-        ) : null}
+        )}
       </View>
       <Spacer spacing={16} />
       <LoaderOverlay visible={vatLoading} />
@@ -212,6 +287,12 @@ const styles = StyleSheet.create({
   },
   invoiceDescription: {
     color: Theme.colors.darkBlue[900],
+    fontSize: Theme.fonts.fontSize.body2,
+    fontFamily: Theme.fonts.fontFamily.normal,
+    includeFontPadding: false,
+  },
+  toggleLink: {
+    color: Theme.colors.purple[500],
     fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.normal,
     includeFontPadding: false,
