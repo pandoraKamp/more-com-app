@@ -40,14 +40,23 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
   const donationAmount = useReservationStore((state) => state.donationAmount);
   const shouldUpdateMobile = useReservationStore((state) => state.shouldUpdateUserMobile);
   const paymentMethods = useReservationStore((state) => state.reservationData?.paymentMethods);
+  const totalPrice = useReservationStore((state) => state.reservationData?.totalPrice);
   const user = useUserStore()?.user;
-  const { getValues, handleSubmit, setError } = useFormContext<ReservationFormValues>();
+  const { getValues, handleSubmit, setError, watch } = useFormContext<ReservationFormValues>();
+  const billingType = watch('billing.type');
   const { mutate: updateUserData } = useMutation({
     mutationFn: (userData: Partial<User>) => updateUser(userData),
   });
   const { submitReservation, isSubmitting: isSubmittingReservation } = useSubmitReservation();
+  const isFreeOrder = totalPrice === 0;
+  const isInvoice = billingType === 'invoice';
   const alternativePaymentMethods = paymentMethods?.filter(
-    (method: PaymentMethod) => method.isActive && method.type !== 0,
+    (method: PaymentMethod) =>
+      method.isActive &&
+      method.type !== 0 &&
+      method.name !== '' &&
+      !isFreeOrder &&
+      !isInvoice,
   );
 
   const BUTTON_MAPPER = {
