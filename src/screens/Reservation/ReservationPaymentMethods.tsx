@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { useT } from '@transifex/react';
 import { useFormContext } from 'react-hook-form';
 import { useMutation } from '@tanstack/react-query';
@@ -15,6 +15,7 @@ import Spacer from '@components/Spacer';
 import { PrimaryButton } from '@components/buttons';
 import ButtonPair from '@components/buttons/ButtonPair';
 import SecondaryButton from '@components/buttons/SecondaryButton';
+import ReservationErrorSheet from './ReservationErrorSheet';
 
 import { User } from '@types';
 import { Theme } from '@theme';
@@ -48,6 +49,9 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
     mutationFn: (userData: Partial<User>) => updateUser(userData),
   });
   const { submitReservation, isSubmitting: isSubmittingReservation } = useSubmitReservation();
+  const [genericError, setGenericError] = useState<string | null>(null);
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethodName>(null);
+  const errorSheetRef = useRef<ActionSheetRef>(null);
   const isFreeOrder = totalPrice === 0;
   const isInvoice = billingType === 'invoice';
   const alternativePaymentMethods = paymentMethods?.filter(
@@ -70,6 +74,7 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
   };
 
   const handleSubmitButton = (paymentMethod: PaymentMethodName) => {
+    setSelectedPaymentMethod(paymentMethod);
     handleSubmit(
       (values) => {
         // Issue 1 & 2: Cross-ticket AMKA duplicate + kids ticket age cap
@@ -144,13 +149,18 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
           countryCodes,
         );
         submitReservation(payload).then((finalizeError) => {
-          if (!finalizeError?.perFieldErrors) return;
-          for (const [ticketId, fieldErrors] of Object.entries(finalizeError.perFieldErrors)) {
-            for (const [attributeId, message] of Object.entries(fieldErrors)) {
-              setError(`ticketPersonData.${ticketId}.${attributeId}` as any, { message });
+          if (!finalizeError) return;
+          if (finalizeError.perFieldErrors && Object.keys(finalizeError.perFieldErrors).length > 0) {
+            for (const [ticketId, fieldErrors] of Object.entries(finalizeError.perFieldErrors)) {
+              for (const [attributeId, message] of Object.entries(fieldErrors)) {
+                setError(`ticketPersonData.${ticketId}.${attributeId}` as any, { message });
+              }
             }
+            setTimeout(() => onScrollToFirstError?.(), 0);
+          } else {
+            setGenericError(finalizeError.message ?? t('Something went wrong'));
+            errorSheetRef.current?.show();
           }
-          setTimeout(() => onScrollToFirstError?.(), 0);
         });
       },
       () => {
@@ -185,6 +195,10 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
           primaryFirst
         />
       )}
+      <ReservationErrorSheet
+        ref={errorSheetRef}
+        onDismiss={() => setTimeout(() => handleSubmitButton(selectedPaymentMethod), 300)}
+      />
       <ActionSheet ref={ref}>
         <View style={styles.container}>
           <Text style={styles.title}>{t('Book now & pay later')}</Text>
