@@ -50,6 +50,11 @@ function getSelectedProducts(products: StoreProduct[]) {
   );
 }
 
+/** Converts DD/MM/YYYY → DD-MM-YYYY to match the web API format. */
+function formatDateForApi(value: string): string {
+  return value.replace(/\//g, '-');
+}
+
 function getTicketPersons(
   tickets: ReservationTicket[],
   ticketPersonData: Record<string, Record<string, string | boolean>>,
@@ -61,18 +66,27 @@ function getTicketPersons(
       .map((f) => f.dynamicAttributeId),
   );
 
+  const dateAttributeIds = new Set(
+    ticketPersonFormFields
+      .filter((f) => f.dataTypeCode === 3)
+      .map((f) => f.dynamicAttributeId),
+  );
+
   return tickets.map((ticket) => ({
     ticketId: ticket.id,
     seatId: ticket.seat?.id,
     attributes: Object.entries(ticketPersonData[ticket.id] ?? {})
       .filter(([, value]) => value !== null && value !== '' && value !== false)
-      .map(([attributeId, dynamicValue]) => ({
-        ticketId: ticket.id,
-        attributeId,
-        dynamicValue: nameAttributeIds.has(attributeId)
-          ? filterNameInput(String(dynamicValue))
-          : String(dynamicValue),
-      })),
+      .map(([attributeId, dynamicValue]) => {
+        const strVal = String(dynamicValue);
+        let formatted = strVal;
+        if (nameAttributeIds.has(attributeId)) {
+          formatted = filterNameInput(strVal);
+        } else if (dateAttributeIds.has(attributeId)) {
+          formatted = formatDateForApi(strVal);
+        }
+        return { ticketId: ticket.id, attributeId, dynamicValue: formatted };
+      }),
   }));
 }
 
