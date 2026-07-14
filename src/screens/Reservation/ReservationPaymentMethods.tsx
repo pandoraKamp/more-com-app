@@ -64,15 +64,10 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
     handleSubmit(
       (values) => {
         // Issue 1 & 2: Cross-ticket AMKA duplicate + kids ticket age cap
-        const amkaErrors = collectAmkaErrors(
-          tickets ?? [],
-          ticketPersonData,
-          ticketPersonFormFields ?? [],
-          {
-            amkaNotMinor: t('This AMKA does not meet the age requirement for a kids ticket (under 16).'),
-            amkaDuplicate: t('The same AMKA cannot be used for more than one ticket.'),
-          },
-        );
+        const amkaErrors = collectAmkaErrors(tickets ?? [], ticketPersonData, ticketPersonFormFields ?? [], {
+          amkaNotMinor: t('This AMKA does not meet the age requirement for a kids ticket (under 16).'),
+          amkaDuplicate: t('The same AMKA cannot be used for more than one ticket.'),
+        });
         if (amkaErrors.length > 0) {
           for (const err of amkaErrors) {
             setError(`ticketPersonData.${err.ticketId}.${err.attributeId}` as any, { message: err.message });
@@ -83,7 +78,15 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
 
         // Issue 3: Foreign company billing — all fields required when isGreekCompany === false
         if (values.billing.type === 'invoice' && values.billing.isGreekCompany === false) {
-          const foreignFields = ['companyName', 'business', 'taxOffice', 'address', 'city', 'postalCode', 'country'] as const;
+          const foreignFields = [
+            'companyName',
+            'business',
+            'taxOffice',
+            'address',
+            'city',
+            'postalCode',
+            'country',
+          ] as const;
           let hasForeignError = false;
           for (const fieldName of foreignFields) {
             if (!values.billing[fieldName]?.trim()) {
@@ -131,7 +134,15 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
           acceptedTerms,
           countryCodes,
         );
-        submitReservation(payload);
+        submitReservation(payload).then((finalizeError) => {
+          if (!finalizeError?.perFieldErrors) return;
+          for (const [ticketId, fieldErrors] of Object.entries(finalizeError.perFieldErrors)) {
+            for (const [attributeId, message] of Object.entries(fieldErrors)) {
+              setError(`ticketPersonData.${ticketId}.${attributeId}` as any, { message });
+            }
+          }
+          setTimeout(() => onScrollToFirstError?.(), 0);
+        });
       },
       () => {
         onScrollToFirstError?.();
@@ -183,8 +194,8 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
               <React.Fragment key={method.type}>
                 <Spacer spacing={16} />
                 <SecondaryButton
-                  label={button.label}
-                  image={button.image}
+                  label={button?.label}
+                  image={button?.image}
                   onPress={() => handlePressSubmit(method?.name)}
                   outline={true}
                   isDisabled={isSubmittingReservation}

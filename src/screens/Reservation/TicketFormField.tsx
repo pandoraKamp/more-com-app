@@ -44,6 +44,7 @@ type TicketFormFieldProps = {
 const TicketFormField = ({ name, field, value, onChange, countryCodeValue, onChangeCountryCode, certificateType }: TicketFormFieldProps) => {
   const { width: screenWidth } = useWindowDimensions();
   const countryCodes = useReservationStore((state) => state.countryCodes);
+  const producerId = useReservationStore((state) => state.reservationData?.producer?.id);
   const cities = useUserStore((state) => state.cities);
   const t = useT();
   const { control } = useFormContext<ReservationFormValues>();
@@ -67,7 +68,7 @@ const TicketFormField = ({ name, field, value, onChange, countryCodeValue, onCha
       validate: (val) => {
         const strVal = String(val ?? '');
         if (!strVal) return true;
-        return validateTicketPersonField(field.ticketPersonMap, strVal, fieldErrors, certificateType) ?? true;
+        return validateTicketPersonField(field.ticketPersonMap, strVal, fieldErrors, certificateType, producerId) ?? true;
       },
     },
   });

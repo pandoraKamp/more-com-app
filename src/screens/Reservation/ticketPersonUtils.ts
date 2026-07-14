@@ -1,4 +1,4 @@
-import { ReservationTicket, TicketPersonData, TicketPersonFormField } from '../../types/reservation';
+import { PRODUCER_ID_OLYMPIACOS, ReservationTicket, TicketPersonData, TicketPersonFormField } from '../../types/reservation';
 import { DataTypeCode } from './TicketFormField';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -48,6 +48,7 @@ export function validateTicketPersonField(
   value: string,
   errors: FieldErrors,
   certificateType?: string,
+  producerId?: number,
 ): string | null {
   if (!value) return null;
 
@@ -72,6 +73,7 @@ export function validateTicketPersonField(
       return FINANCIAL_SUPPORT_COUPON_REGEX.test(value) ? null : errors.codeInvalid;
 
     case 'SportsCard':
+      if (producerId !== PRODUCER_ID_OLYMPIACOS) return null;
       return SPORTS_CARD_REGEX.test(value) ? null : errors.cardInvalid;
 
     case 'CertificationNumber':

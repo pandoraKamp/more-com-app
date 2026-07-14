@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { ScrollView } from 'react-native';
 import { useFormContext } from 'react-hook-form';
 
@@ -37,8 +37,8 @@ function hasError(errors: any, field: OrderedField): boolean {
 }
 
 type UseScrollToFirstErrorReturn = {
-  scrollViewRef: React.RefObject<ScrollView>;
-  ticketInfoRef: React.RefObject<ReservationTicketInformationRef>;
+  scrollViewRef: React.RefObject<ScrollView | null>;
+  ticketInfoRef: React.RefObject<ReservationTicketInformationRef | null>;
   scrollToFirstError: () => void;
 };
 
@@ -47,6 +47,8 @@ export function useScrollToFirstError(): UseScrollToFirstErrorReturn {
   const ticketInfoRef = useRef<ReservationTicketInformationRef>(null);
   const { getFieldRef } = useReservationFieldContext();
   const { formState } = useFormContext<ReservationFormValues>();
+  const errorsRef = useRef(formState.errors);
+  useEffect(() => { errorsRef.current = formState.errors; }, [formState.errors]);
 
   const scrollToField = useCallback((fieldName: string) => {
     const fieldRef = getFieldRef(fieldName);
@@ -61,11 +63,12 @@ export function useScrollToFirstError(): UseScrollToFirstErrorReturn {
   }, [getFieldRef]);
 
   const scrollToFirstError = useCallback(() => {
-    const firstErrorField = ORDERED_FIELDS.find((f) => hasError(formState.errors, f));
+    const errors = errorsRef.current;
+    const firstErrorField = ORDERED_FIELDS.find((f) => hasError(errors, f));
     if (!firstErrorField) return;
 
     if (firstErrorField === 'ticketPersonData') {
-      const specificField = ticketInfoRef.current?.expandToFirstError(formState.errors) ?? null;
+      const specificField = ticketInfoRef.current?.expandToFirstError(errors) ?? null;
       if (specificField) {
         // Delay to allow the accordion to expand and lay out before measuring
         setTimeout(() => scrollToField(specificField), 300);
@@ -74,7 +77,7 @@ export function useScrollToFirstError(): UseScrollToFirstErrorReturn {
     }
 
     scrollToField(firstErrorField);
-  }, [formState.errors, scrollToField]);
+  }, [scrollToField]);
 
   return { scrollViewRef, ticketInfoRef, scrollToFirstError };
 }
