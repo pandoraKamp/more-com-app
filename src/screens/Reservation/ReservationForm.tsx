@@ -1,8 +1,10 @@
-import { useRef } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ActionSheetRef } from 'react-native-actions-sheet';
-import { Keyboard, ScrollView, StyleSheet, TouchableWithoutFeedback, View } from 'react-native';
+import { Keyboard, RefreshControl, ScrollView, StyleSheet, TouchableWithoutFeedback, View } from 'react-native';
 
+import { getReservation } from '@api';
 import { useReservationStore } from '@store';
+import { mapReservationData, mapReservationProducts } from '../../mappings/getReservation';
 import { useScrollToFirstError } from './useScrollToFirstError';
 
 import ReservationHeader from './ReservationHeader';
@@ -27,6 +29,23 @@ const ReservationForm = ({ summaryRef, screenHeight }: ReservationFormProps) => 
   const { scrollViewRef, ticketInfoRef, scrollToFirstError } = useScrollToFirstError();
   const scrollOffsetRef = useRef(0);
   const isExpired = useReservationStore((state) => state.isExpired);
+  const reservationId = useReservationStore((state) => state.reservationId);
+  const refreshReservationData = useReservationStore((state) => state.refreshReservationData);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const handleRefresh = useCallback(async () => {
+    if (!reservationId) return;
+    setIsRefreshing(true);
+    try {
+      const response = await getReservation(reservationId);
+      const raw = (response as any).data ?? response;
+      const data = mapReservationData(raw);
+      const freshProducts = mapReservationProducts(raw.products ?? raw.Products ?? []);
+      refreshReservationData(data, freshProducts);
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, [reservationId, refreshReservationData]);
 
   const onDropdownOpen = (dropdownBottomY: number) => {
     const visibleBottom = screenHeight - 120;
@@ -48,6 +67,7 @@ const ReservationForm = ({ summaryRef, screenHeight }: ReservationFormProps) => 
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         automaticallyAdjustKeyboardInsets
+        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />}
         onScroll={(e) => {
           scrollOffsetRef.current = e.nativeEvent.contentOffset.y;
         }}

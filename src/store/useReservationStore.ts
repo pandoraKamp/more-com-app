@@ -48,6 +48,7 @@ type ReservationStore = {
   setTicketPersonField: (ticketId: string, attributeId: string, value: string | boolean) => void;
   setDonationAmount: (amount: number) => void;
   reconcileProducts: (freshProducts: ReservationProduct[]) => void;
+  refreshReservationData: (data: ReservationData, freshProducts: ReservationProduct[]) => void;
   resetReservationStore: () => void;
 };
 
@@ -130,6 +131,29 @@ export const useReservationStore = create<ReservationStore>()(
         })),
 
       setDonationAmount: (amount) => set({ donationAmount: amount }),
+
+      refreshReservationData: (data, freshProducts) =>
+        set((state) => {
+          const prevMap = new Map(state.products.map((p) => [p.id, p]));
+          const reconciled = freshProducts.map((fresh) => {
+            const prev = prevMap.get(fresh.id);
+            if (!prev) return { ...fresh, optionQuantities: [] };
+            const freshOptionMap = new Map(fresh.productOptions.map((o) => [o.id, o]));
+            const newOptionQuantities = [];
+            for (const { optionId, quantity: qty } of prev.optionQuantities) {
+              if (qty === 0) continue;
+              const freshOption = freshOptionMap.get(optionId);
+              if (!freshOption) continue;
+              const maxQty = freshOption.maximumOrder > 0
+                ? Math.min(freshOption.maximumOrder, freshOption.quantity)
+                : freshOption.quantity;
+              if (maxQty === 0) continue;
+              newOptionQuantities.push({ optionId, quantity: Math.min(qty, maxQty) });
+            }
+            return { ...fresh, optionQuantities: newOptionQuantities };
+          });
+          return { reservationData: data, products: reconciled };
+        }),
 
       reconcileProducts: (freshProducts) =>
         set((state) => {
