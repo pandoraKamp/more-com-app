@@ -41,7 +41,7 @@ const ReservationTicketInformation = forwardRef<ReservationTicketInformationRef>
     [isKokEvent, ticketPersonFormFields],
   );
 
-  const { displayFields, getCertOptions, shouldHideCertField, onNationalityChange } = useNationalityCertPattern(
+  const { displayFields, getCertOptions, onNationalityChange } = useNationalityCertPattern(
     ticketPersonFormFields ?? [],
   );
 
@@ -94,7 +94,6 @@ const ReservationTicketInformation = forwardRef<ReservationTicketInformationRef>
           // Walk displayFields in visual order to find the first errored field
           const firstVisibleField = displayFields.find(
             (f) =>
-              !shouldHideCertField(ticketId, f) &&
               isFieldVisible(f, ticket) &&
               ticketFieldErrors[f.dynamicAttributeId],
           );
@@ -135,7 +134,6 @@ const ReservationTicketInformation = forwardRef<ReservationTicketInformationRef>
             >
               <Spacer spacing={16} />
               {displayFields.map((field, fieldIndex) => {
-                if (shouldHideCertField(ticketId, field)) return null;
                 if (!isFieldVisible(field, ticket)) return null;
 
                 const fieldName = `ticketPersonData.${ticketId}.${field.dynamicAttributeId}`;
