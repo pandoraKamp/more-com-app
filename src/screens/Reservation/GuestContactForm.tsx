@@ -2,7 +2,7 @@ import { useT } from '@transifex/react';
 import { useController, useFormContext } from 'react-hook-form';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { useReservationStore } from '@store';
+import { useAuthStore, useReservationStore } from '@store';
 
 import CustomField from '@components/fields/CustomField';
 import PhoneField from '@components/fields/PhoneField';
@@ -14,29 +14,49 @@ import type { ReservationFormValues } from '../../types/reservation';
 
 const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => void }) => {
   const t = useT();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const setShouldUpdateUserMobile = useReservationStore((state) => state.setShouldUpdateUserMobile);
   const countryCodes = useReservationStore((state) => state.countryCodes);
   const { control } = useFormContext<ReservationFormValues>();
-  const { field } = useController<ReservationFormValues>({ name: 'phonenumber', control, rules: { required: true } });
-  const { field: countryCodeField } = useController<ReservationFormValues>({
+  const requiredMsg = t('This field is mandatory');
+  const { field, fieldState: phoneState } = useController<ReservationFormValues>({
+    name: 'phonenumber',
+    control,
+    rules: {
+      required: requiredMsg,
+      validate: (val) => {
+        const v = String(val ?? '');
+        if (!v) return true;
+        return /^\d{6,15}$/.test(v) ? true : t('Invalid phone number');
+      },
+    },
+  });
+  const { field: countryCodeField, fieldState: countryCodeState } = useController<ReservationFormValues>({
     name: 'countryCode',
     control,
-    rules: { required: true },
+    rules: { required: requiredMsg },
   });
-  const { field: firstNameField } = useController<ReservationFormValues>({
+  const { field: firstNameField, fieldState: firstNameState } = useController<ReservationFormValues>({
     name: 'firstName',
     control,
-    rules: { required: true },
+    rules: { required: requiredMsg },
   });
-  const { field: lastNameField } = useController<ReservationFormValues>({
+  const { field: lastNameField, fieldState: lastNameState } = useController<ReservationFormValues>({
     name: 'lastName',
     control,
-    rules: { required: true },
+    rules: { required: requiredMsg },
   });
-  const { field: emailAddressField } = useController<ReservationFormValues>({
+  const { field: emailAddressField, fieldState: emailState } = useController<ReservationFormValues>({
     name: 'email',
     control,
-    rules: { required: true },
+    rules: {
+      required: requiredMsg,
+      validate: (val) => {
+        const v = String(val ?? '');
+        if (!v) return true;
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? true : t('Invalid email address');
+      },
+    },
   });
 
   return (
@@ -51,6 +71,8 @@ const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => 
           onChangeText={firstNameField.onChange}
           onBlur={firstNameField.onBlur}
           isDisabled={false}
+          autoComplete="given-name"
+          helperText={firstNameState.error?.message}
         />
       </RegisteredFieldView>
       <Spacer spacing={16} />
@@ -62,6 +84,8 @@ const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => 
           onChangeText={lastNameField.onChange}
           onBlur={lastNameField.onBlur}
           isDisabled={false}
+          autoComplete="family-name"
+          helperText={lastNameState.error?.message}
         />
       </RegisteredFieldView>
       <Spacer spacing={16} />
@@ -73,6 +97,8 @@ const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => 
           onChangeText={emailAddressField.onChange}
           onBlur={emailAddressField.onBlur}
           isDisabled={false}
+          autoComplete="email"
+          helperText={emailState.error?.message}
         />
       </RegisteredFieldView>
       <Spacer spacing={16} />
@@ -80,17 +106,22 @@ const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => 
       <PhoneField
         label={t('Mobile number')}
         value={field.value as string}
-        onChangeText={field.onChange}
+        onChangeText={(v) => {
+          field.onChange(v);
+          if (v.length >= 6) field.onBlur();
+        }}
         onBlur={() => {
           field.onBlur();
           if ((field.value as string)?.length > 2) {
-            setShouldUpdateUserMobile(true);
+            if (isAuthenticated) setShouldUpdateUserMobile(true);
           }
         }}
         countryCodePrefix={(countryCodeField.value as string) ?? '30'}
         onChangeCountryCode={countryCodeField.onChange}
         countryCodes={countryCodes}
         onDropdownOpen={onDropdownOpen}
+        autoComplete="tel-national"
+        helperText={phoneState.error?.message ?? countryCodeState.error?.message}
       />
       </RegisteredFieldView>
       <Spacer spacing={24} />

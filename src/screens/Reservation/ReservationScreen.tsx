@@ -59,7 +59,7 @@ const ReservationScreenContent = ({ route }: any) => {
       email: emailAddress || '',
       firstName: firstName || '',
       lastName: lastName || '',
-      countryCode: null,
+      countryCode: '30',
       deliveryMethodId: null as unknown as DeliveryMethod,
       shippingStreet: '',
       shippingNumber: '',

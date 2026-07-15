@@ -35,20 +35,21 @@ const ReservationContactDetails = ({ onDropdownOpen }: { onDropdownOpen?: (y: nu
   const countryCode = useReservationStore((state) => state.countryCodes.find((code) => code.code === prefix));
   const [isSelected, setSelected] = useState(true);
   const { control } = useFormContext<ReservationFormValues>();
-  const { field } = useController<ReservationFormValues>({
+  const requiredMsg = t('This field is mandatory');
+  const { field, fieldState: phoneState } = useController<ReservationFormValues>({
     name: 'phonenumber',
     control,
-    rules: { required: true },
+    rules: { required: requiredMsg },
   });
-  const { field: firstNameField } = useController<ReservationFormValues>({
+  const { field: firstNameField, fieldState: firstNameState } = useController<ReservationFormValues>({
     name: 'firstName',
     control,
-    rules: { required: true },
+    rules: { required: requiredMsg },
   });
-  const { field: lastNameField } = useController<ReservationFormValues>({
+  const { field: lastNameField, fieldState: lastNameState } = useController<ReservationFormValues>({
     name: 'lastName',
     control,
-    rules: { required: true },
+    rules: { required: requiredMsg },
   });
   const onPress = () => {
     setSelected((prev) => !prev);
@@ -68,10 +69,12 @@ const ReservationContactDetails = ({ onDropdownOpen }: { onDropdownOpen?: (y: nu
           <CustomField
             label={t('First Name')}
             placeholder={t('First Name')}
-            value={firstNameField.value}
+            value={firstNameField.value as string}
             onChangeText={firstNameField.onChange}
             onBlur={firstNameField.onBlur}
             isDisabled={false}
+            autoComplete="given-name"
+            helperText={firstNameState.error?.message}
           />
         </RegisteredFieldView>
         <Spacer spacing={16} />
@@ -79,10 +82,12 @@ const ReservationContactDetails = ({ onDropdownOpen }: { onDropdownOpen?: (y: nu
           <CustomField
             label={t('Last Name')}
             placeholder={t('Last Name')}
-            value={lastNameField.value}
+            value={lastNameField.value as string}
             onChangeText={lastNameField.onChange}
             onBlur={lastNameField.onBlur}
             isDisabled={false}
+            autoComplete="family-name"
+            helperText={lastNameState.error?.message}
           />
         </RegisteredFieldView>
         <Spacer spacing={16} />
@@ -92,16 +97,18 @@ const ReservationContactDetails = ({ onDropdownOpen }: { onDropdownOpen?: (y: nu
           <CustomField
             label={t('Mobile number')}
             prefix={`+${prefix !== '' && countryCode?.prefix ? countryCode?.prefix : '30'}`}
-            value={field.value}
+            value={field.value as string}
             onChangeText={field.onChange}
             onBlur={() => {
               field.onBlur();
-              if (field.value.length > 2) {
+              if ((field.value as string)?.length > 2) {
                 setShouldUpdateUserMobile(true);
               }
             }}
             isDisabled={false}
             keyboardType="phone-pad"
+            autoComplete="tel-national"
+            helperText={phoneState.error?.message}
           />
         </RegisteredFieldView>
         <Spacer spacing={16} />
