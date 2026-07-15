@@ -104,16 +104,10 @@ const ReservationBilling = () => {
       setVatInputValue(numeric);
       setValue('billing.vatNumber', numeric);
       if (getValues('billing.companyName') || vatError) clearAutoFilledFields();
+      if (numeric.length === 9) handleVatLookup(numeric);
     } else {
       setVatInputValue(text);
       setValue('billing.vatNumber', text);
-    }
-  };
-
-  const handleVatBlur = () => {
-    const vat = getValues('billing.vatNumber');
-    if (isGreekCompany && vat) {
-      handleVatLookup(vat);
     }
   };
 
@@ -185,7 +179,6 @@ const ReservationBilling = () => {
                 maxLength={isGreekCompany ? 9 : undefined}
                 value={vatInputValue}
                 onChangeText={handleVatChange}
-                onBlur={handleVatBlur}
                 status={vatError || billingErrors.vatNumber ? 'error' : 'default'}
                 helperText={vatError ?? billingErrors.vatNumber?.message ?? undefined}
                 required
@@ -213,7 +206,7 @@ const ReservationBilling = () => {
                         style={styles.halfWidth}
                         label={t(label)}
                         placeholder={t(label)}
-                        value={countryCodes.find((c) => c.code === fieldValue)?.name || ''}
+                        value={fieldValue}
                         isDisabled
                       />
                     ) : (
