@@ -23,7 +23,7 @@ const PicklistField = ({ label, required, options, value, helperText, onChange }
     options.find((o) => o.optionValue === value) ?? (options.length === 1 ? options[0] : undefined);
   const expandedHeight = Math.min((options.length + 1) * 32, 280);
   const isEditable = options.length > 1;
-  const styles = createStyles(helperText);
+  const styles = createStyles(helperText, isEditable);
 
   return (
     <View>
@@ -56,7 +56,7 @@ const PicklistField = ({ label, required, options, value, helperText, onChange }
                 style={[
                   styles.floatingLabel,
                   isExpanded && styles.floatingLabelActive,
-                  helperText && styles.required,
+                  helperText && isEditable && styles.required,
                 ]}
               >
                 {label}
@@ -84,7 +84,7 @@ const PicklistField = ({ label, required, options, value, helperText, onChange }
   );
 };
 
-const createStyles = (helperText: string) =>
+const createStyles = (helperText: string, isEditable: boolean) =>
   StyleSheet.create({
     floatingLabel: {
       position: 'absolute',
@@ -110,7 +110,7 @@ const createStyles = (helperText: string) =>
       fontSize: Theme.fonts.fontSize.body1,
     },
     placeholderText: {
-      color: helperText ? Theme.colors.red[500] : Theme.colors.darkBlue[300],
+      color: helperText && isEditable ? Theme.colors.red[500] : Theme.colors.darkBlue[300],
     },
     disabledText: {
       color: Theme.colors.darkBlue[300],
