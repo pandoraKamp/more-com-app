@@ -4,7 +4,6 @@ import LottieView from 'lottie-react-native';
 
 import { useReservationStore } from '@store';
 
-
 import { Theme } from '@theme';
 
 const formatTime = (totalSeconds: number): string => {
@@ -14,25 +13,24 @@ const formatTime = (totalSeconds: number): string => {
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 };
 
+const getSecondsLeft = (expiresAt: string) =>
+  Math.max(0, Math.floor((new Date(expiresAt).getTime() - Date.now()) / 1000));
+
 const ReservationCountDown = () => {
   const expiresAt = useReservationStore((state) => state.reservationData?.expiresAt);
   const setIsExpired = useReservationStore((state) => state.setIsExpired);
 
-  const getSecondsLeft = () => {
-    if (!expiresAt) return 0;
-    return Math.floor((new Date(expiresAt).getTime() - Date.now()) / 1000);
-  };
-
-  const [secondsLeft, setSecondsLeft] = useState(getSecondsLeft);
-  const totalSecondsRef = useRef<number>(getSecondsLeft());
+  const totalSecondsRef = useRef<number>(0);
+  const [secondsLeft, setSecondsLeft] = useState(0);
 
   useEffect(() => {
     if (!expiresAt) return;
-    const initial = getSecondsLeft();
-    totalSecondsRef.current = initial > 0 ? initial : 10 * 60;
-    setSecondsLeft(initial);
+    const total = getSecondsLeft(expiresAt);
+    totalSecondsRef.current = total;
+    setSecondsLeft(total);
+
     const interval = setInterval(() => {
-      const s = getSecondsLeft();
+      const s = getSecondsLeft(expiresAt);
       setSecondsLeft(s);
       if (s <= 0) {
         setIsExpired(true);
@@ -43,7 +41,7 @@ const ReservationCountDown = () => {
   }, [expiresAt]);
 
   const isUrgent = secondsLeft < 30;
-  const progress = Math.max(0, Math.min(1, 1 - secondsLeft / totalSecondsRef.current));
+  const progress = totalSecondsRef.current > 0 ? 1 - secondsLeft / totalSecondsRef.current : 0;
 
   return (
     <View style={[styles.container, isUrgent && styles.containerUrgent]}>
