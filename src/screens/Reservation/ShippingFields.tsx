@@ -30,6 +30,7 @@ const ShippingFields = () => {
           onBlur={streetField.onBlur}
           isDisabled={false}
           required
+          autoComplete="street-address"
           helperText={streetState.error?.message}
         />
       </RegisteredFieldView>
@@ -45,6 +46,7 @@ const ShippingFields = () => {
           isDisabled={false}
           keyboardType="numeric"
           required
+          autoComplete="address-line2"
           helperText={numberState.error?.message}
         />
       </RegisteredFieldView>
@@ -60,6 +62,7 @@ const ShippingFields = () => {
           isDisabled={false}
           keyboardType="numeric"
           required
+          autoComplete="postal-code"
           helperText={postcodeState.error?.message}
         />
       </RegisteredFieldView>
@@ -87,6 +90,7 @@ const ShippingFields = () => {
           onBlur={cityField.onBlur}
           isDisabled={false}
           required
+          autoComplete="address-line1"
           helperText={cityState.error?.message}
         />
       </RegisteredFieldView>
