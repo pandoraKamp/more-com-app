@@ -4,6 +4,7 @@ const {
   ORDERS_ROUTES,
   SEARCH_ROUTES,
   COMMON_ROUTES,
+  RESERVATION_ROUTES,
 } = require('../constants/routes');
 
 export const linking = {
@@ -489,6 +490,34 @@ export const linking = {
       }
     }
 
+    // Handle reservation deep links: search/reservation/{reservationId}
+    const reservationMatch = path.match(/^\/?search\/reservation\/([^/?]+)\/?(?:\?.*)?$/);
+    if (reservationMatch) {
+      const reservationId = reservationMatch[1];
+      return {
+        routes: [
+          {
+            name: 'App',
+            state: {
+              routes: [
+                {
+                  name: TAB_ROUTES.SEARCH_STACK,
+                  state: {
+                    routes: [
+                      {
+                        name: RESERVATION_ROUTES.RESERVATION,
+                        params: { reservationId },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      };
+    }
+
     // Generic handler for event deep links with any number of path segments
     // Matches: search/event/{any number of segments} (with or without leading slash)
     // Example: /search/event/happenings/children/christmas/paramythoxora-powered-by-unboxholics
@@ -648,6 +677,12 @@ export const linking = {
                   },
                 },
               },
+              ReservationScreen: {
+                path: 'reservation/:reservationId',
+                parse: {
+                  reservationId: (reservationId) => reservationId,
+                },
+              }
             },
           },
           OrdersStack: {
@@ -691,6 +726,7 @@ export const linking = {
     // Also check for initial URL on app launch
     require('react-native').Linking.getInitialURL().then((url) => {
       if (url) {
+        listener(url);
       }
     });
 
