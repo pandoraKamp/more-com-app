@@ -33,7 +33,7 @@ export default function FavouritesStack() {
       <Stack.Screen
         name={RESERVATION_ROUTES.RESERVATION}
         component={ReservationScreen}
-        options={{ animation: 'none' }}
+        options={{ animation: 'none', gestureEnabled: false }}
       />
       <Stack.Screen
         name={RESERVATION_ROUTES.SMART_CHECKOUT}

@@ -47,6 +47,7 @@ export default function OrdersStack() {
         component={ReservationScreen}
         options={{
           animation: 'none',
+          gestureEnabled: false,
           freezeOnBlur: true,
         }}
       />
