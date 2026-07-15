@@ -77,7 +77,7 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
 
   return (
     <View style={[styles.container, style]}>
-      {(!errorText && label && (isFocused || value)) ? (
+      {(!errorText && !value && label && (isFocused || value)) || isDisabled || (errorText && value) ? (
         <Text style={[styles.floatingLabel, {}]}>
           {label}
           <Text style={[styles.floatingLabel, styles.placeholderStar]}>{props.required ? '*' : ''}</Text>
@@ -112,7 +112,7 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
         ) : null}
         {isDisabled && value ? <MoreIcons name="check" size={24} color={Theme.colors.green[500]} /> : null}
       </View>
-      {errorText ? (
+      {errorText && !isDisabled ? (
         <View>
           <Spacer spacing={4} />
           <Text style={styles.helper}>{errorText}</Text>
@@ -130,7 +130,7 @@ const createStyles = (
 ) =>
   StyleSheet.create({
     container: {
-      height: errorText ? 64 : height ?? 40,
+      height: errorText ? 66 : height ?? 40,
     },
     floatingLabel: {
       position: 'absolute',
@@ -139,20 +139,26 @@ const createStyles = (
       backgroundColor: Theme.colors.white,
       paddingHorizontal: 2,
       fontSize: 12,
-      color: errorText ? Theme.colors.red[500] : isFocused ? Theme.colors.purple[500] : Theme.colors.darkBlue[300],
+      color:
+        errorText && !isDisabled
+          ? Theme.colors.red[500]
+          : isFocused
+          ? Theme.colors.purple[500]
+          : Theme.colors.darkBlue[300],
       fontFamily: Theme.fonts.fontFamily.normal,
       zIndex: 1,
     },
     inputContainer: {
       height: height ?? 40,
       borderWidth: 1,
-      borderColor: errorText
-        ? Theme.colors.red[500]
-        : isFocused
-        ? Theme.colors.purple[500]
-        : isDisabled
-        ? Theme.colors.grey[600]
-        : Theme.colors.darkBlue[300],
+      borderColor:
+        errorText && !isDisabled
+          ? Theme.colors.red[500]
+          : isFocused
+          ? Theme.colors.purple[500]
+          : isDisabled
+          ? Theme.colors.grey[600]
+          : Theme.colors.darkBlue[300],
       borderRadius: 8,
       flexDirection: 'row',
       alignItems: 'center',

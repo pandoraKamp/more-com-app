@@ -81,7 +81,7 @@ const DropdownField = ({
         <Pressable style={[styles.inputContainer, !editable && styles.disabledInput]} onPress={handlePress}>
           {children(isExpanded, rotateInterpolation)}
         </Pressable>
-        {helperText ? (
+        {helperText && editable ? (
           <View>
             <Spacer spacing={4} />
             <Text style={styles.helper}>{helperText}</Text>

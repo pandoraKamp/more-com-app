@@ -22,7 +22,6 @@ type PhoneFieldProps = {
 
 const PhoneField = ({
   label,
-  required,
   value,
   onChangeText,
   onBlur,
@@ -49,7 +48,6 @@ const PhoneField = ({
         value={value}
         onChangeText={onChangeText}
         onBlur={onBlur}
-        required={required}
         keyboardType="phone-pad"
         prefix={`+${selected?.prefix ?? '30'}`}
         helperText={helperText}
