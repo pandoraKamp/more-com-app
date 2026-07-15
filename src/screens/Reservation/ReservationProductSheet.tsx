@@ -44,7 +44,7 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
   const [showAgeVerification, setShowAgeVerification] = useState(false);
   const isButtonDisabled =
     addedToCart ||
-    totalStock === 0 ||
+    totalStock <= 0 ||
     (productOptions?.length === 1 && item?.optionQuantities?.[0]?.quantity === getMaxAllowedQty(productOptions[0]));
 
   useEffect(() => {

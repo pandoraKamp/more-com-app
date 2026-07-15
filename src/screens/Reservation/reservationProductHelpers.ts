@@ -41,7 +41,7 @@ export const getTagKinds = (product: StoreProduct): TagKind[] => {
   const totalStock = productOptions.reduce((sum, o) => sum + o.quantity, 0);
   const tags: TagKind[] = [];
 
-  if (totalStock === 0) {
+  if (totalStock <= 0) {
     tags.push('soldOut');
   } else if (totalStock <= 5) {
     tags.push('few');
