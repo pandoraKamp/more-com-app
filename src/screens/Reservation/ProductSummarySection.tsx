@@ -51,6 +51,8 @@ const ProductSummarySection = ({ products, currency, onQuantityChange }: Product
             const price = productOption?.discountedPrice ?? productOption?.price ?? 0;
             const showOptionLabel = product.productOptions.length > 1;
 
+            if (entry?.quantity === 0) return null;
+
             return (
               <React.Fragment key={entry.optionId}>
                 <View style={styles.row}>
