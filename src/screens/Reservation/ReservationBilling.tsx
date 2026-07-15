@@ -195,12 +195,14 @@ const ReservationBilling = () => {
 
                   let fieldElement: React.ReactNode;
                   if (name === 'country') {
-                    const options = countryCodes.map((c) => ({
-                      dynamicPickListOptionID: c.code,
-                      displayText: c.name,
-                      optionValue: c.code,
-                      sortOrder: 0,
-                    }));
+                    const options = countryCodes
+                      .filter((c) => c.code !== 'GR')
+                      .map((c) => ({
+                        dynamicPickListOptionID: c.code,
+                        displayText: c.name,
+                        optionValue: c.code,
+                        sortOrder: 0,
+                      }));
                     fieldElement = isGreekCompany ? (
                       <CustomField
                         style={styles.halfWidth}
