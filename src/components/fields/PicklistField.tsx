@@ -1,11 +1,10 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import DropdownField from '@components/fields/DropdownField';
 import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
-
 import type { PickListOption } from '../../types/reservation';
 
 type PicklistFieldProps = {
@@ -15,12 +14,19 @@ type PicklistFieldProps = {
   value: string;
   helperText: string;
   onChange: (v: string) => void;
+  onSelect?: () => void;
 };
 
-const PicklistField = ({ label, required, options, value, helperText, onChange }: PicklistFieldProps) => {
+const PicklistField = ({ label, required, options, value, helperText, onChange, onSelect }: PicklistFieldProps) => {
   const { width: screenWidth } = useWindowDimensions();
   const selectedOption =
     options.find((o) => o.optionValue === value) ?? (options.length === 1 ? options[0] : undefined);
+
+  useEffect(() => {
+    if (options.length === 1 && !value) {
+      onChange(options[0].optionValue);
+    }
+  }, [options.length]);
   const expandedHeight = Math.min((options.length + 1) * 32, 280);
   const isEditable = options.length > 1;
   const styles = createStyles(helperText, isEditable);
@@ -41,6 +47,7 @@ const PicklistField = ({ label, required, options, value, helperText, onChange }
                 onPress={() => {
                   onChange(option.optionValue);
                   close();
+                  onSelect?.();
                 }}
               >
                 <Text style={styles.optionText}>{option.displayText}</Text>

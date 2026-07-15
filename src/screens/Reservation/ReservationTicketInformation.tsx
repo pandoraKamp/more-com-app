@@ -4,7 +4,7 @@ import { useT } from '@transifex/react';
 
 import { fetchCities } from '@api';
 import { useReservationStore, useUserStore } from '@store';
-import { isFieldVisible, isTicketPersonComplete } from './ticketPersonUtils';
+import { isFieldVisible, isTicketPersonComplete, KOK_AGE_CONDITIONAL_MAPS, isKokAgeEligible } from './ticketPersonUtils';
 import { useNationalityCertPattern } from './useNationalityCertPattern';
 
 import Spacer from '@components/Spacer';
@@ -136,6 +136,13 @@ const ReservationTicketInformation = forwardRef<ReservationTicketInformationRef>
               {displayFields.map((field, fieldIndex) => {
                 if (!isFieldVisible(field, ticket)) return null;
 
+                if (
+                  isKokEvent &&
+                  field.ticketPersonMap &&
+                  KOK_AGE_CONDITIONAL_MAPS.has(field.ticketPersonMap) &&
+                  !isKokAgeEligible(ticket.id, ticketPersonData as any, kokAgeField?.dynamicAttributeId)
+                ) return null;
+
                 const fieldName = `ticketPersonData.${ticketId}.${field.dynamicAttributeId}`;
                 return (
                   <RegisteredFieldView key={field.dynamicAttributeId} fieldName={fieldName} style={fieldIndex > 0 ? styles.fieldSpacing : undefined}>
@@ -154,6 +161,16 @@ const ReservationTicketInformation = forwardRef<ReservationTicketInformationRef>
                         }
                         if (field.ticketPersonMap === 'Country') {
                           handleCountryChange(ticketId, value as string);
+                        }
+                        if (isKokEvent && field.ticketPersonMap === 'Age') {
+                          const age = parseInt(value as string, 10);
+                          if (isNaN(age) || age < 14) {
+                            displayFields.forEach((f) => {
+                              if (f.ticketPersonMap && KOK_AGE_CONDITIONAL_MAPS.has(f.ticketPersonMap)) {
+                                setTicketPersonField(ticketId, f.dynamicAttributeId, '');
+                              }
+                            });
+                          }
                         }
                       }}
                       countryCodeValue={

@@ -139,7 +139,7 @@ const ReservationScreenContent = ({ route }: any) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const isLoading = reservationMutation.isPending || countryCodesMutation.isPending;
+  const isLoading = reservationMutation.isPending;
   const isError = reservationMutation.isError;
 
   const handlePressLogin = async () => {
