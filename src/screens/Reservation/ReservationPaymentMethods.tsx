@@ -16,6 +16,7 @@ import { PrimaryButton } from '@components/buttons';
 import ButtonPair from '@components/buttons/ButtonPair';
 import SecondaryButton from '@components/buttons/SecondaryButton';
 import ReservationErrorSheet from './ReservationErrorSheet';
+import ReservationProductsUpdatedSheet from './ReservationProductsUpdatedSheet';
 
 import { User } from '@types';
 import { Theme } from '@theme';
@@ -27,10 +28,16 @@ type ReservationPaymentMethodsProps = {
 
 const irisLogo = require('../../../assets/images/Logo_iris.png');
 
+const BUTTON_MAPPER: Record<string, { label: string; image?: any }> = {
+  cash: { label: 'Pay later' },
+  iris: { label: 'Instant money transfer', image: irisLogo },
+};
+
 const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
   const t = useT();
   const { onScrollToFirstError } = props;
   const ref = useRef<ActionSheetRef>(null);
+  const errorSheetRef = useRef<ActionSheetRef>(null);
   const reservationId = useReservationStore((state) => state.reservationId);
   const ticketPersonData = useReservationStore((state) => state.ticketPersonData);
   const ticketPersonFormFields = useReservationStore((state) => state.reservationData?.ticketPersonFormFields);
@@ -48,10 +55,8 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
   const { mutate: updateUserData } = useMutation({
     mutationFn: (userData: Partial<User>) => updateUser(userData),
   });
-  const { submitReservation, isSubmitting: isSubmittingReservation } = useSubmitReservation();
-  const [genericError, setGenericError] = useState<string | null>(null);
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethodName>(null);
-  const errorSheetRef = useRef<ActionSheetRef>(null);
+  const { submitReservation, isSubmitting: isSubmittingReservation, isProductsUpdated, clearProductsUpdated } = useSubmitReservation();
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethodName>('smart');
   const isFreeOrder = totalPrice === 0;
   const isInvoice = billingType === 'invoice';
   const alternativePaymentMethods = paymentMethods?.filter(
@@ -63,21 +68,11 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
       !isInvoice,
   );
 
-  const BUTTON_MAPPER = {
-    ['cash']: {
-      label: t('Pay later'),
-    },
-    ['iris']: {
-      label: t('Instant money transfer'),
-      image: irisLogo,
-    },
-  };
-
   const handleSubmitButton = (paymentMethod: PaymentMethodName) => {
     setSelectedPaymentMethod(paymentMethod);
     handleSubmit(
       (values) => {
-        // Issue 1 & 2: Cross-ticket AMKA duplicate + kids ticket age cap
+        // AMKA duplicate + kids ticket age cap
         const amkaErrors = collectAmkaErrors(tickets ?? [], ticketPersonData, ticketPersonFormFields ?? [], {
           amkaNotMinor: t('This AMKA does not meet the age requirement for a kids ticket (under 16).'),
           amkaDuplicate: t('The same AMKA cannot be used for more than one ticket.'),
@@ -90,7 +85,7 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
           return;
         }
 
-        // Issue 3: Foreign company billing — all fields required when isGreekCompany === false
+        // Foreign company billing — all fields required when isGreekCompany === false
         if (values.billing.type === 'invoice' && values.billing.isGreekCompany === false) {
           const foreignFields = [
             'companyName',
@@ -157,15 +152,15 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
               }
             }
             setTimeout(() => onScrollToFirstError?.(), 0);
-          } else {
-            setGenericError(finalizeError.message ?? t('Something went wrong'));
+          } else if (!isProductsUpdated) {
+            // product errors are handled by the products-updated sheet; only show generic for others
             errorSheetRef.current?.show();
           }
         });
       },
       () => {
         onScrollToFirstError?.();
-      }, // form is invalid — scroll to the first problematic field
+      },
     )();
   };
 
@@ -189,15 +184,17 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
           secondaryLabel={t('Other options')}
           onPrimaryPress={() => handleSubmitButton('smart')}
           horizontal
-          onSecondaryPress={() => {
-            ref?.current?.show();
-          }}
+          onSecondaryPress={() => ref?.current?.show()}
           primaryFirst
         />
       )}
       <ReservationErrorSheet
         ref={errorSheetRef}
         onDismiss={() => setTimeout(() => handleSubmitButton(selectedPaymentMethod), 300)}
+      />
+      <ReservationProductsUpdatedSheet
+        visible={isProductsUpdated}
+        onDismiss={clearProductsUpdated}
       />
       <ActionSheet ref={ref}>
         <View style={styles.container}>
@@ -212,12 +209,12 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
             isDisabled={isSubmittingReservation}
           />
           {alternativePaymentMethods?.map((method: PaymentMethod) => {
-            const button = BUTTON_MAPPER[method.name as keyof typeof BUTTON_MAPPER];
+            const button = BUTTON_MAPPER[method.name];
             return (
               <React.Fragment key={method.type}>
                 <Spacer spacing={16} />
                 <SecondaryButton
-                  label={button?.label}
+                  label={button?.label ?? method.name}
                   image={button?.image}
                   onPress={() => handlePressSubmit(method?.name)}
                   outline={true}

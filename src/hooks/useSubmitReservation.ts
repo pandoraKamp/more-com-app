@@ -1,9 +1,10 @@
 import { useCallback, useState } from 'react';
 import { useT } from '@transifex/react';
 import { StackActions, useNavigation } from '@react-navigation/native';
-import { finalizeReservation } from '../api/reservation';
+import { finalizeReservation, getReservation } from '../api/reservation';
 import { useReservationStore } from '../store/useReservationStore';
 import { RESERVATION_ROUTES } from '../constants/routes';
+import { mapReservationProducts } from '../mappings/getReservation';
 import type { FinalizePayload } from '../types/reservation';
 
 export const FinalizeErrorCode = {
@@ -81,11 +82,23 @@ export interface FinalizeError {
   perFieldErrors?: PerFieldErrors;
 }
 
+const PRODUCT_ERROR_CODES = new Set([
+  FinalizeErrorCode.ProductNotFound,
+  FinalizeErrorCode.ProductOptionNotFound,
+  FinalizeErrorCode.ProductQuantityInvalid,
+  FinalizeErrorCode.ProductShippingNotProvided,
+  FinalizeErrorCode.ProductShippingNotAvailable,
+  FinalizeErrorCode.ProductCannotBeShipped,
+  FinalizeErrorCode.UnableToAddProductToTransaction,
+]);
+
 interface UseSubmitReservationResult {
   submitReservation: (payload: FinalizePayload) => Promise<FinalizeError | null>;
   isSubmitting: boolean;
   error: FinalizeError | null;
   clearError: () => void;
+  isProductsUpdated: boolean;
+  clearProductsUpdated: () => void;
 }
 
 const getTicketPersonReasonMessage = (reasonCode: number, t: (s: string) => string): string => {
@@ -194,8 +207,10 @@ export const useSubmitReservation = (): UseSubmitReservationResult => {
   const reservationId = useReservationStore((s) => s.reservationId);
   const isKokEvent = useReservationStore((s) => s.isKokEvent);
   const setPaymentUrl = useReservationStore((s) => s.setPaymentUrl);
+  const reconcileProducts = useReservationStore((s) => s.reconcileProducts);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<FinalizeError | null>(null);
+  const [isProductsUpdated, setIsProductsUpdated] = useState(false);
   const navigation = useNavigation();
 
   const submitReservation = useCallback(
@@ -223,6 +238,18 @@ export const useSubmitReservation = (): UseSubmitReservationResult => {
           const perFieldErrors = parsePerFieldErrors(metadata, t);
           const message = response?.message ?? t('Something went wrong');
           finalizeError = { message, errorCode, errorTickets, perFieldErrors };
+        } else if (errorCode && PRODUCT_ERROR_CODES.has(errorCode as any)) {
+          // Refetch and reconcile products, then surface the "updated" flag
+          try {
+            const fresh = await getReservation(reservationId!);
+            const freshProducts = mapReservationProducts((fresh as any).data?.products ?? (fresh as any).data?.Products ?? []);
+            reconcileProducts(freshProducts);
+          } catch {
+            // best-effort — proceed to show the sheet regardless
+          }
+          setIsProductsUpdated(true);
+          const message = response?.message ?? t('Something went wrong');
+          finalizeError = { message, errorCode, errorTickets };
         } else if (errorCode) {
           const message = response?.message ?? t('Something went wrong');
           finalizeError = { message, errorCode, errorTickets };
@@ -241,6 +268,7 @@ export const useSubmitReservation = (): UseSubmitReservationResult => {
   );
 
   const clearError = useCallback(() => setError(null), []);
+  const clearProductsUpdated = useCallback(() => setIsProductsUpdated(false), []);
 
-  return { submitReservation, isSubmitting, error, clearError };
+  return { submitReservation, isSubmitting, error, clearError, isProductsUpdated, clearProductsUpdated };
 };
