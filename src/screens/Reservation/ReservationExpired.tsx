@@ -4,6 +4,7 @@ import Config from 'react-native-config';
 import { useNavigation } from '@react-navigation/native';
 
 import { useReservationStore, useUserStore } from '@store';
+import { COMMON_ROUTES } from '../../constants/routes';
 
 import { PrimaryButton } from '@components/buttons';
 import { MoreIcons } from '@components/icons';
@@ -23,7 +24,16 @@ const ReservationExpired = ({ visible }: Props) => {
 
   const onPressStartNew = () => {
     setCurrentUrl(`${Config.MINI_SITE_URL}${playUrl}`);
-    navigation.goBack();
+
+    const state = navigation.getState();
+    const routes = state?.routes ?? [];
+    const hasEventDetails = routes.some((r: any) => r.name === COMMON_ROUTES.EVENT_DETAILS);
+
+    if (hasEventDetails && navigation.canGoBack()) {
+      navigation.goBack();
+    } else {
+      (navigation as any).replace(COMMON_ROUTES.EVENT_DETAILS);
+    }
   };
 
   if (!visible) return null;
