@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import LottieView from 'lottie-react-native';
 
 import { useReservationStore } from '@store';
 
 import { Theme } from '@theme';
+
+const RESERVATION_DURATION = 10 * 60;
 
 const formatTime = (totalSeconds: number): string => {
   const clamped = Math.max(0, totalSeconds);
@@ -16,18 +18,20 @@ const formatTime = (totalSeconds: number): string => {
 const getSecondsLeft = (expiresAt: string) =>
   Math.max(0, Math.floor((new Date(expiresAt).getTime() - Date.now()) / 1000));
 
+const toProgress = (secondsLeft: number) =>
+  Math.min(1, Math.max(0, 1 - secondsLeft / RESERVATION_DURATION));
+
 const ReservationCountDown = () => {
   const expiresAt = useReservationStore((state) => state.reservationData?.expiresAt);
   const setIsExpired = useReservationStore((state) => state.setIsExpired);
 
-  const totalSecondsRef = useRef<number>(0);
-  const [secondsLeft, setSecondsLeft] = useState(0);
+  const [secondsLeft, setSecondsLeft] = useState(() =>
+    expiresAt ? getSecondsLeft(expiresAt) : 0,
+  );
 
   useEffect(() => {
     if (!expiresAt) return;
-    const total = getSecondsLeft(expiresAt);
-    totalSecondsRef.current = total;
-    setSecondsLeft(total);
+    setSecondsLeft(getSecondsLeft(expiresAt));
 
     const interval = setInterval(() => {
       const s = getSecondsLeft(expiresAt);
@@ -41,14 +45,14 @@ const ReservationCountDown = () => {
   }, [expiresAt]);
 
   const isUrgent = secondsLeft < 30;
-  const progress = totalSecondsRef.current > 0 ? 1 - secondsLeft / totalSecondsRef.current : 0;
 
   return (
     <View style={[styles.container, isUrgent && styles.containerUrgent]}>
       <LottieView
         source={require('../../../assets/animations/Timer.json')}
-        progress={progress}
+        autoPlay={false}
         loop={false}
+        progress={toProgress(secondsLeft)}
         colorFilters={[
           {
             keypath: 'Shape Layer 4.Ellipse 1.Stroke 1',
