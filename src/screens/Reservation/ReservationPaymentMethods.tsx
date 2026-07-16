@@ -9,7 +9,7 @@ import { updateUser } from '@api';
 import { useReservationStore, useUserStore } from '@store';
 import { buildFinalizePayload } from './reservationPayloadUtils';
 import { collectAmkaErrors } from './ticketPersonUtils';
-import { useSubmitReservation } from '../../hooks/useSubmitReservation';
+import { FinalizeErrorCode, useSubmitReservation } from '../../hooks/useSubmitReservation';
 
 import Spacer from '@components/Spacer';
 import { PrimaryButton } from '@components/buttons';
@@ -17,6 +17,7 @@ import ButtonPair from '@components/buttons/ButtonPair';
 import SecondaryButton from '@components/buttons/SecondaryButton';
 import ReservationErrorSheet from './ReservationErrorSheet';
 import ReservationProductsUpdatedSheet from './ReservationProductsUpdatedSheet';
+import ReservationOlympiacosAccessSheet from './ReservationOlympiacosAccessSheet';
 
 import { User } from '@types';
 import { Theme } from '@theme';
@@ -38,6 +39,7 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
   const { onScrollToFirstError } = props;
   const ref = useRef<ActionSheetRef>(null);
   const errorSheetRef = useRef<ActionSheetRef>(null);
+  const olympiacosAccessSheetRef = useRef<ActionSheetRef>(null);
   const reservationId = useReservationStore((state) => state.reservationId);
   const ticketPersonData = useReservationStore((state) => state.ticketPersonData);
   const ticketPersonFormFields = useReservationStore((state) => state.reservationData?.ticketPersonFormFields);
@@ -55,17 +57,17 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
   const { mutate: updateUserData } = useMutation({
     mutationFn: (userData: Partial<User>) => updateUser(userData),
   });
-  const { submitReservation, isSubmitting: isSubmittingReservation, isProductsUpdated, clearProductsUpdated } = useSubmitReservation();
+  const {
+    submitReservation,
+    isSubmitting: isSubmittingReservation,
+    isProductsUpdated,
+    clearProductsUpdated,
+  } = useSubmitReservation();
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethodName>('smart');
   const isFreeOrder = totalPrice === 0;
   const isInvoice = billingType === 'invoice';
   const alternativePaymentMethods = paymentMethods?.filter(
-    (method: PaymentMethod) =>
-      method.isActive &&
-      method.type !== 0 &&
-      method.name !== '' &&
-      !isFreeOrder &&
-      !isInvoice,
+    (method: PaymentMethod) => method.isActive && method.type !== 0 && method.name !== '' && !isFreeOrder && !isInvoice,
   );
 
   const handleSubmitButton = (paymentMethod: PaymentMethodName) => {
@@ -152,6 +154,8 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
               }
             }
             setTimeout(() => onScrollToFirstError?.(), 0);
+          } else if (finalizeError.errorCode === FinalizeErrorCode.OlympiacosAccessDenied) {
+            olympiacosAccessSheetRef.current?.show();
           } else if (!isProductsUpdated) {
             // product errors are handled by the products-updated sheet; only show generic for others
             errorSheetRef.current?.show();
@@ -159,7 +163,7 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
         });
       },
       () => {
-        onScrollToFirstError?.();
+        setTimeout(() => onScrollToFirstError?.(), 0);
       },
     )();
   };
@@ -192,10 +196,8 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
         ref={errorSheetRef}
         onDismiss={() => setTimeout(() => handleSubmitButton(selectedPaymentMethod), 300)}
       />
-      <ReservationProductsUpdatedSheet
-        visible={isProductsUpdated}
-        onDismiss={clearProductsUpdated}
-      />
+      <ReservationProductsUpdatedSheet visible={isProductsUpdated} onDismiss={clearProductsUpdated} />
+      <ReservationOlympiacosAccessSheet ref={olympiacosAccessSheetRef}/>
       <ActionSheet ref={ref}>
         <View style={styles.container}>
           <Text style={styles.title}>{t('Book now & pay later')}</Text>

@@ -1,10 +1,12 @@
 import { useCallback, useState } from 'react';
 import { useT } from '@transifex/react';
 import { StackActions, useNavigation } from '@react-navigation/native';
+
 import { finalizeReservation, getReservation } from '../api/reservation';
 import { useReservationStore } from '../store/useReservationStore';
-import { RESERVATION_ROUTES } from '../constants/routes';
 import { mapReservationProducts } from '../mappings/getReservation';
+
+import { RESERVATION_ROUTES } from '../constants/routes';
 import type { FinalizePayload } from '../types/reservation';
 
 export const FinalizeErrorCode = {
@@ -30,6 +32,8 @@ export const FinalizeErrorCode = {
   // split order
   IncludesRenewedTickets: 406,
   IncludesCancelledTickets: 408,
+  // Olympiacos
+  OlympiacosAccessDenied: 70001,
 } as const;
 
 // Per-field reason codes from errorCode 10000
