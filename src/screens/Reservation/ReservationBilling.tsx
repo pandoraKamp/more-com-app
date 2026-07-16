@@ -45,19 +45,36 @@ const ReservationBilling = () => {
     control,
     setValue,
     getValues,
-    formState: { errors },
   } = useFormContext<ReservationFormValues>();
   const { field: typeField } = useController({ control, name: 'billing.type' });
 
   const billingValues = useWatch({ control, name: 'billing' });
   const isGreekCompany = billingValues.isGreekCompany !== false;
 
+  const required = !isGreekCompany ? t('This field is required') : false;
+  const { fieldState: vatNumberState } = useController({ control, name: 'billing.vatNumber', rules: { required } });
+  const { fieldState: companyNameState } = useController({ control, name: 'billing.companyName', rules: { required } });
+  const { fieldState: businessState } = useController({ control, name: 'billing.business', rules: { required } });
+  const { fieldState: taxOfficeState } = useController({ control, name: 'billing.taxOffice', rules: { required } });
+  const { fieldState: addressState } = useController({ control, name: 'billing.address', rules: { required } });
+  const { fieldState: cityState } = useController({ control, name: 'billing.city', rules: { required } });
+  const { fieldState: postalCodeState } = useController({ control, name: 'billing.postalCode', rules: { required } });
+  const { fieldState: countryState } = useController({ control, name: 'billing.country', rules: { required } });
+
+  const autoFilledFieldStates: Record<string, { error?: { message?: string } }> = {
+    companyName: companyNameState,
+    business: businessState,
+    taxOffice: taxOfficeState,
+    address: addressState,
+    city: cityState,
+    postalCode: postalCodeState,
+    country: countryState,
+  };
+
   const [vatInputValue, setVatInputValue] = useState('');
   const [vatError, setVatError] = useState<string | null>(null);
   const [vatLoading, setVatLoading] = useState(false);
   const lastValidatedVat = useRef<string | null>(null);
-
-  const billingErrors = (errors.billing ?? {}) as Record<string, { message?: string } | undefined>;
 
   const clearAutoFilledFields = () => {
     AUTO_FILLED_FIELDS.forEach(({ name }) => setValue(`billing.${name}`, ''));
@@ -179,8 +196,8 @@ const ReservationBilling = () => {
                 maxLength={isGreekCompany ? 9 : undefined}
                 value={vatInputValue}
                 onChangeText={handleVatChange}
-                status={vatError || billingErrors.vatNumber ? 'error' : 'default'}
-                helperText={vatError ?? billingErrors.vatNumber?.message ?? undefined}
+                status={vatError || vatNumberState.error ? 'error' : 'default'}
+                helperText={vatError ?? vatNumberState.error?.message ?? undefined}
                 required
               />
             </RegisteredFieldView>
@@ -190,8 +207,9 @@ const ReservationBilling = () => {
                 <Spacer spacing={16} />
                 {AUTO_FILLED_FIELDS.map(({ name, label }, index) => {
                   const fieldValue = billingValues[name] ?? '';
-                  const hasError = !isGreekCompany && !!billingErrors[name];
-                  const helperText = !isGreekCompany ? billingErrors[name]?.message : undefined;
+                  const fieldError = autoFilledFieldStates[name]?.error?.message;
+                  const hasError = !isGreekCompany && !!fieldError;
+                  const helperText = !isGreekCompany ? fieldError : undefined;
 
                   let fieldElement: React.ReactNode;
                   if (name === 'country') {
@@ -204,36 +222,42 @@ const ReservationBilling = () => {
                         sortOrder: 0,
                       }));
                     fieldElement = isGreekCompany ? (
-                      <CustomField
-                        style={styles.halfWidth}
-                        label={t(label)}
-                        placeholder={t(label)}
-                        value={fieldValue}
-                        isDisabled
-                      />
+                      <RegisteredFieldView fieldName={`billing.${name}`}>
+                        <CustomField
+                          style={styles.halfWidth}
+                          label={t(label)}
+                          placeholder={t(label)}
+                          value={fieldValue}
+                          isDisabled
+                        />
+                      </RegisteredFieldView>
                     ) : (
-                      <PicklistField
-                        label={t(label)}
-                        required
-                        options={options}
-                        value={fieldValue}
-                        onChange={(v) => setValue('billing.country', v)}
-                        helperText={helperText ?? ''}
-                      />
+                      <RegisteredFieldView fieldName={`billing.${name}`}>
+                        <PicklistField
+                          label={t(label)}
+                          required
+                          options={options}
+                          value={fieldValue}
+                          onChange={(v) => setValue('billing.country', v)}
+                          helperText={fieldError ?? ''}
+                        />
+                      </RegisteredFieldView>
                     );
                   } else {
                     fieldElement = (
-                      <CustomField
-                        style={name === 'companyName' ? styles.fullWidth : styles.halfWidth}
-                        label={t(label)}
-                        placeholder={t(label)}
-                        value={fieldValue}
-                        onChangeText={(text) => setValue(`billing.${name}`, text)}
-                        isDisabled={isGreekCompany}
-                        required={!isGreekCompany}
-                        status={hasError ? 'error' : 'default'}
-                        helperText={helperText}
-                      />
+                      <RegisteredFieldView fieldName={`billing.${name}`}>
+                        <CustomField
+                          style={name === 'companyName' ? styles.fullWidth : styles.halfWidth}
+                          label={t(label)}
+                          placeholder={t(label)}
+                          value={fieldValue}
+                          onChangeText={(text) => setValue(`billing.${name}`, text)}
+                          isDisabled={isGreekCompany}
+                          required={!isGreekCompany}
+                          status={hasError ? 'error' : 'default'}
+                          helperText={helperText}
+                        />
+                      </RegisteredFieldView>
                     );
                   }
 

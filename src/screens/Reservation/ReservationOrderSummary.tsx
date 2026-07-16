@@ -103,7 +103,7 @@ const ReservationOrderSummary = forwardRef<ActionSheetRef, Props>(({ onScrollToF
         style={[styles.bottomBar, { paddingBottom: insets.bottom + 16 }, bottomBarAnimStyle]}
         onLayout={(e) => setBottomBarHeight(e.nativeEvent.layout.height)}
       >
-        <ReservationPaymentMethods onScrollToFirstError={onScrollToFirstError} />
+        <ReservationPaymentMethods onScrollToFirstError={onScrollToFirstError} onDismiss={collapse} />
       </Animated.View>
     </>
   );

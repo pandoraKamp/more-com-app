@@ -25,6 +25,7 @@ import { PaymentMethod, PaymentMethodName, ReservationFormValues } from '../../t
 
 type ReservationPaymentMethodsProps = {
   onScrollToFirstError: () => void;
+  onDismiss: () => void;
 };
 
 const irisLogo = require('../../../assets/images/Logo_iris.png');
@@ -36,7 +37,7 @@ const BUTTON_MAPPER: Record<string, { label: string; image?: any }> = {
 
 const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
   const t = useT();
-  const { onScrollToFirstError } = props;
+  const { onScrollToFirstError, onDismiss } = props;
   const ref = useRef<ActionSheetRef>(null);
   const errorSheetRef = useRef<ActionSheetRef>(null);
   const olympiacosAccessSheetRef = useRef<ActionSheetRef>(null);
@@ -87,30 +88,6 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
           return;
         }
 
-        // Foreign company billing — all fields required when isGreekCompany === false
-        if (values.billing.type === 'invoice' && values.billing.isGreekCompany === false) {
-          const foreignFields = [
-            'companyName',
-            'business',
-            'taxOffice',
-            'address',
-            'city',
-            'postalCode',
-            'country',
-          ] as const;
-          let hasForeignError = false;
-          for (const fieldName of foreignFields) {
-            if (!values.billing[fieldName]?.trim()) {
-              setError(`billing.${fieldName}` as any, { message: t('This field is required') });
-              hasForeignError = true;
-            }
-          }
-          if (hasForeignError) {
-            setTimeout(() => onScrollToFirstError?.(), 0);
-            return;
-          }
-        }
-
         if (shouldUpdateMobile) {
           updateUserData({
             id: user?.id,
@@ -153,6 +130,7 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
                 setError(`ticketPersonData.${ticketId}.${attributeId}` as any, { message });
               }
             }
+            onDismiss();
             setTimeout(() => onScrollToFirstError?.(), 0);
           } else if (finalizeError.errorCode === FinalizeErrorCode.OlympiacosAccessDenied) {
             olympiacosAccessSheetRef.current?.show();

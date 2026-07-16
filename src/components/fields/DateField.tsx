@@ -14,9 +14,11 @@ export interface DateFieldProps {
   required?: boolean;
   value: string;
   onChange: (value: string) => void;
+  helperText?: string;
+  status?: 'default' | 'warning' | 'error';
 }
 
-const DateField: React.FC<DateFieldProps> = ({ label, required, value, onChange }) => {
+const DateField: React.FC<DateFieldProps> = ({ label, required, value, onChange, helperText, status }) => {
   const [showPicker, setShowPicker] = useState(false);
   const [pendingDate, setPendingDate] = useState<Date>(new Date());
   const t = useT();
@@ -42,6 +44,8 @@ const DateField: React.FC<DateFieldProps> = ({ label, required, value, onChange 
           required={required}
           editable={false}
           pointerEvents="none"
+          helperText={helperText}
+          status={status}
         />
       </Pressable>
 

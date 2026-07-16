@@ -20,6 +20,13 @@ const ORDERED_FIELDS = [
   'shippingArea',
   'shippingCity',
   'billing.vatNumber',
+  'billing.companyName',
+  'billing.business',
+  'billing.taxOffice',
+  'billing.address',
+  'billing.city',
+  'billing.postalCode',
+  'billing.country',
   'merchantTerms',
   'acceptedToS',
 ] as const;

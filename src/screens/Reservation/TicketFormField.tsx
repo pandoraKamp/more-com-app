@@ -178,6 +178,8 @@ const TicketFormField = ({ name, field, value, onChange, countryCodeValue, onCha
         required={field.required}
         value={rhfField.value as string}
         onChange={(v) => handleChange(v)}
+        helperText={errorText}
+        status={errorText ? 'error' : 'default'}
       />
     );
   }
