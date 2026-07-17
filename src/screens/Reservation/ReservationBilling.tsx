@@ -1,7 +1,8 @@
 import React, { useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInputProps, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { useController, useFormContext, useWatch } from 'react-hook-form';
+import { useMutation } from '@tanstack/react-query';
 
 import { getGsisCompany } from '@api';
 import { useReservationStore } from '@store';
@@ -22,15 +23,16 @@ type AutoFilledField = {
     'companyName' | 'business' | 'taxOffice' | 'address' | 'city' | 'postalCode' | 'country'
   >;
   label: string;
+  autoComplete?: TextInputProps['autoComplete'];
 };
 
 const AUTO_FILLED_FIELDS: AutoFilledField[] = [
-  { name: 'companyName', label: 'Company Name' },
+  { name: 'companyName', label: 'Company Name', autoComplete: 'organization' },
   { name: 'business', label: 'Business Activity' },
   { name: 'taxOffice', label: 'Tax Office' },
-  { name: 'address', label: 'Address' },
-  { name: 'city', label: 'City' },
-  { name: 'postalCode', label: 'Postal Code' },
+  { name: 'address', label: 'Address', autoComplete: 'address-line1' },
+  { name: 'city', label: 'City', autoComplete: 'address-line2' },
+  { name: 'postalCode', label: 'Postal Code', autoComplete: 'postal-code' },
   { name: 'country', label: 'Country' },
 ];
 
@@ -40,19 +42,38 @@ const ReservationBilling = () => {
     (state) => state.reservationData?.allowInvoicing && state.reservationData?.totalPrice !== 0,
   );
   const countryCodes = useReservationStore((state) => state.countryCodes);
-
-  const {
-    control,
-    setValue,
-    getValues,
-  } = useFormContext<ReservationFormValues>();
+  const { control, setValue, getValues, clearErrors } = useFormContext<ReservationFormValues>();
   const { field: typeField } = useController({ control, name: 'billing.type' });
+  const {
+    mutate: getBillingInfo,
+    isPending,
+  } = useMutation({
+    mutationFn: getGsisCompany,
+    onSuccess: (company: GsisCompany | null) => {
+      if (company?.vatNumber) {
+        clearErrors('billing.vatNumber');
+        setValue('billing.companyName', company.companyName ?? '');
+        setValue('billing.business', company.businessActivity ?? '');
+        setValue('billing.taxOffice', company.taxOffice ?? '');
+        setValue('billing.address', company.address ?? '');
+        setValue('billing.city', company.city ?? '');
+        setValue('billing.postalCode', company.postalCode ?? '');
+        setValue('billing.country', company.country ?? '');
+      } else {
+        setVatError(t('Invalid VAT number'));
+      }
+    },
+    onError: () => {
+      setVatError(t('Invalid VAT number'));
+    },
+  });
 
   const billingValues = useWatch({ control, name: 'billing' });
   const isGreekCompany = billingValues.isGreekCompany !== false;
 
-  const required = !isGreekCompany ? t('This field is required') : false;
-  const { fieldState: vatNumberState } = useController({ control, name: 'billing.vatNumber', rules: { required } });
+  const isInvoice = billingValues.type === 'invoice';
+  const required = isInvoice && !isGreekCompany ? t('This field is required') : false;
+  const { fieldState: vatNumberState } = useController({ control, name: 'billing.vatNumber', rules: { required: isInvoice ? t('This field is required') : false } });
   const { fieldState: companyNameState } = useController({ control, name: 'billing.companyName', rules: { required } });
   const { fieldState: businessState } = useController({ control, name: 'billing.business', rules: { required } });
   const { fieldState: taxOfficeState } = useController({ control, name: 'billing.taxOffice', rules: { required } });
@@ -93,26 +114,7 @@ const ReservationBilling = () => {
     setVatError(null);
     setVatLoading(true);
     lastValidatedVat.current = vat;
-
-    try {
-      const company: GsisCompany | null = await getGsisCompany(vat);
-
-      if (company?.vatNumber) {
-        setValue('billing.companyName', company.companyName ?? '');
-        setValue('billing.business', company.businessActivity ?? '');
-        setValue('billing.taxOffice', company.taxOffice ?? '');
-        setValue('billing.address', company.address ?? '');
-        setValue('billing.city', company.city ?? '');
-        setValue('billing.postalCode', company.postalCode ?? '');
-        setValue('billing.country', company.country ?? '');
-      } else {
-        setVatError(t('Invalid VAT number'));
-      }
-    } catch {
-      setVatError(t('Invalid VAT number'));
-    } finally {
-      setVatLoading(false);
-    }
+    getBillingInfo(vat);
   };
 
   const handleVatChange = (text: string) => {
@@ -134,6 +136,9 @@ const ReservationBilling = () => {
     resetVat();
     setValue('billing.isGreekCompany', true);
     clearAutoFilledFields();
+    if (type === 'receipt') {
+      clearErrors('billing');
+    }
   };
 
   const handleCompanyTypeToggle = () => {
@@ -205,7 +210,7 @@ const ReservationBilling = () => {
             {showFieldsGrid && (
               <>
                 <Spacer spacing={16} />
-                {AUTO_FILLED_FIELDS.map(({ name, label }, index) => {
+                {AUTO_FILLED_FIELDS.map(({ name, label, autoComplete }, index) => {
                   const fieldValue = billingValues[name] ?? '';
                   const fieldError = autoFilledFieldStates[name]?.error?.message;
                   const hasError = !isGreekCompany && !!fieldError;
@@ -256,6 +261,7 @@ const ReservationBilling = () => {
                           required={!isGreekCompany}
                           status={hasError ? 'error' : 'default'}
                           helperText={helperText}
+                          autoComplete={autoComplete}
                         />
                       </RegisteredFieldView>
                     );
@@ -274,7 +280,7 @@ const ReservationBilling = () => {
         )}
       </View>
       <Spacer spacing={16} />
-      <LoaderOverlay visible={vatLoading} />
+      <LoaderOverlay visible={isPending} />
     </View>
   );
 };

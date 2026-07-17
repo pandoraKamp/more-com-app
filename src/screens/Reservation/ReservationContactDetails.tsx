@@ -108,6 +108,7 @@ const ReservationContactDetails = ({ onDropdownOpen }: { onDropdownOpen?: (y: nu
             isDisabled={false}
             keyboardType="phone-pad"
             autoComplete="tel-national"
+            textContentType="telephoneNumber"
             helperText={phoneState.error?.message}
           />
         </RegisteredFieldView>

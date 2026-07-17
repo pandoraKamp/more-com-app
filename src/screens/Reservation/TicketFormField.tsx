@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, TextInputProps, useWindowDimensions, View } from 'react-native';
 import RenderHTML from 'react-native-render-html';
 import { useT } from '@transifex/react';
 import { useController, useFormContext } from 'react-hook-form';
@@ -19,6 +19,15 @@ import CheckboxField from '@components/fields/CheckboxField';
 
 import { Theme } from '@theme';
 import type { PickListOption, ReservationFormValues, TicketPersonFormField } from '../../types/reservation';
+
+const TICKET_FIELD_AUTOCOMPLETE: Record<string, TextInputProps['autoComplete']> = {
+  FirstName: 'given-name',
+  LastName: 'family-name',
+  Email: 'email',
+  Phone: 'tel',
+  Address: 'address-line1',
+  PostalCode: 'postal-code',
+};
 
 export enum DataTypeCode {
   text = 0,
@@ -47,7 +56,7 @@ const TicketFormField = ({ name, field, value, onChange, countryCodeValue, onCha
   const producerId = useReservationStore((state) => state.reservationData?.producer?.id);
   const cities = useUserStore((state) => state.cities);
   const t = useT();
-  const { control } = useFormContext<ReservationFormValues>();
+  const { control, setValue } = useFormContext<ReservationFormValues>();
 
   const fieldErrors = {
     invalidEmail: t('Invalid email address'),
@@ -185,20 +194,30 @@ const TicketFormField = ({ name, field, value, onChange, countryCodeValue, onCha
   }
 
   if (countryCodeValue !== undefined && onChangeCountryCode) {
+
+    const handlePhoneBlur = () => {
+      setValue(rhfField.name, rhfField.value.replace(/\s/g, ''));
+      handleBlur();
+    };
+
     return (
       <PhoneField
         label={field.attributeName}
         required={field.required}
-        value={rhfField.value as string}
+        value={rhfField.value}
         onChangeText={(v) => handleChange(v)}
-        onBlur={handleBlur}
+        onBlur={handlePhoneBlur}
         countryCodePrefix={countryCodeValue}
         onChangeCountryCode={onChangeCountryCode}
         countryCodes={countryCodes}
         helperText={errorText}
+        autoComplete="tel-national"
+        textContentType="telephoneNumber"
       />
     );
   }
+
+  const autoComplete = TICKET_FIELD_AUTOCOMPLETE[field.ticketPersonMap ?? ''];
 
   return (
     <CustomField
@@ -210,6 +229,7 @@ const TicketFormField = ({ name, field, value, onChange, countryCodeValue, onCha
       required={field.required}
       keyboardType={field.dataTypeCode === DataTypeCode.number ? 'numeric' : 'default'}
       helperText={errorText}
+      autoComplete={autoComplete}
     />
   );
 };

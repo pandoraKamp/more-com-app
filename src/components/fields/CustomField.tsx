@@ -77,7 +77,7 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
 
   return (
     <View style={[styles.container, style]}>
-      {(!errorText && !value && label && (isFocused || value)) || isDisabled || (errorText && value) ? (
+      {isFocused || value || isDisabled || (errorText && value) ? (
         <Text style={[styles.floatingLabel, {}]}>
           {label}
           <Text style={[styles.floatingLabel, styles.placeholderStar]}>{props.required ? '*' : ''}</Text>

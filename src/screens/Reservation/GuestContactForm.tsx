@@ -17,7 +17,7 @@ const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => 
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const setShouldUpdateUserMobile = useReservationStore((state) => state.setShouldUpdateUserMobile);
   const countryCodes = useReservationStore((state) => state.countryCodes);
-  const { control } = useFormContext<ReservationFormValues>();
+  const { control, setValue } = useFormContext<ReservationFormValues>();
   const requiredMsg = t('This field is mandatory');
   const { field, fieldState: phoneState } = useController<ReservationFormValues>({
     name: 'phonenumber',
@@ -97,7 +97,6 @@ const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => 
           onChangeText={emailAddressField.onChange}
           onBlur={emailAddressField.onBlur}
           isDisabled={false}
-          autoComplete="email"
           helperText={emailState.error?.message}
         />
       </RegisteredFieldView>
@@ -111,6 +110,7 @@ const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => 
           if (v.length >= 6) field.onBlur();
         }}
         onBlur={() => {
+          setValue(field.name, field.value.replace(/(?<=\+\d+)\s+|\s+$/g, ''));
           field.onBlur();
           if ((field.value as string)?.length > 2) {
             if (isAuthenticated) setShouldUpdateUserMobile(true);
@@ -121,9 +121,11 @@ const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => 
         countryCodes={countryCodes}
         onDropdownOpen={onDropdownOpen}
         autoComplete="tel-national"
+        textContentType="telephoneNumber"
         helperText={phoneState.error?.message ?? countryCodeState.error?.message}
       />
       </RegisteredFieldView>
+      <Spacer spacing={24} />
     </View>
   );
 };

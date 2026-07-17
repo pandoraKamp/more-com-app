@@ -19,6 +19,7 @@ type PhoneFieldProps = {
   onDropdownOpen?: (bottomY: number) => void;
   helperText?: string;
   autoComplete?: TextInputProps['autoComplete'];
+  textContentType?: TextInputProps['textContentType'];
 };
 
 const PhoneField = ({
@@ -32,6 +33,7 @@ const PhoneField = ({
   onDropdownOpen,
   helperText,
   autoComplete,
+  textContentType,
 }: PhoneFieldProps) => {
   const selected = countryCodes.find((c) => c.prefix === countryCodePrefix) ?? null;
 
@@ -54,6 +56,7 @@ const PhoneField = ({
         prefix={`+${selected?.prefix ?? '30'}`}
         helperText={helperText}
         autoComplete={autoComplete}
+        textContentType={textContentType}
       />
     </View>
   );
