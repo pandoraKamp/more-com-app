@@ -1,4 +1,4 @@
-import React, { forwardRef, useMemo, useState } from 'react';
+import React, { forwardRef, useMemo, useRef, useState } from 'react';
 import { useT } from '@transifex/react';
 import { useFormContext } from 'react-hook-form';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -6,12 +6,12 @@ import Animated from 'react-native-reanimated';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionSheetRef } from 'react-native-actions-sheet';
+import LottieView from 'lottie-react-native';
 
 import { useOrderTotal } from '../../hooks/useOrderTotal';
 import { useReservationStore } from '@store';
 import { useOrderSummaryAnimation } from '../../hooks/useOrderSummaryAnimation';
 
-import { IconButton } from '@components/buttons';
 import Spacer from '@components/Spacer';
 import Divider from '@components/Divider';
 import TicketSummarySection from './TicketSummarySection';
@@ -25,6 +25,9 @@ import { Theme } from '@theme';
 import { DeliveryMethod, ReservationFormValues } from '../../types/reservation';
 
 type Props = { onScrollToFirstError?: () => void };
+
+const expand_anim = require('../../../assets/animations/Open details.json');
+const collapse_anim = require('../../../assets/animations/Close details.json');
 
 const ReservationOrderSummary = forwardRef<ActionSheetRef, Props>(({ onScrollToFirstError }, ref) => {
   const t = useT();
@@ -40,6 +43,7 @@ const ReservationOrderSummary = forwardRef<ActionSheetRef, Props>(({ onScrollToF
     drawerAnimStyle,
   } = useOrderSummaryAnimation(ref);
   const [bottomBarHeight, setBottomBarHeight] = useState(0);
+  const hasToggled = useRef(false);
   const currency = useReservationStore((state) => state.reservationData?.currency);
   const shippingFee = useReservationStore((state) => state.shippingFee);
   const donationAmount = useReservationStore((state) => state.donationAmount);
@@ -53,6 +57,10 @@ const ReservationOrderSummary = forwardRef<ActionSheetRef, Props>(({ onScrollToF
   const { getValues } = useFormContext<ReservationFormValues>();
   const deliveryMethod = getValues('deliveryMethodId');
 
+  const handlePressToggle = () => {
+    hasToggled.current = true;
+    toggle();
+  };
   return (
     <>
       {/* Backdrop */}
@@ -62,7 +70,7 @@ const ReservationOrderSummary = forwardRef<ActionSheetRef, Props>(({ onScrollToF
         {/* Peek section: always visible when the drawer is shown */}
         <GestureDetector gesture={panGesture}>
           <View onLayout={onPeekLayout} style={styles.peekSection}>
-            <Spacer spacing={24} />
+            <Spacer spacing={16} />
             <View style={styles.barRow}>
               <Text style={styles.total}>
                 {t('Total')}{' '}
@@ -70,17 +78,14 @@ const ReservationOrderSummary = forwardRef<ActionSheetRef, Props>(({ onScrollToF
                   {total?.toFixed(2)} {currency}
                 </Text>
               </Text>
-              <Pressable style={styles.toggle} onPress={toggle}>
+              <Pressable style={styles.toggle} onPress={handlePressToggle}>
                 <Text style={styles.detailLabel}>{isExpanded ? t('Hide details') : t('View details')}</Text>
-                <Spacer spacing={8} horizontal />
-                <View style={styles.chevron}>
-                  <IconButton
-                    name={isExpanded ? 'chevron-down' : 'chevron-up'}
-                    size={20}
-                    color={Theme.colors.darkBlue[900]}
-                    onPress={toggle}
-                  />
-                </View>
+                <LottieView
+                  autoPlay={hasToggled.current}
+                  loop={false}
+                  source={isExpanded ? expand_anim : collapse_anim}
+                  style={{ top: isExpanded ? -4 : 6, right: -8, left: 0, bottom: -8, width: 32, height: 32 }}
+                />
               </Pressable>
             </View>
           </View>

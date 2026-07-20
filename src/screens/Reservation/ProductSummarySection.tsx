@@ -1,6 +1,7 @@
 import React from 'react';
 import { useT } from '@transifex/react';
 import { StyleSheet, Text, View } from 'react-native';
+import Haptics from '@mhpdev/react-native-haptics';
 
 import { getMaxAllowedQty, getMinQty } from '../../helpers/reservationProducts';
 
@@ -32,7 +33,18 @@ const ProductSummarySection = ({ products, currency, onQuantityChange }: Product
   }, 0);
 
   const handleRemoveProduct = (productId: number, optionId: number) => {
+    Haptics.impact('heavy');
     onQuantityChange(productId, optionId, 0);
+  };
+
+  const handlePressDecrease = (productId: number, optionId: number, quantity: number) => () => {
+    Haptics.impact('heavy');
+    onQuantityChange(productId, optionId, quantity - 1);
+  };
+
+  const handlePressIncrease = (productId: number, optionId: number, quantity: number) => () => {
+    Haptics.impact('heavy');
+    onQuantityChange(productId, optionId, quantity + 1);
   };
 
   return (
@@ -79,9 +91,9 @@ const ProductSummarySection = ({ products, currency, onQuantityChange }: Product
                   <View style={styles.stepper}>
                     <LottieIconButton
                       source={entry.quantity <= minQty ? minusDisabled : minusActive}
-                      onPress={() => onQuantityChange(product.id, entry.optionId, entry.quantity - 1)}
+                      onPress={handlePressDecrease(product.id, entry.optionId, entry.quantity)}
                       disabled={entry.quantity <= minQty}
-                      size={24}
+                      size={40}
                       style={styles.stepperButton}
                     />
                     <View style={styles.stepperValue}>
@@ -89,10 +101,14 @@ const ProductSummarySection = ({ products, currency, onQuantityChange }: Product
                     </View>
                     <LottieIconButton
                       source={entry.quantity >= maxQty ? plusDisabled : plusActive}
-                      onPress={() => onQuantityChange(product.id, entry.optionId, entry.quantity + 1)}
+                      onPress={handlePressIncrease(product.id, entry.optionId, entry.quantity)}
                       disabled={entry.quantity >= maxQty}
-                      size={32}
-                      style={[styles.stepperButton, styles.stepperButtonRight]}
+                      size={40}
+                      style={({ pressed }) => [
+                        styles.stepperButton,
+                        styles.stepperButtonRight,
+                        pressed && { backgroundColor: Theme.colors.grey[600] },
+                      ]}
                     />
                   </View>
                   <Spacer spacing={16} horizontal />
@@ -140,11 +156,13 @@ const styles = StyleSheet.create({
     width: 120,
     borderWidth: 1,
     borderColor: Theme.colors.grey[600],
-    borderRadius: 6,
+    borderRadius: 10,
+    overflow: 'hidden',
   },
   stepperButton: {
     width: 40,
     height: 40,
+    borderRadius: 6,
     alignItems: 'center',
     justifyContent: 'center',
     borderRightWidth: 1,

@@ -7,7 +7,7 @@ import FastImage from 'react-native-fast-image';
 import ActionSheet, { type ActionSheetRef } from 'react-native-actions-sheet';
 
 import { useReservationStore } from '@store';
-import { getPriceDisplay, getTagKinds } from './reservationProductHelpers';
+import { getPriceDisplay, getTagKinds } from './reservationProductHelpers.ts';
 import { getMaxAllowedQty, getMinQty } from '../../helpers/reservationProducts';
 
 import Spacer from '@components/Spacer';
@@ -15,10 +15,10 @@ import SecondaryButton from '@components/buttons/SecondaryButton';
 import { TagBadge, PriceRow, productPartStyles } from './ReservationProductParts';
 import ReservationImageView from './ReservationImageView';
 import ReservationAgeVerificationSheet from './ReservationAgeVerificationSheet';
+import LottieIconButton from './LottieIconButton';
 
 import { Theme } from '@theme';
 import type { ProductOption, StoreProduct } from '../../types/reservation';
-import LottieIconButton from './LottieIconButton';
 
 const expandAnimation = require('../../../assets/animations/Expand.json');
 
@@ -127,7 +127,7 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
             <LottieIconButton
               source={expandAnimation}
               onPress={() => setShowImage(true)}
-              size={24}
+              size={18}
               triggerOnFinish
               style={styles.enlargeIcon}
             />
@@ -236,9 +236,9 @@ const styles = StyleSheet.create({
     top: 8,
     right: 8,
     backgroundColor: Theme.colors.white,
-    borderRadius: 18,
-    height: 32,
-    width: 32,
+    borderRadius: 8,
+    height: 24,
+    width: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
