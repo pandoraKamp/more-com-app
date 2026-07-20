@@ -45,7 +45,6 @@ const ReservationScreenContent = ({ route }: any) => {
   const setReservationData = useReservationStore((state) => state.setReservationData);
   const setCountryCodes = useReservationStore((state) => state.setCountryCodes);
   const resetReservationStore = useReservationStore((state) => state.resetReservationStore);
-  const reservationData = useReservationStore((state) => state.reservationData);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const firstName = useUserStore((state) => state.user?.firstName);
   const lastName = useUserStore((state) => state.user?.lastName);
@@ -53,7 +52,7 @@ const ReservationScreenContent = ({ route }: any) => {
   const phoneNumber = useUserStore((state) => state.user?.phonenumber);
 
   const form = useForm<ReservationFormValues>({
-    mode: 'all',
+    mode: 'onBlur',
     defaultValues: {
       phonenumber: phoneNumber || '',
       email: emailAddress || '',
@@ -156,7 +155,7 @@ const ReservationScreenContent = ({ route }: any) => {
 
   return (
     <>
-      {isLoading || !reservationData ? (
+      {isLoading ? (
         <ReservationSkeleton />
       ) : isError ? (
         <ErrorScreen

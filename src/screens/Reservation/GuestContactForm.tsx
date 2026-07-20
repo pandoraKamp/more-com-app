@@ -59,6 +59,11 @@ const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => 
     },
   });
 
+  const handlePhoneBlur = () => {
+    setValue(field.name, field.value.replace(/\s/g, ''));
+    field.onBlur();
+  };
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>{t('Contact information')}</Text>
@@ -102,28 +107,26 @@ const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => 
       </RegisteredFieldView>
       <Spacer spacing={16} />
       <RegisteredFieldView fieldName="countryCode">
-      <PhoneField
-        label={t('Mobile number')}
-        value={field.value as string}
-        onChangeText={(v) => {
-          field.onChange(v);
-          if (v.length >= 6) field.onBlur();
-        }}
-        onBlur={() => {
-          setValue(field.name, field.value.replace(/(?<=\+\d+)\s+|\s+$/g, ''));
-          field.onBlur();
-          if ((field.value as string)?.length > 2) {
-            if (isAuthenticated) setShouldUpdateUserMobile(true);
-          }
-        }}
-        countryCodePrefix={(countryCodeField.value as string) ?? '30'}
-        onChangeCountryCode={countryCodeField.onChange}
-        countryCodes={countryCodes}
-        onDropdownOpen={onDropdownOpen}
-        autoComplete="tel-national"
-        textContentType="telephoneNumber"
-        helperText={phoneState.error?.message ?? countryCodeState.error?.message}
-      />
+        <PhoneField
+          label={t('Mobile number')}
+          value={field.value as string}
+          onChangeText={(v) => {
+            field.onChange(v);
+          }}
+          onBlur={() => {
+            handlePhoneBlur();
+            if ((field.value as string)?.length > 2) {
+              if (isAuthenticated) setShouldUpdateUserMobile(true);
+            }
+          }}
+          countryCodePrefix={(countryCodeField.value as string) ?? '30'}
+          onChangeCountryCode={countryCodeField.onChange}
+          countryCodes={countryCodes}
+          onDropdownOpen={onDropdownOpen}
+          autoComplete="tel-national"
+          textContentType="telephoneNumber"
+          helperText={phoneState.error?.message ?? countryCodeState.error?.message}
+        />
       </RegisteredFieldView>
       <Spacer spacing={24} />
     </View>
@@ -141,7 +144,6 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.extrabold,
     includeFontPadding: false,
   },
-
 });
 
 export default GuestContactForm;
