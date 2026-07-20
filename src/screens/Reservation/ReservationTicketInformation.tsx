@@ -15,11 +15,7 @@ import RegisteredFieldView from './RegisteredFieldView';
 import { PRODUCER_ID_KOK, type ReservationTicket, type TicketPersonFormField } from '../../types/reservation';
 import { Theme } from '@theme';
 
-export type ReservationTicketInformationRef = {
-  expandToFirstError: (errors: any) => string | null;
-};
-
-const ReservationTicketInformation = forwardRef<ReservationTicketInformationRef>((_, ref) => {
+const ReservationTicketInformation = forwardRef((_, ref) => {
   const t = useT();
   const tickets = useReservationStore((state) => state.reservationData?.tickets);
   const ticketPersonFormFields = useReservationStore((state) => state.reservationData?.ticketPersonFormFields);

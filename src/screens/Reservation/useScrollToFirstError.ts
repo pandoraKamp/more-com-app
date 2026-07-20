@@ -3,7 +3,6 @@ import { ScrollView } from 'react-native';
 import { useFormContext } from 'react-hook-form';
 
 import { useReservationFieldContext } from './ReservationFieldContext';
-import { ReservationTicketInformationRef } from './ReservationTicketInformation';
 
 import type { ReservationFormValues } from '../../types/reservation';
 
@@ -45,13 +44,13 @@ function hasError(errors: any, field: OrderedField): boolean {
 
 type UseScrollToFirstErrorReturn = {
   scrollViewRef: React.RefObject<ScrollView | null>;
-  ticketInfoRef: React.RefObject<ReservationTicketInformationRef | null>;
+  ticketInfoRef: React.RefObject<any>;
   scrollToFirstError: () => void;
 };
 
 export function useScrollToFirstError(): UseScrollToFirstErrorReturn {
   const scrollViewRef = useRef<ScrollView>(null);
-  const ticketInfoRef = useRef<ReservationTicketInformationRef>(null);
+  const ticketInfoRef = useRef<any>(null);
   const { getFieldRef } = useReservationFieldContext();
   const { formState } = useFormContext<ReservationFormValues>();
   const errorsRef = useRef(formState.errors);
