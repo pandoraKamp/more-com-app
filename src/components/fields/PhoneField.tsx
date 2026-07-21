@@ -11,6 +11,7 @@ type PhoneFieldProps = {
   label: string;
   required?: boolean;
   value: string;
+  placeholder: string;
   onChangeText: (v: string) => void;
   onBlur?: () => void;
   countryCodePrefix: string;
@@ -25,6 +26,7 @@ type PhoneFieldProps = {
 const PhoneField = ({
   label,
   value,
+  placeholder,
   onChangeText,
   onBlur,
   countryCodePrefix,
@@ -54,6 +56,7 @@ const PhoneField = ({
         onBlur={onBlur}
         keyboardType="phone-pad"
         prefix={`+${selected?.prefix ?? '30'}`}
+        placeholder={placeholder}
         helperText={helperText}
         autoComplete={autoComplete}
         textContentType={textContentType}
