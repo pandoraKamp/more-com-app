@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Theme.colors.grey[300] },
   sectionHeader: {
     fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.caption,
     lineHeight: 24,
     color: Theme.colors.darkBlue[900],
     marginBottom: 8,

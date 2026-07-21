@@ -44,7 +44,7 @@ const SearchHeader = ({ hasBackButton = true, onPress, opacity }: SearchHeaderPr
           </>
         ) : null}
         <Animated.View style={[styles.inputWrap, opacity]}>
-          <TouchableOpacity style={styles.inputContainer} onPress={onPress}>
+          <TouchableOpacity style={[styles.inputContainer, { height: fontScale * 40 }]} onPress={onPress}>
             <MoreIcons name="search" size={24 * fontScale} color={Theme.colors.darkBlue[900]} />
             <Spacer spacing={4} horizontal />
             <Text style={styles.input}>{t('Search anything ')}</Text>
@@ -70,8 +70,7 @@ const styles = StyleSheet.create({
     borderColor: Theme.colors.darkBlue[300],
     borderWidth: 1,
     borderRadius: 24,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingHorizontal: 12,
   },
   input: {
     flex: 1,
@@ -82,8 +81,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default memo(
-  SearchHeader,
-  (prev, next) =>
-    prev.onPress === next.onPress && prev.opacity === next.opacity,
-);
+export default memo(SearchHeader, (prev, next) => prev.onPress === next.onPress && prev.opacity === next.opacity);

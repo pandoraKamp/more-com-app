@@ -31,14 +31,14 @@ const HomeBanner = (props: HomeBannerProps) => {
     <TouchableOpacity
       onPress={selectedCountry === 'GR' ? handleNavigation : onCountryPress}
       activeOpacity={0.7}
-      style={[styles.container, { maxWidth: screenWidth - 32, height: 112 * fontScale }]}
+      style={[styles.container, { maxWidth: screenWidth - 32, height: 118 * fontScale }]}
     >
       <LottieView source={gradient} autoPlay loop resizeMode="cover" style={styles.animation} />
       <View style={styles.animationContainer}>
         <Text style={styles.bannerTitle} numberOfLines={1}>
           {t('Looking for something else?')}
         </Text>
-        <Text style={[styles.bannerSubtitle, { top: 20 * fontScale }]} numberOfLines={2}>
+        <Text style={[styles.bannerSubtitle, { top: 22 * fontScale }]} numberOfLines={2}>
           {selectedCountry === 'GR'
             ? t('Discover all kinds of categories with just one click!')
             : t('Explore other countries and discover what’s on!')}

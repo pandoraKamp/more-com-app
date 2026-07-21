@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: Theme.colors.darkBlue[900],
-    fontSize: Theme.fonts.fontSize.h7,
+    fontSize: Theme.fonts.fontSize.body1,
     fontFamily: Theme.fonts.fontFamily.extrabold,
     includeFontPadding: false,
   },
@@ -156,10 +156,10 @@ const styles = StyleSheet.create({
   },
   label: {
     color: Theme.colors.darkBlue[900],
-    fontSize: Theme.fonts.fontSize.body1,
+    fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.normal,
     includeFontPadding: false,
-    lineHeight: Theme.fonts.fontSize.body1,
+    lineHeight: Theme.fonts.fontSize.body2,
   },
 });
 

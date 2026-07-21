@@ -39,12 +39,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   sectionLabel: {
-    fontSize: Theme.fonts.fontSize.body1,
+    fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.semibold,
     color: Theme.colors.darkBlue[900],
   },
   label: {
-    fontSize: Theme.fonts.fontSize.body1,
+    fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.darkBlue[900],
   },

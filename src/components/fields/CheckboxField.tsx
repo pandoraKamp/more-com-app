@@ -38,7 +38,7 @@ const CheckboxField: React.FC<CheckboxFieldProps> = ({ content, helperText, valu
           baseStyle={{
             color: Theme.colors.darkBlue[900],
             fontFamily: Theme.fonts.fontFamily.normal,
-            fontSize: Theme.fonts.fontSize.body2,
+            fontSize: Theme.fonts.fontSize.caption,
           }}
           tagsStyles={{
             p: { margin: 0, padding: 0 },
@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
   helper: {
     color: Theme.colors.red[500],
     fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.caption,
+    fontSize: Theme.fonts.fontSize.overline,
   },
 });
 

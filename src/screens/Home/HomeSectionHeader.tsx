@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     paddingHorizontal: 16,
-    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontFamily: Theme.fonts.fontFamily.extrabold,
     fontSize: Theme.fonts.fontSize.body1,
     color: Theme.colors.darkBlue[900],
     lineHeight: 24,
@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
   seeAllButton: {
     color: Theme.colors.purple[500],
     fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.caption,
     lineHeight: 16,
   },
 });

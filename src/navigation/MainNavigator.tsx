@@ -440,7 +440,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.overline,
+    fontSize: 11,
     includeFontPadding: false,
   },
 });

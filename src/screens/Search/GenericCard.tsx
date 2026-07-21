@@ -48,7 +48,7 @@ const GenericCard = (props: GenericCardProps) => {
     url,
     onPress,
     onHeartPress,
-    imageSize = 72,
+    imageSize = 75,
     containerHeight = 88,
     onBannerClick,
   } = props;

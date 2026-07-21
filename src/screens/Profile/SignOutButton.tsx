@@ -97,9 +97,9 @@ const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref
       >
         <Spacer spacing={16} />
         <Text style={styles.title}>{t('Sign out')}</Text>
-        <Spacer spacing={24} />
+        <Spacer spacing={16} />
         <Text style={styles.subtitle}>{t('Are you sure you want to sign out?')}</Text>
-        <Spacer spacing={24} />
+        <Spacer spacing={32} />
         <ButtonPair
           secondaryLabel={t('Cancel')}
           primaryLabel={t('Yes')}
@@ -123,13 +123,10 @@ const styles = StyleSheet.create({
   },
   container: { paddingHorizontal: 16 },
   indicator: {
-    marginTop: 16,
-    width: 48,
-    height: 4,
-    backgroundColor: Theme.colors.darkBlue[200],
+    height: 0,
   },
   title: {
-    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontFamily: Theme.fonts.fontFamily.extrabold,
     fontSize: Theme.fonts.fontSize.body1,
     color: Theme.colors.black,
   },
@@ -137,7 +134,7 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.black,
-  },
+  }, 
 });
 
 export default SignOutButton;

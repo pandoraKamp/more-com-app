@@ -350,7 +350,7 @@ const RecentlySearched = () => {
 const styles = StyleSheet.create({
   sectionHeader: {
     fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.caption,
     lineHeight: 24,
     color: Theme.colors.darkBlue[900],
   },

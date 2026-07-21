@@ -99,12 +99,12 @@ const SearchLandingScreen = () => {
           {selectedCountry === 'GR' && (
             <>
               <Text style={styles.title}>{t('Trending now')}</Text>
-              <Spacer spacing={8} />
+              <Spacer spacing={12} />
               <FilterChips />
             </>
           )}
           <Text style={styles.title}>{t('Browse categories')}</Text>
-          <Spacer spacing={8} />
+          <Spacer spacing={12} />
         </>
       );
     },
@@ -141,10 +141,7 @@ const SearchLandingScreen = () => {
             )
           }
         >
-          <Text
-            style={{ fontFamily: Theme.fonts.fontFamily.normal, color: Theme.colors.darkBlue[900] }}
-            numberOfLines={1}
-          >
+          <Text style={styles.venueTileTitle} numberOfLines={1}>
             {venue.name}
           </Text>
         </Pressable>
@@ -161,7 +158,7 @@ const SearchLandingScreen = () => {
             <>
               <Spacer spacing={16} />
               <Text style={styles.title}>{t('Special categories')}</Text>
-              <Spacer spacing={8} />
+              <Spacer spacing={12} />
               <View style={styles.tilesGrid}>
                 {searchTiles.ids.map((tileId) => {
                   const tile = searchTiles.byId[tileId];
@@ -172,7 +169,7 @@ const SearchLandingScreen = () => {
           ) : null}
           <Spacer spacing={24} />
           <Text style={styles.title}>{t('Browse venues')}</Text>
-          <Spacer spacing={8} />
+          <Spacer spacing={12} />
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -214,8 +211,8 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Theme.colors.grey[300] },
   title: {
     paddingLeft: 16,
-    fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.body2,
+    fontFamily: Theme.fonts.fontFamily.extrabold,
+    fontSize: Theme.fonts.fontSize.body1,
     color: Theme.colors.darkBlue[900],
     lineHeight: 24,
   },
@@ -264,6 +261,11 @@ const styles = StyleSheet.create({
     padding: 8,
     borderRadius: 8,
     marginRight: 8,
+  },
+  venueTileTitle: {
+    fontFamily: Theme.fonts.fontFamily.normal,
+    color: Theme.colors.darkBlue[900],
+    fontSize: Theme.fonts.fontSize.body2,
   },
 });
 

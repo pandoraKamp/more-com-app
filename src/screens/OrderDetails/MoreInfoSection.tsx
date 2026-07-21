@@ -81,7 +81,7 @@ const ReservationDateTime = ({ isLoading }: { isLoading: boolean }) => {
     <>
       <Text style={styles.footerText}>{t('Reservation date')}</Text>
       <Spacer spacing={2} />
-      <Text style={styles.normalText}>{dayjs(reservationDateTime).locale(language).format('DD MMM YYYY, HH:mm')}</Text>
+      <Text style={styles.semiboldText}>{dayjs(reservationDateTime).locale(language).format('DD MMM YYYY, HH:mm')}</Text>
     </>
   );
 };

@@ -60,6 +60,7 @@ const ReservationTerms = () => {
 
   return (
     <View style={styles.container}>
+      <Spacer spacing={16} />
       <Divider color={Theme.colors.grey[600]} />
       <Spacer spacing={20} />
       <RegisteredFieldView fieldName="merchantTerms">

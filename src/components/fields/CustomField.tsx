@@ -169,14 +169,14 @@ const createStyles = (
     prefix: {
       color: Theme.colors.darkBlue[900],
       fontFamily: Theme.fonts.fontFamily.normal,
-      fontSize: Theme.fonts.fontSize.body1,
+      fontSize: Theme.fonts.fontSize.body2,
       marginRight: 4,
     },
     input: {
       flex: 1,
       color: isDisabled ? Theme.colors.darkBlue[300] : Theme.colors.darkBlue[900],
       fontFamily: Theme.fonts.fontFamily.normal,
-      fontSize: Theme.fonts.fontSize.body1,
+      fontSize: Theme.fonts.fontSize.body2,
       ...Platform.select({
         ios: {
           paddingTop: 0,
@@ -187,12 +187,12 @@ const createStyles = (
     helper: {
       color: Theme.colors.red[500],
       fontFamily: Theme.fonts.fontFamily.normal,
-      fontSize: Theme.fonts.fontSize.caption,
+      fontSize: Theme.fonts.fontSize.overline,
     },
     placeholder: {
       color: errorText ? Theme.colors.red[500] : Theme.colors.darkBlue[300],
       fontFamily: Theme.fonts.fontFamily.normal,
-      fontSize: Theme.fonts.fontSize.body1,
+      fontSize: Theme.fonts.fontSize.body2,
     },
     placeholderStar: {
       color: Theme.colors.red[500],

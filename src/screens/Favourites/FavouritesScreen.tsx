@@ -1,6 +1,6 @@
 import { useT } from '@transifex/react';
 import { useCallback, useRef } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
@@ -15,7 +15,6 @@ import { mapFavourites } from '../../mappings/getFavourites';
 
 import GenericCard from '@screens/Search/GenericCard';
 import FavouritesEmptyState from './FavouritesEmptyState';
-import Header from './Header';
 import Spacer from '@components/Spacer';
 
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
@@ -112,7 +111,9 @@ const FavouritesScreen = ({ navigation }) => {
   return (
     <View style={[styles.screen, { paddingTop: top, paddingBottom: bottom }]}>
       <Spacer spacing={24} />
-      <Header title={t('Favourites')} canGoBack={false} isLoading={showSkeleton} />
+      <Text style={styles.title} numberOfLines={1}>
+        {t('Favourites')}
+      </Text>
       <Spacer spacing={24} />
       <FlatList
         ref={flatListRef}
@@ -134,6 +135,12 @@ const FavouritesScreen = ({ navigation }) => {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: Theme.colors.grey[200] },
+  title: {
+    paddingLeft: 16,
+    fontFamily: Theme.fonts.fontFamily.extrabold,
+    fontSize: Theme.fonts.fontSize.body1,
+    color: Theme.colors.darkBlue[900],
+  },
 });
 
 export default FavouritesScreen;

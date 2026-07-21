@@ -75,7 +75,7 @@ const ReservationOrderSummary = forwardRef<ActionSheetRef, Props>(({ onScrollToF
               <Text style={styles.total}>
                 {t('Total')}{' '}
                 <Text style={styles.totalNumber}>
-                  {total?.toFixed(2)} {currency}
+                  {total?.toFixed(2)}{currency}
                 </Text>
               </Text>
               <Pressable style={styles.toggle} onPress={handlePressToggle}>
@@ -164,18 +164,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   total: {
-    fontSize: Theme.fonts.fontSize.body1,
+    fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.semibold,
     color: Theme.colors.darkBlue[900],
   },
   totalNumber: {
     marginLeft: 4,
-    fontSize: Theme.fonts.fontSize.h7,
+    fontSize: Theme.fonts.fontSize.body1,
     fontFamily: Theme.fonts.fontFamily.extrabold,
     color: Theme.colors.darkBlue[900],
   },
   detailLabel: {
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.caption,
     fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.darkBlue[900],
   },

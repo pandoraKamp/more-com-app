@@ -148,7 +148,7 @@ const TicketFormField = ({ name, field, value, onChange, countryCodeValue, onCha
           baseStyle={{
             color: Theme.colors.darkBlue[900],
             fontFamily: Theme.fonts.fontFamily.normal,
-            fontSize: Theme.fonts.fontSize.body2,
+            fontSize: Theme.fonts.fontSize.caption,
           }}
         />
       </View>
@@ -213,6 +213,7 @@ const TicketFormField = ({ name, field, value, onChange, countryCodeValue, onCha
         helperText={errorText}
         autoComplete="tel-national"
         textContentType="telephoneNumber"
+        placeholder={t('Mobile')}
       />
     );
   }

@@ -165,7 +165,7 @@ const LocationSearchScreen = ({ navigation }: any) => {
     >
       <MoreIcons name={id === 3 ? 'hotel' : 'location-marker'} size={24} />
       <Spacer spacing={4} horizontal />
-      <Text style={styles.title}>{item.name}</Text>
+      <Text style={styles.locationTitle}>{item.name}</Text>
     </Pressable>
   );
 
@@ -230,11 +230,16 @@ const styles = StyleSheet.create({
   title: {
     color: Theme.colors.darkBlue[900],
     fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.caption,
     paddingLeft: 2,
   },
   sectionHeader: {
     color: Theme.colors.grey[700],
+    fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.caption,
+  },
+  locationTitle: {
+    color: Theme.colors.darkBlue[900],
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
   },

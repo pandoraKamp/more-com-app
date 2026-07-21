@@ -342,7 +342,11 @@ const OrderHistory = ({ navigation }) => {
 
   return (
     <Container>
-      <Header title={t('Orders')} canGoBack={false} isLoading={isInitialLoading} />
+      <Spacer spacing={24} />
+      <Text style={styles.title} numberOfLines={1}>
+        {t('Orders')}
+      </Text>
+      <Spacer spacing={24} />
       <OrdersSwitch
         selectedMode={selectedMode}
         onPastPress={() => onSwitchPress(ORDER_TYPES.PAST)}
@@ -409,6 +413,11 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  title: {
+    fontFamily: Theme.fonts.fontFamily.extrabold,
+    fontSize: Theme.fonts.fontSize.body1,
+    color: Theme.colors.darkBlue[900],
   },
 });
 

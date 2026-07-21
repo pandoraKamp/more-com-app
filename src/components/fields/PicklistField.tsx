@@ -99,7 +99,7 @@ const createStyles = (helperText: string, isEditable: boolean) =>
       left: 12,
       backgroundColor: Theme.colors.white,
       paddingHorizontal: 2,
-      fontSize: 12,
+      fontSize: Theme.fonts.fontSize.overline,
       color: Theme.colors.darkBlue[300],
       fontFamily: Theme.fonts.fontFamily.normal,
       zIndex: 1,
@@ -114,7 +114,7 @@ const createStyles = (helperText: string, isEditable: boolean) =>
       flex: 1,
       color: Theme.colors.darkBlue[900],
       fontFamily: Theme.fonts.fontFamily.normal,
-      fontSize: Theme.fonts.fontSize.body1,
+      fontSize: Theme.fonts.fontSize.body2,
     },
     placeholderText: {
       color: helperText && isEditable ? Theme.colors.red[500] : Theme.colors.darkBlue[300],
@@ -135,7 +135,7 @@ const createStyles = (helperText: string, isEditable: boolean) =>
     optionText: {
       color: Theme.colors.darkBlue[900],
       fontFamily: Theme.fonts.fontFamily.normal,
-      fontSize: Theme.fonts.fontSize.body1,
+      fontSize: Theme.fonts.fontSize.body2,
       lineHeight: 22,
     },
   });

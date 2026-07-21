@@ -213,13 +213,13 @@ const styles = StyleSheet.create({
   container: { paddingHorizontal: 16, paddingTop: 24 },
   title: {
     color: Theme.colors.darkBlue[900],
-    fontSize: Theme.fonts.fontSize.h7,
+    fontSize: Theme.fonts.fontSize.body1,
     fontFamily: Theme.fonts.fontFamily.extrabold,
     includeFontPadding: false,
   },
   subtitle: {
     color: Theme.colors.darkBlue[900],
-    fontSize: Theme.fonts.fontSize.body1,
+    fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.normal,
     includeFontPadding: false,
   },

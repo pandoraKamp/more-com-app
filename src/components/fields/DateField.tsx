@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     borderBottomColor: Theme.colors.grey[300],
   },
   dateModalAction: {
-    fontSize: Theme.fonts.fontSize.body1,
+    fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.darkBlue[900],
   },

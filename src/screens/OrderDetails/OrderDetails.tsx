@@ -213,13 +213,13 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.caption,
     color: Theme.colors.darkBlue[900],
     lineHeight: 16,
   },
   ticket: {
     fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.caption,
     color: Theme.colors.purple[500],
   },
   canceledContainer: {

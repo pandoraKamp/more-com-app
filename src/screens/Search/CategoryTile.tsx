@@ -43,13 +43,8 @@ const styles = StyleSheet.create({
   },
   tileTitle: {
     fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.body1,
+    fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
     maxWidth: 96,
-  },
-  tileSubtitle: {
-    fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.caption,
-    color: Theme.colors.purple[500],
-  },
+  }
 });

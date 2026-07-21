@@ -36,7 +36,7 @@ const MapScreenHeader = ({ onSearchPress }: MapScreenHeaderProps) => {
         />
       </View>
       <Spacer spacing={12} horizontal />
-      <TouchableOpacity style={styles.searchContainer} onPress={onSearchPress}>
+      <TouchableOpacity style={[styles.searchContainer, { height: 40 * fontScale }]} onPress={onSearchPress}>
         <MoreIcons name="search" size={24 * fontScale} color={Theme.colors.darkBlue[900]} />
         <Spacer spacing={4} horizontal />
         <Text style={styles.searchPlaceholder}>{t('Search anything ')}</Text>

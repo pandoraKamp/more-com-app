@@ -4,7 +4,7 @@ import { useT } from '@transifex/react';
 import { useFormContext } from 'react-hook-form';
 import { useNavigation } from '@react-navigation/native';
 
-import { useEventStore } from '@store';
+import { useEventStore, useUserStore } from '@store';
 import { getSelectedAreas } from '../../helpers/search';
 
 import Divider from '@components/Divider';
@@ -23,7 +23,8 @@ const LocationFilter = ({ onPress }) => {
   const selectedVenueIds = watch('selectedVenueIds');
   const selectedNearMe = watch('selectedNearMe');
   const selectedAreas = useMemo(() => getSelectedAreas(areas, venues), [areas, venues]);
-
+  const fontScale = useUserStore((state) => state.fontScale);
+  
   const onRegionPress = () => {
     navigation.navigate(SEARCH_ROUTES.REGION_SCREEN);
   };
@@ -83,7 +84,7 @@ const LocationFilter = ({ onPress }) => {
     <>
       <View>
         <Spacer spacing={8} />
-        <Pressable style={styles.inputContainer} onPress={onPress}>
+        <Pressable style={[styles.inputContainer, { height: 40 * fontScale }]} onPress={onPress}>
           <MoreIcons name="search" size={24} color={Theme.colors.darkBlue[900]} />
           <Spacer spacing={4} horizontal />
           <Text style={styles.input}>{t('Search location')}</Text>
@@ -154,13 +155,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 24,
     paddingHorizontal: 8,
-    paddingVertical: 4,
   },
   input: {
     color: Theme.colors.darkBlue[300],
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
-    paddingVertical: 0,
   },
   title: {
     color: Theme.colors.darkBlue[900],
@@ -187,7 +186,6 @@ const styles = StyleSheet.create({
     color: Theme.colors.darkBlue[900],
     fontSize: Theme.fonts.fontSize.body2,
     includeFontPadding: false,
-    lineHeight: 16,
     marginRight: 4,
   },
   row: { flexDirection: 'row', alignItems: 'center' },

@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
   indicator: { height: 0 },
   title: {
     color: Theme.colors.darkBlue[900],
-    fontSize: Theme.fonts.fontSize.h7,
+    fontSize: Theme.fonts.fontSize.body1,
     fontFamily: Theme.fonts.fontFamily.extrabold,
     includeFontPadding: false,
   },

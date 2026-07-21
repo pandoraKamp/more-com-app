@@ -38,7 +38,7 @@ const SearchBox = forwardRef<TextInput, SearchBoxProps>((props, ref) => {
             <Spacer spacing={12} horizontal />
           </>
         ) : null}
-        <View style={styles.inputContainer}>
+        <View style={[styles.inputContainer, { height: fontScale * 40 }]}>
           <IconButton name="search" size={24 * fontScale} color={Theme.colors.darkBlue[900]} />
           {Platform.OS === 'ios' ? <Spacer spacing={4} horizontal /> : null}
           <View style={{ flex: 1, justifyContent: 'space-between', flexDirection: 'row' }}>
@@ -73,10 +73,11 @@ const styles = StyleSheet.create({
   inputContainer: {
     backgroundColor: Theme.colors.white,
     flexDirection: 'row',
+    alignItems: 'center',
     borderColor: Theme.colors.darkBlue[300],
     borderWidth: 1,
     borderRadius: 24,
-    paddingHorizontal: 8,
+    paddingHorizontal: 12,
     paddingVertical: 4,
     flex: 1,
   },

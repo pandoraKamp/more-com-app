@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
   title: {
     color: Theme.colors.white,
     fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.caption,
+    fontSize: Theme.fonts.fontSize.overline,
     flexShrink: 1,
   },
 });

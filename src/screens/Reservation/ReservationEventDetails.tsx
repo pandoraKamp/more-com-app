@@ -100,19 +100,19 @@ const styles = StyleSheet.create({
   },
   eventName: {
     color: Theme.colors.darkBlue[900],
-    fontSize: Theme.fonts.fontSize.body1,
+    fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.semibold,
     includeFontPadding: false,
   },
   ticketText: {
     color: Theme.colors.darkBlue[900],
-    fontSize: Theme.fonts.fontSize.body1,
+    fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.normal,
     includeFontPadding: false,
   },
   ticketNoText: {
     color: Theme.colors.purple[500],
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.caption,
     fontFamily: Theme.fonts.fontFamily.semibold,
     includeFontPadding: false,
   },

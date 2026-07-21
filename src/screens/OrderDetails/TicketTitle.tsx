@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
   },
   ticketText: {
     fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.caption,
     color: Theme.colors.darkBlue[900],
   },
   simpleRow: {

@@ -61,7 +61,7 @@ const CategoryChips = (props: CategoryChipsProps) => {
         <FlatList
           keyExtractor={(item) => item}
           contentContainerStyle={{ paddingHorizontal: 16 }}
-          style={{ paddingBottom: 24 }}
+          style={{ paddingBottom: 16 }}
           data={menuItems}
           horizontal={true}
           renderItem={renderItem}

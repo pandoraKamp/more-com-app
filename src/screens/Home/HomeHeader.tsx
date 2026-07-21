@@ -111,8 +111,8 @@ const styles = StyleSheet.create({
   title: {
     flex: 1,
     paddingLeft: 16,
-    fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.h7,
+    fontFamily: Theme.fonts.fontFamily.extrabold,
+    fontSize: Theme.fonts.fontSize.body1,
     color: Theme.colors.black,
     lineHeight: 24
   },

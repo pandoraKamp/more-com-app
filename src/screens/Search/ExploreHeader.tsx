@@ -32,6 +32,7 @@ const ExploreHeader = React.memo((props: ExploreHeaderProps) => {
         </Text>
         <FiltersButton onPress={onPressFilters} style={styles.row} dotStyle={styles.dotMarker} />
       </View>
+      <Spacer spacing={20} />
       <CategoryChips isAllEvents={isAllEvents} categoryId={categoryId} />
       <Spacer spacing={24} />
     </View>
@@ -40,7 +41,7 @@ const ExploreHeader = React.memo((props: ExploreHeaderProps) => {
 
 const styles = StyleSheet.create({
   title: {
-    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontFamily: Theme.fonts.fontFamily.extrabold,
     fontSize: Theme.fonts.fontSize.body1,
     color: Theme.colors.darkBlue[900],
     maxWidth: '70%',

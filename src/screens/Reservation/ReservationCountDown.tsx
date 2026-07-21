@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
     borderColor: Theme.colors.orange[500],
     flexDirection: 'row',
     alignItems: 'center',
-    width: 78,
+    width: 75,
   },
   containerUrgent: {
     backgroundColor: Theme.colors.red[50],
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   },
   countdownText: {
     color: Theme.colors.orange[500],
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.caption,
     fontFamily: Theme.fonts.fontFamily.semibold,
     includeFontPadding: false,
   },
