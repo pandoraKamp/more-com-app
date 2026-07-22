@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   title: {
-    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontFamily: Theme.fonts.fontFamily.extrabold,
     fontSize: Theme.fonts.fontSize.body1,
   },
   subtitle: {

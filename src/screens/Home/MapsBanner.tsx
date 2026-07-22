@@ -88,7 +88,6 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.semibold,
     color: Theme.colors.purple[900],
     fontSize: Theme.fonts.fontSize.body2,
-    lineHeight: 16,
     zIndex: 1,
     position: 'absolute',
     backgroundColor: Theme.colors.white,

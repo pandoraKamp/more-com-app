@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
   },
   header: {
     fontSize: Theme.fonts.fontSize.body1,
-    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontFamily: Theme.fonts.fontFamily.extrabold,
     color: Theme.colors.darkBlue[900],
   },
   subtitle: {

@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { ActionSheetRef } from 'react-native-actions-sheet';
-import { Keyboard, RefreshControl, ScrollView, StyleSheet, TouchableWithoutFeedback, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet, TouchableWithoutFeedback, View } from 'react-native';
 
 import { getReservation } from '@api';
 import { useReservationStore } from '@store';
@@ -60,33 +60,38 @@ const ReservationForm = ({ summaryRef, screenHeight }: ReservationFormProps) => 
   return (
     <View style={styles.container}>
       <ReservationHeader />
-      <ScrollView
-        ref={scrollViewRef}
-        contentContainerStyle={{ paddingBottom: 16 }}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-        automaticallyAdjustKeyboardInsets
-        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />}
-        onScroll={(e) => {
-          scrollOffsetRef.current = e.nativeEvent.contentOffset.y;
-        }}
-        scrollEventThrottle={16}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'android' ? 'height' : undefined}
       >
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-          <View>
-            <ReservationEventDetails />
-            <ReservationContactDetails onDropdownOpen={onDropdownOpen} />
-            <ReservationTicketInformation ref={ticketInfoRef} />
-            <ReservationProducts />
-            <ReservationShipping />
-            <ReservationDonations />
-            <ReservationBilling />
-            <ReservationTerms />
-            <View style={{ height: 200 }} />
-          </View>
-        </TouchableWithoutFeedback>
-      </ScrollView>
+        <ScrollView
+          ref={scrollViewRef}
+          contentContainerStyle={{ paddingBottom: 16 }}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          automaticallyAdjustKeyboardInsets
+          refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />}
+          onScroll={(e) => {
+            scrollOffsetRef.current = e.nativeEvent.contentOffset.y;
+          }}
+          scrollEventThrottle={16}
+        >
+          <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+            <View>
+              <ReservationEventDetails />
+              <ReservationContactDetails onDropdownOpen={onDropdownOpen} />
+              <ReservationTicketInformation ref={ticketInfoRef} />
+              <ReservationProducts />
+              <ReservationShipping />
+              <ReservationDonations />
+              <ReservationBilling />
+              <ReservationTerms />
+              <View style={{ height: 200 }} />
+            </View>
+          </TouchableWithoutFeedback>
+        </ScrollView>
+      </KeyboardAvoidingView>
       <ReservationOrderSummary ref={summaryRef} onScrollToFirstError={scrollToFirstError} />
       <ReservationExpired visible={isExpired} />
     </View>

@@ -1,8 +1,6 @@
 import React, { useMemo, useCallback } from 'react';
-import { FlatList, View, StyleSheet, TouchableOpacity, Text } from 'react-native';
-import { useT } from '@transifex/react';
+import { FlatList, View, StyleSheet } from 'react-native';
 import Config from 'react-native-config';
-import { MoreIcons } from '@components/icons';
 
 import { useEventStore, useUserStore } from '@store';
 import { Theme } from '@theme';

@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
   title: {
     color: Theme.colors.darkBlue[500],
     fontSize: Theme.fonts.fontSize.body1,
-    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontFamily: Theme.fonts.fontFamily.extrabold,
     includeFontPadding: false,
     lineHeight: 18,
   },

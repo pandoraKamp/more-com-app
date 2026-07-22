@@ -57,12 +57,12 @@ const styles = StyleSheet.create({
     minHeight: 227,
   },
   bannerTitle: {
-    fontSize: Theme.fonts.fontSize.h6,
+    fontSize: Theme.fonts.fontSize.h7,
     fontFamily: Theme.fonts.fontFamily.semibold,
     color: Theme.colors.darkBlue[900],
   },
   bannerSubtitle: {
-    fontSize: Theme.fonts.fontSize.body1,
+    fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.darkBlue[900],
   },

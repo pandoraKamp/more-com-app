@@ -1,8 +1,8 @@
-import React, { forwardRef, useMemo, useRef, useState } from 'react';
+import React, { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import { useT } from '@transifex/react';
 import { useFormContext } from 'react-hook-form';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { Keyboard, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionSheetRef } from 'react-native-actions-sheet';
@@ -57,12 +57,29 @@ const ReservationOrderSummary = forwardRef<ActionSheetRef, Props>(({ onScrollToF
   const { getValues } = useFormContext<ReservationFormValues>();
   const deliveryMethod = getValues('deliveryMethodId');
 
+  // On Android with adjustResize, the view shrinks when the keyboard opens, lifting
+  // absolutely-positioned elements. We compensate by translating the sheet back down.
+  const kbOffset = useSharedValue(0);
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const show = Keyboard.addListener('keyboardDidShow', (e) => {
+      kbOffset.value = e.endCoordinates.height;
+    });
+    const hide = Keyboard.addListener('keyboardDidHide', () => {
+      kbOffset.value = 0;
+    });
+    return () => { show.remove(); hide.remove(); };
+  }, [kbOffset]);
+  const kbOffsetStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: kbOffset.value }],
+  }));
+
   const handlePressToggle = () => {
     hasToggled.current = true;
     toggle();
   };
   return (
-    <>
+    <Animated.View style={[styles.sheetWrapper, kbOffsetStyle]} pointerEvents="box-none">
       {/* Backdrop */}
       {isExpanded ? <Pressable style={styles.backdrop} onPress={collapse} /> : null}
       {/* Drawer — slides up above the bottom bar, peeks at header height when collapsed */}
@@ -110,11 +127,18 @@ const ReservationOrderSummary = forwardRef<ActionSheetRef, Props>(({ onScrollToF
       >
         <ReservationPaymentMethods onScrollToFirstError={onScrollToFirstError} onDismiss={collapse} />
       </Animated.View>
-    </>
+    </Animated.View>
   );
 });
 
 const styles = StyleSheet.create({
+  sheetWrapper: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
   backdrop: {
     position: 'absolute',
     top: -2000,

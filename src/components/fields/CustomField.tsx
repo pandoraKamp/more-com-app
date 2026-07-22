@@ -177,12 +177,8 @@ const createStyles = (
       color: isDisabled ? Theme.colors.darkBlue[300] : Theme.colors.darkBlue[900],
       fontFamily: Theme.fonts.fontFamily.normal,
       fontSize: Theme.fonts.fontSize.body2,
-      ...Platform.select({
-        ios: {
-          paddingTop: 0,
-          paddingBottom: 0,
-        },
-      }),
+      paddingTop: 0,
+      paddingBottom: 0,
     },
     helper: {
       color: Theme.colors.red[500],

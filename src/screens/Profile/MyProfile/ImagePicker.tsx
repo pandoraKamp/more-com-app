@@ -107,7 +107,7 @@ const ImagePicker = forwardRef<
       <ActionSheet ref={ref} gestureEnabled indicatorStyle={styles.indicator} onClose={onDismiss} useBottomSafeAreaPadding={false}>
         {showClearPhotoVerification ? (
           <View style={styles.container}>
-            <Spacer spacing={16} />
+            <Spacer spacing={8} />
             <Text style={styles.title}>{t('Remove photo')}</Text>
             <Spacer spacing={24} />
             <Text style={styles.subtitle}>{t('Are you sure you want to remove your photo?')}</Text>
@@ -123,7 +123,7 @@ const ImagePicker = forwardRef<
           </View>
         ) : (
           <View style={styles.container}>
-            <Spacer spacing={16} />
+            <Spacer spacing={8} />
             <Text style={styles.title}>{t('Edit profile photo')}</Text>
             <Spacer spacing={24} />
             <ImagePickerOption iconName="camera" title={t('Take a photo')} onPress={handleOpenCamera} />
@@ -145,22 +145,19 @@ const ImagePicker = forwardRef<
 
 const styles = StyleSheet.create({
   indicator: {
-    marginTop: 16,
-    width: 48,
-    height: 4,
-    backgroundColor: Theme.colors.darkBlue[200],
+    height: 0,
   },
   container: {
     paddingHorizontal: 16,
   },
   title: {
-    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontFamily: Theme.fonts.fontFamily.extrabold,
     fontSize: Theme.fonts.fontSize.body1,
     color: Theme.colors.black,
   },
   subtitle: {
     fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body1,
+    fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.black,
   },
 });
