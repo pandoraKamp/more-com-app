@@ -1,6 +1,6 @@
 import React, { forwardRef, useCallback, useState } from 'react';
-import { TouchableOpacity, StyleSheet, Text, View, Platform } from 'react-native';
-import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
+import { TouchableOpacity, StyleSheet, Text, View } from 'react-native';
+import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useT } from '@transifex/react';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import CookieManager from '@react-native-cookies/cookies';
@@ -10,6 +10,7 @@ import { useAuthStore, useEventStore, useNotificationsStore, useOrdersStore, use
 import { deleteFcmToken } from '@api';
 
 import Spacer from '@components/Spacer';
+import BottomSheet from '@components/BottomSheet';
 import ButtonPair from '@components/buttons/ButtonPair';
 import LoaderOverlay from '@components/LoaderOverlay';
 
@@ -31,49 +32,32 @@ const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref
   const { clearUserData } = useOrdersStore();
   const { isLoading, onDismiss, onPress } = props;
   const [isLogginOut, setIsLoggingOut] = useState(false);
+
   const onSignOut = useCallback(async () => {
-    // Dismiss the modal first
     setIsLoggingOut(true);
     onDismiss();
 
-    // Delete FCM token before logout so auth tokens are still valid for the request
     if (user?.id && fcmToken) {
       try {
         await deleteFcmToken({ userId: user.id, fcmToken: fcmToken });
       } catch (_) {}
     }
 
-    // Logout to set isAuthenticated = false and prevent any queries from triggering
     await logout();
 
-    // Clear cookies to prevent stale cookies
     try {
       await CookieManager.clearAll(true);
     } catch (e) {
       console.log('Error clearing cookies:', e);
     }
 
-    // Clear React Query cache to prevent stale user data
     queryClient.clear();
-
-    // Then clear all other state
     resetUserStore();
     setNotificationId(undefined);
     resetFavourites();
     clearUserData();
     setIsLoggingOut(false);
-    // Delete FCM token from backend
-  }, [
-    onDismiss,
-    logout,
-    resetUserStore,
-    setNotificationId,
-    resetFavourites,
-    clearUserData,
-    queryClient,
-    user,
-    fcmToken,
-  ]);
+  }, [onDismiss, logout, resetUserStore, setNotificationId, resetFavourites, clearUserData, queryClient, user, fcmToken]);
 
   return isLoading || !user ? (
     <SkeletonContent
@@ -87,16 +71,7 @@ const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref
       <TouchableOpacity onPress={onPress}>
         <Text style={styles.text}>{t('Sign out')}</Text>
       </TouchableOpacity>
-      <ActionSheet
-        ref={ref}
-        gestureEnabled
-        indicatorStyle={styles.indicator}
-        onClose={onDismiss}
-        containerStyle={styles.container}
-        useBottomSafeAreaPadding={false}
-      >
-        <Spacer spacing={16} />
-        <Text style={styles.title}>{t('Sign out')}</Text>
+      <BottomSheet ref={ref} title={t('Sign out')} onClose={onDismiss}>
         <Spacer spacing={16} />
         <Text style={styles.subtitle}>{t('Are you sure you want to sign out?')}</Text>
         <Spacer spacing={32} />
@@ -107,8 +82,7 @@ const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref
           onPrimaryPress={onSignOut}
           horizontal
         />
-        <Spacer spacing={Platform.OS === 'android' ? 0 : 48} />
-      </ActionSheet>
+      </BottomSheet>
       <LoaderOverlay visible={isLogginOut} />
     </View>
   );
@@ -121,20 +95,11 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.purple[500],
   },
-  container: { paddingHorizontal: 16 },
-  indicator: {
-    height: 0,
-  },
-  title: {
-    fontFamily: Theme.fonts.fontFamily.extrabold,
-    fontSize: Theme.fonts.fontSize.body1,
-    color: Theme.colors.black,
-  },
   subtitle: {
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.black,
-  }, 
+  },
 });
 
 export default SignOutButton;

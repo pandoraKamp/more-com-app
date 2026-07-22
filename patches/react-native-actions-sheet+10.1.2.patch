@@ -1,0 +1,38 @@
+diff --git a/node_modules/react-native-actions-sheet/dist/src/index.js b/node_modules/react-native-actions-sheet/dist/src/index.js
+index a5a1305..f731437 100644
+--- a/node_modules/react-native-actions-sheet/dist/src/index.js
++++ b/node_modules/react-native-actions-sheet/dist/src/index.js
+@@ -128,6 +128,7 @@ export default forwardRef(function ActionSheet(_a, ref) {
+     }), dimensions = _2[0], setDimensions = _2[1];
+     var dimensionsRef = useRef(dimensions);
+     dimensionsRef.current = dimensions;
++    var lastGoodLayoutRef = useRef(null);
+     var containerStyle = StyleSheet.flatten(props.containerStyle);
+     var providerId = useRef("$$-auto-".concat(sheetId, "-").concat(currentContext, "-provider"));
+     providerId.current = "$$-auto-".concat(sheetId, "-").concat(currentContext, "-provider");
+@@ -142,6 +143,10 @@ export default forwardRef(function ActionSheet(_a, ref) {
+             if (snapIndex !== undefined) {
+                 currentSnapIndex.current = snapIndex;
+             }
++            if (lastGoodLayoutRef.current) {
++                dimensionsRef.current = lastGoodLayoutRef.current;
++                setDimensions(lastGoodLayoutRef.current);
++            }
+             onBeforeShow === null || onBeforeShow === void 0 ? void 0 : onBeforeShow(data);
+         },
+         onContextUpdate: function () {
+@@ -1040,10 +1045,12 @@ export default forwardRef(function ActionSheet(_a, ref) {
+                   <Animated.View onLayout={function (event) {
+                 if (event.nativeEvent.layout.height < 10)
+                     return;
+-                setDimensions({
++                var _layout = {
+                     width: event.nativeEvent.layout.width,
+                     height: event.nativeEvent.layout.height,
+-                });
++                };
++                lastGoodLayoutRef.current = _layout;
++                setDimensions(_layout);
+             }} ref={rootViewContainerRef} pointerEvents={(props === null || props === void 0 ? void 0 : props.backgroundInteractionEnabled) ? 'box-none' : 'auto'} style={[
+                 styles.parentContainer,
+                 {

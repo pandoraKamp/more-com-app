@@ -1,9 +1,10 @@
 import { forwardRef } from 'react';
-import { Platform, StyleSheet, Text } from 'react-native';
-import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
+import { StyleSheet, Text } from 'react-native';
+import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useT } from '@transifex/react';
 
 import Spacer from '@components/Spacer';
+import BottomSheet from '@components/BottomSheet';
 import ButtonPair from '@components/buttons/ButtonPair';
 
 import { Theme } from '@theme';
@@ -20,16 +21,7 @@ const DeleteAccount = forwardRef<
   const t = useT();
 
   return (
-    <ActionSheet
-      ref={ref}
-      gestureEnabled
-      indicatorStyle={styles.indicator}
-      onClose={onDismiss}
-      containerStyle={styles.container}
-      useBottomSafeAreaPadding={false}
-    >
-      <Spacer spacing={16} />
-      <Text style={styles.title}>{t('Delete account')}</Text>
+    <BottomSheet ref={ref} title={t('Delete account')} onClose={onDismiss}>
       <Spacer spacing={16} />
       <Text style={styles.subtitle}>{t('Are you sure you want to delete your account?')}</Text>
       <Spacer spacing={24} />
@@ -41,24 +33,11 @@ const DeleteAccount = forwardRef<
         horizontal
         isLoading={isLoading}
       />
-      <Spacer spacing={Platform.OS === 'android' ? 32 : 48} />
-    </ActionSheet>
+    </BottomSheet>
   );
 });
 
 const styles = StyleSheet.create({
-  container: { paddingHorizontal: 16 },
-  indicator: {
-    marginTop: 16,
-    width: 48,
-    height: 4,
-    backgroundColor: Theme.colors.darkBlue[200],
-  },
-  title: {
-    fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.body1,
-    color: Theme.colors.black,
-  },
   subtitle: {
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,

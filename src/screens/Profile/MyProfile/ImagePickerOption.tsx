@@ -27,7 +27,6 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 8,
   },
   title: {
     fontFamily: Theme.fonts.fontFamily.normal,

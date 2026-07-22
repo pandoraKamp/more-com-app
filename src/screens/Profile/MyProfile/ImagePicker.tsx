@@ -1,6 +1,6 @@
 import React, { forwardRef, useCallback, useState } from 'react';
-import { View, Text, Alert, StyleSheet, Platform } from 'react-native';
-import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
+import { Text, Alert, StyleSheet } from 'react-native';
+import { ActionSheetRef } from 'react-native-actions-sheet';
 import { openSettings, RESULTS } from 'react-native-permissions';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
@@ -11,6 +11,7 @@ import { openCamera, openPhotoLibrary } from '../helpers/imagePickerUtils';
 
 import ImagePickerOption from './ImagePickerOption';
 import Spacer from '@components/Spacer';
+import BottomSheet from '@components/BottomSheet';
 import ButtonPair from '@components/buttons/ButtonPair';
 
 import { Theme } from '@theme';
@@ -103,58 +104,47 @@ const ImagePicker = forwardRef<
   };
 
   return (
-    <View style={{ width: '100%' }}>
-      <ActionSheet ref={ref} gestureEnabled indicatorStyle={styles.indicator} onClose={onDismiss} useBottomSafeAreaPadding={false}>
-        {showClearPhotoVerification ? (
-          <View style={styles.container}>
-            <Spacer spacing={8} />
-            <Text style={styles.title}>{t('Remove photo')}</Text>
-            <Spacer spacing={24} />
-            <Text style={styles.subtitle}>{t('Are you sure you want to remove your photo?')}</Text>
-            <Spacer spacing={24} />
-            <ButtonPair
-              secondaryLabel={t('Cancel')}
-              primaryLabel={t('Yes')}
-              onSecondaryPress={() => setShowClearVerification(false)}
-              onPrimaryPress={clearPhotoVerification}
-              horizontal
-            />
-            <Spacer spacing={Platform.OS === 'ios' ? 48 : 32} />
-          </View>
-        ) : (
-          <View style={styles.container}>
-            <Spacer spacing={8} />
-            <Text style={styles.title}>{t('Edit profile photo')}</Text>
-            <Spacer spacing={24} />
-            <ImagePickerOption iconName="camera" title={t('Take a photo')} onPress={handleOpenCamera} />
-            <Spacer spacing={8} />
-            <ImagePickerOption iconName="images" title={t('Select from library')} onPress={handleOpenPhotoLibrary} />
-            {profilePhoto ? (
-              <>
-                <Spacer spacing={8} />
-                <ImagePickerOption iconName="xmark-circle" title={t('Remove photo')} onPress={handleClearPhoto} />
-              </>
-            ) : null}
-            <Spacer spacing={24} />
-          </View>
-        )}
-      </ActionSheet>
-    </View>
+    <BottomSheet
+      ref={ref}
+      title={showClearPhotoVerification ? t('Remove photo') : t('Edit profile photo')}
+onClose={onDismiss}
+    >
+      {showClearPhotoVerification ? (
+        <>
+          <Spacer spacing={16} />
+          <Text style={styles.subtitle}>{t('Are you sure you want to remove your photo?')}</Text>
+          <Spacer spacing={16} />
+          <ButtonPair
+            secondaryLabel={t('Cancel')}
+            primaryLabel={t('Yes')}
+            onSecondaryPress={() => setShowClearVerification(false)}
+            onPrimaryPress={clearPhotoVerification}
+            horizontal
+          />
+        </>
+      ) : (
+        <>
+          <Spacer spacing={16} />
+          <Spacer spacing={8} />
+          <ImagePickerOption iconName="camera" title={t('Take a photo')} onPress={handleOpenCamera} />
+          <Spacer spacing={8} />
+          <Spacer spacing={8} />
+          <ImagePickerOption iconName="images" title={t('Select from library')} onPress={handleOpenPhotoLibrary} />
+          <Spacer spacing={8} />
+          {profilePhoto ? (
+            <>
+              <Spacer spacing={8} />
+              <ImagePickerOption iconName="xmark-circle" title={t('Remove photo')} onPress={handleClearPhoto} />
+              <Spacer spacing={8} />
+            </>
+          ) : null}
+        </>
+      )}
+    </BottomSheet>
   );
 });
 
 const styles = StyleSheet.create({
-  indicator: {
-    height: 0,
-  },
-  container: {
-    paddingHorizontal: 16,
-  },
-  title: {
-    fontFamily: Theme.fonts.fontFamily.extrabold,
-    fontSize: Theme.fonts.fontSize.body1,
-    color: Theme.colors.black,
-  },
   subtitle: {
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,

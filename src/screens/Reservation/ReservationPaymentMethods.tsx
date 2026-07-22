@@ -2,8 +2,8 @@ import React, { useRef, useState } from 'react';
 import { useT } from '@transifex/react';
 import { useFormContext } from 'react-hook-form';
 import { useMutation } from '@tanstack/react-query';
-import { StyleSheet, Text, View } from 'react-native';
-import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
+import { StyleSheet, Text } from 'react-native';
+import { ActionSheetRef } from 'react-native-actions-sheet';
 
 import { updateUser } from '@api';
 import { useReservationStore, useUserStore } from '@store';
@@ -12,6 +12,7 @@ import { collectAmkaErrors } from './ticketPersonUtils';
 import { FinalizeErrorCode, useSubmitReservation } from '../../hooks/useSubmitReservation';
 
 import Spacer from '@components/Spacer';
+import BottomSheet from '@components/BottomSheet';
 import { PrimaryButton } from '@components/buttons';
 import ButtonPair from '@components/buttons/ButtonPair';
 import SecondaryButton from '@components/buttons/SecondaryButton';
@@ -75,7 +76,6 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
     setSelectedPaymentMethod(paymentMethod);
     handleSubmit(
       (values) => {
-        // AMKA duplicate + kids ticket age cap
         const amkaErrors = collectAmkaErrors(tickets ?? [], ticketPersonData, ticketPersonFormFields ?? [], {
           amkaNotMinor: t('This AMKA does not meet the age requirement for a kids ticket (under 16).'),
           amkaDuplicate: t('The same AMKA cannot be used for more than one ticket.'),
@@ -135,7 +135,6 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
           } else if (finalizeError.errorCode === FinalizeErrorCode.OlympiacosAccessDenied) {
             olympiacosAccessSheetRef.current?.show();
           } else if (!isProductsUpdated) {
-            // product errors are handled by the products-updated sheet; only show generic for others
             errorSheetRef.current?.show();
           }
         });
@@ -175,53 +174,42 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
         onDismiss={() => setTimeout(() => handleSubmitButton(selectedPaymentMethod), 300)}
       />
       <ReservationProductsUpdatedSheet visible={isProductsUpdated} onDismiss={clearProductsUpdated} />
-      <ReservationOlympiacosAccessSheet ref={olympiacosAccessSheetRef}/>
-      <ActionSheet ref={ref}>
-        <View style={styles.container}>
-          <Text style={styles.title}>{t('Book now & pay later')}</Text>
-          <Spacer spacing={24} />
-          <Text style={styles.subtitle}>{t('Payment should be completed before your reservation expires.')}</Text>
-          <Spacer spacing={24} />
-          <PrimaryButton
-            primaryLabel={t('Pay now')}
-            onPress={() => handlePressSubmit('smart')}
-            isLoading={isSubmittingReservation}
-            isDisabled={isSubmittingReservation}
-          />
-          {alternativePaymentMethods?.map((method: PaymentMethod) => {
-            const button = BUTTON_MAPPER[method.name];
-            return (
-              <React.Fragment key={method.type}>
-                <Spacer spacing={16} />
-                <SecondaryButton
-                  label={button?.label ?? method.name}
-                  image={button?.image}
-                  onPress={() => handlePressSubmit(method?.name)}
-                  outline={true}
-                  isDisabled={isSubmittingReservation}
-                />
-              </React.Fragment>
-            );
-          })}
-        </View>
-      </ActionSheet>
+      <ReservationOlympiacosAccessSheet ref={olympiacosAccessSheetRef} />
+      <BottomSheet ref={ref} title={t('Book now & pay later')}>
+        <Spacer spacing={24} />
+        <Text style={styles.subtitle}>{t('Payment should be completed before your reservation expires.')}</Text>
+        <Spacer spacing={24} />
+        <PrimaryButton
+          primaryLabel={t('Pay now')}
+          onPress={() => handlePressSubmit('smart')}
+          isLoading={isSubmittingReservation}
+          isDisabled={isSubmittingReservation}
+        />
+        {alternativePaymentMethods?.map((method: PaymentMethod) => {
+          const button = BUTTON_MAPPER[method.name];
+          return (
+            <React.Fragment key={method.type}>
+              <Spacer spacing={16} />
+              <SecondaryButton
+                label={button?.label ?? method.name}
+                image={button?.image}
+                onPress={() => handlePressSubmit(method?.name)}
+                outline={true}
+                isDisabled={isSubmittingReservation}
+              />
+            </React.Fragment>
+          );
+        })}
+      </BottomSheet>
     </>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { paddingHorizontal: 16, paddingTop: 24 },
-  title: {
-    color: Theme.colors.darkBlue[900],
-    fontSize: Theme.fonts.fontSize.body1,
-    fontFamily: Theme.fonts.fontFamily.extrabold,
-    includeFontPadding: false,
-  },
   subtitle: {
     color: Theme.colors.darkBlue[900],
     fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.normal,
-    includeFontPadding: false,
   },
 });
 

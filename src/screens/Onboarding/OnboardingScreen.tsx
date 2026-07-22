@@ -76,7 +76,6 @@ const OnboardingScreen = ({ navigation }) => {
             gestureEnabled={false}
             closable={false}
             defaultOverlayOpacity={0}
-            snapPoints={[100]}
             useBottomSafeAreaPadding={false}
             onClose={handleActionSheetClose}
           >

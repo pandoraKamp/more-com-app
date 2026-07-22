@@ -1,12 +1,13 @@
 import { useCallback, useState } from 'react';
 import { useT } from '@transifex/react';
-import { View, StyleSheet, Text, useWindowDimensions, Pressable, Linking } from 'react-native';
+import { View, StyleSheet, Text, Pressable, Linking } from 'react-native';
 
 import Config from 'react-native-config';
 import { useUserStore } from '@store';
 
 import { PrimaryButton } from '@components/buttons';
 import Spacer from '@components/Spacer';
+import ActionSheetContent from '@components/ActionSheetContent';
 import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
@@ -34,8 +35,7 @@ const Terms = () => {
 
   return (
     <View style={styles.containerWrapper}>
-      <View style={styles.container}>
-        <Text style={styles.header}>{t('Terms & Privacy')}</Text>
+      <ActionSheetContent title={t('Terms & Privacy')}>
         <Spacer spacing={16} />
         <Text style={styles.subtitle}>{t('Before you start exploring, please confirm the following:')}</Text>
         <Spacer spacing={16} />
@@ -58,7 +58,7 @@ const Terms = () => {
             {'.'}
           </Text>
         </Pressable>
-      </View>
+      </ActionSheetContent>
       <View style={styles.buttonContainer}>
         <PrimaryButton primaryLabel={t('Done')} onPress={onButtonPress} isDisabled={!isSelected} />
       </View>
@@ -72,17 +72,6 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
     overflow: 'hidden',
-  },
-  container: {
-    backgroundColor: Theme.colors.white,
-    paddingHorizontal: 16,
-    paddingTop: 32,
-    paddingBottom: 16,
-  },
-  header: {
-    fontSize: Theme.fonts.fontSize.body1,
-    fontFamily: Theme.fonts.fontFamily.extrabold,
-    color: Theme.colors.darkBlue[900],
   },
   subtitle: {
     fontSize: Theme.fonts.fontSize.body2,
