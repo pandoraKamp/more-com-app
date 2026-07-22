@@ -27,13 +27,20 @@ const ReservationShipping = () => {
   const canCollectOnSite = cartProducts.length > 0 && cartProducts.every((p) => p.canBeCollectedOnSite);
 
   useEffect(() => {
-    setShippingFee(calculateShippingFee(cartProducts, 'GR'));
-    if (canCollectOnSite) {
-      setValue('deliveryMethodId', DeliveryMethod.Collect);
-    } else {
+    if (canShip) {
       setValue('deliveryMethodId', DeliveryMethod.Ship);
+    } else {
+      setValue('deliveryMethodId', DeliveryMethod.Collect);
     }
   }, [cartProducts, canShip, canCollectOnSite]);
+
+  useEffect(() => {
+    if (deliveryMethodId === DeliveryMethod.Ship) {
+      setShippingFee(calculateShippingFee(cartProducts, 'GR'));
+    } else {
+      setShippingFee(0);
+    }
+  }, [deliveryMethodId, cartProducts]);
 
   if (!cartProducts || products.length === 0) {
     return null;
