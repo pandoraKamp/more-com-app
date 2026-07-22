@@ -356,13 +356,13 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.caption,
     color: Theme.colors.darkBlue[900],
     includeFontPadding: false,
   },
   subtitle: {
     fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.caption,
     lineHeight: 18,
     color: Theme.colors.darkBlue[900],
     includeFontPadding: false,

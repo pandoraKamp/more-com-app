@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
   barcodeText: {
     marginTop: 8,
     fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.caption,
     color: Theme.colors.darkBlue[900],
     lineHeight: 16,
     top: -10,

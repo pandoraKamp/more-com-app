@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
   },
   whiteText: {
     fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.caption,
+    fontSize: Theme.fonts.fontSize.overline,
     color: Theme.colors.white,
   },
 });
