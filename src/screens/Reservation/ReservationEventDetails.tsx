@@ -52,7 +52,7 @@ const ReservationEventDetails = () => {
           <Spacer spacing={8} horizontal />
           <View style={{ flex: 1 }}>
             <Pressable onPress={handlePress}>
-              <Text style={styles.eventName}>{eventName}</Text>
+              <Text style={styles.eventName} numberOfLines={2}>{eventName}</Text>
             </Pressable>
             <View style={{ flexGrow: 1 }} />
             <OrderListItemRow title={formatDate(dayjs(eventDate), 'D MMM YYYY, HH:mm')} icon={'calendar'} />
