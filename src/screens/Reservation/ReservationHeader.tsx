@@ -1,6 +1,6 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useNavigation } from '@react-navigation/native';
-import { StyleSheet, Text, View } from 'react-native';
+import { BackHandler, StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
 import Config from 'react-native-config';
 import { ActionSheetRef } from 'react-native-actions-sheet';
@@ -23,6 +23,14 @@ const ReservationHeader = () => {
   const onBackPress = () => {
     ref?.current?.show();
   };
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      ref?.current?.show();
+      return true;
+    });
+    return () => subscription.remove();
+  }, []);
 
   const onPrimaryPress = () => {
     ref?.current?.hide();
