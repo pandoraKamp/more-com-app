@@ -47,7 +47,7 @@ const PhoneField = ({
         onSelect={(item) => onChangeCountryCode(item.prefix)}
         onDropdownOpen={onDropdownOpen}
       />
-      <Spacer spacing={8} horizontal />
+      <Spacer spacing={16} horizontal />
       <CustomField
         style={{ flex: 1 }}
         label={label}

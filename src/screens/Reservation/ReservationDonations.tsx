@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Image, Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, Linking, StyleSheet, Text, Pressable, View, useWindowDimensions } from 'react-native';
 import RenderHTML from 'react-native-render-html';
 import { useT } from '@transifex/react';
 
@@ -12,6 +12,7 @@ import CustomField from '@components/fields/CustomField';
 import { Theme } from '@theme';
 
 const ReservationDonations = () => {
+  const { width } = useWindowDimensions();
   const t = useT();
   const donationCampaign = useReservationStore((state) => state.reservationData?.donationCampaign);
   const tickets = useReservationStore((state) => state.tickets);
@@ -68,7 +69,6 @@ const ReservationDonations = () => {
     setEditingValue(null);
     setErrorText('');
     if (amountFromStore - stepAmount < minAmount || amountFromStore - stepAmount > maxAmount) {
-
       setErrorText(
         `${t('Donation amount must be between ')}${formatValue(minAmount)}${t(' and ')}${formatValue(maxAmount)}`,
       );
@@ -97,6 +97,7 @@ const ReservationDonations = () => {
 
   return (
     <View style={styles.container}>
+      <Spacer spacing={24} />
       <Text style={styles.sectionTitle}>{t('Additional Items')}</Text>
       <Spacer spacing={16} />
       <View style={styles.card}>
@@ -114,6 +115,7 @@ const ReservationDonations = () => {
             <Text style={styles.title}>{donationCampaign.title}</Text>
             {!!donationCampaign.description ? (
               <RenderHTML
+                contentWidth={width}
                 source={{ html: donationCampaign.description }}
                 baseStyle={{
                   color: Theme.colors.darkBlue[900],
@@ -151,28 +153,33 @@ const ReservationDonations = () => {
             helperText={errorText}
           />
           <Spacer spacing={20} horizontal />
-          <TouchableOpacity
-            style={[styles.stepButton, (disabled || amountFromStore <= 0) && styles.stepButtonDisabled]}
+          <Pressable
+            style={({ pressed }) => [
+              styles.stepButton,
+              pressed && styles.pressedStepButton,
+              (disabled || amountFromStore <= 0) && styles.stepButtonDisabled,
+            ]}
             onPress={handleDecrement}
             disabled={disabled || amountFromStore <= 0}
-            activeOpacity={0.7}
           >
             <Text style={[styles.stepButtonText, (disabled || amountFromStore <= 0) && styles.stepButtonTextDisabled]}>
               {'\u2212'}
             </Text>
-          </TouchableOpacity>
+          </Pressable>
           <Spacer spacing={16} horizontal />
-          <TouchableOpacity
-            style={[styles.stepButton, disabled && styles.stepButtonDisabled]}
+          <Pressable
+            style={({ pressed }) => [
+              styles.stepButton,
+              pressed && styles.pressedStepButton,
+              disabled && styles.stepButtonDisabled,
+            ]}
             onPress={handleIncrement}
             disabled={disabled}
-            activeOpacity={0.7}
           >
             <Text style={[styles.stepButtonText, disabled && styles.stepButtonTextDisabled]}>+</Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </View>
-      <Spacer spacing={24} />
     </View>
   );
 };
@@ -256,6 +263,9 @@ const styles = StyleSheet.create({
     backgroundColor: Theme.colors.white,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  pressedStepButton: {
+    backgroundColor: Theme.colors.grey[300],
   },
   stepButtonDisabled: {
     borderColor: Theme.colors.grey[600],

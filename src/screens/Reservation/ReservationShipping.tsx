@@ -42,7 +42,7 @@ const ReservationShipping = () => {
     }
   }, [deliveryMethodId, cartProducts]);
 
-  if (!cartProducts || products.length === 0) {
+  if (!cartProducts || cartProducts.length === 0 || products.length === 0) {
     return null;
   }
 
@@ -60,6 +60,7 @@ const ReservationShipping = () => {
     <>
       {canShip && canCollectOnSite ? (
         <View style={styles.container}>
+          <Spacer spacing={24} />
           <Text style={styles.title}>{t('Delivery method')}</Text>
           <Spacer spacing={16} />
           <View style={styles.deliveryContainer}>
@@ -87,12 +88,12 @@ const ReservationShipping = () => {
       ) : null}
       {canShip && !canCollectOnSite ? (
         <View style={styles.container}>
+          <Spacer spacing={24} />
           <Text style={styles.title}>{t('Shipping Address')}</Text>
           <Spacer spacing={16} />
           <ShippingFields />
         </View>
       ) : null}
-      <Spacer spacing={24} />
     </>
   );
 };

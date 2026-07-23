@@ -161,6 +161,7 @@ const ReservationBilling = () => {
 
   return (
     <View style={styles.container}>
+      <Spacer spacing={24} />
       <Text style={styles.title}>{t('Billing')}</Text>
       <Spacer spacing={16} />
       <View style={styles.radioGroup}>
@@ -279,7 +280,6 @@ const ReservationBilling = () => {
           </>
         )}
       </View>
-      <Spacer spacing={16} />
       <LoaderOverlay visible={isPending} />
     </View>
   );

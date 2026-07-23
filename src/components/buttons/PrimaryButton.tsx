@@ -80,6 +80,7 @@ const createStyles = (mode: ColorSchemeName, isDisabled: boolean) =>
       flexDirection: 'row',
       justifyContent: 'center',
       width: '100%',
+      height: 48
     },
     containerFitContent: {
       backgroundColor: isDisabled ? Theme.colors.darkBlue[50] : Theme.colors.purple[500],

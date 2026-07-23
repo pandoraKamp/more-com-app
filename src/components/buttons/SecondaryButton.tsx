@@ -69,11 +69,13 @@ const createStyles = (isDisabled: boolean) =>
   StyleSheet.create({
     container: {
       width: '100%',
+      
     },
     containerFitContent: {
       alignSelf: 'center',
     },
     innerContainer: {
+      height: 48,
       paddingVertical: 10,
       paddingHorizontal: 16,
       borderRadius: 24,

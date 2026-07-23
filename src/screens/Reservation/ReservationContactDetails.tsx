@@ -122,7 +122,6 @@ const ReservationContactDetails = ({ onDropdownOpen }: { onDropdownOpen?: (y: nu
           <Spacer spacing={8} horizontal />
           <Text style={{ flex: 1 }}>{t('Save info to my user account.')}</Text>
         </Pressable>
-        <Spacer spacing={24} />
       </View>
     );
   }
@@ -134,7 +133,6 @@ const ReservationContactDetails = ({ onDropdownOpen }: { onDropdownOpen?: (y: nu
       <ContactDetails icon="envelope" label={emailAddress ?? ''} />
       <Spacer spacing={4} />
       <ContactDetails icon="phone" label={`+${phoneNumber}`} />
-      <Spacer spacing={24} />
     </View>
   );
 };

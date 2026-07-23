@@ -65,7 +65,7 @@ const ReservationTerms = () => {
       <Spacer spacing={20} />
       <RegisteredFieldView fieldName="merchantTerms">
         {terms.map((term) => {
-          const html = term.isMandatory ? `${term.text}<span class="mandatory"> *</span>` : term.text;
+          const html = term.isMandatory ? `${term.text}<span class="mandatory">*</span>` : term.text;
           return (
             <React.Fragment key={term.id}>
               <MerchantTermField termId={term.id} html={html} isMandatory={term.isMandatory} />

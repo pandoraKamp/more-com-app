@@ -33,7 +33,7 @@ const CheckboxField: React.FC<CheckboxFieldProps> = ({ content, helperText, valu
         <RenderHTML
           contentWidth={contentWidth}
           source={{
-            html: required ? content.replace(/(<\/\w+>)\s*$/, `<span> *</span>$1`) : content,
+            html: required ? content.replace(/(<\/\w+>)\s*$/, `<span>*</span>$1`) : content,
           }}
           baseStyle={{
             color: Theme.colors.darkBlue[900],

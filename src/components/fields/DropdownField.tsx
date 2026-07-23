@@ -112,7 +112,7 @@ const DropdownField = ({
 const createStyles = (helperText?: string) =>
   StyleSheet.create({
     inputContainer: {
-      height: 40,
+      height: 48,
       borderWidth: 1,
       borderColor: helperText ? Theme.colors.red[500] : Theme.colors.darkBlue[300],
       borderRadius: 8,

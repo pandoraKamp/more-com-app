@@ -130,12 +130,12 @@ const createStyles = (
 ) =>
   StyleSheet.create({
     container: {
-      height: errorText ? 66 : height ?? 40,
+      minHeight: height ?? 48,
     },
     floatingLabel: {
       position: 'absolute',
       top: -10,
-      left: 12,
+      left: 10,
       backgroundColor: Theme.colors.white,
       paddingHorizontal: 2,
       fontSize: 12,
@@ -149,7 +149,7 @@ const createStyles = (
       zIndex: 1,
     },
     inputContainer: {
-      height: height ?? 40,
+      height: height ?? 48,
       borderWidth: 1,
       borderColor:
         errorText && !isDisabled

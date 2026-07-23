@@ -111,6 +111,7 @@ const ReservationTicketInformation = forwardRef((_, ref) => {
 
   return (
     <RegisteredFieldView fieldName="ticketPersonData" style={styles.container}>
+      <Spacer spacing={24} />
       <Text style={styles.title}>{t('Ticket Information')}</Text>
       <Spacer spacing={16} />
       {tickets.map((ticket, index) => {
@@ -190,7 +191,6 @@ const ReservationTicketInformation = forwardRef((_, ref) => {
           </React.Fragment>
         );
       })}
-      <Spacer spacing={24} />
     </RegisteredFieldView>
   );
 });

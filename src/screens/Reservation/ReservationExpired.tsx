@@ -80,14 +80,14 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   title: {
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.h7,
     fontFamily: Theme.fonts.fontFamily.extrabold,
     color: Theme.colors.darkBlue[900],
     lineHeight: 24,
     textAlign: 'center',
   },
   subtitle: {
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.body1,
     fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.darkBlue[700],
     textAlign: 'center',

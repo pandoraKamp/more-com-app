@@ -18,7 +18,7 @@ const DonationSection = ({ donationAmount, currency }: DonationSectionProps) => 
   return (
     <>
       <Spacer spacing={16} />
-      <Divider />
+      <Divider color={Theme.colors.grey[600]}/>
       <Spacer spacing={16} />
       <Text style={styles.sectionLabel}>{t('Donation amount')}</Text>
       <Spacer spacing={4} />

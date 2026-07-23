@@ -1,14 +1,26 @@
-import { Theme } from '@theme';
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 
-const Divider = ({ color }: { color?: string }) => {
-  return <View style={[styles.container, { borderBottomColor: color ?? Theme.colors.grey[500] }]}></View>;
+import { Theme } from '@theme';
+
+const Divider = ({ color, fullWidth }: { color?: string; fullWidth?: boolean }) => {
+  return (
+    <View
+      style={[
+        styles.container,
+        { borderBottomColor: color ?? Theme.colors.grey[500] },
+        fullWidth && styles.fullWidth,
+      ]}
+    ></View>
+  );
 };
 
 const styles = StyleSheet.create({
   container: {
     borderBottomWidth: 1,
+  },
+  fullWidth: {
+    marginHorizontal: -32,
   },
 });
 

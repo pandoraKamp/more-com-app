@@ -1,7 +1,7 @@
 import React, { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import { useT } from '@transifex/react';
 import { useFormContext } from 'react-hook-form';
-import { Keyboard, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -57,21 +57,17 @@ const ReservationOrderSummary = forwardRef<ActionSheetRef, Props>(({ onScrollToF
   const { getValues } = useFormContext<ReservationFormValues>();
   const deliveryMethod = getValues('deliveryMethodId');
 
-  // On Android with adjustResize, the view shrinks when the keyboard opens, lifting
-  // absolutely-positioned elements. We compensate by translating the sheet back down.
-  const kbOffset = useSharedValue(0);
+  // On Android, edge-to-edge (setDecorFitsSystemWindows=false) causes the RN view to shrink
+  // when the keyboard opens via WindowInsetsCompat, regardless of windowSoftInputMode.
+  // We track the window height shrinkage and translate the sheet back down to compensate.
+  const { height: windowHeight } = useWindowDimensions();
+  const baseWindowHeight = useRef(windowHeight);
+  const kbCompensation = useSharedValue(0);
   useEffect(() => {
-    if (Platform.OS !== 'android') return;
-    const show = Keyboard.addListener('keyboardDidShow', (e) => {
-      kbOffset.value = e.endCoordinates.height;
-    });
-    const hide = Keyboard.addListener('keyboardDidHide', () => {
-      kbOffset.value = 0;
-    });
-    return () => { show.remove(); hide.remove(); };
-  }, [kbOffset]);
-  const kbOffsetStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: kbOffset.value }],
+    kbCompensation.value = Math.max(0, baseWindowHeight.current - windowHeight);
+  }, [windowHeight, kbCompensation]);
+  const kbCompensationStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: kbCompensation.value }],
   }));
 
   const handlePressToggle = () => {
@@ -79,7 +75,7 @@ const ReservationOrderSummary = forwardRef<ActionSheetRef, Props>(({ onScrollToF
     toggle();
   };
   return (
-    <Animated.View style={[styles.sheetWrapper, kbOffsetStyle]} pointerEvents="box-none">
+    <Animated.View style={[styles.sheetWrapper, kbCompensationStyle]} pointerEvents="box-none">
       {/* Backdrop */}
       {isExpanded ? <Pressable style={styles.backdrop} onPress={collapse} /> : null}
       {/* Drawer — slides up above the bottom bar, peeks at header height when collapsed */}
@@ -101,7 +97,8 @@ const ReservationOrderSummary = forwardRef<ActionSheetRef, Props>(({ onScrollToF
                   autoPlay={hasToggled.current}
                   loop={false}
                   source={isExpanded ? expand_anim : collapse_anim}
-                  style={{ top: isExpanded ? -4 : 6, right: -8, left: 0, bottom: -8, width: 32, height: 32 }}
+                  progress={hasToggled.current ? undefined : 1}
+                  style={{ top: isExpanded ? -4 : 6, right: -8, left: 0, bottom: -8, width: 42, height: 42 }}
                 />
               </Pressable>
             </View>
@@ -113,10 +110,10 @@ const ReservationOrderSummary = forwardRef<ActionSheetRef, Props>(({ onScrollToF
             <ProductSummarySection products={cartProducts} currency={currency} onQuantityChange={setOptionQuantity} />
           ) : null}
           {donationAmount ? <DonationSection donationAmount={donationAmount} currency={currency} /> : null}
-          {canShip ? <ShippingSection shippingFee={shippingFee} currency={currency} /> : null}
-          {deliveryMethod === DeliveryMethod.Collect ? <CollectSection /> : null}
+          {canShip && deliveryMethod === DeliveryMethod.Ship ? <ShippingSection shippingFee={shippingFee} currency={currency} /> : null}
+          {cartProducts.length > 0 && deliveryMethod === DeliveryMethod.Collect ? <CollectSection /> : null}
           <Spacer spacing={16} />
-          <Divider />
+          <Divider fullWidth color={Theme.colors.grey[600]}/>
           <Spacer spacing={16} />
         </ScrollView>
       </Animated.View>

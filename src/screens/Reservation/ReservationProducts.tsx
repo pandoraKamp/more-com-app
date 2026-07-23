@@ -19,6 +19,7 @@ const ReservationProducts = () => {
 
   return (
     <View>
+      <Spacer spacing={24} />
       <View style={styles.header}>
         <Text style={styles.title}>{t('Products')}</Text>
         <Spacer spacing={2} />
@@ -40,7 +41,6 @@ const ReservationProducts = () => {
         ItemSeparatorComponent={() => <Spacer spacing={16} horizontal />}
         bounces={products.length > 1}
       />
-      <Spacer spacing={24} />
     </View>
   );
 };

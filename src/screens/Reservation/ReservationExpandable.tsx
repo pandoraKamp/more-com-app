@@ -1,5 +1,5 @@
 import React, { ReactNode, useEffect, useRef, useState } from 'react';
-import { Animated, LayoutChangeEvent, StyleSheet, Text, Pressable, View } from 'react-native';
+import { Animated, LayoutChangeEvent, StyleSheet, Text, Pressable, View, Platform } from 'react-native';
 
 import { Theme } from '@theme';
 import { MoreIcons } from '@components/icons';
@@ -103,7 +103,7 @@ const ReservationExpandable = (props: ReservationExpandableProps) => {
                   />
                 </View>
               </View>
-              <Spacer spacing={10} horizontal />
+              <Spacer spacing={12} horizontal />
               <View style={{ flex: 1 }}>
                 <Text style={styles.title} numberOfLines={2}>
                   {priceListName} - <Text style={[styles.title, styles.italics]}>{discountName}</Text>
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
   },
   italics: {
     fontFamily: Theme.fonts.fontFamily.italic,
-    fontStyle: 'italic',
+    fontStyle: Platform.OS === 'ios' ? 'italic' : 'normal',
   },
   subtitle: {
     fontFamily: Theme.fonts.fontFamily.normal,

@@ -26,6 +26,10 @@ const LottieIconButton = forwardRef<LottieIconButtonHandle, LottieIconButtonProp
 }, forwardedRef) => {
   const ref = useRef<LottieView>(null);
   const isPlayingRef = useRef(false);
+  // On Android, reset() fires onAnimationFinish asynchronously. We use this flag to
+  // distinguish real animation-finish events from spurious ones caused by reset().
+  // It starts true (no animation has played yet) and is cleared only when triggerPlay runs.
+  const didHandleFinish = useRef(true);
   const latestSourceRef = useRef(source);
   const [currentSource, setCurrentSource] = useState(source);
 
@@ -33,10 +37,12 @@ const LottieIconButton = forwardRef<LottieIconButtonHandle, LottieIconButtonProp
     if (isPlayingRef.current) return;
     if (disabled) {
       Haptics.notification('error');
+      return;
     }
+    didHandleFinish.current = false;
     isPlayingRef.current = true;
     ref.current?.play();
-    if (!triggerOnFinish && !disabled) {
+    if (!triggerOnFinish) {
       setTimeout(onPress, 0);
     }
   };
@@ -60,6 +66,7 @@ const LottieIconButton = forwardRef<LottieIconButtonHandle, LottieIconButtonProp
     <Pressable
       onPress={triggerPlay}
       style={style}
+      disabled={disabled}
     >
       <LottieView
         ref={ref}
@@ -68,10 +75,15 @@ const LottieIconButton = forwardRef<LottieIconButtonHandle, LottieIconButtonProp
         loop={false}
         style={{ width: size, height: size }}
         onAnimationFinish={() => {
+          // Guard: reset() on Android fires this callback spuriously.
+          // Once we've handled the real finish, ignore all subsequent callbacks
+          // until the next triggerPlay clears this flag.
+          if (didHandleFinish.current) return;
+          didHandleFinish.current = true;
           isPlayingRef.current = false;
           setCurrentSource(latestSourceRef.current);
           ref.current?.reset();
-          if (triggerOnFinish) {
+          if (triggerOnFinish && !disabled) {
             onPress();
           }
         }}

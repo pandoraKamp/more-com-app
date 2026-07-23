@@ -128,7 +128,6 @@ const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => 
           helperText={phoneState.error?.message ?? countryCodeState.error?.message}
         />
       </RegisteredFieldView>
-      <Spacer spacing={24} />
     </View>
   );
 };

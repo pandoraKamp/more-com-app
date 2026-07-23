@@ -18,7 +18,7 @@ const ShippingSection = ({ shippingFee, currency }: ShippingSectionProps) => {
   return (
     <>
       <Spacer spacing={16} />
-      <Divider />
+      <Divider color={Theme.colors.grey[600]}/>
       <Spacer spacing={16} />
       <Text style={styles.sectionLabel}>{t('Shipping fees')}</Text>
       <Spacer spacing={4} />

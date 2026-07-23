@@ -4,8 +4,6 @@ import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/dat
 import DatePicker from 'react-native-date-picker';
 import { useT } from '@transifex/react';
 
-import CustomField from './CustomField';
-
 import { formatDate, parseDate } from '../../screens/Profile/helpers/formUtils';
 import { Theme } from '@theme';
 
@@ -34,19 +32,33 @@ const DateField: React.FC<DateFieldProps> = ({ label, required, value, onChange,
     setShowPicker(false);
   };
 
+  const fs = fieldStyles(status, helperText);
+
   return (
     <>
-      <Pressable onPress={handleOpen}>
-        <CustomField
-          label={label}
-          value={value}
-          placeholder={label}
-          required={required}
-          editable={false}
-          pointerEvents="none"
-          helperText={helperText}
-          status={status}
-        />
+      <Pressable onPress={handleOpen} style={fs.container}>
+        {value ? (
+          <Text style={fs.floatingLabel}>
+            {label}
+            {required ? <Text style={fs.star}>{'*'}</Text> : null}
+          </Text>
+        ) : null}
+        <View style={fs.inputContainer}>
+          {value ? (
+            <Text style={fs.value}>{value}</Text>
+          ) : (
+            <Text style={[fs.placeholder, { color: helperText ? Theme.colors.red[500] : Theme.colors.darkBlue[300] }]}>
+              {label}
+              {required ? <Text style={fs.star}>{'*'}</Text> : null}
+            </Text>
+          )}
+        </View>
+        {helperText && status === 'error' ? (
+          <View>
+            <View style={{ height: 4 }} />
+            <Text style={fs.helper}>{helperText}</Text>
+          </View>
+        ) : null}
       </Pressable>
 
       <Modal visible={showPicker} transparent animationType="fade" onRequestClose={() => setShowPicker(false)}>
@@ -87,6 +99,55 @@ const DateField: React.FC<DateFieldProps> = ({ label, required, value, onChange,
       </Modal>
     </>
   );
+};
+
+const fieldStyles = (status: 'default' | 'warning' | 'error' | undefined, helperText: string | undefined) => {
+  const isError = status === 'error';
+  const borderColor = isError ? Theme.colors.red[500] : Theme.colors.darkBlue[300];
+  return StyleSheet.create({
+    container: {
+      height: helperText && isError ? 66 : 48,
+    },
+    floatingLabel: {
+      position: 'absolute',
+      top: -10,
+      left: 10,
+      backgroundColor: Theme.colors.white,
+      paddingHorizontal: 2,
+      fontSize: 12,
+      color: isError ? Theme.colors.red[500] : Theme.colors.darkBlue[300],
+      fontFamily: Theme.fonts.fontFamily.normal,
+      zIndex: 1,
+    },
+    star: {
+      color: Theme.colors.red[500],
+    },
+    inputContainer: {
+      height: 48,
+      borderWidth: 1,
+      borderColor,
+      borderRadius: 8,
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 12,
+      backgroundColor: Theme.colors.white,
+    },
+    value: {
+      color: Theme.colors.darkBlue[900],
+      fontFamily: Theme.fonts.fontFamily.normal,
+      fontSize: Theme.fonts.fontSize.body2,
+    },
+    placeholder: {
+      color: Theme.colors.darkBlue[300],
+      fontFamily: Theme.fonts.fontFamily.normal,
+      fontSize: Theme.fonts.fontSize.body2,
+    },
+    helper: {
+      color: Theme.colors.red[500],
+      fontFamily: Theme.fonts.fontFamily.normal,
+      fontSize: Theme.fonts.fontSize.overline,
+    },
+  });
 };
 
 const styles = StyleSheet.create({

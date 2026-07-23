@@ -37,6 +37,7 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
   const [optionsVisible, setOptionsVisible] = useState(false);
   const [addedToCart, setAddedToCart] = useState(false);
   const [showImage, setShowImage] = useState(false);
+  const [expandEnabled, setExpandEnabled] = useState(false);
   const isExpired = useReservationStore((state) => state.isExpired);
   const isAgeVerified = useReservationStore((state) => state.isAgeVerified);
   const setIsAgeVerified = useReservationStore((state) => state.setIsAgeVerified);
@@ -106,6 +107,10 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
         setAddedToCart(false);
         setOptionsVisible(false);
         setShowAgeVerification(false);
+        setExpandEnabled(false);
+        setTimeout(() => {
+          setExpandEnabled(true);
+        }, 400);
       }}
     >
       {showAgeVerification ? (
@@ -126,9 +131,12 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
             ) : null}
             <LottieIconButton
               source={expandAnimation}
-              onPress={() => setShowImage(true)}
+              onPress={() => {
+                setShowImage(true);
+              }}
               size={18}
               triggerOnFinish
+              disabled={!expandEnabled}
               style={styles.enlargeIcon}
             />
           </View>
@@ -217,6 +225,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 10,
     borderRadius: 4,
+    height: 32,
   },
   pressedContainer: {
     backgroundColor: Theme.colors.purple[50],

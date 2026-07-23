@@ -50,7 +50,7 @@ const ProductSummarySection = ({ products, currency, onQuantityChange }: Product
   return (
     <>
       <Spacer spacing={16} />
-      <Divider />
+      <Divider color={Theme.colors.grey[600]} />
       <Spacer spacing={16} />
       <Text style={styles.sectionLabel}>{`${t('Products')} (${totalProducts})`}</Text>
       <Spacer spacing={4} />
@@ -115,7 +115,7 @@ const ProductSummarySection = ({ products, currency, onQuantityChange }: Product
                   <LottieIconButton
                     source={binAnimation}
                     onPress={() => handleRemoveProduct(product.id, entry.optionId)}
-                    size={24}
+                    size={32}
                     triggerOnFinish
                   />
                 </View>

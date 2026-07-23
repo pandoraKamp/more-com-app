@@ -13,7 +13,7 @@ const CollectSection = () => {
   return (
     <>
       <Spacer spacing={16} />
-      <Divider />
+      <Divider color={Theme.colors.grey[600]}/>
       <Spacer spacing={16} />
       <Text style={styles.sectionLabel}>{t('Delivery option')}</Text>
       <Spacer spacing={4} />
