@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { ActionSheetRef } from 'react-native-actions-sheet';
+import { BottomSheetRef } from '@components/BottomSheet';
 import { RefreshControl, StyleSheet, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
@@ -21,7 +21,7 @@ import ReservationOrderSummary from './ReservationOrderSummary';
 import ReservationExpired from './ReservationExpired';
 
 type ReservationFormProps = {
-  summaryRef: React.RefObject<ActionSheetRef | null>;
+  summaryRef: React.RefObject<BottomSheetRef | null>;
   screenHeight: number;
 };
 

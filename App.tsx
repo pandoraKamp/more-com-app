@@ -13,6 +13,7 @@ import '@react-native-firebase/app'; // Initialize Firebase
 import { Host } from 'react-native-portalize';
 import Toast from 'react-native-toast-message';
 import { SheetProvider } from 'react-native-actions-sheet';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 
 import MemoryCache from '@utils/MemoryCache';
 import { configureLocale, configureLocaleSync } from '@utils/localizationUtils';
@@ -303,6 +304,7 @@ function App(): React.JSX.Element {
     <QueryClientProvider client={queryClient}>
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
         <GestureHandlerRootView style={{ flex: 1 }}>
+          <BottomSheetModalProvider>
           <Host>
             <SheetProvider>
               <InitializationWrapper>
@@ -313,6 +315,7 @@ function App(): React.JSX.Element {
               </InitializationWrapper>
             </SheetProvider>
           </Host>
+          </BottomSheetModalProvider>
           <Toast config={toastConfig} />
         </GestureHandlerRootView>
       </SafeAreaProvider>

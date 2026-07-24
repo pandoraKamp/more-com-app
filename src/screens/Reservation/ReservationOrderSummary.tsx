@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } fr
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ActionSheetRef } from 'react-native-actions-sheet';
+import { BottomSheetRef } from '@components/BottomSheet';
 import LottieView from 'lottie-react-native';
 
 import { useOrderTotal } from '../../hooks/useOrderTotal';
@@ -29,7 +29,7 @@ type Props = { onScrollToFirstError?: () => void };
 const expand_anim = require('../../../assets/animations/Open details.json');
 const collapse_anim = require('../../../assets/animations/Close details.json');
 
-const ReservationOrderSummary = forwardRef<ActionSheetRef, Props>(({ onScrollToFirstError }, ref) => {
+const ReservationOrderSummary = forwardRef<BottomSheetRef, Props>(({ onScrollToFirstError }, ref) => {
   const t = useT();
   const insets = useSafeAreaInsets();
   const {

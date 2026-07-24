@@ -1,6 +1,6 @@
 import React, { forwardRef, useCallback, useState } from 'react';
 import { Text, Alert, StyleSheet } from 'react-native';
-import { ActionSheetRef } from 'react-native-actions-sheet';
+import { BottomSheetRef } from '@components/BottomSheet';
 import { openSettings, RESULTS } from 'react-native-permissions';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
@@ -23,7 +23,7 @@ type RootStackParamList = {
 };
 
 const ImagePicker = forwardRef<
-  ActionSheetRef,
+  BottomSheetRef,
   {
     onDismiss: () => void;
     profilePhoto: string;

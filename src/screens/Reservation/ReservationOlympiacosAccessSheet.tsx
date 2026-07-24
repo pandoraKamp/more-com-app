@@ -1,7 +1,7 @@
 import React, { forwardRef } from 'react';
 import { Linking, StyleSheet, Text } from 'react-native';
 import { useT } from '@transifex/react';
-import { ActionSheetRef } from 'react-native-actions-sheet';
+import { BottomSheetRef } from '@components/BottomSheet';
 import Config from 'react-native-config';
 
 import { useReservationStore, useUserStore } from '@store';
@@ -12,13 +12,13 @@ import BottomSheet from '@components/BottomSheet';
 
 import { Theme } from '@theme';
 
-const ReservationOlympiacosAccessSheet = forwardRef<ActionSheetRef>((_, ref) => {
+const ReservationOlympiacosAccessSheet = forwardRef<BottomSheetRef>((_, ref) => {
   const t = useT();
   const userId = useUserStore((state) => state.user?.id);
   const reservationId = useReservationStore((state) => state.reservationId);
 
   const handleAcceptTerms = () => {
-    (ref as React.RefObject<ActionSheetRef>)?.current?.hide();
+    (ref as React.RefObject<BottomSheetRef>)?.current?.hide();
     const url = `${
       Config.AUTH_ISSUER
     }/Account/OlympiacosTerms?mandatory=true&userId=${userId}&returnUrl=${`morecom://search/reservation/${reservationId}`}`;

@@ -14,7 +14,7 @@
     "postinstall": "patch-package"
   },
   "dependencies": {
-    "@gorhom/bottom-sheet": "^4.5.1",
+    "@gorhom/bottom-sheet": "^5",
     "@hmscore/react-native-hms-map": "^6.11.2-304",
     "@intercom/intercom-react-native": "9.1.1",
     "@likashefqet/react-native-image-zoom": "^4.3.0",
@@ -45,7 +45,6 @@
     "react": "19.1.4",
     "react-hook-form": "^7.47.0",
     "react-native": "0.81.6",
-    "react-native-actions-sheet": "^10.1.2",
     "react-native-animated-dots-carousel": "^2.0.1",
     "react-native-app-auth": "^8.0.3",
     "react-native-blob-util": "^0.22.2",

@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { useT } from '@transifex/react';
-import { ActionSheetRef } from 'react-native-actions-sheet';
+import { BottomSheetRef } from '@components/BottomSheet';
 
 import { PrimaryButton } from '@components/buttons';
 import Spacer from '@components/Spacer';
@@ -17,7 +17,7 @@ type Props = {
 
 const ReservationProductsUpdatedSheet = ({ visible, onDismiss }: Props) => {
   const t = useT();
-  const ref = React.useRef<ActionSheetRef>(null);
+  const ref = React.useRef<BottomSheetRef>(null);
 
   React.useEffect(() => {
     if (visible) {

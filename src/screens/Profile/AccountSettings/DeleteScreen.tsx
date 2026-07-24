@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 import { useT } from '@transifex/react';
 import { useRef, useState } from 'react';
-import { ActionSheetRef } from 'react-native-actions-sheet';
+import { BottomSheetRef } from '@components/BottomSheet';
 import CookieManager from '@react-native-cookies/cookies';
 
 import { deleteUser } from '@api';
@@ -24,7 +24,7 @@ import LoaderOverlay from '@components/LoaderOverlay';
 const DeleteScreen = ({ navigation }) => {
   const t = useT();
   const toastConfig = getToastConfig(t);
-  const actionSheetRef = useRef<ActionSheetRef>(null);
+  const actionSheetRef = useRef<BottomSheetRef>(null);
   const [showLoader, setShowLoader] = useState(false);
   const queryClient = useQueryClient();
   const { logout } = useAuthStore();

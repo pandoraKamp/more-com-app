@@ -1,9 +1,10 @@
 import { useContext, useEffect, useRef } from 'react';
 import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
-import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import type { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import LocationPremissions from './LocationPermissions';
 import LottieView from 'lottie-react-native';
-import { useSafeAreaInsets, initialWindowMetrics } from 'react-native-safe-area-context';
+import { initialWindowMetrics } from 'react-native-safe-area-context';
 import { useIsFocused } from '@react-navigation/native';
 
 import { useUserStore } from '@store';
@@ -19,10 +20,9 @@ import Terms from './Terms';
 const animation = require('../../../assets/animations/onboarding_gradient.json');
 
 const OnboardingScreen = ({ navigation }) => {
-  const actionSheetRef = useRef<ActionSheetRef>(null);
+  const sheetRef = useRef<BottomSheetModalMethods>(null);
   const lottieRef = useRef<LottieView>(null);
   const fade = useRef(new Animated.Value(0)).current;
-  const { top } = useSafeAreaInsets();
   const bottomInset = initialWindowMetrics?.insets.bottom ?? 0;
   const { hasAcceptedTerms, hasCompletedLocationStep, hasCompletedNotificationStep } = useUserStore();
   const isFocused = useIsFocused();
@@ -32,22 +32,19 @@ const OnboardingScreen = ({ navigation }) => {
   const SECOND_STEP = hasAcceptedTerms && !hasCompletedLocationStep;
   const THIRD_STEP = hasAcceptedTerms && hasCompletedLocationStep && !hasCompletedNotificationStep;
 
-  // Hide ActionSheet when screen loses focus (user navigates away)
   useEffect(() => {
     if (!isFocused) {
-      actionSheetRef.current?.hide();
+      sheetRef.current?.dismiss();
     }
   }, [isFocused]);
 
   useEffect(() => {
     if (hasCompletedNotificationStep) {
-      // Mark that we want to navigate once the sheet is fully closed
-      actionSheetRef.current?.hide();
+      sheetRef.current?.dismiss();
     }
-  }, [hasCompletedNotificationStep, actionSheetRef]);
+  }, [hasCompletedNotificationStep]);
 
-  // ActionSheet onClose will run after it's fully closed
-  const handleActionSheetClose = () => {
+  const handleSheetDismiss = () => {
     navigation.navigate(ONBOARDING_ROUTES.LOGIN_SCREEN);
   };
 
@@ -60,7 +57,7 @@ const OnboardingScreen = ({ navigation }) => {
       useNativeDriver: true,
     }).start(() => {
       lottieRef.current?.play();
-      actionSheetRef.current?.show();
+      sheetRef.current?.present();
     });
   }, [isSplashDone, fade]);
 
@@ -69,23 +66,21 @@ const OnboardingScreen = ({ navigation }) => {
       <Animated.View style={{ opacity: fade, width: '100%', height: '100%' }}>
         <LottieView ref={lottieRef} source={animation} autoPlay={false} loop style={styles.lottie} resizeMode="cover" />
       </Animated.View>
-      {isFocused && (
-        <View style={{ width: '100%', flex: 1 }}>
-          <ActionSheet
-            ref={actionSheetRef}
-            gestureEnabled={false}
-            closable={false}
-            defaultOverlayOpacity={0}
-            useBottomSafeAreaPadding={false}
-            onClose={handleActionSheetClose}
-          >
-            {FIRST_STEP ? <Terms /> : null}
-            {SECOND_STEP ? <LocationPremissions /> : null}
-            {THIRD_STEP ? <NotificationsPremissions /> : null}
-            <Spacer spacing={Platform.OS === 'ios' ? 48 : Math.max(32, bottomInset)} />
-          </ActionSheet>
-        </View>
-      )}
+      <BottomSheetModal
+        ref={sheetRef}
+        enableDynamicSizing
+        enablePanDownToClose={false}
+        backdropComponent={() => null}
+        handleComponent={null}
+        onDismiss={handleSheetDismiss}
+      >
+        <BottomSheetView>
+          {FIRST_STEP ? <Terms /> : null}
+          {SECOND_STEP ? <LocationPremissions /> : null}
+          {THIRD_STEP ? <NotificationsPremissions /> : null}
+          <Spacer spacing={Platform.OS === 'ios' ? 48 : Math.max(32, bottomInset)} />
+        </BottomSheetView>
+      </BottomSheetModal>
     </View>
   );
 };

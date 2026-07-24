@@ -1,6 +1,6 @@
 import React, { forwardRef } from 'react';
 import { StyleSheet, Text } from 'react-native';
-import { ActionSheetRef } from 'react-native-actions-sheet';
+import { BottomSheetRef } from '@components/BottomSheet';
 import { useT } from '@transifex/react';
 
 import { useAuthStore } from '@store';
@@ -15,7 +15,7 @@ type LoginPromptProps = {
   onDismiss: () => void;
 };
 
-const LoginPrompt = forwardRef<ActionSheetRef, LoginPromptProps>((props, ref) => {
+const LoginPrompt = forwardRef<BottomSheetRef, LoginPromptProps>((props, ref) => {
   const t = useT();
   const { onDismiss } = props;
   const { login } = useAuthStore();

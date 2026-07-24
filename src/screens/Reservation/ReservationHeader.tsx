@@ -3,7 +3,7 @@ import { useNavigation } from '@react-navigation/native';
 import { BackHandler, StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
 import Config from 'react-native-config';
-import { ActionSheetRef } from 'react-native-actions-sheet';
+import { BottomSheetRef } from '@components/BottomSheet';
 
 import { useReservationStore, useUserStore } from '@store';
 
@@ -15,7 +15,7 @@ import { Theme } from '@theme';
 
 const ReservationHeader = () => {
   const t = useT();
-  const ref = useRef<ActionSheetRef>(null);
+  const ref = useRef<BottomSheetRef>(null);
   const navigation = useNavigation();
   const setCurrentUrl = useUserStore()?.setCurrentUrl;
   const playUrl = useReservationStore()?.reservationData?.playUrl;

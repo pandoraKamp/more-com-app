@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Config from 'react-native-config';
 import FastImage from 'react-native-fast-image';
-import { type ActionSheetRef } from 'react-native-actions-sheet';
+import type { BottomSheetRef } from '@components/BottomSheet';
 
 import { getPriceDisplay, getTagKinds } from './reservationProductHelpers';
 
@@ -23,7 +23,7 @@ interface ReservationProductCardProps {
 const ReservationProductCard = ({ item, currency }: ReservationProductCardProps) => {
   const tags = getTagKinds(item);
   const priceDisplay = getPriceDisplay(item.productOptions);
-  const ref = useRef<ActionSheetRef>(null);
+  const ref = useRef<BottomSheetRef>(null);
 
   return (
     <>

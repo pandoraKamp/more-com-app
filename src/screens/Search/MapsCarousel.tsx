@@ -2,7 +2,7 @@ import Config from 'react-native-config';
 import { Dimensions, FlatList, Platform, StyleSheet, View } from 'react-native';
 import React, { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useRef } from 'react';
 import Carousel from 'react-native-reanimated-carousel';
-import { ActionSheetRef } from 'react-native-actions-sheet';
+import { BottomSheetRef } from '@components/BottomSheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 
@@ -45,7 +45,7 @@ const MapsCarousel = (props: MapsCarouselProps) => {
   const CARD_WIDTH = SCREEN_WIDTH * 0.8;
   const PAGE_WIDTH = CARD_WIDTH + CARD_SPACING;
   const ref = useRef(null);
-  const favsRef = useRef<ActionSheetRef>(null);
+  const favsRef = useRef<BottomSheetRef>(null);
   const { selectedLanguage, selectedCountry } = useUserStore();
   const CAROUSEL_HEIGHT = useMemo(() => (Platform.OS === 'android' ? 120 : 110) * fontScale, [Platform]);
   const flatListRef = useRef<FlatList>(null);

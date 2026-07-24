@@ -1,10 +1,10 @@
-import React from 'react';
-import { forwardRef, useState, useEffect } from 'react';
+import React, { forwardRef, useCallback, useImperativeHandle, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useT } from '@transifex/react';
 import Config from 'react-native-config';
 import FastImage from 'react-native-fast-image';
-import ActionSheet, { type ActionSheetRef } from 'react-native-actions-sheet';
+import { BottomSheetModal, BottomSheetView, BottomSheetBackdrop, BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
+import type { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 
 import { useReservationStore } from '@store';
 import { getPriceDisplay, getTagKinds } from './reservationProductHelpers.ts';
@@ -16,6 +16,7 @@ import { TagBadge, PriceRow, productPartStyles } from './ReservationProductParts
 import ReservationImageView from './ReservationImageView';
 import ReservationAgeVerificationSheet from './ReservationAgeVerificationSheet';
 import LottieIconButton from './LottieIconButton';
+import { BottomSheetRef } from '@components/BottomSheet';
 
 import { Theme } from '@theme';
 import type { ProductOption, StoreProduct } from '../../types/reservation';
@@ -27,7 +28,7 @@ interface ReservationProductSheetProps {
   currency: string;
 }
 
-const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductSheetProps>(({ item, currency }, ref) => {
+const ReservationProductSheet = forwardRef<BottomSheetRef, ReservationProductSheetProps>(({ item, currency }, ref) => {
   const t = useT();
   const imageSize = useWindowDimensions().width - 32;
   const tags = getTagKinds(item);
@@ -38,21 +39,38 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
   const [addedToCart, setAddedToCart] = useState(false);
   const [showImage, setShowImage] = useState(false);
   const [expandEnabled, setExpandEnabled] = useState(false);
+  const [showAgeVerification, setShowAgeVerification] = useState(false);
   const isExpired = useReservationStore((state) => state.isExpired);
   const isAgeVerified = useReservationStore((state) => state.isAgeVerified);
   const setIsAgeVerified = useReservationStore((state) => state.setIsAgeVerified);
   const setOptionQuantity = useReservationStore((state) => state.setOptionQuantity);
-  const [showAgeVerification, setShowAgeVerification] = useState(false);
+
+  const modalRef = useRef<BottomSheetModalMethods>(null);
+  const isPresentedRef = useRef(false);
+
+  useImperativeHandle(ref, () => ({
+    show: () => {
+      isPresentedRef.current = true;
+      modalRef.current?.present();
+    },
+    hide: () => {
+      if (isPresentedRef.current) {
+        isPresentedRef.current = false;
+        modalRef.current?.dismiss();
+      }
+    },
+  }));
+
+  React.useEffect(() => {
+    if (isExpired) {
+      ref && (ref as React.RefObject<BottomSheetRef>)?.current?.hide();
+    }
+  }, [isExpired]);
+
   const isButtonDisabled =
     addedToCart ||
     totalStock <= 0 ||
     (productOptions?.length === 1 && item?.optionQuantities?.[0]?.quantity === getMaxAllowedQty(productOptions[0]));
-
-  useEffect(() => {
-    if (isExpired) {
-      ref?.current?.hide();
-    }
-  }, [isExpired]);
 
   const handleAddToCart = (option: ProductOption) => {
     const optionId = option.id;
@@ -60,7 +78,10 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
     setAddedToCart(true);
     const currentQty = item.optionQuantities.find((q) => q.optionId === optionId)?.quantity || 0;
     setOptionQuantity(item.id, optionId, currentQty < minQty ? minQty : currentQty + 1);
-    setTimeout(() => ref?.current?.hide(), 1000);
+    setTimeout(() => {
+      isPresentedRef.current = false;
+      modalRef.current?.dismiss();
+    }, 1000);
   };
 
   const proceedWithAdd = () => {
@@ -98,94 +119,106 @@ const ReservationProductSheet = forwardRef<ActionSheetRef, ReservationProductShe
     setOptionsVisible(false);
   };
 
+  const renderBackdrop = useCallback(
+    (backdropProps: BottomSheetBackdropProps) => (
+      <BottomSheetBackdrop {...backdropProps} disappearsOnIndex={-1} appearsOnIndex={0} />
+    ),
+    [],
+  );
+
   return (
-    <ActionSheet
-      ref={ref}
-      gestureEnabled={!showAgeVerification}
-      indicatorStyle={styles.indicator}
-      onOpen={() => {
-        setAddedToCart(false);
-        setOptionsVisible(false);
-        setShowAgeVerification(false);
-        setExpandEnabled(false);
-        setTimeout(() => {
-          setExpandEnabled(true);
-        }, 400);
+    <BottomSheetModal
+      ref={modalRef}
+      enableDynamicSizing
+      enablePanDownToClose={!showAgeVerification}
+      handleComponent={null}
+      backdropComponent={renderBackdrop}
+      onChange={(index) => {
+        if (index >= 0) {
+          setAddedToCart(false);
+          setOptionsVisible(false);
+          setShowAgeVerification(false);
+          setExpandEnabled(false);
+          setTimeout(() => setExpandEnabled(true), 400);
+        }
+      }}
+      onDismiss={() => {
+        isPresentedRef.current = false;
       }}
     >
-      {showAgeVerification ? (
-        <ReservationAgeVerificationSheet onConfirm={handleAgeConfirmed} onDecline={handleAgeDeclined} />
-      ) : (
-        <Pressable style={styles.container} onPress={handleDismiss}>
-          <Text style={styles.title}>{t('Select product')}</Text>
-          <Spacer spacing={24} />
-          <View>
-            <FastImage
-              source={{ uri: `${Config.BASE_URL_HOME_API}${item.images[0]?.imageUrl}` }}
-              style={{ width: imageSize, height: imageSize, borderRadius: 8 }}
+      <BottomSheetView>
+        {showAgeVerification ? (
+          <ReservationAgeVerificationSheet onConfirm={handleAgeConfirmed} onDecline={handleAgeDeclined} />
+        ) : (
+          <Pressable style={styles.container} onPress={handleDismiss}>
+            <Text style={styles.title}>{t('Select product')}</Text>
+            <Spacer spacing={24} />
+            <View>
+              <FastImage
+                source={{ uri: `${Config.BASE_URL_HOME_API}${item.images[0]?.imageUrl}` }}
+                style={{ width: imageSize, height: imageSize, borderRadius: 8 }}
+              />
+              {tags.length > 0 ? (
+                <Pressable style={productPartStyles.tagStack}>
+                  <TagBadge key={tags[0]} kind={tags[0]} />
+                </Pressable>
+              ) : null}
+              <LottieIconButton
+                source={expandAnimation}
+                onPress={() => setShowImage(true)}
+                size={18}
+                triggerOnFinish
+                disabled={!expandEnabled}
+                style={styles.enlargeIcon}
+              />
+            </View>
+            <Spacer spacing={16} />
+            <Text style={productPartStyles.productName} numberOfLines={1}>
+              {item.name}
+            </Text>
+            <Spacer spacing={4} />
+            <PriceRow display={priceDisplay} currency={currency} />
+            <Spacer spacing={24} />
+            <SecondaryButton
+              label={addedToCart ? t('Added') : t('Add')}
+              onPress={handlePressAdd}
+              outline
+              isDisabled={isButtonDisabled}
+              icon={addedToCart ? 'success' : ''}
             />
-            {tags.length > 0 ? (
-              <View style={productPartStyles.tagStack}>
-                <TagBadge key={tags[0]} kind={tags[0]} />
-              </View>
-            ) : null}
-            <LottieIconButton
-              source={expandAnimation}
-              onPress={() => {
-                setShowImage(true);
-              }}
-              size={18}
-              triggerOnFinish
-              disabled={!expandEnabled}
-              style={styles.enlargeIcon}
-            />
-          </View>
-          <Spacer spacing={16} />
-          <Text style={productPartStyles.productName} numberOfLines={1}>
-            {item.name}
-          </Text>
-          <Spacer spacing={4} />
-          <PriceRow display={priceDisplay} currency={currency} />
-          <Spacer spacing={24} />
-          <SecondaryButton
-            label={addedToCart ? t('Added') : t('Add')}
-            onPress={handlePressAdd}
-            outline
-            isDisabled={isButtonDisabled}
-            icon={addedToCart ? 'success' : ''}
-          />
-          {optionsVisible ? (
-            <ScrollView style={styles.productOptions}>
-              {productOptions?.map((option, index) => {
-                const currentQty = item.optionQuantities.find((q) => q.optionId === option.id)?.quantity || 0;
-                const maxQty = getMaxAllowedQty(option);
-                const isOptionSoldOut = option.quantity === 0 || currentQty === maxQty;
-                return (
-                  <React.Fragment key={option.id}>
-                    <Pressable
-                      style={({ pressed }) => [styles.optionContainer, pressed ? styles.pressedContainer : {}]}
-                      onPress={() => handlePressOption(option)}
-                    >
-                      <Text
-                        style={[styles.optionLabel, isOptionSoldOut ? styles.soldOutLabel : {}, { flexShrink: 1 }]}
-                        numberOfLines={1}
+            {optionsVisible ? (
+              <ScrollView style={styles.productOptions}>
+                {productOptions?.map((option, index) => {
+                  const currentQty = item.optionQuantities.find((q) => q.optionId === option.id)?.quantity || 0;
+                  const maxQty = getMaxAllowedQty(option);
+                  const isOptionSoldOut = option.quantity === 0 || currentQty === maxQty;
+                  return (
+                    <React.Fragment key={option.id}>
+                      <Pressable
+                        style={({ pressed }) => [styles.optionContainer, pressed ? styles.pressedContainer : {}]}
+                        onPress={() => handlePressOption(option)}
                       >
-                        {option.name}
-                      </Text>
-                      <Text
-                        style={[styles.optionLabel, isOptionSoldOut ? styles.soldOutLabel : {}]}
-                      >{` - ${option.discountedPrice}${currency}`}</Text>
-                    </Pressable>
-                    {index < productOptions.length - 1 ? <Spacer spacing={4} /> : null}
-                  </React.Fragment>
-                );
-              })}
-            </ScrollView>
-          ) : null}
-        </Pressable>
-      )}
-      {showImage ? <ReservationImageView item={item} onClose={() => setShowImage(false)} /> : null}
-    </ActionSheet>
+                        <Text
+                          style={[styles.optionLabel, isOptionSoldOut ? styles.soldOutLabel : {}, { flexShrink: 1 }]}
+                          numberOfLines={1}
+                        >
+                          {option.name}
+                        </Text>
+                        <Text style={[styles.optionLabel, isOptionSoldOut ? styles.soldOutLabel : {}]}>
+                          {` - ${option.discountedPrice}${currency}`}
+                        </Text>
+                      </Pressable>
+                      {index < productOptions.length - 1 ? <Spacer spacing={4} /> : null}
+                    </React.Fragment>
+                  );
+                })}
+              </ScrollView>
+            ) : null}
+          </Pressable>
+        )}
+        {showImage ? <ReservationImageView item={item} onClose={() => setShowImage(false)} /> : null}
+      </BottomSheetView>
+    </BottomSheetModal>
   );
 });
 
@@ -194,12 +227,12 @@ export default ReservationProductSheet;
 const styles = StyleSheet.create({
   container: {
     backgroundColor: Theme.colors.white,
-    paddingTop: 16,
+    paddingTop: 24,
     paddingHorizontal: 16,
+    paddingBottom: 32,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
   },
-  indicator: { height: 0 },
   title: {
     color: Theme.colors.darkBlue[900],
     fontSize: Theme.fonts.fontSize.body1,

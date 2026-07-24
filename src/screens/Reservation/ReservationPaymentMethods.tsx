@@ -3,7 +3,7 @@ import { useT } from '@transifex/react';
 import { useFormContext } from 'react-hook-form';
 import { useMutation } from '@tanstack/react-query';
 import { StyleSheet, Text } from 'react-native';
-import { ActionSheetRef } from 'react-native-actions-sheet';
+import { BottomSheetRef } from '@components/BottomSheet';
 
 import { updateUser } from '@api';
 import { useReservationStore, useUserStore } from '@store';
@@ -39,9 +39,9 @@ const BUTTON_MAPPER: Record<string, { label: string; image?: any }> = {
 const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
   const t = useT();
   const { onScrollToFirstError, onDismiss } = props;
-  const ref = useRef<ActionSheetRef>(null);
-  const errorSheetRef = useRef<ActionSheetRef>(null);
-  const olympiacosAccessSheetRef = useRef<ActionSheetRef>(null);
+  const ref = useRef<BottomSheetRef>(null);
+  const errorSheetRef = useRef<BottomSheetRef>(null);
+  const olympiacosAccessSheetRef = useRef<BottomSheetRef>(null);
   const reservationId = useReservationStore((state) => state.reservationId);
   const ticketPersonData = useReservationStore((state) => state.ticketPersonData);
   const ticketPersonFormFields = useReservationStore((state) => state.reservationData?.ticketPersonFormFields);

@@ -1,17 +1,26 @@
-import React, { forwardRef, ReactNode } from 'react';
-import { View, Text, Image, StyleSheet, ImageSourcePropType } from 'react-native';
-import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
+import React, { forwardRef, ReactNode, useImperativeHandle, useRef, useCallback } from 'react';
+import { Text, Image, StyleSheet, ImageSourcePropType, Platform } from 'react-native';
+import {
+  BottomSheetModal,
+  BottomSheetView,
+  BottomSheetBackdrop,
+  BottomSheetBackdropProps,
+} from '@gorhom/bottom-sheet';
+import type { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 
 import Spacer from '@components/Spacer';
 import { Theme } from '@theme';
 
+export type BottomSheetRef = {
+  show: () => void;
+  hide: () => void;
+};
+
 type BottomSheetProps = {
-  title: string;
+  title?: string;
   titleAlign?: 'left' | 'center';
-  /** Local image asset shown above title (centered variant) */
   image?: ImageSourcePropType;
   imageSize?: number;
-  /** React element shown above title instead of image (centered variant) */
   icon?: ReactNode;
   gestureEnabled?: boolean;
   closable?: boolean;
@@ -21,7 +30,7 @@ type BottomSheetProps = {
   children?: ReactNode;
 };
 
-const BottomSheet = forwardRef<ActionSheetRef, BottomSheetProps>((props, ref) => {
+const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>((props, ref) => {
   const {
     title,
     titleAlign = 'left',
@@ -29,50 +38,77 @@ const BottomSheet = forwardRef<ActionSheetRef, BottomSheetProps>((props, ref) =>
     imageSize = 84,
     icon,
     gestureEnabled = true,
-    closable,
-    closeOnTouchBackdrop,
-    id,
+    closable = true,
+    closeOnTouchBackdrop = true,
     onClose,
     children,
   } = props;
 
+  const modalRef = useRef<BottomSheetModalMethods>(null);
+  const isPresentedRef = useRef(false);
+
+  useImperativeHandle(ref, () => ({
+    show: () => {
+      isPresentedRef.current = true;
+      modalRef.current?.present();
+    },
+    hide: () => {
+      if (isPresentedRef.current) {
+        isPresentedRef.current = false;
+        modalRef.current?.dismiss();
+      }
+    },
+  }));
+
   const isCentered = titleAlign === 'center';
   const hasTopElement = isCentered && (image || icon);
+  const canClose = gestureEnabled && closable !== false;
+
+  const renderBackdrop = useCallback(
+    (backdropProps: BottomSheetBackdropProps) => (
+      <BottomSheetBackdrop
+        {...backdropProps}
+        disappearsOnIndex={-1}
+        appearsOnIndex={0}
+        pressBehavior={closeOnTouchBackdrop !== false ? 'close' : 'none'}
+      />
+    ),
+    [closeOnTouchBackdrop],
+  );
 
   return (
-    <ActionSheet
-      ref={ref}
-      id={id}
-      gestureEnabled={gestureEnabled}
-      indicatorStyle={styles.indicatorHidden}
-      keyboardHandlerEnabled={false}
-      closable={closable}
-      closeOnTouchBackdrop={closeOnTouchBackdrop}
-      onClose={onClose}
-      useBottomSafeAreaPadding={false}
+    <BottomSheetModal
+      ref={modalRef}
+      enableDynamicSizing
+      enablePanDownToClose={canClose}
+      backdropComponent={renderBackdrop}
+      onDismiss={() => {
+        isPresentedRef.current = false;
+        onClose?.();
+      }}
+      handleComponent={null}
     >
-      <View style={[styles.container, isCentered && styles.containerCentered]}>
+      <BottomSheetView style={[styles.container, isCentered && styles.containerCentered]}>
         {hasTopElement ? (
           <>
-            {icon ?? <Image source={image!} resizeMode="contain" style={{ width: imageSize, height: imageSize }} />}
+            {icon ?? (
+              <Image source={image!} resizeMode="contain" style={{ width: imageSize, height: imageSize }} />
+            )}
             <Spacer spacing={8} />
           </>
         ) : null}
-        <Text style={[styles.title, isCentered && styles.titleCenter]}>{title}</Text>
+        {title ? <Text style={[styles.title, isCentered && styles.titleCenter]}>{title}</Text> : null}
         {children}
-      </View>
-    </ActionSheet>
+      </BottomSheetView>
+    </BottomSheetModal>
   );
 });
 
 const styles = StyleSheet.create({
-  indicatorHidden: {
-    height: 0,
-  },
   container: {
     paddingHorizontal: 16,
     paddingTop: 16,
-    paddingBottom: 16,
+    paddingBottom: Platform.OS === 'ios' ? 48 : 32,
     alignItems: 'flex-start',
   },
   containerCentered: {

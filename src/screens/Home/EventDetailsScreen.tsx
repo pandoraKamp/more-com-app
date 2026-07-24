@@ -6,7 +6,6 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, AppState, AppStateStatus, BackHandler, Platform, StyleSheet, Text, View } from 'react-native';
 import { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useMutation } from '@tanstack/react-query';
 import { getCrashlytics, recordError } from '@react-native-firebase/crashlytics';
 import { useT } from '@transifex/react';

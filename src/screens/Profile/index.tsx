@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { useT } from '@transifex/react';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
-import { ActionSheetRef } from 'react-native-actions-sheet';
+import { BottomSheetRef } from '@components/BottomSheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
@@ -44,7 +44,7 @@ export function Profile({ navigation }) {
     },
   });
   const profilePic = user?.profilePhoto ? `data:image/png;base64,${user?.profilePhoto}` : undefined;
-  const actionSheetRef = useRef<ActionSheetRef>(null);
+  const actionSheetRef = useRef<BottomSheetRef>(null);
   const { top } = useSafeAreaInsets();
   const tabBarHeight = useBottomTabBarHeight();
   const { width } = useWindowDimensions();

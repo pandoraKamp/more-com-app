@@ -1,7 +1,8 @@
 import { useRef } from 'react';
 import { Image, Platform, StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
-import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import type { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 
 import { requestLocationPermission } from '../../helpers/permissions';
 import { useUserStore } from '@store';
@@ -14,7 +15,7 @@ import { Theme } from '@theme';
 
 const LocationPremissions = () => {
   const t = useT();
-  const actionSheetRef = useRef<ActionSheetRef>(null);
+  const actionSheetRef = useRef<BottomSheetModalMethods>(null);
   const { setHasCompletedLocationStep } = useUserStore();
   const pressHandler = () => {
     setHasCompletedLocationStep(true);
@@ -32,26 +33,25 @@ const LocationPremissions = () => {
         <Spacer spacing={24} />
         <PrimaryButton
           primaryLabel={t("Current location")}
-          onPress={() => requestLocationPermission(pressHandler, () => actionSheetRef.current?.show())}
+          onPress={() => requestLocationPermission(pressHandler, () => actionSheetRef.current?.present())}
         />
       </View>
-      <ActionSheet
+      <BottomSheetModal
         ref={actionSheetRef}
-        onClose={() => actionSheetRef.current?.hide()}
-        gestureEnabled={false}
-        useBottomSafeAreaPadding={false}
+        enableDynamicSizing
+        handleComponent={null}
       >
-        <View style={{ paddingHorizontal: 16 }}>
+        <BottomSheetView style={{ paddingHorizontal: 16 }}>
           <Spacer spacing={16} />
           <CountrySelect
-            onDismiss={() => actionSheetRef.current?.hide()}
+            onDismiss={() => actionSheetRef.current?.dismiss()}
             onConfirm={() => {
-              actionSheetRef.current?.hide();
+              actionSheetRef.current?.dismiss();
               setHasCompletedLocationStep(true);
             }}
           />
-        </View>
-      </ActionSheet>
+        </BottomSheetView>
+      </BottomSheetModal>
     </View>
   );
 };

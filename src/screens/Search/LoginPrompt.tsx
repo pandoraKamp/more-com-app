@@ -1,6 +1,6 @@
 import React, { forwardRef } from 'react';
 import { StyleSheet, Text } from 'react-native';
-import { ActionSheetRef } from 'react-native-actions-sheet';
+import { BottomSheetRef } from '@components/BottomSheet';
 import { useT } from '@transifex/react';
 
 import Spacer from '@components/Spacer';
@@ -15,7 +15,7 @@ type LoginPromptProps = {
   onSecondaryPress: () => void;
 };
 
-const LoginPrompt = forwardRef<ActionSheetRef, LoginPromptProps>((props, ref) => {
+const LoginPrompt = forwardRef<BottomSheetRef, LoginPromptProps>((props, ref) => {
   const t = useT();
   const { onPrimaryPress, onSecondaryPress } = props;
 

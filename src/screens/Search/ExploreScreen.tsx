@@ -3,7 +3,7 @@ import { StyleSheet, Text, View, InteractionManager, Platform } from 'react-nati
 import Animated, { useSharedValue, useAnimatedScrollHandler, useAnimatedStyle, runOnJS } from 'react-native-reanimated';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ActionSheetRef } from 'react-native-actions-sheet';
+import { BottomSheetRef } from '@components/BottomSheet';
 import { useFormContext } from 'react-hook-form';
 import { useIsFocused } from '@react-navigation/native';
 import Config from 'react-native-config';
@@ -53,7 +53,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
   const subCategoryIdsFromRoute = route?.params?.subCategoryIds;
   const isFocused = useIsFocused();
   const flatListRef = useRef<any>(null);
-  const favsRef = useRef<ActionSheetRef>(null);
+  const favsRef = useRef<BottomSheetRef>(null);
   const { top } = useSafeAreaInsets();
   const tabBarHeight = useBottomTabBarHeight();
   // Defer filtering until after initial render

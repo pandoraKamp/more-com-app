@@ -7,7 +7,7 @@ import {
 import { useMutation } from '@tanstack/react-query';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ActionSheetRef } from 'react-native-actions-sheet';
+import { BottomSheetRef } from '@components/BottomSheet';
 import { useForm, FormProvider } from 'react-hook-form';
 
 import { getReservation, getCountryCodes } from '@api';
@@ -37,10 +37,10 @@ import { Theme } from '@theme';
 const ReservationScreenContent = ({ route }: any) => {
   const { reservationId } = route.params as ReservationScreenParams;
   const t = useT();
-  const summaryRef = useRef<ActionSheetRef>(null);
+  const summaryRef = useRef<BottomSheetRef>(null);
   const insets = useSafeAreaInsets();
   const { height: screenHeight } = useWindowDimensions();
-  const loginRef = useRef<ActionSheetRef>(null);
+  const loginRef = useRef<BottomSheetRef>(null);
   const { isAuthenticated, login } = useAuthStore();
   const setReservationData = useReservationStore((state) => state.setReservationData);
   const setCountryCodes = useReservationStore((state) => state.setCountryCodes);

@@ -2,11 +2,11 @@ import { ForwardedRef, useEffect, useImperativeHandle, useRef, useState } from '
 import { LayoutChangeEvent } from 'react-native';
 import { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { Gesture } from 'react-native-gesture-handler';
-import { ActionSheetRef } from 'react-native-actions-sheet';
+import { BottomSheetRef } from '@components/BottomSheet';
 
 const SPRING = { damping: 20, stiffness: 180, overshootClamping: true } as const;
 
-export function useOrderSummaryAnimation(ref: ForwardedRef<ActionSheetRef>) {
+export function useOrderSummaryAnimation(ref: ForwardedRef<BottomSheetRef>) {
   // --- Bottom bar slide-in ---
   const slideY = useSharedValue(0);
 

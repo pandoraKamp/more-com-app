@@ -1,7 +1,7 @@
 import React, { forwardRef } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { useT } from '@transifex/react';
-import { ActionSheetRef } from 'react-native-actions-sheet';
+import { BottomSheetRef } from '@components/BottomSheet';
 
 import { PrimaryButton } from '@components/buttons';
 import Spacer from '@components/Spacer';
@@ -13,11 +13,11 @@ type ReservationErrorSheetProps = {
   onDismiss?: () => void;
 };
 
-const ReservationErrorSheet = forwardRef<ActionSheetRef, ReservationErrorSheetProps>(({ onDismiss }, ref) => {
+const ReservationErrorSheet = forwardRef<BottomSheetRef, ReservationErrorSheetProps>(({ onDismiss }, ref) => {
   const t = useT();
 
   const handleDismiss = () => {
-    (ref as React.RefObject<ActionSheetRef>)?.current?.hide();
+    (ref as React.RefObject<BottomSheetRef>)?.current?.hide();
     onDismiss?.();
   };
 

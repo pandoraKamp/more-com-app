@@ -1,9 +1,9 @@
 import dayjs from 'dayjs';
 import { useT } from '@transifex/react';
-import { useRef, useState } from 'react';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useCallback, useRef, useState } from 'react';
+import { BottomSheetModal, BottomSheetScrollView, BottomSheetBackdrop, BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
+import type { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
 import { useOrdersStore, useUserStore } from '@store';
@@ -96,12 +96,17 @@ const MoreOptionsSection = ({ isLoading, contentId }: { isLoading: boolean; cont
   );
   const hasDelayedTicketDelivery =
     useOrdersStore((state) => state.orderTickets?.some((ticket) => !ticket.isDeliveryAllowed)) ?? false;
-  const actionSheetRef = useRef<ActionSheetRef>(null);
+  const actionSheetRef = useRef<BottomSheetModalMethods>(null);
   const [currentSelected, setCurrentSelected] = useState<MoreInfoOptions | null>(null);
-  const top = useSafeAreaInsets()?.top;
-  const windowHeight = useWindowDimensions()?.height;
+const renderBackdrop = useCallback(
+    (backdropProps: BottomSheetBackdropProps) => (
+      <BottomSheetBackdrop {...backdropProps} disappearsOnIndex={-1} appearsOnIndex={0} />
+    ),
+    [],
+  );
+
   const onDismiss = () => {
-    actionSheetRef.current?.hide();
+    actionSheetRef.current?.dismiss();
     setCurrentSelected(null);
   };
 
@@ -111,27 +116,27 @@ const MoreOptionsSection = ({ isLoading, contentId }: { isLoading: boolean; cont
 
   const onPressManageOrder = () => {
     setCurrentSelected(MoreInfoOptions.Manage);
-    actionSheetRef.current?.show();
+    actionSheetRef.current?.present();
   };
 
   const onPressCancelOrder = () => {
     setCurrentSelected(MoreInfoOptions.Cancel);
-    actionSheetRef.current?.show();
+    actionSheetRef.current?.present();
   };
 
   const onPressInfo = () => {
     setCurrentSelected(MoreInfoOptions.Info);
-    actionSheetRef.current?.show();
+    actionSheetRef.current?.present();
   };
 
   const onPressBilling = () => {
     setCurrentSelected(MoreInfoOptions.Billing);
-    actionSheetRef.current?.show();
+    actionSheetRef.current?.present();
   };
 
   const onPressOrganiser = () => {
     setCurrentSelected(MoreInfoOptions.Organiser);
-    actionSheetRef.current?.show();
+    actionSheetRef.current?.present();
   };
 
   if (isLoading) {
@@ -161,27 +166,23 @@ const MoreOptionsSection = ({ isLoading, contentId }: { isLoading: boolean; cont
       <MoreOptionsPressable label={t('Organiser')} onPress={onPressOrganiser} />
       <Spacer spacing={12} />
       <ReservationDateTime isLoading={isLoading} />
-      <View style={{ width: '100%' }}>
-        <ActionSheet
-          ref={actionSheetRef}
-          gestureEnabled={true}
-          onClose={onDismiss}
-          snapPoints={[100]}
-          useBottomSafeAreaPadding={false}
-          indicatorStyle={styles.indicator}
-        >
-          <Spacer spacing={24} />
-          <View style={[styles.actionSheetContainer, { maxHeight: windowHeight - top - 48 }]}>
-            {currentSelected === MoreInfoOptions.Manage ? <ManageOrder onClose={handleCloseDrawer} /> : null}
-            {currentSelected === MoreInfoOptions.Cancel ? <CancellationPolicy /> : null}
-            {currentSelected === MoreInfoOptions.Info ? <UsefulInformation onClose={handleCloseDrawer} /> : null}
-            {currentSelected === MoreInfoOptions.Billing ? (
-              <Billing contentId={contentId} onClose={handleCloseDrawer} />
-            ) : null}
-            {currentSelected === MoreInfoOptions.Organiser ? <Organiser onClose={handleCloseDrawer} /> : null}
-          </View>
-        </ActionSheet>
-      </View>
+      <BottomSheetModal
+        ref={actionSheetRef}
+        snapPoints={['90%']}
+        handleComponent={null}
+        backdropComponent={renderBackdrop}
+        onDismiss={() => setCurrentSelected(null)}
+      >
+        <BottomSheetScrollView contentContainerStyle={styles.actionSheetContainer}>
+          {currentSelected === MoreInfoOptions.Manage ? <ManageOrder onClose={handleCloseDrawer} /> : null}
+          {currentSelected === MoreInfoOptions.Cancel ? <CancellationPolicy /> : null}
+          {currentSelected === MoreInfoOptions.Info ? <UsefulInformation onClose={handleCloseDrawer} /> : null}
+          {currentSelected === MoreInfoOptions.Billing ? (
+            <Billing contentId={contentId} onClose={handleCloseDrawer} />
+          ) : null}
+          {currentSelected === MoreInfoOptions.Organiser ? <Organiser onClose={handleCloseDrawer} /> : null}
+        </BottomSheetScrollView>
+      </BottomSheetModal>
     </View>
   );
 };
@@ -193,6 +194,7 @@ const styles = StyleSheet.create({
   indicator: { backgroundColor: 'transparent', width: 0, height: 0, marginBottom: 0, marginTop: 0 },
   actionSheetContainer: {
     paddingHorizontal: 16,
+    paddingTop: 24,
   },
   pressed: {
     opacity: 0.5,

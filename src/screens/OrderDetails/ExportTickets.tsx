@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useT } from '@transifex/react';
 import { Pressable, Platform, StyleSheet, Text, View } from 'react-native';
 import Toast from 'react-native-toast-message';
-import { ScrollView } from 'react-native-actions-sheet';
+import { ScrollView } from 'react-native';
 
 import { useOrdersStore } from '@store';
 import {

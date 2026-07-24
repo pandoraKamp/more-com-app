@@ -4,7 +4,7 @@ import { useT } from '@transifex/react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import Config from 'react-native-config';
 import Toast from 'react-native-toast-message';
-import { ActionSheetRef } from 'react-native-actions-sheet';
+import { BottomSheetRef } from '@components/BottomSheet';
 import { useMutation } from '@tanstack/react-query';
 
 import { useAuthStore, useUserStore } from '@store';
@@ -43,8 +43,8 @@ const SearchScreen = () => {
   const isFocused = useIsFocused();
   const navigation = useNavigation();
   const inputRef = useRef<TextInput>(null);
-  const favsRef = useRef<ActionSheetRef>(null);
-  const artistRef = useRef<ActionSheetRef>(null);
+  const favsRef = useRef<BottomSheetRef>(null);
+  const artistRef = useRef<BottomSheetRef>(null);
   const [searchPhrase, setSearchPhrase] = useState<string>(null);
   const [filteredEvents, setFilteredEvents] = useState<Result[]>([]);
   const [filteredVenues, setFilteredVenues] = useState<Result[]>([]);

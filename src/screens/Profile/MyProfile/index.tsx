@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useForm } from 'react-hook-form';
-import { ActionSheetRef } from 'react-native-actions-sheet';
+import { BottomSheetRef } from '@components/BottomSheet';
 import Toast from 'react-native-toast-message';
 import { useT } from '@transifex/react';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
@@ -109,7 +109,7 @@ const MyProfile = ({ route }) => {
         : cities.find((c) => c.code?.toString() === user?.city?.toString()) ?? null,
     [cityOverride, cities, user?.city],
   );
-  const actionSheetRef = useRef<ActionSheetRef>(null);
+  const actionSheetRef = useRef<BottomSheetRef>(null);
 
   const {
     control,

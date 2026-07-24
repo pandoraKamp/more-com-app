@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import { StyleSheet, Text } from 'react-native';
-import { ActionSheetRef } from 'react-native-actions-sheet';
+import { BottomSheetRef } from '@components/BottomSheet';
 import { useT } from '@transifex/react';
 
 import Spacer from '@components/Spacer';
@@ -10,7 +10,7 @@ import ButtonPair from '@components/buttons/ButtonPair';
 import { Theme } from '@theme';
 
 const DeleteAccount = forwardRef<
-  ActionSheetRef,
+  BottomSheetRef,
   {
     isLoading: boolean;
     onDismiss: () => void;

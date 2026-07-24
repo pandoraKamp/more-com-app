@@ -1,6 +1,6 @@
 import React, { forwardRef, useCallback, useState } from 'react';
 import { TouchableOpacity, StyleSheet, Text, View } from 'react-native';
-import { ActionSheetRef } from 'react-native-actions-sheet';
+import { BottomSheetRef } from '@components/BottomSheet';
 import { useT } from '@transifex/react';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import CookieManager from '@react-native-cookies/cookies';
@@ -22,7 +22,7 @@ type SignOutButtonProps = {
   onPress: () => void;
 };
 
-const SignOutButton = forwardRef<ActionSheetRef, SignOutButtonProps>((props, ref) => {
+const SignOutButton = forwardRef<BottomSheetRef, SignOutButtonProps>((props, ref) => {
   const t = useT();
   const queryClient = useQueryClient();
   const { user, resetUserStore } = useUserStore();

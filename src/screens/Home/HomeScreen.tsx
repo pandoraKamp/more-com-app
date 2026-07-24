@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, SectionList, StyleSheet, RefreshControl, Platform, NativeScrollEvent, NativeSyntheticEvent, Dimensions } from 'react-native';
 import { useT } from '@transifex/react';
-import { ActionSheetRef } from 'react-native-actions-sheet';
+import { BottomSheetRef } from '@components/BottomSheet';
 import Toast from 'react-native-toast-message';
 import LottieView from 'lottie-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -37,9 +37,9 @@ import { Theme } from '@theme';
 const HomeScreen = () => {
   const t = useT();
   const sectionRef = useRef<SectionList<any>>(null);
-  const actionSheetRef = useRef<ActionSheetRef>(null);
+  const actionSheetRef = useRef<BottomSheetRef>(null);
   const lottieRef = useRef<LottieView>(null);
-  const favsRef = useRef<ActionSheetRef>(null);
+  const favsRef = useRef<BottomSheetRef>(null);
   const { selectedCountry, isHuaweiDevice, user } = useUserStore();
   const [isCarouselVisible, setIsCarouselVisible] = useState(true);
   const { width: screenWidth } = Dimensions.get('window');

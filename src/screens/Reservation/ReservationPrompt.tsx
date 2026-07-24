@@ -1,6 +1,6 @@
 import React, { forwardRef } from 'react';
 import { StyleSheet, Text } from 'react-native';
-import { ActionSheetRef } from 'react-native-actions-sheet';
+import { BottomSheetRef } from '@components/BottomSheet';
 import { useT } from '@transifex/react';
 
 import Spacer from '@components/Spacer';
@@ -17,7 +17,7 @@ type ReservationPromptProps = {
   onSecondaryPress: () => void;
 };
 
-const ReservationPrompt = forwardRef<ActionSheetRef, ReservationPromptProps>((props, ref) => {
+const ReservationPrompt = forwardRef<BottomSheetRef, ReservationPromptProps>((props, ref) => {
   const { onPrimaryPress, onSecondaryPress } = props;
   const t = useT();
 
