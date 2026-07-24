@@ -20,6 +20,7 @@ import ShippingSection from './ShippingSection';
 import DonationSection from './DonationSection';
 import CollectSection from './CollectSection';
 import ReservationPaymentMethods from './ReservationPaymentMethods';
+import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
 import { DeliveryMethod, ReservationFormValues } from '../../types/reservation';
@@ -88,18 +89,16 @@ const ReservationOrderSummary = forwardRef<BottomSheetRef, Props>(({ onScrollToF
               <Text style={styles.total}>
                 {t('Total')}{' '}
                 <Text style={styles.totalNumber}>
-                  {total?.toFixed(2)}{currency}
+                  {total?.toFixed(2)}
+                  {currency}
                 </Text>
               </Text>
               <Pressable style={styles.toggle} onPress={handlePressToggle}>
                 <Text style={styles.detailLabel}>{isExpanded ? t('Hide details') : t('View details')}</Text>
-                <LottieView
-                  autoPlay={hasToggled.current}
-                  loop={false}
-                  source={isExpanded ? expand_anim : collapse_anim}
-                  progress={hasToggled.current ? undefined : 1}
-                  style={{ top: isExpanded ? -4 : 6, right: -8, left: 0, bottom: -8, width: 42, height: 42 }}
-                />
+                <Spacer spacing={8} horizontal />
+                <View style={styles.button}>
+                  <MoreIcons name={isExpanded ? 'chevron-down' : 'chevron-up'} size={24} />
+                </View>
               </Pressable>
             </View>
           </View>
@@ -110,10 +109,12 @@ const ReservationOrderSummary = forwardRef<BottomSheetRef, Props>(({ onScrollToF
             <ProductSummarySection products={cartProducts} currency={currency} onQuantityChange={setOptionQuantity} />
           ) : null}
           {donationAmount ? <DonationSection donationAmount={donationAmount} currency={currency} /> : null}
-          {canShip && deliveryMethod === DeliveryMethod.Ship ? <ShippingSection shippingFee={shippingFee} currency={currency} /> : null}
+          {canShip && deliveryMethod === DeliveryMethod.Ship ? (
+            <ShippingSection shippingFee={shippingFee} currency={currency} />
+          ) : null}
           {cartProducts.length > 0 && deliveryMethod === DeliveryMethod.Collect ? <CollectSection /> : null}
           <Spacer spacing={16} />
-          <Divider fullWidth color={Theme.colors.grey[600]}/>
+          <Divider fullWidth color={Theme.colors.grey[600]} />
           <Spacer spacing={16} />
         </ScrollView>
       </Animated.View>
@@ -205,6 +206,15 @@ const styles = StyleSheet.create({
     width: 24,
     borderRadius: 12,
     borderWidth: 1,
+    borderColor: Theme.colors.grey[600],
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  button: {
+    height: 28,
+    width: 28,
+    borderRadius: 14,
+    borderWidth: 1.2,
     borderColor: Theme.colors.grey[600],
     alignItems: 'center',
     justifyContent: 'center',

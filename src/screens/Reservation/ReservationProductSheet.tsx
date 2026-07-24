@@ -166,7 +166,7 @@ const ReservationProductSheet = forwardRef<BottomSheetRef, ReservationProductShe
               <LottieIconButton
                 source={expandAnimation}
                 onPress={() => setShowImage(true)}
-                size={18}
+                size={32}
                 triggerOnFinish
                 disabled={!expandEnabled}
                 style={styles.enlargeIcon}
