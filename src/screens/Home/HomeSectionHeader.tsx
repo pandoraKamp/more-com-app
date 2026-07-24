@@ -56,6 +56,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
+    height: 32
   },
   sectionTitle: {
     paddingHorizontal: 16,

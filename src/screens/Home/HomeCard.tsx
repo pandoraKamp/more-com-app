@@ -45,6 +45,8 @@ const HomeCard = (props: HomeCardProps) => {
   const isFirstRender = useRef(true);
   const [animKey, setAnimKey] = useState(0);
   const [lottieSource, setLottieSource] = useState(() => (isFavorite ? unFavouriteAnimation : favouriteAnimation));
+  const CARD_HEIGHT = 237;
+  const HEART_SIZE = 28;
 
   useEffect(() => {
     isFavoriteRef.current = isFavorite;
@@ -54,7 +56,7 @@ const HomeCard = (props: HomeCardProps) => {
     }
     if (!isPlayingRef.current) {
       setLottieSource(isFavorite ? unFavouriteAnimation : favouriteAnimation);
-      setAnimKey(k => k + 1);
+      setAnimKey((k) => k + 1);
     }
   }, [isFavorite]);
 
@@ -90,12 +92,19 @@ const HomeCard = (props: HomeCardProps) => {
     />
   ) : (
     <Pressable
-      style={[styles.container, { height: fontScale > 1.2 ? 227 + 48 * fontScale : 227 }]}
+      style={[styles.container, { height: fontScale > 1.2 ? CARD_HEIGHT + 48 * fontScale : CARD_HEIGHT }]}
       onPress={handleCardPress}
     >
       <FastImage source={{ uri: imageUrl }} style={styles.image} defaultSource={placeholderImage} />
       <Pressable
-        style={[styles.favoriteButton, { height: 24 * fontScale, width: 24 * fontScale, borderRadius: 12 * fontScale }]}
+        style={[
+          styles.favoriteButton,
+          {
+            height: HEART_SIZE * fontScale,
+            width: HEART_SIZE * fontScale,
+            borderRadius: (HEART_SIZE / 2) * fontScale,
+          },
+        ]}
         hitSlop={{ top: 22, bottom: 22, left: 22, right: 22 }}
         onPress={() => {
           if (!isAuthenticated) {
@@ -109,31 +118,32 @@ const HomeCard = (props: HomeCardProps) => {
           if (lottieSource !== correctSource) {
             pendingPlayRef.current = true;
             setLottieSource(correctSource);
-            setAnimKey(k => k + 1);
+            setAnimKey((k) => k + 1);
           } else {
             lottieRef.current?.play();
           }
           setTimeout(() => onPressHeart(id), 0);
         }}
       >
-        <View style={styles.heart}>
-          <LottieView
-            key={animKey}
-            ref={lottieRef}
-            source={lottieSource}
-            autoPlay={false}
-            loop={false}
-            style={{ height: fontScale > 1.2 ? 24 * fontScale : 24, width: fontScale > 1.2 ? 24 * fontScale : 24 }}
-            onAnimationFinish={() => {
-              isPlayingRef.current = false;
-              const playedFavourite = lottieSource === favouriteAnimation;
-              if (playedFavourite !== isFavoriteRef.current) {
-                setLottieSource(isFavoriteRef.current ? unFavouriteAnimation : favouriteAnimation);
-                setAnimKey(k => k + 1);
-              }
-            }}
-          />
-        </View>
+        <LottieView
+          key={animKey}
+          ref={lottieRef}
+          source={lottieSource}
+          autoPlay={false}
+          loop={false}
+          style={{
+            height: fontScale > 1.2 ? HEART_SIZE * fontScale : HEART_SIZE,
+            width: fontScale > 1.2 ? HEART_SIZE * fontScale : HEART_SIZE,
+          }}
+          onAnimationFinish={() => {
+            isPlayingRef.current = false;
+            const playedFavourite = lottieSource === favouriteAnimation;
+            if (playedFavourite !== isFavoriteRef.current) {
+              setLottieSource(isFavoriteRef.current ? unFavouriteAnimation : favouriteAnimation);
+              setAnimKey((k) => k + 1);
+            }
+          }}
+        />
       </Pressable>
       <Spacer spacing={8} />
       <Text style={styles.title} numberOfLines={2}>
@@ -155,7 +165,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingTop: 8,
     paddingHorizontal: 8,
-    paddingBottom: 12,
+    paddingBottom: 11,
     backgroundColor: Theme.colors.white,
     shadowColor: Theme.colors.grey[900],
     shadowOffset: { height: 1, width: 0 },
@@ -172,7 +182,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  heart: { paddingHorizontal: 5, paddingVertical: 6 },
   image: {
     borderRadius: 8,
     width: 223,
@@ -183,6 +192,7 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
     includeFontPadding: false,
+    lineHeight: 20
   },
   spacer: {
     flexGrow: 1,
@@ -191,12 +201,14 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.caption,
     includeFontPadding: false,
+    lineHeight: 17
   },
   dateText: {
     color: Theme.colors.purple[500],
   },
   venueText: {
     color: Theme.colors.grey[900],
+    lineHeight: 20
   },
 });
 export default memo(HomeCard);

@@ -166,7 +166,6 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
           onPrimaryPress={() => handleSubmitButton('smart')}
           horizontal
           onSecondaryPress={() => ref?.current?.show()}
-          primaryFirst
         />
       )}
       <ReservationErrorSheet

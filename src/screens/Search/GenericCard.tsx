@@ -61,6 +61,7 @@ const GenericCard = (props: GenericCardProps) => {
   const PADDING_HORIZONTAL = 16;
   const INNER_PADDING_HORIZONTAL = 8;
   const IMAGE_TITLE_HORIZONTAL_SPACING = 8;
+  const HEART_SIZE = 28;
   const SKELETON_WIDTH =
     screenWidth - IMAGE_SIZE - 2 * PADDING_HORIZONTAL - 2 * INNER_PADDING_HORIZONTAL - IMAGE_TITLE_HORIZONTAL_SPACING;
   const navigation = useNavigation();
@@ -71,9 +72,7 @@ const GenericCard = (props: GenericCardProps) => {
   const pendingPlayRef = useRef(false);
   const isFirstRender = useRef(true);
   const [animKey, setAnimKey] = useState(0);
-  const [lottieSource, setLottieSource] = useState(() =>
-    isFavorite ? unFavouriteAnimation : favouriteAnimation,
-  );
+  const [lottieSource, setLottieSource] = useState(() => (isFavorite ? unFavouriteAnimation : favouriteAnimation));
 
   useEffect(() => {
     isFavoriteRef.current = isFavorite;
@@ -84,7 +83,7 @@ const GenericCard = (props: GenericCardProps) => {
     // External isFavorite change (e.g. fetch, rollback) — remount to correct frame
     if (!isPlayingRef.current) {
       setLottieSource(isFavorite ? unFavouriteAnimation : favouriteAnimation);
-      setAnimKey(k => k + 1);
+      setAnimKey((k) => k + 1);
     }
   }, [isFavorite]);
 
@@ -172,7 +171,6 @@ const GenericCard = (props: GenericCardProps) => {
           <Text style={[styles.caption, styles.date]} numberOfLines={1}>
             {date}
           </Text>
-          <Spacer spacing={4} horizontal />
           <Text style={[styles.caption, styles.venue]} numberOfLines={1}>
             {venue ? venue : venues.byId?.[venue]?.name}
           </Text>
@@ -196,7 +194,7 @@ const GenericCard = (props: GenericCardProps) => {
           if (lottieSource !== correctSource) {
             pendingPlayRef.current = true;
             setLottieSource(correctSource);
-            setAnimKey(k => k + 1);
+            setAnimKey((k) => k + 1);
           } else {
             lottieRef.current?.play();
           }
@@ -209,7 +207,10 @@ const GenericCard = (props: GenericCardProps) => {
           source={lottieSource}
           autoPlay={false}
           loop={false}
-          style={{ height: fontScale > 1.2 ? 24 * fontScale : 24, width: fontScale > 1.2 ? 24 * fontScale : 24 }}
+          style={{
+            height: fontScale > 1.2 ? HEART_SIZE * fontScale : HEART_SIZE,
+            width: fontScale > 1.2 ? HEART_SIZE * fontScale : HEART_SIZE,
+          }}
           onAnimationFinish={() => {
             isPlayingRef.current = false;
             // Stay at the last frame — it's already the correct visual state.
@@ -218,7 +219,7 @@ const GenericCard = (props: GenericCardProps) => {
             const playedFavourite = lottieSource === favouriteAnimation;
             if (playedFavourite !== isFavoriteRef.current) {
               setLottieSource(isFavoriteRef.current ? unFavouriteAnimation : favouriteAnimation);
-              setAnimKey(k => k + 1);
+              setAnimKey((k) => k + 1);
             }
           }}
         />
@@ -260,8 +261,8 @@ const styles = StyleSheet.create({
     color: Theme.colors.darkBlue[900],
     includeFontPadding: false,
   },
-  date: { color: Theme.colors.purple[500] },
-  venue: { color: Theme.colors.grey[900] },
+  date: { color: Theme.colors.purple[500], lineHeight: 17 },
+  venue: { color: Theme.colors.grey[900], lineHeight: 16 },
   caption: {
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.caption,
