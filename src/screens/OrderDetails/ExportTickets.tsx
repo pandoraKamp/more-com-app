@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
   semiboldText: {
     color: Theme.colors.darkBlue[900],
     fontFamily: Theme.fonts.fontFamily.extrabold,
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.body1,
   },
   normalText: {
     color: Theme.colors.darkBlue[900],
