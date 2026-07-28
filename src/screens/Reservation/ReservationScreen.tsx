@@ -1,9 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  View,
-  StyleSheet,
-  useWindowDimensions,
-} from 'react-native';
+import { View, StyleSheet, useWindowDimensions } from 'react-native';
 import { useMutation } from '@tanstack/react-query';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -33,7 +29,6 @@ import type { ReservationFormValues, ReservationScreenParams, StoreProduct } fro
 import { DeliveryMethod } from '../../types/reservation';
 import { Theme } from '@theme';
 
-
 const ReservationScreenContent = ({ route }: any) => {
   const { reservationId } = route.params as ReservationScreenParams;
   const t = useT();
@@ -46,6 +41,7 @@ const ReservationScreenContent = ({ route }: any) => {
   const setCountryCodes = useReservationStore((state) => state.setCountryCodes);
   const resetReservationStore = useReservationStore((state) => state.resetReservationStore);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const user = useUserStore((state) => state.user);
   const firstName = useUserStore((state) => state.user?.firstName);
   const lastName = useUserStore((state) => state.user?.lastName);
   const emailAddress = useUserStore((state) => state.user?.email);
@@ -118,7 +114,6 @@ const ReservationScreenContent = ({ route }: any) => {
     countryCodesMutation.mutate();
   }, []);
 
-
   useEffect(() => {
     fetchAllData();
     logScreenView('ReservationScreen', { reservation_id: reservationId });
@@ -138,14 +133,23 @@ const ReservationScreenContent = ({ route }: any) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    if (isLoggingIn && user) {
+      setIsLoggingIn(false);
+    }
+  }, [isLoggingIn, user]);
+
   const isLoading = reservationMutation.isPending;
   const isError = reservationMutation.isError;
 
   const handlePressLogin = async () => {
     setIsLoggingIn(true);
-    await login().finally(() => {
-      setIsLoggingIn(false);
+    await login().then(() => {
       loginRef.current?.hide();
+      loginPendingRef.current = false;
+      if (useUserStore.getState().user) {
+        setIsLoggingIn(false);
+      }
     });
   };
 
@@ -155,7 +159,7 @@ const ReservationScreenContent = ({ route }: any) => {
 
   return (
     <>
-      {isLoading ? (
+      {isLoading || isLoggingIn ? (
         <ReservationSkeleton />
       ) : isError ? (
         <ErrorScreen
@@ -175,7 +179,6 @@ const ReservationScreenContent = ({ route }: any) => {
         </FormProvider>
       )}
       <LoginPrompt ref={loginRef} onPrimaryPress={handlePressLogin} onSecondaryPress={handleGuestPress} />
-      <LoaderOverlay visible={isLoggingIn} />
     </>
   );
 };
