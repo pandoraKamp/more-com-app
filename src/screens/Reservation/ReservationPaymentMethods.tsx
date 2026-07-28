@@ -56,7 +56,7 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
   const user = useUserStore()?.user;
   const { getValues, handleSubmit, setError, watch } = useFormContext<ReservationFormValues>();
   const billingType = watch('billing.type');
-  const { mutate: updateUserData } = useMutation({
+  const { mutateAsync: updateUserData } = useMutation({
     mutationFn: (userData: Partial<User>) => updateUser(userData),
   });
   const {
@@ -75,7 +75,7 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
   const handleSubmitButton = (paymentMethod: PaymentMethodName) => {
     setSelectedPaymentMethod(paymentMethod);
     handleSubmit(
-      (values) => {
+      async (values) => {
         const amkaErrors = collectAmkaErrors(tickets ?? [], ticketPersonData, ticketPersonFormFields ?? [], {
           amkaNotMinor: t('This AMKA does not meet the age requirement for a kids ticket (under 16).'),
           amkaDuplicate: t('The same AMKA cannot be used for more than one ticket.'),
@@ -89,25 +89,27 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
         }
 
         if (shouldUpdateMobile) {
-          updateUserData({
-            id: user?.id,
-            phonenumber: `${getValues('countryCode') ?? '30'} ${getValues('phonenumber')}`,
-            userName: user?.userName,
-            email: user?.email,
-            firstName: user?.firstName,
-            lastName: user?.lastName,
-            birthDate: user?.birthDate,
-            isTellerUser: user?.isTellerUser,
-            isVivaUser: user?.isVivaUser,
-            culture: user?.culture,
-            locale: user?.locale,
-            profilePhoto: user?.profilePhoto,
-            returnUrl: user?.returnUrl,
-            siteapp: user?.siteapp,
-            country: user?.country,
-            update_profilePhoto: false,
-            city: user?.city,
-          });
+          try {
+            await updateUserData({
+              id: user?.id,
+              phonenumber: `${getValues('countryCode') ?? '30'} ${getValues('phonenumber')}`,
+              userName: user?.userName,
+              email: user?.email,
+              firstName: user?.firstName,
+              lastName: user?.lastName,
+              birthDate: user?.birthDate,
+              isTellerUser: user?.isTellerUser,
+              isVivaUser: user?.isVivaUser,
+              culture: user?.culture,
+              locale: user?.locale,
+              profilePhoto: user?.profilePhoto,
+              returnUrl: user?.returnUrl,
+              siteapp: user?.siteapp,
+              country: user?.country,
+              update_profilePhoto: false,
+              city: user?.city,
+            });
+          } catch {}
         }
 
         const payload = buildFinalizePayload(

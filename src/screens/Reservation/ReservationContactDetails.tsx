@@ -52,7 +52,10 @@ const ReservationContactDetails = ({ onDropdownOpen }: { onDropdownOpen?: (y: nu
     rules: { required: requiredMsg },
   });
   const onPress = () => {
-    setSelected((prev) => !prev);
+    setSelected((prev) => {
+      setShouldUpdateUserMobile(!prev);
+      return !prev;
+    });
   };
 
   if (!isAuthenticated) {
@@ -99,12 +102,7 @@ const ReservationContactDetails = ({ onDropdownOpen }: { onDropdownOpen?: (y: nu
             prefix={`+${prefix !== '' && countryCode?.prefix ? countryCode?.prefix : '30'}`}
             value={field.value as string}
             onChangeText={field.onChange}
-            onBlur={() => {
-              field.onBlur();
-              if ((field.value as string)?.length > 2) {
-                setShouldUpdateUserMobile(true);
-              }
-            }}
+            onBlur={field.onBlur}
             isDisabled={false}
             keyboardType="phone-pad"
             autoComplete="tel-national"

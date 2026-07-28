@@ -69,7 +69,7 @@ const initialState = {
   acceptedTerms: {} as Record<number, boolean>,
   acceptedToS: false,
   acceptedReceiveUpdates: false,
-  shouldUpdateUserMobile: false,
+  shouldUpdateUserMobile: true,
 };
 
 export const useReservationStore = create<ReservationStore>()(
