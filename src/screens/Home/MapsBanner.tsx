@@ -94,6 +94,8 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 16,
     borderRadius: 24,
+    textAlignVertical: 'center',
+    includeFontPadding: false,
   },
   bannerSubtitle: {
     flex: 1,
