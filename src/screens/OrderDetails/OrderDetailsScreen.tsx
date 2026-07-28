@@ -233,9 +233,13 @@ const OrderDetailsScreen = ({ navigation }) => {
     fetchAllData();
   }, [contentId]);
 
-  // Retry tickets once if they come back empty (e.g. server returned HTML on first attempt)
+  // Retry tickets once if they come back empty.
+  // Empty responses occur when the session needs re-establishing after inactivity —
+  // the server returns an empty body (not an error) until another authenticated
+  // request has warmed the session. We wait for orderDetailsMutation to succeed
+  // (confirming the session is alive) before retrying.
   useEffect(() => {
-    if (orderTicketsMutation.isSuccess && !orderTickets && !ticketEmptyRetryRef.current) {
+    if (orderTicketsMutation.isSuccess && !orderTickets?.length && !ticketEmptyRetryRef.current) {
       ticketEmptyRetryRef.current = true;
       orderTicketsMutation.mutate();
     }
