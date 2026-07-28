@@ -6,7 +6,6 @@ import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanima
 import { GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheetRef } from '@components/BottomSheet';
-import LottieView from 'lottie-react-native';
 
 import { useOrderTotal } from '../../hooks/useOrderTotal';
 import { useReservationStore } from '@store';
