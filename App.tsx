@@ -12,7 +12,6 @@ import DeviceInfo from 'react-native-device-info';
 import '@react-native-firebase/app'; // Initialize Firebase
 import { Host } from 'react-native-portalize';
 import Toast from 'react-native-toast-message';
-import { SheetProvider } from 'react-native-actions-sheet';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 
 import MemoryCache from '@utils/MemoryCache';
@@ -306,14 +305,12 @@ function App(): React.JSX.Element {
         <GestureHandlerRootView style={{ flex: 1 }}>
           <BottomSheetModalProvider>
           <Host>
-            <SheetProvider>
               <InitializationWrapper>
                 <View style={styles.container}>
                   <StatusBar barStyle="dark-content" backgroundColor={'transparent'} translucent />
                   {isConnected === false ? <NoInternetScreen /> : <RootNavigator />}
                 </View>
               </InitializationWrapper>
-            </SheetProvider>
           </Host>
           </BottomSheetModalProvider>
           <Toast config={toastConfig} />
