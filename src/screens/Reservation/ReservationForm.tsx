@@ -30,7 +30,7 @@ const ReservationForm = ({ summaryRef, screenHeight }: ReservationFormProps) => 
   const { scrollViewRef, ticketInfoRef, scrollToFirstError } = useScrollToFirstError();
   const scrollOffsetRef = useRef(0);
   const isExpired = useReservationStore((state) => state.isExpired);
-  const reservationId = useReservationStore((state) => state.reservationId);
+  const reservationId = useReservationStore((state) => state.reservationId ?? state.reservationData?.reservationId);
   const refreshReservationData = useReservationStore((state) => state.refreshReservationData);
   const [isRefreshing, setIsRefreshing] = useState(false);
 

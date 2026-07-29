@@ -208,7 +208,7 @@ const parsePerFieldErrors = (metadata: Record<string, any> | undefined, t: (s: s
 
 export const useSubmitReservation = (): UseSubmitReservationResult => {
   const t = useT();
-  const reservationId = useReservationStore((s) => s.reservationId);
+  const reservationId = useReservationStore((s) => s.reservationId ?? s.reservationData?.reservationId);
   const isKokEvent = useReservationStore((s) => s.isKokEvent);
   const setPaymentUrl = useReservationStore((s) => s.setPaymentUrl);
   const reconcileProducts = useReservationStore((s) => s.reconcileProducts);

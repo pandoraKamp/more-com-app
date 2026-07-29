@@ -1,8 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { useT } from '@transifex/react';
 import { useFormContext } from 'react-hook-form';
-import { useMutation } from '@tanstack/react-query';
-import { StyleSheet, Text } from 'react-native';
+import { Keyboard, StyleSheet, Text } from 'react-native';
 import { BottomSheetRef } from '@components/BottomSheet';
 
 import { updateUser } from '@api';
@@ -20,7 +19,6 @@ import ReservationErrorSheet from './ReservationErrorSheet';
 import ReservationProductsUpdatedSheet from './ReservationProductsUpdatedSheet';
 import ReservationOlympiacosAccessSheet from './ReservationOlympiacosAccessSheet';
 
-import { User } from '@types';
 import { Theme } from '@theme';
 import { PaymentMethod, PaymentMethodName, ReservationFormValues } from '../../types/reservation';
 
@@ -42,7 +40,7 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
   const ref = useRef<BottomSheetRef>(null);
   const errorSheetRef = useRef<BottomSheetRef>(null);
   const olympiacosAccessSheetRef = useRef<BottomSheetRef>(null);
-  const reservationId = useReservationStore((state) => state.reservationId);
+  const reservationId = useReservationStore((state) => state.reservationId ?? state.reservationData?.reservationId);
   const ticketPersonData = useReservationStore((state) => state.ticketPersonData);
   const ticketPersonFormFields = useReservationStore((state) => state.reservationData?.ticketPersonFormFields);
   const acceptedTerms = useReservationStore((state) => state.acceptedTerms);
@@ -56,9 +54,6 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
   const user = useUserStore()?.user;
   const { getValues, handleSubmit, setError, watch } = useFormContext<ReservationFormValues>();
   const billingType = watch('billing.type');
-  const { mutateAsync: updateUserData } = useMutation({
-    mutationFn: (userData: Partial<User>) => updateUser(userData),
-  });
   const {
     submitReservation,
     isSubmitting: isSubmittingReservation,
@@ -73,6 +68,7 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
   );
 
   const handleSubmitButton = (paymentMethod: PaymentMethodName) => {
+    Keyboard.dismiss();
     setSelectedPaymentMethod(paymentMethod);
     handleSubmit(
       async (values) => {
@@ -90,7 +86,7 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
 
         if (shouldUpdateMobile) {
           try {
-            await updateUserData({
+            await updateUser({
               id: user?.id,
               phonenumber: `${getValues('countryCode') ?? '30'} ${getValues('phonenumber')}`,
               userName: user?.userName,
@@ -111,7 +107,6 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
             });
           } catch {}
         }
-
         const payload = buildFinalizePayload(
           values,
           paymentMethod,

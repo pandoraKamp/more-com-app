@@ -15,7 +15,7 @@ import { Theme } from '@theme';
 const ReservationOlympiacosAccessSheet = forwardRef<BottomSheetRef>((_, ref) => {
   const t = useT();
   const userId = useUserStore((state) => state.user?.id);
-  const reservationId = useReservationStore((state) => state.reservationId);
+  const reservationId = useReservationStore((state) => state.reservationId ?? state.reservationData?.reservationId);
 
   const handleAcceptTerms = () => {
     (ref as React.RefObject<BottomSheetRef>)?.current?.hide();
