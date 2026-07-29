@@ -109,6 +109,7 @@ const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => 
       <RegisteredFieldView fieldName="countryCode">
         <PhoneField
           label={t('Mobile number')}
+          placeholder={t('Mobile number')}
           value={field.value as string}
           onChangeText={(v) => {
             field.onChange(v);

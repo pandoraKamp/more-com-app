@@ -21,7 +21,6 @@ import { useAuthStore, useReservationStore, useUserStore } from '@store';
 import ReservationSkeleton from './ReservationSkeleton';
 import ErrorScreen from '@components/errorHandling/ErrorScreen';
 import LoginPrompt from '@screens/Search/LoginPrompt';
-import LoaderOverlay from '@components/LoaderOverlay';
 import { ReservationFieldProvider } from './ReservationFieldContext';
 import ReservationForm from './ReservationForm';
 
@@ -46,15 +45,16 @@ const ReservationScreenContent = ({ route }: any) => {
   const lastName = useUserStore((state) => state.user?.lastName);
   const emailAddress = useUserStore((state) => state.user?.email);
   const phoneNumber = useUserStore((state) => state.user?.phonenumber);
+  const [prefix, number] = phoneNumber ? phoneNumber.split(' ') : ['', ''];
 
   const form = useForm<ReservationFormValues>({
     mode: 'onBlur',
     defaultValues: {
-      phonenumber: phoneNumber || '',
+      phonenumber: number || '',
       email: emailAddress || '',
       firstName: firstName || '',
       lastName: lastName || '',
-      countryCode: '30',
+      countryCode: prefix || '30',
       deliveryMethodId: null as unknown as DeliveryMethod,
       shippingStreet: '',
       shippingNumber: '',

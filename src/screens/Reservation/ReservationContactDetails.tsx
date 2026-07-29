@@ -13,6 +13,7 @@ import RegisteredFieldView from './RegisteredFieldView';
 
 import { Theme } from '@theme';
 import type { ReservationFormValues } from '../../types/reservation';
+import PhoneField from '@components/fields/PhoneField';
 
 const ContactDetails = ({ icon, label }: { icon: string; label: string }) => {
   const t = useT();
@@ -29,15 +30,24 @@ const ReservationContactDetails = ({ onDropdownOpen }: { onDropdownOpen?: (y: nu
   const t = useT();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const phoneNumber = useUserStore((state) => state.user?.phonenumber);
+  const countryCodes = useReservationStore((state) => state.countryCodes);
   const emailAddress = useUserStore((state) => state.user?.email);
   const [prefix, number] = phoneNumber ? phoneNumber.split(' ') : ['', ''];
   const setShouldUpdateUserMobile = useReservationStore((state) => state.setShouldUpdateUserMobile);
   const countryCode = useReservationStore((state) => state.countryCodes.find((code) => code.code === prefix));
   const [isSelected, setSelected] = useState(true);
-  const { control } = useFormContext<ReservationFormValues>();
+  const { control, setValue } = useFormContext<ReservationFormValues>();
   const requiredMsg = t('This field is mandatory');
   const { field, fieldState: phoneState } = useController<ReservationFormValues>({
     name: 'phonenumber',
+    control,
+    rules: {
+      required: requiredMsg,
+      validate: (value) => /^\d{6,15}$/.test(value as string) || t('Invalid phone number'),
+    },
+  });
+  const { field: countryCodeField, fieldState: countryCodeState } = useController<ReservationFormValues>({
+    name: 'countryCode',
     control,
     rules: { required: requiredMsg },
   });
@@ -56,6 +66,11 @@ const ReservationContactDetails = ({ onDropdownOpen }: { onDropdownOpen?: (y: nu
       setShouldUpdateUserMobile(!prev);
       return !prev;
     });
+  };
+
+  const handlePhoneBlur = () => {
+    setValue(field.name, field.value.replace(/\s/g, ''));
+    field.onBlur();
   };
 
   if (!isAuthenticated) {
@@ -97,17 +112,26 @@ const ReservationContactDetails = ({ onDropdownOpen }: { onDropdownOpen?: (y: nu
         <CustomField label={t('Email')} value={emailAddress} isDisabled />
         <Spacer spacing={16} />
         <RegisteredFieldView fieldName="phonenumber">
-          <CustomField
+          <PhoneField
             label={t('Mobile number')}
-            prefix={`+${prefix !== '' && countryCode?.prefix ? countryCode?.prefix : '30'}`}
+            placeholder={t('Mobile number')}
             value={field.value as string}
-            onChangeText={field.onChange}
-            onBlur={field.onBlur}
-            isDisabled={false}
-            keyboardType="phone-pad"
+            onChangeText={(v) => {
+              field.onChange(v);
+            }}
+            onBlur={() => {
+              handlePhoneBlur();
+              if ((field.value as string)?.length > 2) {
+                if (isAuthenticated) setShouldUpdateUserMobile(true);
+              }
+            }}
+            countryCodePrefix={(countryCodeField.value as string) ?? '30'}
+            onChangeCountryCode={countryCodeField.onChange}
+            countryCodes={countryCodes ?? []}
+            onDropdownOpen={onDropdownOpen}
             autoComplete="tel-national"
             textContentType="telephoneNumber"
-            helperText={phoneState.error?.message}
+            helperText={phoneState.error?.message ?? countryCodeState.error?.message}
           />
         </RegisteredFieldView>
         <Spacer spacing={16} />
