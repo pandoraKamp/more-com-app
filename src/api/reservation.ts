@@ -56,3 +56,15 @@ export const getGsisCompany = async (vat: string): Promise<GsisCompany | null> =
   const response = await httpClient.get<GsisCompany>(`${BASE}/_api/gsis/company/?vat=${vat}`);
   return response.data ?? null;
 };
+
+
+/**
+ * Deletes reservation data for the given reservation ID (UUID from the URL path).
+ * Endpoint: DELETE /_api/reservations/{reservationId}
+ */
+export const deleteReservation = async (reservationId: string): Promise<ReservationResponse> => {
+  const response = await httpClient.delete(
+    `${BASE}/_api/reservations/${reservationId}`,
+  );
+  return response.data;
+};
