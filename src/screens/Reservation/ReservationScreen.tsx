@@ -20,7 +20,7 @@ import { useAuthStore, useReservationStore, useUserStore } from '@store';
 
 import ReservationSkeleton from './ReservationSkeleton';
 import ErrorScreen from '@components/errorHandling/ErrorScreen';
-import LoginPrompt from '@screens/Search/LoginPrompt';
+import ReservationLogin from './ReservationLoginPrompt';
 import { ReservationFieldProvider } from './ReservationFieldContext';
 import ReservationForm from './ReservationForm';
 
@@ -178,7 +178,7 @@ const ReservationScreenContent = ({ route }: any) => {
           </View>
         </FormProvider>
       )}
-      <LoginPrompt ref={loginRef} onPrimaryPress={handlePressLogin} onSecondaryPress={handleGuestPress} />
+      <ReservationLogin ref={loginRef} onPrimaryPress={handlePressLogin} onSecondaryPress={handleGuestPress} />
     </>
   );
 };
