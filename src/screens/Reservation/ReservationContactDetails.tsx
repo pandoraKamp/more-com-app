@@ -142,7 +142,7 @@ const ReservationContactDetails = ({ onDropdownOpen }: { onDropdownOpen?: (y: nu
             color={isSelected ? Theme.colors.purple[500] : Theme.colors.grey[600]}
           />
           <Spacer spacing={8} horizontal />
-          <Text style={{ flex: 1 }}>{t('Save info to my user account.')}</Text>
+          <Text style={styles.caption}>{t('Save info to my user account.')}</Text>
         </Pressable>
       </View>
     );
@@ -180,6 +180,12 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.normal,
     includeFontPadding: false,
     lineHeight: Theme.fonts.fontSize.body2,
+  },
+  caption: {
+    color: Theme.colors.darkBlue[900],
+    fontSize: Theme.fonts.fontSize.caption,
+    fontFamily: Theme.fonts.fontFamily.normal,
+    includeFontPadding: false,
   },
 });
 
