@@ -150,6 +150,12 @@ const TicketFormField = ({ name, field, value, onChange, countryCodeValue, onCha
             fontFamily: Theme.fonts.fontFamily.normal,
             fontSize: Theme.fonts.fontSize.caption,
           }}
+          tagsStyles={{
+            p: { margin: 0, padding: 2 },
+            body: { margin: 0, padding: 0 },
+            a: { color: Theme.colors.purple[500] },
+            span: { color: Theme.colors.red[500] },
+          }}
         />
       </View>
     );
