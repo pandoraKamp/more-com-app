@@ -7,6 +7,7 @@ import { useReservationStore } from '@store';
 import { Theme } from '@theme';
 
 const RESERVATION_DURATION = 10 * 60;
+const TWENTY_FOUR_HOURS = 24 * 60 * 60;
 
 const formatTime = (totalSeconds: number): string => {
   const clamped = Math.max(0, totalSeconds);
@@ -45,6 +46,8 @@ const ReservationCountDown = () => {
   }, [expiresAt]);
 
   const isUrgent = secondsLeft < 30;
+
+  if (secondsLeft > TWENTY_FOUR_HOURS) return null;
 
   return (
     <View style={[styles.container, isUrgent && styles.containerUrgent]}>

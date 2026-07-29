@@ -19,18 +19,11 @@ const ReservationHeader = () => {
   const navigation = useNavigation();
   const setCurrentUrl = useUserStore()?.setCurrentUrl;
   const playUrl = useReservationStore()?.reservationData?.playUrl;
+  const expiresAt = useReservationStore()?.reservationData?.expiresAt;
 
-  const onBackPress = () => {
-    ref?.current?.show();
-  };
-
-  useEffect(() => {
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      ref?.current?.show();
-      return true;
-    });
-    return () => subscription.remove();
-  }, []);
+  const isExpiringSoon = expiresAt
+    ? (new Date(expiresAt).getTime() - Date.now()) / 1000 <= 24 * 60 * 60
+    : true;
 
   const onPrimaryPress = () => {
     ref?.current?.hide();
@@ -41,6 +34,20 @@ const ReservationHeader = () => {
     setCurrentUrl(`${Config.MINI_SITE_URL}${playUrl}`);
     navigation.goBack();
   };
+
+  const onBackPress = () => {
+    if (isExpiringSoon) ref?.current?.show();
+    else onSecondaryPress();
+  };
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (isExpiringSoon) ref?.current?.show();
+      else onSecondaryPress();
+      return true;
+    });
+    return () => subscription.remove();
+  }, []);
 
   return (
     <>
