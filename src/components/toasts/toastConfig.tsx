@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.caption,
     color: Theme.colors.white,
   },
 });

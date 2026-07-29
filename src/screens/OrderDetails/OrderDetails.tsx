@@ -244,6 +244,7 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.overline,
     color: Theme.colors.white,
+    includeFontPadding: false
   },
 });
 export default OrderDetails;
