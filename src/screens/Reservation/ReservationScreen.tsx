@@ -111,7 +111,7 @@ const ReservationScreenContent = ({ route }: any) => {
 
   const fetchAllData = useCallback(() => {
     reservationMutation.mutate();
-    countryCodesMutation.mutate();
+    if (useReservationStore.getState().countryCodes.length === 0) countryCodesMutation.mutate();
   }, []);
 
   useEffect(() => {

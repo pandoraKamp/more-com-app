@@ -1,4 +1,6 @@
 import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import { MMKV } from 'react-native-mmkv';
 import { reactotronZustand } from '../config/ReactotronZustand';
 import type {
   ReservationData,
@@ -9,6 +11,14 @@ import type {
   CountryCode,
 } from '../types/reservation';
 import { PRODUCER_ID_KOK } from '../types/reservation';
+
+const reservationStorage = new MMKV({ id: 'reservation-store' });
+
+const mmkvStorage = createJSONStorage(() => ({
+  getItem: (key: string) => reservationStorage.getString(key) ?? null,
+  setItem: (key: string, value: string) => reservationStorage.set(key, value),
+  removeItem: (key: string) => reservationStorage.delete(key),
+}));
 
 type ReservationStore = {
   reservationId: string | null;
@@ -73,9 +83,10 @@ const initialState = {
 };
 
 export const useReservationStore = create<ReservationStore>()(
-  reactotronZustand(
-    (set) => ({
-      ...initialState,
+  persist(
+    reactotronZustand(
+      (set) => ({
+        ...initialState,
       setReservationId: (id) => set({ reservationId: id }),
 
       setIsExpired: (expired) => set({ isExpired: expired }),
@@ -184,8 +195,15 @@ export const useReservationStore = create<ReservationStore>()(
           return { products: reconciled };
         }),
 
-      resetReservationStore: () => set(initialState),
+      resetReservationStore: () =>
+        set((state) => ({ ...initialState, countryCodes: state.countryCodes })),
     }),
     'Reservation Store',
+    ),
+    {
+      name: 'reservation-store',
+      storage: mmkvStorage,
+      partialize: (state) => ({ countryCodes: state.countryCodes }),
+    },
   ),
 );
