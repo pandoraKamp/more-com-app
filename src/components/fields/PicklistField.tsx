@@ -6,6 +6,7 @@ import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
 import type { PickListOption } from '../../types/reservation';
+import { useT } from '@transifex/react';
 
 type PicklistFieldProps = {
   label: string;
@@ -19,6 +20,7 @@ type PicklistFieldProps = {
 
 const PicklistField = ({ label, required, options, value, helperText, onChange, onSelect }: PicklistFieldProps) => {
   const { width: screenWidth } = useWindowDimensions();
+  const t = useT();
   const selectedOption =
     options.find((o) => o.optionValue === value) ?? (options.length === 1 ? options[0] : undefined);
 
@@ -27,8 +29,8 @@ const PicklistField = ({ label, required, options, value, helperText, onChange, 
       onChange(options[0].optionValue);
     }
   }, [options.length]);
-  const expandedHeight = Math.min((options.length + 1) * 32, 280);
-  const isEditable = options.length > 1;
+  const expandedHeight = options.length === 0 ? 60 : Math.min((options.length + 1) * 32, 280);
+  const isEditable = options.length === 0 || options.length > 1;
   const styles = createStyles(helperText, isEditable);
 
   return (
@@ -40,19 +42,25 @@ const PicklistField = ({ label, required, options, value, helperText, onChange, 
         helperText={helperText}
         expandedComponent={(close) => (
           <ScrollView bounces={false}>
-            {options.map((option) => (
-              <Pressable
-                key={option.dynamicPickListOptionID}
-                style={({ pressed }) => [styles.optionRow, pressed && styles.optionRowPressed]}
-                onPress={() => {
-                  onChange(option.optionValue);
-                  close();
-                  onSelect?.();
-                }}
-              >
-                <Text style={styles.optionText}>{option.displayText}</Text>
-              </Pressable>
-            ))}
+            {options.length > 0 ? (
+              options.map((option) => (
+                <Pressable
+                  key={option.dynamicPickListOptionID}
+                  style={({ pressed }) => [styles.optionRow, pressed && styles.optionRowPressed]}
+                  onPress={() => {
+                    onChange(option.optionValue);
+                    close();
+                    onSelect?.();
+                  }}
+                >
+                  <Text style={styles.optionText}>{option.displayText}</Text>
+                </Pressable>
+              ))
+            ) : (
+              <View style={[styles.optionRow]}>
+                <Text style={styles.optionText}>{t('No results found.')}</Text>
+              </View>
+            )}
           </ScrollView>
         )}
       >

@@ -64,7 +64,7 @@ export function useNationalityCertPattern(ticketPersonFormFields: TicketPersonFo
     if (nationalityValue === OTHER_NATIONALITY_VALUE) {
       return options.filter((o) => OTHER_CERT_OPTION_VALUES.has(o.optionValue));
     }
-    return options;
+    return [];
   };
 
   /** Returns true when the TypeOfCertificate / CertificationNumber field should be hidden (no nationality selected yet). */
