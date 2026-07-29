@@ -26,7 +26,6 @@ type ProductSummarySectionProps = {
 
 const ProductSummarySection = ({ products, currency, onQuantityChange }: ProductSummarySectionProps) => {
   const t = useT();
-
   const totalProducts = products.reduce((total, product) => {
     const productTotal = product.optionQuantities.reduce((optionTotal, entry) => optionTotal + entry.quantity, 0);
     return total + productTotal;
@@ -116,7 +115,6 @@ const ProductSummarySection = ({ products, currency, onQuantityChange }: Product
                     source={binAnimation}
                     onPress={() => handleRemoveProduct(product.id, entry.optionId)}
                     size={32}
-                    triggerOnFinish
                   />
                 </View>
                 {entryIndex < product.optionQuantities.length - 1 && <Spacer spacing={12} />}
