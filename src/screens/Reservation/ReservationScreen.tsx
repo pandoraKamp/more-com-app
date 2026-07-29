@@ -115,10 +115,11 @@ const ReservationScreenContent = ({ route }: any) => {
   }, []);
 
   useEffect(() => {
+    resetReservationStore();
     fetchAllData();
     logScreenView('ReservationScreen', { reservation_id: reservationId });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [reservationId]);
 
   useEffect(() => {
     if (!isAuthenticated) {
