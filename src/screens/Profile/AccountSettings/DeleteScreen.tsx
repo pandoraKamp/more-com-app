@@ -104,7 +104,6 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
-    lineHeight: 18,
   },
   subContainer: { justifyContent: 'space-between', flex: 1 },
 });

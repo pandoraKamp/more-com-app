@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
   ticketTitle: {
     flex: 1,
     fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.caption,
     color: Theme.colors.darkBlue[900],
   },
   cancelledContainer: {
@@ -99,12 +99,12 @@ const styles = StyleSheet.create({
   },
   cancelledText: {
     fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.caption,
     color: Theme.colors.white,
   },
   pendingGovText: {
     fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.caption,
     color: Theme.colors.orange[500],
   },
 });

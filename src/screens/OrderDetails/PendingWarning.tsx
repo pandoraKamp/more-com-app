@@ -138,7 +138,7 @@ const PendingWarning = () => {
         />
       </View>
       <View style={styles.innerContainer}>
-        <Text style={styles.semiboldText}>{t('Payment')}</Text>
+        <Text style={styles.extraboldText}>{t('Payment')}</Text>
         <Spacer spacing={8} />
         <View style={styles.outstandingContainer}>
           <Text style={styles.normalText}>{t(`Outstanding amount:`)}</Text>
@@ -157,7 +157,7 @@ const PendingWarning = () => {
           </Text>
         </View>
         <Spacer spacing={16} />
-        <Text style={styles.semiboldText}>{t('Payment methods')}</Text>
+        <Text style={styles.extraboldText}>{t('Payment methods')}</Text>
         <Spacer spacing={8} />
         <View style={styles.payContainer}>
           <Text style={styles.semiboldText}>{t('Online payment')}</Text>
@@ -263,6 +263,11 @@ const styles = StyleSheet.create({
   semiboldText: {
     color: Theme.colors.darkBlue[900],
     fontFamily: Theme.fonts.fontFamily.semibold,
+    fontSize: Theme.fonts.fontSize.body2,
+  },
+  extraboldText: {
+    color: Theme.colors.darkBlue[900],
+    fontFamily: Theme.fonts.fontFamily.extrabold,
     fontSize: Theme.fonts.fontSize.body2,
   },
   normalText: {

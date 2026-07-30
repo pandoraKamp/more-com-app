@@ -68,7 +68,7 @@ const WalletButtons: React.FC<WalletButtonsProps> = ({ contentId, ticketId, stat
       <TouchableOpacity onPress={handleAppleWallet} disabled={isLoading} style={styles.container} activeOpacity={0.7}>
         <FastImage
           source={apple_wallet}
-          style={{ width: 183, height: 32, opacity: isLoading ? 0.3 : 1 }}
+          style={{ width: 200, height: 40, opacity: isLoading ? 0.3 : 1 }}
           resizeMode={FastImage.resizeMode.contain}
         />
         {isLoading ? (
@@ -132,20 +132,20 @@ const WalletButtons: React.FC<WalletButtonsProps> = ({ contentId, ticketId, stat
 const styles = StyleSheet.create({
   container: {
     alignSelf: 'center',
-    width: 183,
-    height: 32,
+    width: 200,
+    height: 40,
     borderRadius: 8,
   },
   googlePayButton: {
     alignSelf: 'center',
-    width: 223,
-    height: 32,
+    width: 279,
+    height: 40,
     borderRadius: 6.66,
   },
   samsungPayButton: {
     alignSelf: 'center',
-    width: 223,
-    height: 37,
+    width: 241,
+    height: 40,
     borderRadius: 6.66,
   },
   spinner: {

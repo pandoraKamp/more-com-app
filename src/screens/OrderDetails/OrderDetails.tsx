@@ -21,7 +21,7 @@ const Tickets = ({ tickets, products }: { tickets: number; products: number }) =
           <Spacer spacing={2} horizontal />
           <MoreIcons
             name={tickets > 1 ? 'multiple-tickets' : 'profile-ticket'}
-            size={24 * fontScale}
+            size={26 * fontScale}
             color={Theme.colors.purple[500]}
           />
         </>
@@ -164,12 +164,12 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
       <View style={{ paddingHorizontal: 16 }}>
         <View style={styles.orderDetailsContainer}>
           <View style={styles.column}>
-            <View style={styles.row}>
-              <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
-              <Badge text={t('Pending payment')} style={styles.pendingContainer} />
-            </View>
+            <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
             <Spacer spacing={4} />
-            <Tickets tickets={pendingTickets} products={pendingProducts} />
+            <View style={styles.row}>
+              <Badge text={t('Pending payment')} style={styles.pendingContainer} />
+              <Tickets tickets={pendingTickets} products={pendingProducts} />
+            </View>
           </View>
         </View>
       </View>
@@ -213,13 +213,12 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.caption,
+    fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
-    lineHeight: 16,
   },
   ticket: {
-    fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.caption,
+    fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.purple[500],
   },
   canceledContainer: {
@@ -242,9 +241,9 @@ const styles = StyleSheet.create({
   },
   whiteText: {
     fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.overline,
+    fontSize: Theme.fonts.fontSize.caption,
     color: Theme.colors.white,
-    includeFontPadding: false
+    includeFontPadding: false,
   },
 });
 export default OrderDetails;

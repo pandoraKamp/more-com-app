@@ -148,7 +148,7 @@ const HomeCarousel = (props: Props) => {
       />
       <Spacer spacing={8} />
       <CarouselDots length={isLoading ? 0 : data.length} currentIndex={currentIndex} />
-      <Spacer spacing={24} />
+      <Spacer spacing={16} />
     </>
   );
 };

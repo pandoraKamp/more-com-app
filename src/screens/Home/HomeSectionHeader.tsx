@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
   seeAllButton: {
     color: Theme.colors.purple[500],
     fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.caption,
+    fontSize: Theme.fonts.fontSize.body2,
     lineHeight: 16,
   },
 });

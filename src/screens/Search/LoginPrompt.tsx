@@ -22,15 +22,13 @@ const LoginPrompt = forwardRef<BottomSheetRef, LoginPromptProps>((props, ref) =>
   return (
     <BottomSheet
       ref={ref}
-      title={t('All your tickets in one place')}
       titleAlign="center"
       image={require('../../../assets/images/profile_3d.png')}
       gestureEnabled={false}
       closable={false}
     >
-      <Text style={styles.subtitle}>
-        {t('Sign in or create an account for quick and easy access to your orders.')}
-      </Text>
+      <Text style={styles.title}>{t('All your tickets in one place')}</Text>
+      <Text style={styles.subtitle}>{t('Sign in or create an account for quick and easy access to your orders.')}</Text>
       <Spacer spacing={24} />
       <PrimaryButton primaryLabel={t('Sign up')} onPress={onPrimaryPress} />
       <Spacer spacing={16} />
@@ -40,6 +38,12 @@ const LoginPrompt = forwardRef<BottomSheetRef, LoginPromptProps>((props, ref) =>
 });
 
 const styles = StyleSheet.create({
+  title: {
+    fontSize: Theme.fonts.fontSize.body2,
+    fontFamily: Theme.fonts.fontFamily.extrabold,
+    color: Theme.colors.darkBlue[900],
+    textAlign: 'center',
+  },
   subtitle: {
     fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.normal,

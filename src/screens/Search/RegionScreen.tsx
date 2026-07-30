@@ -118,7 +118,7 @@ export const RegionScreen = (props: RegionScreenProps) => {
       ({ section }: { section: { title: string } }) =>
         (
           <View key={section.title}>
-            <Spacer spacing={8} />
+            <Spacer spacing={16} />
             <Text style={styles.label} key={section.title}>
               {section.title}
             </Text>
@@ -128,7 +128,7 @@ export const RegionScreen = (props: RegionScreenProps) => {
     [],
   );
 
-  const renderSeparator = useMemo(() => () => <Spacer spacing={8} />, []);
+  const renderSeparator = useMemo(() => () => <Spacer spacing={12} />, []);
 
   const onDone = () => {
     onChange(areas);

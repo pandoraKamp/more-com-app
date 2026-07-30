@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
   },
   subtitle: {
-    fontSize: Theme.fonts.fontSize.body1,
+    fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.semibold,
     color: Theme.colors.darkBlue[900],
     textAlign: 'center',

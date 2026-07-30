@@ -84,7 +84,7 @@ const OrderDetailsHeader = ({
       </Text>
       <IconButton
         name={rightIcon ?? 'export'}
-        size={24}
+        size={26}
         color={Theme.colors.darkBlue[900]}
         onPress={rightIconOnPress}
       />

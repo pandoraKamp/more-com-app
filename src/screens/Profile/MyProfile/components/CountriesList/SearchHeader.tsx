@@ -47,22 +47,25 @@ const styles = StyleSheet.create({
     borderColor: Theme.colors.darkBlue[300],
     borderWidth: 1,
     paddingHorizontal: 8,
-    height: 32,
+    height: 40,
+    alignItems: 'center'
   },
   inputContainer: {
     flexDirection: 'row',
     flex: 1,
   },
   searchIcon: {
-    paddingVertical: 4,
+    paddingVertical: 8,
     paddingRight: 4,
   },
   input: {
     color: Theme.colors.darkBlue[900],
+    fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.body2,
     paddingVertical: 4,
     flex: 1,
     borderRadius: 24,
-    height: 32,
+    height: 40,
   },
   clearIconContainer: {
     paddingVertical: 4,

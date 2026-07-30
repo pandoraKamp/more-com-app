@@ -132,8 +132,8 @@ const HomeCard = (props: HomeCardProps) => {
           autoPlay={false}
           loop={false}
           style={{
-            height: fontScale > 1.2 ? HEART_SIZE * fontScale : HEART_SIZE,
-            width: fontScale > 1.2 ? HEART_SIZE * fontScale : HEART_SIZE,
+            height: HEART_SIZE * fontScale,
+            width: HEART_SIZE * fontScale,
           }}
           onAnimationFinish={() => {
             isPlayingRef.current = false;
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
     includeFontPadding: false,
-    lineHeight: 20
+    lineHeight: 20,
   },
   spacer: {
     flexGrow: 1,
@@ -201,14 +201,15 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.caption,
     includeFontPadding: false,
-    lineHeight: 17
+    lineHeight: 17,
   },
   dateText: {
     color: Theme.colors.purple[500],
   },
   venueText: {
+    fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.grey[900],
-    lineHeight: 20
+    lineHeight: 20,
   },
 });
 export default memo(HomeCard);

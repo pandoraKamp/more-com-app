@@ -262,7 +262,8 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
   date: { color: Theme.colors.purple[500], lineHeight: 17 },
-  venue: { color: Theme.colors.grey[900], lineHeight: 16 },
+
+  venue: { color: Theme.colors.grey[900], lineHeight: 16, fontFamily: Theme.fonts.fontFamily.normal },
   caption: {
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.caption,

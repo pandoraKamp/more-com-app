@@ -3,7 +3,14 @@ import { Dimensions, FlatList, Image, Keyboard, Pressable, StyleSheet, Text, Vie
 import { useT } from '@transifex/react';
 import FastImage from 'react-native-fast-image';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { cancelAnimation, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, {
+  cancelAnimation,
+  runOnJS,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { useNavigation } from '@react-navigation/native';
 import Config from 'react-native-config';
 
@@ -20,7 +27,15 @@ import { COMMON_ROUTES } from '../../constants/routes';
 const SWIPE_THRESHOLD = -80;
 const SCREEN_WIDTH = Dimensions.get('window').width;
 
-const SwipeableItem = ({ children, onDelete, itemId }: { children: React.ReactNode; onDelete: () => void; itemId: string | number }) => {
+const SwipeableItem = ({
+  children,
+  onDelete,
+  itemId,
+}: {
+  children: React.ReactNode;
+  onDelete: () => void;
+  itemId: string | number;
+}) => {
   const translateX = useSharedValue(0);
   const itemHeight = useSharedValue<number | null>(null);
 
@@ -67,9 +82,7 @@ const SwipeableItem = ({ children, onDelete, itemId }: { children: React.ReactNo
 
   const deleteBackgroundStyle = useAnimatedStyle(() => ({
     // Show bin when swiping left, hide when sliding off screen
-    opacity: translateX.value < 0 && translateX.value > -200
-      ? Math.min(-translateX.value / 80, 1)
-      : 0,
+    opacity: translateX.value < 0 && translateX.value > -200 ? Math.min(-translateX.value / 80, 1) : 0,
   }));
 
   const containerStyle = useAnimatedStyle(() => ({
@@ -78,11 +91,14 @@ const SwipeableItem = ({ children, onDelete, itemId }: { children: React.ReactNo
   }));
 
   return (
-    <Animated.View style={containerStyle} onLayout={(e) => {
-      if (itemHeight.value === null) {
-        itemHeight.value = e.nativeEvent.layout.height;
-      }
-    }}>
+    <Animated.View
+      style={containerStyle}
+      onLayout={(e) => {
+        if (itemHeight.value === null) {
+          itemHeight.value = e.nativeEvent.layout.height;
+        }
+      }}
+    >
       <View style={{ position: 'relative', overflow: 'hidden' }}>
         <Animated.View style={[styles.deleteBackground, deleteBackgroundStyle]}>
           <View style={styles.deleteButton}>
@@ -144,7 +160,14 @@ const RecentlySearched = () => {
         setRecentlySearchedArtists(recentlySearchedArtists.filter((artist) => artist.resultId !== itemId));
       }
     },
-    [recentlySearchedEvents, recentlySearchedVenues, recentlySearchedArtists, setRecentlySearchedEvents, setRecentlySearchedVenues, setRecentlySearchedArtists],
+    [
+      recentlySearchedEvents,
+      recentlySearchedVenues,
+      recentlySearchedArtists,
+      setRecentlySearchedEvents,
+      setRecentlySearchedVenues,
+      setRecentlySearchedArtists,
+    ],
   );
 
   const renderEventItem = useCallback(
@@ -356,13 +379,13 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.caption,
+    fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
     includeFontPadding: false,
   },
   subtitle: {
     fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.caption,
+    fontSize: Theme.fonts.fontSize.body2,
     lineHeight: 18,
     color: Theme.colors.darkBlue[900],
     includeFontPadding: false,
@@ -374,7 +397,7 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: 'row', alignItems: 'center' },
   date: { color: Theme.colors.purple[500] },
-  venue: { flex: 1, color: Theme.colors.grey[900] },
+  venue: { flex: 1, color: Theme.colors.grey[900], fontFamily: Theme.fonts.fontFamily.normal },
   caption: {
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.caption,

@@ -41,17 +41,17 @@ const MapsBanner = forwardRef((props: MapsBannerProps, ref) => {
       <TouchableOpacity
         onPress={handleNavigation}
         activeOpacity={0.7}
-        style={[styles.container, { maxWidth: screenWidth - 32, maxHeight: 146 * fontScale }]}
+        style={[styles.container, { maxWidth: screenWidth - 32, maxHeight: 156 * fontScale }]}
       >
         <LottieView ref={ref} source={gradient} loop autoPlay={false} resizeMode="cover" style={styles.animation} />
         <View style={styles.animationContainer}>
           <Text style={styles.bannerTitle} numberOfLines={1}>
             {t('Discover events near you')}
           </Text>
-          <Text style={[styles.bannerSubtitle, { top: 24 * fontScale }]} numberOfLines={2}>
+          <Text style={[styles.bannerSubtitle, { top: 26 * fontScale }]} numberOfLines={2}>
             {t('Open the map to explore whats happening around you and never miss out again.')}
           </Text>
-          <View style={{ top: 124 * fontScale }}>
+          <View style={{ top: 132 * fontScale }}>
             <Text
               style={[
                 styles.discoverEventsButton,

@@ -136,7 +136,6 @@ const styles = StyleSheet.create({
     color: Theme.colors.darkBlue[900],
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
-    lineHeight: 16,
     textAlignVertical: 'center',
   },
   tagTile: {

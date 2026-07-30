@@ -7,7 +7,7 @@ import { Theme } from '@theme';
 import Spacer from '@components/Spacer';
 
 type OrderStatusProps = {
-  status: typeof ORDER_STATUS;
+  status: string;
 };
 
 const OrderStatus = (props: OrderStatusProps) => {
@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
   title: {
     color: Theme.colors.white,
     fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.overline,
+    fontSize: Theme.fonts.fontSize.caption,
     flexShrink: 1,
   },
 });

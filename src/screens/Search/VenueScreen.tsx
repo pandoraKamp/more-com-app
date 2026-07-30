@@ -80,7 +80,7 @@ export const VenueScreen = () => {
           <>
             {section?.title && section?.title?.trim() !== '' ? (
               <View key={section.title}>
-                {index !== 0 ? <Spacer spacing={8} /> : null}
+                {index !== 0 ? <Spacer spacing={16} /> : null}
                 <Text style={styles.label}>{section.title}</Text>
                 <Spacer spacing={8} />
               </View>
@@ -90,7 +90,7 @@ export const VenueScreen = () => {
     [],
   );
 
-  const renderSeparator = useMemo(() => () => <Spacer spacing={8} />, []);
+  const renderSeparator = useMemo(() => () => <Spacer spacing={12} />, []);
 
   const onDone = () => {
     onChange(selectedVenues);

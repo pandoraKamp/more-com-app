@@ -87,7 +87,7 @@ const TicketCard = ({
         />
         <OrderListItemRow title={ticket.location} icon={'location-marker'} />
       </ItemHeader>
-      <Spacer spacing={8} />
+      <Spacer spacing={16} />
       <TicketDetails ticket={ticket} />
       {isCompleted && !isGov && !isDelayed ? (
         <>

@@ -158,7 +158,7 @@ const AccessibilityFilter = () => {
     [],
   );
 
-  const renderSeparator = useMemo(() => () => <Spacer spacing={8} />, []);
+  const renderSeparator = useMemo(() => () => <Spacer spacing={12} />, []);
 
   return (
     <View style={{ flex: 1 }}>

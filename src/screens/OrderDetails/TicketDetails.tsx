@@ -70,11 +70,11 @@ const styles = StyleSheet.create({
   ticketText: {
     flex: 1,
     fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.caption,
+    fontSize: Theme.fonts.fontSize.body2,
   },
   sectionTitle: {
     fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.caption,
+    fontSize: Theme.fonts.fontSize.body2,
   },
 });
 

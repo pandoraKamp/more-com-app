@@ -23,14 +23,12 @@ const LoginPrompt = forwardRef<BottomSheetRef, LoginPromptProps>((props, ref) =>
   return (
     <BottomSheet
       ref={ref}
-      title={t('Sign in to follow this artist')}
       titleAlign="center"
       image={require('../../../assets/images/artists.png')}
       onClose={onDismiss}
     >
-      <Text style={styles.subtitle}>
-        {t('Get updates on new releases, events, and announcements.')}
-      </Text>
+      <Text style={styles.title}>{t('Sign in to follow this artist')}</Text>
+      <Text style={styles.subtitle}>{t('Get updates on new releases, events, and announcements.')}</Text>
       <Spacer spacing={24} />
       <PrimaryButton primaryLabel={t('Sign up')} onPress={() => login()} />
     </BottomSheet>
@@ -38,6 +36,12 @@ const LoginPrompt = forwardRef<BottomSheetRef, LoginPromptProps>((props, ref) =>
 });
 
 const styles = StyleSheet.create({
+  title: {
+    fontSize: Theme.fonts.fontSize.body2,
+    fontFamily: Theme.fonts.fontFamily.extrabold,
+    color: Theme.colors.darkBlue[900],
+    textAlign: 'center',
+  },
   subtitle: {
     fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.normal,

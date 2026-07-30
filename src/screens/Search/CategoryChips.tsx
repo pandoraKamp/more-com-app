@@ -22,8 +22,6 @@ const ChipItem = memo(({ subCategoryId, isSelected, isAllEvents, name, categoryN
     return (
       <Pressable style={[styles.subCategoryTile, styles.selectedTile]} onPress={onPress}>
         <Text style={styles.subCategoryText}>{t(name)}</Text>
-        <Spacer spacing={4} horizontal />
-        <MoreIcons name="cross" size={16} color={Theme.colors.darkBlue[900]} />
       </Pressable>
     );
   }
@@ -242,7 +240,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 24,
     paddingVertical: 4,
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
     marginRight: 8,
   },
   categoryText: {

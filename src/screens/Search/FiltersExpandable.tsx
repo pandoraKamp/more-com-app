@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
   },
   title: {
     lineHeight: 24,
-    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontFamily: Theme.fonts.fontFamily.extrabold,
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
   },

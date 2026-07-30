@@ -83,7 +83,7 @@ const LocationFilter = ({ onPress }) => {
   return (
     <>
       <View>
-        <Spacer spacing={8} />
+        <Spacer spacing={12} />
         <Pressable style={[styles.inputContainer, { height: 40 * fontScale }]} onPress={onPress}>
           <MoreIcons name="search" size={24} color={Theme.colors.darkBlue[900]} />
           <Spacer spacing={4} horizontal />

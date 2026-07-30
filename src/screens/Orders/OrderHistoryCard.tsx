@@ -138,7 +138,6 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
-    lineHeight: 18,
   },
   image: {
     height: 84,
