@@ -40,17 +40,15 @@ export const getOrderDetails = async (contentId: string): Promise<OrderDetails> 
  * Endpoint: GET /api/Orders/OrderTickets/{contentId}
  */
 export const getOrderTickets = async (contentId: string): Promise<OrderTicket[]> => {
-  const accessToken = useAuthStore.getState().tokens?.accessToken;
-
   try {
     const response = await httpClient.post<OrderTicket[]>(
       `${Config.BASE_URL_HOME_API}/_api/orders/get-order-tickets`,
       contentId,
       {
         headers: {
-          Authorization: `Bearer ${accessToken}`,
           'Content-Type': 'application/json',
         },
+        skipAuth: true,
       },
     );
     return response.data;

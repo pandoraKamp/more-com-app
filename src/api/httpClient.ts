@@ -219,19 +219,23 @@ export const httpClient = {
     return axios.get<T>(url, requestConfig);
   },
 
-  post: async <T = any>(url: string, data?: any, config?: AxiosRequestConfig): Promise<{ data: T }> => {
+  post: async <T = any>(url: string, data?: any, config?: AxiosRequestConfig & { skipAuth?: boolean }): Promise<{ data: T }> => {
     // Initialize config and headers if they don't exist
     const requestConfig = config || {};
     if (!requestConfig.headers) {
       requestConfig.headers = {};
     }
 
-    await handleTokenRefresh(url, requestConfig);
+    if (!requestConfig.skipAuth) {
+      await handleTokenRefresh(url, requestConfig);
 
-    // Add authorization token if available and not skipped
-    const { tokens } = useAuthStore.getState();
-    if (tokens?.accessToken && !url?.includes('/token-signin') && !url?.includes('/oauth/')) {
-      requestConfig.headers.Authorization = `Bearer ${tokens.accessToken}`;
+      // Add authorization token if available and not skipped
+      const { tokens } = useAuthStore.getState();
+      if (tokens?.accessToken && !url?.includes('/token-signin') && !url?.includes('/oauth/')) {
+        requestConfig.headers.Authorization = `Bearer ${tokens.accessToken}`;
+      }
+    } else {
+      (requestConfig as any).skipAuthInterceptor = true;
     }
 
     if (isAndroid) {
