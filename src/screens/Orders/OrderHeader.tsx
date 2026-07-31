@@ -42,19 +42,16 @@ const OrderHeader = ({ id, status, tickets, icon, hasExtraIcon, extraInfo, extra
         <Text style={[styles.text]}>
           {t('Order No:')} {id}
         </Text>
-        {status === ORDER_STATUS.COMPLETED || status === ORDER_STATUS.IN_PROGRESS ? (
+        {status === ORDER_STATUS.COMPLETED || status === ORDER_STATUS.IN_PROGRESS || status === ORDER_STATUS.PENDING ? (
           Ticket
-        ) : status === ORDER_STATUS.PENDING ? null : (
+        ) : (
           <OrderStatus status={status} />
         )}
       </View>
       {status === ORDER_STATUS.PENDING ? (
         <>
-        <Spacer spacing={4}/>
-          <View style={[styles.row, { width: '100%' }]}>
-            <OrderStatus status={status} />
-            <>{Ticket}</>
-          </View>
+          <Spacer spacing={4} />
+          <OrderStatus status={status} />
         </>
       ) : null}
       {status === ORDER_STATUS.COMPLETED ? <Spacer spacing={6} /> : <Spacer spacing={12} />}

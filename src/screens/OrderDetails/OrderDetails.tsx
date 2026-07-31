@@ -163,15 +163,13 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
     return (
       <View style={{ paddingHorizontal: 16 }}>
         <View style={styles.orderDetailsContainer}>
-          <View style={styles.column}>
-            <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
-            <Spacer spacing={4} />
             <View style={styles.row}>
-              <Badge text={t('Pending payment')} style={styles.pendingContainer} />
+              <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
               <Tickets tickets={pendingTickets} products={pendingProducts} />
             </View>
+              <Spacer spacing={4} />
+              <Badge text={t('Pending payment')} style={styles.pendingContainer} />
           </View>
-        </View>
       </View>
     );
   }
@@ -232,6 +230,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     paddingHorizontal: 8,
     backgroundColor: Theme.colors.orange[500],
+    alignSelf: 'flex-start'
   },
   delayedContainer: {
     borderRadius: 4,
