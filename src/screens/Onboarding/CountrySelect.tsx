@@ -69,7 +69,6 @@ const CountrySelect = (props: CountrySelectProps) => {
           <Divider />
           <Spacer spacing={24} />
           <PrimaryButton primaryLabel={t('Save')} onPress={() => onConfirmCountryModal(selectedCountryLocal)} />
-          <Spacer spacing={Platform.OS === 'ios' ? 48 : 32} />
         </>
       );
     },

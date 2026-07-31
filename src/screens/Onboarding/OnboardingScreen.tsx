@@ -5,7 +5,6 @@ import type { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescrip
 import LocationPremissions from './LocationPermissions';
 import LottieView from 'lottie-react-native';
 import { initialWindowMetrics } from 'react-native-safe-area-context';
-import { useIsFocused } from '@react-navigation/native';
 
 import { useUserStore } from '@store';
 import { SplashContext } from '../../../InitializationWrapper';
@@ -25,18 +24,13 @@ const OnboardingScreen = ({ navigation }) => {
   const fade = useRef(new Animated.Value(0)).current;
   const bottomInset = initialWindowMetrics?.insets.bottom ?? 0;
   const { hasAcceptedTerms, hasCompletedLocationStep, hasCompletedNotificationStep } = useUserStore();
-  const isFocused = useIsFocused();
+
   const isSplashDone = useContext(SplashContext);
 
   const FIRST_STEP = !hasAcceptedTerms;
   const SECOND_STEP = hasAcceptedTerms && !hasCompletedLocationStep;
   const THIRD_STEP = hasAcceptedTerms && hasCompletedLocationStep && !hasCompletedNotificationStep;
 
-  useEffect(() => {
-    if (!isFocused) {
-      sheetRef.current?.dismiss();
-    }
-  }, [isFocused]);
 
   useEffect(() => {
     if (hasCompletedNotificationStep) {

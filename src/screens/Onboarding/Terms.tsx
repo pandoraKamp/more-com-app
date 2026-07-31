@@ -94,7 +94,6 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     paddingHorizontal: 16,
-    paddingTop: 24,
   },
 });
 
