@@ -94,7 +94,24 @@ const handleTokenRefresh = async (url: string, config?: AxiosRequestConfig) => {
 
       try {
         const refreshOperation = refresh()
-          .then(() => {
+          .then(async () => {
+            // Re-establish the www.more.com session cookie with the new tokens.
+            // Session-based endpoints return HTML when the cookie expires, so we
+            // refresh it in sync with the bearer token before unblocking the queue.
+            try {
+              const { getUserCookie } = await import('./auth');
+              const newTokens = useAuthStore.getState().tokens;
+              if (newTokens?.accessToken) {
+                const cookie = await getUserCookie({
+                  AccessToken: newTokens.accessToken,
+                  IdToken: newTokens.idToken,
+                  RefreshToken: newTokens.refreshToken,
+                });
+                useAuthStore.getState().setAuthCookie(cookie);
+              }
+            } catch {
+              // Non-fatal — session endpoints will be retried on next refresh
+            }
             processQueue();
           })
           .catch((error) => {
@@ -236,6 +253,10 @@ export const httpClient = {
       }
     } else {
       (requestConfig as any).skipAuthInterceptor = true;
+      // Still wait for any ongoing token refresh to complete — other concurrent
+      // requests may be re-establishing the session cookie during that refresh,
+      // and firing before it finishes causes HTML responses.
+      await waitForRefresh();
     }
 
     if (isAndroid) {

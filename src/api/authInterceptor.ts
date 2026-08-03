@@ -124,6 +124,30 @@ export const setupResponseInterceptor = () => {
         const originalRequest = response.config as AxiosRequestConfig & { _retry?: boolean };
         originalRequest._retry = true;
 
+        const url = originalRequest.url ?? '';
+        const isCookieBasedEndpoint = url.includes('www.more.com') && url.includes('/_api/');
+
+        if (isCookieBasedEndpoint) {
+          // Session cookie expired — re-establish via token-signin then retry.
+          // Do NOT refresh the bearer token; the session is independent of it.
+          try {
+            await waitForRefresh();
+            const { tokens, setAuthCookie } = useAuthStore.getState();
+            if (tokens?.accessToken) {
+              const { getUserCookie } = await import('./auth');
+              const cookie = await getUserCookie({
+                AccessToken: tokens.accessToken,
+                IdToken: tokens.idToken,
+                RefreshToken: tokens.refreshToken,
+              });
+              setAuthCookie(cookie);
+            }
+          } catch {
+            // token-signin failed — let the retry go through anyway
+          }
+          return axios(originalRequest);
+        }
+
         if (isCurrentlyRefreshing()) {
           return new Promise((resolve, reject) => {
             failedQueue.push({ resolve, reject });

@@ -139,6 +139,9 @@ const OrderDetailsScreen = ({ navigation }) => {
   const orderTicketsMutation = useMutation({
     mutationFn: () => getOrderTickets(contentId).then(mapOrderTickets),
     onSuccess: (data) => {
+      if (data.length === 0) {
+        return;
+      }
       setIsError(false);
       setOrderTickets(data);
     },
@@ -368,7 +371,10 @@ const OrderDetailsScreen = ({ navigation }) => {
         {showDelayedTicketBanner ? <DelayedTicketDeliveryWarning isLoading={isLoading} /> : null}
         {showIrisPendingWarning ? <IrisWarning /> : null}
         <TicketCarousel tickets={orderTickets || []} isLoading={isTicketsLoading} />
-        <ProductCarousel products={isStaleData ? [] : orderProducts || []} isLoading={hasProducts && isTicketsLoading} />
+        <ProductCarousel
+          products={isStaleData ? [] : orderProducts || []}
+          isLoading={hasProducts && isTicketsLoading}
+        />
         {showCalendarButton ? (
           <>
             <Spacer spacing={24} />
