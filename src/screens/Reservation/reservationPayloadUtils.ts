@@ -99,7 +99,7 @@ export function buildFinalizePayload(
   ticketPersonData: Record<string, Record<string, string | boolean>>,
   ticketPersonFormFields: TicketPersonFormField[],
   donationAmount: number,
-  acceptedTerms: Record<number, boolean>,
+  _acceptedTerms: Record<number, boolean>,
   countryCodes: CountryCode[],
 ): FinalizePayload {
   const { mobile, mobileCountryCode } = getMobileFields(
@@ -123,7 +123,7 @@ export function buildFinalizePayload(
       }
     : undefined;
 
-  const acceptedTermsArray = Object.entries(acceptedTerms)
+  const acceptedTermsArray = Object.entries(values.merchantTerms ?? {})
     .filter(([, accepted]) => accepted)
     .map(([id]) => Number(id));
 
