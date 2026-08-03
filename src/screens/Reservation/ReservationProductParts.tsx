@@ -62,14 +62,17 @@ export const productPartStyles = StyleSheet.create({
 
 const styles = StyleSheet.create({
   tag: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
+    paddingHorizontal: 4,
+    paddingVertical: 2,
     borderRadius: 4,
+    alignItems: 'center',
+    justifyContent: 'center'
   },
   tagText: {
     fontSize: Theme.fonts.fontSize.caption,
     fontFamily: Theme.fonts.fontFamily.semibold,
     includeFontPadding: false,
+    lineHeight: Theme.fonts.fontSize.body2
   },
   priceRow: {
     flexDirection: 'row',

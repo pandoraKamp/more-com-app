@@ -138,6 +138,8 @@ const styles = StyleSheet.create({
   },
   googlePayButton: {
     alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
     width: 279,
     height: 40,
     borderRadius: 6.66,

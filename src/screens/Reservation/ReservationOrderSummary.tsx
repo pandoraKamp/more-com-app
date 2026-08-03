@@ -1,7 +1,7 @@
 import React, { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import { useT } from '@transifex/react';
 import { useFormContext } from 'react-hook-form';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -119,7 +119,7 @@ const ReservationOrderSummary = forwardRef<BottomSheetRef, Props>(({ onScrollToF
       </Animated.View>
       {/* Fixed bottom bar */}
       <Animated.View
-        style={[styles.bottomBar, { paddingBottom: insets.bottom + 16 }, bottomBarAnimStyle]}
+        style={[styles.bottomBar, { paddingBottom: Platform.OS === 'android' ? 32 : 48 }, bottomBarAnimStyle]}
         onLayout={(e) => setBottomBarHeight(e.nativeEvent.layout.height)}
       >
         <ReservationPaymentMethods onScrollToFirstError={onScrollToFirstError} onDismiss={collapse} />

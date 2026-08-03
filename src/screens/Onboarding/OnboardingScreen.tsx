@@ -31,7 +31,6 @@ const OnboardingScreen = ({ navigation }) => {
   const SECOND_STEP = hasAcceptedTerms && !hasCompletedLocationStep;
   const THIRD_STEP = hasAcceptedTerms && hasCompletedLocationStep && !hasCompletedNotificationStep;
 
-
   useEffect(() => {
     if (hasCompletedNotificationStep) {
       sheetRef.current?.dismiss();
@@ -62,6 +61,10 @@ const OnboardingScreen = ({ navigation }) => {
       </Animated.View>
       <BottomSheetModal
         ref={sheetRef}
+        enableOverDrag={false}
+        onChange={(index) => {
+          if (index > 0) sheetRef.current?.snapToIndex(0);
+        }}
         enableDynamicSizing
         enablePanDownToClose={false}
         backdropComponent={() => null}

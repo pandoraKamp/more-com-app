@@ -2,6 +2,8 @@ import React, { useRef } from 'react';
 import { StyleSheet, TextInput, TextInputProps, View } from 'react-native';
 import { useT } from '@transifex/react';
 
+import { useUserStore } from '@store';
+
 import { IconButton } from '@components/buttons';
 import { MoreIcons } from '@components/icons';
 
@@ -10,7 +12,8 @@ import { Theme } from '@theme';
 export default function SearchHeader(props: TextInputProps) {
   const t = useT();
   const inputRef = useRef<TextInput>(null);
-
+  const fontScale = useUserStore((state) => state.fontScale);
+  
   const clearInput = () => {
     inputRef.current?.clear();
     props.onChangeText && props.onChangeText('');
@@ -19,7 +22,7 @@ export default function SearchHeader(props: TextInputProps) {
   return (
     <View style={styles.container}>
       <View style={styles.inputContainer}>
-        <MoreIcons name="search" size={24} color={Theme.colors.darkBlue[900]} style={styles.searchIcon} />
+        <MoreIcons name="search" size={24 * fontScale} color={Theme.colors.darkBlue[900]} style={styles.searchIcon} />
         <TextInput
           ref={inputRef}
           placeholder={t('Search')}
@@ -48,7 +51,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: 8,
     height: 40,
-    alignItems: 'center'
+    alignItems: 'center',
   },
   inputContainer: {
     flexDirection: 'row',
@@ -56,16 +59,14 @@ const styles = StyleSheet.create({
   },
   searchIcon: {
     paddingVertical: 8,
-    paddingRight: 4,
   },
   input: {
     color: Theme.colors.darkBlue[900],
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
-    paddingVertical: 4,
     flex: 1,
-    borderRadius: 24,
     height: 40,
+    lineHeight: 16,
   },
   clearIconContainer: {
     paddingVertical: 4,

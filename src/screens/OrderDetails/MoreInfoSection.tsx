@@ -169,6 +169,10 @@ const renderBackdrop = useCallback(
       <BottomSheetModal
         ref={actionSheetRef}
         snapPoints={['90%']}
+        enableOverDrag={false}
+                onChange={(index) => {
+          if (index > 0) actionSheetRef.current?.snapToIndex(0);
+        }}
         handleComponent={null}
         backdropComponent={renderBackdrop}
         onDismiss={() => setCurrentSelected(null)}

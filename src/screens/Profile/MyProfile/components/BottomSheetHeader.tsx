@@ -39,7 +39,7 @@ export default function BottomSheetHeader({
           {onDone ? (
             <Pressable onPress={onDone}>
               {({ pressed }) => (
-                <Text style={[styles.button, { color: pressed ? Theme.colors.purple[900] : Theme.colors.purple[500] }]}>
+                <Text style={[styles.button, { color: pressed ? Theme.colors.purple[900] : Theme.colors.purple[500] }]} numberOfLines={1}>
                   {t('Done')}
                 </Text>
               )}

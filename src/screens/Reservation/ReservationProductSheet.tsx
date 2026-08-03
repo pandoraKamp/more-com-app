@@ -1,5 +1,5 @@
 import React, { forwardRef, useCallback, useImperativeHandle, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useT } from '@transifex/react';
 import Config from 'react-native-config';
 import FastImage from 'react-native-fast-image';
@@ -130,10 +130,15 @@ const ReservationProductSheet = forwardRef<BottomSheetRef, ReservationProductShe
     <BottomSheetModal
       ref={modalRef}
       enableDynamicSizing
+      enableOverDrag={false}
       enablePanDownToClose={!showAgeVerification}
       handleComponent={null}
       backdropComponent={renderBackdrop}
       onChange={(index) => {
+        if (index > 0) {
+          modalRef.current?.snapToIndex(0);
+          return;
+        }
         if (index >= 0) {
           setAddedToCart(false);
           setOptionsVisible(false);
@@ -229,7 +234,7 @@ const styles = StyleSheet.create({
     backgroundColor: Theme.colors.white,
     paddingTop: 24,
     paddingHorizontal: 16,
-    paddingBottom: 32,
+    paddingBottom: Platform.OS === 'android' ? 32 : 48,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
   },

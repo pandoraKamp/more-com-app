@@ -68,7 +68,8 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
   );
 
   const handleSubmitButton = (paymentMethod: PaymentMethodName) => {
-    Keyboard.dismiss();
+    Keyboard.dismiss()
+    onDismiss();
     setSelectedPaymentMethod(paymentMethod);
     handleSubmit(
       async (values) => {

@@ -80,8 +80,12 @@ const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>((props, ref) =>
     <BottomSheetModal
       ref={modalRef}
       enableDynamicSizing
+      enableOverDrag={false}
       enablePanDownToClose={canClose}
       backdropComponent={renderBackdrop}
+      onChange={(index) => {
+        if (index > 0) modalRef.current?.snapToIndex(0);
+      }}
       onDismiss={() => {
         isPresentedRef.current = false;
         onClose?.();
