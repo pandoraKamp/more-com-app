@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { BottomSheetRef } from '@components/BottomSheet';
-import { RefreshControl, StyleSheet, View } from 'react-native';
+import { Keyboard, RefreshControl, StyleSheet, TouchableWithoutFeedback, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 import { getReservation } from '@api';
@@ -66,17 +66,19 @@ const ReservationForm = ({ summaryRef }: ReservationFormProps) => {
         }}
         scrollEventThrottle={16}
       >
-        <View>
-          <ReservationEventDetails />
-          <ReservationContactDetails />
-          <ReservationTicketInformation ref={ticketInfoRef} />
-          <ReservationProducts />
-          <ReservationShipping />
-          <ReservationDonations />
-          <ReservationBilling />
-          <ReservationTerms />
-          <View style={{ height: 200 }} />
-        </View>
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+          <View>
+            <ReservationEventDetails />
+            <ReservationContactDetails />
+            <ReservationTicketInformation ref={ticketInfoRef} />
+            <ReservationProducts />
+            <ReservationShipping />
+            <ReservationDonations />
+            <ReservationBilling />
+            <ReservationTerms />
+            <View style={{ height: 200 }} />
+          </View>
+        </TouchableWithoutFeedback>
       </KeyboardAwareScrollView>
       <ReservationOrderSummary ref={summaryRef} onScrollToFirstError={scrollToFirstError} />
       <ReservationExpired visible={isExpired} />

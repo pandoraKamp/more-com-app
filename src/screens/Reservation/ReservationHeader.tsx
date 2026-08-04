@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useNavigation } from '@react-navigation/native';
-import { BackHandler, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Keyboard, StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
 import Config from 'react-native-config';
 import { useMutation } from '@tanstack/react-query';
@@ -53,6 +53,7 @@ const ReservationHeader = () => {
   };
 
   const onBackPress = () => {
+    Keyboard.dismiss();
     if (isExpiringSoon) ref?.current?.show();
     else onSecondaryPress();
   };
