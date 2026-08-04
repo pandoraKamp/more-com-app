@@ -144,9 +144,9 @@ const ReservationScreenContent = ({ route }: any) => {
   const isError = reservationMutation.isError;
 
   const handlePressLogin = async () => {
+    loginRef.current?.hide();
     setIsLoggingIn(true);
     await login().then(() => {
-      loginRef.current?.hide();
       setIsLoggingIn(false);
     });
   };
