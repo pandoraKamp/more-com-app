@@ -65,6 +65,7 @@ const TicketFormField = ({ name, field, value, onChange, countryCodeValue, onCha
     cardInvalid: t('Invalid card number'),
     codeInvalid: t('Invalid code'),
     invalidCertification: t('Please enter a valid number.'),
+    nationalityNotSelected: t('Select nationality first'),
   };
 
   const { field: rhfField, fieldState } = useController({
@@ -73,7 +74,11 @@ const TicketFormField = ({ name, field, value, onChange, countryCodeValue, onCha
     shouldUnregister: true,
     defaultValue: value ?? '',
     rules: {
-      required: field.required ? t('This field is required') : false,
+      required: field.required
+        ? field.ticketPersonMap === 'TypeOfCertificate' && field.pickListOptions.length === 0
+          ? fieldErrors.nationalityNotSelected
+          : t('This field is required')
+        : false,
       validate: (val) => {
         const strVal = String(val ?? '');
         if (!strVal) return true;

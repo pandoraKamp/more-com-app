@@ -16,7 +16,7 @@ const OTHER_CERT_OPTION_VALUES = new Set(['4', '2']); // Άδεια παραμο
 export function useNationalityCertPattern(ticketPersonFormFields: TicketPersonFormField[]) {
   const ticketPersonData = useReservationStore((state) => state.ticketPersonData);
   const setTicketPersonField = useReservationStore((state) => state.setTicketPersonField);
-  const { setValue } = useFormContext<ReservationFormValues>();
+  const { setValue, formState } = useFormContext<ReservationFormValues>();
 
   const sortedFields = useMemo(
     () => [...ticketPersonFormFields].sort((a, b) => a.sortOrder - b.sortOrder),
@@ -84,6 +84,7 @@ export function useNationalityCertPattern(ticketPersonFormFields: TicketPersonFo
     if (!hasNationalityCertPattern) return;
     const certTypeField = sortedFields.find((f) => f.ticketPersonMap === TYPE_OF_CERT_MAP);
     const certNumField = sortedFields.find((f) => f.ticketPersonMap === CERT_NUMBER_MAP);
+    const shouldValidate = formState.isSubmitted;
     if (certTypeField) {
       const allOptions = [...certTypeField.pickListOptions].sort((a, b) => a.sortOrder - b.sortOrder);
       let filtered = allOptions;
@@ -94,7 +95,7 @@ export function useNationalityCertPattern(ticketPersonFormFields: TicketPersonFo
       }
       const certTypeValue = filtered.length === 1 ? filtered[0].optionValue : '';
       setTicketPersonField(ticketId, certTypeField.dynamicAttributeId, certTypeValue);
-      setValue(`ticketPersonData.${ticketId}.${certTypeField.dynamicAttributeId}` as any, certTypeValue, { shouldValidate: false });
+      setValue(`ticketPersonData.${ticketId}.${certTypeField.dynamicAttributeId}` as any, certTypeValue, { shouldValidate });
     }
     if (certNumField) {
       setTicketPersonField(ticketId, certNumField.dynamicAttributeId, '');
