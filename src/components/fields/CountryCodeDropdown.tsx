@@ -1,102 +1,181 @@
-import React, { useState } from 'react';
-import { Animated, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { Image, Keyboard, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { useReservationStore } from '@store';
 
-import DropdownField from './DropdownField';
+import BottomSheet, { BottomSheetRef } from '@components/BottomSheet';
 import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
-import SearchBox from '@screens/Search/SearchBox';
 import { Theme } from '@theme';
+import { useT } from '@transifex/react';
+
+const SearchInput = ({ value, onChange }: { value: string; onChange: (v: string) => void }) => {
+  const t = useT();
+  return (
+    <View style={searchStyles.container}>
+      <MoreIcons name="search" size={24} color={Theme.colors.darkBlue[900]} />
+      {Platform.OS === 'ios' ? <Spacer spacing={4} horizontal /> : null}
+      <TextInput
+        style={searchStyles.input}
+        placeholder={t('Search')}
+        placeholderTextColor={Theme.colors.darkBlue[300]}
+        value={value}
+        onChangeText={onChange}
+        cursorColor={Theme.colors.purple[500]}
+        selectionColor={Theme.colors.purple[500]}
+        underlineColorAndroid="transparent"
+      />
+      {value.length > 0 ? (
+        <Pressable onPress={() => onChange('')}>
+          <MoreIcons name="cross" size={24} color={Theme.colors.darkBlue[300]} />
+        </Pressable>
+      ) : null}
+    </View>
+  );
+};
+
+const searchStyles = StyleSheet.create({
+  container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderColor: Theme.colors.darkBlue[300],
+    borderWidth: 1,
+    borderRadius: 24,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    height: 40,
+  },
+  input: {
+    flex: 1,
+    fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.body2,
+    color: Theme.colors.darkBlue[900],
+    ...(Platform.OS === 'android' && {
+      paddingVertical: 0,
+      textAlignVertical: 'center' as const,
+      includeFontPadding: false,
+    }),
+  },
+});
 
 import type { CountryCode } from '../../types/reservation';
 
 type CountryCodeDropdownProps = {
+  title?: string;
   countryCodes: CountryCode[];
   selected: CountryCode | null;
   onSelect: (code: CountryCode) => void;
-  onDropdownOpen?: (bottomY: number) => void;
 };
 
-const CountryCodeDropdown = ({ countryCodes, selected, onSelect, onDropdownOpen }: CountryCodeDropdownProps) => {
+const CountryCodeDropdown = ({ title, countryCodes, selected, onSelect }: CountryCodeDropdownProps) => {
   const [search, setSearch] = useState('');
   const isExpired = useReservationStore((state) => state.isExpired);
+  const bottomSheetRef = useRef<BottomSheetRef>(null);
 
   const filtered = countryCodes.filter(
     (c) => c.name.toLowerCase().includes(search.toLowerCase()) || c.prefix.includes(search),
   );
 
-  const expandedHeight = Math.min(filtered.length * 48 + 80, 320);
+  const handlePress = () => {
+    if (isExpired) return;
+    Keyboard.dismiss();
+    bottomSheetRef.current?.show();
+  };
 
   return (
-    <DropdownField
-      expandedWidth={240}
-      expandedHeight={expandedHeight}
-      onDropdownOpen={onDropdownOpen}
-      editable={!isExpired}
-      expandedComponent={(close) => (
-        <>
-          <SearchBox
-            hasBackButton={false}
-            showldFocusOnMount={false}
-            searchPhrase={search}
-            setSearchPhrase={setSearch}
-          />
-          <Spacer spacing={8} />
-          <ScrollView bounces={false}>
-            {filtered.map((item) => (
-              <Pressable
-                key={item.code}
-                style={({ pressed }) => [styles.optionRow, pressed && styles.optionRowPressed]}
-                onPress={() => {
-                  onSelect(item);
-                  close();
-                }}
-              >
-                <View style={styles.flagContainer}>
-                  <Image source={{ uri: item.imageUrl }} style={styles.flag} />
-                </View>
-                <Spacer spacing={8} horizontal />
-                <Text style={styles.optionText}>{`+${item.prefix}`}</Text>
-              </Pressable>
-            ))}
-          </ScrollView>
-        </>
-      )}
-    >
-      {(_isExpanded, chevronRotation) => (
-        <>
-          <View style={styles.flagContainer}>
-            <Image source={{ uri: selected?.imageUrl ?? 'https://flagcdn.com/w80/gr.png' }} style={styles.flag} />
-          </View>
-          <Spacer spacing={16} horizontal />
-          <Animated.View style={{ transform: [{ rotate: chevronRotation }] }}>
-            <MoreIcons name="chevron-down" size={24} color={Theme.colors.darkBlue[900]} />
-          </Animated.View>
-        </>
-      )}
-    </DropdownField>
+    <View>
+      <Pressable style={[styles.trigger, isExpired && styles.triggerDisabled]} onPress={handlePress}>
+        <View style={styles.flagContainer}>
+          <Image source={{ uri: selected?.imageUrl ?? 'https://flagcdn.com/w80/gr.png' }} style={styles.flag} />
+        </View>
+        <Spacer spacing={16} horizontal />
+        <MoreIcons name="chevron-down" size={24} color={Theme.colors.darkBlue[900]} />
+      </Pressable>
+      <BottomSheet
+        ref={bottomSheetRef}
+        scrollable
+        title={title}
+        enableDynamicSizing={false}
+        stickyHeader={
+          <>
+            <Spacer spacing={16} />
+            <SearchInput value={search} onChange={setSearch} />
+            <Spacer spacing={16} />
+          </>
+        }
+      >
+        {filtered.map((item) => {
+          const isSelected = item?.code === selected?.code;
+          return (
+            <Pressable
+              key={item.code}
+              style={styles.optionRow}
+              onPress={() => {
+                onSelect(item);
+                bottomSheetRef.current?.hide();
+              }}
+            >
+              {({ pressed }) => (
+                <>
+                  <View style={styles.flagContainer}>
+                    <Image source={{ uri: item.imageUrl }} style={styles.flag} />
+                  </View>
+                  <Spacer spacing={8} horizontal />
+                  <View style={[styles.optionLabel, pressed && styles.optionRowPressed, isSelected && styles.selected]}>
+                    <Text style={styles.optionText}>{`+${item.prefix}`}</Text>
+                  </View>
+                </>
+              )}
+            </Pressable>
+          );
+        })}
+      </BottomSheet>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
+  trigger: {
+    height: 48,
+    borderWidth: 1,
+    borderColor: Theme.colors.darkBlue[300],
+    borderRadius: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    backgroundColor: Theme.colors.white,
+  },
+  triggerDisabled: {
+    backgroundColor: Theme.colors.grey[200],
+    borderColor: Theme.colors.grey[600],
+  },
   flagContainer: {
-    width: 20,
-    height: 20,
+    width: 24,
+    height: 24,
     borderRadius: 10,
     overflow: 'hidden',
   },
   flag: {
-    width: 25,
-    height: 20,
+    width: 26,
+    height: 24,
   },
   optionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 8,
+  },
+  optionLabel: {
+    paddingVertical: 4,
+    paddingHorizontal: 8,
     borderRadius: 4,
+    height: 40,
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   optionRowPressed: {
+    backgroundColor: '#FAF8FD',
+  },
+  selected: {
     backgroundColor: Theme.colors.purple[50],
   },
   optionText: {

@@ -22,11 +22,10 @@ import ReservationExpired from './ReservationExpired';
 
 type ReservationFormProps = {
   summaryRef: React.RefObject<BottomSheetRef | null>;
-  screenHeight: number;
 };
 
 // Inner component — must live inside FormProvider so useScrollToFirstError can call useFormContext
-const ReservationForm = ({ summaryRef, screenHeight }: ReservationFormProps) => {
+const ReservationForm = ({ summaryRef }: ReservationFormProps) => {
   const { scrollViewRef, ticketInfoRef, scrollToFirstError } = useScrollToFirstError();
   const scrollOffsetRef = useRef(0);
   const isExpired = useReservationStore((state) => state.isExpired);
@@ -48,15 +47,6 @@ const ReservationForm = ({ summaryRef, screenHeight }: ReservationFormProps) => 
     }
   }, [reservationId, refreshReservationData]);
 
-  const onDropdownOpen = (dropdownBottomY: number) => {
-    const visibleBottom = screenHeight - 120;
-    if (dropdownBottomY > visibleBottom) {
-      scrollViewRef.current?.scrollTo({
-        y: scrollOffsetRef.current + (dropdownBottomY - visibleBottom) + 16,
-        animated: true,
-      });
-    }
-  };
 
   return (
     <View style={styles.container}>
@@ -78,7 +68,7 @@ const ReservationForm = ({ summaryRef, screenHeight }: ReservationFormProps) => 
       >
         <View>
           <ReservationEventDetails />
-          <ReservationContactDetails onDropdownOpen={onDropdownOpen} />
+          <ReservationContactDetails />
           <ReservationTicketInformation ref={ticketInfoRef} />
           <ReservationProducts />
           <ReservationShipping />

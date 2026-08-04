@@ -12,7 +12,7 @@ import RegisteredFieldView from './RegisteredFieldView';
 import { Theme } from '@theme';
 import type { ReservationFormValues } from '../../types/reservation';
 
-const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => void }) => {
+const GuestContactForm = () => {
   const t = useT();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const setShouldUpdateUserMobile = useReservationStore((state) => state.setShouldUpdateUserMobile);
@@ -123,7 +123,6 @@ const GuestContactForm = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => 
           countryCodePrefix={(countryCodeField.value as string) ?? '30'}
           onChangeCountryCode={countryCodeField.onChange}
           countryCodes={countryCodes}
-          onDropdownOpen={onDropdownOpen}
           autoComplete="tel-national"
           textContentType="telephoneNumber"
           helperText={phoneState.error?.message ?? countryCodeState.error?.message}

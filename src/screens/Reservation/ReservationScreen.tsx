@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, StyleSheet, useWindowDimensions } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { useMutation } from '@tanstack/react-query';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -33,7 +33,6 @@ const ReservationScreenContent = ({ route }: any) => {
   const t = useT();
   const summaryRef = useRef<BottomSheetRef>(null);
   const insets = useSafeAreaInsets();
-  const { height: screenHeight } = useWindowDimensions();
   const loginRef = useRef<BottomSheetRef>(null);
   const { isAuthenticated, login } = useAuthStore();
   const setReservationData = useReservationStore((state) => state.setReservationData);
@@ -174,7 +173,6 @@ const ReservationScreenContent = ({ route }: any) => {
           <View style={[styles.container, { paddingTop: insets.top }]}>
             <ReservationForm
               summaryRef={summaryRef}
-              screenHeight={screenHeight}
             />
           </View>
         </FormProvider>

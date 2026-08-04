@@ -26,7 +26,7 @@ const ContactDetails = ({ icon, label }: { icon: string; label: string }) => {
   );
 };
 
-const ReservationContactDetails = ({ onDropdownOpen }: { onDropdownOpen?: (y: number) => void }) => {
+const ReservationContactDetails = () => {
   const t = useT();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const phoneNumber = useUserStore((state) => state.user?.phonenumber);
@@ -74,7 +74,7 @@ const ReservationContactDetails = ({ onDropdownOpen }: { onDropdownOpen?: (y: nu
   };
 
   if (!isAuthenticated) {
-    return <GuestContactForm onDropdownOpen={onDropdownOpen} />;
+    return <GuestContactForm />;
   }
 
   if (!number || (number && number.length <= 2)) {
@@ -128,7 +128,6 @@ const ReservationContactDetails = ({ onDropdownOpen }: { onDropdownOpen?: (y: nu
             countryCodePrefix={(countryCodeField.value as string) ?? '30'}
             onChangeCountryCode={countryCodeField.onChange}
             countryCodes={countryCodes ?? []}
-            onDropdownOpen={onDropdownOpen}
             autoComplete="tel-national"
             textContentType="telephoneNumber"
             helperText={phoneState.error?.message ?? countryCodeState.error?.message}

@@ -1,8 +1,9 @@
 import React, { forwardRef, ReactNode, useImperativeHandle, useRef, useCallback } from 'react';
-import { Text, Image, StyleSheet, ImageSourcePropType, Platform } from 'react-native';
+import { Text, View, Image, StyleSheet, ImageSourcePropType, Platform, useWindowDimensions } from 'react-native';
 import {
   BottomSheetModal,
   BottomSheetView,
+  BottomSheetScrollView,
   BottomSheetBackdrop,
   BottomSheetBackdropProps,
 } from '@gorhom/bottom-sheet';
@@ -26,6 +27,9 @@ type BottomSheetProps = {
   closable?: boolean;
   closeOnTouchBackdrop?: boolean;
   id?: string;
+  scrollable?: boolean;
+  stickyHeader?: ReactNode;
+  enableDynamicSizing?: boolean;
   onClose?: () => void;
   children?: ReactNode;
 };
@@ -40,6 +44,9 @@ const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>((props, ref) =>
     gestureEnabled = true,
     closable = true,
     closeOnTouchBackdrop = true,
+    enableDynamicSizing = true,
+    scrollable = false,
+    stickyHeader,
     onClose,
     children,
   } = props;
@@ -63,6 +70,7 @@ const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>((props, ref) =>
   const isCentered = titleAlign === 'center';
   const hasTopElement = isCentered && (image || icon);
   const canClose = gestureEnabled && closable !== false;
+  const maxHeight = useWindowDimensions()?.height - 64;
 
   const renderBackdrop = useCallback(
     (backdropProps: BottomSheetBackdropProps) => (
@@ -79,7 +87,9 @@ const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>((props, ref) =>
   return (
     <BottomSheetModal
       ref={modalRef}
-      enableDynamicSizing
+      enableDynamicSizing={enableDynamicSizing}
+      maxDynamicContentSize={maxHeight}
+      snapPoints={[maxHeight]}
       enableOverDrag={false}
       enablePanDownToClose={canClose}
       backdropComponent={renderBackdrop}
@@ -92,18 +102,40 @@ const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>((props, ref) =>
       }}
       handleComponent={null}
     >
-      <BottomSheetView style={[styles.container, isCentered && styles.containerCentered]}>
-        {hasTopElement ? (
-          <>
-            {icon ?? (
-              <Image source={image!} resizeMode="contain" style={{ width: imageSize, height: imageSize }} />
-            )}
-            <Spacer spacing={8} />
-          </>
-        ) : null}
-        {title ? <Text style={[styles.title, isCentered && styles.titleCenter]}>{title}</Text> : null}
-        {children}
-      </BottomSheetView>
+      {scrollable ? (
+        // BottomSheetScrollView must be the direct modal child for enableDynamicSizing to measure content correctly.
+        // Title is placed as the first item with stickyHeaderIndices to keep it pinned.
+        <BottomSheetScrollView
+          contentContainerStyle={[styles.container, styles.containerScrollable, isCentered && styles.containerCentered]}
+          bounces={false}
+          stickyHeaderIndices={(title || stickyHeader) ? [0] : undefined}
+        >
+          {(title || stickyHeader) ? (
+            <View style={styles.stickyTitle}>
+              {title ? <Text style={[styles.title, isCentered && styles.titleCenter]}>{title}</Text> : null}
+              {stickyHeader ?? null}
+            </View>
+          ) : null}
+          {hasTopElement ? (
+            <>
+              {icon ?? <Image source={image!} resizeMode="contain" style={{ width: imageSize, height: imageSize }} />}
+              <Spacer spacing={8} />
+            </>
+          ) : null}
+          {children}
+        </BottomSheetScrollView>
+      ) : (
+        <BottomSheetView style={[styles.container, isCentered && styles.containerCentered]}>
+          {hasTopElement ? (
+            <>
+              {icon ?? <Image source={image!} resizeMode="contain" style={{ width: imageSize, height: imageSize }} />}
+              <Spacer spacing={8} />
+            </>
+          ) : null}
+          {title ? <Text style={[styles.title, isCentered && styles.titleCenter]}>{title}</Text> : null}
+          {children}
+        </BottomSheetView>
+      )}
     </BottomSheetModal>
   );
 });
@@ -111,9 +143,8 @@ const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>((props, ref) =>
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 16,
-    paddingTop: 16,
+    paddingTop: 24,
     paddingBottom: Platform.OS === 'ios' ? 48 : 32,
-    alignItems: 'flex-start',
   },
   containerCentered: {
     alignItems: 'center',
@@ -125,6 +156,18 @@ const styles = StyleSheet.create({
   },
   titleCenter: {
     textAlign: 'center',
+  },
+  containerScrollable: {
+    paddingTop: 0,
+  },
+  stickyTitle: {
+    backgroundColor: Theme.colors.white,
+    paddingTop: 24,
+    paddingBottom: 8,
+    marginHorizontal: -16,
+    paddingHorizontal: 16,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
   },
 });
 

@@ -1,8 +1,9 @@
-import React, { useEffect } from 'react';
-import { Animated, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import DropdownField from '@components/fields/DropdownField';
+import BottomSheet, { BottomSheetRef } from '@components/BottomSheet';
 import { MoreIcons } from '@components/icons';
+import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
 import type { PickListOption } from '../../types/reservation';
@@ -19,8 +20,9 @@ type PicklistFieldProps = {
 };
 
 const PicklistField = ({ label, required, options, value, helperText, onChange, onSelect }: PicklistFieldProps) => {
-  const { width: screenWidth } = useWindowDimensions();
   const t = useT();
+  const bottomSheetRef = useRef<BottomSheetRef>(null);
+
   const selectedOption =
     options.find((o) => o.optionValue === value) ?? (options.length === 1 ? options[0] : undefined);
 
@@ -29,78 +31,93 @@ const PicklistField = ({ label, required, options, value, helperText, onChange, 
       onChange(options[0].optionValue);
     }
   }, [options.length]);
-  const expandedHeight = options.length === 0 ? 60 : Math.min((options.length + 1) * 32, 280);
+
   const isEditable = options.length === 0 || options.length > 1;
   const styles = createStyles(helperText, isEditable);
 
+  const handlePress = () => {
+    if (!isEditable) return;
+    Keyboard.dismiss();
+    bottomSheetRef.current?.show();
+  };
+
   return (
     <View>
-      <DropdownField
-        expandedWidth={screenWidth - 64}
-        expandedHeight={expandedHeight}
-        editable={isEditable}
-        helperText={helperText}
-        expandedComponent={(close) => (
-          <ScrollView bounces={false}>
-            {options.length > 0 ? (
-              options.map((option) => (
-                <Pressable
-                  key={option.dynamicPickListOptionID}
-                  style={({ pressed }) => [styles.optionRow, pressed && styles.optionRowPressed]}
-                  onPress={() => {
-                    onChange(option.optionValue);
-                    close();
-                    onSelect?.();
-                  }}
-                >
-                  <Text style={styles.optionText}>{option.displayText}</Text>
-                </Pressable>
-              ))
-            ) : (
-              <View style={[styles.optionRow]}>
-                <Text style={styles.optionText}>{t('No results found.')}</Text>
-              </View>
-            )}
-          </ScrollView>
-        )}
-      >
-        {(isExpanded, chevronRotation) => (
-          <>
-            {selectedOption || isExpanded ? (
-              <Text
-                style={[
-                  styles.floatingLabel,
-                  isExpanded && styles.floatingLabelActive,
-                  helperText && isEditable && styles.required,
+      <Pressable style={[styles.inputContainer, !isEditable && styles.disabledInput]} onPress={handlePress}>
+        {selectedOption ? (
+          <Text style={[styles.floatingLabel, helperText && isEditable && styles.requiredColor]}>
+            {label}
+            {required ? <Text style={styles.requiredColor}>{'*'}</Text> : null}
+          </Text>
+        ) : null}
+        <Text
+          style={[styles.selectText, !selectedOption && styles.placeholderText, !isEditable && styles.disabledText]}
+          numberOfLines={1}
+        >
+          {selectedOption ? selectedOption.displayText : label}
+          {!selectedOption && required ? <Text style={styles.requiredColor}>{'*'}</Text> : null}
+        </Text>
+        <MoreIcons
+          name={isEditable ? 'chevron-down' : 'check'}
+          size={24}
+          color={isEditable ? Theme.colors.darkBlue[900] : Theme.colors.green[500]}
+        />
+      </Pressable>
+      {helperText && isEditable ? (
+        <View>
+          <Spacer spacing={4} />
+          <Text style={styles.helper}>{helperText}</Text>
+        </View>
+      ) : null}
+
+      <BottomSheet ref={bottomSheetRef} title={label} scrollable>
+        {options.length > 0 ? (
+          options.map((option) => {
+            const isSelected = option.optionValue === value;
+            return (
+              <Pressable
+                key={option.dynamicPickListOptionID}
+                style={({ pressed }) => [
+                  styles.optionRow,
+                  pressed && styles.optionRowPressed,
+                  isSelected && styles.optionSelected,
                 ]}
+                onPress={() => {
+                  onChange(option.optionValue);
+                  bottomSheetRef.current?.hide();
+                  onSelect?.();
+                }}
               >
-                {label}
-                {required ? <Text style={styles.required}>{'*'}</Text> : null}
-              </Text>
-            ) : null}
-            <Text
-              style={[styles.selectText, !selectedOption && styles.placeholderText, !isEditable && styles.disabledText]}
-              numberOfLines={1}
-            >
-              {selectedOption ? selectedOption.displayText : label}
-              {!selectedOption && required ? <Text style={styles.required}>{'*'}</Text> : null}
-            </Text>
-            <Animated.View style={{ transform: [{ rotate: chevronRotation }] }}>
-              <MoreIcons
-                name={isEditable ? 'chevron-down' : 'check'}
-                size={24}
-                color={isEditable ? Theme.colors.darkBlue[900] : Theme.colors.green[500]}
-              />
-            </Animated.View>
-          </>
+                <Text style={styles.optionText}>{option.displayText}</Text>
+              </Pressable>
+            );
+          })
+        ) : (
+          <View style={styles.optionRow}>
+            <Text style={styles.optionText}>{t('No results found.')}</Text>
+          </View>
         )}
-      </DropdownField>
+      </BottomSheet>
     </View>
   );
 };
 
 const createStyles = (helperText: string, isEditable: boolean) =>
   StyleSheet.create({
+    inputContainer: {
+      height: 48,
+      borderWidth: 1,
+      borderColor: helperText ? Theme.colors.red[500] : Theme.colors.darkBlue[300],
+      borderRadius: 8,
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 12,
+      backgroundColor: Theme.colors.white,
+    },
+    disabledInput: {
+      backgroundColor: Theme.colors.grey[200],
+      borderColor: Theme.colors.grey[600],
+    },
     floatingLabel: {
       position: 'absolute',
       top: -10,
@@ -112,10 +129,7 @@ const createStyles = (helperText: string, isEditable: boolean) =>
       fontFamily: Theme.fonts.fontFamily.normal,
       zIndex: 1,
     },
-    floatingLabelActive: {
-      color: Theme.colors.purple[500],
-    },
-    required: {
+    requiredColor: {
       color: Theme.colors.red[500],
     },
     selectText: {
@@ -130,14 +144,23 @@ const createStyles = (helperText: string, isEditable: boolean) =>
     disabledText: {
       color: Theme.colors.darkBlue[300],
     },
+    helper: {
+      color: Theme.colors.red[500],
+      fontFamily: Theme.fonts.fontFamily.normal,
+      fontSize: Theme.fonts.fontSize.caption,
+    },
     optionRow: {
       flexDirection: 'row',
       alignItems: 'center',
       paddingVertical: 6,
       paddingHorizontal: 8,
       borderRadius: 4,
+      height: 40
     },
     optionRowPressed: {
+      backgroundColor: '#FAF8FD',
+    },
+    optionSelected: {
       backgroundColor: Theme.colors.purple[50],
     },
     optionText: {

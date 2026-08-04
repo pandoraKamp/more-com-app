@@ -17,7 +17,6 @@ type PhoneFieldProps = {
   countryCodePrefix: string;
   onChangeCountryCode: (prefix: string) => void;
   countryCodes: CountryCode[];
-  onDropdownOpen?: (bottomY: number) => void;
   helperText?: string;
   autoComplete?: TextInputProps['autoComplete'];
   textContentType?: TextInputProps['textContentType'];
@@ -32,7 +31,6 @@ const PhoneField = ({
   countryCodePrefix,
   onChangeCountryCode,
   countryCodes,
-  onDropdownOpen,
   helperText,
   autoComplete,
   textContentType,
@@ -42,10 +40,10 @@ const PhoneField = ({
   return (
     <View style={styles.phoneRow}>
       <CountryCodeDropdown
+        title={label}
         countryCodes={countryCodes}
         selected={selected}
         onSelect={(item) => onChangeCountryCode(item.prefix)}
-        onDropdownOpen={onDropdownOpen}
       />
       <Spacer spacing={16} horizontal />
       <CustomField
