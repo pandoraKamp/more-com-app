@@ -89,7 +89,7 @@ const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>((props, ref) =>
       ref={modalRef}
       enableDynamicSizing={enableDynamicSizing}
       maxDynamicContentSize={maxHeight}
-      snapPoints={[maxHeight]}
+      snapPoints={enableDynamicSizing ? undefined : [maxHeight]}
       enableOverDrag={false}
       enablePanDownToClose={canClose}
       backdropComponent={renderBackdrop}
