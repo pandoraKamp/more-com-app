@@ -58,6 +58,7 @@ export const getApiMutationRetryDelay = (attemptIndex: number): number => Math.m
 const useInitialize = () => {
   const {
     user: appUser,
+    setIsUserLoading,
     setUser,
     setCities,
     selectedLanguage,
@@ -167,7 +168,7 @@ const useInitialize = () => {
     setError(false);
   }, []);
 
-  const { data: fetchedUser } = useQuery({
+  const { isLoading: isUserLoading, data: fetchedUser } = useQuery({
     queryKey: ['user'],
     queryFn: fetchUser,
     retry: 2,
@@ -181,6 +182,10 @@ const useInitialize = () => {
       setUser(mapUserData(fetchedUser));
     }
   }, [fetchedUser, setUser]);
+
+  useEffect(() => {
+    setIsUserLoading(isUserLoading);
+  }, [isUserLoading]);
 
   const { data: cities } = useQuery({
     queryKey: ['cities', appUser?.locale, selectedLanguage?.code],
@@ -253,8 +258,7 @@ const useInitialize = () => {
   });
   const { mutate: sendNotificationToken } = useMutation({
     mutationFn: sendFcmToken,
-    onSuccess: (result: any) => {
-    },
+    onSuccess: (result: any) => {},
     onError: () => {},
   });
   const { mutate: deleteNotificationToken } = useMutation({

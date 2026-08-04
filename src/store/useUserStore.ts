@@ -32,6 +32,8 @@ export type AvailableCountries = 'GR' | 'CY' | 'BE' | 'BG' | 'HR' | 'LU' | 'NL' 
 
 type UserStore = {
   user?: User;
+  isUserLoading: boolean;
+  setIsUserLoading: (lading: boolean) => void;
   selectedLanguage: ILanguage;
   setSelectedLanguage: (langCode: ILanguage) => void;
   selectedCountry: AvailableCountries;
@@ -85,6 +87,8 @@ export const useUserStore = create<UserStore>()(
     reactotronZustand(
       (set) => ({
         user: undefined,
+        isUserLoading: false,
+        setIsUserLoading: (loading) => set({ isUserLoading: loading }),
         selectedLanguage: {
           code: '',
           localized_name: '',

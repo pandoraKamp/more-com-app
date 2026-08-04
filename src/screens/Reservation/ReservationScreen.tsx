@@ -40,6 +40,7 @@ const ReservationScreenContent = ({ route }: any) => {
   const resetReservationStore = useReservationStore((state) => state.resetReservationStore);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const user = useUserStore((state) => state.user);
+  const isUserLoading = useUserStore((state) => state.isUserLoading);
   const firstName = useUserStore((state) => state.user?.firstName);
   const lastName = useUserStore((state) => state.user?.lastName);
   const emailAddress = useUserStore((state) => state.user?.email);
@@ -146,10 +147,7 @@ const ReservationScreenContent = ({ route }: any) => {
     setIsLoggingIn(true);
     await login().then(() => {
       loginRef.current?.hide();
-      loginPendingRef.current = false;
-      if (useUserStore.getState().user) {
-        setIsLoggingIn(false);
-      }
+      setIsLoggingIn(false);
     });
   };
 
@@ -159,7 +157,7 @@ const ReservationScreenContent = ({ route }: any) => {
 
   return (
     <>
-      {isLoading || isLoggingIn ? (
+      {isLoading || isLoggingIn || isUserLoading ? (
         <ReservationSkeleton />
       ) : isError ? (
         <ErrorScreen
@@ -171,9 +169,7 @@ const ReservationScreenContent = ({ route }: any) => {
       ) : (
         <FormProvider {...form}>
           <View style={[styles.container, { paddingTop: insets.top }]}>
-            <ReservationForm
-              summaryRef={summaryRef}
-            />
+            <ReservationForm summaryRef={summaryRef} />
           </View>
         </FormProvider>
       )}
