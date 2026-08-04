@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Image, Linking, StyleSheet, Text, Pressable, View, useWindowDimensions } from 'react-native';
-import RenderHTML from 'react-native-render-html';
+import { Image, Linking, StyleSheet, Text, Pressable, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import RenderHTML, { GenericPressableProps } from 'react-native-render-html';
 import { useT } from '@transifex/react';
 
 import { useReservationStore } from '@store';
@@ -89,8 +89,16 @@ const ReservationDonations = () => {
 
   const handleBlur = () => {
     if (editingValue === null) return;
-    setDonationAmount(editingValue.trim() === '' ? 0 : toNumber(editingValue));
+    const parsed = editingValue.trim() === '' ? 0 : toNumber(editingValue);
+    setDonationAmount(parsed);
     setEditingValue(null);
+    if (parsed < minAmount || parsed > maxAmount) {
+      setErrorText(
+        `${t('Donation amount must be between ')}${formatValue(minAmount)}${t(' and ')}${formatValue(maxAmount)}`,
+      );
+    } else {
+      setErrorText('');
+    }
   };
 
   const showImage = !!donationCampaign.donationImageUrl && !imgError;
@@ -127,6 +135,11 @@ const ReservationDonations = () => {
                   body: { margin: 0, padding: 0 },
                   a: { color: Theme.colors.purple[500] },
                 }}
+                GenericPressable={({ onPress, style, children }: React.PropsWithChildren<GenericPressableProps>) => (
+                  <TouchableOpacity onPress={onPress} style={style} activeOpacity={0.7}>
+                    {children}
+                  </TouchableOpacity>
+                )}
                 renderersProps={{
                   a: {
                     onPress: (_: unknown, href: string, htmlAttribs: Record<string, string>) =>
