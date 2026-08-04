@@ -5,8 +5,7 @@ import { useT } from '@transifex/react';
 
 import Spacer from '@components/Spacer';
 import BottomSheet from '@components/BottomSheet';
-import { PrimaryButton } from '@components/buttons';
-import SecondaryButton from '@components/buttons/SecondaryButton';
+import ButtonPair from '@components/buttons/ButtonPair';
 
 import { Theme } from '@theme';
 
@@ -34,14 +33,13 @@ const ReservationPrompt = forwardRef<BottomSheetRef, ReservationPromptProps>((pr
         {t('If you close this window, your reservation will not be completed and any changes may be lost.')}
       </Text>
       <Spacer spacing={24} />
-      <PrimaryButton
+      <ButtonPair
         primaryLabel={t('Continue reservation')}
-        isDisabled={false}
-        onPress={onPrimaryPress}
-        isLoading={false}
+        secondaryLabel={t('Leave reservation')}
+        onPrimaryPress={onPrimaryPress}
+        onSecondaryPress={onSecondaryPress}
+        horizontal
       />
-      <Spacer spacing={16} />
-      <SecondaryButton label={t('Leave reservation')} isDisabled={false} onPress={onSecondaryPress} outline />
     </BottomSheet>
   );
 });
