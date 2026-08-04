@@ -50,7 +50,7 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
   const donationAmount = useReservationStore((state) => state.donationAmount);
   const shouldUpdateMobile = useReservationStore((state) => state.shouldUpdateUserMobile);
   const paymentMethods = useReservationStore((state) => state.reservationData?.paymentMethods);
-  const totalPrice = useReservationStore((state) => state.reservationData?.totalPrice);
+  const totalPrice = useReservationStore((state) => state.totalAmount);
   const user = useUserStore()?.user;
   const { getValues, handleSubmit, setError, watch } = useFormContext<ReservationFormValues>();
   const billingType = watch('billing.type');
@@ -66,6 +66,7 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
   const alternativePaymentMethods = paymentMethods?.filter(
     (method: PaymentMethod) => method.isActive && method.type !== 0 && method.name !== '' && !isFreeOrder && !isInvoice,
   );
+  const primaryLabel = isFreeOrder ? "Continue" : "Payment";
 
   const handleSubmitButton = (paymentMethod: PaymentMethodName) => {
     Keyboard.dismiss()
@@ -152,7 +153,7 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
     <>
       {alternativePaymentMethods?.length === 0 ? (
         <PrimaryButton
-          primaryLabel={t('Payment')}
+          primaryLabel={t(primaryLabel)}
           onPress={() => handleSubmitButton('smart')}
           isLoading={isSubmittingReservation}
           isDisabled={isSubmittingReservation}

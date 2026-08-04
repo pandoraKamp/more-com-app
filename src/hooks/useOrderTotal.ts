@@ -5,6 +5,7 @@ import { useReservationStore } from '@store';
 export const useOrderTotal = (ticketsTotal: number, shippingFee?: number) => {
   const products = useReservationStore((state) => state.products);
   const donationAmount = useReservationStore((state) => state.donationAmount);
+  const setTotalAmount = useReservationStore((state) => state.setTotalAmount);
 
   return useMemo(() => {
     const productsTotal = products.reduce((sum, product) => {
@@ -18,7 +19,9 @@ export const useOrderTotal = (ticketsTotal: number, shippingFee?: number) => {
         }, 0)
       );
     }, 0);
+    const total = ticketsTotal + productsTotal + donationAmount + (shippingFee ?? 0);
+    setTotalAmount(total);
 
-    return ticketsTotal + productsTotal + donationAmount + (shippingFee ?? 0);
+    return total;
   }, [ticketsTotal, products, donationAmount, shippingFee]);
 };
