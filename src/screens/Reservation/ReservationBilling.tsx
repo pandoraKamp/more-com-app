@@ -231,7 +231,7 @@ const ReservationBilling = () => {
                       <RegisteredFieldView fieldName={`billing.${name}`}>
                         <CustomField
                           style={styles.halfWidth}
-                          label={t(label)}
+                          label={t(`${label}_billing`)}
                           placeholder={t(label)}
                           value={fieldValue}
                           isDisabled
@@ -240,7 +240,7 @@ const ReservationBilling = () => {
                     ) : (
                       <RegisteredFieldView fieldName={`billing.${name}`}>
                         <PicklistField
-                          label={t(label)}
+                          label={t(`${label}_billing`)}
                           required
                           options={options}
                           value={fieldValue}

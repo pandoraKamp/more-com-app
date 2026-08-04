@@ -97,6 +97,7 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
             secureTextEntry={isSecure}
             editable={!isDisabled}
             selectionColor={Theme.colors.purple[500]}
+            selection={Platform.OS === 'android' && !isFocused ? { start: 0, end: 0 } : undefined}
           />
           {!value && !isFocused ? (
             <View style={[StyleSheet.absoluteFillObject, { justifyContent: 'center' }]} pointerEvents="none">
