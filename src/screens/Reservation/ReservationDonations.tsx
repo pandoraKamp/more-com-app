@@ -43,8 +43,8 @@ const ReservationDonations = () => {
   const currencySymbol = donationCampaign.currencySymbol ?? currency;
   const disabled = minAmount > 0 && minAmount === maxAmount;
   const amountFromStore = donationAmount ?? 0;
-  const formatNonZeroValue = (amount: number) => (amount > 0 ? `${amount.toFixed(2)} ${currencySymbol}` : '');
-  const formatValue = (amount: number) => (amount >= 0 ? `${amount.toFixed(2)} ${currencySymbol}` : '');
+  const formatNonZeroValue = (amount: number) => (amount > 0 ? `${amount.toFixed(2)}${currencySymbol}` : '');
+  const formatValue = (amount: number) => (amount >= 0 ? `${amount.toFixed(2)}${currencySymbol}` : '');
   const stripCurrency = (v: string) => (v ?? '').replace(currencySymbol, '').replace(/\s/g, '').replace(',', '.');
 
   const toNumber = (v: string) => {
