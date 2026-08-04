@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
 
 import Spacer from '@components/Spacer';
@@ -30,6 +30,7 @@ const ReservationAgeVerificationSheet = ({ onConfirm, onDecline }: ReservationAg
         outline
         horizontal
       />
+      <Spacer spacing={Platform.OS === 'android' ? 32 : 48}/>
     </View>
   );
 };
