@@ -167,6 +167,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const buttonTranslateY = useRef(new Animated.Value(0)).current;
   const t = useT();
   const isNavigatingBack = useRef(false);
+  const navigatedToNativeReservation = useRef(false);
   const targetNormalizedUrl = useRef<string>('');
   const wasOnReservationPage = useRef(false);
   const wasOnCheckoutPage = useRef(false);
@@ -217,9 +218,15 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
       // Reset intercepted order ID when returning to this screen
       lastInterceptedOrderId.current = null;
 
-      // Reset loader state when returning to this screen
-      setWebViewLoading(true);
-      setShowLoader(true);
+      // When returning from native ReservationScreen, reload the WebView so the
+      // seating map / ticket selection page is fresh (not frozen in the state left behind).
+      if (navigatedToNativeReservation.current) {
+        navigatedToNativeReservation.current = false;
+        setWebViewLoading(true);
+        setShowLoader(true);
+        webViewRef.current?.reload();
+        return;
+      }
 
       // When the app resumes from background via the same deeplink, the WebView may be showing
       // a redirect page (e.g. OlympiacosTerms) from the previous session. Since route.params
@@ -531,6 +538,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
       const reservationId = extractReservationId(loadUrl);
       if (reservationId) {
         setReservationId(reservationId);
+        navigatedToNativeReservation.current = true;
         navigation.navigate(RESERVATION_ROUTES.RESERVATION, { reservationId, eventId: currentUrl });
         return false;
       }
@@ -722,6 +730,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         if (isReservationUrl(changedUrl)) {
           const reservationId = extractReservationId(changedUrl);
           if (reservationId) {
+            navigatedToNativeReservation.current = true;
             navigation.navigate(RESERVATION_ROUTES.RESERVATION, { reservationId, eventId: currentUrl });
             return;
           }
@@ -1237,6 +1246,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
               const reservationId = extractReservationId(e.url);
               if (reservationId) {
                 webViewRef.current?.stopLoading();
+                navigatedToNativeReservation.current = true;
                 navigation.navigate(RESERVATION_ROUTES.RESERVATION, { reservationId, eventId: currentUrl });
                 return;
               }

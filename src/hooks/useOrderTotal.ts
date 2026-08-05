@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 
 import { useReservationStore } from '@store';
 
@@ -7,7 +7,7 @@ export const useOrderTotal = (ticketsTotal: number, shippingFee?: number) => {
   const donationAmount = useReservationStore((state) => state.donationAmount);
   const setTotalAmount = useReservationStore((state) => state.setTotalAmount);
 
-  return useMemo(() => {
+  const total = useMemo(() => {
     const productsTotal = products.reduce((sum, product) => {
       return (
         sum +
@@ -19,9 +19,12 @@ export const useOrderTotal = (ticketsTotal: number, shippingFee?: number) => {
         }, 0)
       );
     }, 0);
-    const total = ticketsTotal + productsTotal + donationAmount + (shippingFee ?? 0);
-    setTotalAmount(total);
-
-    return total;
+    return ticketsTotal + productsTotal + donationAmount + (shippingFee ?? 0);
   }, [ticketsTotal, products, donationAmount, shippingFee]);
+
+  useEffect(() => {
+    setTotalAmount(total);
+  }, [total]);
+
+  return total;
 };
