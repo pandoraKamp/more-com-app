@@ -121,7 +121,7 @@ const createStyles = (helperText: string, isEditable: boolean) =>
     floatingLabel: {
       position: 'absolute',
       top: -10,
-      left: 12,
+      left: 10,
       backgroundColor: Theme.colors.white,
       paddingHorizontal: 2,
       fontSize: Theme.fonts.fontSize.overline,
