@@ -205,6 +205,8 @@ export const mapReservationData = (raw: any): ReservationData => ({
   culture: raw.culture || raw.Culture || 'en-US',
   totalPrice: raw.totalPrice ?? raw.TotalPrice ?? 0,
   ticketPersonFormFields: mapTicketPersonFormFields(raw.ticketPersonFormFields ?? raw.TicketPersonFormFields ?? []),
+  customDate: raw.customDate ?? null,
+  customTime: raw.customTime ?? null,
 });
 
 // ─── Ticket person data ───────────────────────────────────────────────────────

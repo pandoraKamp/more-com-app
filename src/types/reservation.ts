@@ -157,6 +157,8 @@ export type ReservationData = {
   culture: string;
   totalPrice: number;
   ticketPersonFormFields: TicketPersonFormField[];
+  customDate: string;
+  customTime: string;
 };
 
 export type ReservationResponse = {

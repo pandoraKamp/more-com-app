@@ -29,6 +29,8 @@ const ReservationEventDetails = () => {
   const eventVenueName = useReservationStore((state) => state.reservationData?.venue?.name);
   const eventAddress = useReservationStore((state) => state.reservationData?.venue?.address);
   const eventCity = useReservationStore((state) => state.reservationData?.venue?.city);
+  const customDate = useReservationStore((state) => state.reservationData?.customDate);
+  const customTime = useReservationStore((state) => state.reservationData?.customTime);
   const eventLocation = `${eventVenueName}${eventAddress ? ` - ${eventAddress}, ${eventCity}` : null}`;
   const eventImageUrl = useReservationStore((state) => state.reservationData?.eventImage?.imageUrl);
   const language = useUserStore.getState().selectedLanguage.code;
@@ -50,6 +52,11 @@ const ReservationEventDetails = () => {
     navigation.dispatch(StackActions.push(COMMON_ROUTES.EVENT_DETAILS));
   };
   const formatDate = (date: string, format: string) => dayjs(date).locale(language).format(format);
+  const displayDate = customDate
+    ? customTime
+      ? `${customDate}, ${customTime}`
+      : customDate
+    : formatDate(dayjs(eventDate), 'D MMM YYYY, HH:mm');
 
   return (
     <>
@@ -63,10 +70,12 @@ const ReservationEventDetails = () => {
           <Spacer spacing={8} horizontal />
           <View style={{ flex: 1 }}>
             <Pressable onPress={handlePress}>
-              <Text style={styles.eventName} numberOfLines={2}>{eventName}</Text>
+              <Text style={styles.eventName} numberOfLines={2}>
+                {eventName}
+              </Text>
             </Pressable>
             <View style={{ flexGrow: 1 }} />
-            <OrderListItemRow title={formatDate(dayjs(eventDate), 'D MMM YYYY, HH:mm')} icon={'calendar'} />
+            <OrderListItemRow title={displayDate} icon={'calendar'} />
             <OrderListItemRow title={eventLocation} icon={'location-marker'} />
           </View>
         </View>
