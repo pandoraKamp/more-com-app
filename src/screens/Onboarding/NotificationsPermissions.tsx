@@ -1,4 +1,5 @@
-import { Image, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
 import { useT } from '@transifex/react';
 
 import { requestNotificationPermission } from '../../helpers/permissions';
@@ -96,28 +97,25 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body1,
     fontFamily: Theme.fonts.fontFamily.extrabold,
     includeFontPadding: false,
-    lineHeight: 18,
+    lineHeight: Theme.fonts.fontSize.body1,
   },
   title: {
     color: Theme.colors.darkBlue[500],
     fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.semibold,
     includeFontPadding: false,
-    lineHeight: 18,
   },
   subtitle: {
     color: Theme.colors.darkBlue[500],
     fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.normal,
     includeFontPadding: false,
-    lineHeight: 15,
   },
   caption: {
     color: Theme.colors.darkBlue[500],
     fontSize: Theme.fonts.fontSize.caption,
     fontFamily: Theme.fonts.fontFamily.normal,
     includeFontPadding: false,
-    lineHeight: 18,
     textAlign: 'center',
   },
   tile: {

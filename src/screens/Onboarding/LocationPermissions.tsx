@@ -48,14 +48,11 @@ const LocationPremissions = () => {
           </View>
         </>
       ) : (
-        <>
-          <Spacer spacing={16} />
-          <CountrySelect
-            onConfirm={() => {
-              setHasCompletedLocationStep(true);
-            }}
-          />
-        </>
+        <CountrySelect
+          onConfirm={() => {
+            setHasCompletedLocationStep(true);
+          }}
+        />
       )}
     </View>
   );

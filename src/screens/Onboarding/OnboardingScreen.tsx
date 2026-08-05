@@ -29,7 +29,6 @@ const OnboardingScreen = ({ navigation }) => {
 
   const FIRST_STEP = !hasAcceptedTerms;
   const SECOND_STEP = hasAcceptedTerms && !hasCompletedLocationStep;
-  const THIRD_STEP = hasAcceptedTerms && hasCompletedLocationStep && !hasCompletedNotificationStep;
 
   useEffect(() => {
     if (hasCompletedNotificationStep) {
@@ -66,9 +65,6 @@ const OnboardingScreen = ({ navigation }) => {
       <BottomSheetModal
         ref={sheetRef}
         enableOverDrag={false}
-        onChange={(index) => {
-          if (index > 0) sheetRef.current?.snapToIndex(0);
-        }}
         enableDynamicSizing
         enablePanDownToClose={false}
         backdropComponent={() => null}
@@ -78,7 +74,7 @@ const OnboardingScreen = ({ navigation }) => {
         <BottomSheetView>
           {FIRST_STEP ? <Terms /> : null}
           {SECOND_STEP ? <LocationPremissions /> : null}
-          {THIRD_STEP ? <NotificationsPremissions /> : null}
+          {hasAcceptedTerms && hasCompletedLocationStep ? <NotificationsPremissions /> : null}
           <Spacer spacing={Platform.OS === 'ios' ? 48 : Math.max(32, bottomInset)} />
         </BottomSheetView>
       </BottomSheetModal>

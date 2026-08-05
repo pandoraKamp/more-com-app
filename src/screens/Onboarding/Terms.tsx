@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   label: {
     color: Theme.colors.darkBlue[900],
     fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body2,
+    fontSize: Theme.fonts.fontSize.caption,
     flex: 1,
   },
   link: {

@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { StyleSheet, FlatList, Text, Platform } from 'react-native';
+import { StyleSheet, Text, Platform } from 'react-native';
+import { BottomSheetFlatList as FlatList } from '@gorhom/bottom-sheet';
 import { useT } from '@transifex/react';
 
 import Item from '@screens/Profile/MyProfile/components/CountriesList/Item';
-import { useEventStore, useUserStore } from '@store';
+import { useUserStore } from '@store';
 import { Country } from '@types';
 import Spacer from '@components/Spacer';
 import Divider from '@components/Divider';
@@ -69,6 +70,7 @@ const CountrySelect = (props: CountrySelectProps) => {
           <Divider />
           <Spacer spacing={24} />
           <PrimaryButton primaryLabel={t('Save')} onPress={() => onConfirmCountryModal(selectedCountryLocal)} />
+          <Spacer spacing={Platform.OS === 'android' ? 42 : 48} />
         </>
       );
     },
@@ -103,7 +105,7 @@ const styles = StyleSheet.create({
   title: {
     color: Theme.colors.darkBlue[500],
     fontSize: Theme.fonts.fontSize.body1,
-    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontFamily: Theme.fonts.fontFamily.extrabold,
     includeFontPadding: false,
     lineHeight: 18,
   },
