@@ -36,6 +36,7 @@ const ReservationProductSheet = forwardRef<BottomSheetRef, ReservationProductShe
   const productOptions = item?.productOptions;
   const totalStock = productOptions.reduce((sum, o) => sum + o.quantity, 0);
   const [optionsVisible, setOptionsVisible] = useState(false);
+  const [optionsScrollable, setOptionsScrollable] = useState(false);
   const [addedToCart, setAddedToCart] = useState(false);
   const [showImage, setShowImage] = useState(false);
   const [expandEnabled, setExpandEnabled] = useState(false);
@@ -189,7 +190,12 @@ const ReservationProductSheet = forwardRef<BottomSheetRef, ReservationProductShe
               icon={addedToCart ? 'success' : ''}
             />
             {optionsVisible ? (
-              <ScrollView style={styles.productOptions}>
+              <ScrollView
+                style={styles.productOptions}
+                contentContainerStyle={{ paddingBottom: 12 }}
+                scrollEnabled={optionsScrollable}
+                onContentSizeChange={(_w, h) => setOptionsScrollable(h > 312)}
+              >
                 {productOptions?.map((option, index) => {
                   const currentQty = item.optionQuantities.find((q) => q.optionId === option.id)?.quantity || 0;
                   const maxQty = getMaxAllowedQty(option);
@@ -248,7 +254,8 @@ const styles = StyleSheet.create({
     right: 16,
     bottom: 32,
     backgroundColor: Theme.colors.white,
-    padding: 12,
+    paddingTop: 12,
+    paddingHorizontal: 12,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: Theme.colors.grey[600],
@@ -261,7 +268,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 10,
     borderRadius: 4,
-    height: 32,
+    height: 40,
   },
   pressedContainer: {
     backgroundColor: Theme.colors.purple[50],
