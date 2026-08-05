@@ -146,6 +146,8 @@ const styles = StyleSheet.create({
   },
   samsungPayButton: {
     alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
     width: 241,
     height: 40,
     borderRadius: 6.66,
