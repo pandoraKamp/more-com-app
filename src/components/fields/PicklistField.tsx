@@ -147,7 +147,7 @@ const createStyles = (helperText: string, isEditable: boolean) =>
     helper: {
       color: Theme.colors.red[500],
       fontFamily: Theme.fonts.fontFamily.normal,
-      fontSize: Theme.fonts.fontSize.caption,
+      fontSize: Theme.fonts.fontSize.overline,
     },
     optionRow: {
       flexDirection: 'row',

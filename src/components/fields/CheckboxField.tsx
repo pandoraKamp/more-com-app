@@ -25,7 +25,7 @@ const CheckboxField: React.FC<CheckboxFieldProps> = ({ content, helperText, valu
     >
       <MoreIcons
         name={value ? 'checkbox-true' : 'checkbox-false'}
-        size={20}
+        size={18}
         color={helperText ? Theme.colors.red[500] : value ? Theme.colors.purple[500] : Theme.colors.grey[600]}
       />
       <Spacer spacing={8} horizontal />

@@ -27,7 +27,7 @@ const ReservationErrorSheet = forwardRef<BottomSheetRef, ReservationErrorSheetPr
       title={t('Oops! Something went wrong.')}
       titleAlign="center"
       image={require('../../../assets/images/warning.png')}
-      imageSize={24}
+      imageSize={40}
     >
       <Spacer spacing={4} />
       <Text style={styles.message}>{t('Try again in a few seconds or check your connection.')}</Text>
