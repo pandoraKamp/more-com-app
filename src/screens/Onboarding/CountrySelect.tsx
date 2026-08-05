@@ -97,6 +97,7 @@ const CountrySelect = (props: CountrySelectProps) => {
       ItemSeparatorComponent={Separator}
       ListFooterComponent={Footer}
       ListHeaderComponent={Header}
+      scrollEnabled={false}
     />
   );
 };
