@@ -44,6 +44,7 @@ const ReservationBilling = () => {
   const countryCodes = useReservationStore((state) => state.countryCodes);
   const { control, setValue, getValues, clearErrors } = useFormContext<ReservationFormValues>();
   const { field: typeField } = useController({ control, name: 'billing.type' });
+  const isPendingRef = useRef(false);
   const {
     mutate: getBillingInfo,
     isPending,
@@ -70,10 +71,24 @@ const ReservationBilling = () => {
 
   const billingValues = useWatch({ control, name: 'billing' });
   const isGreekCompany = billingValues.isGreekCompany !== false;
+  isPendingRef.current = isPending;
 
   const isInvoice = billingValues.type === 'invoice';
   const required = isInvoice && !isGreekCompany ? t('This field is required') : false;
-  const { fieldState: vatNumberState } = useController({ control, name: 'billing.vatNumber', rules: { required: isInvoice ? t('This field is required') : false } });
+  const { field: vatNumberField, fieldState: vatNumberState } = useController({
+    control,
+    name: 'billing.vatNumber',
+    rules: {
+      required: isInvoice ? t('This field is required') : false,
+      validate: (value) => {
+        if (!isInvoice || !isGreekCompany) return true;
+        if (!value) return true; // covered by required
+        if (value.length < 9) return t('VAT number must be 9 digits');
+        if (value.length === 9 && !isPendingRef.current && !billingValues.companyName) return t('Invalid VAT number');
+        return true;
+      },
+    },
+  });
   const { fieldState: companyNameState } = useController({ control, name: 'billing.companyName', rules: { required } });
   const { fieldState: businessState } = useController({ control, name: 'billing.business', rules: { required } });
   const { fieldState: taxOfficeState } = useController({ control, name: 'billing.taxOffice', rules: { required } });
@@ -202,6 +217,7 @@ const ReservationBilling = () => {
                 maxLength={isGreekCompany ? 9 : undefined}
                 value={vatInputValue}
                 onChangeText={handleVatChange}
+                onBlur={vatNumberField.onBlur}
                 status={vatError || vatNumberState.error ? 'error' : 'default'}
                 helperText={vatError ?? vatNumberState.error?.message ?? undefined}
                 required
