@@ -24,7 +24,7 @@ const CheckboxField: React.FC<CheckboxFieldProps> = ({ content, helperText, valu
       onPress={() => onChange(!value)}
     >
       <MoreIcons
-        name={value ? 'checkbox-true' : 'checkbox-false'}
+        name={helperText ? 'checkbox-light' : value ? 'checkbox-true' : 'checkbox-false'}
         size={18}
         color={helperText ? Theme.colors.red[500] : value ? Theme.colors.purple[500] : Theme.colors.grey[600]}
       />
