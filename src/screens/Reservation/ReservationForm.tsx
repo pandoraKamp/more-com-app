@@ -61,7 +61,6 @@ const ReservationForm = ({ summaryRef }: ReservationFormProps) => {
         enableOnAndroid
         extraScrollHeight={100}
         enableResetScrollToCoords={false}
-        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />}
         onScroll={(e) => {
           scrollOffsetRef.current = e.nativeEvent.contentOffset.y;
         }}
