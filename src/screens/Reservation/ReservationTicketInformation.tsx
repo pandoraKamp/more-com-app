@@ -22,7 +22,7 @@ const ReservationTicketInformation = forwardRef((_, ref) => {
   const ticketPersonData = useReservationStore((state) => state.ticketPersonData);
   const data = useReservationStore((state) => state.reservationData);
   const setTicketPersonField = useReservationStore((state) => state.setTicketPersonField);
-  const [expandedTicketId, setExpandedTicketId] = useState<number | null>(null);
+  const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set());
 
   const cities = useUserStore((state) => state.cities);
   const setCities = useUserStore((state) => state.setCities);
@@ -42,7 +42,7 @@ const ReservationTicketInformation = forwardRef((_, ref) => {
   );
 
   useEffect(() => {
-    if (tickets?.length) setExpandedTicketId(tickets[0].id);
+    if (tickets?.length) setExpandedIds(new Set([tickets[0].id]));
   }, [tickets?.length]);
 
   const cityFieldAttrId = useMemo(
@@ -66,8 +66,8 @@ const ReservationTicketInformation = forwardRef((_, ref) => {
     },
     [cityFieldAttrId, selectedLanguage.code, setCities, setTicketPersonField],
   );
-  
-    const isTicketFormComplete = useCallback(
+
+  const isTicketFormComplete = useCallback(
     (ticket: ReservationTicket, fields: TicketPersonFormField[]) =>
       isTicketPersonComplete(
         ticket,
@@ -94,7 +94,7 @@ const ReservationTicketInformation = forwardRef((_, ref) => {
               ticketFieldErrors[f.dynamicAttributeId],
           );
           if (firstVisibleField) {
-            setExpandedTicketId(ticket.id);
+            setExpandedIds((prev) => new Set([...prev, ticket.id]));
             return `ticketPersonData.${ticketId}.${firstVisibleField.dynamicAttributeId}`;
           }
         }
@@ -106,7 +106,15 @@ const ReservationTicketInformation = forwardRef((_, ref) => {
   if (!tickets?.length || !ticketPersonFormFields?.length) return null;
 
   const handleToggle = (ticketId: number) => {
-    setExpandedTicketId((prev) => (prev === ticketId ? null : ticketId));
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(ticketId)) {
+        next.delete(ticketId);
+      } else {
+        next.add(ticketId);
+      }
+      return next;
+    });
   };
 
   return (
@@ -125,7 +133,7 @@ const ReservationTicketInformation = forwardRef((_, ref) => {
           <React.Fragment key={ticket.id}>
             <ReservationExpandable
               ticket={ticket}
-              expanded={expandedTicketId === ticket.id}
+              expanded={expandedIds.has(ticket.id)}
               completed={isTicketFormComplete(ticket, displayFields)}
               onToggle={() => handleToggle(ticket.id)}
             >
