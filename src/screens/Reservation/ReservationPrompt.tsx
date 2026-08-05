@@ -26,7 +26,7 @@ const ReservationPrompt = forwardRef<BottomSheetRef, ReservationPromptProps>((pr
       id={RESERVATION_PROMPT_ID}
       title={t('Do you want to leave your reservation?')}
       gestureEnabled={false}
-      closeOnTouchBackdrop={false}
+      closeOnTouchBackdrop
     >
       <Spacer spacing={24} />
       <Text style={styles.subtitle}>
