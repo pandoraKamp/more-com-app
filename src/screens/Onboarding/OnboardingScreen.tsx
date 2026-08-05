@@ -50,7 +50,11 @@ const OnboardingScreen = ({ navigation }) => {
       useNativeDriver: true,
     }).start(() => {
       lottieRef.current?.play();
-      sheetRef.current?.present();
+      if (hasCompletedNotificationStep) {
+        navigation.navigate(ONBOARDING_ROUTES.LOGIN_SCREEN);
+      } else {
+        sheetRef.current?.present();
+      }
     });
   }, [isSplashDone, fade]);
 
