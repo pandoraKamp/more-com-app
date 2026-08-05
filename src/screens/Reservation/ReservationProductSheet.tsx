@@ -199,6 +199,7 @@ const ReservationProductSheet = forwardRef<BottomSheetRef, ReservationProductShe
                       <Pressable
                         style={({ pressed }) => [styles.optionContainer, pressed ? styles.pressedContainer : {}]}
                         onPress={() => handlePressOption(option)}
+                        disabled={isOptionSoldOut}
                       >
                         <Text
                           style={[styles.optionLabel, isOptionSoldOut ? styles.soldOutLabel : {}, { flexShrink: 1 }]}
@@ -277,8 +278,8 @@ const styles = StyleSheet.create({
   },
   enlargeIcon: {
     position: 'absolute',
-    top: 8,
-    right: 8,
+    top: 16,
+    right: 16,
     backgroundColor: Theme.colors.white,
     borderRadius: 8,
     height: 24,
