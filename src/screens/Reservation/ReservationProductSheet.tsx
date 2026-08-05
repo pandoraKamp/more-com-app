@@ -50,6 +50,11 @@ const ReservationProductSheet = forwardRef<BottomSheetRef, ReservationProductShe
 
   useImperativeHandle(ref, () => ({
     show: () => {
+      setAddedToCart(false);
+      setOptionsVisible(false);
+      setShowAgeVerification(false);
+      setExpandEnabled(false);
+      setTimeout(() => setExpandEnabled(true), 400);
       isPresentedRef.current = true;
       modalRef.current?.present();
     },
@@ -137,14 +142,6 @@ const ReservationProductSheet = forwardRef<BottomSheetRef, ReservationProductShe
       onChange={(index) => {
         if (index > 0) {
           modalRef.current?.snapToIndex(0);
-          return;
-        }
-        if (index >= 0) {
-          setAddedToCart(false);
-          setOptionsVisible(false);
-          setShowAgeVerification(false);
-          setExpandEnabled(false);
-          setTimeout(() => setExpandEnabled(true), 400);
         }
       }}
       onDismiss={() => {
