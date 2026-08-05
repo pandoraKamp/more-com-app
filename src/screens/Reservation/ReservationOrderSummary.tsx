@@ -107,7 +107,11 @@ const ReservationOrderSummary = forwardRef<BottomSheetRef, Props>(({ onScrollToF
           {cartProducts.length > 0 ? (
             <ProductSummarySection products={cartProducts} currency={currency} onQuantityChange={setOptionQuantity} />
           ) : null}
-          {donationAmount ? <DonationSection donationAmount={donationAmount} currency={currency} /> : null}
+          {donationAmount > 0 || !isExpanded ? (
+            <View style={{ opacity: donationAmount ? 1 : 0 }}>
+              <DonationSection donationAmount={donationAmount || 0} currency={currency} />
+            </View>
+          ) : null}
           {canShip && deliveryMethod === DeliveryMethod.Ship ? (
             <ShippingSection shippingFee={shippingFee} currency={currency} />
           ) : null}
