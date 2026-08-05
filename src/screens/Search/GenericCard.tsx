@@ -171,6 +171,7 @@ const GenericCard = (props: GenericCardProps) => {
           <Text style={[styles.caption, styles.date]} numberOfLines={1}>
             {date}
           </Text>
+          <Spacer spacing={2}/>
           <Text style={[styles.caption, styles.venue]} numberOfLines={1}>
             {venue ? venue : venues.byId?.[venue]?.name}
           </Text>

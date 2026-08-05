@@ -81,7 +81,7 @@ const NearbyEventsWrapper = ({ onPressHeart, isLoading }: NearbyEventsWrapperPro
 };
 
 const styles = StyleSheet.create({
-  marker: { width: 28, height: 36, marginLeft: -24, top: -4 },
+  marker: { width: 28, height: 36, marginLeft: -24 },
 });
 
 export default NearbyEventsWrapper;

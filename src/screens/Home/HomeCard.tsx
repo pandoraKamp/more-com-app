@@ -181,6 +181,10 @@ const styles = StyleSheet.create({
     right: 16,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingTop: 9,
+    paddingBottom: 7,
+    paddingLeft: 5,
+    paddingRight: 6
   },
   image: {
     borderRadius: 8,
