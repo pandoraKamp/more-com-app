@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import dayjs from 'dayjs';
@@ -11,6 +12,8 @@ import Spacer from '@components/Spacer';
 import Divider from '@components/Divider';
 import { MoreIcons } from '@components/icons';
 import OrderListItemRow from '@screens/Orders/OrderListItemRow';
+import ReservationPrompt from './ReservationPrompt';
+import { BottomSheetRef } from '@components/BottomSheet';
 
 import { Theme } from '@theme';
 import { COMMON_ROUTES } from '../../constants/routes';
@@ -18,6 +21,7 @@ import { COMMON_ROUTES } from '../../constants/routes';
 const placeholderImage = require('../../../assets/images/placeholder.png');
 
 const ReservationEventDetails = () => {
+  const promptRef = useRef<BottomSheetRef>(null);
   const navigation = useNavigation();
   const t = useT();
   const eventDate = useReservationStore((state) => state.reservationData?.eventDate);
@@ -33,10 +37,17 @@ const ReservationEventDetails = () => {
   const setCurrentUrl = useUserStore((state) => state.setCurrentUrl);
 
   const handlePress = () => {
-    if (playUrl) {
-      setCurrentUrl(`${Config.MINI_SITE_URL}${playUrl}`);
-      navigation.dispatch(StackActions.push(COMMON_ROUTES.EVENT_DETAILS));
-    }
+    if (playUrl) promptRef.current?.show();
+  };
+
+  const onContinueReservation = () => {
+    promptRef.current?.hide();
+  };
+
+  const onLeaveReservation = () => {
+    promptRef.current?.hide();
+    setCurrentUrl(`${Config.MINI_SITE_URL}${playUrl}`);
+    navigation.dispatch(StackActions.push(COMMON_ROUTES.EVENT_DETAILS));
   };
   const formatDate = (date: string, format: string) => dayjs(date).locale(language).format(format);
 
@@ -76,6 +87,7 @@ const ReservationEventDetails = () => {
         </View>
       </View>
       <Spacer spacing={24} />
+      <ReservationPrompt ref={promptRef} onPrimaryPress={onContinueReservation} onSecondaryPress={onLeaveReservation} />
     </>
   );
 };
