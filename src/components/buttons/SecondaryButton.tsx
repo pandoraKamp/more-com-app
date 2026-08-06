@@ -6,11 +6,13 @@ import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
+import AnimatedSpinner from '@components/spinners/AnimatedSpinner';
 
 type Props = {
   label: string;
   outline?: boolean;
   isDisabled?: boolean;
+  isLoading?: boolean;
   fitContent?: boolean;
   icon?: string;
   image?: ImageSourcePropType;
@@ -18,25 +20,35 @@ type Props = {
 };
 
 const SecondaryButton = (props: Props) => {
-  const { outline = false, label, isDisabled = false, fitContent = false, icon, image, onPress } = props;
+  const {
+    outline = false,
+    label,
+    isDisabled = false,
+    isLoading = false,
+    fitContent = false,
+    icon,
+    image,
+    onPress,
+  } = props;
   const t = useT();
   const mode = useColorScheme();
-  const styles = useMemo(() => createStyles(isDisabled), [isDisabled]);
+  const styles = useMemo(() => createStyles(isDisabled || isLoading), [isDisabled, isLoading]);
   const buttonStyle = fitContent ? styles.containerFitContent : styles.container;
 
   return (
-    <Pressable style={buttonStyle} disabled={isDisabled} onPress={onPress}>
+    <Pressable style={buttonStyle} disabled={isDisabled || isLoading} onPress={onPress}>
       {({ pressed }) => (
         <View
           style={[
             styles.innerContainer,
             outline && {
               borderWidth: 1,
-              borderColor: isDisabled
-                ? Theme.colors.darkBlue[50]
-                : pressed
-                ? Theme.colors.purple[900]
-                : Theme.colors.purple[500],
+              borderColor:
+                isDisabled || isLoading
+                  ? Theme.colors.darkBlue[50]
+                  : pressed
+                  ? Theme.colors.purple[900]
+                  : Theme.colors.purple[500],
             },
           ]}
         >
@@ -55,9 +67,15 @@ const SecondaryButton = (props: Props) => {
               <MoreIcons
                 name={icon}
                 size={20}
-                color={isDisabled ? Theme.colors.darkBlue[200] : Theme.colors.purple[500]}
+                color={isDisabled || isLoading ? Theme.colors.darkBlue[200] : Theme.colors.purple[500]}
               />
             </>
+          ) : null}
+          {isLoading ? (
+            <View style={{ height: 18 }}>
+              <Spacer spacing={8} horizontal />
+              <AnimatedSpinner />
+            </View>
           ) : null}
         </View>
       )}
@@ -69,7 +87,6 @@ const createStyles = (isDisabled: boolean) =>
   StyleSheet.create({
     container: {
       width: '100%',
-      
     },
     containerFitContent: {
       alignSelf: 'center',
@@ -94,7 +111,7 @@ const createStyles = (isDisabled: boolean) =>
     labelPressed: {
       color: Theme.colors.purple[900],
     },
-    image: { height: 24, width: 24 }
+    image: { height: 24, width: 24 },
   });
 
 export default SecondaryButton;

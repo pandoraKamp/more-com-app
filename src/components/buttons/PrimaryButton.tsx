@@ -53,7 +53,6 @@ const PrimaryButton = (props: Props) => {
       onPress={onPress}
     >
       <View style={rowStyle}>
-        {}
         <Text style={styles.label} numberOfLines={1}>{t(primaryLabel)}</Text>
         {isLoading ? (
           <View style={{ height: 18 }}>

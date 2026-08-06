@@ -54,22 +54,25 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
   const user = useUserStore()?.user;
   const { getValues, handleSubmit, setError, watch } = useFormContext<ReservationFormValues>();
   const billingType = watch('billing.type');
+  const onSuccess = () => {
+    ref?.current?.hide();
+  };
   const {
     submitReservation,
     isSubmitting: isSubmittingReservation,
     isProductsUpdated,
     clearProductsUpdated,
-  } = useSubmitReservation();
+  } = useSubmitReservation(onSuccess);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethodName>('smart');
   const isFreeOrder = totalPrice === 0;
   const isInvoice = billingType === 'invoice';
   const alternativePaymentMethods = paymentMethods?.filter(
     (method: PaymentMethod) => method.isActive && method.type !== 0 && method.name !== '' && !isFreeOrder && !isInvoice,
   );
-  const primaryLabel = isFreeOrder ? "Continue" : "Payment";
+  const primaryLabel = isFreeOrder ? 'Continue' : 'Payment';
 
   const handleSubmitButton = (paymentMethod: PaymentMethodName) => {
-    Keyboard.dismiss()
+    Keyboard.dismiss();
     onDismiss();
     setSelectedPaymentMethod(paymentMethod);
     handleSubmit(
@@ -144,10 +147,16 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
     )();
   };
 
+  const [loadingPaymentMethod, setLoadingPaymentMethod] = useState<PaymentMethodName | null>(null);
+
   const handlePressSubmit = (paymentMethod: PaymentMethodName) => {
-    ref?.current?.hide();
+    setLoadingPaymentMethod(paymentMethod);
     handleSubmitButton(paymentMethod);
   };
+
+  React.useEffect(() => {
+    if (!isSubmittingReservation) setLoadingPaymentMethod(null);
+  }, [isSubmittingReservation]);
 
   return (
     <>
@@ -165,6 +174,9 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
           onPrimaryPress={() => handleSubmitButton('smart')}
           horizontal
           onSecondaryPress={() => ref?.current?.show()}
+          isLoading={isSubmittingReservation}
+          isPrimaryDisabled={isSubmittingReservation}
+          isSecondaryDisabled={isSubmittingReservation}
         />
       )}
       <ReservationErrorSheet
@@ -180,7 +192,7 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
         <PrimaryButton
           primaryLabel={t('Pay now')}
           onPress={() => handlePressSubmit('smart')}
-          isLoading={isSubmittingReservation}
+          isLoading={isSubmittingReservation && loadingPaymentMethod === 'smart'}
           isDisabled={isSubmittingReservation}
         />
         {alternativePaymentMethods?.map((method: PaymentMethod) => {
@@ -194,6 +206,7 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
                 onPress={() => handlePressSubmit(method?.name)}
                 outline={true}
                 isDisabled={isSubmittingReservation}
+                isLoading={isSubmittingReservation && loadingPaymentMethod === method.name}
               />
             </React.Fragment>
           );

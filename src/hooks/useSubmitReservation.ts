@@ -206,7 +206,7 @@ const parsePerFieldErrors = (metadata: Record<string, any> | undefined, t: (s: s
   return result;
 };
 
-export const useSubmitReservation = (): UseSubmitReservationResult => {
+export const useSubmitReservation = (onSuccess: () => void): UseSubmitReservationResult => {
   const t = useT();
   const reservationId = useReservationStore((s) => s.reservationId ?? s.reservationData?.reservationId);
   const isKokEvent = useReservationStore((s) => s.isKokEvent);
@@ -230,6 +230,7 @@ export const useSubmitReservation = (): UseSubmitReservationResult => {
           setError(finalizeError);
           return finalizeError;
         }
+        onSuccess();
         setPaymentUrl(paymentUrl);
         navigation.dispatch(
           StackActions.push(RESERVATION_ROUTES.SMART_CHECKOUT, { checkoutUrl: paymentUrl }),
