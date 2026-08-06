@@ -105,7 +105,9 @@ const CategoryChips = (props) => {
       latestIdsRef.current = newIds;
       return newIds;
     });
-    flatlistRef.current?.scrollToOffset({ offset: 0, animated: true });
+    setTimeout(() => {
+      flatlistRef.current?.scrollToOffset({ offset: 0, animated: true });
+    }, 1000);
 
     // Clear existing timeout
     if (timeoutRef.current) {
