@@ -228,7 +228,7 @@ export default function MainNavigator() {
           tabBarStyle: [
             styles.tabBarContainer,
             tabBarVisibility(route, isAuthenticated),
-            { height: Platform.OS === 'ios' ? 88 : 52 + insets.bottom },
+            { height: Platform.OS === 'ios' ? 88 : 64 + insets.bottom },
           ],
           tabBarItemStyle: styles.itemContainer,
           tabBarActiveTintColor: Theme.colors.purple[500],

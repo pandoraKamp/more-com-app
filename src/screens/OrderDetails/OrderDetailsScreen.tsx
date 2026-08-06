@@ -255,7 +255,7 @@ const OrderDetailsScreen = ({ navigation }) => {
     return () => {
       navigation.getParent()?.setOptions({
         tabBarStyle: [
-          { height: Platform.OS === 'ios' ? 88 : 52 + insets.bottom },
+          { height: Platform.OS === 'ios' ? 88 : 64 + insets.bottom },
           {
             position: 'absolute',
             borderWidth: 0,
