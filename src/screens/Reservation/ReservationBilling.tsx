@@ -177,7 +177,7 @@ const ReservationBilling = () => {
   return (
     <View style={styles.container}>
       <Spacer spacing={24} />
-      <Text style={styles.title}>{t('Billing')}</Text>
+      <Text style={styles.title}>{t('Billing_Reservation')}</Text>
       <Spacer spacing={16} />
       <View style={styles.radioGroup}>
         {billingOptions.map((option, index) => (
