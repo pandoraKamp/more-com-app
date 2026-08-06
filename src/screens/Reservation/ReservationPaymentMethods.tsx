@@ -8,7 +8,7 @@ import { updateUser } from '@api';
 import { useReservationStore, useUserStore } from '@store';
 import { buildFinalizePayload } from './reservationPayloadUtils';
 import { collectAmkaErrors } from './ticketPersonUtils';
-import { FinalizeErrorCode, useSubmitReservation } from '../../hooks/useSubmitReservation';
+import { FinalizeErrorCode, PRODUCT_ERROR_CODES, useSubmitReservation } from '../../hooks/useSubmitReservation';
 
 import Spacer from '@components/Spacer';
 import BottomSheet from '@components/BottomSheet';
@@ -133,7 +133,7 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
             setTimeout(() => onScrollToFirstError?.(), 0);
           } else if (finalizeError.errorCode === FinalizeErrorCode.OlympiacosAccessDenied) {
             olympiacosAccessSheetRef.current?.show();
-          } else if (!isProductsUpdated) {
+          } else if (!finalizeError.errorCode || !PRODUCT_ERROR_CODES.has(finalizeError.errorCode as any)) {
             errorSheetRef.current?.show();
           }
         });

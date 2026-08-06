@@ -86,7 +86,7 @@ export interface FinalizeError {
   perFieldErrors?: PerFieldErrors;
 }
 
-const PRODUCT_ERROR_CODES = new Set([
+export const PRODUCT_ERROR_CODES = new Set([
   FinalizeErrorCode.ProductNotFound,
   FinalizeErrorCode.ProductOptionNotFound,
   FinalizeErrorCode.ProductQuantityInvalid,
@@ -224,7 +224,12 @@ export const useSubmitReservation = (): UseSubmitReservationResult => {
       setError(null);
       try {
         const result = await finalizeReservation(reservationId, payload);
-        const paymentUrl = result?.paymentUrl ?? '';
+        const paymentUrl = result?.paymentUrl;
+        if (!paymentUrl) {
+          const finalizeError: FinalizeError = { message: t('Something went wrong') };
+          setError(finalizeError);
+          return finalizeError;
+        }
         setPaymentUrl(paymentUrl);
         navigation.dispatch(
           StackActions.push(RESERVATION_ROUTES.SMART_CHECKOUT, { checkoutUrl: paymentUrl }),
