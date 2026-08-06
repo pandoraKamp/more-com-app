@@ -69,15 +69,13 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.semibold,
     includeFontPadding: false,
     textAlign: 'center',
-    lineHeight: 18,
   },
   subtitle: {
-    color: Theme.colors.grey[900],
+    color: Theme.colors.darkBlue[900],
     fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.normal,
     includeFontPadding: false,
     textAlign: 'center',
-    lineHeight: 18,
   },
 });
 
