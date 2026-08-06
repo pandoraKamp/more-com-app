@@ -76,7 +76,6 @@ const LocationFilter = ({ onPress }) => {
       <Text style={styles.label} numberOfLines={1}>
         {area}
       </Text>
-      <MoreIcons name="cross" size={16} />
     </Pressable>
   );
 
@@ -186,7 +185,6 @@ const styles = StyleSheet.create({
     color: Theme.colors.darkBlue[900],
     fontSize: Theme.fonts.fontSize.body2,
     includeFontPadding: false,
-    marginRight: 4,
   },
   row: { flexDirection: 'row', alignItems: 'center' },
 });
