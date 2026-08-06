@@ -62,10 +62,8 @@ const ReservationContactDetails = () => {
     rules: { required: requiredMsg },
   });
   const onPress = () => {
-    setSelected((prev) => {
-      setShouldUpdateUserMobile(!prev);
-      return !prev;
-    });
+    setShouldUpdateUserMobile(!isSelected);
+    setSelected((prev) => !prev);
   };
 
   const handlePhoneBlur = () => {
@@ -121,9 +119,6 @@ const ReservationContactDetails = () => {
             }}
             onBlur={() => {
               handlePhoneBlur();
-              if ((field.value as string)?.length > 2) {
-                if (isAuthenticated) setShouldUpdateUserMobile(true);
-              }
             }}
             countryCodePrefix={(countryCodeField.value as string) ?? '30'}
             onChangeCountryCode={countryCodeField.onChange}
