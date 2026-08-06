@@ -6,7 +6,7 @@ import FastImage from 'react-native-fast-image';
 
 interface BarcodeDisplayProps {
   value: string;
-  format?: 'CODE128' | 'QR_CODE';
+  format?: never[] | 'qrcode' | 'barcode';
   showValue?: boolean;
   width?: number;
   height?: number;
@@ -14,10 +14,10 @@ interface BarcodeDisplayProps {
 
 const BarcodeDisplay: React.FC<BarcodeDisplayProps> = ({
   value,
-  format = 'CODE128',
+  format,
   showValue = true,
-  width = 265,
-  height = 67,
+  width = 88,
+  height = 86,
 }) => {
   if (!value || value.length === 0) {
     return null;
@@ -27,13 +27,18 @@ const BarcodeDisplay: React.FC<BarcodeDisplayProps> = ({
     <View style={styles.container}>
       <FastImage
         source={{
-          uri: `https://travel.viva.gr/cmstemplates/vivatravelaspx/data/common/barcode.ashx?code=${value}&format=${format}&width=${width}&height=${height}&hideText=true&linewidth=4`,
+          uri: `https://travel.viva.gr/cmstemplates/vivatravelaspx/data/common/barcode.ashx?code=${value}&type=${format}&width=${width}&height=${height}&hideText=true&linewidth=4`,
           priority: FastImage.priority.high,
         }}
         style={{ width, height }}
         resizeMode={FastImage.resizeMode.contain}
       />
-      {showValue && <Text style={styles.barcodeText}>{value}</Text>}
+      {showValue && (
+        <>
+          <Spacer spacing={8} />
+          <Text style={styles.barcodeText}>{value}</Text>
+        </>
+      )}
     </View>
   );
 };

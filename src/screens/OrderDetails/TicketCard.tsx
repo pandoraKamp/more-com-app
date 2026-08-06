@@ -42,12 +42,16 @@ const TicketCard = ({
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const orderDetails = useOrdersStore()?.orderDetails;
   const allTickets = useOrdersStore()?.orderTickets ?? [];
+  const format = useOrdersStore()?.orderDetails?.barcodeType ?? [];
   const language = useUserStore()?.selectedLanguage?.code;
   const country = useUserStore()?.selectedCountry;
   const setCurrentUrl = useUserStore()?.setCurrentUrl;
   const isGov = useOrdersStore()?.orderDetails?.isGovWalletEnabled ?? false;
   const govShowBarcode = ticket?.govShowBarcode ?? false;
   const isSamsungDevice = useIsSamsungDevice();
+  const isQr = format === 'qrcode';
+  const barcodeWidth = isQr ? 88 : 265;
+  const barcodeHeight = isQr ? 86 : 67;
 
   return (
     <ItemCard isCancelled={isCancelled} isPending={isPending} isDelayed={isDelayed}>
@@ -97,7 +101,8 @@ const TicketCard = ({
             <DashedLine dashLength={10} dashGap={10} dashThickness={1} dashColor={Theme.colors.grey[600]} />
           </View>
           <Spacer spacing={8} />
-          <BarcodeDisplay value={ticket.barcode} />
+          <Spacer spacing={16} />
+          <BarcodeDisplay value={ticket.barcode} format={format} width={barcodeWidth} height={barcodeHeight} />
           {ticket.barcode !== '' ? (
             <>
               <Spacer spacing={6} />

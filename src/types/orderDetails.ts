@@ -63,6 +63,7 @@ export interface OrderDetails {
   hasPendingServiceFeePayment: boolean;
   mastercardLandingPageUrl: string;
   showAppPromo: boolean;
+  barcodeType: 'qrcode' | 'barcode';
 }
 
 /**

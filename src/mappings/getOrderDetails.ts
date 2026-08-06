@@ -76,6 +76,7 @@ export const mapOrderDetails = (data: any): OrderDetails => {
     isUnpaidServiceFee: data.isUnpaidServiceFee ?? data.IsUnpaidServiceFee ?? false,
     mastercardLandingPageUrl: data.mastercardLandingPageUrl || data.MastercardLandingPageUrl || '',
     showAppPromo: data.showAppPromo ?? data.ShowAppPromo ?? false,
+    barcodeType: data.barcodeType || data.BarcodeType || 'qrcode'
   };
 };
 
