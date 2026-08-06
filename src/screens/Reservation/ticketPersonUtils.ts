@@ -91,16 +91,21 @@ export function validateTicketPersonField(
 /**
  * Transforms user input for fields that require normalization (e.g. card fields to uppercase).
  */
+export function needsUppercaseTransform(ticketPersonMap: string | null): boolean {
+  return (
+    ticketPersonMap === 'MemberCard' ||
+    ticketPersonMap === 'FinancialSupportCoupon' ||
+    ticketPersonMap === 'SportsCard'
+  );
+}
+
 export function transformTicketPersonInput(ticketPersonMap: string | null, value: string): string {
-  switch (ticketPersonMap) {
-    case 'MemberCard':
-    case 'FinancialSupportCoupon':
-    case 'SportsCard':
-      // Uppercase and replace visually identical Greek letters (Μ→M, Κ→K)
-      return value.toUpperCase().replace(/Μ/g, 'M').replace(/Κ/g, 'K');
-    default:
-      return value;
+  if (needsUppercaseTransform(ticketPersonMap)) {
+    // toUpperCase() is a safety net for paste; autoCapitalize="characters" handles live typing
+    // without triggering Samsung IME bugs. Replace visually identical Greek letters (Μ→M, Κ→K).
+    return value.toUpperCase().replace(/Μ/g, 'M').replace(/Κ/g, 'K');
   }
+  return value;
 }
 
 /**

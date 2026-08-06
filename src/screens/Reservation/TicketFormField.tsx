@@ -4,7 +4,7 @@ import RenderHTML from 'react-native-render-html';
 import { useT } from '@transifex/react';
 import { useController, useFormContext } from 'react-hook-form';
 
-import { validateTicketPersonField, transformTicketPersonInput, shouldEagerValidate } from './ticketPersonUtils';
+import { validateTicketPersonField, transformTicketPersonInput, shouldEagerValidate, needsUppercaseTransform } from './ticketPersonUtils';
 import { useReservationStore, useUserStore } from '@store';
 
 import CustomField from '@components/fields/CustomField';
@@ -97,11 +97,19 @@ const TicketFormField = ({
 
   const handleChange = (val: string | boolean) => {
     if (typeof val === 'string') {
-      const transformed = transformTicketPersonInput(field.ticketPersonMap, val);
-      rhfField.onChange(transformed);
-      onChange(transformed);
-      if (shouldEagerValidate(field.ticketPersonMap, transformed)) {
-        rhfField.onBlur();
+      if (needsUppercaseTransform(field.ticketPersonMap)) {
+        // Do NOT transform during typing — programmatic value changes mid-composition
+        // desync Samsung's IME and cause characters to be inserted multiple times.
+        // The transform is applied on blur instead.
+        rhfField.onChange(val);
+        onChange(val);
+      } else {
+        const transformed = transformTicketPersonInput(field.ticketPersonMap, val);
+        rhfField.onChange(transformed);
+        onChange(transformed);
+        if (shouldEagerValidate(field.ticketPersonMap, transformed)) {
+          rhfField.onBlur();
+        }
       }
     } else {
       rhfField.onChange(val);
@@ -110,6 +118,11 @@ const TicketFormField = ({
   };
 
   const handleBlur = () => {
+    if (needsUppercaseTransform(field.ticketPersonMap)) {
+      const transformed = transformTicketPersonInput(field.ticketPersonMap, rhfField.value as string);
+      setValue(rhfField.name, transformed as any);
+      onChange(transformed);
+    }
     rhfField.onBlur();
   };
 
@@ -249,6 +262,7 @@ const TicketFormField = ({
       keyboardType={field.dataTypeCode === DataTypeCode.number ? 'numeric' : 'default'}
       helperText={errorText}
       autoComplete={autoComplete}
+      autoCapitalize={needsUppercaseTransform(field.ticketPersonMap) ? 'characters' : 'sentences'}
     />
   );
 };
