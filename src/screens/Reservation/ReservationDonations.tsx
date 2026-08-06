@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Image, Linking, StyleSheet, Text, Pressable, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Image, Linking, StyleSheet, Text, Pressable, View, useWindowDimensions } from 'react-native';
 import RenderHTML, { GenericPressableProps } from 'react-native-render-html';
 import { useT } from '@transifex/react';
 
@@ -99,7 +99,7 @@ const ReservationDonations = () => {
   };
 
   const showImage = !!donationCampaign.donationImageUrl && !imgError;
-  console.log({ maxAmount, fieldValue });
+
   return (
     <View style={styles.container}>
       <Spacer spacing={24} />
@@ -132,10 +132,11 @@ const ReservationDonations = () => {
                   body: { margin: 0, padding: 0 },
                   a: { color: Theme.colors.purple[500] },
                 }}
+                defaultTextProps={{ suppressHighlighting: true }}
                 GenericPressable={({ onPress, style, children }: React.PropsWithChildren<GenericPressableProps>) => (
-                  <TouchableOpacity onPress={onPress} style={style} activeOpacity={0.7}>
+                  <Pressable onPress={onPress} style={style}>
                     {children}
-                  </TouchableOpacity>
+                  </Pressable>
                 )}
                 renderersProps={{
                   a: {
