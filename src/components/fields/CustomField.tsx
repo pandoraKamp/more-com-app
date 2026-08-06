@@ -30,6 +30,7 @@ export interface CustomFieldProps extends TextInputProps {
   multiline?: boolean;
   isDonationField?: boolean;
   prefix?: string;
+  backgroundColor?: string;
 }
 
 const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
@@ -48,6 +49,7 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
     prefix,
     style,
     height,
+    backgroundColor = Theme.colors.white,
     ...otherTextInputProps
   } = props;
   const [isFocused, setIsFocused] = useState(false);
@@ -56,7 +58,7 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
   const [isSecure, setIsSecure] = useState(secureTextEntry);
   const internalRef = useRef<TextInput>(null);
   const resolvedRef = (inputRef ?? internalRef) as RefObject<TextInput>;
-  const styles = createStyles(isFocused, errorText, isDisabled, height);
+  const styles = createStyles(isFocused, errorText, isDisabled, height, backgroundColor);
 
   const onFocus = (e: NativeSyntheticEvent<TextInputFocusEventData>) => {
     setIsFocused(true);
@@ -141,6 +143,7 @@ const createStyles = (
   errorText: string,
   isDisabled: boolean | undefined,
   height: number | undefined,
+  backgroundColor: string
 ) =>
   StyleSheet.create({
     container: {
@@ -150,7 +153,7 @@ const createStyles = (
       position: 'absolute',
       top: -10,
       left: 10,
-      backgroundColor: Theme.colors.white,
+      backgroundColor: backgroundColor,
       paddingHorizontal: 2,
       fontSize: 12,
       color:
@@ -178,7 +181,7 @@ const createStyles = (
       alignItems: 'center',
       justifyContent: 'space-between',
       paddingHorizontal: 12,
-      backgroundColor: isDisabled ? Theme.colors.grey[200] : Theme.colors.white,
+      backgroundColor: isDisabled ? Theme.colors.grey[200] : backgroundColor,
     },
     prefix: {
       color: Theme.colors.darkBlue[900],

@@ -76,6 +76,7 @@ const ChangePassword = ({ navigation }) => {
               keyboardType="default"
               secureTextEntry={true}
               helperText={errors[name]?.message as string}
+              backgroundColor={Theme.colors.grey[300]}
             />
           )}
         />
