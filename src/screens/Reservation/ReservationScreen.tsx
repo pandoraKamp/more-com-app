@@ -1,10 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, StyleSheet } from 'react-native';
 import { useMutation } from '@tanstack/react-query';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheetRef } from '@components/BottomSheet';
-import { useForm, FormProvider } from 'react-hook-form';
 
 import { getReservation, getCountryCodes } from '@api';
 import { logEvent, formatApiErrorParams } from '../../helpers/analyticsHelper';
@@ -22,11 +20,11 @@ import ReservationSkeleton from './ReservationSkeleton';
 import ErrorScreen from '@components/errorHandling/ErrorScreen';
 import ReservationLogin from './ReservationLoginPrompt';
 import { ReservationFieldProvider } from './ReservationFieldContext';
-import ReservationForm from './ReservationForm';
+import ReservationFormProvider from './ReservationFormProvider';
 
-import type { ReservationFormValues, ReservationScreenParams, StoreProduct } from '../../types/reservation';
-import { DeliveryMethod } from '../../types/reservation';
-import { Theme } from '@theme';
+import type { ReservationScreenParams, StoreProduct } from '../../types/reservation';
+
+
 
 const ReservationScreenContent = ({ route }: any) => {
   const { reservationId } = route.params as ReservationScreenParams;
@@ -41,43 +39,6 @@ const ReservationScreenContent = ({ route }: any) => {
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const user = useUserStore((state) => state.user);
   const isUserLoading = useUserStore((state) => state.isUserLoading);
-  const firstName = useUserStore((state) => state.user?.firstName);
-  const lastName = useUserStore((state) => state.user?.lastName);
-  const emailAddress = useUserStore((state) => state.user?.email);
-  const phoneNumber = useUserStore((state) => state.user?.phonenumber);
-  const [prefix, number] = phoneNumber ? phoneNumber.split(' ') : ['', ''];
-
-  const form = useForm<ReservationFormValues>({
-    mode: 'onBlur',
-    defaultValues: {
-      phonenumber: number || '',
-      email: emailAddress || '',
-      firstName: firstName || '',
-      lastName: lastName || '',
-      countryCode: prefix || '30',
-      deliveryMethodId: null as unknown as DeliveryMethod,
-      shippingStreet: '',
-      shippingNumber: '',
-      shippingPostcode: '',
-      shippingArea: '',
-      shippingCity: '',
-      shippingCountry: '',
-      billing: {
-        type: 'receipt',
-        vatNumber: '',
-        companyName: '',
-        business: '',
-        taxOffice: '',
-        address: '',
-        city: '',
-        postalCode: '',
-        country: '',
-      },
-      acceptedToS: false,
-      acceptedReceiveUpdates: false,
-      merchantTerms: {},
-    },
-  });
 
   const reservationMutation = useMutation({
     mutationFn: () => getReservation(reservationId),
@@ -167,11 +128,7 @@ const ReservationScreenContent = ({ route }: any) => {
           subtitle={t('Try again in a few seconds or check your connection.')}
         />
       ) : (
-        <FormProvider {...form}>
-          <View style={[styles.container, { paddingTop: insets.top }]}>
-            <ReservationForm summaryRef={summaryRef} />
-          </View>
-        </FormProvider>
+        <ReservationFormProvider key={isAuthenticated ? 'auth' : 'guest'} user={user} summaryRef={summaryRef} insets={insets} />
       )}
       <ReservationLogin ref={loginRef} onPrimaryPress={handlePressLogin} onSecondaryPress={handleGuestPress} />
     </>
@@ -184,16 +141,5 @@ const ReservationScreen = ({ route }: any) => (
   </ReservationFieldProvider>
 );
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Theme.colors.white,
-  },
-  centered: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
 
 export default ReservationScreen;
