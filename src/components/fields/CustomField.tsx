@@ -1,5 +1,6 @@
-import React, { RefObject, useEffect, useState } from 'react';
+import React, { RefObject, useEffect, useRef, useState } from 'react';
 import {
+  Keyboard,
   NativeSyntheticEvent,
   Platform,
   StyleSheet,
@@ -27,6 +28,7 @@ export interface CustomFieldProps extends TextInputProps {
   minLengthErrorMessage?: string;
   height?: number;
   multiline?: boolean;
+  isDonationField?: boolean;
   prefix?: string;
 }
 
@@ -42,6 +44,7 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
     onFocus: propsOnFocus,
     onBlur: propsOnBlur,
     isDisabled,
+    isDonationField = false,
     prefix,
     style,
     height,
@@ -51,6 +54,8 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
   const [errorText, setErrorText] = useState(helperText);
   const [inputStatus, setInputStatus] = useState(status);
   const [isSecure, setIsSecure] = useState(secureTextEntry);
+  const internalRef = useRef<TextInput>(null);
+  const resolvedRef = (inputRef ?? internalRef) as RefObject<TextInput>;
   const styles = createStyles(isFocused, errorText, isDisabled, height);
 
   const onFocus = (e: NativeSyntheticEvent<TextInputFocusEventData>) => {
@@ -66,6 +71,14 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
   const handlePressEye = () => {
     setIsSecure(!isSecure);
   };
+
+  useEffect(() => {
+    const sub = Keyboard.addListener('keyboardDidHide', () => {
+      setIsFocused(false);
+      resolvedRef.current?.blur();
+    });
+    return () => sub.remove();
+  }, []);
 
   useEffect(() => {
     setErrorText(helperText);
@@ -88,7 +101,7 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
         <View style={{ flex: 1 }}>
           <TextInput
             {...otherTextInputProps}
-            ref={inputRef}
+            ref={resolvedRef}
             value={value}
             style={styles.input}
             cursorColor={Theme.colors.purple[500]}
@@ -111,7 +124,7 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
         {secureTextEntry ? (
           <IconButton name={isSecure ? 'eyeOff' : 'eyeOn'} size={24} onPress={handlePressEye} />
         ) : null}
-        {isDisabled && value ? <MoreIcons name="check" size={24} color={Theme.colors.green[500]} /> : null}
+        {isDisabled && value &&!isDonationField ? <MoreIcons name="check" size={24} color={Theme.colors.green[500]} /> : null}
       </View>
       {errorText && !isDisabled ? (
         <View>

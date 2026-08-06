@@ -43,7 +43,6 @@ const ReservationDonations = () => {
   const currencySymbol = donationCampaign.currencySymbol ?? currency;
   const disabled = minAmount > 0 && minAmount === maxAmount;
   const amountFromStore = donationAmount ?? 0;
-  const formatNonZeroValue = (amount: number) => (amount > 0 ? `${amount.toFixed(2)}${currencySymbol}` : '');
   const formatValue = (amount: number) => (amount >= 0 ? `${amount.toFixed(2)}${currencySymbol}` : '');
   const stripCurrency = (v: string) => (v ?? '').replace(currencySymbol, '').replace(/\s/g, '').replace(',', '.');
 
@@ -51,7 +50,9 @@ const ReservationDonations = () => {
     const n = parseFloat(stripCurrency(v));
     return Number.isFinite(n) ? n : 0;
   };
-  const fieldValue = editingValue !== null ? editingValue : formatNonZeroValue(amountFromStore);
+  const fieldValue = editingValue !== null ? editingValue : formatValue(amountFromStore);
+  const disabledPlus = toNumber(fieldValue) >= parseFloat(maxAmount.toFixed(2));
+  const disabledMinus = toNumber(fieldValue) <= parseFloat(minAmount.toFixed(2));
 
   const handleIncrement = () => {
     setDonationAmount(amountFromStore + stepAmount);
@@ -65,14 +66,10 @@ const ReservationDonations = () => {
   };
 
   const handleDecrement = () => {
-    setDonationAmount(amountFromStore - stepAmount);
+    const amount = amountFromStore - stepAmount < minAmount ? minAmount : amountFromStore - stepAmount;
+    setDonationAmount(amount);
     setEditingValue(null);
     setErrorText('');
-    if (amountFromStore - stepAmount < minAmount || amountFromStore - stepAmount > maxAmount) {
-      setErrorText(
-        `${t('Donation amount must be between ')}${formatValue(minAmount)}${t(' and ')}${formatValue(maxAmount)}`,
-      );
-    }
   };
 
   const handleInputChange = (text: string) => {
@@ -102,7 +99,7 @@ const ReservationDonations = () => {
   };
 
   const showImage = !!donationCampaign.donationImageUrl && !imgError;
-
+  console.log({ maxAmount, fieldValue });
   return (
     <View style={styles.container}>
       <Spacer spacing={24} />
@@ -162,8 +159,10 @@ const ReservationDonations = () => {
             onChangeText={handleInputChange}
             onBlur={handleBlur}
             keyboardType="decimal-pad"
-            editable={!disabled && !donationCampaign.disableAmountTyping}
+            editable={!disabled}
             helperText={errorText}
+            isDisabled={disabled}
+            isDonationField={true}
           />
           <Spacer spacing={20} horizontal />
           <Pressable
@@ -173,7 +172,7 @@ const ReservationDonations = () => {
               (disabled || amountFromStore <= 0) && styles.stepButtonDisabled,
             ]}
             onPress={handleDecrement}
-            disabled={disabled || amountFromStore <= 0}
+            disabled={disabledMinus || amountFromStore <= 0}
           >
             <Text style={[styles.stepButtonText, (disabled || amountFromStore <= 0) && styles.stepButtonTextDisabled]}>
               {'\u2212'}
@@ -184,12 +183,12 @@ const ReservationDonations = () => {
             style={({ pressed }) => [
               styles.stepButton,
               pressed && styles.pressedStepButton,
-              disabled && styles.stepButtonDisabled,
+              disabledPlus && styles.stepButtonDisabled,
             ]}
             onPress={handleIncrement}
-            disabled={disabled}
+            disabled={disabledPlus}
           >
-            <Text style={[styles.stepButtonText, disabled && styles.stepButtonTextDisabled]}>+</Text>
+            <Text style={[styles.stepButtonText, disabledPlus && styles.stepButtonTextDisabled]}>+</Text>
           </Pressable>
         </View>
       </View>

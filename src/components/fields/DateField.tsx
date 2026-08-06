@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import DatePicker from 'react-native-date-picker';
 import { useT } from '@transifex/react';
@@ -14,9 +14,11 @@ export interface DateFieldProps {
   onChange: (value: string) => void;
   helperText?: string;
   status?: 'default' | 'warning' | 'error';
+  minimumDate?: Date;
+  maximumDate?: Date;
 }
 
-const DateField: React.FC<DateFieldProps> = ({ label, required, value, onChange, helperText, status }) => {
+const DateField: React.FC<DateFieldProps> = ({ label, required, value, onChange, helperText, status, minimumDate, maximumDate }) => {
   const [showPicker, setShowPicker] = useState(false);
   const [pendingDate, setPendingDate] = useState<Date>(new Date());
   const t = useT();
@@ -61,7 +63,7 @@ const DateField: React.FC<DateFieldProps> = ({ label, required, value, onChange,
         ) : null}
       </Pressable>
 
-      <Modal visible={showPicker} transparent animationType="fade" onRequestClose={() => setShowPicker(false)}>
+      <Modal visible={showPicker} transparent animationType="fade" onRequestClose={() => setShowPicker(false)} onDismiss={() => Keyboard.dismiss()}>
         <View style={styles.dateModalOverlay}>
           <Pressable style={StyleSheet.absoluteFill} onPress={() => setShowPicker(false)} />
           <View style={styles.dateModalContent}>
@@ -82,6 +84,8 @@ const DateField: React.FC<DateFieldProps> = ({ label, required, value, onChange,
                   }}
                   mode="date"
                   display="spinner"
+                  minimumDate={minimumDate}
+                  maximumDate={maximumDate}
                   style={{ height: 200, width: '100%' }}
                 />
               ) : (
@@ -89,6 +93,8 @@ const DateField: React.FC<DateFieldProps> = ({ label, required, value, onChange,
                   date={pendingDate}
                   onDateChange={setPendingDate}
                   mode="date"
+                  minimumDate={minimumDate}
+                  maximumDate={maximumDate}
                   style={{ height: 200 }}
                   theme="light"
                 />

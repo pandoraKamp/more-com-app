@@ -69,7 +69,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
-    paddingHorizontal: 16,
     paddingTop: 24,
     alignItems: 'center',
   },
@@ -85,12 +84,14 @@ const styles = StyleSheet.create({
     color: Theme.colors.darkBlue[900],
     lineHeight: 24,
     textAlign: 'center',
+    paddingHorizontal: 16,
   },
   subtitle: {
     fontSize: Theme.fonts.fontSize.body1,
     fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.darkBlue[700],
     textAlign: 'center',
+    paddingHorizontal: 16,
   },
 });
 

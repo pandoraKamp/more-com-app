@@ -4,11 +4,7 @@ import RenderHTML from 'react-native-render-html';
 import { useT } from '@transifex/react';
 import { useController, useFormContext } from 'react-hook-form';
 
-import {
-  validateTicketPersonField,
-  transformTicketPersonInput,
-  shouldEagerValidate,
-} from './ticketPersonUtils';
+import { validateTicketPersonField, transformTicketPersonInput, shouldEagerValidate } from './ticketPersonUtils';
 import { useReservationStore, useUserStore } from '@store';
 
 import CustomField from '@components/fields/CustomField';
@@ -50,7 +46,15 @@ type TicketFormFieldProps = {
   certificateType?: string;
 };
 
-const TicketFormField = ({ name, field, value, onChange, countryCodeValue, onChangeCountryCode, certificateType }: TicketFormFieldProps) => {
+const TicketFormField = ({
+  name,
+  field,
+  value,
+  onChange,
+  countryCodeValue,
+  onChangeCountryCode,
+  certificateType,
+}: TicketFormFieldProps) => {
   const { width: screenWidth } = useWindowDimensions();
   const countryCodes = useReservationStore((state) => state.countryCodes);
   const producerId = useReservationStore((state) => state.reservationData?.producer?.id);
@@ -82,7 +86,9 @@ const TicketFormField = ({ name, field, value, onChange, countryCodeValue, onCha
       validate: (val) => {
         const strVal = String(val ?? '');
         if (!strVal) return true;
-        return validateTicketPersonField(field.ticketPersonMap, strVal, fieldErrors, certificateType, producerId) ?? true;
+        return (
+          validateTicketPersonField(field.ticketPersonMap, strVal, fieldErrors, certificateType, producerId) ?? true
+        );
       },
     },
   });
@@ -200,12 +206,13 @@ const TicketFormField = ({ name, field, value, onChange, countryCodeValue, onCha
         onChange={(v) => handleChange(v)}
         helperText={errorText}
         status={errorText ? 'error' : 'default'}
+        minimumDate={new Date(1900, 1, 1)}
+        maximumDate={new Date()}
       />
     );
   }
 
   if (countryCodeValue !== undefined && onChangeCountryCode) {
-
     const handlePhoneBlur = () => {
       setValue(rhfField.name, rhfField.value.replace(/\s/g, ''));
       handleBlur();
@@ -224,7 +231,7 @@ const TicketFormField = ({ name, field, value, onChange, countryCodeValue, onCha
         helperText={errorText}
         autoComplete="tel-national"
         textContentType="telephoneNumber"
-        placeholder={t('Mobile')}
+        placeholder={field.attributeName ?? t('Mobile')}
       />
     );
   }

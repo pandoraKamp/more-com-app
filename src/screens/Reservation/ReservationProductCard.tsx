@@ -5,6 +5,7 @@ import FastImage from 'react-native-fast-image';
 import type { BottomSheetRef } from '@components/BottomSheet';
 
 import { getPriceDisplay, getTagKinds } from './reservationProductHelpers';
+import { getMaxAllowedQty } from '../../helpers/reservationProducts';
 
 import Spacer from '@components/Spacer';
 import { TagBadge, PriceRow, productPartStyles } from './ReservationProductParts';
@@ -24,10 +25,15 @@ const ReservationProductCard = ({ item, currency }: ReservationProductCardProps)
   const tags = getTagKinds(item);
   const priceDisplay = getPriceDisplay(item.productOptions);
   const ref = useRef<BottomSheetRef>(null);
+  const productOptions = item?.productOptions;
+  const totalStock = productOptions.reduce((sum, o) => sum + o.quantity, 0);
+  const isButtonDisabled =
+    totalStock <= 0 ||
+    (productOptions?.length === 1 && item?.optionQuantities?.[0]?.quantity === getMaxAllowedQty(productOptions[0]));
 
   return (
     <>
-      <Pressable style={styles.card} onPress={() => ref.current?.show()}>
+      <Pressable style={styles.card} onPress={() => ref.current?.show()} disabled={isButtonDisabled}>
         <View>
           <FastImage source={{ uri: `${Config.BASE_URL_HOME_API}${item.images[0]?.imageUrl}` }} style={styles.image} />
           {tags.length > 0 ? (
