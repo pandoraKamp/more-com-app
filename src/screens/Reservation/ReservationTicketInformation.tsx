@@ -37,7 +37,7 @@ const ReservationTicketInformation = forwardRef((_, ref) => {
     [isKokEvent, ticketPersonFormFields],
   );
 
-  const { displayFields, getCertOptions, onNationalityChange } = useNationalityCertPattern(
+  const { displayFields, getCertOptions, onNationalityChange, onCertTypeChange } = useNationalityCertPattern(
     ticketPersonFormFields ?? [],
   );
 
@@ -163,6 +163,9 @@ const ReservationTicketInformation = forwardRef((_, ref) => {
                         setTicketPersonField(ticketId, field.dynamicAttributeId, value);
                         if (field.ticketPersonMap === 'Nationality') {
                           onNationalityChange(ticketId, value as string);
+                        }
+                        if (field.ticketPersonMap === 'TypeOfCertificate') {
+                          onCertTypeChange(ticketId);
                         }
                         if (field.ticketPersonMap === 'Country') {
                           handleCountryChange(ticketId, value as string);

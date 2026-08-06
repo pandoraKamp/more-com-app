@@ -16,7 +16,7 @@ const OTHER_CERT_OPTION_VALUES = new Set(['4', '2']); // Άδεια παραμο
 export function useNationalityCertPattern(ticketPersonFormFields: TicketPersonFormField[]) {
   const ticketPersonData = useReservationStore((state) => state.ticketPersonData);
   const setTicketPersonField = useReservationStore((state) => state.setTicketPersonField);
-  const { setValue, formState } = useFormContext<ReservationFormValues>();
+  const { setValue, clearErrors, formState } = useFormContext<ReservationFormValues>();
 
   const sortedFields = useMemo(
     () => [...ticketPersonFormFields].sort((a, b) => a.sortOrder - b.sortOrder),
@@ -100,6 +100,18 @@ export function useNationalityCertPattern(ticketPersonFormFields: TicketPersonFo
     if (certNumField) {
       setTicketPersonField(ticketId, certNumField.dynamicAttributeId, '');
       setValue(`ticketPersonData.${ticketId}.${certNumField.dynamicAttributeId}` as any, '', { shouldValidate: false });
+      clearErrors(`ticketPersonData.${ticketId}.${certNumField.dynamicAttributeId}` as any);
+    }
+  };
+
+  /** Clears CertificationNumber when TypeOfCertificate changes (both Zustand and RHF). */
+  const onCertTypeChange = (ticketId: string) => {
+    if (!hasNationalityCertPattern) return;
+    const certNumField = sortedFields.find((f) => f.ticketPersonMap === CERT_NUMBER_MAP);
+    if (certNumField) {
+      setTicketPersonField(ticketId, certNumField.dynamicAttributeId, '');
+      setValue(`ticketPersonData.${ticketId}.${certNumField.dynamicAttributeId}` as any, '', { shouldValidate: false });
+      clearErrors(`ticketPersonData.${ticketId}.${certNumField.dynamicAttributeId}` as any);
     }
   };
 
@@ -108,5 +120,6 @@ export function useNationalityCertPattern(ticketPersonFormFields: TicketPersonFo
     getCertOptions,
     shouldHideCertField,
     onNationalityChange,
+    onCertTypeChange,
   };
 }
