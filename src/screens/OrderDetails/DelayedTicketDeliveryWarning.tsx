@@ -22,7 +22,7 @@ const DelayedTicketDeliveryWarning = ({ isLoading = true }: { isLoading: boolean
       <View style={styles.warningContainer}>
         <MoreIcons name={'info_fullfil'} color={Theme.colors.purple[700]} size={24} />
         <Spacer spacing={6} horizontal />
-        <View>
+        <View style={styles.textContainer}>
           <Text style={styles.semiboldText}>{t('Delayed Ticket Delivery')}</Text>
           <Text style={styles.normalText}>{t('You will get your tickets before the event starts.')}</Text>
         </View>
@@ -54,10 +54,12 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
   },
   normalText: {
-    flex: 1,
     color: Theme.colors.darkBlue[900],
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
+  },
+  textContainer: {
+    flexShrink: 1,
   },
 });
 

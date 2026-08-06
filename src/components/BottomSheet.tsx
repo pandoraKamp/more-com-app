@@ -1,4 +1,4 @@
-import React, { forwardRef, ReactNode, useImperativeHandle, useRef, useCallback } from 'react';
+import React, { forwardRef, ReactNode, useImperativeHandle, useRef, useCallback, useState } from 'react';
 import { Text, View, Image, StyleSheet, ImageSourcePropType, Platform, useWindowDimensions } from 'react-native';
 import {
   BottomSheetModal,
@@ -70,7 +70,9 @@ const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>((props, ref) =>
   const isCentered = titleAlign === 'center';
   const hasTopElement = isCentered && (image || icon);
   const canClose = gestureEnabled && closable !== false;
-  const maxHeight = useWindowDimensions()?.height - 64;
+  const { height: screenHeight } = useWindowDimensions();
+  const maxHeight = screenHeight - 64;
+  const [scrollEnabled, setScrollEnabled] = useState(false);
 
   const renderBackdrop = useCallback(
     (backdropProps: BottomSheetBackdropProps) => (
@@ -98,6 +100,7 @@ const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>((props, ref) =>
       }}
       onDismiss={() => {
         isPresentedRef.current = false;
+        setScrollEnabled(false);
         onClose?.();
       }}
       handleComponent={null}
@@ -106,6 +109,8 @@ const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>((props, ref) =>
         // BottomSheetScrollView must be the direct modal child for enableDynamicSizing to measure content correctly.
         // Title is placed as the first item with stickyHeaderIndices to keep it pinned.
         <BottomSheetScrollView
+          scrollEnabled={scrollEnabled}
+          onContentSizeChange={(_w, h) => setScrollEnabled(h > screenHeight)}
           contentContainerStyle={[styles.container, styles.containerScrollable, isCentered && styles.containerCentered]}
           bounces={false}
           stickyHeaderIndices={(title || stickyHeader) ? [0] : undefined}

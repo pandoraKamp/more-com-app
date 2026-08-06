@@ -217,7 +217,7 @@ const Billing = ({ contentId, onClose }: { contentId: string; onClose: () => voi
                 primaryLabel={t('Download receipts')}
                 onPress={() => setShowPdfOptions(true)}
                 iconName={'download'}
-                iconSize={20}
+                iconSize={24}
               />
             </>
           ) : null}
@@ -262,6 +262,8 @@ const styles = StyleSheet.create({
   simpleRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    padding: 4,
+    height: 40,
   },
   pressed: {
     backgroundColor: Theme.colors.purple[50],

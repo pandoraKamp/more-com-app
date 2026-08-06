@@ -1,6 +1,6 @@
 import Spacer from '@components/Spacer';
-import React, { forwardRef, useCallback, useEffect, useMemo, useRef } from 'react';
-import { Dimensions, StyleSheet, Text, View } from 'react-native';
+import React, { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Dimensions, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { BottomSheetModal, BottomSheetScrollView, BottomSheetBackdrop, BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import type { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import BottomSheetHeader from '../MyProfile/components/BottomSheetHeader';
@@ -26,9 +26,11 @@ export const NotificationSheet = forwardRef<BottomSheetRef, NotificatyionSheetPr
   const { notificationId, onDismiss } = props;
   const t = useT();
   const { width } = Dimensions.get('window');
+  const { height: screenHeight } = useWindowDimensions();
   const modalRef = useRef<BottomSheetModalMethods>(null);
   const isPresentedRef = useRef(false);
   const snapPoints = useMemo(() => ['90%'], []);
+  const [scrollEnabled, setScrollEnabled] = useState(false);
 
   React.useImperativeHandle(ref, () => ({
     show: () => {
@@ -82,6 +84,7 @@ export const NotificationSheet = forwardRef<BottomSheetRef, NotificatyionSheetPr
       backdropComponent={renderBackdrop}
       onDismiss={() => {
         isPresentedRef.current = false;
+        setScrollEnabled(false);
         onDismiss();
       }}
     >
@@ -103,7 +106,11 @@ export const NotificationSheet = forwardRef<BottomSheetRef, NotificatyionSheetPr
             ]}
           />
         ) : (
-          <BottomSheetScrollView showsVerticalScrollIndicator={false}>
+          <BottomSheetScrollView
+            scrollEnabled={scrollEnabled}
+            onContentSizeChange={(_w, h) => setScrollEnabled(h > screenHeight * 0.9)}
+            showsVerticalScrollIndicator={false}
+          >
             <FastImage
               source={{ uri: selectedNotification?.content?.bannerImageUrl }}
               style={[styles.image, { width: width - 32 }]}

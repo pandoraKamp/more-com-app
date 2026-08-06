@@ -1,9 +1,14 @@
 import dayjs from 'dayjs';
 import { useT } from '@transifex/react';
 import { useCallback, useRef, useState } from 'react';
-import { BottomSheetModal, BottomSheetScrollView, BottomSheetBackdrop, BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
+import {
+  BottomSheetModal,
+  BottomSheetScrollView,
+  BottomSheetBackdrop,
+  BottomSheetBackdropProps,
+} from '@gorhom/bottom-sheet';
 import type { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
 import { useOrdersStore, useUserStore } from '@store';
@@ -81,7 +86,9 @@ const ReservationDateTime = ({ isLoading }: { isLoading: boolean }) => {
     <>
       <Text style={styles.footerText}>{t('Reservation date')}</Text>
       <Spacer spacing={2} />
-      <Text style={styles.semiboldText}>{dayjs(reservationDateTime).locale(language).format('DD MMM YYYY, HH:mm')}</Text>
+      <Text style={styles.semiboldText}>
+        {dayjs(reservationDateTime).locale(language).format('DD MMM YYYY, HH:mm')}
+      </Text>
     </>
   );
 };
@@ -96,9 +103,11 @@ const MoreOptionsSection = ({ isLoading, contentId }: { isLoading: boolean; cont
   );
   const hasDelayedTicketDelivery =
     useOrdersStore((state) => state.orderTickets?.some((ticket) => !ticket.isDeliveryAllowed)) ?? false;
+  const { height: screenHeight } = useWindowDimensions();
   const actionSheetRef = useRef<BottomSheetModalMethods>(null);
   const [currentSelected, setCurrentSelected] = useState<MoreInfoOptions | null>(null);
-const renderBackdrop = useCallback(
+  const [scrollEnabled, setScrollEnabled] = useState(false);
+  const renderBackdrop = useCallback(
     (backdropProps: BottomSheetBackdropProps) => (
       <BottomSheetBackdrop {...backdropProps} disappearsOnIndex={-1} appearsOnIndex={0} />
     ),
@@ -168,16 +177,21 @@ const renderBackdrop = useCallback(
       <ReservationDateTime isLoading={isLoading} />
       <BottomSheetModal
         ref={actionSheetRef}
-        snapPoints={['90%']}
+        enableDynamicSizing
+        maxDynamicContentSize={screenHeight * 0.9}
         enableOverDrag={false}
-                onChange={(index) => {
-          if (index > 0) actionSheetRef.current?.snapToIndex(0);
-        }}
         handleComponent={null}
         backdropComponent={renderBackdrop}
-        onDismiss={() => setCurrentSelected(null)}
+        onDismiss={() => {
+          setCurrentSelected(null);
+          setScrollEnabled(false);
+        }}
       >
-        <BottomSheetScrollView contentContainerStyle={styles.actionSheetContainer}>
+        <BottomSheetScrollView
+          scrollEnabled={scrollEnabled}
+          onContentSizeChange={(_w, h) => setScrollEnabled(h > screenHeight)}
+          contentContainerStyle={styles.actionSheetContainer}
+        >
           {currentSelected === MoreInfoOptions.Manage ? <ManageOrder onClose={handleCloseDrawer} /> : null}
           {currentSelected === MoreInfoOptions.Cancel ? <CancellationPolicy /> : null}
           {currentSelected === MoreInfoOptions.Info ? <UsefulInformation onClose={handleCloseDrawer} /> : null}
