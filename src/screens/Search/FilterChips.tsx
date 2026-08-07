@@ -2,7 +2,7 @@ import FilterChip from '@components/chips/FilterChip';
 import Spacer from '@components/Spacer';
 import { useEventStore } from '@store';
 import { useMemo } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 
 const FilterChips = () => {
   const { keyWords } = useEventStore();

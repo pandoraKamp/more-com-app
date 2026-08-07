@@ -23,7 +23,6 @@ const FilterChip = (props: Props) => {
   const {
     categories,
     setSelectedCategory,
-    setIsCategoryOptional,
     setSelectedSubCategoryIds,
     setSelectedKeyWord,
     setSelectedCities,
@@ -70,7 +69,7 @@ const FilterChip = (props: Props) => {
     />
   ) : (
     <Pressable style={styles.container} onPress={handlePress}>
-      <Text style={styles.title}>{title}</Text>
+      <Text style={styles.title} textBreakStrategy="simple">{title}</Text>
     </Pressable>
   );
 };
@@ -81,12 +80,13 @@ const styles = StyleSheet.create({
     padding: 8,
     borderRadius: 8,
     justifyContent: 'center',
+    flexShrink: 0,
   },
   title: {
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.purple[500],
-    includeFontPadding: false,
+    letterSpacing: -0.1,
   },
 });
 
