@@ -168,6 +168,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const t = useT();
   const isNavigatingBack = useRef(false);
   const navigatedToNativeReservation = useRef(false);
+  const reservationReturnLoaderTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const targetNormalizedUrl = useRef<string>('');
   const wasOnReservationPage = useRef(false);
   const wasOnCheckoutPage = useRef(false);
@@ -225,6 +226,17 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         setWebViewLoading(true);
         setShowLoader(true);
         webViewRef.current?.reload();
+        // Cap the loader at 3s for reservation exits — onLoadEnd is unreliable
+        // when the WebView fires a stale event before the reload is processed,
+        // which causes the generic 10s safety timeout to become the exit path.
+        if (reservationReturnLoaderTimeout.current) {
+          clearTimeout(reservationReturnLoaderTimeout.current);
+        }
+        reservationReturnLoaderTimeout.current = setTimeout(() => {
+          setShowLoader(false);
+          setWebViewLoading(false);
+          reservationReturnLoaderTimeout.current = null;
+        }, 3000);
         return;
       }
 
@@ -249,6 +261,9 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
     return () => {
       unsubscribeBeforeRemove();
       unsubscribeFocus();
+      if (reservationReturnLoaderTimeout.current) {
+        clearTimeout(reservationReturnLoaderTimeout.current);
+      }
     };
   }, [navigation]);
 
@@ -959,7 +974,13 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
           showsHorizontalScrollIndicator={false}
           injectedJavaScriptBeforeContentLoaded={generateCookieInjectionScript(authCookie, tokens?.accessToken)}
           onLoadStart={() => setWebViewLoading(true)}
-          onLoadEnd={() => setWebViewLoading(false)}
+          onLoadEnd={() => {
+            if (reservationReturnLoaderTimeout.current) {
+              clearTimeout(reservationReturnLoaderTimeout.current);
+              reservationReturnLoaderTimeout.current = null;
+            }
+            setWebViewLoading(false);
+          }}
           onShouldStartLoadWithRequest={onOpenExternalLink}
           onFileDownload={handleFileDownload}
           onContentProcessDidTerminate={() => handleContentProcessDidTerminate(webViewRef)}
