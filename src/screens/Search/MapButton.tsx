@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     color: Theme.colors.white,
     fontFamily: Theme.fonts.fontFamily.semibold,
     includeFontPadding: false,
-    top: 2,
+    top: Platform.select({ ios: 2, android: 0 }),
   },
   subCategoryText: {
     fontFamily: Theme.fonts.fontFamily.normal,
