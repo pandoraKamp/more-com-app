@@ -618,30 +618,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
     const safeGoBack = () => {
       if (navigation.canGoBack()) {
         navigation.goBack();
-      } else {
-        // No screen to go back to - check if we have a returnTo destination
-        const returnTo = route?.params?.returnTo;
-        if (returnTo) {
-          // Get the tab navigator (parent of HomeStack)
-          const tabNav = navigation.getParent();
-          if (tabNav) {
-            // First reset HomeStack to clear EventDetails from history
-            // This prevents navigation loop
-            navigation.dispatch(
-              CommonActions.reset({
-                index: 0,
-                routes: [{ name: HOME_ROUTES.HOME }],
-              }),
-            );
-            // Then navigate to the returnTo destination
-            tabNav.navigate(returnTo);
-          } else {
-            navigation.navigate(HOME_ROUTES.HOME);
-          }
-        } else {
-          // Default: navigate to Home
-          navigation.navigate(HOME_ROUTES.HOME);
-        }
       }
     };
 

@@ -302,14 +302,23 @@ export default function MainNavigator() {
           listeners={({ navigation, route }) => ({
             tabPress: (e) => {
               e.preventDefault();
-              safeNavigate(
-                navigation,
-                TAB_ROUTES.SEARCH_STACK,
-                {
-                  screen: SEARCH_ROUTES.SEARCH,
-                },
-                { skipFocusCheck: true },
+              // Reset only the SearchStack's inner state to root while preserving all other tabs.
+              // Using safeNavigate (navigate) would push SEARCH on top of any deep-linked screen
+              // (e.g. EventDetails), leaving it in the stack and causing it to reappear on
+              // subsequent tab presses.
+              const state = navigation.getState();
+              const searchTabIndex = state.routes.findIndex(
+                (r: any) => r.name === TAB_ROUTES.SEARCH_STACK,
               );
+              navigation.reset({
+                ...state,
+                index: searchTabIndex >= 0 ? searchTabIndex : state.index,
+                routes: state.routes.map((r: any) =>
+                  r.name === TAB_ROUTES.SEARCH_STACK
+                    ? { name: TAB_ROUTES.SEARCH_STACK } // omit inner state → resets to initial screen
+                    : r,
+                ),
+              });
               navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: route.name });
             },
           })}

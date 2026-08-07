@@ -17,7 +17,7 @@ import VenueScreen from '@screens/Search/VenueScreen';
 import OrderDetailsScreen from '@screens/OrderDetails/OrderDetailsScreen';
 
 import { SORTING_VALUES } from '../constants/search';
-import { RESERVATION_ROUTES, SEARCH_ROUTES, TAB_ROUTES, COMMON_ROUTES } from '../constants/routes';
+import { RESERVATION_ROUTES, SEARCH_ROUTES, COMMON_ROUTES } from '../constants/routes';
 import { useEventStore } from '@store';
 import { navigationEvents, NAVIGATION_EVENTS } from './navigationEvents';
 
@@ -64,18 +64,8 @@ const SearchStack = () => {
       // Get fresh reference from store
       resetFilters();
 
-      // Only reset navigation to root when SearchStack tab is pressed
-      if (data?.routeName === TAB_ROUTES.SEARCH_STACK) {
-        const state = navigation.getState();
-        const searchRoute = state.routes.find((r: any) => r.name === TAB_ROUTES.SEARCH_STACK);
-
-        if (searchRoute?.state && searchRoute.state.index !== 0) {
-          navigation.reset({
-            index: 0,
-            routes: [{ name: TAB_ROUTES.SEARCH_STACK as never }],
-          });
-        }
-      }
+      // Navigation reset to root is now handled by the tab press listener in MainNavigator,
+      // which properly resets only the SearchStack's inner state while preserving all tabs.
     };
 
     const unsubscribe = navigationEvents.on(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, handleGlobalTabPress);
