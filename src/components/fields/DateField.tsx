@@ -18,7 +18,16 @@ export interface DateFieldProps {
   maximumDate?: Date;
 }
 
-const DateField: React.FC<DateFieldProps> = ({ label, required, value, onChange, helperText, status, minimumDate, maximumDate }) => {
+const DateField: React.FC<DateFieldProps> = ({
+  label,
+  required,
+  value,
+  onChange,
+  helperText,
+  status,
+  minimumDate,
+  maximumDate,
+}) => {
   const [showPicker, setShowPicker] = useState(false);
   const [pendingDate, setPendingDate] = useState<Date>(new Date());
   const t = useT();
@@ -49,7 +58,10 @@ const DateField: React.FC<DateFieldProps> = ({ label, required, value, onChange,
           {value ? (
             <Text style={fs.value}>{value}</Text>
           ) : (
-            <Text style={[fs.placeholder, { color: helperText ? Theme.colors.red[500] : Theme.colors.darkBlue[300] }]}>
+            <Text
+              style={[fs.placeholder, { color: helperText ? Theme.colors.red[500] : Theme.colors.darkBlue[300] }]}
+              numberOfLines={1}
+            >
               {label}
               {required ? <Text style={fs.star}>{'*'}</Text> : null}
             </Text>
@@ -63,7 +75,13 @@ const DateField: React.FC<DateFieldProps> = ({ label, required, value, onChange,
         ) : null}
       </Pressable>
 
-      <Modal visible={showPicker} transparent animationType="fade" onRequestClose={() => setShowPicker(false)} onDismiss={() => Keyboard.dismiss()}>
+      <Modal
+        visible={showPicker}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowPicker(false)}
+        onDismiss={() => Keyboard.dismiss()}
+      >
         <View style={styles.dateModalOverlay}>
           <Pressable style={StyleSheet.absoluteFill} onPress={() => setShowPicker(false)} />
           <View style={styles.dateModalContent}>
