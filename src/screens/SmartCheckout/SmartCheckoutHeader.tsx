@@ -1,11 +1,11 @@
 import { Animated, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import IconButton from '@components/buttons/IconButton';
 
 import { Theme } from '@theme';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const SmartCheckoutHealder = (navigation) => {
+const SmartCheckoutHeader = (navigation) => {
   const insets = useSafeAreaInsets();
   const { onBackPress, buttonTranslateY } = navigation;
 
@@ -56,4 +56,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default SmartCheckoutHealder;
+export default SmartCheckoutHeader;

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Platform, StyleSheet, View } from 'react-native';
+import { Animated, BackHandler, Platform, StyleSheet, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { CommonActions } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,7 +9,7 @@ import { useAuthStore, useReservationStore } from '@store';
 
 import { generateCookieInjectionScript } from '@screens/Home/helpers';
 import LoaderOverlay from '@components/LoaderOverlay';
-import SmartCheckoutHealder from './SmartCheckoutHeader';
+import SmartCheckoutHeader from './SmartCheckoutHeader';
 
 export type SmartCheckoutScreenParams = {
   checkoutUrl: string;
@@ -87,6 +87,14 @@ const SmartCheckoutScreen = ({ navigation, route }: any) => {
     buttonTranslateY.setValue(0);
     scrollY.current = 0;
   }, [checkoutUrl]);
+
+  useEffect(() => {
+  const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+    navigation.goBack();
+    return true; // consume the event — prevents ReservationHeader's handler from firing
+  });
+  return () => subscription.remove();
+}, [navigation]);
 
   // Primary intercept — fires for most navigations including cross-origin redirects
   const onShouldStartLoadWithRequest = (request: any): boolean => {
@@ -167,7 +175,7 @@ const SmartCheckoutScreen = ({ navigation, route }: any) => {
         },
       ]}
     >
-      <SmartCheckoutHealder onBackPress={() => navigation.goBack()} buttonTranslateY={buttonTranslateY} />
+      <SmartCheckoutHeader onBackPress={() => navigation.goBack()} buttonTranslateY={buttonTranslateY} />
       <WebView
         ref={webViewRef}
         source={{ uri: checkoutUrl || paymentUrl }}
