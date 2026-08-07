@@ -15,14 +15,19 @@ const TicketTitle = ({ totalTickets, currentTicket }: { totalTickets: number; cu
   const cancelledTicketsCount = useOrdersStore()?.orderDetails?.cancelledTicketsCount || 0;
   const isCancelled = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.CANCELLED;
   const tickets = useOrdersStore()?.orderTickets || [];
-  const pendingGovTickets = tickets.filter(
+  const isGovWalletEnabled = useOrdersStore()?.orderDetails?.isGovWalletEnabled ?? false;
+  const activeTickets = tickets.filter(
     (ticket: OrderTicket) =>
-      ticket.govStatus === ORDER_STATUS.PENDING && ticket.status !== ORDER_STATUS.CANCELLED && !ticket.govShowBarcode,
+      ticket.status !== ORDER_STATUS.CANCELLED &&
+      ticket.status !== ORDER_STATUS.PENDING &&
+      ticket.govStatus !== ORDER_STATUS.COMPLETED,
+  );
+  const pendingGovTickets = activeTickets.filter(
+    (ticket: OrderTicket) => ticket.govStatus === ORDER_STATUS.PENDING,
   ).length;
   const hasCancelledTickets = !isCancelled && cancelledTicketsCount > 0;
-  const isGovWalletEnabled = useOrdersStore()?.orderDetails?.isGovWalletEnabled ?? false;
   const showPendingGovInfo = isGovWalletEnabled && pendingGovTickets > 0 && !isCancelled;
-  const totalGovTickets = totalTickets - cancelledTicketsCount;
+  const totalActiveTickets = activeTickets.length;
 
   return (
     <View style={{ paddingHorizontal: 16 }}>
@@ -49,8 +54,8 @@ const TicketTitle = ({ totalTickets, currentTicket }: { totalTickets: number; cu
             <Spacer spacing={4} horizontal />
             <Text style={styles.pendingGovText}>
               {pendingGovTickets === 1
-                ? `${pendingGovTickets}/${totalGovTickets} ${t('requires verification')}`
-                : `${pendingGovTickets}/${totalGovTickets} ${t('require verification')}`}
+                ? `${pendingGovTickets}/${totalActiveTickets} ${t('requires verification')}`
+                : `${pendingGovTickets}/${totalActiveTickets} ${t('require verification')}`}
             </Text>
           </View>
         ) : null}
@@ -61,8 +66,8 @@ const TicketTitle = ({ totalTickets, currentTicket }: { totalTickets: number; cu
           <Spacer spacing={4} horizontal />
           <Text style={styles.pendingGovText}>
             {pendingGovTickets === 1
-              ? `${pendingGovTickets}/${totalTickets} ${t('requires verification')}`
-              : `${pendingGovTickets}/${totalTickets} ${t('require verification')}`}
+              ? `${pendingGovTickets}/${totalActiveTickets} ${t('requires verification')}`
+              : `${pendingGovTickets}/${totalActiveTickets} ${t('require verification')}`}
           </Text>
         </View>
       ) : null}

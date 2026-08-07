@@ -16,8 +16,14 @@ const TicketCarousel = ({ tickets, isLoading }: { tickets: OrderTicket[]; isLoad
   const hasBothCanceledAndActive =
     tickets.some((t) => t.status === ORDER_STATUS.CANCELLED) &&
     tickets.some((t) => t.status === ORDER_STATUS.COMPLETED);
+  const hasBothGovAndNoGov = tickets.some((t) => t.govShowBarcode) && tickets.some((t) => !t.govShowBarcode);
+
   const renderTicket = (ticket: OrderTicket) => (
-    <TicketCard ticket={ticket} hasBothCanceledAndActive={hasBothCanceledAndActive} />
+    <TicketCard
+      ticket={ticket}
+      hasBothCanceledAndActive={hasBothCanceledAndActive}
+      hasBothGovAndNoGov={hasBothGovAndNoGov}
+    />
   );
 
   if (isLoading) {

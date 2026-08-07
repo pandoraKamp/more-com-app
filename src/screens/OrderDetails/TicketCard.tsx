@@ -28,9 +28,11 @@ const gov_placeholder = require('../../../assets/images/gov_verfication.png');
 const TicketCard = ({
   ticket,
   hasBothCanceledAndActive,
+  hasBothGovAndNoGov,
 }: {
   ticket: OrderTicket;
   hasBothCanceledAndActive?: boolean;
+  hasBothGovAndNoGov?: boolean;
 }) => {
   const isCancelled = ticket.status === ORDER_STATUS.CANCELLED;
   const isIrisPending = useOrdersStore()?.orderDetails?.hasPendingServiceFeePayment ?? false;
@@ -117,7 +119,7 @@ const TicketCard = ({
           <Spacer spacing={8} />
         </>
       ) : null}
-      {isGov && !isCancelled ? (
+      {isGov && !hasBothGovAndNoGov && !isCancelled ? (
         <>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
@@ -149,7 +151,7 @@ const TicketCard = ({
         </>
       ) : null}
       {hasBothCanceledAndActive && isCancelled && isGov ? (
-        <>
+        <View style={{ minHeight: isSamsungDevice ? 291 : 273 }}>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
           <View style={{ paddingHorizontal: 4 }}>
@@ -157,10 +159,29 @@ const TicketCard = ({
           </View>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
-          <View style={[styles.imageContainer, { minHeight: isSamsungDevice ? 291 : 242 }]}>
+          <View style={[styles.imageContainer]}>
             <Image source={gov_placeholder} style={styles.govImage} blurRadius={2} />
           </View>
-        </>
+        </View>
+      ) : null}
+      {hasBothGovAndNoGov && isGov ? (
+        <View style={{ minHeight: isSamsungDevice ? 291 : 316 }}>
+          <Spacer spacing={8} />
+          <Spacer spacing={8} />
+          <View style={{ paddingHorizontal: 4 }}>
+            <DashedLine dashLength={10} dashGap={10} dashThickness={1} dashColor={Theme.colors.grey[600]} />
+          </View>
+          <Spacer spacing={8} />
+          <Spacer spacing={8} />
+          <GovBarcode
+            barcode={ticket?.barcode}
+            qrCode={ticket?.publicCode}
+            ticketId={ticket.id}
+            status={ticket.govStatus}
+            govShowBarcode={govShowBarcode}
+            hasBothGovAndNoGov={hasBothGovAndNoGov}
+          />
+        </View>
       ) : null}
     </ItemCard>
   );

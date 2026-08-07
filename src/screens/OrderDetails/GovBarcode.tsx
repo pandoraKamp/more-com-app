@@ -24,12 +24,14 @@ const GovBarcode = ({
   qrCode = '',
   govShowBarcode,
   status,
+  hasBothGovAndNoGov,
 }: {
   ticketId: number;
   barcode: number;
   qrCode: string;
   status: typeof ORDER_STATUS;
   govShowBarcode: boolean;
+  hasBothGovAndNoGov?: boolean;
 }) => {
   const t = useT();
   const contentId = useOrdersStore()?.contentId;
@@ -46,9 +48,12 @@ const GovBarcode = ({
       subtitle: t('Find your ticket in gov.gr wallet'),
       borderColor: Theme.colors.green[500],
       backgroundColor: Theme.colors.green[50],
+      extraSpace: hasBothGovAndNoGov ? 19 : 0,
       bottomComponent: (
         <View style={{ flex: 1, justifyContent: 'center' }}>
+          <View style={{ flexGrow: 1 }} />
           <Text style={styles.normalText}>{t('Find your ticket in gov.gr wallet')}</Text>
+          <Spacer spacing={16} />
         </View>
       ),
     },
@@ -60,9 +65,12 @@ const GovBarcode = ({
       subtitle: t('Scan the QR code in gov.gr wallet '),
       borderColor: Theme.colors.orange[500],
       backgroundColor: Theme.colors.orange[50],
+      extraSpace: hasBothGovAndNoGov ? 19 : 0,
       bottomComponent: (
         <View style={{ flex: 1, justifyContent: 'center' }}>
+          <View style={{ flexGrow: 1 }} />
           <Text style={styles.normalText}>{t('Scan the QR code in gov.gr wallet')}</Text>
+          <Spacer spacing={16} />
         </View>
       ),
     },
@@ -81,6 +89,7 @@ const GovBarcode = ({
       subtitle: null,
       borderColor: Theme.colors.grey[500],
       backgroundColor: Theme.colors.white,
+      extraSpace: 0,
       bottomComponent: (
         <>
           <Spacer spacing={24} />
@@ -109,13 +118,13 @@ const GovBarcode = ({
         {
           backgroundColor: component?.backgroundColor,
           borderColor: component?.borderColor,
-          minHeight: isSamsungDevice ? 291 : 242,
+          minHeight: isSamsungDevice ? 291 : hasBothGovAndNoGov ? 276 : 242,
         },
       ]}
     >
-      {component.icon ? <MoreIcons name={component.icon} size={24} color={component?.borderColor} /> : null}
+      {component.icon ? <MoreIcons name={component.icon} size={28} color={component?.borderColor} /> : null}
       {component?.title}
-      <Spacer spacing={24} />
+      <Spacer spacing={24 + component?.extraSpace} />
       <FastImage
         source={{
           uri: `https://travel.viva.gr/cmstemplates/vivatravelaspx/data/common/barcode.ashx?code=${govBarcode}&type=qrcode&width=64&height=64&hideText=true&linewidth=4`,
