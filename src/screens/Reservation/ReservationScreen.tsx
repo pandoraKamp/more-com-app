@@ -101,6 +101,7 @@ const ReservationScreenContent = ({ route }: any) => {
     }
   }, [isLoggingIn, user]);
 
+  const isIdle = reservationMutation.isIdle;
   const isLoading = reservationMutation.isPending;
   const isError = reservationMutation.isError;
 
@@ -118,7 +119,7 @@ const ReservationScreenContent = ({ route }: any) => {
 
   return (
     <>
-      {isLoading || isLoggingIn || isUserLoading ? (
+      {isIdle || isLoading || isLoggingIn || isUserLoading ? (
         <ReservationSkeleton />
       ) : isError ? (
         <ErrorScreen

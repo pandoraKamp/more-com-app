@@ -76,8 +76,10 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
 
   useEffect(() => {
     const sub = Keyboard.addListener('keyboardDidHide', () => {
-      setIsFocused(false);
-      resolvedRef.current?.blur();
+      if (resolvedRef.current?.isFocused()) {
+        setIsFocused(false);
+        resolvedRef.current?.blur();
+      }
     });
     return () => sub.remove();
   }, []);

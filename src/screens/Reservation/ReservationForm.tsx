@@ -1,12 +1,13 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { BottomSheetRef } from '@components/BottomSheet';
-import { Keyboard, RefreshControl, StyleSheet, TouchableWithoutFeedback, View } from 'react-native';
+import { Keyboard, StyleSheet, TouchableWithoutFeedback, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 import { getReservation } from '@api';
 import { useReservationStore } from '@store';
 import { mapReservationData, mapReservationProducts } from '../../mappings/getReservation';
 import { useScrollToFirstError } from './useScrollToFirstError';
+import { useKeyboardScrollLock } from './useKeyboardScrollLock';
 
 import ReservationHeader from './ReservationHeader';
 import ReservationEventDetails from './ReservationEventDetails';
@@ -27,7 +28,7 @@ type ReservationFormProps = {
 // Inner component — must live inside FormProvider so useScrollToFirstError can call useFormContext
 const ReservationForm = ({ summaryRef }: ReservationFormProps) => {
   const { scrollViewRef, ticketInfoRef, scrollToFirstError } = useScrollToFirstError();
-  const scrollOffsetRef = useRef(0);
+  const { onScrollBeginDrag, onScrollEndDrag, onScroll } = useKeyboardScrollLock(scrollViewRef);
   const isExpired = useReservationStore((state) => state.isExpired);
   const reservationId = useReservationStore((state) => state.reservationId ?? state.reservationData?.reservationId);
   const refreshReservationData = useReservationStore((state) => state.refreshReservationData);
@@ -47,7 +48,6 @@ const ReservationForm = ({ summaryRef }: ReservationFormProps) => {
     }
   }, [reservationId, refreshReservationData]);
 
-
   return (
     <View style={styles.container}>
       <ReservationHeader />
@@ -61,9 +61,9 @@ const ReservationForm = ({ summaryRef }: ReservationFormProps) => {
         enableOnAndroid
         extraScrollHeight={100}
         enableResetScrollToCoords={false}
-        onScroll={(e) => {
-          scrollOffsetRef.current = e.nativeEvent.contentOffset.y;
-        }}
+        onScrollBeginDrag={onScrollBeginDrag}
+        onScrollEndDrag={onScrollEndDrag}
+        onScroll={onScroll}
         scrollEventThrottle={16}
       >
         <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>

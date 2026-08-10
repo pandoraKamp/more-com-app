@@ -1,5 +1,5 @@
 import React, { ReactNode, useEffect, useRef, useState } from 'react';
-import { Animated, LayoutChangeEvent, StyleSheet, Text, Pressable, View, Platform } from 'react-native';
+import { Animated, LayoutChangeEvent, StyleSheet, Text, Pressable, View, Platform, Keyboard } from 'react-native';
 
 import { Theme } from '@theme';
 import { MoreIcons } from '@components/icons';
@@ -80,6 +80,7 @@ const ReservationExpandable = (props: ReservationExpandableProps) => {
   });
 
   const toggleExpand = () => {
+    if (expanded) Keyboard.dismiss();
     if (onToggle) {
       onToggle();
     } else {
@@ -128,6 +129,8 @@ const ReservationExpandable = (props: ReservationExpandableProps) => {
         style={
           measured
             ? { height: animatedHeight, overflow: 'hidden' }
+            : expanded
+            ? { overflow: 'hidden' }
             : { position: 'absolute', left: 0, right: 0, opacity: 0, pointerEvents: 'none' }
         }
       >
