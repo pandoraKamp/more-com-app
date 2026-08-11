@@ -39,6 +39,7 @@ export type EventEntity = {
 
 export type HomeEventEntity = {
   eventGroupId: number;
+  eventGroupCode: string;
   categoryId: number;
   name: string;
   nextEventDate: Dayjs;

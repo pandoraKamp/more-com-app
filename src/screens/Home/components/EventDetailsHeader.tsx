@@ -5,76 +5,40 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IconButton } from '@components/buttons';
 
 import { Theme } from '@theme';
+import FavoriteButton from '@components/FavoriteButton';
+import Spacer from '@components/Spacer';
 
 interface EventDetailsHeaderProps {
-  currentUrl: string;
-  backgroundColor: string;
-  buttonTranslateY: Animated.Value;
   onBackPress: () => void;
-  isFromCheckout: boolean;
 }
 
-const EventDetailsHeader: React.FC<EventDetailsHeaderProps> = ({
-  currentUrl,
-  backgroundColor,
-  buttonTranslateY,
-  onBackPress,
-  isFromCheckout,
-}) => {
+const EventDetailsHeader: React.FC<EventDetailsHeaderProps> = ({ onBackPress }) => {
   const insets = useSafeAreaInsets();
 
   // Determine which icon to show
-  const iconName = isFromCheckout && currentUrl.includes('order-details') ? 'home_button' : 'chevron-left';
 
-  if (currentUrl.includes('order-details') || currentUrl.includes('reservation')) {
-    return (
-      <View
-        style={[
-          styles.header,
-          {
-            backgroundColor,
-          },
-        ]}
-      >
-        <IconButton
-          name={iconName}
-          size={24}
-          color={Theme.colors.darkBlue[900]}
-          onPress={onBackPress}
-        />
+  return (
+    <View style={[styles.header]}>
+      <IconButton name={'chevron-left'} size={24} color={Theme.colors.darkBlue[900]} onPress={onBackPress} />
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <FavoriteButton />
+        <Spacer spacing={16} horizontal/>
+        <IconButton name={'export'} size={24} color={Theme.colors.darkBlue[900]} onPress={onBackPress} />
       </View>
-    );
-  } else {
-    return (
-      <>
-        <Animated.View
-          style={[
-            styles.backButton,
-            {
-              top: insets.top + 16,
-              transform: [{ translateY: buttonTranslateY }],
-            },
-          ]}
-        >
-          <IconButton name="chevron-left" size={24} color={Theme.colors.darkBlue[900]} onPress={onBackPress} />
-        </Animated.View>
-        <View
-          style={[
-            styles.safeAreaCover,
-            {
-              height: insets.top,
-              backgroundColor,
-            },
-          ]}
-        />
-      </>
-    );
-  }
-
+    </View>
+  );
 };
 
 const styles = StyleSheet.create({
-  header: { paddingTop: 28, paddingBottom: 8, paddingHorizontal: 16 },
+  header: {
+    paddingTop: 24,
+    paddingBottom: 8,
+    paddingHorizontal: 16,
+    backgroundColor: Theme.colors.white,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
   backButton: {
     left: 16,
     position: 'absolute',

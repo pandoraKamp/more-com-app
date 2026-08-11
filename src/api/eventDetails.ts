@@ -1,0 +1,126 @@
+import Config from 'react-native-config';
+
+import httpClient from './httpClient';
+
+const BASE = Config.MINI_SITE_URL;
+
+export interface EventContent {
+  banner: {
+    playImage: string;
+    alternateImage: string;
+    facebookImage: string;
+    metaSEO: string;
+    visible: boolean;
+    extraCssClass: string;
+    extraCssTo: string;
+  };
+  header: {
+    playTitle: string;
+    category: string;
+    playDate: string;
+    playVenue: string;
+    venueAddress: string;
+    venueCity: string;
+    venueMap: string;
+    multipleVenues: boolean;
+  };
+  body: {
+    description: string;
+    descriptionVisible: boolean;
+    additionalText: string;
+    additionalTextVisible: boolean;
+    originalContentExists: boolean;
+    contentAutoTranslated: boolean;
+  };
+  cast: {
+    contentText: string;
+    contentTabText: string;
+    containerVisible: boolean;
+    contentVisible: boolean;
+    contentTabVisible: boolean;
+    visible: boolean;
+  };
+  fromPrice: {
+    isVisible: boolean;
+    startingPrice: string;
+  };
+  cancellationPolicy: {
+    allowCancel: number;
+    allowUpdate: number;
+    cancellationsAllowed: boolean;
+    reIssueAllowed: boolean;
+  };
+  organizers: {
+    isVisible: boolean;
+    producers: any[];
+  };
+  ticketsButtonText: string;
+  isStreaming: boolean;
+  playTitle2Text: string;
+  documentType: string;
+}
+
+export interface EventDate {
+  eventId: string;
+  eventCode: string;
+  date: string;
+  time: string;
+  venueId: string;
+  venueName: string;
+  venueCity: string;
+  soldOut: boolean;
+  hasParking: boolean;
+  hasSeats: boolean;
+  duration: number;
+  intermission: number;
+  accessibility: string;
+  producerId: string;
+  producerName: string;
+  cancellationPolicy: string;
+  allowCancel: boolean;
+  allowUpdate: boolean;
+}
+
+export interface EventMediaItem {
+  url: string;
+  type: string;
+  thumbnailUrl?: string;
+}
+
+export interface EventOrganizer {
+  name: string;
+  friendlyName: string;
+  address: string;
+  city: string;
+  postalCode: string;
+  phone: string;
+  email: string;
+  fiscalCode: string;
+}
+
+export const fetchEventContent = async (eventGroupCode: string): Promise<EventContent> => {
+  const response = await httpClient.post(`${BASE}/_api/playdetails/getvalue`, { eventCode: eventGroupCode });
+  return response.data;
+};
+
+export const fetchEventDates = async (eventGroupCode: string): Promise<EventDate[]> => {
+  const response = await httpClient.get(`${BASE}/_api/playdetails/getevents`, {
+    params: { eventGroupCode },
+  });
+  return response.data;
+};
+
+export const fetchEventMedia = async (nodeAliasPath: string): Promise<EventMediaItem[]> => {
+  const response = await httpClient.post(`${BASE}/_api/events/media`, {
+    nodealiaspath: encodeURIComponent(nodeAliasPath),
+  });
+  return response.data;
+};
+
+export const fetchEventProducers = async (eventGroupCode: string): Promise<EventOrganizer[]> => {
+  const response = await httpClient.post(`${BASE}/_api/playdetails/getProducers`, {
+    eventGroupCode,
+    producerId: null,
+  });
+  return response.data;
+};

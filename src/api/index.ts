@@ -25,6 +25,7 @@ import {
   deleteFavouriteArtist,
 } from './favourites';
 import { getReservation, finalizeReservation, getCountryCodes, getGsisCompany, deleteReservation } from './reservation';
+import { fetchEventContent, fetchEventDates, fetchEventMedia, fetchEventProducers } from './eventDetails';
 
 export {
   login,
@@ -66,4 +67,8 @@ export {
   getCountryCodes,
   getGsisCompany,
   deleteReservation,
+  fetchEventContent,
+  fetchEventDates,
+  fetchEventMedia,
+  fetchEventProducers,
 };

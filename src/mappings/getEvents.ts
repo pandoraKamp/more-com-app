@@ -124,6 +124,7 @@ export const mapHomeEventData = (events: HomeEventEntity[]): Entity<any> => {
     if (!byId[eventId]) {
       byId[eventId] = {
         id: eventId,
+        code: event.eventGroupCode,
         categoryId: event.categoryId,
         name: event.name,
         dates: [event.nextEventDate, event.lastEventDate],
@@ -201,6 +202,7 @@ export const mapEventGroups = (result: EventGroupResponse): Entity<EventEntity> 
 
     byId[eventId] = {
       id: eventId,
+      code: event.eventGroupCode,
       cmsNodeId: event.cmsNodeId,
       categoryId: event.additionalCategories[0],
       subCategoryIds: event.subCategories[0] !== 'empty' ? event.subCategories : [],

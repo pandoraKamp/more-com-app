@@ -1,0 +1,147 @@
+/**
+ * Mapping functions for the event details APIs.
+ *
+ * Raw API shapes come from eventDetails.ts.
+ * Each function transforms the raw response into a UI-ready model.
+ */
+
+import type { EventContent, EventDate, EventMediaItem, EventOrganizer } from './eventDetails';
+
+// ─── Content ──────────────────────────────────────────────────────────────────
+
+export interface MappedEventContent {
+  title: string;
+  subtitle: string;
+  bannerUrl: string | null;
+  description: string;
+  additionalText: string;
+  cast: string;
+  fromPrice: string | null;
+  buyButtonLabel: string;
+  isStreaming: boolean;
+  allowCancel: boolean;
+  allowUpdate: boolean;
+  category: string;
+  playDate: string;
+  playVenue: string;
+  venueCity: string;
+  multipleVenues: boolean;
+}
+
+const stripHtml = (html: string) => html.replace(/<[^>]+>/g, '').trim();
+
+export function mapEventContent(raw: EventContent): MappedEventContent {
+  return {
+    title: raw.header?.playTitle ?? raw.playTitle2Text ?? '',
+    subtitle: raw.header?.playDate ?? '',
+    bannerUrl: raw.banner?.alternateImage || null,
+    description: raw.body?.description ?? '',
+    additionalText: raw.body?.additionalText ? stripHtml(raw.body.additionalText) : '',
+    cast: raw.cast?.contentText ? stripHtml(raw.cast.contentText) : '',
+    fromPrice: raw.fromPrice?.isVisible ? raw.fromPrice.startingPrice || null : null,
+    buyButtonLabel: raw.ticketsButtonText || 'Buy Tickets',
+    isStreaming: raw.isStreaming ?? false,
+    allowCancel: raw.cancellationPolicy?.cancellationsAllowed ?? false,
+    allowUpdate: raw.cancellationPolicy?.reIssueAllowed ?? false,
+    category: raw.header?.category ?? '',
+    playDate: raw.header?.playDate ?? '',
+    playVenue: raw.header?.playVenue ?? '',
+    venueCity: raw.header?.venueCity ?? '',
+    multipleVenues: raw.header?.multipleVenues ?? false,
+  };
+}
+
+// ─── Dates ────────────────────────────────────────────────────────────────────
+
+export interface MappedEventDate {
+  eventId: string;
+  eventCode: string;
+  date: string;
+  time: string;
+  duration: number | null;
+  venue: {
+    id: string;
+    name: string;
+    city: string;
+  };
+  soldOut: boolean;
+  hasParking: boolean;
+  hasSeats: boolean;
+  allowCancel: boolean;
+  allowUpdate: boolean;
+  producerName: string;
+}
+
+export function mapEventDate(raw: EventDate): MappedEventDate {
+  return {
+    eventId: raw.eventId,
+    eventCode: raw.eventCode,
+    date: raw.date,
+    time: raw.time,
+    duration: raw.duration || null,
+    venue: {
+      id: raw.venueId,
+      name: raw.venueName,
+      city: raw.venueCity,
+    },
+    soldOut: raw.soldOut,
+    hasParking: raw.hasParking,
+    hasSeats: raw.hasSeats,
+    allowCancel: raw.allowCancel,
+    allowUpdate: raw.allowUpdate,
+    producerName: raw.producerName,
+  };
+}
+
+export function mapEventDates(raw: EventDate[]): MappedEventDate[] {
+  return raw.map(mapEventDate);
+}
+
+// ─── Media ────────────────────────────────────────────────────────────────────
+
+export interface MappedEventMedia {
+  images: { url: string; thumbnailUrl: string | null }[];
+  videos: { url: string; thumbnailUrl: string | null }[];
+}
+
+export function mapEventMedia(raw: EventMediaItem[]): MappedEventMedia {
+  const images: MappedEventMedia['images'] = [];
+  const videos: MappedEventMedia['videos'] = [];
+
+  for (const item of raw) {
+    const entry = { url: item.url, thumbnailUrl: item.thumbnailUrl ?? null };
+    if (item.type === 'video' || item.type === 'youtube') {
+      videos.push(entry);
+    } else {
+      images.push(entry);
+    }
+  }
+
+  return { images, videos };
+}
+
+// ─── Organizers ───────────────────────────────────────────────────────────────
+
+export interface MappedEventOrganizer {
+  displayName: string;
+  address: string | null;
+  city: string | null;
+  postalCode: string | null;
+  phone: string | null;
+  email: string | null;
+}
+
+export function mapEventOrganizer(raw: EventOrganizer): MappedEventOrganizer {
+  return {
+    displayName: raw.friendlyName || raw.name || '',
+    address: raw.address || null,
+    city: raw.city || null,
+    postalCode: raw.postalCode || null,
+    phone: raw.phone || null,
+    email: raw.email || null,
+  };
+}
+
+export function mapEventOrganizers(raw: EventOrganizer[]): MappedEventOrganizer[] {
+  return raw.map(mapEventOrganizer);
+}
