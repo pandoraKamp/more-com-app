@@ -1,13 +1,13 @@
-import React, { useCallback, useRef, useState, useEffect, useMemo } from 'react';
-import { useWindowDimensions, StyleSheet, View, Pressable } from 'react-native';
+import React, { useCallback, useRef, useState, useMemo } from 'react';
+import { useWindowDimensions } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
-import { ResizeMode, Video } from 'react-native-video';
 
 import { useEventStore, useUserStore } from '@store';
 
 import Spacer from '@components/Spacer';
 import CarouselDots from '@components/CarouselDots';
+import VideoSlide from './VideoSlide';
 
 import { SEARCH_ROUTES } from '../../constants/routes';
 
@@ -19,12 +19,7 @@ const HomeCarousel = (props) => {
   const setSelectedCategory = useEventStore()?.setSelectedCategory;
   const selectedLanguage = useUserStore((state) => state.selectedLanguage);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [playKeys, setPlayKeys] = useState<number[]>([0, 0]);
   const isFocused = useIsFocused();
-
-  useEffect(() => {
-    setPlayKeys((prev) => prev.map((k, i) => (i === currentIndex ? k + 1 : k)));
-  }, [currentIndex]);
 
   const handleNavigateToCategory = useCallback((categoryId: string) => {
     navigation.navigate(SEARCH_ROUTES.EXPLORE_SCREEN, { redirectUrl: SEARCH_ROUTES.SEARCH });
@@ -64,12 +59,14 @@ const HomeCarousel = (props) => {
   const video_ids = useMemo(() => video_data.map((video) => video.id), [video_data]);
 
   const currentIndexRef = useRef(0);
+  const isTransitioning = useRef(false);
 
   const handleProgressChange = useCallback(
     (_: number, absoluteIndex: number) => {
       const snapped = Math.round(absoluteIndex) % video_ids.length;
       if (snapped !== currentIndexRef.current) {
         currentIndexRef.current = snapped;
+        isTransitioning.current = false;
         setCurrentIndex(snapped);
       }
     },
@@ -77,37 +74,27 @@ const HomeCarousel = (props) => {
   );
 
   const handleVideoEnd = useCallback((itemIndex: number) => {
-    if (itemIndex === currentIndexRef.current) {
+    if (itemIndex === currentIndexRef.current && !isTransitioning.current) {
+      isTransitioning.current = true;
       carouselRef.current?.next();
     }
   }, []);
 
   const renderItem = useCallback(
     ({ item, index }: { item: string; index: number }) => {
-      const tileWidth = screenWidth - 32;
       const video = video_data.find((v) => v.id === item);
-      const isActive = index === currentIndex;
-      const isPaused = !isFocused || !isActive;
       return (
-        <Pressable
-          style={({ pressed }) => [styles.tile, { width: tileWidth }, pressed && { opacity: 0.6 }]}
-          onPress={video?.onPress}
-        >
-          <Video
-            key={playKeys[index]}
-            source={video?.videoUrl}
-            style={[styles.video, { width: tileWidth }]}
-            resizeMode={ResizeMode.COVER}
-            repeat={false}
-            muted
-            paused={isPaused}
-            playInBackground
-            onEnd={() => handleVideoEnd(index)}
-          />
-        </Pressable>
+        <VideoSlide
+          source={video?.videoUrl}
+          isActive={index === currentIndex}
+          isFocused={isFocused}
+          tileWidth={screenWidth - 32}
+          onPress={video?.onPress ?? (() => {})}
+          onEnd={() => handleVideoEnd(index)}
+        />
       );
     },
-    [currentIndex, isFocused, playKeys],
+    [currentIndex, isFocused],
   );
 
   if (isLoading) return null;
@@ -143,17 +130,5 @@ const HomeCarousel = (props) => {
     </>
   );
 };
-
-const styles = StyleSheet.create({
-  tile: {
-    height: 204,
-    borderRadius: 8,
-    overflow: 'hidden',
-    marginHorizontal: 16,
-  },
-  video: {
-    height: 204,
-  },
-});
 
 export default HomeCarousel;

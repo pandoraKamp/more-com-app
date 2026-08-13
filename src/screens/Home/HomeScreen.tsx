@@ -284,7 +284,7 @@ const HomeScreen = () => {
             sections={[
               { id: 'carousel', title: '', data: [''] },
               { id: 'popular', title: t('Popular'), data: [''], events: popularEvents },
-              { id: 'video', title: t('Video_Carousel'), data: [''], events: [] },
+              { id: 'video', title: '', data: [''], events: [] },
               { id: 'nearby', title: t('Near You'), data: [''], events: [] },
               { id: 'featured', title: t('Featured'), data: [''], events: featuredEvents },
               { id: 'recently_added', title: t('Recently added'), data: [''], events: recentlyAddedEvents },
