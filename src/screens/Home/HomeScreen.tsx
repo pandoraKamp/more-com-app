@@ -38,6 +38,7 @@ import NearbyEventsWrapper from './NearbyEventsWrapper';
 import Spacer from '@components/Spacer';
 import SafeView from '@components/SafeView';
 import HomeVideoCarousel from './HomeVideoCarousel';
+import SportsBanner from './SportsBanner';
 
 import { artSections, getCountries } from '../../constants/home';
 
@@ -203,6 +204,8 @@ const HomeScreen = () => {
 
   const renderBanner = () => <HomeBanner isLoading={showSkeleton} onCountryPress={openCountryModal} />;
 
+  const renderSportsBanner = () => <SportsBanner isLoading={showSkeleton} />;
+
   const renderItem = useMemo(
     () =>
       ({ id, events }: { id: string; events: any }) => {
@@ -288,11 +291,18 @@ const HomeScreen = () => {
               { id: 'theatre', title: t('Theatre'), data: [''], events: theatreEvents, categoryId: 'theater' },
               { id: 'music', title: t('Music'), data: [''], events: musicEvents, categoryId: 'music' },
               { id: 'sports', title: t('Sports'), data: [''], events: sportsEvents, categoryId: 'sports' },
+              { id: 'sports_banner', title: '', data: [''], events: [] },
               { id: 'cinema', title: t('Cinema'), data: [''], events: cinemaEvents, categoryId: 'cinema' },
             ]}
             keyExtractor={(item, index) => `${item}-${index}`}
             renderItem={({ section: { events, id } }) =>
-              id === 'carousel' ? renderCarousel() : id === 'video' ? renderVideoCarousel() : renderItem({ id, events })
+              id === 'carousel'
+                ? renderCarousel()
+                : id === 'video'
+                ? renderVideoCarousel()
+                : id === 'sports_banner'
+                ? renderSportsBanner()
+                : renderItem({ id, events })
             }
             renderSectionHeader={({ section: { id, title, categoryId, events } }) =>
               renderSectionHeader({ title, id, categoryId, events })
