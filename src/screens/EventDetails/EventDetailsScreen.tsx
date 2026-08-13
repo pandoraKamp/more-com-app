@@ -1,9 +1,13 @@
-import React, { useRef, useState } from 'react';
-import { ActivityIndicator, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import React from 'react';
+import { ActivityIndicator, Animated, Image, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { BlurView } from '@react-native-community/blur';
+import LinearGradient from 'react-native-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useUserStore } from '@store';
 import useEventDetailsData from '../Home/hooks/useEventDetailsData';
+import { useEventDetailsScroll } from './hooks/useEventDetailsScroll';
+import { useEventDetailsBanner } from './hooks/useEventDetailsBanner';
 
 import EventDetailsHeader from '../Home/components/EventDetailsHeader';
 import BookingPanel from '../Home/components/BookingPanel';
@@ -19,10 +23,15 @@ const HEADER_HEIGHT = 60;
 const EventDetailsScreen = ({ navigation }: any) => {
   const insets = useSafeAreaInsets();
   const { currentUrl: eventUrl } = useUserStore();
-  const scrollRef = useRef<ScrollView>(null);
-  const bookingPanelY = useRef(0);
   const { loading, mappedContent } = useEventDetailsData();
-  const [showButton, setShowButton] = useState(true);
+
+  const { scrollRef, scrollY, bookingPanelY, showButton, setShowButton, handleScroll, scrollToBookingPanel } =
+    useEventDetailsScroll();
+
+  const { bannerImageUrl, bannerHeight, isDarkImage, statusBarBg } = useEventDetailsBanner(
+    mappedContent?.bannerUrl,
+    scrollY,
+  );
 
   const onReservationCreated = (reservationId: string) => {
     navigation.navigate(RESERVATION_ROUTES.RESERVATION, { reservationId, sourceStack: 'home' });
@@ -30,20 +39,22 @@ const EventDetailsScreen = ({ navigation }: any) => {
 
   const handleButtonPress = () => {
     setShowButton(false);
-    scrollRef.current?.scrollTo({ y: bookingPanelY.current, animated: true });
-  };
-
-  const handleScroll = (e: any) => {
-    const scrollY = e.nativeEvent.contentOffset.y;
-    setShowButton(scrollY <= bookingPanelY.current - 16 );
+    scrollToBookingPanel();
   };
 
   return (
-    <View
-      style={[styles.root, { paddingBottom: Platform.OS === 'android' ? 16 : insets.bottom, paddingTop: insets.top }]}
-    >
-      <EventDetailsHeader onBackPress={() => navigation.goBack()} />
-      <View style={[styles.safeAreaCover, { height: insets.top }]} />
+    <View style={[styles.root, { paddingBottom: Platform.OS === 'android' ? 16 : insets.bottom }]}>
+      <Animated.View
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: statusBarBg, zIndex: 99 }}
+        pointerEvents="none"
+      />
+      <EventDetailsHeader
+        onBackPress={() => navigation.goBack()}
+        scrollY={scrollY}
+        threshold={bannerHeight}
+        title={mappedContent?.title}
+        isDarkImage={isDarkImage}
+      />
       {loading ? (
         <View style={styles.center}>
           <ActivityIndicator size="large" color={Theme.colors.purple[500]} />
@@ -59,14 +70,26 @@ const EventDetailsScreen = ({ navigation }: any) => {
             onScroll={handleScroll}
             scrollEventThrottle={16}
           >
-            <EventDetailsInfo
-              bannerUrl={mappedContent?.bannerUrl ?? undefined}
-              title={mappedContent?.title}
-              subtitle={mappedContent?.subtitle}
-              venueCity={mappedContent?.venueCity}
-              multipleVenues={mappedContent?.multipleVenues}
-              description={mappedContent?.description}
-            />
+            {bannerImageUrl && (
+              <View style={[styles.blurredBanner, { height: bannerHeight }]} pointerEvents="none">
+                <Image source={{ uri: bannerImageUrl }} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
+                <BlurView blurType="light" blurAmount={10} style={StyleSheet.absoluteFillObject} />
+                <LinearGradient
+                  colors={['transparent', 'white']}
+                  style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 220 }}
+                />
+              </View>
+            )}
+            <View style={{ marginTop: -358 - 40, paddingTop: insets.top }}>
+              <EventDetailsInfo
+                bannerUrl={mappedContent?.bannerUrl ?? undefined}
+                title={mappedContent?.title}
+                subtitle={mappedContent?.subtitle}
+                venueCity={mappedContent?.venueCity}
+                multipleVenues={mappedContent?.multipleVenues}
+                description={mappedContent?.description}
+              />
+            </View>
             <Spacer spacing={24} />
             <View onLayout={(e) => { bookingPanelY.current = e.nativeEvent.layout.y; }}>
               <BookingPanel
@@ -79,10 +102,7 @@ const EventDetailsScreen = ({ navigation }: any) => {
             </View>
           </ScrollView>
           {showButton && mappedContent?.buyButtonLabel && (
-            <EventDetailsButton
-              label={mappedContent.buyButtonLabel}
-              onPress={handleButtonPress}
-            />
+            <EventDetailsButton label={mappedContent.buyButtonLabel} onPress={handleButtonPress} />
           )}
         </>
       )}
@@ -95,14 +115,7 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   scrollContent: { paddingBottom: 32 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  safeAreaCover: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: 2,
-    backgroundColor: Theme.colors.white,
-  },
+  blurredBanner: { overflow: 'hidden' },
 });
 
 export default EventDetailsScreen;

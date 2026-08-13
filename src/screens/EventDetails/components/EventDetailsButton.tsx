@@ -22,7 +22,7 @@ const EventDetailsButton = ({ label, onPress }: EventDetailsButtonProps) => {
         <Text style={styles.subtitle}>{t('Multiple dates available')}</Text>
       </View>
       <View style={{ flex: 1 }}>
-        <PrimaryButton primaryLabel={label} onPress={onPress} fitContent/>
+        <PrimaryButton primaryLabel={label} onPress={onPress}/>
       </View>
     </Animated.View>
   );

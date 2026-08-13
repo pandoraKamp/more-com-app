@@ -34,7 +34,7 @@ export function mapEventContent(raw: EventContent): MappedEventContent {
   return {
     title: raw.header?.playTitle ?? raw.playTitle2Text ?? '',
     subtitle: raw.header?.playDate ?? '',
-    bannerUrl: raw.banner?.alternateImage || null,
+    bannerUrl: raw.banner?.facebookImage || null,
     description: raw.body?.description ?? '',
     additionalText: raw.body?.additionalText ? stripHtml(raw.body.additionalText) : '',
     cast: raw.cast?.contentText ? stripHtml(raw.cast.contentText) : '',

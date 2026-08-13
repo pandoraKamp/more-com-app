@@ -17,7 +17,14 @@ type EventDetailsInfoProps = {
   description?: string;
 };
 
-const EventDetailsInfo = ({ bannerUrl, title, subtitle, venueCity, multipleVenues, description }: EventDetailsInfoProps) => {
+const EventDetailsInfo = ({
+  bannerUrl,
+  title,
+  subtitle,
+  venueCity,
+  multipleVenues,
+  description,
+}: EventDetailsInfoProps) => {
   const { width } = useWindowDimensions();
   const t = useT();
   const bannerImage = bannerUrl ? `${Config.BASE_URL_HOME}/${bannerUrl}` : null;
@@ -25,14 +32,12 @@ const EventDetailsInfo = ({ bannerUrl, title, subtitle, venueCity, multipleVenue
   const eventLocation = multipleVenues ? t('Multiple Venues') : venueCity ?? '';
 
   return (
-    <>
-      <View style={styles.banner}>
-        {bannerImage ? (
-          <Image source={{ uri: bannerImage }} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
-        ) : (
-          <View style={[StyleSheet.absoluteFillObject, styles.bannerPlaceholder]} />
-        )}
-      </View>
+    <View>
+      {bannerImage ? (
+        <Image source={{ uri: bannerImage }} style={[styles.banner]} resizeMode="cover" />
+      ) : (
+        <View style={[styles.banner, styles.bannerPlaceholder]} />
+      )}
       <Spacer spacing={16} />
       <Text style={styles.title} numberOfLines={3}>
         {title}
@@ -63,12 +68,12 @@ const EventDetailsInfo = ({ bannerUrl, title, subtitle, venueCity, multipleVenue
           systemFonts={[Theme.fonts.fontFamily.normal, Theme.fonts.fontFamily.semibold]}
         />
       </View>
-    </>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  banner: { height: 226 },
+  banner: { height: 358, width: 358, alignSelf: 'center', borderRadius: 8 },
   bannerPlaceholder: { backgroundColor: Theme.colors.darkBlue[900] },
   title: {
     color: Theme.colors.black,
