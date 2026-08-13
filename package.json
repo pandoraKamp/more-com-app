@@ -92,6 +92,7 @@
     "react-native-tracking-transparency": "^0.1.2",
     "react-native-uuid": "^2.0.3",
     "react-native-vector-icons": "^10.3.0",
+    "react-native-video": "^6.19.2",
     "react-native-view-shot": "^4.0.3",
     "react-native-wallet-manager": "^2.0.1",
     "react-native-webview": "^13.13.2",
