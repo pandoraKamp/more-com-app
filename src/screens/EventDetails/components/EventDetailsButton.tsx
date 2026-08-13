@@ -4,6 +4,7 @@ import { PrimaryButton } from '@components/buttons';
 import { useEventDetailsStore } from '@store';
 
 import { Theme } from '@theme';
+import { useT } from '@transifex/react';
 
 type EventDetailsButtonProps = {
   label: string;
@@ -11,13 +12,14 @@ type EventDetailsButtonProps = {
 };
 
 const EventDetailsButton = ({ label, onPress }: EventDetailsButtonProps) => {
+  const t = useT();
   const price = useEventDetailsStore((state) => state.content?.fromPrice);
 
   return (
     <Animated.View style={styles.container} exiting={FadeOut.duration(250)}>
       <View style={{ flex: 1 }}>
         <Text style={styles.price}>{`From ${Number(price)?.toFixed(2)}€`}</Text>
-        <Text style={styles.subtitle}>{'Multiple dates available'}</Text>
+        <Text style={styles.subtitle}>{t('Multiple dates available')}</Text>
       </View>
       <View style={{ flex: 1 }}>
         <PrimaryButton primaryLabel={label} onPress={onPress} fitContent/>
