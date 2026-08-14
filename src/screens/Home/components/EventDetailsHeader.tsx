@@ -1,12 +1,12 @@
 import React from 'react';
-import { Animated, StyleSheet, Text } from 'react-native';
+import { Animated, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconButton } from '@components/buttons';
-
-import { Theme } from '@theme';
 import FavoriteButton from '@components/FavoriteButton';
 import Spacer from '@components/Spacer';
+
+import { Theme } from '@theme';
 
 interface EventDetailsHeaderProps {
   onBackPress: () => void;
@@ -79,7 +79,7 @@ const EventDetailsHeader: React.FC<EventDetailsHeaderProps> = ({
 
       {/* Dark icons (visible after scroll threshold) */}
       <Animated.View style={[StyleSheet.absoluteFillObject, styles.iconsRow, { opacity: darkIconOpacity }]} pointerEvents="none">
-        <IconButton name="chevron-left" size={24} color={Theme.colors.darkBlue[900]} onPress={() => {}} />
+        <IconButton name="chevron-left" size={24} color={Theme.colors.darkBlue[900]} onPress={() => {}}  />
         <Animated.View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <FavoriteButton />
           <Spacer spacing={16} horizontal />

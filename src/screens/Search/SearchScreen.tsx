@@ -39,6 +39,7 @@ const SearchScreen = () => {
     recentlySearchedEvents,
     setRecentlySearchedEvents,
     setRecentlySearchedArtists,
+    setSelectedEventGroupCode,
   } = useEventStore();
   const isFocused = useIsFocused();
   const navigation = useNavigation();
@@ -125,10 +126,13 @@ const SearchScreen = () => {
   useEffect(() => {
     if (isAuthenticated) {
       // Delay hiding on Android to prevent bounce when returning from external browser
-      const timeout = setTimeout(() => {
-        favsRef?.current?.hide();
-        artistRef?.current?.hide();
-      }, Platform.OS === 'android' ? 300 : 0);
+      const timeout = setTimeout(
+        () => {
+          favsRef?.current?.hide();
+          artistRef?.current?.hide();
+        },
+        Platform.OS === 'android' ? 300 : 0,
+      );
       return () => clearTimeout(timeout);
     }
   }, [isAuthenticated]);
@@ -136,13 +140,15 @@ const SearchScreen = () => {
   useEffect(() => {
     if (isFocused) {
       // Add delay on Android to ensure screen transition is complete
-      const timeout = setTimeout(() => {
-        inputRef.current?.focus();
-      }, Platform.OS === 'android' ? 300 : 100);
+      const timeout = setTimeout(
+        () => {
+          inputRef.current?.focus();
+        },
+        Platform.OS === 'android' ? 300 : 100,
+      );
       return () => clearTimeout(timeout);
     }
   }, [isFocused]);
-
 
   const renderSectionHeader = useMemo(
     () =>
@@ -170,6 +176,7 @@ const SearchScreen = () => {
           return (
             <GenericCard
               id={result.resultId}
+              code={result.code}
               imageUrl={''}
               title={result.title}
               dates={[]}
@@ -182,6 +189,7 @@ const SearchScreen = () => {
                   prev.includes(result.resultId) ? prev : [result.resultId, ...prev],
                 );
                 setCurrentUrl(`${Config.MINI_SITE_URL}${result.url}`);
+                setSelectedEventGroupCode(result.code);
                 handleNavigateToEventOrVenue();
               }}
               onHeartPress={onHeartPress}
@@ -191,6 +199,7 @@ const SearchScreen = () => {
         return (
           <GenericCard
             id={result.resultId}
+            code={result.code}
             imageUrl={event.imageUrl}
             title={event.name}
             dates={event.dates}
@@ -207,6 +216,7 @@ const SearchScreen = () => {
                   event.redirectUrl
                 }`,
               );
+              setSelectedEventGroupCode(result?.code);
               handleNavigateToEventOrVenue();
             }}
             onHeartPress={onHeartPress}
@@ -229,6 +239,7 @@ const SearchScreen = () => {
                 prev.some((v) => v.resultId === result?.resultId) ? prev : [result, ...prev],
               );
               setCurrentUrl(`${Config.MINI_SITE_URL}${result.url}`);
+              setSelectedEventGroupCode(result.code);
               handleNavigateToEventOrVenue();
             }}
           >
@@ -254,6 +265,7 @@ const SearchScreen = () => {
             result={result}
             onPress={() => {
               setCurrentUrl(`${Config.MINI_SITE_URL}${result.url}`);
+              setSelectedEventGroupCode(result.code);
               setRecentlySearchedArtists((prev) =>
                 prev.some((v) => v.resultId === result?.resultId) ? prev : [result, ...prev],
               );
@@ -263,7 +275,13 @@ const SearchScreen = () => {
           />
         );
       },
-    [filteredArtists, setCurrentUrl, setRecentlySearchedArtists, handleNavigateToEventOrVenue],
+    [
+      filteredArtists,
+      setCurrentUrl,
+      setSelectedEventGroupCode,
+      setRecentlySearchedArtists,
+      handleNavigateToEventOrVenue,
+    ],
   );
 
   const Separator = useMemo(
@@ -284,7 +302,11 @@ const SearchScreen = () => {
     () => () => {
       return (
         <View style={{ paddingHorizontal: 16 }}>
-          <Text style={styles.sectionHeader}>{t(`No matches for '`)}{searchPhrase}{`'`}</Text>
+          <Text style={styles.sectionHeader}>
+            {t(`No matches for '`)}
+            {searchPhrase}
+            {`'`}
+          </Text>
         </View>
       );
     },
@@ -301,7 +323,11 @@ const SearchScreen = () => {
       <View style={{ flex: 1 }}>
         {!searchPhrase ? (
           <RecentlySearched />
-        ) : !isLoading && !isIdle && filteredEvents.length === 0 && filteredVenues.length === 0 && filteredArtists.length === 0 ? (
+        ) : !isLoading &&
+          !isIdle &&
+          filteredEvents.length === 0 &&
+          filteredVenues.length === 0 &&
+          filteredArtists.length === 0 ? (
           <EmptyState />
         ) : searchPhrase && (isLoading || isIdle) ? (
           <SearchScreenSkeleton />

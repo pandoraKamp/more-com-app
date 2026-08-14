@@ -19,6 +19,7 @@ const unFavouriteAnimation = require('../../../assets/animations/Unfavourite.jso
 
 type GenericCardProps = {
   id: number;
+  code: string;
   imageUrl: string;
   title: string;
   dates: string[];
@@ -38,6 +39,7 @@ const placeholderImage = require('../../../assets/images/placeholder.png');
 const GenericCard = (props: GenericCardProps) => {
   const {
     id,
+    code,
     imageUrl,
     title,
     dates,
@@ -52,7 +54,7 @@ const GenericCard = (props: GenericCardProps) => {
     containerHeight = 88,
     onBannerClick,
   } = props;
-  const { venues } = useEventStore();
+  const { venues, setSelectedEventGroupCode } = useEventStore();
   const { isAuthenticated } = useAuthStore();
   const { fontScale, setCurrentUrl, selectedLanguage } = useUserStore();
   const { width: screenWidth } = Dimensions.get('window');
@@ -109,6 +111,7 @@ const GenericCard = (props: GenericCardProps) => {
       onBannerClick?.(title, url);
     }
     setCurrentUrl(url);
+    setSelectedEventGroupCode(code);
     navigation.navigate(COMMON_ROUTES.EVENT_DETAILS);
   };
 
@@ -171,7 +174,7 @@ const GenericCard = (props: GenericCardProps) => {
           <Text style={[styles.caption, styles.date]} numberOfLines={1}>
             {date}
           </Text>
-          <Spacer spacing={2}/>
+          <Spacer spacing={2} />
           <Text style={[styles.caption, styles.venue]} numberOfLines={1}>
             {venue ? venue : venues.byId?.[venue]?.name}
           </Text>

@@ -131,6 +131,7 @@ const RecentlySearched = () => {
   const placeholder_artist_image = require('../../../assets/images/artist_placeholder.png');
   const navigation = useNavigation();
   const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
+  const { setSelectedEventGroupCode } = useEventStore();
   const filteredEvents = useMemo(
     () => recentlySearchedEvents.filter((eventId: string) => events.ids.includes(eventId)),
     [recentlySearchedEvents, events],
@@ -144,8 +145,9 @@ const RecentlySearched = () => {
     [selectedCountry, selectedLanguage],
   );
 
-  const handleNavigateToVenueOrArtist = useCallback((url: string) => {
-    setCurrentUrl(`${Config.MINI_SITE_URL}${url}`);
+  const handleNavigateToVenueOrArtist = useCallback((code: string, url: string) => {
+        setCurrentUrl(`${Config.MINI_SITE_URL}${url}`);
+    setSelectedEventGroupCode(code);
     navigation.navigate('EventDetails');
   }, []);
 
@@ -230,7 +232,7 @@ const RecentlySearched = () => {
           <Pressable
             style={styles.swipeableCard}
             onPress={() => {
-              handleNavigateToVenueOrArtist(url);
+              handleNavigateToVenueOrArtist(venue.code, url);
             }}
           >
             <Image style={styles.image} source={placeholder_location_image} />
@@ -274,7 +276,7 @@ const RecentlySearched = () => {
           <Pressable
             style={styles.swipeableCard}
             onPress={() => {
-              handleNavigateToVenueOrArtist(url);
+              handleNavigateToVenueOrArtist(artist.code, url);
             }}
           >
             <Image style={styles.image} source={placeholder_artist_image} />

@@ -87,6 +87,7 @@ const FavouritesScreen = ({ navigation }) => {
       return (
         <GenericCard
           id={item}
+          code={event?.code}
           imageUrl={event?.imageUrl}
           title={event?.name}
           dates={event?.dates}
