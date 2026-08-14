@@ -49,9 +49,11 @@ const BookingPanel = ({ url, scrollRef, panelY, headerOffset, onReservationCreat
         containerStyle={styles.flex1}
         onShouldStartLoadWithRequest={(request) => {
           const match = request.url.match(RESERVATION_URL_PATTERN);
-          if (match && !reservationHandled.current) {
-            reservationHandled.current = true;
-            onReservationCreated?.(match[1]);
+          if (match) {
+            if (!reservationHandled.current) {
+              reservationHandled.current = true;
+              onReservationCreated?.(match[1]);
+            }
             return false;
           }
           return true;

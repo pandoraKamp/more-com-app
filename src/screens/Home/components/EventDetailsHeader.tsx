@@ -1,5 +1,5 @@
 import React from 'react';
-import { Animated, StyleSheet } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconButton } from '@components/buttons';
@@ -60,43 +60,42 @@ const EventDetailsHeader: React.FC<EventDetailsHeaderProps> = ({
       })
     : 0;
 
+  const initialColor = isDarkImage ? Theme.colors.white : Theme.colors.darkBlue[900];
+
   return (
-    <Animated.View
-      style={[
-        styles.header,
-        { top: insets.top, backgroundColor: bgColor },
-      ]}
-    >
-      {/* Initial icons — color adapts to image brightness */}
-      <Animated.View style={[StyleSheet.absoluteFillObject, styles.iconsRow, { opacity: whiteIconOpacity }]} pointerEvents="none">
-        <IconButton name="chevron-left" size={24} color={isDarkImage ? Theme.colors.white : Theme.colors.darkBlue[900]} onPress={() => {}} />
-        <Animated.View style={{ flexDirection: 'row', alignItems: 'center' }}>
+    <Animated.View style={[styles.header, { top: insets.top, backgroundColor: bgColor }]}>
+      {/* Initial icons — fades out as user scrolls, color adapts to image brightness */}
+      <Animated.View
+        style={[StyleSheet.absoluteFillObject, styles.iconsRow, { opacity: whiteIconOpacity }]}
+        pointerEvents="box-none"
+      >
+        <IconButton name="chevron-left" size={24} color={initialColor} onPress={onBackPress} />
+        <View style={styles.row}>
           <FavoriteButton />
-          <Spacer spacing={16} horizontal />
-          <IconButton name="export" size={24} color={isDarkImage ? Theme.colors.white : Theme.colors.darkBlue[900]} onPress={() => {}} />
-        </Animated.View>
+          <Spacer spacing={12} horizontal />
+          <IconButton name="export" size={24} color={initialColor} onPress={onBackPress} />
+        </View>
       </Animated.View>
 
-      {/* Dark icons (visible after scroll threshold) */}
-      <Animated.View style={[StyleSheet.absoluteFillObject, styles.iconsRow, { opacity: darkIconOpacity }]} pointerEvents="none">
-        <IconButton name="chevron-left" size={24} color={Theme.colors.darkBlue[900]} onPress={() => {}}  />
-        <Animated.View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      {/* Dark icons — fades in after scroll threshold */}
+      <Animated.View
+        style={[StyleSheet.absoluteFillObject, styles.iconsRow, { opacity: darkIconOpacity }]}
+        pointerEvents="box-none"
+      >
+        <IconButton name="chevron-left" size={24} color={Theme.colors.darkBlue[900]} onPress={onBackPress} />
+        <View style={styles.row}>
           <FavoriteButton />
-          <Spacer spacing={16} horizontal />
-          <IconButton name="export" size={24} color={Theme.colors.darkBlue[900]} onPress={() => {}} />
-        </Animated.View>
+          <Spacer spacing={12} horizontal />
+          <IconButton name="export" size={24} color={Theme.colors.darkBlue[900]} onPress={onBackPress} />
+        </View>
       </Animated.View>
 
-      {/* Tappable icons (always on top, invisible) */}
-      <IconButton name="chevron-left" size={24} color="transparent" onPress={onBackPress} />
-      <Animated.Text style={[styles.title, { opacity: titleOpacity }]} numberOfLines={1}>
+      {/* Spacer row to give the header its intrinsic height */}
+      <View style={styles.iconContainer} pointerEvents="none" />
+      <Animated.Text style={[styles.title, { opacity: titleOpacity }]} numberOfLines={1} pointerEvents="none">
         {title}
       </Animated.Text>
-      <Animated.View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <FavoriteButton />
-        <Spacer spacing={16} horizontal />
-        <IconButton name="export" size={24} color="transparent" onPress={onBackPress} />
-      </Animated.View>
+      <View style={styles.iconContainer} pointerEvents="none" />
     </Animated.View>
   );
 };
@@ -113,6 +112,7 @@ const styles = StyleSheet.create({
     width: '100%',
     zIndex: 100,
   },
+  iconContainer: { width: 64 },
   iconsRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -121,6 +121,7 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     paddingTop: 16,
   },
+  row: { flexDirection: 'row', alignItems: 'center' },
   title: {
     flex: 1,
     textAlign: 'center',
