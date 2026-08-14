@@ -51,13 +51,83 @@ export const MUTATION_OBSERVER_SCRIPT = `
 })();`;
 
 /**
- * Reports the rendered height of #workspace via ResizeObserver so the container
- * shrinks and grows accurately as the booking flow changes steps.
+ * Fallback isolation for pages that don't have the #workspace/#eventContainer
+ * structure. Finds .bookingpanelcontainer and hides all its ancestor siblings
+ * so only the booking panel remains visible.
+ */
+export const FALLBACK_ISOLATION_SCRIPT = `
+(function(){
+  function log(msg) {
+    try { window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'log', value: msg })); } catch(e) {}
+  }
+  function applyFallbackIsolation() {
+    var hasWorkspace = !!document.getElementById('workspace');
+    var hasBPC = !!document.querySelector('.bookingpanelcontainer');
+    log('[BookingPanel] DOM check — #workspace: ' + hasWorkspace + ', .bookingpanelcontainer: ' + hasBPC
+      + ', body.id: ' + (document.body ? document.body.id : 'no-body')
+      + ', readyState: ' + document.readyState
+      + ', url: ' + window.location.href);
+    if (hasWorkspace) {
+      var ws = document.getElementById('workspace');
+      var el = ws;
+      var depth = 0;
+      while (el && el !== document.body) {
+        var parent = el.parentElement;
+        if (parent) {
+          for (var i = 0; i < parent.children.length; i++) {
+            var child = parent.children[i];
+            if (child !== el) child.style.setProperty('display','none','important');
+          }
+        }
+        el = parent;
+        depth++;
+      }
+      if (ws) ws.style.removeProperty('display');
+      log('[BookingPanel] #workspace isolation applied (' + depth + ' levels)');
+      return;
+    }
+    var target = document.querySelector('.bookingpanelcontainer');
+    if (!target) {
+      log('[BookingPanel] FALLBACK: .bookingpanelcontainer not found — dumping top-level body children ids/classes: '
+        + Array.prototype.slice.call(document.body ? document.body.children : []).map(function(c){ return (c.id||'') + '.' + c.className.split(' ').join('.'); }).join(', '));
+      return;
+    }
+    log('[BookingPanel] FALLBACK: applying .bookingpanelcontainer isolation');
+    var el = target;
+    var depth = 0;
+    while (el && el !== document.body) {
+      var parent = el.parentElement;
+      if (parent) {
+        var hidden = [];
+        for (var i = 0; i < parent.children.length; i++) {
+          var child = parent.children[i];
+          if (child !== el) {
+            child.style.setProperty('display','none','important');
+            hidden.push((child.id||'') + '.' + child.className.split(' ')[0]);
+          }
+        }
+        if (hidden.length) log('[BookingPanel] FALLBACK depth ' + depth + ': hid siblings: ' + hidden.join(', '));
+      }
+      el = parent;
+      depth++;
+    }
+    target.style.removeProperty('display');
+    log('[BookingPanel] FALLBACK: isolation complete');
+  }
+  if (document.readyState === 'complete') applyFallbackIsolation();
+  else window.addEventListener('load', applyFallbackIsolation);
+  true;
+})();`;
+
+/**
+ * Reports the rendered height of #workspace (or .bookingpanelcontainer as
+ * fallback) via ResizeObserver so the container shrinks and grows accurately
+ * as the booking flow changes steps.
  */
 export const HEIGHT_REPORTER_SCRIPT = `
 (function(){
   function observe() {
-    var el = document.getElementById('workspace');
+    var el = document.getElementById('workspace') || document.querySelector('.bookingpanelcontainer');
     if (!el) return;
     new ResizeObserver(function(entries) {
       var h = entries[0].contentRect.height;
@@ -104,4 +174,4 @@ export const MODAL_OBSERVER_SCRIPT = `
   true;
 })();`;
 
-export const POST_LOAD_SCRIPT = MUTATION_OBSERVER_SCRIPT + HEIGHT_REPORTER_SCRIPT + MODAL_OBSERVER_SCRIPT;
+export const POST_LOAD_SCRIPT = FALLBACK_ISOLATION_SCRIPT + MUTATION_OBSERVER_SCRIPT + HEIGHT_REPORTER_SCRIPT + MODAL_OBSERVER_SCRIPT;

@@ -14,16 +14,23 @@ type EventDetailsButtonProps = {
 const EventDetailsButton = ({ label, onPress }: EventDetailsButtonProps) => {
   const t = useT();
   const price = useEventDetailsStore((state) => state.content?.fromPrice);
+  const isVisible = useEventDetailsStore((state) => state.content?.fromPriceIsVisible);
 
   return (
     <Animated.View style={styles.container} exiting={FadeOut.duration(250)}>
-      <View style={{ flex: 1 }}>
-        <Text style={styles.price}>{`From ${Number(price)?.toFixed(2)}€`}</Text>
-        <Text style={styles.subtitle}>{t('Multiple dates available')}</Text>
-      </View>
-      <View style={{ flex: 1 }}>
-        <PrimaryButton primaryLabel={label} onPress={onPress}/>
-      </View>
+      {isVisible ? (
+        <>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.price}>{`From ${Number(price)?.toFixed(2)}€`}</Text>
+            <Text style={styles.subtitle}>{t('Multiple dates available')}</Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <PrimaryButton primaryLabel={label} onPress={onPress} />
+          </View>
+        </>
+      ) : (
+        <PrimaryButton primaryLabel={label} onPress={onPress} />
+      )}
     </Animated.View>
   );
 };

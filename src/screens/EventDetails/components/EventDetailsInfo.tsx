@@ -12,6 +12,8 @@ type EventDetailsInfoProps = {
   bannerUrl?: string;
   title?: string;
   subtitle?: string;
+  venue?: string;
+  venueAddress?: string;
   venueCity?: string;
   multipleVenues?: boolean;
   description?: string;
@@ -20,6 +22,8 @@ type EventDetailsInfoProps = {
 const EventDetailsInfo = ({
   bannerUrl,
   title,
+  venue,
+  venueAddress,
   subtitle,
   venueCity,
   multipleVenues,
@@ -29,7 +33,9 @@ const EventDetailsInfo = ({
   const t = useT();
   const bannerImage = bannerUrl ? `${Config.BASE_URL_HOME}/${bannerUrl}` : null;
   const displayDate = subtitle ?? '';
-  const eventLocation = multipleVenues ? t('Multiple Venues') : venueCity ?? '';
+  const eventLocation = multipleVenues
+    ? t('Multiple Venues')
+    : `${venue}, ${venueAddress ?? `${venueAddress}, `}${venueCity}` ?? '';
 
   return (
     <View>
@@ -44,7 +50,7 @@ const EventDetailsInfo = ({
       </Text>
       <Spacer spacing={8} />
       <View style={styles.metaRow}>
-        <OrderListItemRow title={displayDate} icon={'calendar'} />
+        {displayDate ? <OrderListItemRow title={displayDate} icon={'calendar'} /> : null}
         <OrderListItemRow title={eventLocation} icon={'location-marker'} />
       </View>
       <Spacer spacing={24} />

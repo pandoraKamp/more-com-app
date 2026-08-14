@@ -104,7 +104,7 @@ const EventDetailsHeader: React.FC<EventDetailsHeaderProps> = ({
 const styles = StyleSheet.create({
   header: {
     paddingBottom: 12,
-    paddingTop: 24,
+    paddingTop: 16,
     paddingHorizontal: 16,
     flexDirection: 'row',
     alignItems: 'center',
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingBottom: 12,
-    paddingTop: 24,
+    paddingTop: 16,
   },
   title: {
     flex: 1,

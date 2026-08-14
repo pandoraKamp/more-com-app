@@ -73,19 +73,21 @@ const EventDetailsScreen = ({ navigation }: any) => {
             {bannerImageUrl && (
               <View style={[styles.blurredBanner, { height: bannerHeight }]} pointerEvents="none">
                 <Image source={{ uri: bannerImageUrl }} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
-                <BlurView blurType="light" blurAmount={10} style={StyleSheet.absoluteFillObject} />
+                <BlurView blurType="regular" blurAmount={10} style={StyleSheet.absoluteFillObject} />
                 <LinearGradient
                   colors={['transparent', 'white']}
                   style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 220 }}
                 />
               </View>
             )}
-            <View style={{ marginTop: -358 - 40, paddingTop: insets.top }}>
+            <View style={{ marginTop: -358 - 44, paddingTop: insets.top }}>
               <EventDetailsInfo
                 bannerUrl={mappedContent?.bannerUrl ?? undefined}
                 title={mappedContent?.title}
                 subtitle={mappedContent?.subtitle}
                 venueCity={mappedContent?.venueCity}
+                venue={mappedContent?.playVenue}
+                venueAddress={mappedContent?.venueAddress}
                 multipleVenues={mappedContent?.multipleVenues}
                 description={mappedContent?.description}
               />
