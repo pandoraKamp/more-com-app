@@ -116,4 +116,4 @@ export const getCountries = (t: (key: string) => string): Country[] => [
   },
 ];
 
-export const artSections = ['theatre', 'music', 'cinema'];
+export const artSections = ['theatre', 'music', 'cinema', 'sports'];

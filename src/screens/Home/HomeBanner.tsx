@@ -67,7 +67,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     width: '100%',
     left: 16,
-    marginBottom: 24,
   },
   animationContainer: { position: 'absolute', top: 16, left: 16, right: 32 },
   animation: {

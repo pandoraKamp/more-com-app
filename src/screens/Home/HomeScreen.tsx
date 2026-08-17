@@ -1,5 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, SectionList, StyleSheet, RefreshControl, Platform, NativeScrollEvent, NativeSyntheticEvent, Dimensions } from 'react-native';
+import {
+  View,
+  SectionList,
+  StyleSheet,
+  RefreshControl,
+  Platform,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Dimensions,
+} from 'react-native';
 import { useT } from '@transifex/react';
 import { BottomSheetRef } from '@components/BottomSheet';
 import Toast from 'react-native-toast-message';
@@ -28,6 +37,8 @@ import MapsBanner from './MapsBanner';
 import NearbyEventsWrapper from './NearbyEventsWrapper';
 import Spacer from '@components/Spacer';
 import SafeView from '@components/SafeView';
+import HomeVideoCarousel from './HomeVideoCarousel';
+import SportsBanner from './SportsBanner';
 
 import { artSections, getCountries } from '../../constants/home';
 
@@ -84,6 +95,10 @@ const HomeScreen = () => {
     () => events.ids.filter((eventId) => eventsById[eventId]?.categoryId === 2 && eventsById[eventId]?.isPopular),
     [events.ids, eventsById],
   );
+  const sportsEvents = useMemo(
+    () => events.ids.filter((eventId) => eventsById[eventId]?.categoryId === 3 && eventsById[eventId]?.isPopular),
+    [events.ids, eventsById],
+  );
   const cinemaEvents = useMemo(
     () => events.ids.filter((eventId) => eventsById[eventId]?.categoryId === 6 && eventsById[eventId]?.isPopular),
     [events.ids, eventsById],
@@ -101,8 +116,7 @@ const HomeScreen = () => {
       };
       setFavourites(normalized);
     },
-    onError: () => {
-    },
+    onError: () => {},
   });
 
   useEffect(() => {
@@ -174,12 +188,23 @@ const HomeScreen = () => {
 
   const renderCarousel = useMemo(
     () => () => {
-      return <HomeCarousel campaignEvents={carouselEvents.ids} isLoading={showSkeleton} isVisible={isCarouselVisible} />;
+      return (
+        <HomeCarousel campaignEvents={carouselEvents.ids} isLoading={showSkeleton} isVisible={isCarouselVisible} />
+      );
     },
     [carouselEvents, showSkeleton, isCarouselVisible],
   );
 
+  const renderVideoCarousel = useMemo(
+    () => () => {
+      return <HomeVideoCarousel isLoading={showSkeleton} isVisible={isCarouselVisible} />;
+    },
+    [showSkeleton, isCarouselVisible],
+  );
+
   const renderBanner = () => <HomeBanner isLoading={showSkeleton} onCountryPress={openCountryModal} />;
+
+  const renderSportsBanner = () => <SportsBanner isLoading={showSkeleton} />;
 
   const renderItem = useMemo(
     () =>
@@ -188,7 +213,12 @@ const HomeScreen = () => {
           return <NearbyEventsWrapper onPressHeart={onHeartPress} isLoading={showSkeleton} />;
         }
         return artSections.includes(id) ? (
-          <HomeArtsSection sectionEvents={events} onPressHeart={onHeartPress} isLoading={showSkeleton} sectionName={id} />
+          <HomeArtsSection
+            sectionEvents={events}
+            onPressHeart={onHeartPress}
+            isLoading={showSkeleton}
+            sectionName={id}
+          />
         ) : (
           <HomeSection sectionEvents={events} onPressHeart={onHeartPress} isLoading={showSkeleton} sectionName={id} />
         );
@@ -199,9 +229,10 @@ const HomeScreen = () => {
   const SectionListFooter = useMemo(
     () => () =>
       (
-        <View>
-          <MapsBanner ref={lottieRef} isLoading={showSkeleton} />
-        </View>
+        <>
+          <HomeBanner isLoading={showSkeleton} onCountryPress={openCountryModal} />
+          <Spacer spacing={tabBarHeight + 74} />
+        </>
       ),
     [showSkeleton],
   );
@@ -253,17 +284,25 @@ const HomeScreen = () => {
             sections={[
               { id: 'carousel', title: '', data: [''] },
               { id: 'popular', title: t('Popular'), data: [''], events: popularEvents },
+              { id: 'video', title: '', data: [''], events: [] },
               { id: 'nearby', title: t('Near You'), data: [''], events: [] },
               { id: 'featured', title: t('Featured'), data: [''], events: featuredEvents },
               { id: 'recently_added', title: t('Recently added'), data: [''], events: recentlyAddedEvents },
-              { id: 'banner', title: '', data: [''] },
               { id: 'theatre', title: t('Theatre'), data: [''], events: theatreEvents, categoryId: 'theater' },
               { id: 'music', title: t('Music'), data: [''], events: musicEvents, categoryId: 'music' },
+              { id: 'sports', title: t('Sports'), data: [''], events: sportsEvents, categoryId: 'sports' },
+              { id: 'sports_banner', title: '', data: [''], events: [] },
               { id: 'cinema', title: t('Cinema'), data: [''], events: cinemaEvents, categoryId: 'cinema' },
             ]}
             keyExtractor={(item, index) => `${item}-${index}`}
             renderItem={({ section: { events, id } }) =>
-              id === 'carousel' ? renderCarousel() : id === 'banner' ? renderBanner() : renderItem({ id, events })
+              id === 'carousel'
+                ? renderCarousel()
+                : id === 'video'
+                ? renderVideoCarousel()
+                : id === 'sports_banner'
+                ? renderSportsBanner()
+                : renderItem({ id, events })
             }
             renderSectionHeader={({ section: { id, title, categoryId, events } }) =>
               renderSectionHeader({ title, id, categoryId, events })
