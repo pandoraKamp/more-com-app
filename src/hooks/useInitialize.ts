@@ -332,9 +332,7 @@ const useInitialize = () => {
   const { mutate: getSearchTiles } = useMutation({
     mutationFn: fetchSearchTiles,
     onSuccess: (result) => {
-      if (result) {
-        setSearchTiles(mapSearchTilesData(result));
-      }
+      setSearchTiles(mapSearchTilesData(result ?? []));
       markAsFetched('searchTiles');
       inFlightCallsRef.current.delete('searchTiles');
     },

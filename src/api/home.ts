@@ -146,5 +146,6 @@ export const fetchSearchTiles = async () => {
     return response.data;
   } catch (error: any) {
     logEvent('get_search_tiles_failed', formatApiErrorParams(error));
+    throw error;
   }
 };
