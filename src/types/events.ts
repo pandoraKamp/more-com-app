@@ -227,6 +227,7 @@ export type SearchTile = {
   url: string;
   mobileLinkUrl: string;
   imageUrl: string;
+  posterUrl: string;
   sortOrder: number;
 };
 
@@ -237,6 +238,7 @@ export type SearchTileEntity = {
   title: string;
   mobileLinkUrl: string;
   imageUrl: string;
+  videoUrl: string;
   filters: {
     tags: string[];
     areaIds: number[];

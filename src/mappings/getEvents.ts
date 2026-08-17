@@ -276,7 +276,7 @@ export const mapVenueData = (
         venueCities.byId[city].venueIds.push(id);
       }
 
-      if (area && area !== "-" && !area.includes('[OLD]')) {
+      if (area && area !== '-' && !area.includes('[OLD]')) {
         if (!venueAreas.byId[area]) {
           venueAreas.byId[area] = { area, cityIds: [] };
           venueAreas.ids.push(area);
@@ -553,6 +553,7 @@ export const mapSearchTilesData = (tiles: SearchTileResponse): Entity<SearchTile
       title: tile.title,
       mobileLinkUrl: tile.mobileLinkUrl,
       imageUrl: `${Config.CDN_BASE_URL}${tile.imageUrl}`,
+      videoUrl: tile.posterUrl ? `${Config.CDN_BASE_URL}${tile.posterUrl}` : null,
       filters: {
         tags: tagsParam ? tagsParam.split(',') : [],
         areaIds: areaIdParam ? areaIdParam.split(',').map((id) => parseInt(id, 10)) : [],

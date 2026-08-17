@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+import Video, { ResizeMode } from 'react-native-video';
 import FastImage from 'react-native-fast-image';
 
 import { SearchTileEntity } from '../../types/events';
@@ -19,11 +20,23 @@ const SearchTile = React.memo(({ tile, onPress }: SearchTileProps) => {
       style={({ pressed }) => [styles.tile, { width: tileWidth }, pressed && { opacity: 0.6 }]}
       onPress={onPress}
     >
-      <FastImage
-        source={{ uri: tile.imageUrl, priority: FastImage.priority.high }}
-        style={styles.image}
-        resizeMode={FastImage.resizeMode.cover}
-      />
+      {tile?.videoUrl ? (
+        <Video
+          source={{ uri: tile?.videoUrl }}
+          style={[styles.video, { width: tileWidth }]}
+          resizeMode={ResizeMode.COVER}
+          repeat
+          muted
+          paused={false}
+          playInBackground
+        />
+      ) : (
+        <FastImage
+          source={{ uri: tile?.imageUrl }}
+          style={[styles.video, { width: tileWidth }]}
+          resizeMode={ResizeMode.COVER}
+        />
+      )}
     </Pressable>
   );
 }, propsAreEqual);
@@ -37,7 +50,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     marginBottom: 8,
   },
-  image: {
+  video: {
     height: 100,
   },
 });
