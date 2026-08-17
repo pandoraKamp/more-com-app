@@ -1,6 +1,8 @@
-import React, { useCallback, useRef } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { StyleSheet, Pressable } from 'react-native';
 import { ResizeMode, Video, VideoRef } from 'react-native-video';
+
+import CarouselItemSkeleton from './CarouselItemSkeleton';
 
 type VideoSlideProps = {
   source: ReturnType<typeof require>;
@@ -13,6 +15,8 @@ type VideoSlideProps = {
 
 const VideoSlide = React.memo(({ source, isActive, isFocused, tileWidth, onPress, onEnd }: VideoSlideProps) => {
   const videoRef = useRef<VideoRef>(null);
+  const [ready, setReady] = useState(false);
+
   const handleEnd = useCallback(() => {
     videoRef.current?.seek(0);
     onEnd();
@@ -33,7 +37,11 @@ const VideoSlide = React.memo(({ source, isActive, isFocused, tileWidth, onPress
         paused={!isActive || !isFocused}
         playInBackground={false}
         onEnd={handleEnd}
+        onReadyForDisplay={() => setReady(true)}
       />
+      {!ready && (
+       <CarouselItemSkeleton />
+      )}
     </Pressable>
   );
 });
