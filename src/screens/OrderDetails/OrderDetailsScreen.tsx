@@ -139,7 +139,8 @@ const OrderDetailsScreen = ({ navigation }) => {
   const orderTicketsMutation = useMutation({
     mutationFn: () => getOrderTickets(contentId).then(mapOrderTickets),
     onSuccess: (data) => {
-      if (data.length === 0) {
+      if (data.length === 0 && orderStatus !== ORDER_STATUS.IN_PROGRESS) {
+        orderDetailsMutation.mutate();
         return;
       }
       setIsError(false);
