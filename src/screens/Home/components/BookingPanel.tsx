@@ -29,6 +29,7 @@ const BookingPanel = ({ url, scrollRef, panelY, headerOffset, onReservationCreat
   const { authCookie, tokens } = useAuthStore();
   const [height, setHeight] = useState(600);
   const prevHeightRef = useRef(600);
+  const initialHeightSet = useRef(false);
   const reservationHandled = useRef(false);
 
   const preContentScript = useMemo(
@@ -62,9 +63,10 @@ const BookingPanel = ({ url, scrollRef, panelY, headerOffset, onReservationCreat
           try {
             const msg = JSON.parse(e.nativeEvent.data);
             if (msg.type === 'height' && msg.value > 0) {
-              if (prevHeightRef.current - msg.value > 200) {
+              if (initialHeightSet.current && prevHeightRef.current - msg.value > 200) {
                 scrollRef.current?.scrollTo({ y: panelY.current ?? 0, animated: true });
               }
+              initialHeightSet.current = true;
               prevHeightRef.current = msg.value;
               setHeight(msg.value);
             } else if (msg.type === 'modal_open') {

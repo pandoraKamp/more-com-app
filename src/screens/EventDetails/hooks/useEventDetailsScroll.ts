@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
-import { Animated, ScrollView } from 'react-native';
+import { Animated, Dimensions, ScrollView } from 'react-native';
 
-export const useEventDetailsScroll = () => {
+export const useEventDetailsScroll = (headerOffset: number) => {
   const scrollRef = useRef<ScrollView>(null);
   const bookingPanelY = useRef(0);
   const scrollY = useRef(new Animated.Value(0)).current;
@@ -11,13 +11,17 @@ export const useEventDetailsScroll = () => {
     {
       useNativeDriver: false,
       listener: (e: any) => {
-        setShowButton(e.nativeEvent.contentOffset.y <= bookingPanelY.current - 358);
+        const currentScrollY = e.nativeEvent.contentOffset.y;
+        const visibleHeight = Dimensions.get('window').height - headerOffset;
+        const threshold = bookingPanelY.current - visibleHeight;
+        const nextShow = currentScrollY < threshold;
+        setShowButton(nextShow);
       },
     },
   );
 
   const scrollToBookingPanel = () => {
-    scrollRef.current?.scrollTo({ y: bookingPanelY.current, animated: true });
+    scrollRef.current?.scrollTo({ y: bookingPanelY.current - headerOffset, animated: true });
   };
 
   return { scrollRef, scrollY, bookingPanelY, showButton, setShowButton, handleScroll, scrollToBookingPanel };
