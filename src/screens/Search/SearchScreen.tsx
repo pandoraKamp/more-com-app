@@ -32,7 +32,6 @@ const SearchScreen = () => {
   const t = useT();
   const {
     events,
-    venues,
     favourites,
     recentlySearchedVenues,
     setRecentlySearchedVenues,
@@ -40,6 +39,8 @@ const SearchScreen = () => {
     setRecentlySearchedEvents,
     setRecentlySearchedArtists,
     setSelectedEventGroupCode,
+    setSelectedEntityType,
+    setSelectedArtistNodeId,
   } = useEventStore();
   const isFocused = useIsFocused();
   const navigation = useNavigation();
@@ -190,6 +191,7 @@ const SearchScreen = () => {
                 );
                 setCurrentUrl(`${Config.MINI_SITE_URL}${result.url}`);
                 setSelectedEventGroupCode(result.code);
+                setSelectedArtistNodeId(null);
                 handleNavigateToEventOrVenue();
               }}
               onHeartPress={onHeartPress}
@@ -217,6 +219,7 @@ const SearchScreen = () => {
                 }`,
               );
               setSelectedEventGroupCode(result?.code);
+              setSelectedArtistNodeId(null);
               handleNavigateToEventOrVenue();
             }}
             onHeartPress={onHeartPress}
@@ -240,6 +243,7 @@ const SearchScreen = () => {
               );
               setCurrentUrl(`${Config.MINI_SITE_URL}${result.url}`);
               setSelectedEventGroupCode(result.code);
+              setSelectedArtistNodeId(null);
               handleNavigateToEventOrVenue();
             }}
           >
@@ -265,7 +269,8 @@ const SearchScreen = () => {
             result={result}
             onPress={() => {
               setCurrentUrl(`${Config.MINI_SITE_URL}${result.url}`);
-              setSelectedEventGroupCode(result.code);
+              setSelectedEntityType('artist');
+              setSelectedArtistNodeId(result.resultId);
               setRecentlySearchedArtists((prev) =>
                 prev.some((v) => v.resultId === result?.resultId) ? prev : [result, ...prev],
               );

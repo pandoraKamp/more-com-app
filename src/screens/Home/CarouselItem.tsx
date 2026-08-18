@@ -30,6 +30,8 @@ const CarouselItem = memo(
     const navigation = useNavigation<any>();
     const { setCurrentUrl } = useUserStore();
     const setSelectedEventGroupCode = useEventStore((state) => state.setSelectedEventGroupCode);
+    const setSelectedEntityType = useEventStore((state) => state.setSelectedEntityType);
+    const setSelectedArtistNodeId = useEventStore((state) => state.setSelectedArtistNodeId);
     // CRASH-004 fix: Track if onLoadEnd already fired for THIS component instance
     // Prevents infinite loop when parent re-renders with new onLoad reference
     const hasCalledOnLoad = useRef(false);
@@ -39,6 +41,8 @@ const CarouselItem = memo(
       onBannerClick?.(eventTitle, url);
       setCurrentUrl(url);
       setSelectedEventGroupCode(code);
+      setSelectedEntityType('event');
+      setSelectedArtistNodeId(null);
       navigation.navigate(COMMON_ROUTES.EVENT_DETAILS);
     };
 

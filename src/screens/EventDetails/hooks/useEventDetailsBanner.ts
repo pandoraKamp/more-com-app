@@ -31,7 +31,11 @@ export const useEventDetailsBanner = (bannerUrl: string | undefined, scrollY: An
   const insets = useSafeAreaInsets();
   const [isDarkImage, setIsDarkImage] = useState(true);
 
-  const bannerImageUrl = bannerUrl ? `${Config.BASE_URL_HOME}/${bannerUrl}` : null;
+  const bannerImageUrl = bannerUrl
+    ? bannerUrl.startsWith('http')
+      ? bannerUrl
+      : `${Config.BASE_URL_HOME}/${bannerUrl.replace(/^\/+/, '')}`
+    : null;
   const bannerHeight = BANNER_HEIGHT_BASE + insets.top;
 
   useEffect(() => {

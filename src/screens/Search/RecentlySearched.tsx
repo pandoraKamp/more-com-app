@@ -125,30 +125,34 @@ const RecentlySearched = () => {
     setRecentlySearchedEvents,
     setRecentlySearchedArtists,
   } = useEventStore();
+  const { setSelectedEventGroupCode, setSelectedEntityType, setSelectedArtistNodeId } = useEventStore();
   const { width: screenWidth } = Dimensions.get('window');
   const placeholderImage = require('../../../assets/images/placeholder.png');
   const placeholder_location_image = require('../../../assets/images/location_placeholder.png');
   const placeholder_artist_image = require('../../../assets/images/artist_placeholder.png');
   const navigation = useNavigation();
   const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
-  const { setSelectedEventGroupCode } = useEventStore();
   const filteredEvents = useMemo(
     () => recentlySearchedEvents.filter((eventId: string) => events.ids.includes(eventId)),
     [recentlySearchedEvents, events],
   );
 
   const handleNavigateToEvent = useCallback(
-    (url: string) => {
+    (code: string, url: string) => {
       setCurrentUrl(`${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${url}`);
+      setSelectedEventGroupCode(code);
+      setSelectedEntityType('event');
+      setSelectedArtistNodeId(null);
       navigation.navigate(COMMON_ROUTES.EVENT_DETAILS);
     },
     [selectedCountry, selectedLanguage],
   );
 
   const handleNavigateToVenueOrArtist = useCallback((code: string, url: string) => {
-        setCurrentUrl(`${Config.MINI_SITE_URL}${url}`);
+    setCurrentUrl(`${Config.MINI_SITE_URL}${url}`);
     setSelectedEventGroupCode(code);
-    navigation.navigate('EventDetails');
+    setSelectedEntityType('artist');
+    navigation.navigate(COMMON_ROUTES.EVENT_DETAILS);
   }, []);
 
   const handleDelete = useCallback(
@@ -186,7 +190,7 @@ const RecentlySearched = () => {
             handleDelete(item);
           }}
         >
-          <Pressable style={styles.swipeableCard} onPress={() => handleNavigateToEvent(url)}>
+          <Pressable style={styles.swipeableCard} onPress={() => handleNavigateToEvent(event.code, url)}>
             <FastImage source={{ uri: event?.imageUrl }} style={styles.image} defaultSource={placeholderImage} />
             <Spacer spacing={8} horizontal />
             <View>
@@ -276,6 +280,8 @@ const RecentlySearched = () => {
           <Pressable
             style={styles.swipeableCard}
             onPress={() => {
+              setSelectedEntityType('artist');
+              setSelectedArtistNodeId(artist.resultId);
               handleNavigateToVenueOrArtist(artist.code, url);
             }}
           >

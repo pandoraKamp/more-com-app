@@ -15,6 +15,7 @@ import { Theme } from '@theme';
 type EventDetailsInfoProps = {
   bannerUrl?: string;
   bannerImageUrl?: string;
+  bannerHeight?: number;
   title?: string;
   subtitle?: string;
   venue?: string;

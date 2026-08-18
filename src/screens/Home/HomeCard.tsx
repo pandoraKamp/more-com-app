@@ -31,7 +31,7 @@ const CARD_HEIGHT = 237;
 
 const HomeCard = (props: HomeCardProps) => {
   const { id, code, imageUrl, title, dates, venue, isFavorite, isLoading, url, onPressHeart, onBannerClick } = props;
-  const { venues, setSelectedEventGroupCode } = useEventStore();
+  const { venues, setSelectedEventGroupCode, setSelectedEntityType, setSelectedArtistNodeId } = useEventStore();
   const { fontScale, selectedLanguage, setCurrentUrl } = useUserStore();
   const navigation = useNavigation();
   const placeholderImage = require('../../../assets/images/placeholder.png');
@@ -43,6 +43,8 @@ const HomeCard = (props: HomeCardProps) => {
     }
     setCurrentUrl(url);
     setSelectedEventGroupCode(code);
+    setSelectedEntityType('event');
+    setSelectedArtistNodeId(null);
     navigation.navigate(COMMON_ROUTES.EVENT_DETAILS);
   };
 

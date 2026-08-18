@@ -54,7 +54,7 @@ const GenericCard = (props: GenericCardProps) => {
     containerHeight = 88,
     onBannerClick,
   } = props;
-  const { venues, setSelectedEventGroupCode } = useEventStore();
+  const { venues, setSelectedEventGroupCode, setSelectedEntityType, setSelectedArtistNodeId } = useEventStore();
   const { isAuthenticated } = useAuthStore();
   const { fontScale, setCurrentUrl, selectedLanguage } = useUserStore();
   const { width: screenWidth } = Dimensions.get('window');
@@ -112,6 +112,8 @@ const GenericCard = (props: GenericCardProps) => {
     }
     setCurrentUrl(url);
     setSelectedEventGroupCode(code);
+    setSelectedEntityType('event');
+    setSelectedArtistNodeId(null);
     navigation.navigate(COMMON_ROUTES.EVENT_DETAILS);
   };
 
