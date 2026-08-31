@@ -64,10 +64,13 @@ const HomeCarousel = (props) => {
   const handleProgressChange = useCallback(
     (_: number, absoluteIndex: number) => {
       const snapped = Math.round(absoluteIndex) % video_ids.length;
+      const isSettled = Math.abs(absoluteIndex - Math.round(absoluteIndex)) < 0.01;
       if (snapped !== currentIndexRef.current) {
         currentIndexRef.current = snapped;
-        isTransitioning.current = false;
         setCurrentIndex(snapped);
+      }
+      if (isSettled) {
+        isTransitioning.current = false;
       }
     },
     [video_ids.length],
