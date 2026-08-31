@@ -1,0 +1,46 @@
+import { useWindowDimensions } from 'react-native';
+import RenderHTML, {
+  RenderHTMLProps,
+  defaultHTMLElementModels,
+  HTMLContentModel,
+} from 'react-native-render-html';
+
+import { Theme } from '@theme';
+
+const customHTMLElementModels = {
+  p: defaultHTMLElementModels.p.extend({ contentModel: HTMLContentModel.block }),
+};
+
+type HTMLTextProps = {
+  html: string;
+  baseStyle?: RenderHTMLProps['baseStyle'];
+  tagsStyles?: RenderHTMLProps['tagsStyles'];
+};
+
+const HTMLText = ({ html, baseStyle, tagsStyles }: HTMLTextProps) => {
+  const { width } = useWindowDimensions();
+
+  return (
+    <RenderHTML
+      contentWidth={width - 32}
+      enableExperimentalMarginCollapsing
+      source={{ html }}
+      customHTMLElementModels={customHTMLElementModels}
+      baseStyle={{
+        color: Theme.colors.darkBlue[900],
+        fontFamily: Theme.fonts.fontFamily.normal,
+        fontSize: Theme.fonts.fontSize.body2,
+        ...baseStyle,
+      }}
+      tagsStyles={{
+        p: { marginTop: 0, marginBottom: 12 },
+        body: { margin: 0, padding: 0 },
+        hr: { backgroundColor: Theme.colors.grey[600], height: 0.5, marginVertical: 24 },
+        ...tagsStyles,
+      }}
+      systemFonts={[Theme.fonts.fontFamily.normal, Theme.fonts.fontFamily.semibold]}
+    />
+  );
+};
+
+export default HTMLText;

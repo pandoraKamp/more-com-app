@@ -1,6 +1,6 @@
-import { Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useRef } from 'react';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import RenderHTML from 'react-native-render-html';
 import { useT } from '@transifex/react';
 import Config from 'react-native-config';
 import { BlurView } from '@react-native-community/blur';
@@ -9,6 +9,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import Spacer from '@components/Spacer';
 import OrderListItemRow from '@screens/Orders/OrderListItemRow';
+import { BottomSheetRef } from '@components/BottomSheet';
+import HTMLText from '@components/HTMLText';
+import EventDescriptionSheet from './EventDescriptionSheet';
 
 import { Theme } from '@theme';
 
@@ -39,9 +42,9 @@ const EventDetailsInfo = ({
   description,
   onContentHeight,
 }: EventDetailsInfoProps) => {
-  const { width } = useWindowDimensions();
   const { top } = useSafeAreaInsets();
   const t = useT();
+  const descriptionSheetRef = useRef<BottomSheetRef>(null);
   const bannerImage = bannerUrl
     ? bannerUrl.startsWith('http')
       ? bannerUrl
@@ -78,11 +81,7 @@ const EventDetailsInfo = ({
         onLayout={(e) => onContentHeight?.(top + 60 + e.nativeEvent.layout.height)}
       >
         {bannerImage ? (
-          <FastImage
-            source={{ uri: bannerImage }}
-            style={styles.banner}
-            resizeMode={FastImage.resizeMode.cover}
-          />
+          <FastImage source={{ uri: bannerImage }} style={styles.banner} resizeMode={FastImage.resizeMode.cover} />
         ) : (
           <View style={[styles.banner, styles.bannerPlaceholder]} />
         )}
@@ -99,24 +98,15 @@ const EventDetailsInfo = ({
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionHeaderText}>{t('Description')}</Text>
         </View>
-        <View>
-          <RenderHTML
-            contentWidth={width - 32}
-            enableExperimentalMarginCollapsing
-            source={{ html: description ?? '' }}
-            baseStyle={{
-              color: Theme.colors.darkBlue[900],
-              fontFamily: Theme.fonts.fontFamily.normal,
-              fontSize: Theme.fonts.fontSize.body2,
-            }}
-            tagsStyles={{
-              p: { marginTop: 0, marginBottom: 12 },
-              body: { margin: 0, padding: 0 },
-            }}
-            systemFonts={[Theme.fonts.fontFamily.normal, Theme.fonts.fontFamily.semibold]}
-          />
+        <View style={styles.descriptionClip}>
+          <HTMLText html={description ?? ''} />
         </View>
+        <Spacer spacing={8} />
+        <Pressable onPress={() => descriptionSheetRef.current?.show()}>
+          {({ pressed }) => <Text style={pressed ? styles.pressedText : styles.pressableText}>{t('See more')}</Text>}
+        </Pressable>
       </View>
+      <EventDescriptionSheet ref={descriptionSheetRef} description={description} />
     </>
   );
 };
@@ -140,6 +130,22 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body1,
     fontFamily: Theme.fonts.fontFamily.extrabold,
     color: Theme.colors.darkBlue[900],
+  },
+  pressedText: {
+    color: Theme.colors.purple[900],
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontSize: Theme.fonts.fontSize.body2,
+    lineHeight: 16,
+  },
+  pressableText: {
+    color: Theme.colors.purple[500],
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontSize: Theme.fonts.fontSize.body2,
+    lineHeight: 16,
+  },
+  descriptionClip: {
+    height: 396,
+    overflow: 'hidden',
   },
 });
 
