@@ -22,6 +22,7 @@ export interface MappedEventContent {
   isStreaming: boolean;
   allowCancel: boolean;
   allowUpdate: boolean;
+  cancellationPolicy: number;
   category: string;
   playDate: string;
   playVenue: string;
@@ -48,6 +49,7 @@ export function mapEventContent(raw: EventContent): MappedEventContent {
     isStreaming: raw.isStreaming ?? false,
     allowCancel: raw.cancellationPolicy?.cancellationsAllowed ?? false,
     allowUpdate: raw.cancellationPolicy?.reIssueAllowed ?? false,
+    cancellationPolicy: raw.cancellationPolicy?.allowCancel ?? 0,
     category: raw.header?.category ?? '',
     playDate: raw.header?.playDate ?? '',
     playVenue: raw.header?.playVenue ?? '',
@@ -65,6 +67,11 @@ export interface MappedEventDate {
   date: string;
   time: string;
   duration: number | null;
+  intermission: number;
+  accessibility: number;
+  accessInfo: string;
+  venueMapUrl: string;
+  isStreaming: boolean;
   venue: {
     id: string;
     name: string;
@@ -85,6 +92,11 @@ export function mapEventDate(raw: EventDate): MappedEventDate {
     date: raw.date,
     time: raw.time,
     duration: raw.duration || null,
+    intermission: raw.intermission ?? 0,
+    accessibility: raw.accessibility ?? 0,
+    accessInfo: raw.accessInfo ?? '',
+    venueMapUrl: raw.venueMapUrl ?? '',
+    isStreaming: raw.isStreaming ?? false,
     venue: {
       id: raw.venueId,
       name: raw.venueName,

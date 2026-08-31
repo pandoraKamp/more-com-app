@@ -12,6 +12,7 @@ import OrderListItemRow from '@screens/Orders/OrderListItemRow';
 import { BottomSheetRef } from '@components/BottomSheet';
 import HTMLText from '@components/HTMLText';
 import EventDescriptionSheet from './EventDescriptionSheet';
+import EventInfoSections from './EventInfoSections';
 
 import { Theme } from '@theme';
 
@@ -105,6 +106,8 @@ const EventDetailsInfo = ({
         <Pressable onPress={() => descriptionSheetRef.current?.show()}>
           {({ pressed }) => <Text style={pressed ? styles.pressedText : styles.pressableText}>{t('See more')}</Text>}
         </Pressable>
+        <Spacer spacing={24} />
+        <EventInfoSections />
       </View>
       <EventDescriptionSheet ref={descriptionSheetRef} description={description} />
     </>

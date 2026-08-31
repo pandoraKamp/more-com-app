@@ -73,10 +73,13 @@ export interface EventDate {
   hasSeats: boolean;
   duration: number;
   intermission: number;
-  accessibility: string;
+  accessibility: number;
+  accessInfo: string;
+  venueMapUrl: string;
+  isStreaming: boolean;
   producerId: string;
   producerName: string;
-  cancellationPolicy: string;
+  cancellationPolicy: number;
   allowCancel: boolean;
   allowUpdate: boolean;
 }
