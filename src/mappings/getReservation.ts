@@ -187,6 +187,7 @@ export const mapReservationData = (raw: any): ReservationData => ({
     address: raw.venue?.address || raw.Venue?.Address,
   },
   playTitle: raw.playTitle || raw.PlayTitle || '',
+  playType: raw.playType || raw.PlayType || null,
   eventDate: raw.eventDate || raw.EventDate || '',
   playUrl: raw.playUrl || raw.PlayUrl || '',
   eventImage:

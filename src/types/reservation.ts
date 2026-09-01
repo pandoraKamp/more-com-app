@@ -145,6 +145,7 @@ export type ReservationData = {
   currency: string;
   venue: ReservationVenue;
   playTitle: string;
+  playType: string | null;
   eventDate: string;
   playUrl: string;
   eventImage: { imageUrl: string } | null;

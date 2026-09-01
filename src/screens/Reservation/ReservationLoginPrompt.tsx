@@ -22,7 +22,8 @@ const ReservationLoginPrompt = forwardRef<BottomSheetRef, ReservationLoginPrompt
   const t = useT();
   const { onPrimaryPress, onSecondaryPress } = props;
   const producer = useReservationStore((state) => state.reservationData?.producer?.id);
-  const isOlympiacos = producer === PRODUCER_ID_OLYMPIACOS;
+  const playType = useReservationStore((state) => state.reservationData?.playType);
+  const isOlympiacos = producer === PRODUCER_ID_OLYMPIACOS && playType && playType === 'sports';
 
   return (
     <BottomSheet
