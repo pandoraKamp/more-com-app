@@ -1,5 +1,5 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { StyleSheet, Pressable } from 'react-native';
+import { StyleSheet, Pressable, GestureResponderEvent } from 'react-native';
 import { ResizeMode, Video, VideoRef } from 'react-native-video';
 
 import CarouselItemSkeleton from './CarouselItemSkeleton';
@@ -11,21 +11,45 @@ type VideoSlideProps = {
   tileWidth: number;
   onPress: () => void;
   onEnd: () => void;
+  isTransitioning: React.RefObject<boolean>;
 };
 
-const VideoSlide = React.memo(({ source, isActive, isFocused, tileWidth, onPress, onEnd }: VideoSlideProps) => {
+const SWIPE_THRESHOLD = 8;
+
+const VideoSlide = React.memo(({ source, isActive, isFocused, tileWidth, onPress, onEnd, isTransitioning }: VideoSlideProps) => {
   const videoRef = useRef<VideoRef>(null);
   const [ready, setReady] = useState(false);
+  const pressStartX = useRef<number>(0);
+  const didSwipe = useRef(false);
 
   const handleEnd = useCallback(() => {
     videoRef.current?.seek(0);
     onEnd();
   }, [onEnd]);
 
+  const handlePressIn = useCallback((e: GestureResponderEvent) => {
+    pressStartX.current = e.nativeEvent.pageX;
+    didSwipe.current = false;
+  }, []);
+
+  const handlePressOut = useCallback((e: GestureResponderEvent) => {
+    if (Math.abs(e.nativeEvent.pageX - pressStartX.current) > SWIPE_THRESHOLD) {
+      didSwipe.current = true;
+    }
+  }, []);
+
+  const handlePress = useCallback(() => {
+    if (!didSwipe.current && !isTransitioning.current) {
+      onPress();
+    }
+  }, [onPress, isTransitioning]);
+
   return (
     <Pressable
       style={({ pressed }) => [styles.tile, { width: tileWidth }, pressed && { opacity: 0.6 }]}
-      onPress={onPress}
+      onPressIn={handlePressIn}
+      onPressOut={handlePressOut}
+      onPress={handlePress}
     >
       <Video
         ref={videoRef}

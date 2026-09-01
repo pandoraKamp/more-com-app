@@ -94,6 +94,7 @@ const HomeCarousel = (props) => {
           tileWidth={screenWidth - 32}
           onPress={video?.onPress ?? (() => {})}
           onEnd={() => handleVideoEnd(index)}
+          isTransitioning={isTransitioning}
         />
       );
     },
