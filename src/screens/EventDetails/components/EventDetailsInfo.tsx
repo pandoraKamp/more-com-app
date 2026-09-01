@@ -13,6 +13,7 @@ import { BottomSheetRef } from '@components/BottomSheet';
 import HTMLText from '@components/HTMLText';
 import EventDescriptionSheet from './EventDescriptionSheet';
 import EventInfoSections from './EventInfoSections';
+import MediaSection from './MediaSection';
 
 import { Theme } from '@theme';
 
@@ -66,7 +67,7 @@ const EventDetailsInfo = ({
             resizeMode={FastImage.resizeMode.cover}
           />
           <BlurView
-            blurType={Platform.OS === 'ios' ? 'regular' : 'light'}
+            blurType={Platform.OS === 'ios' ? 'dark' : 'light'}
             blurAmount={10}
             reducedTransparencyFallbackColor="white"
             style={StyleSheet.absoluteFillObject}
@@ -78,7 +79,7 @@ const EventDetailsInfo = ({
         </View>
       )}
       <View
-        style={{ paddingHorizontal: 16, position: 'absolute', top: top + 60 }}
+        style={{ paddingHorizontal: 16, position: 'absolute', top: top + 60, left: 0, right: 0 }}
         onLayout={(e) => onContentHeight?.(top + 60 + e.nativeEvent.layout.height)}
       >
         {bannerImage ? (
@@ -108,6 +109,7 @@ const EventDetailsInfo = ({
         </Pressable>
         <Spacer spacing={24} />
         <EventInfoSections />
+        <MediaSection />
       </View>
       <EventDescriptionSheet ref={descriptionSheetRef} description={description} />
     </>

@@ -10,6 +10,7 @@ import { useAuthStore } from '@store';
 // screens
 import OrderHistory from '@screens/Orders/OrderHistory';
 import EventDetailsScreen from '@screens/EventDetails/EventDetailsScreen';
+import EventMediaScreen from '@screens/EventDetails/EventMediaScreen';
 import ReservationScreen from '@screens/Reservation/ReservationScreen';
 import SmartCheckoutScreen from '@screens/SmartCheckout/SmartCheckoutScreen';
 import OrderDetailsScreen from '@screens/OrderDetails/OrderDetailsScreen';
@@ -66,6 +67,7 @@ export default function OrdersStack() {
           headerShown: false,
         }}
       />
+      <Stack.Screen name={COMMON_ROUTES.EVENT_MEDIA} component={EventMediaScreen} options={{ animation: 'none' }} />
     </AuthenticatedNavigator>
   );
 }

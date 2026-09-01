@@ -13,6 +13,7 @@ export const TAB_ROUTES = {
 
 export const COMMON_ROUTES = {
   EVENT_DETAILS: 'EventDetails',
+  EVENT_MEDIA: 'EventMediaScreen',
   ORDER_DETAILS: 'OrderDetailsScreen',
 };
 

@@ -58,6 +58,7 @@ export interface EventContent {
   isStreaming: boolean;
   playTitle2Text: string;
   documentType: string;
+  nodeAliasPath: string;
 }
 
 export interface EventDate {
@@ -85,9 +86,9 @@ export interface EventDate {
 }
 
 export interface EventMediaItem {
-  url: string;
+  src: string;
+  title: string;
   type: string;
-  thumbnailUrl?: string;
 }
 
 export interface EventOrganizer {

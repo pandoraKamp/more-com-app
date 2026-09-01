@@ -16,6 +16,7 @@ import LocationSearchScreen from '@screens/Search/LocationSearchScreen';
 import RegionScreen from '@screens/Search/RegionScreen';
 import VenueScreen from '@screens/Search/VenueScreen';
 import SearchScreen from '@screens/Search/SearchScreen';
+import EventMediaScreen from '@screens/EventDetails/EventMediaScreen';
 
 import { PROFILE_ROUTES, RESERVATION_ROUTES, HOME_ROUTES, COMMON_ROUTES, SEARCH_ROUTES } from '../constants/routes';
 import { SORTING_VALUES } from '../constants/search';
@@ -68,6 +69,7 @@ const HomeStack = () => {
         <Stack.Screen name={SEARCH_ROUTES.REGION_SCREEN} component={RegionScreen} options={{ animation: 'none' }} />
         <Stack.Screen name={SEARCH_ROUTES.VENUE_SCREEN} component={VenueScreen} options={{ animation: 'none' }} />
         <Stack.Screen name={SEARCH_ROUTES.SEARCH_SCREEN} component={SearchScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={COMMON_ROUTES.EVENT_MEDIA} component={EventMediaScreen} options={{ animation: 'none' }} />
       </Stack.Navigator>
     </FormProvider>
   );

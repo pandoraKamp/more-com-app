@@ -23,6 +23,7 @@ export interface MappedEventContent {
   allowCancel: boolean;
   allowUpdate: boolean;
   cancellationPolicy: number;
+  nodeAliasPath: string;
   category: string;
   playDate: string;
   playVenue: string;
@@ -50,6 +51,7 @@ export function mapEventContent(raw: EventContent): MappedEventContent {
     allowCancel: raw.cancellationPolicy?.cancellationsAllowed ?? false,
     allowUpdate: raw.cancellationPolicy?.reIssueAllowed ?? false,
     cancellationPolicy: raw.cancellationPolicy?.allowCancel ?? 0,
+    nodeAliasPath: raw.nodeAliasPath ?? '',
     category: raw.header?.category ?? '',
     playDate: raw.header?.playDate ?? '',
     playVenue: raw.header?.playVenue ?? '',
@@ -118,20 +120,26 @@ export function mapEventDates(raw: EventDate[]): MappedEventDate[] {
 // ─── Media ────────────────────────────────────────────────────────────────────
 
 export interface MappedEventMedia {
-  images: { url: string; thumbnailUrl: string | null }[];
-  videos: { url: string; thumbnailUrl: string | null }[];
+  images: { url: string }[];
+  videos: { url: string; thumbnailUrl: string }[];
 }
+
+const IMAGE_EXTENSIONS = /\.(jpg|jpeg|png|gif)$/i;
+
+const getYoutubeThumbnail = (url: string): string => {
+  const match = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&?/]+)/);
+  return match ? `https://img.youtube.com/vi/${match[1]}/hqdefault.jpg` : '';
+};
 
 export function mapEventMedia(raw: EventMediaItem[]): MappedEventMedia {
   const images: MappedEventMedia['images'] = [];
   const videos: MappedEventMedia['videos'] = [];
 
   for (const item of raw) {
-    const entry = { url: item.url, thumbnailUrl: item.thumbnailUrl ?? null };
-    if (item.type === 'video' || item.type === 'youtube') {
-      videos.push(entry);
-    } else {
-      images.push(entry);
+    if (item.title === 'photo' || IMAGE_EXTENSIONS.test(item.src)) {
+      images.push({ url: item.src });
+    } else if (item.type === 'iframe') {
+      videos.push({ url: item.src, thumbnailUrl: getYoutubeThumbnail(item.src) });
     }
   }
 
