@@ -1,6 +1,6 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { StyleSheet, Pressable, GestureResponderEvent } from 'react-native';
-import { ResizeMode, Video, VideoRef } from 'react-native-video';
+import { Platform, StyleSheet, Pressable, GestureResponderEvent } from 'react-native';
+import { ResizeMode, Video, VideoRef, ViewType } from 'react-native-video';
 
 import CarouselItemSkeleton from './CarouselItemSkeleton';
 
@@ -60,8 +60,11 @@ const VideoSlide = React.memo(({ source, isActive, isFocused, tileWidth, onPress
         muted
         paused={!isActive || !isFocused}
         playInBackground={false}
+        disableFocus
+        viewType={Platform.OS === 'android' ? ViewType.TEXTURE : undefined}
         onEnd={handleEnd}
         onReadyForDisplay={() => setReady(true)}
+        onLoad={() => setReady(true)}
       />
       {!ready && (
        <CarouselItemSkeleton />

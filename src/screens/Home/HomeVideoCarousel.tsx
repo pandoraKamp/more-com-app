@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState, useMemo } from 'react';
+import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react';
 import { useWindowDimensions } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
@@ -18,7 +18,7 @@ const HomeCarousel = (props) => {
   const { width: screenWidth } = useWindowDimensions();
   const setSelectedCategory = useEventStore()?.setSelectedCategory;
   const selectedLanguage = useUserStore((state) => state.selectedLanguage);
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [currentIndex, setCurrentIndex] = useState(-1);
   const isFocused = useIsFocused();
 
   const handleNavigateToCategory = useCallback((categoryId: string) => {
@@ -60,6 +60,12 @@ const HomeCarousel = (props) => {
 
   const currentIndexRef = useRef(0);
   const isTransitioning = useRef(false);
+
+  // Trigger a paused→playing transition for the first slide on Android
+  useEffect(() => {
+    const id = setTimeout(() => setCurrentIndex(0), 0);
+    return () => clearTimeout(id);
+  }, []);
 
   const handleProgressChange = useCallback(
     (_: number, absoluteIndex: number) => {

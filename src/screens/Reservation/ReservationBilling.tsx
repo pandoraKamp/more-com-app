@@ -201,7 +201,7 @@ const ReservationBilling = () => {
               {isGreekCompany
                 ? t('Enter your VAT number to auto-fill your company details.')
                 : t('Enter your company details manually.')}{' '}
-              <Text style={styles.toggleLink} onPress={handleCompanyTypeToggle}>
+              <Text style={styles.toggleLink} onPress={handleCompanyTypeToggle} suppressHighlighting>
                 {isGreekCompany ? t('Not a Greek company?') : t('Greek company?')}
               </Text>
             </Text>

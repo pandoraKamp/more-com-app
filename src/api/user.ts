@@ -42,6 +42,8 @@ export const updateUser = async (user?: Partial<User>, imageUri?: string) => {
     LastName: user?.lastName ?? '',
     update_Phonenumber: user?.phonenumber !== undefined,
     Phonenumber: user?.phonenumber ?? '',
+    update_Email: user?.email !== undefined,
+    Email: user?.email ?? '',
     update_BirthDate: user?.birthDate !== undefined,
     BirthDate: user?.birthDate ?? '',
     update_Locale: user?.locale !== undefined,

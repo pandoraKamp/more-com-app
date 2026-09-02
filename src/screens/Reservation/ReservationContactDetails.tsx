@@ -61,6 +61,11 @@ const ReservationContactDetails = () => {
     control,
     rules: { required: requiredMsg },
   });
+  const { field: emailField, fieldState: emailState } = useController<ReservationFormValues>({
+    name: 'email',
+    control,
+    rules: { required: requiredMsg },
+  });
   const onPress = () => {
     setShouldUpdateUserMobile(!isSelected);
     setSelected((prev) => !prev);
@@ -74,8 +79,8 @@ const ReservationContactDetails = () => {
   if (!isAuthenticated) {
     return <GuestContactForm />;
   }
-
-  if (!number || (number && number.length <= 2)) {
+console.log(emailAddress)
+  if (!number || (number && number.length <= 2) || (!emailAddress && emailAddress !== '')) {
     // Handle the case of no phone number
     return (
       <View style={styles.container}>
@@ -107,7 +112,17 @@ const ReservationContactDetails = () => {
           />
         </RegisteredFieldView>
         <Spacer spacing={16} />
-        <CustomField label={t('Email')} value={emailAddress} isDisabled />
+        <RegisteredFieldView fieldName="email">
+          <CustomField
+            label={t('Email')}
+            value={emailField.value as string}
+            onChangeText={emailField.onChange}
+            onBlur={emailField.onBlur}
+            isDisabled={!!emailAddress}
+            autoComplete="email"
+            helperText={emailState.error?.message}
+          />
+        </RegisteredFieldView>
         <Spacer spacing={16} />
         <RegisteredFieldView fieldName="phonenumber">
           <PhoneField

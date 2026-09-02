@@ -93,15 +93,10 @@ const ReservationDonations = () => {
   const handleBlur = () => {
     if (editingValue === null) return;
     const parsed = editingValue.trim() === '' ? 0 : toNumber(editingValue);
-    setDonationAmount(parsed);
+    const clamped = Math.min(Math.max(parsed, minAmount), maxAmount);
+    setDonationAmount(clamped);
     setEditingValue(null);
-    if (parsed < minAmount || parsed > maxAmount) {
-      setErrorText(
-        `${t('Donation amount must be between ')}${formatValue(minAmount)}${t(' and ')}${formatValue(maxAmount)}`,
-      );
-    } else {
-      setErrorText('');
-    }
+    setErrorText('');
   };
 
   const showImage = !!donationCampaign.donationImageUrl && !imgError;

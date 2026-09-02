@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Video, { ResizeMode } from 'react-native-video';
+import React, { useCallback, useState } from 'react';
+import { Platform, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import Video, { ResizeMode, ViewType } from 'react-native-video';
 import FastImage from 'react-native-fast-image';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
@@ -21,6 +22,13 @@ const SearchTile = React.memo(({ tile, onPress }: SearchTileProps) => {
   const tileWidth = (screenWidth - 32 - 8) / 2;
   const [imageError, setImageError] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
+  const [imageLoaded, setImageLoaded] = useState(false);
+  const [focused, setFocused] = useState(true);
+
+  useFocusEffect(useCallback(() => {
+    setFocused(true);
+    return () => setFocused(false);
+  }, []));
 
   return (
     <Pressable
@@ -29,30 +37,42 @@ const SearchTile = React.memo(({ tile, onPress }: SearchTileProps) => {
     >
       {tile?.videoUrl ? (
         <>
-          {!videoReady && (
-            <SkeletonContent
-              isLoading={true}
-              boneColor={Theme.colors.grey[600]}
-              layout={[{ key: 'tile', width: tileWidth, height: 100, borderRadius: 8 }]}
-              containerStyle={[styles.skeleton, { width: tileWidth }]}
-            />
-          )}
           <Video
             source={{ uri: tile?.videoUrl }}
-            style={[styles.video, { width: tileWidth }, !videoReady && styles.hidden]}
+            style={[styles.video, { width: tileWidth }]}
             resizeMode={ResizeMode.COVER}
             repeat
             muted
-            paused={false}
-            playInBackground
+            paused={!focused}
+            disableFocus
+            viewType={Platform.OS === 'android' ? ViewType.TEXTURE : undefined}
             onReadyForDisplay={() => setVideoReady(true)}
+            onLoad={() => setVideoReady(true)}
           />
+          {!videoReady && (
+            <>
+              <FastImage
+                source={{ uri: tile?.imageUrl }}
+                style={[styles.overlay, { width: tileWidth }]}
+                resizeMode={FastImage.resizeMode.cover}
+                onLoad={() => setImageLoaded(true)}
+              />
+              {!imageLoaded && (
+                <SkeletonContent
+                  isLoading={true}
+                  boneColor={Theme.colors.grey[600]}
+                  layout={[{ key: 'tile', width: tileWidth, height: 100, borderRadius: 8 }]}
+                  containerStyle={{ ...styles.skeleton, width: tileWidth }}
+                />
+              )}
+            </>
+          )}
         </>
       ) : (
         <FastImage
           source={imageError ? placeholderImage : { uri: tile?.imageUrl }}
           style={[styles.video, { width: tileWidth }]}
-          resizeMode={ResizeMode.COVER}
+          resizeMode={FastImage.resizeMode.cover}
           onError={() => setImageError(true)}
         />
       )}
@@ -72,12 +92,15 @@ const styles = StyleSheet.create({
   video: {
     height: 100,
   },
+  overlay: {
+    height: 100,
+    position: 'absolute',
+    top: 0,
+    left: 0,
+  },
   skeleton: {
     height: 100,
     backgroundColor: '#2a2a2a',
     position: 'absolute',
-  },
-  hidden: {
-    opacity: 0,
   },
 });

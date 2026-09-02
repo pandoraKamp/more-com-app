@@ -40,7 +40,7 @@ const ReservationProductsUpdatedSheet = ({ visible, onDismiss }: Props) => {
         {t('Some products that are no longer available were automatically removed from your reservation. Please review the selected products before proceeding.')}
       </Text>
       <Spacer spacing={32} />
-      <PrimaryButton primaryLabel={t('Continue')} onPress={() => ref.current?.hide()} />
+      <PrimaryButton primaryLabel={t('Continue_reservation')} onPress={() => ref.current?.hide()} />
     </BottomSheet>
   );
 };
