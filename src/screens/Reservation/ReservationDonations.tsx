@@ -54,22 +54,28 @@ const ReservationDonations = () => {
   const disabledPlus = toNumber(fieldValue) >= parseFloat(maxAmount.toFixed(2));
   const disabledMinus = toNumber(fieldValue) <= parseFloat(minAmount.toFixed(2));
 
-  const handleIncrement = () => {
-    setDonationAmount(amountFromStore + stepAmount);
-    setEditingValue(null);
-    setErrorText('');
-    if (amountFromStore + stepAmount > maxAmount) {
+  const validateAndSetError = (amount: number) => {
+    if (amount < minAmount || amount > maxAmount) {
       setErrorText(
         `${t('Donation amount must be between ')}${formatValue(minAmount)}${t(' and ')}${formatValue(maxAmount)}`,
       );
+    } else {
+      setErrorText('');
     }
+  };
+
+  const handleIncrement = () => {
+    const amount = amountFromStore + stepAmount;
+    setDonationAmount(amount);
+    setEditingValue(null);
+    validateAndSetError(amount);
   };
 
   const handleDecrement = () => {
     const amount = amountFromStore - stepAmount < minAmount ? minAmount : amountFromStore - stepAmount;
     setDonationAmount(amount);
     setEditingValue(null);
-    setErrorText('');
+    validateAndSetError(amount);
   };
 
   const handleInputChange = (text: string) => {
