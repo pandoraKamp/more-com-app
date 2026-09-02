@@ -136,7 +136,7 @@ const createStyles = (helperText?: string) =>
     helper: {
       color: Theme.colors.red[500],
       fontFamily: Theme.fonts.fontFamily.normal,
-      fontSize: Theme.fonts.fontSize.caption,
+      fontSize: Theme.fonts.fontSize.overline,
     },
   });
 
