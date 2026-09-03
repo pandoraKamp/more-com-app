@@ -37,6 +37,8 @@ const ReservationEventDetails = () => {
   const playUrl = useReservationStore((state) => state.reservationData?.playUrl);
   const ticketNo = useReservationStore((state) => state.reservationData?.tickets?.length);
   const setCurrentUrl = useUserStore((state) => state.setCurrentUrl);
+  const selectedCountry = useUserStore((state) => state.selectedCountry);
+  const selectedLanguage = useUserStore((state) => state.selectedLanguage?.code);
 
   const handlePress = () => {
     if (playUrl) promptRef.current?.show();
@@ -48,7 +50,7 @@ const ReservationEventDetails = () => {
 
   const onLeaveReservation = () => {
     promptRef.current?.hide();
-    setCurrentUrl(`${Config.MINI_SITE_URL}${playUrl}`);
+    setCurrentUrl(`${Config.MINI_SITE_URL}/${selectedCountry?.toLowerCase()}-${selectedLanguage}${playUrl}`);
     navigation.dispatch(StackActions.push(COMMON_ROUTES.EVENT_DETAILS));
   };
   const formatDate = (date: string, format: string) => dayjs(date).locale(language).format(format);
