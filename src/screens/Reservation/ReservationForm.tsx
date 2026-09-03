@@ -30,23 +30,6 @@ const ReservationForm = ({ summaryRef }: ReservationFormProps) => {
   const { scrollViewRef, ticketInfoRef, scrollToFirstError } = useScrollToFirstError();
   const { onScrollBeginDrag, onScrollEndDrag, onScroll } = useKeyboardScrollLock(scrollViewRef);
   const isExpired = useReservationStore((state) => state.isExpired);
-  const reservationId = useReservationStore((state) => state.reservationId ?? state.reservationData?.reservationId);
-  const refreshReservationData = useReservationStore((state) => state.refreshReservationData);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-
-  const handleRefresh = useCallback(async () => {
-    if (!reservationId) return;
-    setIsRefreshing(true);
-    try {
-      const response = await getReservation(reservationId);
-      const raw = (response as any).data ?? response;
-      const data = mapReservationData(raw);
-      const freshProducts = mapReservationProducts(raw.products ?? raw.Products ?? []);
-      refreshReservationData(data, freshProducts);
-    } finally {
-      setIsRefreshing(false);
-    }
-  }, [reservationId, refreshReservationData]);
 
   return (
     <View style={styles.container}>

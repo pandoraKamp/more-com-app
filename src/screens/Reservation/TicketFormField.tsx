@@ -60,7 +60,7 @@ const TicketFormField = ({
   const producerId = useReservationStore((state) => state.reservationData?.producer?.id);
   const cities = useUserStore((state) => state.cities);
   const t = useT();
-  const { control, setValue } = useFormContext<ReservationFormValues>();
+  const { control, setValue, setError, clearErrors } = useFormContext<ReservationFormValues>();
 
   const fieldErrors = {
     invalidEmail: t('Invalid email address'),
@@ -95,6 +95,15 @@ const TicketFormField = ({
 
   const errorText = fieldState.error?.message ?? '';
 
+  const setEagerError = (value: string, certType?: string) => {
+    const error = validateTicketPersonField(field.ticketPersonMap, value, fieldErrors, certType, producerId);
+    if (error) {
+      setError(rhfField.name as any, { type: 'validate', message: error });
+    } else {
+      clearErrors(rhfField.name as any);
+    }
+  };
+
   const handleChange = (val: string | boolean) => {
     if (typeof val === 'string') {
       if (needsUppercaseTransform(field.ticketPersonMap)) {
@@ -103,12 +112,24 @@ const TicketFormField = ({
         // The transform is applied on blur instead.
         rhfField.onChange(val);
         onChange(val);
+        // Eagerly validate card/coupon format (wrong prefix or too long) using the raw value.
+        // The regexes are case-insensitive so this works before the on-blur uppercase transform.
+        if (val.length > 0 && shouldEagerValidate(field.ticketPersonMap, val)) {
+          setEagerError(val);
+        } else {
+          clearErrors(rhfField.name as any);
+        }
       } else {
         const transformed = transformTicketPersonInput(field.ticketPersonMap, val);
         rhfField.onChange(transformed);
         onChange(transformed);
-        if (shouldEagerValidate(field.ticketPersonMap, transformed)) {
-          rhfField.onBlur();
+        // Eagerly validate AMKA algorithm (exactly 11 digits but checksum fails).
+        if (field.ticketPersonMap === 'CertificationNumber') {
+          if (transformed.length > 0 && shouldEagerValidate(field.ticketPersonMap, transformed, certificateType)) {
+            setEagerError(transformed, certificateType);
+          } else {
+            clearErrors(rhfField.name as any);
+          }
         }
       }
     } else {
@@ -118,12 +139,22 @@ const TicketFormField = ({
   };
 
   const handleBlur = () => {
+    let currentValue = rhfField.value as string;
     if (needsUppercaseTransform(field.ticketPersonMap)) {
-      const transformed = transformTicketPersonInput(field.ticketPersonMap, rhfField.value as string);
+      const transformed = transformTicketPersonInput(field.ticketPersonMap, currentValue);
       setValue(rhfField.name, transformed as any);
       onChange(transformed);
+      currentValue = transformed;
     }
     rhfField.onBlur();
+    // On blur, validate format/algorithm for card and AMKA fields if the field has any value.
+    // shouldEagerValidate is only for mid-typing feedback (e.g. exactly 11 digits for AMKA).
+    const isEagerField = ['CertificationNumber', 'MemberCard', 'FinancialSupportCoupon', 'SportsCard'].includes(
+      field.ticketPersonMap ?? '',
+    );
+    if (isEagerField && currentValue.length > 0) {
+      setEagerError(currentValue, certificateType);
+    }
   };
 
   if (field.ticketPersonMap === 'Country') {

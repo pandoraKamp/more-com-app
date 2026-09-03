@@ -2,9 +2,9 @@ import { PRODUCER_ID_OLYMPIACOS, ReservationTicket, TicketPersonData, TicketPers
 import { DataTypeCode } from './TicketFormField';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const MEMBER_CARD_REGEX = /^[MK]\d{8}$/;
-const FINANCIAL_SUPPORT_COUPON_REGEX = /^G\d{8}$/;
-const SPORTS_CARD_REGEX = /^F\d{8}$/;
+const MEMBER_CARD_REGEX = /^[MK]\d{8}$/i;
+const FINANCIAL_SUPPORT_COUPON_REGEX = /^G\d{8}$/i;
+const SPORTS_CARD_REGEX = /^F\d{8}$/i;
 
 /** The TypeOfCertificate picklist value that means the holder chose AMKA. */
 export const AMKA_CERTIFICATE_VALUE = '5';
@@ -110,16 +110,25 @@ export function transformTicketPersonInput(ticketPersonMap: string | null, value
 
 /**
  * Returns true when the field should eagerly show a validation error while the user is still typing.
- * Used for card/coupon fields where the format is immediately knowable from the prefix.
+ * Used for card/coupon fields (wrong prefix or too long) and AMKA (11 digits but fails algorithm).
  */
-export function shouldEagerValidate(ticketPersonMap: string | null, value: string): boolean {
+export function shouldEagerValidate(
+  ticketPersonMap: string | null,
+  value: string,
+  certificateType?: string,
+): boolean {
   switch (ticketPersonMap) {
     case 'MemberCard':
-      return value.length > 0 && (value.length > 9 || !/^[MK]/.test(value));
+      return value.length > 0 && (value.length > 9 || !/^[MK]/i.test(value));
     case 'FinancialSupportCoupon':
-      return value.length > 0 && (value.length > 9 || !/^G/.test(value));
+      return value.length > 0 && (value.length > 9 || !/^G/i.test(value));
     case 'SportsCard':
-      return value.length > 0 && (value.length > 9 || !/^F/.test(value));
+      return value.length > 0 && (value.length > 9 || !/^F/i.test(value));
+    case 'CertificationNumber':
+      if (certificateType === AMKA_CERTIFICATE_VALUE) {
+        return value.length === 11 && !isValidAmka(value);
+      }
+      return false;
     default:
       return false;
   }
