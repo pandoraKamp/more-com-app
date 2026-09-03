@@ -91,14 +91,15 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
 
         if (shouldUpdateMobile) {
           try {
-            const formEmail = getValues('email');
+            const formEmail = getValues('email')?.trim();
             const storedEmail = user?.email?.trim() ?? '';
-            const emailToSave = formEmail?.trim() && formEmail.trim() !== storedEmail ? formEmail.trim() : storedEmail || undefined;
+            const shouldUpdateEmail = !storedEmail && !!formEmail;
             await updateUser({
               id: user?.id,
               phonenumber: `${getValues('countryCode') ?? '30'} ${getValues('phonenumber')}`,
               userName: user?.userName,
-              email: emailToSave,
+              email: shouldUpdateEmail ? formEmail : storedEmail || undefined,
+              update_email: shouldUpdateEmail,
               firstName: user?.firstName,
               lastName: user?.lastName,
               birthDate: user?.birthDate,
