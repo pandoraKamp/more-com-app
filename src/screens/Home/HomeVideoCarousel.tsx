@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react';
-import { useWindowDimensions } from 'react-native';
+import { useWindowDimensions, Platform } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { runOnJS } from 'react-native-reanimated';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import { useEventStore, useUserStore } from '@store';
@@ -61,6 +63,17 @@ const HomeCarousel = (props) => {
   const currentIndexRef = useRef(0);
   const isTransitioning = useRef(false);
 
+  const handleCarouselPress = useCallback(() => {
+    if (isTransitioning.current) return;
+    const video = video_data[currentIndexRef.current];
+    video?.onPress?.();
+  }, [video_data]);
+
+  const tapGesture = useMemo(
+    () => Gesture.Tap().onEnd(() => runOnJS(handleCarouselPress)()),
+    [handleCarouselPress],
+  );
+
   // Trigger a paused→playing transition for the first slide on Android
   useEffect(() => {
     const id = setTimeout(() => setCurrentIndex(0), 0);
@@ -98,8 +111,8 @@ const HomeCarousel = (props) => {
           isActive={index === currentIndex}
           isFocused={isFocused}
           tileWidth={screenWidth - 32}
-          onPress={video?.onPress ?? (() => {})}
           onEnd={() => handleVideoEnd(index)}
+          onPress={video?.onPress}
           isTransitioning={isTransitioning}
         />
       );
@@ -111,29 +124,31 @@ const HomeCarousel = (props) => {
 
   return (
     <>
-      <Carousel
-        ref={carouselRef}
-        data={video_ids}
-        renderItem={renderItem}
-        width={screenWidth}
-        height={(screenWidth - 32) / (16 / 9)}
-        loop={true}
-        enabled={video_ids.length > 1}
-        autoPlay={false}
-        onProgressChange={handleProgressChange}
-        mode="parallax"
-        modeConfig={{
-          parallaxScrollingScale: 1,
-          parallaxScrollingOffset: 0,
-        }}
-        pagingEnabled={true}
-        withAnimation={{
-          type: 'timing',
-          config: {
-            duration: 300,
-          },
-        }}
-      />
+      <GestureDetector gesture={Platform.OS === 'android' ? tapGesture : Gesture.Tap()}>
+        <Carousel
+          ref={carouselRef}
+          data={video_ids}
+          renderItem={renderItem}
+          width={screenWidth}
+          height={(screenWidth - 32) / (16 / 9)}
+          loop={true}
+          enabled={video_ids.length > 1}
+          autoPlay={false}
+          onProgressChange={handleProgressChange}
+          mode="parallax"
+          modeConfig={{
+            parallaxScrollingScale: 1,
+            parallaxScrollingOffset: 0,
+          }}
+          pagingEnabled={true}
+          withAnimation={{
+            type: 'timing',
+            config: {
+              duration: 300,
+            },
+          }}
+        />
+      </GestureDetector>
       <Spacer spacing={8} />
       <CarouselDots length={isLoading ? 0 : video_ids.length} currentIndex={currentIndex} />
       <Spacer spacing={16} />
