@@ -19,11 +19,10 @@ const TicketTitle = ({ totalTickets, currentTicket }: { totalTickets: number; cu
   const activeTickets = tickets.filter(
     (ticket: OrderTicket) =>
       ticket.status !== ORDER_STATUS.CANCELLED &&
-      ticket.status !== ORDER_STATUS.PENDING &&
-      ticket.govStatus !== ORDER_STATUS.COMPLETED,
+      ticket.status !== ORDER_STATUS.PENDING
   );
   const pendingGovTickets = activeTickets.filter(
-    (ticket: OrderTicket) => ticket.govStatus === ORDER_STATUS.PENDING,
+    (ticket: OrderTicket) => ticket.govStatus === ORDER_STATUS.PENDING && !ticket.govShowBarcode,
   ).length;
   const hasCancelledTickets = !isCancelled && cancelledTicketsCount > 0;
   const showPendingGovInfo = isGovWalletEnabled && pendingGovTickets > 0 && !isCancelled;
