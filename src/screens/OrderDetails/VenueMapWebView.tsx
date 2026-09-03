@@ -13,11 +13,11 @@ const VenueMapWebView = ({ venueMapUrl }: VenueMapWebViewProps) => {
   const [mapLoaded, setMapLoaded] = useState(false);
 
   const handleWebViewNavigation = (request: any) => {
-    if (request.url !== 'about:blank' && !request.url.includes('google.com/maps/embed')) {
-      Linking.openURL(request.url);
-      return false;
+    if (request.url === 'about:blank' || request.url === venueMapUrl || request.url.includes('google.com/maps/embed')) {
+      return true;
     }
-    return true;
+    Linking.openURL(request.url);
+    return false;
   };
 
   return (
