@@ -9,6 +9,8 @@ import { MoreIcons } from '@components/icons';
 import { Theme } from '@theme';
 import { useT } from '@transifex/react';
 
+const GREEK_FLAG = 'https://flagcdn.com/w80/gr.png';
+
 const SearchInput = ({ value, onChange }: { value: string; onChange: (v: string) => void }) => {
   const t = useT();
   return (
@@ -86,7 +88,10 @@ const CountryCodeDropdown = ({ title, countryCodes, selected, onSelect }: Countr
     <View>
       <Pressable style={[styles.trigger, isExpired && styles.triggerDisabled]} onPress={handlePress}>
         <View style={styles.flagContainer}>
-          <Image source={{ uri: selected?.imageUrl ?? 'https://flagcdn.com/w80/gr.png' }} style={styles.flag} />
+          <Image
+            source={{ uri: selected?.imageUrl ?? GREEK_FLAG }}
+            style={selected?.imageUrl === GREEK_FLAG ? styles.greekFlag : styles.flag}
+          />
         </View>
         <Spacer spacing={16} horizontal />
         <MoreIcons name="chevron-down" size={24} color={Theme.colors.darkBlue[900]} />
@@ -118,7 +123,10 @@ const CountryCodeDropdown = ({ title, countryCodes, selected, onSelect }: Countr
               {({ pressed }) => (
                 <>
                   <View style={styles.flagContainer}>
-                    <Image source={{ uri: item.imageUrl }} style={styles.flag} />
+                    <Image
+                      source={{ uri: item.imageUrl }}
+                      style={item.imageUrl === GREEK_FLAG ? styles.greekFlag : styles.flag}
+                    />
                   </View>
                   <Spacer spacing={8} horizontal />
                   <View style={[styles.optionLabel, pressed && styles.optionRowPressed, isSelected && styles.selected]}>
@@ -150,14 +158,18 @@ const styles = StyleSheet.create({
     borderColor: Theme.colors.grey[600],
   },
   flagContainer: {
-    width: 24,
-    height: 24,
+    width: 21,
+    height: 21,
     borderRadius: 10,
     overflow: 'hidden',
   },
   flag: {
+    width: 21,
+    height: 21,
+  },
+  greekFlag: {
     width: 26,
-    height: 24,
+    height: 21,
   },
   optionRow: {
     flexDirection: 'row',
