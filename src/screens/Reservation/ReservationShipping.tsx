@@ -27,6 +27,7 @@ const ReservationShipping = () => {
   const canCollectOnSite = cartProducts.length > 0 && cartProducts.every((p) => p.canBeCollectedOnSite);
 
   useEffect(() => {
+    if (deliveryMethodId != null) return;
     if (canShip) {
       setValue('deliveryMethodId', DeliveryMethod.Ship);
     } else {

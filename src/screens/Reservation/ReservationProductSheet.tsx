@@ -117,8 +117,8 @@ const ReservationProductSheet = forwardRef<BottomSheetRef, ReservationProductShe
   };
 
   const handlePressOption = (option: ProductOption) => {
-    setOptionsVisible(false);
     handleAddToCart(option);
+    setOptionsVisible(false);
   };
 
   const handleDismiss = () => {
@@ -204,8 +204,7 @@ const ReservationProductSheet = forwardRef<BottomSheetRef, ReservationProductShe
                     <React.Fragment key={option.id}>
                       <Pressable
                         style={({ pressed }) => [styles.optionContainer, pressed ? styles.pressedContainer : {}]}
-                        onPress={() => handlePressOption(option)}
-                        disabled={isOptionSoldOut}
+                        onPress={() => !isOptionSoldOut && handlePressOption(option)}
                       >
                         <Text
                           style={[styles.optionLabel, isOptionSoldOut ? styles.soldOutLabel : {}, { flexShrink: 1 }]}
