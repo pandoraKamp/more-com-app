@@ -60,7 +60,7 @@ const TicketFormField = ({
   const producerId = useReservationStore((state) => state.reservationData?.producer?.id);
   const cities = useUserStore((state) => state.cities);
   const t = useT();
-  const { control, setValue, setError, clearErrors } = useFormContext<ReservationFormValues>();
+  const { control, setValue, setError, clearErrors, trigger } = useFormContext<ReservationFormValues>();
 
   const fieldErrors = {
     invalidEmail: t('Invalid email address'),
@@ -116,25 +116,34 @@ const TicketFormField = ({
         // The regexes are case-insensitive so this works before the on-blur uppercase transform.
         if (val.length > 0 && shouldEagerValidate(field.ticketPersonMap, val)) {
           setEagerError(val);
-        } else {
-          clearErrors(rhfField.name as any);
+        } else if (fieldState.error) {
+          if (val) trigger(rhfField.name as any);
+          else clearErrors(rhfField.name as any);
         }
       } else {
         const transformed = transformTicketPersonInput(field.ticketPersonMap, val);
         rhfField.onChange(transformed);
         onChange(transformed);
-        // Eagerly validate AMKA algorithm (exactly 11 digits but checksum fails).
         if (field.ticketPersonMap === 'CertificationNumber') {
+          // Eagerly validate AMKA algorithm (exactly 11 digits but checksum fails).
           if (transformed.length > 0 && shouldEagerValidate(field.ticketPersonMap, transformed, certificateType)) {
             setEagerError(transformed, certificateType);
-          } else {
-            clearErrors(rhfField.name as any);
+          } else if (fieldState.error) {
+            if (transformed) trigger(rhfField.name as any);
+            else clearErrors(rhfField.name as any);
           }
+        } else if (fieldState.error) {
+          // For all other string fields: re-validate if the field already has an error,
+          // so errors clear as soon as the user provides a valid value (post-submit UX).
+          if (transformed) trigger(rhfField.name as any);
+          else clearErrors(rhfField.name as any);
         }
       }
     } else {
       rhfField.onChange(val);
       onChange(val);
+      // For checkboxes: re-validate when checked so a stale required error clears immediately.
+      if (val === true && fieldState.error) trigger(rhfField.name as any);
     }
   };
 

@@ -22,9 +22,9 @@ const CheckboxField: React.FC<CheckboxFieldProps> = ({ content, helperText, valu
     <View style={[styles.checkboxRow, helperText ? {} : { alignItems: 'center' }]}>
       <IconButton
         onPress={() => onChange(!value)}
-        name={helperText ? 'checkbox-light' : value ? 'checkbox-true' : 'checkbox-false'}
+        name={value ? 'checkbox-true' : helperText ? 'checkbox-light' : 'checkbox-false'}
         size={18}
-        color={helperText ? Theme.colors.red[500] : value ? Theme.colors.purple[500] : Theme.colors.grey[600]}
+        color={value ? Theme.colors.purple[500] : helperText ? Theme.colors.red[500] : Theme.colors.grey[600]}
       />
       <Spacer spacing={8} horizontal />
       <View style={styles.labelContainer}>
@@ -56,7 +56,7 @@ const CheckboxField: React.FC<CheckboxFieldProps> = ({ content, helperText, valu
           }}
           systemFonts={[Theme.fonts.fontFamily.normal, Theme.fonts.fontFamily.semibold]}
         />
-        {helperText ? (
+        {!value && helperText ? (
           <View>
             <Spacer spacing={4} />
             <Text style={styles.helper}>{helperText}</Text>

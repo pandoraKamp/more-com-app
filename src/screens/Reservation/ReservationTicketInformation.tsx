@@ -81,8 +81,12 @@ const ReservationTicketInformation = forwardRef((_, ref) => {
 
   useImperativeHandle(ref, () => ({
     expandToFirstError: (errors: any) => {
-      const ticketErrors = errors?.ticketPersonData;
+const ticketErrors = errors?.ticketPersonData;
       if (!ticketErrors || !tickets) return null;
+
+      let firstErrorField: string | null = null;
+      const ticketsWithErrors: number[] = [];
+
       for (const ticket of tickets) {
         const ticketId = String(ticket.id);
         const ticketFieldErrors = ticketErrors[ticketId];
@@ -94,12 +98,19 @@ const ReservationTicketInformation = forwardRef((_, ref) => {
               ticketFieldErrors[f.dynamicAttributeId],
           );
           if (firstVisibleField) {
-            setExpandedIds((prev) => new Set([...prev, ticket.id]));
-            return `ticketPersonData.${ticketId}.${firstVisibleField.dynamicAttributeId}`;
+            ticketsWithErrors.push(ticket.id);
+            if (!firstErrorField) {
+              firstErrorField = `ticketPersonData.${ticketId}.${firstVisibleField.dynamicAttributeId}`;
+            }
           }
         }
       }
-      return null;
+
+      if (ticketsWithErrors.length > 0) {
+        setExpandedIds((prev) => new Set([...prev, ...ticketsWithErrors]));
+      }
+
+      return firstErrorField;
     },
   }));
 

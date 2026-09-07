@@ -73,11 +73,15 @@ export function useScrollToFirstError(): UseScrollToFirstErrorReturn {
     const firstErrorField = ORDERED_FIELDS.find((f) => hasError(errors, f));
     if (!firstErrorField) return;
 
+    // Always expand all ticket accordions with errors, regardless of first error field
+    const firstTicketErrorField = hasError(errors, 'ticketPersonData')
+      ? ticketInfoRef.current?.expandToFirstError(errors) ?? null
+      : null;
+
     if (firstErrorField === 'ticketPersonData') {
-      const specificField = ticketInfoRef.current?.expandToFirstError(errors) ?? null;
-      if (specificField) {
+      if (firstTicketErrorField) {
         // Delay to allow the accordion to expand and lay out before measuring
-        setTimeout(() => scrollToField(specificField), 300);
+        setTimeout(() => scrollToField(firstTicketErrorField), 300);
       }
       return;
     }

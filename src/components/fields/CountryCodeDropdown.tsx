@@ -73,7 +73,7 @@ const CountryCodeDropdown = ({ title, countryCodes, selected, onSelect }: Countr
   const [search, setSearch] = useState('');
   const isExpired = useReservationStore((state) => state.isExpired);
   const bottomSheetRef = useRef<BottomSheetRef>(null);
-
+  const selectedFlagUrl = selected?.imageUrl ?? GREEK_FLAG;
   const filtered = countryCodes.filter(
     (c) => c.name.toLowerCase().includes(search.toLowerCase()) || c.prefix.includes(search),
   );
@@ -89,8 +89,8 @@ const CountryCodeDropdown = ({ title, countryCodes, selected, onSelect }: Countr
       <Pressable style={[styles.trigger, isExpired && styles.triggerDisabled]} onPress={handlePress}>
         <View style={styles.flagContainer}>
           <Image
-            source={{ uri: selected?.imageUrl ?? GREEK_FLAG }}
-            style={selected?.imageUrl === GREEK_FLAG ? styles.greekFlag : styles.flag}
+            source={{ uri: selectedFlagUrl }}
+            style={selectedFlagUrl === GREEK_FLAG ? styles.greekFlag : styles.flag}
           />
         </View>
         <Spacer spacing={16} horizontal />

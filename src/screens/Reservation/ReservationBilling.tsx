@@ -160,6 +160,7 @@ const ReservationBilling = () => {
     setValue('billing.isGreekCompany', !isGreekCompany);
     resetVat();
     clearAutoFilledFields();
+    clearErrors('billing.vatNumber');
   };
 
   if (!showBilling) {

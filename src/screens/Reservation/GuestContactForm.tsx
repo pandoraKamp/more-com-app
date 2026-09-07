@@ -17,7 +17,7 @@ const GuestContactForm = () => {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const setShouldUpdateUserMobile = useReservationStore((state) => state.setShouldUpdateUserMobile);
   const countryCodes = useReservationStore((state) => state.countryCodes);
-  const { control, setValue } = useFormContext<ReservationFormValues>();
+  const { control, setValue, trigger, clearErrors } = useFormContext<ReservationFormValues>();
   const requiredMsg = t('This field is mandatory');
   const { field, fieldState: phoneState } = useController<ReservationFormValues>({
     name: 'phonenumber',
@@ -60,8 +60,21 @@ const GuestContactForm = () => {
   });
 
   const handlePhoneBlur = () => {
-    setValue(field.name, field.value.replace(/\s/g, ''));
+    const phoneVal = field.value as string;
+    setValue(field.name, phoneVal.replace(/\s/g, ''));
     field.onBlur();
+  };
+
+  const makeChangeHandler = (
+    rhfOnChange: (...args: any[]) => void,
+    hasError: boolean,
+    fieldName: keyof ReservationFormValues,
+  ) => (val: string) => {
+    rhfOnChange(val);
+    if (hasError) {
+      if (val) trigger(fieldName);
+      else clearErrors(fieldName);
+    }
   };
 
   return (
@@ -73,7 +86,7 @@ const GuestContactForm = () => {
           label={t('First Name')}
           placeholder={t('First Name')}
           value={firstNameField.value as string}
-          onChangeText={firstNameField.onChange}
+          onChangeText={makeChangeHandler(firstNameField.onChange, !!firstNameState.error, 'firstName')}
           onBlur={firstNameField.onBlur}
           isDisabled={false}
           autoComplete="given-name"
@@ -87,7 +100,7 @@ const GuestContactForm = () => {
           label={t('Last Name')}
           placeholder={t('Last Name')}
           value={lastNameField.value as string}
-          onChangeText={lastNameField.onChange}
+          onChangeText={makeChangeHandler(lastNameField.onChange, !!lastNameState.error, 'lastName')}
           onBlur={lastNameField.onBlur}
           isDisabled={false}
           autoComplete="family-name"
@@ -101,7 +114,7 @@ const GuestContactForm = () => {
           label={t('Email')}
           placeholder={t('Email')}
           value={emailAddressField.value as string}
-          onChangeText={emailAddressField.onChange}
+          onChangeText={makeChangeHandler(emailAddressField.onChange, !!emailState.error, 'email')}
           onBlur={emailAddressField.onBlur}
           isDisabled={false}
           helperText={emailState.error?.message}
@@ -116,6 +129,10 @@ const GuestContactForm = () => {
           value={field.value as string}
           onChangeText={(v) => {
             field.onChange(v);
+            if (phoneState.error) {
+              if (v) trigger('phonenumber');
+              else clearErrors('phonenumber');
+            }
           }}
           onBlur={() => {
             handlePhoneBlur();

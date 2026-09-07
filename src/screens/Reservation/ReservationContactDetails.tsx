@@ -36,7 +36,7 @@ const ReservationContactDetails = () => {
   const setShouldUpdateUserMobile = useReservationStore((state) => state.setShouldUpdateUserMobile);
   const countryCode = useReservationStore((state) => state.countryCodes.find((code) => code.code === prefix));
   const [isSelected, setSelected] = useState(true);
-  const { control, setValue } = useFormContext<ReservationFormValues>();
+  const { control, setValue, trigger, clearErrors } = useFormContext<ReservationFormValues>();
   const requiredMsg = t('This field is mandatory');
   const { field, fieldState: phoneState } = useController<ReservationFormValues>({
     name: 'phonenumber',
@@ -91,7 +91,13 @@ const ReservationContactDetails = () => {
             label={t('First Name')}
             placeholder={t('First Name')}
             value={firstNameField.value as string}
-            onChangeText={firstNameField.onChange}
+            onChangeText={(v) => {
+              firstNameField.onChange(v);
+              if (firstNameState.error) {
+                if (v) trigger('firstName');
+                else clearErrors('firstName');
+              }
+            }}
             onBlur={firstNameField.onBlur}
             isDisabled={false}
             autoComplete="given-name"
@@ -105,7 +111,13 @@ const ReservationContactDetails = () => {
             label={t('Last Name')}
             placeholder={t('Last Name')}
             value={lastNameField.value as string}
-            onChangeText={lastNameField.onChange}
+            onChangeText={(v) => {
+              lastNameField.onChange(v);
+              if (lastNameState.error) {
+                if (v) trigger('lastName');
+                else clearErrors('lastName');
+              }
+            }}
             onBlur={lastNameField.onBlur}
             isDisabled={false}
             autoComplete="family-name"
@@ -119,7 +131,13 @@ const ReservationContactDetails = () => {
             label={t('Email')}
             placeholder={t('Email')}
             value={emailField.value as string}
-            onChangeText={emailField.onChange}
+            onChangeText={(v) => {
+              emailField.onChange(v);
+              if (emailState.error) {
+                if (v) trigger('email');
+                else clearErrors('email');
+              }
+            }}
             onBlur={emailField.onBlur}
             isDisabled={!!emailAddress}
             autoComplete="email"
@@ -135,6 +153,10 @@ const ReservationContactDetails = () => {
             value={field.value as string}
             onChangeText={(v) => {
               field.onChange(v);
+              if (phoneState.error) {
+                if (v) trigger('phonenumber');
+                else clearErrors('phonenumber');
+              }
             }}
             onBlur={() => {
               handlePhoneBlur();
