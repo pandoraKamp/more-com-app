@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { useT } from '@transifex/react';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 import { BottomSheetRef } from '@components/BottomSheet';
@@ -14,6 +14,7 @@ import ErrorScreen from '@components/errorHandling/ErrorScreen';
 import ProfileAvatar from './ProfileAvatar';
 import GeneralSettings from './Settings/GeneralSettings';
 
+import { useFocusEffect } from '@react-navigation/native';
 import { useQuery } from '@tanstack/react-query';
 import { fetchUser } from '@api';
 import { mapUserData } from '../../mappings/getUser';
@@ -43,6 +44,14 @@ export function Profile({ navigation }) {
       setIsError(true);
     },
   });
+  useFocusEffect(
+    useCallback(() => {
+      if (isAuthenticated) {
+        fetchUser().then((data) => setUser(mapUserData(data))).catch(() => {});
+      }
+    }, [isAuthenticated]),
+  );
+
   const profilePic = user?.profilePhoto ? `data:image/png;base64,${user?.profilePhoto}` : undefined;
   const actionSheetRef = useRef<BottomSheetRef>(null);
   const { top } = useSafeAreaInsets();
