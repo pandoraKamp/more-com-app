@@ -578,7 +578,13 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
 
           setBlockChallengeNavigation(true);
           login()
-            .then(async () => {
+            .then(async (loginResult) => {
+              // If login was cancelled or failed, loginResult is false — unblock immediately
+              if (!loginResult) {
+                setBlockChallengeNavigation(false);
+                return;
+              }
+
               // Wait for authCookie to be fetched from backend (max 5 seconds)
               let attempts = 0;
               const maxAttempts = 50;
