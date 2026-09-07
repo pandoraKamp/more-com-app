@@ -79,7 +79,7 @@ const ReservationContactDetails = () => {
   if (!isAuthenticated) {
     return <GuestContactForm />;
   }
-console.log(emailAddress)
+
   if (!number || (number && number.length <= 2) || (!emailAddress && emailAddress !== '')) {
     // Handle the case of no phone number
     return (
@@ -96,6 +96,7 @@ console.log(emailAddress)
             isDisabled={false}
             autoComplete="given-name"
             helperText={firstNameState.error?.message}
+            required={true}
           />
         </RegisteredFieldView>
         <Spacer spacing={16} />
@@ -109,18 +110,21 @@ console.log(emailAddress)
             isDisabled={false}
             autoComplete="family-name"
             helperText={lastNameState.error?.message}
+            required={true}
           />
         </RegisteredFieldView>
         <Spacer spacing={16} />
         <RegisteredFieldView fieldName="email">
           <CustomField
             label={t('Email')}
+            placeholder={t('Email')}
             value={emailField.value as string}
             onChangeText={emailField.onChange}
             onBlur={emailField.onBlur}
             isDisabled={!!emailAddress}
             autoComplete="email"
             helperText={emailState.error?.message}
+            required={true}
           />
         </RegisteredFieldView>
         <Spacer spacing={16} />
@@ -141,6 +145,7 @@ console.log(emailAddress)
             autoComplete="tel-national"
             textContentType="telephoneNumber"
             helperText={phoneState.error?.message ?? countryCodeState.error?.message}
+            required={true}
           />
         </RegisteredFieldView>
         <Spacer spacing={16} />

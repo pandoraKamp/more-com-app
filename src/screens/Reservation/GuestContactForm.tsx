@@ -78,6 +78,7 @@ const GuestContactForm = () => {
           isDisabled={false}
           autoComplete="given-name"
           helperText={firstNameState.error?.message}
+          required={true}
         />
       </RegisteredFieldView>
       <Spacer spacing={16} />
@@ -91,6 +92,7 @@ const GuestContactForm = () => {
           isDisabled={false}
           autoComplete="family-name"
           helperText={lastNameState.error?.message}
+          required={true}
         />
       </RegisteredFieldView>
       <Spacer spacing={16} />
@@ -103,6 +105,7 @@ const GuestContactForm = () => {
           onBlur={emailAddressField.onBlur}
           isDisabled={false}
           helperText={emailState.error?.message}
+          required={true}
         />
       </RegisteredFieldView>
       <Spacer spacing={16} />
@@ -126,6 +129,7 @@ const GuestContactForm = () => {
           autoComplete="tel-national"
           textContentType="telephoneNumber"
           helperText={phoneState.error?.message ?? countryCodeState.error?.message}
+          required={true}
         />
       </RegisteredFieldView>
     </View>
