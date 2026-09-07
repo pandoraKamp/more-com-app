@@ -34,8 +34,8 @@ const ReservationPrompt = forwardRef<BottomSheetRef, ReservationPromptProps>((pr
       </Text>
       <Spacer spacing={24} />
       <ButtonPair
-        primaryLabel={t('Continue reservation')}
-        secondaryLabel={t('Leave reservation')}
+        primaryLabel={t('No')}
+        secondaryLabel={t('Yes')}
         onPrimaryPress={onPrimaryPress}
         onSecondaryPress={onSecondaryPress}
         horizontal
