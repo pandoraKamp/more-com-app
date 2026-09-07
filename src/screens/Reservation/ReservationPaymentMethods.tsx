@@ -163,6 +163,11 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
     if (!isSubmittingReservation) setLoadingPaymentMethod(null);
   }, [isSubmittingReservation]);
 
+  const handleShowAlternativePaymentMethods = () => {
+    onDismiss();
+    ref?.current?.show();
+  }
+
   return (
     <>
       {alternativePaymentMethods?.length === 0 ? (
@@ -178,7 +183,7 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
           secondaryLabel={t('Other options')}
           onPrimaryPress={() => handleSubmitButton('smart')}
           horizontal
-          onSecondaryPress={() => ref?.current?.show()}
+          onSecondaryPress={handleShowAlternativePaymentMethods}
           isLoading={isSubmittingReservation}
           isPrimaryDisabled={isSubmittingReservation}
           isSecondaryDisabled={isSubmittingReservation}
