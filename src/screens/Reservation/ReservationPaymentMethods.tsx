@@ -146,6 +146,7 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
         });
       },
       () => {
+        ref?.current?.hide();
         setTimeout(() => onScrollToFirstError?.(), 0);
       },
     )();
