@@ -171,12 +171,12 @@ const ReservationDonations = () => {
             style={({ pressed }) => [
               styles.stepButton,
               pressed && styles.pressedStepButton,
-              (disabled || amountFromStore <= 0) && styles.stepButtonDisabled,
+              disabledMinus && styles.stepButtonDisabled,
             ]}
             onPress={handleDecrement}
-            disabled={disabledMinus || amountFromStore <= 0}
+            disabled={disabledMinus}
           >
-            <Text style={[styles.stepButtonText, (disabled || amountFromStore <= 0) && styles.stepButtonTextDisabled]}>
+            <Text style={[styles.stepButtonText, disabledMinus && styles.stepButtonTextDisabled]}>
               {'\u2212'}
             </Text>
           </Pressable>
