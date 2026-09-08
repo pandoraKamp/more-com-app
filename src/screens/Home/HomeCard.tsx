@@ -23,6 +23,7 @@ type HomeCardProps = {
   isFavorite?: boolean;
   isLoading?: boolean;
   url?: string;
+  customDateLabel?: string;
   onPressHeart?: (id: number) => void;
   onBannerClick?: (eventTitle: string, url: string) => void;
 };
@@ -31,7 +32,7 @@ const favouriteAnimation = require('../../../assets/animations/Favourite.json');
 const unFavouriteAnimation = require('../../../assets/animations/Unfavourite.json');
 
 const HomeCard = (props: HomeCardProps) => {
-  const { id, imageUrl, title, dates, venue, isFavorite, isLoading, url, onPressHeart, onBannerClick } = props;
+  const { id, imageUrl, title, dates, venue, isFavorite, isLoading, url, customDateLabel, onPressHeart, onBannerClick } = props;
   const { venues } = useEventStore();
   const { isAuthenticated } = useAuthStore();
   const { fontScale, selectedLanguage, setCurrentUrl } = useUserStore();
@@ -150,7 +151,7 @@ const HomeCard = (props: HomeCardProps) => {
         {title}
       </Text>
       <View style={styles.spacer} />
-      <Text style={[styles.caption, styles.dateText]}>{date}</Text>
+      <Text style={[styles.caption, styles.dateText]}>{customDateLabel ?? date}</Text>
       <Spacer spacing={2} />
       <Text style={[styles.caption, styles.venueText]} numberOfLines={1}>
         {venue ? venue : venues.byId?.[venue]?.name}

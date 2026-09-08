@@ -96,7 +96,14 @@ const HomeScreen = () => {
     [events.ids, eventsById],
   );
   const sportsEvents = useMemo(
-    () => events.ids.filter((eventId) => eventsById[eventId]?.categoryId === 3 && eventsById[eventId]?.isPopular),
+    () =>
+      events.ids
+        .filter((eventId) => eventsById[eventId]?.categoryId === 3 && eventsById[eventId]?.isPopular)
+        .sort((a, b) => {
+          const dateA = eventsById[a]?.dates?.[0] ?? '';
+          const dateB = eventsById[b]?.dates?.[0] ?? '';
+          return dateA.localeCompare(dateB);
+        }),
     [events.ids, eventsById],
   );
   const cinemaEvents = useMemo(
