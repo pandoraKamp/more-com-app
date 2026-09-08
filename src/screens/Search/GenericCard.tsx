@@ -21,6 +21,7 @@ type GenericCardProps = {
   id: number;
   imageUrl: string;
   title: string;
+  customDateLabel: string;
   dates: string[];
   venue: string;
   isFavorite: boolean;
@@ -46,6 +47,7 @@ const GenericCard = (props: GenericCardProps) => {
     isLoading,
     style,
     url,
+    customDateLabel,
     onPress,
     onHeartPress,
     imageSize = 75,
@@ -168,9 +170,9 @@ const GenericCard = (props: GenericCardProps) => {
         </View>
         <View>
           <Text style={[styles.caption, styles.date]} numberOfLines={1}>
-            {date}
+            {customDateLabel ?? date}
           </Text>
-          <Spacer spacing={2}/>
+          <Spacer spacing={2} />
           <Text style={[styles.caption, styles.venue]} numberOfLines={1}>
             {venue ? venue : venues.byId?.[venue]?.name}
           </Text>
