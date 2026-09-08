@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useT } from '@transifex/react';
 import { useController, useFormContext } from 'react-hook-form';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { useAuthStore, useReservationStore, useUserStore } from '@store';
 
@@ -66,6 +66,12 @@ const ReservationContactDetails = () => {
     control,
     rules: { required: requiredMsg },
   });
+  const phoneInputRef = useRef<TextInput>(null);
+
+  const focusPhoneField = () => {
+    setTimeout(() => phoneInputRef.current?.focus(), 50);
+  };
+
   const onPress = () => {
     setShouldUpdateUserMobile(!isSelected);
     setSelected((prev) => !prev);
@@ -100,9 +106,12 @@ const ReservationContactDetails = () => {
             }}
             onBlur={firstNameField.onBlur}
             isDisabled={false}
-            autoComplete="given-name"
             helperText={firstNameState.error?.message}
             required={true}
+            autoComplete="off"
+            textContentType="none"
+            autoCorrect={false}
+            spellCheck={false}
           />
         </RegisteredFieldView>
         <Spacer spacing={16} />
@@ -120,9 +129,12 @@ const ReservationContactDetails = () => {
             }}
             onBlur={lastNameField.onBlur}
             isDisabled={false}
-            autoComplete="family-name"
             helperText={lastNameState.error?.message}
             required={true}
+            autoComplete="off"
+            textContentType="none"
+            autoCorrect={false}
+            spellCheck={false}
           />
         </RegisteredFieldView>
         <Spacer spacing={16} />
@@ -140,9 +152,16 @@ const ReservationContactDetails = () => {
             }}
             onBlur={emailField.onBlur}
             isDisabled={!!emailAddress}
-            autoComplete="email"
             helperText={emailState.error?.message}
             required={true}
+            keyboardType="email-address"
+            autoComplete="off"
+            textContentType="none"
+            autoCorrect={false}
+            spellCheck={false}
+            autoCapitalize="none"
+            returnKeyType="next"
+            onSubmitEditing={focusPhoneField}
           />
         </RegisteredFieldView>
         <Spacer spacing={16} />
@@ -151,6 +170,7 @@ const ReservationContactDetails = () => {
             label={t('Mobile number')}
             placeholder={t('Mobile number')}
             value={field.value as string}
+            inputRef={phoneInputRef}
             onChangeText={(v) => {
               field.onChange(v);
               if (phoneState.error) {
@@ -161,11 +181,11 @@ const ReservationContactDetails = () => {
             onBlur={() => {
               handlePhoneBlur();
             }}
+            autoComplete="off"
+            textContentType="none"
             countryCodePrefix={(countryCodeField.value as string) ?? '30'}
             onChangeCountryCode={countryCodeField.onChange}
             countryCodes={countryCodes ?? []}
-            autoComplete="tel-national"
-            textContentType="telephoneNumber"
             helperText={phoneState.error?.message ?? countryCodeState.error?.message}
             required={true}
           />

@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, TextInputProps, View } from 'react-native';
+import { StyleSheet, TextInput, TextInputProps, View } from 'react-native';
 
 import CountryCodeDropdown from '@components/fields/CountryCodeDropdown';
 import CustomField from '@components/fields/CustomField';
@@ -20,6 +20,7 @@ type PhoneFieldProps = {
   helperText?: string;
   autoComplete?: TextInputProps['autoComplete'];
   textContentType?: TextInputProps['textContentType'];
+  inputRef?: React.RefObject<TextInput | null>;
 };
 
 const PhoneField = ({
@@ -35,6 +36,7 @@ const PhoneField = ({
   helperText,
   autoComplete,
   textContentType,
+  inputRef,
 }: PhoneFieldProps) => {
   const selected = countryCodes.find((c) => c.prefix === countryCodePrefix) ?? null;
 
@@ -60,6 +62,7 @@ const PhoneField = ({
         helperText={helperText}
         autoComplete={autoComplete}
         textContentType={textContentType}
+        inputRef={inputRef}
       />
     </View>
   );

@@ -49,9 +49,8 @@ type UseScrollToFirstErrorReturn = {
 };
 
 export function useScrollToFirstError(): UseScrollToFirstErrorReturn {
-  const scrollViewRef = useRef<ScrollView>(null);
   const ticketInfoRef = useRef<any>(null);
-  const { getFieldRef } = useReservationFieldContext();
+  const { getFieldRef, scrollViewRef } = useReservationFieldContext();
   const { formState } = useFormContext<ReservationFormValues>();
   const errorsRef = useRef(formState.errors);
   useEffect(() => { errorsRef.current = formState.errors; }, [formState.errors]);

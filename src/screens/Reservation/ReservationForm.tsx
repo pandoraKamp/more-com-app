@@ -1,13 +1,8 @@
-import { useCallback, useState } from 'react';
 import { BottomSheetRef } from '@components/BottomSheet';
-import { StyleSheet, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { getReservation } from '@api';
 import { useReservationStore } from '@store';
-import { mapReservationData, mapReservationProducts } from '../../mappings/getReservation';
 import { useScrollToFirstError } from './useScrollToFirstError';
-import { useKeyboardScrollLock } from './useKeyboardScrollLock';
 
 import ReservationHeader from './ReservationHeader';
 import ReservationEventDetails from './ReservationEventDetails';
@@ -28,39 +23,32 @@ type ReservationFormProps = {
 // Inner component — must live inside FormProvider so useScrollToFirstError can call useFormContext
 const ReservationForm = ({ summaryRef }: ReservationFormProps) => {
   const { scrollViewRef, ticketInfoRef, scrollToFirstError } = useScrollToFirstError();
-  const { onScrollBeginDrag, onScrollEndDrag, onScroll } = useKeyboardScrollLock(scrollViewRef);
   const isExpired = useReservationStore((state) => state.isExpired);
 
   return (
     <View style={styles.container}>
       <ReservationHeader />
-      <KeyboardAwareScrollView
-        innerRef={(ref) => { (scrollViewRef as any).current = ref; }}
+      <ScrollView
+        ref={scrollViewRef}
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingBottom: 16 }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        enableOnAndroid
-        extraScrollHeight={100}
-        enableResetScrollToCoords={false}
-        onScrollBeginDrag={onScrollBeginDrag}
-        onScrollEndDrag={onScrollEndDrag}
-        onScroll={onScroll}
-        scrollEventThrottle={16}
+        automaticallyAdjustKeyboardInsets={true}
       >
-          <View>
-            <ReservationEventDetails />
-            <ReservationContactDetails />
-            <ReservationTicketInformation ref={ticketInfoRef} />
-            <ReservationProducts />
-            <ReservationShipping />
-            <ReservationDonations />
-            <ReservationBilling />
-            <ReservationTerms />
-            <View style={{ height: 200 }} />
-          </View>
-      </KeyboardAwareScrollView>
+        <View>
+          <ReservationEventDetails />
+          <ReservationContactDetails />
+          <ReservationTicketInformation ref={ticketInfoRef} />
+          <ReservationProducts />
+          <ReservationShipping />
+          <ReservationDonations />
+          <ReservationBilling />
+          <ReservationTerms />
+          <View style={{ height: 200 }} />
+        </View>
+      </ScrollView>
       <ReservationOrderSummary ref={summaryRef} onScrollToFirstError={scrollToFirstError} />
       <ReservationExpired visible={isExpired} />
     </View>

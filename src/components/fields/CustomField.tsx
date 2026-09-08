@@ -18,7 +18,7 @@ import { MoreIcons } from '@components/icons';
 import { Theme } from '@theme';
 
 export interface CustomFieldProps extends TextInputProps {
-  inputRef?: RefObject<TextInput>;
+  inputRef?: RefObject<TextInput | null>;
   isDisabled?: boolean;
   required?: boolean;
   status?: 'default' | 'warning' | 'error';
