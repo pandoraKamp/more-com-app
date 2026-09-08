@@ -151,7 +151,7 @@ const createStyles = (
     floatingLabel: {
       position: 'absolute',
       top: -10,
-      left: 10,
+      left: Platform.OS === 'ios' ? 10 : 12,
       backgroundColor: backgroundColor,
       paddingHorizontal: 2,
       fontSize: 12,

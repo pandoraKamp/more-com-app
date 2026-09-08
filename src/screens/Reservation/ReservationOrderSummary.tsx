@@ -26,12 +26,9 @@ import { DeliveryMethod, ReservationFormValues } from '../../types/reservation';
 
 type Props = { onScrollToFirstError?: () => void };
 
-const expand_anim = require('../../../assets/animations/Open details.json');
-const collapse_anim = require('../../../assets/animations/Close details.json');
 
 const ReservationOrderSummary = forwardRef<BottomSheetRef, Props>(({ onScrollToFirstError }, ref) => {
   const t = useT();
-  const insets = useSafeAreaInsets();
   const {
     bottomBarAnimStyle,
     isExpanded,

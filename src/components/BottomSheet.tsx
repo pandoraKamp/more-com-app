@@ -124,7 +124,7 @@ const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>((props, ref) =>
           {hasTopElement ? (
             <>
               {icon ?? <Image source={image!} resizeMode="contain" style={{ width: imageSize, height: imageSize }} />}
-              <Spacer spacing={8} />
+              <Spacer spacing={4} />
             </>
           ) : null}
           {children}
@@ -134,7 +134,7 @@ const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>((props, ref) =>
           {hasTopElement ? (
             <>
               {icon ?? <Image source={image!} resizeMode="contain" style={{ width: imageSize, height: imageSize }} />}
-              <Spacer spacing={8} />
+              <Spacer spacing={4} />
             </>
           ) : null}
           {title ? <Text style={[styles.title, isCentered && styles.titleCenter]}>{title}</Text> : null}

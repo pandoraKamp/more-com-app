@@ -40,7 +40,7 @@ const ReservationErrorSheet = forwardRef<BottomSheetRef, ReservationErrorSheetPr
 const styles = StyleSheet.create({
   message: {
     color: Theme.colors.darkBlue[900],
-    fontSize: Theme.fonts.fontSize.body1,
+    fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.normal,
     textAlign: 'center',
   },
