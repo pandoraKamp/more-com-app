@@ -102,6 +102,9 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
         <View style={{ flex: 1 }}>
           <TextInput
             {...otherTextInputProps}
+            autoComplete='off'
+            autoCapitalize='off'
+            autoCorrect={false}
             ref={resolvedRef}
             value={value}
             style={styles.input}

@@ -25,8 +25,6 @@ import ReservationFormProvider from './ReservationFormProvider';
 
 import type { ReservationScreenParams, StoreProduct } from '../../types/reservation';
 
-
-
 const ReservationScreenContent = ({ route }: any) => {
   const { reservationId } = route.params as ReservationScreenParams;
   const t = useT();
@@ -123,9 +121,13 @@ const ReservationScreenContent = ({ route }: any) => {
   const handlePressLogin = async () => {
     loginRef.current?.hide();
     setIsLoggingIn(true);
-    await login().then(() => {
-      setIsLoggingIn(false);
-    });
+    await login()
+      .then((loginResult) => {
+        if (!loginResult) {
+          loginRef.current?.show();
+        }
+        setIsLoggingIn(false);
+      })
   };
 
   const handleGuestPress = async () => {
@@ -143,7 +145,12 @@ const ReservationScreenContent = ({ route }: any) => {
           subtitle={t('Try again in a few seconds or check your connection.')}
         />
       ) : (
-        <ReservationFormProvider key={isAuthenticated ? 'auth' : 'guest'} user={user} summaryRef={summaryRef} insets={insets} />
+        <ReservationFormProvider
+          key={isAuthenticated ? 'auth' : 'guest'}
+          user={user}
+          summaryRef={summaryRef}
+          insets={insets}
+        />
       )}
       <ReservationLogin ref={loginRef} onPrimaryPress={handlePressLogin} onSecondaryPress={handleGuestPress} />
       <ReservationExpired visible={isExpired} />
@@ -156,6 +163,5 @@ const ReservationScreen = ({ route }: any) => (
     <ReservationScreenContent route={route} />
   </ReservationFieldProvider>
 );
-
 
 export default ReservationScreen;

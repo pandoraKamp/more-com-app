@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import dayjs from 'dayjs';
-import { useNavigation } from '@react-navigation/native';
+import { CommonActions, useNavigation } from '@react-navigation/native';
 import Config from 'react-native-config';
 import { useT } from '@transifex/react';
 import { useMutation } from '@tanstack/react-query';
@@ -20,6 +20,7 @@ import ReservationPrompt from './ReservationPrompt';
 import { BottomSheetRef } from '@components/BottomSheet';
 
 import { Theme } from '@theme';
+import { COMMON_ROUTES, HOME_ROUTES, TAB_ROUTES } from '../../constants/routes';
 
 const placeholderImage = require('../../../assets/images/placeholder.png');
 
@@ -68,7 +69,31 @@ const ReservationEventDetails = () => {
     deleteReservationMutation.mutate();
     promptRef.current?.hide();
     setCurrentUrl(`${Config.MINI_SITE_URL}/${selectedCountry?.toLowerCase()}-${selectedLanguage}${playUrl}`);
-    navigation.goBack();
+    navigation.dispatch(
+      CommonActions.reset({
+        index: 0,
+        routes: [
+          {
+            name: 'App',
+            state: {
+              index: 0,
+              routes: [
+                {
+                  name: TAB_ROUTES.HOME_STACK,
+                  state: {
+                    index: 1,
+                    routes: [
+                      { name: HOME_ROUTES.HOME },
+                      { name: COMMON_ROUTES.EVENT_DETAILS },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      }),
+    );
   };
   const formatDate = (date: string, format: string) => dayjs(date).locale(language).format(format);
   const displayDate = customDate

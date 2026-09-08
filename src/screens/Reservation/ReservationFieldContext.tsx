@@ -7,17 +7,20 @@ type ContextType = {
   registerField: (name: string, ref: React.RefObject<View>) => void;
   getFieldRef: (name: string) => React.RefObject<View> | undefined;
   scrollViewRef: React.RefObject<ScrollView | null>;
+  kaScrollViewRef: React.RefObject<any>;
 };
 
 const ReservationFieldContext = createContext<ContextType>({
   registerField: () => {},
   getFieldRef: () => undefined,
   scrollViewRef: { current: null },
+  kaScrollViewRef: { current: null },
 });
 
 export const ReservationFieldProvider = ({ children }: { children: React.ReactNode }) => {
   const fieldRefs = useRef<FieldRefMap>(new Map());
   const scrollViewRef = useRef<ScrollView | null>(null);
+  const kaScrollViewRef = useRef<any>(null);
 
   const registerField = useCallback((name: string, ref: React.RefObject<View>) => {
     fieldRefs.current.set(name, ref);
@@ -28,7 +31,7 @@ export const ReservationFieldProvider = ({ children }: { children: React.ReactNo
   }, []);
 
   return (
-    <ReservationFieldContext.Provider value={{ registerField, getFieldRef, scrollViewRef }}>
+    <ReservationFieldContext.Provider value={{ registerField, getFieldRef, scrollViewRef, kaScrollViewRef }}>
       {children}
     </ReservationFieldContext.Provider>
   );
