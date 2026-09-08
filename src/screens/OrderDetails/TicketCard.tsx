@@ -138,7 +138,7 @@ const TicketCard = ({
         </>
       ) : null}
       {hasBothCanceledAndActive && isCancelled && !isGov ? (
-        <>
+        <View style={{ minHeight: 212 }}>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
           <View style={{ paddingHorizontal: 4 }}>
@@ -148,10 +148,12 @@ const TicketCard = ({
           <View style={[styles.imageContainer]}>
             <Image source={placeholder} style={styles.image} />
           </View>
-        </>
+        </View>
       ) : null}
       {hasBothCanceledAndActive && isCancelled && isGov ? (
-        <View style={{ minHeight: isSamsungDevice ? 291 : hasBothCanceledAndActive && !hasBothGovAndNoGov ? 273 : 316 }}>
+        <View
+          style={{ minHeight: isSamsungDevice ? 291 : hasBothCanceledAndActive && !hasBothGovAndNoGov ? 273 : 316 }}
+        >
           <Spacer spacing={8} />
           <Spacer spacing={8} />
           <View style={{ paddingHorizontal: 4 }}>

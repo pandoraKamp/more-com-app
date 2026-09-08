@@ -58,13 +58,22 @@ export const mapOrderHistory = (orders: ResponseOrders, isPast: boolean = false)
 const getOrderStatus = ({
   status,
   numberOfDeletedTickets,
+  numberOfDeletedProducts,
   numberOfProducts,
+  numberOfTickets,
 }: {
   status: 'CO' | 'CN' | 'IN' | 'PE';
   numberOfDeletedTickets: number;
   numberOfProducts: number;
+  numberOfDeletedProducts: number;
+  numberOfTickets: number;
 }) => {
-  if (status === 'CN' || (numberOfDeletedTickets > 0)) return ORDER_STATUS.CANCELLED;
+  if (
+    status === 'CN' ||
+    (numberOfDeletedTickets > 0 && numberOfDeletedTickets === numberOfTickets && numberOfProducts === 0) ||
+    (numberOfDeletedProducts > 0 && numberOfDeletedProducts === numberOfProducts)
+  )
+    return ORDER_STATUS.CANCELLED;
   if (status === 'CO') return ORDER_STATUS.COMPLETED;
   if (status === 'PE') return ORDER_STATUS.PENDING;
   if (status === 'IN') return ORDER_STATUS.IN_PROGRESS;
@@ -106,10 +115,12 @@ export const mapEntertainmentOrders = (
           status: order.orderStatus,
           numberOfDeletedTickets: order.numberOfDeletedTickets,
           numberOfProducts: order.numberOfProducts,
+          numberOfDeletedProducts: order.numberOfDeletedProducts ?? 0,
+          numberOfTickets: order.numberOfTickets,
         }),
-        tickets: order.numberOfTickets,
+        tickets: order.numberOfTickets - order.numberOfDeletedTickets,
         numberOfDeletedTickets: order.numberOfDeletedTickets,
-        products: order.numberOfProducts,
+        products: order.numberOfProducts - (order.numberOfDeletedProducts ?? 0),
         imageUrl: `https://www.more.com/getattachment/${order.featuredImage}`,
         title: order.title,
         date: order.eventDate,
