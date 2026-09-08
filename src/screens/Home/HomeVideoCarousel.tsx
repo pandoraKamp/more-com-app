@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react';
-import { useWindowDimensions, Platform } from 'react-native';
+import { useWindowDimensions, Platform, View } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { runOnJS } from 'react-native-reanimated';
@@ -125,7 +125,8 @@ const HomeCarousel = (props) => {
   return (
     <>
       <GestureDetector gesture={Platform.OS === 'android' ? tapGesture : Gesture.Tap()}>
-        <Carousel
+        <View collapsable={false}>
+          <Carousel
           ref={carouselRef}
           data={video_ids}
           renderItem={renderItem}
@@ -148,6 +149,7 @@ const HomeCarousel = (props) => {
             },
           }}
         />
+        </View>
       </GestureDetector>
       <Spacer spacing={8} />
       <CarouselDots length={isLoading ? 0 : video_ids.length} currentIndex={currentIndex} />

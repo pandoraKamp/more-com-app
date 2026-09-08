@@ -1,9 +1,10 @@
 import React, { useCallback, useState } from 'react';
-import { Platform, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import Video, { ResizeMode, ViewType } from 'react-native-video';
 import FastImage from 'react-native-fast-image';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
 import { SearchTileEntity } from '../../types/events';
 import { Theme } from '@theme';
@@ -30,11 +31,12 @@ const SearchTile = React.memo(({ tile, onPress }: SearchTileProps) => {
     return () => setFocused(false);
   }, []));
 
-  return (
-    <Pressable
-      style={({ pressed }) => [styles.tile, { width: tileWidth }, pressed && { opacity: 0.6 }]}
-      onPress={onPress}
-    >
+  const tapGesture = Gesture.Tap().runOnJS(true).onEnd(() => {
+    onPress();
+  });
+
+  const content = (
+    <>
       {tile?.videoUrl ? (
         <>
           <Video
@@ -76,6 +78,25 @@ const SearchTile = React.memo(({ tile, onPress }: SearchTileProps) => {
           onError={() => setImageError(true)}
         />
       )}
+    </>
+  );
+
+  if (Platform.OS === 'android') {
+    return (
+      <GestureDetector gesture={tapGesture}>
+        <View collapsable={false} style={[styles.tile, { width: tileWidth }]}>
+          {content}
+        </View>
+      </GestureDetector>
+    );
+  }
+
+  return (
+    <Pressable
+      style={({ pressed }) => [styles.tile, { width: tileWidth }, pressed && { opacity: 0.6 }]}
+      onPress={onPress}
+    >
+      {content}
     </Pressable>
   );
 }, propsAreEqual);
