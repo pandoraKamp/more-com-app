@@ -146,6 +146,14 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
         });
       },
       () => {
+        // Also run AMKA cross-validation so those errors are visible alongside missing-field errors
+        const amkaErrors = collectAmkaErrors(tickets ?? [], ticketPersonData, ticketPersonFormFields ?? [], {
+          amkaNotMinor: t('This AMKA does not meet the age requirement for a kids ticket (under 16).'),
+          amkaDuplicate: t('The same AMKA cannot be used for more than one ticket.'),
+        });
+        for (const err of amkaErrors) {
+          setError(`ticketPersonData.${err.ticketId}.${err.attributeId}` as any, { message: err.message });
+        }
         ref?.current?.hide();
         setTimeout(() => onScrollToFirstError?.(), 0);
       },
