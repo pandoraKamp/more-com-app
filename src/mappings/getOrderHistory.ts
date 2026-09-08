@@ -68,11 +68,10 @@ const getOrderStatus = ({
   numberOfDeletedProducts: number;
   numberOfTickets: number;
 }) => {
-  if (
-    status === 'CN' ||
-    (numberOfDeletedTickets > 0 && numberOfDeletedTickets === numberOfTickets && numberOfProducts === 0) ||
-    (numberOfDeletedProducts > 0 && numberOfDeletedProducts === numberOfProducts)
-  )
+  const allTicketsDeleted = numberOfDeletedTickets > 0 && numberOfDeletedTickets === numberOfTickets;
+  const allProductsDeletedOrNone = numberOfDeletedProducts >= numberOfProducts;
+
+  if (status === 'CN' || (allTicketsDeleted && allProductsDeletedOrNone))
     return ORDER_STATUS.CANCELLED;
   if (status === 'CO') return ORDER_STATUS.COMPLETED;
   if (status === 'PE') return ORDER_STATUS.PENDING;
