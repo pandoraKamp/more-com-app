@@ -65,7 +65,7 @@ const ReservationDonations = () => {
   };
 
   const handleIncrement = () => {
-    const amount = amountFromStore + stepAmount;
+    const amount = amountFromStore + stepAmount > maxAmount ? maxAmount : amountFromStore + stepAmount;
     setDonationAmount(amount);
     setEditingValue(null);
     validateAndSetError(amount);
