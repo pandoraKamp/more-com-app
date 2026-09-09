@@ -60,6 +60,8 @@ const TicketPersonReasonCode = {
   FancardNotFound: 110,
   FancardAlreadyUsed: 111,
   DuplicateFancard: 112,
+  IssuedFancardNotFound: 401,
+  IssuedFancardAlreadyUsed: 402,
   // KOK-specific
   KOKMissingFancard: 201,
   KOKMissingIdentity: 202,
@@ -135,6 +137,10 @@ const getTicketPersonReasonMessage = (reasonCode: number, t: (s: string) => stri
       return t('This field is required');
     case TicketPersonReasonCode.MemberCardNotFound:
       return t('Invalid card');
+    case TicketPersonReasonCode.IssuedFancardNotFound:
+      return t('The card is invalid.');
+    case TicketPersonReasonCode.IssuedFancardAlreadyUsed:
+      return t('The card can only be used once per match.');
     case TicketPersonReasonCode.MemberCardAlreadyUsed:
       return t('Card has exceeded its limit');
     case TicketPersonReasonCode.DuplicateMemberCard:
@@ -232,9 +238,7 @@ export const useSubmitReservation = (onSuccess: () => void): UseSubmitReservatio
         }
         onSuccess();
         setPaymentUrl(paymentUrl);
-        navigation.dispatch(
-          StackActions.push(RESERVATION_ROUTES.SMART_CHECKOUT, { checkoutUrl: paymentUrl }),
-        );
+        navigation.dispatch(StackActions.push(RESERVATION_ROUTES.SMART_CHECKOUT, { checkoutUrl: paymentUrl }));
         return null;
       } catch (err: any) {
         // axios errors: err.response.data; native HTTP client errors: err.data
@@ -252,7 +256,9 @@ export const useSubmitReservation = (onSuccess: () => void): UseSubmitReservatio
           // Refetch and reconcile products, then surface the "updated" flag
           try {
             const fresh = await getReservation(reservationId!);
-            const freshProducts = mapReservationProducts((fresh as any).data?.products ?? (fresh as any).data?.Products ?? []);
+            const freshProducts = mapReservationProducts(
+              (fresh as any).data?.products ?? (fresh as any).data?.Products ?? [],
+            );
             reconcileProducts(freshProducts);
           } catch {
             // best-effort — proceed to show the sheet regardless
