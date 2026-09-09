@@ -115,7 +115,7 @@ const ReservationScreenContent = ({ route }: any) => {
     }
   }, [isLoggingIn, user]);
 
-  const isLoading = !hasFetched || reservationMutation.isPending;
+  const isLoading = !hasFetched;
   const isError = reservationMutation.isError;
 
   const handlePressLogin = async () => {
@@ -133,6 +133,7 @@ const ReservationScreenContent = ({ route }: any) => {
   const handleGuestPress = async () => {
     loginRef.current?.hide();
   };
+
   return (
     <>
       {isLoading || isLoggingIn || isUserLoading ? (
