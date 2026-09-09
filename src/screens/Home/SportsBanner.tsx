@@ -69,7 +69,7 @@ const SportsBanner = (props: SportsBannerProps) => {
 const createStyles = (fontScale: number) =>
   StyleSheet.create({
     image: {
-      marginBottom: 24,
+      marginBottom: 20,
       height: 245 * fontScale,
     },
     bannerTitle: {
@@ -90,7 +90,7 @@ const createStyles = (fontScale: number) =>
       zIndex: 1,
       position: 'absolute',
       left: 16,
-      top: 36 * fontScale,
+      top: 40 * fontScale,
     },
     flatList: { position: 'absolute', top: 71 * fontScale, left: 0, right: 0 },
     tileColumn: { flexDirection: 'column', marginRight: 8 },

@@ -111,7 +111,7 @@ const NearbyEventsSection = (props: NearbyEventsSectionProps) => {
         ItemSeparatorComponent={Separator}
         ListFooterComponent={HeaderFooter}
         ListHeaderComponent={HeaderFooter}
-        contentContainerStyle={{ paddingBottom: 8 }}
+        contentContainerStyle={{ paddingVertical: 8 }}
       />
       <Spacer spacing={16} />
     </>

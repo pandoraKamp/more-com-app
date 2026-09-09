@@ -116,7 +116,7 @@ const HomeSection = (props: HomeSectionProps) => {
         ListHeaderComponent={HeaderFooter}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfigRef.current}
-        contentContainerStyle={{ paddingVertical: 8 }}
+        contentContainerStyle={{ paddingTop: 16, paddingBottom: 8 }}
       />
       <Spacer spacing={16} />
     </>

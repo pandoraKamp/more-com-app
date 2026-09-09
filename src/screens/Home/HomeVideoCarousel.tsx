@@ -148,12 +148,13 @@ const HomeCarousel = (props) => {
               duration: 300,
             },
           }}
+          onConfigurePanGesture={(g) => g.activeOffsetX([-10, 10]).failOffsetY([-5, 5])}
         />
         </View>
       </GestureDetector>
       <Spacer spacing={8} />
       <CarouselDots length={isLoading ? 0 : video_ids.length} currentIndex={currentIndex} />
-      <Spacer spacing={16} />
+      <Spacer spacing={8} />
     </>
   );
 };
