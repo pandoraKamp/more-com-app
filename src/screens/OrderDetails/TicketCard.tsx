@@ -152,7 +152,7 @@ const TicketCard = ({
       ) : null}
       {hasBothCanceledAndActive && isCancelled && isGov ? (
         <View
-          style={{ minHeight: isSamsungDevice ? 291 : hasBothCanceledAndActive && !hasBothGovAndNoGov ? 273 : 316 }}
+          style={{ minHeight: isSamsungDevice ? 330 : 286 }}
         >
           <Spacer spacing={8} />
           <Spacer spacing={8} />
@@ -167,7 +167,7 @@ const TicketCard = ({
         </View>
       ) : null}
       {hasBothGovAndNoGov && isGov && !isCancelled ? (
-        <View style={{ minHeight: isSamsungDevice ? 291 : 316 }}>
+        <View style={{ minHeight: isSamsungDevice ? 291 : 240 }}>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
           <View style={{ paddingHorizontal: 4 }}>
