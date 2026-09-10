@@ -23,6 +23,7 @@ const ReservationTicketInformation = forwardRef((_, ref) => {
   const data = useReservationStore((state) => state.reservationData);
   const setTicketPersonField = useReservationStore((state) => state.setTicketPersonField);
   const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set());
+  const [instantExpandIds, setInstantExpandIds] = useState<Set<number>>(new Set());
 
   const cities = useUserStore((state) => state.cities);
   const setCities = useUserStore((state) => state.setCities);
@@ -108,6 +109,7 @@ const ticketErrors = errors?.ticketPersonData;
 
       if (ticketsWithErrors.length > 0) {
         setExpandedIds((prev) => new Set([...prev, ...ticketsWithErrors]));
+        setInstantExpandIds(new Set(ticketsWithErrors));
       }
 
       return firstErrorField;
@@ -117,6 +119,7 @@ const ticketErrors = errors?.ticketPersonData;
   if (!tickets?.length || !ticketPersonFormFields?.length) return null;
 
   const handleToggle = (ticketId: number) => {
+    setInstantExpandIds(new Set());
     setExpandedIds((prev) => {
       const next = new Set(prev);
       if (next.has(ticketId)) {
@@ -147,6 +150,7 @@ const ticketErrors = errors?.ticketPersonData;
               expanded={expandedIds.has(ticket.id)}
               completed={isTicketFormComplete(ticket, displayFields)}
               onToggle={() => handleToggle(ticket.id)}
+              skipExpandAnimation={instantExpandIds.has(ticket.id)}
             >
               <Spacer spacing={16} />
               {displayFields.map((field, fieldIndex) => {

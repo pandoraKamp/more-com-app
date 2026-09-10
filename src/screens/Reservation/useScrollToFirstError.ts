@@ -80,7 +80,7 @@ export function useScrollToFirstError(): UseScrollToFirstErrorReturn {
     if (firstErrorField === 'ticketPersonData') {
       if (firstTicketErrorField) {
         // Delay to allow the accordion to expand and lay out before measuring
-        setTimeout(() => scrollToField(firstTicketErrorField), 300);
+        setTimeout(() => scrollToField(firstTicketErrorField), 50);
       }
       return;
     }

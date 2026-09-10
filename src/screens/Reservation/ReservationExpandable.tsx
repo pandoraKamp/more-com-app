@@ -12,10 +12,11 @@ type ReservationExpandableProps = {
   children?: ReactNode;
   expanded?: boolean;
   onToggle?: () => void;
+  skipExpandAnimation?: boolean;
 };
 
 const ReservationExpandable = (props: ReservationExpandableProps) => {
-  const { ticket, completed, children, expanded: controlledExpanded, onToggle } = props;
+  const { ticket, completed, children, expanded: controlledExpanded, onToggle, skipExpandAnimation } = props;
   const priceListName = ticket.priceListItem?.name ?? '';
   const discountName = ticket.discount?.name ?? '';
   const section = ticket.seat?.section ?? null;
@@ -47,12 +48,16 @@ const ReservationExpandable = (props: ReservationExpandableProps) => {
 
   useEffect(() => {
     if (!measured) return;
+    if (skipExpandAnimation && expanded) {
+      animatedHeight.setValue(contentHeightRef.current);
+      return;
+    }
     Animated.timing(animatedHeight, {
       toValue: expanded ? contentHeightRef.current : 0,
       duration: 250,
       useNativeDriver: false,
     }).start();
-  }, [expanded, measured]);
+  }, [expanded, measured, skipExpandAnimation]);
 
   const handleContentLayout = (e: LayoutChangeEvent) => {
     const h = e.nativeEvent.layout.height;
