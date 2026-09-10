@@ -83,7 +83,7 @@ const ReservationBilling = () => {
       validate: (value) => {
         if (!isInvoice || !isGreekCompany) return true;
         if (!value) return true; // covered by required
-        if (value.length < 9) return t('VAT number must be 9 digits');
+        if (value.length < 9) return t('Invalid VAT number');
         if (value.length === 9 && !isPendingRef.current && !billingValues.companyName) return t('Invalid VAT number');
         return true;
       },
