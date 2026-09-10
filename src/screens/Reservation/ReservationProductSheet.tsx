@@ -193,7 +193,7 @@ const ReservationProductSheet = forwardRef<BottomSheetRef, ReservationProductShe
             {optionsVisible ? (
               <ScrollView
                 style={styles.productOptions}
-                contentContainerStyle={{ paddingBottom: 12 }}
+                contentContainerStyle={{ padding: 12 }}
                 scrollEnabled={optionsScrollable}
                 onContentSizeChange={(_w, h) => setOptionsScrollable(h > 312)}
               >
@@ -254,8 +254,6 @@ const styles = StyleSheet.create({
     right: 16,
     bottom: 32,
     backgroundColor: Theme.colors.white,
-    paddingTop: 12,
-    paddingHorizontal: 12,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: Theme.colors.grey[600],
@@ -278,7 +276,6 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.normal,
     includeFontPadding: false,
-    lineHeight: 16,
   },
   soldOutLabel: {
     color: Theme.colors.darkBlue[200],
