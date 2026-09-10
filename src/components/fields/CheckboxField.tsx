@@ -19,12 +19,13 @@ const CheckboxField: React.FC<CheckboxFieldProps> = ({ content, helperText, valu
   const { width: contentWidth } = useWindowDimensions();
 
   return (
-    <View style={[styles.checkboxRow, helperText ? {} : { alignItems: 'center' }]}>
+    <View style={styles.checkboxRow}>
       <IconButton
         onPress={() => onChange(!value)}
         name={value ? 'checkbox-true' : helperText ? 'checkbox-light' : 'checkbox-false'}
         size={18}
         color={value ? Theme.colors.purple[500] : helperText ? Theme.colors.red[500] : Theme.colors.grey[600]}
+        style={helperText ? styles.checkboxIcon : {}}
       />
       <Spacer spacing={8} horizontal />
       <View style={styles.labelContainer}>
@@ -70,6 +71,7 @@ const CheckboxField: React.FC<CheckboxFieldProps> = ({ content, helperText, valu
 const styles = StyleSheet.create({
   checkboxRow: {
     flexDirection: 'row',
+    alignItems: 'flex-start',
   },
   labelContainer: {
     flex: 1,
@@ -78,6 +80,9 @@ const styles = StyleSheet.create({
     color: Theme.colors.red[500],
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.overline,
+  },
+  checkboxIcon: {
+    paddingTop: 2,
   },
 });
 
