@@ -72,11 +72,13 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
     (method: PaymentMethod) => method.isActive && method.type !== 0 && method.name !== '' && !isFreeOrder && !isInvoice,
   );
   const primaryLabel = isFreeOrder ? 'Continue' : 'Payment';
+  const [loadingPaymentMethod, setLoadingPaymentMethod] = useState<PaymentMethodName | null>(null);
 
   const handleSubmitButton = (paymentMethod: PaymentMethodName) => {
     Keyboard.dismiss();
     onDismiss();
     setSelectedPaymentMethod(paymentMethod);
+    setLoadingPaymentMethod(paymentMethod);
     handleSubmit(
       async (values) => {
         const amkaErrors = collectAmkaErrors(tickets ?? [], ticketPersonData, ticketPersonFormFields ?? [], {
@@ -158,13 +160,12 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
         for (const err of amkaErrors) {
           setError(`ticketPersonData.${err.ticketId}.${err.attributeId}` as any, { message: err.message });
         }
+        setLoadingPaymentMethod(null);
         ref?.current?.hide();
         setTimeout(() => onScrollToFirstError?.(), 0);
       },
     )();
   };
-
-  const [loadingPaymentMethod, setLoadingPaymentMethod] = useState<PaymentMethodName | null>(null);
 
   const handlePressSubmit = (paymentMethod: PaymentMethodName) => {
     setLoadingPaymentMethod(paymentMethod);
@@ -186,8 +187,8 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
         <PrimaryButton
           primaryLabel={t(primaryLabel)}
           onPress={() => handleSubmitButton('smart')}
-          isLoading={isSubmittingReservation}
-          isDisabled={isSubmittingReservation}
+          isLoading={!!loadingPaymentMethod || isSubmittingReservation}
+          isDisabled={!!loadingPaymentMethod || isSubmittingReservation}
         />
       ) : (
         <ButtonPair
@@ -196,14 +197,14 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
           onPrimaryPress={() => handleSubmitButton('smart')}
           horizontal
           onSecondaryPress={handleShowAlternativePaymentMethods}
-          isLoading={isSubmittingReservation}
-          isPrimaryDisabled={isSubmittingReservation}
-          isSecondaryDisabled={isSubmittingReservation}
+          isLoading={!!loadingPaymentMethod || isSubmittingReservation}
+          isPrimaryDisabled={!!loadingPaymentMethod || isSubmittingReservation}
+          isSecondaryDisabled={!!loadingPaymentMethod || isSubmittingReservation}
         />
       )}
       <ReservationErrorSheet
         ref={errorSheetRef}
-        onDismiss={() => setTimeout(() => handleSubmitButton(selectedPaymentMethod), 300)}
+        onDismiss={() => handleSubmitButton(selectedPaymentMethod)}
       />
       <ReservationProductsUpdatedSheet visible={isProductsUpdated} onDismiss={clearProductsUpdated} />
       <ReservationOlympiacosAccessSheet ref={olympiacosAccessSheetRef} />
