@@ -4,7 +4,8 @@ import { useFormContext } from 'react-hook-form';
 import { Keyboard, StyleSheet, Text } from 'react-native';
 import { BottomSheetRef } from '@components/BottomSheet';
 
-import { updateUser } from '@api';
+import { fetchUser, updateUser } from '@api';
+import { mapUserData } from '../../mappings/getUser';
 import { useReservationStore, useUserStore } from '@store';
 import { buildFinalizePayload } from './reservationPayloadUtils';
 import { collectAmkaErrors } from './ticketPersonUtils';
@@ -52,6 +53,7 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
   const paymentMethods = useReservationStore((state) => state.reservationData?.paymentMethods);
   const totalPrice = useReservationStore((state) => state.totalAmount);
   const user = useUserStore()?.user;
+  const setUser = useUserStore()?.setUser;
   const { getValues, handleSubmit, setError, watch } = useFormContext<ReservationFormValues>();
   const billingType = watch('billing.type');
   const onSuccess = () => {
@@ -114,6 +116,8 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
               update_profilePhoto: false,
               city: user?.city,
             });
+            const updatedUser = await fetchUser();
+            setUser(mapUserData(updatedUser));
           } catch {}
         }
         const payload = buildFinalizePayload(

@@ -4,7 +4,6 @@ import { useFormContext } from 'react-hook-form';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { GestureDetector } from 'react-native-gesture-handler';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheetRef } from '@components/BottomSheet';
 
 import { useOrderTotal } from '../../hooks/useOrderTotal';

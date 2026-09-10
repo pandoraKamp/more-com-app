@@ -190,8 +190,6 @@ const OrderHistory = ({ navigation }) => {
   // Skip fetch when returning from OrderDetails to preserve scroll position and paginated data
   useFocusEffect(
     useCallback(() => {
-      fetchUserMutation();
-
       if (mobile) {
         const hasExistingData = activeTickets.allIds.length > 0 || seasonTickets.allIds.length > 0;
 
@@ -202,7 +200,7 @@ const OrderHistory = ({ navigation }) => {
         }
         // When returning from OrderDetails with existing data, skip fetch to preserve pagination
       }
-    }, [mobile, activeTickets.allIds.length, seasonTickets.allIds.length, fetchUserMutation]),
+    }, [mobile, activeTickets.allIds.length, seasonTickets.allIds.length]),
   );
 
   const isInitialLoading =
