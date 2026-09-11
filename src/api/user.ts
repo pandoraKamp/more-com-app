@@ -1,4 +1,4 @@
-import { useAuthStore, useUserStore } from '@store';
+import { useAuthStore } from '@store';
 import { City, User } from '@types';
 import Config from 'react-native-config';
 
@@ -18,13 +18,11 @@ export const fetchUser = async () => {
       },
     });
 
-    // Declaratively set user in store when fetched
-    useUserStore.getState().setUser(response.data);
-
     return response.data;
   } catch (error: any) {
     logEvent('get_user_failed', formatApiErrorParams(error));
     console.error('[User API] Error fetching user:', error.response?.data || error.message);
+    throw error;
   }
 };
 
