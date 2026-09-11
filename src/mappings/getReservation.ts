@@ -166,6 +166,7 @@ const mapTicketPersonFormFields = (raw: any[]): TicketPersonFormField[] => {
     content: f.content || '',
     width: f.width ?? 100,
     visibleWhere: f.visibleWhere ?? 1,
+    notRequiredForFreeTickets: f.notRequiredForFreeTickets ?? false,
   }));
 };
 

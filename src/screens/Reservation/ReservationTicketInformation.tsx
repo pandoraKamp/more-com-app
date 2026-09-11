@@ -4,7 +4,13 @@ import { useT } from '@transifex/react';
 
 import { fetchCities } from '@api';
 import { useReservationStore, useUserStore } from '@store';
-import { isFieldVisible, isTicketPersonComplete, KOK_AGE_CONDITIONAL_MAPS, isKokAgeEligible } from './ticketPersonUtils';
+import {
+  isFieldVisible,
+  isTicketPersonComplete,
+  KOK_AGE_CONDITIONAL_MAPS,
+  isKokAgeEligible,
+  isOlympiacosSportscardWaived,
+} from './ticketPersonUtils';
 import { useNationalityCertPattern } from './useNationalityCertPattern';
 
 import Spacer from '@components/Spacer';
@@ -12,7 +18,12 @@ import ReservationExpandable from './ReservationExpandable';
 import TicketFormField from './TicketFormField';
 import RegisteredFieldView from './RegisteredFieldView';
 
-import { PRODUCER_ID_KOK, type ReservationTicket, type TicketPersonFormField } from '../../types/reservation';
+import {
+  PRODUCER_ID_KOK,
+  PRODUCER_ID_OLYMPIACOS,
+  type ReservationTicket,
+  type TicketPersonFormField,
+} from '../../types/reservation';
 import { Theme } from '@theme';
 
 const ReservationTicketInformation = forwardRef((_, ref) => {
@@ -24,11 +35,13 @@ const ReservationTicketInformation = forwardRef((_, ref) => {
   const setTicketPersonField = useReservationStore((state) => state.setTicketPersonField);
   const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set());
   const [instantExpandIds, setInstantExpandIds] = useState<Set<number>>(new Set());
-
+  const totalPrice = useReservationStore((state) => state.totalAmount);
+  const isFreeOrder = useMemo(() => totalPrice === 0, [totalPrice]);
   const cities = useUserStore((state) => state.cities);
   const setCities = useUserStore((state) => state.setCities);
   const selectedCountry = useUserStore((state) => state.selectedCountry);
   const selectedLanguage = useUserStore((state) => state.selectedLanguage);
+  const isOlympiacosEvent = data?.producer?.id === PRODUCER_ID_OLYMPIACOS;
 
   const isKokEvent =
     data?.producer?.id === PRODUCER_ID_KOK && ticketPersonFormFields?.some((f) => f.ticketPersonMap === 'Age');
@@ -76,13 +89,15 @@ const ReservationTicketInformation = forwardRef((_, ref) => {
         ticketPersonData,
         isKokEvent,
         kokAgeField?.dynamicAttributeId,
+        isOlympiacosEvent,
+        isFreeOrder
       ),
-    [ticketPersonData, isKokEvent, kokAgeField],
+    [ticketPersonData, isKokEvent, kokAgeField, isOlympiacosEvent],
   );
 
   useImperativeHandle(ref, () => ({
     expandToFirstError: (errors: any) => {
-const ticketErrors = errors?.ticketPersonData;
+      const ticketErrors = errors?.ticketPersonData;
       if (!ticketErrors || !tickets) return null;
 
       let firstErrorField: string | null = null;
@@ -94,9 +109,7 @@ const ticketErrors = errors?.ticketPersonData;
         if (ticketFieldErrors) {
           // Walk displayFields in visual order to find the first errored field
           const firstVisibleField = displayFields.find(
-            (f) =>
-              isFieldVisible(f, ticket) &&
-              ticketFieldErrors[f.dynamicAttributeId],
+            (f) => isFieldVisible(f, ticket, isFreeOrder) && ticketFieldErrors[f.dynamicAttributeId],
           );
           if (firstVisibleField) {
             ticketsWithErrors.push(ticket.id);
@@ -154,14 +167,28 @@ const ticketErrors = errors?.ticketPersonData;
             >
               <Spacer spacing={16} />
               {displayFields.map((field, fieldIndex) => {
-                if (!isFieldVisible(field, ticket)) return null;
+                if (!isFieldVisible(field, ticket, isFreeOrder)) return null;
 
                 if (
                   isKokEvent &&
                   field.ticketPersonMap &&
                   KOK_AGE_CONDITIONAL_MAPS.has(field.ticketPersonMap) &&
                   !isKokAgeEligible(ticket.id, ticketPersonData as any, kokAgeField?.dynamicAttributeId)
-                ) return null;
+                )
+                  return null;
+
+                // Olympiacos: hide SportsCard for underage AMKA holders
+                if (
+                  field.ticketPersonMap === 'SportsCard' &&
+                  (isOlympiacosSportscardWaived(
+                    ticketId,
+                    ticketPersonFormFields ?? [],
+                    ticketPersonData as any,
+                    isOlympiacosEvent,
+                  ) ||
+                    isFreeOrder)
+                )
+                  return null;
 
                 const fieldName = `ticketPersonData.${ticketId}.${field.dynamicAttributeId}`;
                 return (

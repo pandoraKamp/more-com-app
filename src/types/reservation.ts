@@ -22,6 +22,7 @@ export type TicketPersonFormField = {
   content: string;
   width: number;
   visibleWhere: number;
+  notRequiredForFreeTickets: boolean;
 };
 
 export type TicketFormFieldValue = {

@@ -1,4 +1,9 @@
-import { PRODUCER_ID_OLYMPIACOS, ReservationTicket, TicketPersonData, TicketPersonFormField } from '../../types/reservation';
+import {
+  PRODUCER_ID_OLYMPIACOS,
+  ReservationTicket,
+  TicketPersonData,
+  TicketPersonFormField,
+} from '../../types/reservation';
 import { DataTypeCode } from './TicketFormField';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -153,7 +158,8 @@ type FieldContentJson = {
  * Currently supported conditions:
  *   - `gate`: the ticket's seat section must be one of the listed values.
  */
-export function isFieldVisible(field: TicketPersonFormField, ticket: ReservationTicket): boolean {
+export function isFieldVisible(field: TicketPersonFormField, ticket: ReservationTicket, isFreeOrder: boolean): boolean {
+  if (field.notRequiredForFreeTickets && isFreeOrder) return false;
   if (!field.content) return true;
 
   let parsed: FieldContentJson;
@@ -285,6 +291,53 @@ export function collectAmkaErrors(
   return errors;
 }
 
+// ─── Olympiacos SportsCard waiver ───────────────────────────────────────────
+
+/**
+ * Returns the holder's AMKA for a ticket: the dedicated Amka field, or
+ * CertificationNumber when the certificate type is AMKA. Null otherwise.
+ */
+function getHolderAmka(
+  ticketId: string,
+  ticketPersonFormFields: TicketPersonFormField[],
+  ticketPersonData: TicketPersonData,
+): string | null {
+  const values = ticketPersonData[ticketId as any];
+  if (!values) return null;
+
+  const amkaField = ticketPersonFormFields.find((f) => f.ticketPersonMap === 'Amka');
+  if (amkaField) {
+    const v = values[amkaField.dynamicAttributeId] as string | undefined;
+    if (v && v.trim()) return v.trim();
+  }
+
+  const certTypeField = ticketPersonFormFields.find((f) => f.ticketPersonMap === 'TypeOfCertificate');
+  const certNumberField = ticketPersonFormFields.find((f) => f.ticketPersonMap === 'CertificationNumber');
+  if (!certTypeField || !certNumberField) return null;
+  if (values[certTypeField.dynamicAttributeId] !== AMKA_CERTIFICATE_VALUE) return null;
+
+  const certNumber = values[certNumberField.dynamicAttributeId] as string | undefined;
+  return certNumber && certNumber.trim() ? certNumber.trim() : null;
+}
+
+/**
+ * Olympiacos only: holders under 16 do not have to present a SportsCard.
+ * The field is hidden and its requiredness waived — matching the server-side
+ * OlympiacosTicketHolderValidator.UnderageFancardAgeLimit logic.
+ */
+export function isOlympiacosSportscardWaived(
+  ticketId: string,
+  ticketPersonFormFields: TicketPersonFormField[],
+  ticketPersonData: TicketPersonData,
+  isOlympiacosEvent: boolean,
+  today: Date = new Date(),
+): boolean {
+  if (!isOlympiacosEvent) return false;
+  const amka = getHolderAmka(ticketId, ticketPersonFormFields, ticketPersonData);
+  if (!amka || !isValidAmka(amka)) return false;
+  return isAmkaHolderMinor(amka, today);
+}
+
 export const KOK_AGE_CONDITIONAL_MAPS = new Set(['TypeOfCertificate', 'CertificationNumber', 'SportsCard']);
 
 export function isKokAgeEligible(
@@ -307,15 +360,25 @@ export function isTicketPersonComplete(
   ticketPersonData: TicketPersonData,
   isKokEvent?: boolean,
   kokAgeFieldId?: string | undefined,
+  isOlympiacosEvent?: boolean,
+  isFreeOrder: boolean,
 ): boolean {
   const ticketId = ticket.id;
+  const ticketIdStr = String(ticketId);
   const ageEligible = kokAgeFieldId ? isKokAgeEligible(ticketId, ticketPersonData, kokAgeFieldId) : true;
+  const sportscardWaived = isOlympiacosSportscardWaived(
+    ticketIdStr,
+    ticketPersonFormFields,
+    ticketPersonData,
+    !!isOlympiacosEvent,
+  );
   for (const field of ticketPersonFormFields) {
     if (!field.required) continue;
     if (field.dataTypeCode === DataTypeCode.warningMessage) continue;
-    if (!isFieldVisible(field, ticket)) continue;
+    if (!isFieldVisible(field, ticket, isFreeOrder)) continue;
     if (isKokEvent && field.ticketPersonMap && KOK_AGE_CONDITIONAL_MAPS.has(field.ticketPersonMap) && !ageEligible)
       continue;
+    if ((isFreeOrder || sportscardWaived) && field.ticketPersonMap === 'SportsCard') continue;
 
     const value = ticketPersonData[ticketId]?.[field.dynamicAttributeId];
     if (field.dataTypeCode === DataTypeCode.checkbox) {
