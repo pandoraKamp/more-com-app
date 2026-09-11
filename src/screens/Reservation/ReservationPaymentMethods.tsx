@@ -89,6 +89,7 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
           for (const err of amkaErrors) {
             setError(`ticketPersonData.${err.ticketId}.${err.attributeId}` as any, { message: err.message });
           }
+          setLoadingPaymentMethod(null);
           setTimeout(() => onScrollToFirstError?.(), 0);
           return;
         }
@@ -134,7 +135,7 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
           acceptedTerms,
           countryCodes,
         );
-        submitReservation(payload).then((finalizeError) => {
+        submitReservation(payload).catch(() => { setLoadingPaymentMethod(null); }).then((finalizeError) => {
           if (!finalizeError) return;
           if (finalizeError.perFieldErrors && Object.keys(finalizeError.perFieldErrors).length > 0) {
             for (const [ticketId, fieldErrors] of Object.entries(finalizeError.perFieldErrors)) {
