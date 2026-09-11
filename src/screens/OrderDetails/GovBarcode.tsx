@@ -68,8 +68,8 @@ const GovBarcode = ({
     },
     [ORDER_STATUS.NO_GOV]: {
       title: (
-        <View style={{ paddingTop: 8 }}>
-          <Text style={styles.normalText}>
+        <View style={styles.noGovTitle}>
+          <Text style={styles.normalText} numberOfLines={3}>
             {t('This ticket can be used to enter the stadium. ')}
             <Text style={styles.semiboldText}>{t('No verification is required ')}</Text>
             <Text style={styles.normalText}>{t('through Gov.gr Wallet.')}</Text>
@@ -154,6 +154,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignItems: 'center',
   },
+  noGovTitle: { paddingTop: 8, height: 68 },
   codeRow: {
     flexDirection: 'row',
     alignItems: 'center',

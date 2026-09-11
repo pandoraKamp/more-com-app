@@ -102,7 +102,6 @@ const WalletButtons: React.FC<WalletButtonsProps> = ({ contentId, ticketId, stat
                 </View>
               ) : null}
             </TouchableOpacity>
-            <Spacer spacing={12} />
           </>
         ) : null}
         <TouchableOpacity
