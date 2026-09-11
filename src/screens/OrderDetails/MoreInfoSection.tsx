@@ -53,7 +53,7 @@ const MoreOptionsPressable = ({ label, onPress }: { label: string; onPress: () =
   return (
     <>
       <Pressable onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-        <Text style={styles.normalText}>{label}</Text>
+        <Text style={styles.normalText} numberOfLines={1}>{label}</Text>
         <MoreIcons name={'chevron-bold'} size={24} />
       </Pressable>
       <Spacer spacing={10} />
@@ -221,6 +221,7 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
     lineHeight: 24,
+    width: '90%',
   },
   semiboldText: {
     color: Theme.colors.darkBlue[900],
