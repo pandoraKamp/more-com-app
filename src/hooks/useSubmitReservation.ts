@@ -61,7 +61,7 @@ const TicketPersonReasonCode = {
   FancardAlreadyUsed: 111,
   DuplicateFancard: 112,
   IssuedFancardNotFound: 401,
-  IssuedFancardAlreadyUsed: 402,
+  IssuedFancardAlreadyUsed: 403,
   // KOK-specific
   KOKMissingFancard: 201,
   KOKMissingIdentity: 202,

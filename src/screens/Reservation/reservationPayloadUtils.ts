@@ -12,7 +12,7 @@ const NAME_MAPS = new Set(['FirstName', 'LastName']);
 
 /** Strip characters not valid in a name field (mirrors web's filterNameInput). */
 function filterNameInput(value: string): string {
-  return value.replace(/[^a-zA-ZÀ-ÿ\s'-]/g, '');
+  return value.replace(/[^a-zA-ZÀ-ÿ\u0370-\u03FF\u1F00-\u1FFF\s'-]/g, '');
 }
 
 /**

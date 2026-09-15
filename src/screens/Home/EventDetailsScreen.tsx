@@ -3,7 +3,7 @@ import { WebView } from 'react-native-webview';
 import CookieManager from '@react-native-cookies/cookies';
 import Config from 'react-native-config';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, AppState, AppStateStatus, BackHandler, Platform, StyleSheet, Text, View } from 'react-native';
+import { Animated, AppState, AppStateStatus, BackHandler, Platform, StyleSheet, View } from 'react-native';
 import { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMutation } from '@tanstack/react-query';
@@ -32,6 +32,7 @@ import { isReservationUrl, extractReservationId } from '../../helpers/reservatio
 
 import LoaderOverlay from '@components/LoaderOverlay';
 import EventDetailsHeader from './components/EventDetailsHeader';
+import OlympiacosTermsModal from './components/OlympiacosTermsModal';
 import ErrorScreen from '@components/errorHandling/ErrorScreen';
 
 import { Theme } from '@theme';
@@ -174,6 +175,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const wasOnCheckoutPage = useRef(false);
   const hasVisitedCheckoutPage = useRef(false); // Tracks if user visited checkout during this session (persists across early returns)
   const shouldExitOnNextBack = useRef(false);
+  const [olympiacosTermsUrl, setOlympiacosTermsUrl] = useState<string | null>(null);
   const navigationHistory = useRef<Array<{ url: string; timestamp: number }>>([]);
   const lastReservationToEventTime = useRef<number>(0);
   const lastInterceptedOrderId = useRef<string | null>(null);
@@ -1029,6 +1031,16 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
             // Reset error state on successful navigation
             setShowError(false);
 
+            // OlympiacosTerms: open in a modal WebView with no cookie injection.
+            // sharedCookiesEnabled + injectedJavaScriptBeforeContentLoaded on the main WebView
+            // cause the server to see auth cookies on login.more.com and loop. The modal WebView
+            // has neither, so the server renders the forms correctly and auto-completes the flow.
+            if (e.url.includes('login.more.com/Account/OlympiacosTerms')) {
+              webViewRef.current?.stopLoading();
+              setOlympiacosTermsUrl(e.url);
+              return;
+            }
+
             // If we land on the login domain (OlympiacosTerms, mandatory redirects, etc.),
             // the event URL will just redirect back here — mark that the next back press exits.
             if (e.url.includes('login.more.com')) {
@@ -1365,6 +1377,17 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         />
       ) : null}
       <LoaderOverlay visible={showLoader} />
+      <OlympiacosTermsModal
+        url={olympiacosTermsUrl}
+        onClose={() => navigation.goBack()}
+        onComplete={() => {
+          setOlympiacosTermsUrl(null);
+          setupCookiesWithCache(false).then(() => {
+            webViewRef.current?.reload();
+            setWebViewLoading(true);
+          });
+        }}
+      />
     </View>
   );
 };
