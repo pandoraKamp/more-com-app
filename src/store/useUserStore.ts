@@ -49,6 +49,8 @@ type UserStore = {
   setFontScale: (fontScale: number) => void;
   currentUrl: string;
   setCurrentUrl: (url: string) => void;
+  hasSelectedLanguage: boolean;
+  setHasSelectedLanguage: (selected: boolean) => void;
   hasAcceptedTerms: boolean;
   setHasAcceptedTerms: (accepted: boolean) => void;
   hasCompletedOnboarding: boolean;
@@ -98,6 +100,8 @@ export const useUserStore = create<UserStore>()(
         selectedCountry: 'GR',
         setSelectedCountry: (country) => set({ selectedCountry: country }),
         setSelectedLanguage: (lang) => set({ selectedLanguage: lang }),
+        setHasSelectedLanguage: (selected) => set({ hasSelectedLanguage: selected }),
+        hasSelectedLanguage: false,
         fetchUserStatus: StatusType.IDLE,
         updateUserStatus: StatusType.IDLE,
         setUser: (user) => set({ user }),
@@ -169,6 +173,7 @@ export const useUserStore = create<UserStore>()(
         selectedCountry,
         hasCompletedOnboarding,
         hasAcceptedTerms,
+        hasSelectedLanguage,
         hasCompletedLocationStep,
         hasCompletedNotificationStep,
         hasCompletedSignInStep,
@@ -186,6 +191,7 @@ export const useUserStore = create<UserStore>()(
         selectedCountry,
         hasCompletedOnboarding,
         hasAcceptedTerms,
+        hasSelectedLanguage,
         hasCompletedLocationStep,
         hasCompletedNotificationStep,
         hasCompletedSignInStep,
