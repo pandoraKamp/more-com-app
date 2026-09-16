@@ -19,17 +19,34 @@ export const CARD_WIDTH = 260;
 interface ReservationProductCardProps {
   item: StoreProduct;
   currency: string;
+  ticketId?: string;
 }
 
-const ReservationProductCard = ({ item, currency }: ReservationProductCardProps) => {
+const ReservationProductCard = ({ item, currency, ticketId }: ReservationProductCardProps) => {
   const tags = getTagKinds(item);
   const priceDisplay = getPriceDisplay(item.productOptions);
   const ref = useRef<BottomSheetRef>(null);
   const productOptions = item?.productOptions;
   const totalStock = productOptions.reduce((sum, o) => sum + o.quantity, 0);
-  const isButtonDisabled =
-    totalStock <= 0 ||
-    (productOptions?.length === 1 && item?.optionQuantities?.[0]?.quantity === getMaxAllowedQty(productOptions[0]));
+
+  let isButtonDisabled: boolean;
+  if (ticketId) {
+    // Per-ticket: disabled only when every option's order-wide total meets its max
+    isButtonDisabled =
+      totalStock <= 0 ||
+      productOptions.every((option) => {
+        const maxAllowed = getMaxAllowedQty(option);
+        const orderWideQty = Object.values(item.ticketOptionQuantities ?? {}).reduce(
+          (sum, qtys) => sum + (qtys.find((q) => q.optionId === option.id)?.quantity ?? 0),
+          0,
+        );
+        return orderWideQty >= maxAllowed;
+      });
+  } else {
+    isButtonDisabled =
+      totalStock <= 0 ||
+      (productOptions?.length === 1 && item?.optionQuantities?.[0]?.quantity === getMaxAllowedQty(productOptions[0]));
+  }
 
   return (
     <>
@@ -49,7 +66,7 @@ const ReservationProductCard = ({ item, currency }: ReservationProductCardProps)
         <Spacer spacing={4} />
         <PriceRow display={priceDisplay} currency={currency} />
       </Pressable>
-      <ReservationProductSheet ref={ref} item={item} currency={currency} />
+      <ReservationProductSheet ref={ref} item={item} currency={currency} ticketId={ticketId} />
     </>
   );
 };

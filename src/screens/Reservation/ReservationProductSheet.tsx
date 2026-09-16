@@ -27,9 +27,10 @@ const expandAnimation = require('../../../assets/animations/Expand.json');
 interface ReservationProductSheetProps {
   item: StoreProduct;
   currency: string;
+  ticketId?: string;
 }
 
-const ReservationProductSheet = forwardRef<BottomSheetRef, ReservationProductSheetProps>(({ item, currency }, ref) => {
+const ReservationProductSheet = forwardRef<BottomSheetRef, ReservationProductSheetProps>(({ item, currency, ticketId }, ref) => {
   const t = useT();
   const imageSize = useWindowDimensions().width - 32;
   const tags = getTagKinds(item);
@@ -43,12 +44,32 @@ const ReservationProductSheet = forwardRef<BottomSheetRef, ReservationProductShe
   const [expandEnabled, setExpandEnabled] = useState(false);
   const [showAgeVerification, setShowAgeVerification] = useState(false);
   const isExpired = useReservationStore((state) => state.isExpired);
-  const isAgeVerified = useReservationStore((state) => state.isAgeVerified);
+  const isAgeVerified = useReservationStore((state) =>
+    ticketId ? (state.ticketAgeVerified[ticketId] ?? false) : state.isAgeVerified,
+  );
   const setIsAgeVerified = useReservationStore((state) => state.setIsAgeVerified);
+  const setTicketAgeVerified = useReservationStore((state) => state.setTicketAgeVerified);
   const setOptionQuantity = useReservationStore((state) => state.setOptionQuantity);
+  const setTicketOptionQuantity = useReservationStore((state) => state.setTicketOptionQuantity);
 
   const modalRef = useRef<BottomSheetModalMethods>(null);
   const isPresentedRef = useRef(false);
+
+  // Returns the quantity currently in cart for this scope (ticket or order)
+  const getScopedQty = (optionId: number): number => {
+    if (ticketId) {
+      return item.ticketOptionQuantities?.[ticketId]?.find((q) => q.optionId === optionId)?.quantity ?? 0;
+    }
+    return item.optionQuantities.find((q) => q.optionId === optionId)?.quantity ?? 0;
+  };
+
+  // Returns the total quantity across ALL tickets for a per-ticket product option
+  const getOrderWideOptionQty = (optionId: number): number => {
+    return Object.values(item.ticketOptionQuantities ?? {}).reduce(
+      (sum, qtys) => sum + (qtys.find((q) => q.optionId === optionId)?.quantity ?? 0),
+      0,
+    );
+  };
 
   useImperativeHandle(ref, () => ({
     show: () => {
@@ -74,17 +95,45 @@ const ReservationProductSheet = forwardRef<BottomSheetRef, ReservationProductShe
     }
   }, [isExpired]);
 
-  const isButtonDisabled =
-    addedToCart ||
-    totalStock <= 0 ||
-    (productOptions?.length === 1 && item?.optionQuantities?.[0]?.quantity === getMaxAllowedQty(productOptions[0]));
+  let isButtonDisabled: boolean;
+  if (ticketId) {
+    // Per-ticket: disabled when order-wide total meets max for all options
+    isButtonDisabled =
+      addedToCart ||
+      totalStock <= 0 ||
+      (productOptions?.length === 1 &&
+        getOrderWideOptionQty(productOptions[0].id) >= getMaxAllowedQty(productOptions[0]));
+  } else {
+    isButtonDisabled =
+      addedToCart ||
+      totalStock <= 0 ||
+      (productOptions?.length === 1 && item?.optionQuantities?.[0]?.quantity === getMaxAllowedQty(productOptions[0]));
+  }
 
   const handleAddToCart = (option: ProductOption) => {
     const optionId = option.id;
-    const minQty = getMinQty(option);
-    setAddedToCart(true);
-    const currentQty = item.optionQuantities.find((q) => q.optionId === optionId)?.quantity || 0;
-    setOptionQuantity(item.id, optionId, currentQty < minQty ? minQty : currentQty + 1);
+
+    if (ticketId) {
+      // Per-ticket: spec section 4 arithmetic
+      const maxAllowed = getMaxAllowedQty(option);
+      const orderWideQty = getOrderWideOptionQty(optionId);
+      const headroom = maxAllowed - orderWideQty;
+      if (headroom <= 0) return;
+
+      const scopedQty = getScopedQty(optionId);
+      const target = orderWideQty === 0 ? getMinQty(option) : scopedQty + 1;
+      const newQty = Math.min(target, scopedQty + headroom);
+
+      setAddedToCart(true);
+      setTicketOptionQuantity(item.id, optionId, ticketId, newQty);
+    } else {
+      // Per-order: existing logic
+      const minQty = getMinQty(option);
+      setAddedToCart(true);
+      const currentQty = item.optionQuantities.find((q) => q.optionId === optionId)?.quantity || 0;
+      setOptionQuantity(item.id, optionId, currentQty < minQty ? minQty : currentQty + 1);
+    }
+
     setTimeout(() => {
       isPresentedRef.current = false;
       modalRef.current?.dismiss();
@@ -108,7 +157,11 @@ const ReservationProductSheet = forwardRef<BottomSheetRef, ReservationProductShe
   };
 
   const handleAgeConfirmed = () => {
-    setIsAgeVerified(true);
+    if (ticketId) {
+      setTicketAgeVerified(ticketId);
+    } else {
+      setIsAgeVerified(true);
+    }
     setShowAgeVerification(false);
     proceedWithAdd();
   };
@@ -198,9 +251,11 @@ const ReservationProductSheet = forwardRef<BottomSheetRef, ReservationProductShe
                 onContentSizeChange={(_w, h) => setOptionsScrollable(h > 312)}
               >
                 {productOptions?.map((option, index) => {
-                  const currentQty = item.optionQuantities.find((q) => q.optionId === option.id)?.quantity || 0;
+                  const orderWideQty = ticketId
+                    ? getOrderWideOptionQty(option.id)
+                    : (item.optionQuantities.find((q) => q.optionId === option.id)?.quantity || 0);
                   const maxQty = getMaxAllowedQty(option);
-                  const isOptionSoldOut = option.quantity === 0 || currentQty === maxQty;
+                  const isOptionSoldOut = option.quantity === 0 || orderWideQty >= maxQty;
                   return (
                     <React.Fragment key={option.id}>
                       <Pressable

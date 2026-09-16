@@ -47,8 +47,10 @@ export const mapReservationProducts = (raw: any[]): ReservationProduct[] => {
           priceAdditionalUnit: s.priceAdditionalUnit ?? s.PriceAdditionalUnit ?? 0,
         }))
       : null,
+    isPerTicket: p.isPerTicket ?? p.IsPerTicket ?? false,
     // Cart quantities are always empty on load — populated by user interaction
     optionQuantities: [],
+    ticketOptionQuantities: {},
   }));
 };
 

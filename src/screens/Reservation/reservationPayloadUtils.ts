@@ -2,6 +2,7 @@ import type {
   CountryCode,
   DeliveryMethod,
   FinalizePayload,
+  FinalizeProduct,
   ReservationFormValues,
   ReservationTicket,
   StoreProduct,
@@ -39,15 +40,27 @@ function getMobileFields(
 }
 
 function getSelectedProducts(products: StoreProduct[]) {
-  return products.flatMap((p) =>
-    p.optionQuantities
-      .filter((q) => q.quantity > 0)
-      .map((q) => ({
-        productId: p.id,
-        optionId: q.optionId,
-        quantity: q.quantity,
-      })),
-  );
+  const lines: FinalizeProduct[] = [];
+
+  for (const p of products) {
+    if (!p.isPerTicket) {
+      for (const q of p.optionQuantities) {
+        if (q.quantity > 0) {
+          lines.push({ productId: p.id, optionId: q.optionId, quantity: q.quantity, ticketId: null });
+        }
+      }
+    } else {
+      for (const [ticketIdStr, qtys] of Object.entries(p.ticketOptionQuantities ?? {})) {
+        for (const q of qtys) {
+          if (q.quantity > 0) {
+            lines.push({ productId: p.id, optionId: q.optionId, quantity: q.quantity, ticketId: Number(ticketIdStr) });
+          }
+        }
+      }
+    }
+  }
+
+  return lines;
 }
 
 /** Converts DD/MM/YYYY → DD-MM-YYYY to match the web API format. */
