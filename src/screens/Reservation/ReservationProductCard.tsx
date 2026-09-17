@@ -5,7 +5,7 @@ import FastImage from 'react-native-fast-image';
 import type { BottomSheetRef } from '@components/BottomSheet';
 
 import { getPriceDisplay, getTagKinds } from './reservationProductHelpers';
-import { getMaxAllowedQty } from '../../helpers/reservationProducts';
+import { getMaxAllowedQty, getStockHeadroom } from '../../helpers/reservationProducts';
 
 import Spacer from '@components/Spacer';
 import { TagBadge, PriceRow, productPartStyles } from './ReservationProductParts';
@@ -31,17 +31,10 @@ const ReservationProductCard = ({ item, currency, ticketId }: ReservationProduct
 
   let isButtonDisabled: boolean;
   if (ticketId) {
-    // Per-ticket: disabled only when every option's order-wide total meets its max
+    // Per-ticket: disabled only when every option has no stock headroom
     isButtonDisabled =
       totalStock <= 0 ||
-      productOptions.every((option) => {
-        const maxAllowed = getMaxAllowedQty(option);
-        const orderWideQty = Object.values(item.ticketOptionQuantities ?? {}).reduce(
-          (sum, qtys) => sum + (qtys.find((q) => q.optionId === option.id)?.quantity ?? 0),
-          0,
-        );
-        return orderWideQty >= maxAllowed;
-      });
+      productOptions.every((option) => getStockHeadroom(item, option) <= 0);
   } else {
     isButtonDisabled =
       totalStock <= 0 ||

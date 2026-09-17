@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Haptics from '@mhpdev/react-native-haptics';
 
 import { useReservationStore } from '@store';
-import { getMaxAllowedQty, getMinQty } from '../../helpers/reservationProducts';
+import { getScopedMinQty, getScopedMaxQty } from '../../helpers/reservationProducts';
 
 import Spacer from '@components/Spacer';
 import Divider from '@components/Divider';
@@ -65,18 +65,9 @@ const PerTicketProductSummarySection = ({
             const price = productOption?.discountedPrice ?? productOption?.price ?? 0;
             const showOptionLabel = product.productOptions.length > 1;
 
-            // Scoped min: if this ticket holds ALL units of this option, enforce the real minimum;
-            // otherwise allow going down to 1 (spec §4 Rule 3)
-            const orderWideQty = Object.values(product.ticketOptionQuantities).reduce(
-              (s, qtys) => s + (qtys.find((q) => q.optionId === entry.optionId)?.quantity ?? 0),
-              0,
-            );
-            const minQty = entry.quantity === orderWideQty ? getMinQty(productOption) : 1;
-
-            // Max: scoped qty + remaining headroom (order-wide)
-            const maxAllowed = getMaxAllowedQty(productOption);
-            const headroom = maxAllowed - orderWideQty;
-            const maxQty = entry.quantity + headroom;
+            // Per-ticket: floor is flat getMinQty (Rule 4), ceiling uses getScopedMaxQty with orderedTicketIds
+            const minQty = getScopedMinQty(product, productOption, ticketId);
+            const maxQty = getScopedMaxQty(product, productOption!, ticketId, orderedTicketIds);
 
             const rowKey = `${ticketId}-${product.id}-${entry.optionId}`;
 
@@ -110,7 +101,9 @@ const PerTicketProductSummarySection = ({
                       source={entry.quantity <= minQty ? minusDisabled : minusActive}
                       onPress={() => {
                         Haptics.impact('heavy');
-                        onQuantityChange(product.id, entry.optionId, ticketId, entry.quantity - 1);
+                        // Per-ticket: no partial hold allowed — decrement below min removes the line
+                        const next = entry.quantity - 1;
+                        onQuantityChange(product.id, entry.optionId, ticketId, next < minQty ? 0 : next);
                       }}
                       disabled={entry.quantity <= minQty}
                       size={40}
@@ -145,7 +138,7 @@ const PerTicketProductSummarySection = ({
                   />
                 </View>
                 {entryIndex < ticketQtys.length - 1 && <Spacer spacing={12} />}
-                {ticketIndex < tickets?.length - 1 && <Spacer spacing={12} />}
+                {ticketIndex < (tickets?.length ?? 0) - 1 && <Spacer spacing={12} />}
                 {index < products.length - 1 && <Spacer spacing={12} />}
               </React.Fragment>
             );

@@ -9,6 +9,7 @@ import { mapUserData } from '../../mappings/getUser';
 import { useReservationStore, useUserStore } from '@store';
 import { buildFinalizePayload } from './reservationPayloadUtils';
 import { collectAmkaErrors } from './ticketPersonUtils';
+import { getMinimumViolations } from '../../helpers/reservationProducts';
 import { FinalizeErrorCode, PRODUCT_ERROR_CODES, useSubmitReservation } from '../../hooks/useSubmitReservation';
 
 import Spacer from '@components/Spacer';
@@ -81,6 +82,15 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
     setLoadingPaymentMethod(paymentMethod);
     handleSubmit(
       async (values) => {
+        // Pre-validate per-ticket product minimums before opening payment (spec §4)
+        const orderedTicketIds = (tickets ?? []).map((t) => String(t.id));
+        const minimumViolations = getMinimumViolations(products, orderedTicketIds);
+        if (minimumViolations.length > 0) {
+          // TODO: show violations modal (§10 copy — ProductMinimumQuantityNotMetPerTicket)
+          setLoadingPaymentMethod(null);
+          return;
+        }
+
         const amkaErrors = collectAmkaErrors(tickets ?? [], ticketPersonData, ticketPersonFormFields ?? [], {
           amkaNotMinor: t('This AMKA does not meet the age requirement for a kids ticket (under 16).'),
           amkaDuplicate: t('The same AMKA cannot be used for more than one ticket.'),

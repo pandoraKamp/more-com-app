@@ -32,7 +32,6 @@ type ReservationStore = {
   countryCodes: CountryCode[];
   isExpired: boolean;
   isAgeVerified: boolean;
-  ticketAgeVerified: Record<string, boolean>;
   isKokEvent: boolean;
   paymentUrl: string | null;
   acceptedTerms: Record<number, boolean>;
@@ -47,7 +46,6 @@ type ReservationStore = {
   setReservationId: (id: string) => void;
   setIsExpired: (expired: boolean) => void;
   setIsAgeVerified: (verified: boolean) => void;
-  setTicketAgeVerified: (ticketId: string) => void;
   toggleTerm: (id: number) => void;
   toggleToS: () => void;
   toggleReceiveUpdates: () => void;
@@ -80,7 +78,6 @@ const initialState = {
   countryCodes: [] as CountryCode[],
   isExpired: false,
   isAgeVerified: false,
-  ticketAgeVerified: {} as Record<string, boolean>,
   isKokEvent: false,
   paymentUrl: null,
   acceptedTerms: {} as Record<number, boolean>,
@@ -104,8 +101,6 @@ export const useReservationStore = create<ReservationStore>()(
         setPaymentUrl: (url) => set({ paymentUrl: url }),
 
         setIsAgeVerified: (verified) => set({ isAgeVerified: verified }),
-        setTicketAgeVerified: (ticketId) =>
-          set((state) => ({ ticketAgeVerified: { ...state.ticketAgeVerified, [ticketId]: true } })),
 
         toggleTerm: (id) =>
           set((state) => ({
@@ -204,21 +199,20 @@ export const useReservationStore = create<ReservationStore>()(
                 const prevTicketQtys = prev.ticketOptionQuantities ?? {};
                 const newTicketOptionQuantities: Record<string, { optionId: number; quantity: number }[]> = {};
                 for (const option of fresh.productOptions) {
-                  const maxQty = option.maximumOrder > 0
-                    ? Math.min(option.maximumOrder, option.quantity)
-                    : option.quantity;
-                  if (maxQty === 0) continue;
-                  let remaining = maxQty;
+                  // Budget = raw stock only (maximumOrder is now per-ticket, not order-wide)
+                  if (option.quantity === 0) continue;
+                  const minQty = option.minimumOrder > 0 ? option.minimumOrder : 1;
+                  const ticketMax = option.maximumOrder > 0 ? option.maximumOrder : Infinity;
+                  let remaining = option.quantity;
                   for (const ticketId of orderedTicketIds) {
                     if (!validTicketIds.has(ticketId)) continue;
                     const ticketQtys = prevTicketQtys[ticketId] ?? [];
                     const prevQty = ticketQtys.find((q) => q.optionId === option.id)?.quantity ?? 0;
-                    const take = Math.min(prevQty, remaining);
-                    if (take > 0) {
-                      if (!newTicketOptionQuantities[ticketId]) newTicketOptionQuantities[ticketId] = [];
-                      newTicketOptionQuantities[ticketId].push({ optionId: option.id, quantity: take });
-                      remaining -= take;
-                    }
+                    const take = Math.min(prevQty, remaining, ticketMax);
+                    if (take < minQty) continue; // partial hold is illegal — skip, pass units to next ticket
+                    if (!newTicketOptionQuantities[ticketId]) newTicketOptionQuantities[ticketId] = [];
+                    newTicketOptionQuantities[ticketId].push({ optionId: option.id, quantity: take });
+                    remaining -= take;
                   }
                 }
                 return { ...fresh, optionQuantities: [], ticketOptionQuantities: newTicketOptionQuantities };
@@ -257,23 +251,20 @@ export const useReservationStore = create<ReservationStore>()(
                 const newTicketOptionQuantities: Record<string, { optionId: number; quantity: number }[]> = {};
 
                 for (const option of fresh.productOptions) {
-                  const maxQty = freshOptionMap.get(option.id)
-                    ? (option.maximumOrder > 0
-                        ? Math.min(option.maximumOrder, option.quantity)
-                        : option.quantity)
-                    : 0;
-                  if (maxQty === 0) continue;
-                  let remaining = maxQty;
+                  if (!freshOptionMap.has(option.id) || option.quantity === 0) continue;
+                  // Budget = raw stock only (maximumOrder is now per-ticket, not order-wide)
+                  const minQty = option.minimumOrder > 0 ? option.minimumOrder : 1;
+                  const ticketMax = option.maximumOrder > 0 ? option.maximumOrder : Infinity;
+                  let remaining = option.quantity;
                   for (const ticketId of orderedTicketIds) {
                     if (!validTicketIds.has(ticketId)) continue;
                     const ticketQtys = prevTicketQtys[ticketId] ?? [];
                     const prevQty = ticketQtys.find((q) => q.optionId === option.id)?.quantity ?? 0;
-                    const take = Math.min(prevQty, remaining);
-                    if (take > 0) {
-                      if (!newTicketOptionQuantities[ticketId]) newTicketOptionQuantities[ticketId] = [];
-                      newTicketOptionQuantities[ticketId].push({ optionId: option.id, quantity: take });
-                      remaining -= take;
-                    }
+                    const take = Math.min(prevQty, remaining, ticketMax);
+                    if (take < minQty) continue; // partial hold is illegal — skip, pass units to next ticket
+                    if (!newTicketOptionQuantities[ticketId]) newTicketOptionQuantities[ticketId] = [];
+                    newTicketOptionQuantities[ticketId].push({ optionId: option.id, quantity: take });
+                    remaining -= take;
                   }
                 }
 

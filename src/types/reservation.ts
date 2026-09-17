@@ -88,6 +88,7 @@ export type ReservationProduct = {
   onSitePickupDetails: string | null;
   shippingInfo: ShippingInfo[] | null;
   isPerTicket: boolean;
+  minimumQuantity: number | null;
 };
 
 // ReservationProduct extended with cart state — used in the store, never sent to the API

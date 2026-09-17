@@ -48,6 +48,7 @@ export const mapReservationProducts = (raw: any[]): ReservationProduct[] => {
         }))
       : null,
     isPerTicket: p.isPerTicket ?? p.IsPerTicket ?? false,
+    minimumQuantity: p.minimumQuantity ?? p.MinimumQuantity ?? null,
     // Cart quantities are always empty on load — populated by user interaction
     optionQuantities: [],
     ticketOptionQuantities: {},
