@@ -1,0 +1,151 @@
+# Concerns & Technical Debt
+
+> Technical debt, warnings, issues, and improvements needed.
+> Guarded, not frozen — add discoveries as new sections; correct a wrong claim in place with knowledge-replace.py; never hand-delete.
+
+Write one self-contained `##` section per finding, naming concrete symbols and paths inline — the injected digest quotes only each heading's first content line, so a finding split across sections may never surface.
+
+## Open Questions
+<!-- meta: status=current confidence=speculative scope=meta -->
+<!-- Append unresolved decisions here. When resolved, promote the answer to patterns.md
+     as a new `## Decision — X` section, and leave a pointer here. -->
+
+Format each as a `### Question — short title` paragraph that names the
+ambiguity, the options considered, and what evidence would resolve it.
+
+### Question — how does the iOS `More Preview` scheme select `.env.staging`?
+`.env.staging` sits next to `.env` and `ios/More.xcodeproj/xcshareddata/xcschemes/More Preview.xcscheme` exists, but no `ENVFILE` wiring was read during bootstrap. Resolve by reading the scheme's pre-actions / build settings and `android/app/build.gradle` `project.ext.envConfigFiles`.
+Resolved 2026-09-18: Android switches on the Gradle task name (`android/app/build.gradle:78-84`); iOS has no hook at all and needs `ENVFILE=.env.staging` in the invoking shell — → knowledge:stack.md#env-file-selection-android-switches-on-gradle-task-name-ios-has-no-equivalent-mechanism-at-all.
+
+### Question — Is the MMKV `encryptionKey: 'to_be_replaced'` literal intentional for this release or a known-pending fix?
+`src/store/useAuthStore.ts:16` (and four sibling stores) reads as a placeholder that was never wired to a real per-device secret (e.g. Keychain/Keystore-backed key). Resolve by checking whether a follow-up ticket/PR already replaces this before `release/1.4` ships, or whether it has shipped this way in prior releases too (`git log -p -S to_be_replaced -- src/store`). Changing the key invalidates every existing user's persisted auth, so the fix needs a migration path.
+
+### Question — Does anything consume WebView console output in release builds?
+`src/screens/Home/helpers/webViewHelpers.ts:56-58` logs the cookie string inside the WebView's own JS console. If `react-native-webview`'s `onMessage`/console-forwarding is not wired up, this is inert noise only reachable via physical remote debugging; if some crash/log-forwarding SDK (Crashlytics breadcrumbs, Clarity) captures WebView console output, it becomes a remote leak. Check WebView `onMessage` handlers and the Clarity WebView config for console bridging.
+
+### Question — Is the commented-out Teller API key in `src/api/orderDetails.ts:287` still live?
+Confirm with the backend team whether the key embedded there has been rotated/revoked since the block was commented out; if still valid, treat as an active incident, not just cleanup.
+
+### Question — Does the iOS archive/export step override `aps-environment=development` from `More.entitlements`?
+All four build configs sign with `ios/More/More.entitlements`, which hardcodes `aps-environment=development` (→ knowledge:stack.md#ios-infoplist-and-entitlements-two-entitlement-files-exist-but-neither-build-config-uses-them). Xcode normally rewrites this from the distribution provisioning profile at export, so production pushes may work regardless; confirm from a release IPA's embedded entitlements (`codesign -d --entitlements :- <app>`) before treating it as a live defect.
+
+## Committed secrets in .env files
+<!-- meta: status=current confidence=verified scope=security last-verified=2026-09-18 -->
+`.env` and `.env.staging` are tracked (`git ls-files .env .env.staging` lists both) even though `.gitignore` ends with `*.env` — the ignore rule was added after the files were committed, so it has no effect on them. They hold TX_TOKEN, INTERCOM_*_API_KEY, CLARITY_APP_ID, GOOGLE_MAPS_API_KEY_*, AUTH_TOKEN, AUTH_COOKIE and the OIDC client config. Rotation needs `git rm --cached` plus history scrubbing; until then treat every value in them as exposed to anyone with repo read access.
+
+## Android OkHttp trusts all certificates and skips hostname verification in every build
+<!-- meta: status=current confidence=verified scope=security last-verified=2026-09-18 -->
+`android/app/src/main/java/com/more/morecom/MainApplication.kt` `configureOkHttp()` installs a `trustAllCerts` `X509TrustManager` and `.hostnameVerifier { _, _ -> true }` unconditionally; only the logging level is gated on `BuildConfig.DEBUG`, despite the "DEBUG ONLY" comment. Every React Native `fetch`/axios call on Android therefore accepts any TLS certificate (MITM exposure for auth tokens and order data). Fix: gate the `sslSocketFactory`/`hostnameVerifier` on `BuildConfig.DEBUG` or remove them.
+
+## Third-party keys duplicated as literals in native code
+<!-- meta: status=current confidence=verified scope=security last-verified=2026-09-18 -->
+`MainApplication.kt` hardcodes the Firebase `FirebaseOptions` (api key, app id, sender id), the Intercom Android SDK key, and the Huawei Maps API key; `ios/More/AppDelegate.swift` hardcodes the Intercom iOS key. `.env` carries INTERCOM_ANDROID_API_KEY / INTERCOM_IOS_API_KEY / INTERCOM_APP_ID as well, so the two copies can drift silently. `GoogleService-Info.plist` is committed twice (`ios/` and `ios/More/`) alongside `android/app/google-services.json`.
+
+## Placeholder Google Maps key in orderDetailsHelpers
+<!-- meta: status=current confidence=verified scope=orders last-verified=2026-09-18 -->
+`src/utils/orderDetailsHelpers.ts:268` sets `const apiKey = 'YOUR_GOOGLE_MAPS_API_KEY'; // TODO: Add to environment config`. Whatever consumes it is broken or silently degraded in production; it should read `Config.GOOGLE_MAPS_API_KEY_IOS/ANDROID`, which already exist in `.env` (and need adding to `src/types/react-native-config.d.ts`).
+
+## Test coverage is one smoke test and no hooks enforce lint or commit format
+<!-- meta: status=current confidence=verified scope=quality last-verified=2026-09-18 -->
+The only test is `__tests__/App.test.tsx` rendering `<App />`; `src/` has zero `*.test.*` files and `jest.config.js` declares no native-module mocks, so even the smoke test is unlikely to pass against Firebase/Intercom/MMKV imports. `lefthook.yml` is the unmodified upstream example, so the declared `commitlint` config and `yarn lint` run only by hand. No CI configuration is in the repo.
+
+## Thirteen source files exceed the 400-line limit
+<!-- meta: status=current confidence=verified scope=size last-verified=2026-09-18 -->
+`src/screens/Profile/MyProfile/components/CountriesList/countriesData.ts` 1450 (data), `src/screens/Home/EventDetailsScreen.tsx` 1398, `src/api/mockData.ts` 1344, `src/screens/Search/ExploreScreen.tsx` 741, `src/hooks/useInitialize.ts` 695, `src/mappings/getEvents.ts` 567, `src/utils/pdfHelpers.ts` 500, `src/screens/Search/hooks/useVisibleEvents.ts` 500, `src/navigation/MainNavigator.tsx` 455, `src/screens/Search/RecentlySearched.tsx` 431, `src/screens/Orders/OrderHistory.tsx` 424, `src/helpers/performanceMonitoring.ts` 422, `src/screens/Home/HomeScreen.tsx` 403. `EventDetailsScreen.tsx` and `useInitialize.ts` are the riskiest to touch — logic-dense, not data.
+
+## Suspicious or stale dependency declarations
+<!-- meta: status=current confidence=inferred scope=deps last-verified=2026-09-18 -->
+`package.json` lists `react-native-skia` ^0.0.1 (not the real `@shopify/react-native-skia`), `@microsoft/clarity-mcp-server` ^2.0.1 (an MCP server in a mobile app's runtime deps), `react-native-codegen` ^0.70.7 (superseded by RN's bundled `@react-native/codegen`), and `metro-react-native-babel-preset` 0.76.8 next to `@react-native/babel-preset` 0.81.6. The `@auth` alias in `tsconfig.json`/`babel.config.js` targets a non-existent `src/auth`. `patches/react-native-fast-image+8.6.3.patch.backup` is dead clutter. Verify each is unused before removing (`yarn remove`, never a manifest hand-edit).
+
+## Uncommitted changes present on release/1.4 at bootstrap
+<!-- meta: status=current confidence=verified scope=git last-verified=2026-09-18 -->
+`git status` on 2026-09-18 shows `android/settings.gradle` and `yarn.lock` modified and unstaged on `release/1.4`. Intent unknown — do not stage them with unrelated work.
+
+## Production crash history and its load-bearing fixes live in CRASH_REPORT.md
+<!-- meta: status=current confidence=verified scope=stability last-verified=2026-09-18 -->
+Root-level `CRASH_REPORT.md` catalogues CRASH-001..006 (Android) and iOS-001..003 with Crashlytics IDs, root causes and files changed. Constraints it records: `MainApplication.kt` SoLoader-before-OkHttp order (CRASH-003); 64-bit-only ABI filters + splits (CRASH-002/005); ref guards in `src/screens/Home/HomeCarousel.tsx` and `CarouselItem.tsx` `onLoadEnd` (CRASH-004); 1940–2026 date range and `@react-native-community/datetimepicker` on iOS in `src/screens/Profile/MyProfile/DatePickerModal.tsx` (CRASH-006/iOS-003); Portal instead of RN `Modal` in `src/components/LoaderOverlay.tsx` (iOS-001). Read it before editing any of those files.
+
+## MMKV auth-token store uses a hardcoded, never-rotated encryption key shipped in the JS bundle
+<!-- meta: status=current confidence=verified scope=security last-verified=2026-09-18 -->
+The MMKV instance backing `useAuthStore`'s persisted access/refresh tokens is "encrypted" with a static literal key that was never replaced, making the encryption reversible by anyone reading the bundle.
+- `src/store/useAuthStore.ts:14-16` — `new MMKV({ id: 'token-storage', encryptionKey: 'to_be_replaced' })`; the same literal is used by `useUserStore`, `useNotificationsStore`, `useOrdersStore`, `useEventsStore` (→ knowledge:patterns.md#zustand-stores-use-mmkv-persist-with-a-literal-placeholder-encryption-key-across-the-whole-app).
+- Tokens persisted: `partialize` at `src/store/useAuthStore.ts:149-154` stores `tokens`, `isAuthenticated`, `isExternalAccount`, `authCookie` — i.e. full OAuth tokens plus the mini-site session cookie, all "encrypted" with the same hardcoded string on every install.
+- Distinct from the `.env` secret leak — this is an app-logic key, not a config value. A per-device key from Keychain/Keystore is the usual fix.
+
+## Live-looking third-party API key committed inside dead, commented-out code
+<!-- meta: status=current confidence=verified scope=security last-verified=2026-09-18 -->
+A commented-out `cancelTickets` function still embeds a full bearer-style API key literal in a request header, so it ships in source/git history despite being unreachable code.
+- `src/api/orderDetails.ts:261-295` — commented block sets `'X-Teller-Api-Key': '<long alphanumeric literal>'` against a hardcoded `teller.more.com` URL (value deliberately not reproduced here). Delete the block or move the key to config and rotate it — it is a plaintext credential leak independent of the `.env` issue already on file. The live `cancelTickets` is at `orderDetails.ts:230-259`.
+
+## WebView cookie-injection helper logs the live auth-cookie value and issues 30-day cross-site cookies
+<!-- meta: status=current confidence=verified scope=security last-verified=2026-09-18 -->
+The mini-site WebView bridge prints the raw `document.cookie` string (containing the injected `AUTH_COOKIE`/`AUTH_TOKEN` values) via injected JS `console.log`, unconditionally (no `__DEV__` gate), and sets those cookies with 30-day `max-age`, `SameSite=None`.
+- `src/screens/Home/helpers/webViewHelpers.ts:56-58` — `console.log('[WebView] Current cookies:', document.cookie);` runs inside the WebView's JS context on every navigation with valid auth, always injected (no dev check).
+- Same pattern duplicated in `src/screens/Home/helpers/cookieHelpers.ts:135-163` (`generateCookieInjectionScript`), and native `CookieManager.set` calls at `cookieHelpers.ts:70-95` also use 30-day expiry, `secure: true`, no `SameSite` restriction on the native side.
+- Anyone with WebView remote-debugging access (Safari Web Inspector / Chrome DevTools) to a device running a release build can read the session token straight from this log line.
+
+## Native RN logs the full push-notification payload unconditionally
+<!-- meta: status=current confidence=verified scope=logging last-verified=2026-09-18 -->
+Deep-link/notification handling logs the entire FCM `remoteMessage` object to console with no `__DEV__` guard, on both cold-start and background-tap paths.
+- `src/navigation/RootNavigation.tsx:39` — `console.log('Notification caused app to open from background:', remoteMessage);`
+- `src/navigation/RootNavigation.tsx:53` — same for quit-state launch.
+- Total `console.log|warn|error` occurrences across `src/`: 235 across 62 files (pattern `console\.(log|warn|error)`); most are ad-hoc, not systematically `__DEV__`-gated — e.g. unconditional `console.log`/`console.error` in `App.tsx:128,173,186,197` and `src/store/useAuthStore.ts:114,125,139` (token-refresh-failure logs, not payload-bearing but always-on in release).
+- Reactotron (`src/config/ReactotronConfig.ts:34-111`) is fully gated behind `if (__DEV__)`, including the axios request/response body dumps in `setupReactotronAxiosTracking` (`ReactotronConfig.ts:113-163`) — not reachable in release builds. This part is safe.
+
+## Stale-closure bug defeats the "already refetching" guard in App.tsx
+<!-- meta: status=current confidence=verified scope=race-condition last-verified=2026-09-18 -->
+`attemptDataRefetch`'s `isRefetching` check always reads the first-render value because the `useEffect`s that call it have `[]` deps and never re-subscribe with fresh closures.
+- `App.tsx:82` — `const { isRefetching, refetchAllData } = useEventStore();` re-created every render but not memoized.
+- `App.tsx:139-157` — `attemptDataRefetch` closes over that render's `isRefetching`/`refetchAllData`.
+- `App.tsx:160-180` and `App.tsx:183-212` — both `useEffect(() => {...}, [])` capture the mount-time `attemptDataRefetch`/`attemptTokenRefresh` forever; the `if (isRefetching)` guard at `App.tsx:150` therefore always evaluates the initial `false`, so concurrent-refetch prevention is a no-op in practice.
+
+## Token-refresh race/staleness across App.tsx, authInterceptor.ts, and hydration gating
+<!-- meta: status=current confidence=verified scope=race-condition last-verified=2026-09-18 -->
+Two independent staleness issues around bearer-token refresh, on top of the concurrency machinery in `tokenRefreshManager.ts`.
+- `src/api/authInterceptor.ts:40` destructures `{ tokens, refresh }` from the store, then `await waitForRefresh()` at line 53, then checks `isTokenExpired(tokens.accessTokenExpirationDate)` at line 56 using the **pre-wait** `tokens` snapshot — after another in-flight refresh completes, this can needlessly re-trigger a refresh (or, if the snapshot looked already-expired, redundantly wait again) instead of re-reading `useAuthStore.getState().tokens` post-wait.
+- `src/navigation/RootNavigation.tsx:22-29` gates initial navigation only on `useUserStore.persist.hasHydrated()`/`onFinishHydration`; `useAuthStore` (holding `tokens`/`isAuthenticated`) is rehydrated fire-and-forget at module load (`src/store/useAuthStore.ts:159-162`) with nothing awaiting it — a render can occur before token rehydration finishes.
+
+## Error swallowing in InitializationWrapper risks an unhandled rejection and silently hides Intercom failures
+<!-- meta: status=current confidence=verified scope=error-handling last-verified=2026-09-18 -->
+The rethrow-only helper is called a second, unguarded time inside its own catch block, and the guest-user path has a fully empty catch.
+- `InitializationWrapper.tsx:22-36` — `updateUserParameters` catches and `throw error;` (rethrow-only).
+- `InitializationWrapper.tsx:43-55` — on failure of `Intercom.logout()`/`loginUserWithUserAttributes()`, the `catch` block (line 53-55) calls `await updateUserParameters()` again with **no** surrounding try/catch; since that function rethrows, a second failure becomes an unhandled promise rejection inside the fire-and-forget async IIFE at line 41-65 (no `.catch` on the `InteractionManager.runAfterInteractions` callback).
+- `InitializationWrapper.tsx:56-63` (guest branch) — fully empty `catch (error) {}` silently swallows `Intercom.logout()`/`loginUnidentifiedUser()`/`updateUserParameters()` failures.
+- Repo-wide: 161 `catch (...) {` blocks across 53 files (pattern `catch\s*\(\s*[^)]*\s*\)\s*\{`); only 2 files have a same-line fully-empty catch body (`src/screens/Search/hooks/useEdgeMarkerAdjustment.ts`, `src/screens/Profile/SignOutButton.tsx:49-51` area) — most others log via `console.warn/error` before continuing (best-effort pattern), which is intentional in the auth-refresh paths (`useAuthStore.ts:122-126`) but undocumented elsewhere.
+
+## Type-safety erosion concentrated in a handful of files
+<!-- meta: status=current confidence=verified scope=type-safety last-verified=2026-09-18 -->
+302 occurrences of `: any` / `as any` / `@ts-ignore` / `@ts-expect-error` across 96 files (pattern `: any|as any|@ts-ignore|@ts-expect-error`); worst 5 files: `src/navigation/MainNavigator.tsx` (21), `src/api/httpClient.ts` (15), `src/mappings/getReservation.ts` (13), `src/screens/Reservation/TicketFormField.tsx` (12), `src/api/orderDetails.ts` (10).
+- Non-null assertions (`!.`) are rare by comparison — only 7 across 4 files: `src/navigation/navigationEvents.ts:1`, `src/utils/calculateShippingFee.ts`, `src/screens/Search/hooks/useMapPoints.ts` (4), `src/screens/Profile/MyProfile/components/CitiesList/index.tsx`.
+- `src/api/authInterceptor.ts:6,36` types the axios queue and `skipAuthInterceptor` flag as `any`, and `src/api/authInterceptor.ts:110` types the HTML-login-page detector's `response` param as `any` — these sit directly on the auth-refresh critical path noted above.
+
+## Accessibility props are almost entirely absent relative to interactive-element usage
+<!-- meta: status=current confidence=verified scope=accessibility last-verified=2026-09-18 -->
+`TouchableOpacity`/`Pressable` appear 329 times across 85 files, but `accessibilityLabel`/`accessibilityRole` appear only once in the whole `src/` tree.
+- Sole hit: `src/screens/Reservation/ReservationContactDetails.tsx:1` (pattern match, single occurrence).
+- Every other interactive surface (buttons, chips, carousels, list items) ships with no accessible name/role — screen-reader users cannot navigate the majority of the app.
+
+## Cross-directory duplication is real in one case, absent in three others the bootstrap flagged for review
+<!-- meta: status=current confidence=verified scope=duplication last-verified=2026-09-18 -->
+Verified `LoginPromptScreen.tsx` vs `ProfileLoginPromptScreen.tsx` share a near-identical `handleLogin` implementation and StyleSheet (`innerContainer`/`image`/`subtitle`) — worth extracting into a shared hook/component.
+- `src/screens/LoginPromptScreen.tsx:26-35` vs `src/screens/ProfileLoginPromptScreen.tsx:28-37` — byte-for-byte identical login-loading logic; `LoginPromptScreen.tsx:13,52-54` even renders `ProfileLoginPromptScreen` as a special case, so the duplication is inside a component that already composes the other.
+- Checked and found **not** duplicative (correcting the hypothesis): `src/helpers/permissions.ts` (location/biometric/push permission flows) vs `src/utils/trackingPermissions.ts` (ATT/Facebook ad-tracking consent) — disjoint concerns, no overlapping logic.
+- `src/helpers/search.ts` (date-range/area/sort label formatting) vs `src/utils/searchUtils.ts` (Greek/Greeklish string normalization via `letterMappings.ts`) — disjoint, no overlap.
+- `src/helpers/favourites.ts` (optimistic local Zustand add/remove/rollback) vs `src/api/favourites.ts` (server calls + `CookieManager` cookie-header building) — complementary layers, not duplicates.
+- `src/helpers/notifications.ts` contains only a `timeAgo()` formatter (used by `src/screens/Profile/Settings/NotificationsCard.tsx:7,102`), not overlapping with `src/api/notifications.ts` (FCM token registration/deletion calls).
+
+## Confirmed-dead exports beyond the already-known unused dependencies
+<!-- meta: status=current confidence=verified scope=dead-code last-verified=2026-09-18 -->
+`src/api/mockData.ts` (1344 LOC, already flagged for size) has zero importers anywhere in `src/` — grep for `mockData` across `src/` matches only the file itself.
+- `react-native-skia` has zero imports anywhere in `src/` (grep for `react-native-skia` returns no files) — confirms the already-flagged suspicious dependency is fully dead weight, not merely suspicious. `react-native-modal` likewise has zero import sites.
+- `src/screens/Search/HuaweiMap.tsx` has no importers, and the hooks `useBannerTracking`, `useRefreshnFocus` (`useRefreshOnFocus`) and `useFocusNotifyOnChangeProps` have none either (→ knowledge:entry-points.md#hooks-catalogue-srchooks).
+- `getDisplayName.ts`, `helpers/html.ts`, and `helpers/newGuid.ts` (previously plausible dead-code candidates) are all actually imported and used — `src/screens/Home/HomeHeader.tsx:8` (`toDisplay`), `src/screens/Profile/Settings/NotificationDetailsScreen.tsx:15` + `NotificationSheet.tsx:17` (`inlineEmojiImages`), `src/screens/Onboarding/NotificationsPermissions.tsx:6,23,29` (`newGuid`) — not dead.
+- `newGuid.ts` (`src/helpers/newGuid.ts:1-11`, custom UUID-v4-shaped generator with `crypto.randomUUID` + `Math.random` fallback) coexists with `react-native-uuid`, which is used separately in `src/helpers/sessionCorrelation.ts:4` — two ID-generation strategies for the same purpose, not consolidated.
+
+## Localization gaps, a missing keyExtractor, and a lexicographic version-compare bug
+<!-- meta: status=current confidence=verified scope=maintainability last-verified=2026-09-18 -->
+Assorted maintainer-facing findings from spot checks.
+- Hardcoded English strings not wrapped in `t(...)`: `src/screens/Orders/OrderHistory.tsx:311,331` (`<Header title="Orders" .../>` twice), `src/screens/Profile/MyProfile/MobileField.tsx:103` (`"Mobile number"` placeholder text), `src/screens/Profile/helpers/imagePickerUtils.ts:103,127` (`Alert.alert('Error', ...)`).
+- `src/screens/Onboarding/CountrySelect.tsx:94-101` — `BottomSheetFlatList` (aliased `FlatList`) has `data`/`renderItem`/`ItemSeparatorComponent`/footer/header but **no `keyExtractor`**, relying on implicit array-index keys.
+- `src/hooks/useRemoteConfig.ts:74-75` — `shouldPromptUpdate` compares `currentVersion < minimumRequiredVersion` as **plain strings**, not semver (e.g. `"10.0.0" < "9.0.0"` is `true` lexicographically), so the mandatory-update gate can misfire once the major version reaches double digits.
+- FBSDK Android disabling (`react-native.config.js:7-11`) is a deliberately guarded workaround, not a fragile hack: both `src/helpers/sdkInitializers.ts:156-171` and `src/utils/MetaEventsLogger.ts:16-20` check `Platform.OS === 'android'` before touching the JS module, so the native-Kotlin-only path is intentional and functional, not broken.
