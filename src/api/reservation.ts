@@ -1,5 +1,7 @@
 import Config from 'react-native-config';
+import CookieManager from '@react-native-cookies/cookies';
 import httpClient from './httpClient';
+import { useAuthStore } from '../store/useAuthStore';
 import type {
   ReservationResponse,
   FinalizePayload,
@@ -31,10 +33,28 @@ export const finalizeReservation = async (
   reservationId: string,
   payload: FinalizePayload,
 ): Promise<FinalizeResponse> => {
+  const { authCookie } = useAuthStore.getState();
+
+  if (authCookie) {
+    await CookieManager.set(Config.BASE_URL_HOME_API, {
+      name: Config.AUTH_COOKIE,
+      value: authCookie,
+      domain: Config.COOKIE_DOMAIN,
+      path: '/',
+      secure: true,
+      httpOnly: true,
+    });
+  }
+
+  const cookies = await CookieManager.get(Config.BASE_URL_HOME_API);
+  const cookieHeader = Object.entries(cookies)
+    .map(([name, cookie]) => `${name}=${cookie.value}`)
+    .join('; ');
+
   const response = await httpClient.post<FinalizeResponse>(
     `${BASE}/_api/reservations/${reservationId}/finalize`,
     payload,
-    { headers: { 'Content-Type': 'application/json' } },
+    { headers: { 'Content-Type': 'application/json', Cookie: cookieHeader }, withCredentials: true },
   );
   return response.data;
 };
