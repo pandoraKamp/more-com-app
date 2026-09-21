@@ -141,6 +141,8 @@ export const useReservationStore = create<ReservationStore>()(
           set((state) => ({
             products: state.products.map((p) => {
               if (p.id !== productId) return p;
+
+              // Apply the requested change
               const ticketQtys = p.ticketOptionQuantities[ticketId] ?? [];
               let newTicketQtys: { optionId: number; quantity: number }[];
               if (quantity === 0) {
@@ -151,12 +153,42 @@ export const useReservationStore = create<ReservationStore>()(
                   ? ticketQtys.map((q) => (q.optionId === optionId ? { ...q, quantity } : q))
                   : [...ticketQtys, { optionId, quantity }];
               }
-              const newTicketOptionQuantities = { ...p.ticketOptionQuantities };
+              let newTicketOptionQuantities = { ...p.ticketOptionQuantities };
               if (newTicketQtys.length === 0) {
                 delete newTicketOptionQuantities[ticketId];
               } else {
                 newTicketOptionQuantities[ticketId] = newTicketQtys;
               }
+
+              // After a deletion, fix any partial holds that are now below minimumOrder
+              // because freed-up stock allows them to reach the minimum.
+              if (quantity === 0) {
+                const option = p.productOptions.find((o) => o.id === optionId);
+                const minQty = (option?.minimumOrder ?? 0) > 0 ? option!.minimumOrder : 1;
+                const ticketCeiling = (option?.maximumOrder ?? 0) > 0 ? option!.maximumOrder : Infinity;
+
+                // Re-compute order-wide qty from the already-updated map
+                const orderWideQty = Object.values(newTicketOptionQuantities).reduce(
+                  (sum, qtys) => sum + (qtys.find((q) => q.optionId === optionId)?.quantity ?? 0),
+                  0,
+                );
+                const headroom = (option?.quantity ?? 0) - orderWideQty;
+
+                // Bump any ticket that holds a partial (0 < qty < minQty) up to the minimum
+                newTicketOptionQuantities = Object.fromEntries(
+                  Object.entries(newTicketOptionQuantities).map(([tid, qtys]) => {
+                    const entry = qtys.find((q) => q.optionId === optionId);
+                    if (!entry || entry.quantity === 0 || entry.quantity >= minQty) return [tid, qtys];
+                    const bumped = Math.min(minQty, Math.min(entry.quantity + headroom, ticketCeiling));
+                    if (bumped < minQty) return [tid, qtys]; // still not enough stock — leave as-is
+                    return [
+                      tid,
+                      qtys.map((q) => (q.optionId === optionId ? { ...q, quantity: bumped } : q)),
+                    ];
+                  }),
+                );
+              }
+
               return { ...p, ticketOptionQuantities: newTicketOptionQuantities };
             }),
           })),
