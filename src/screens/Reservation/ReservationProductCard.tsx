@@ -1,11 +1,12 @@
-import { useRef } from 'react';
+import { useRef, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Config from 'react-native-config';
 import FastImage from 'react-native-fast-image';
 import type { BottomSheetRef } from '@components/BottomSheet';
 
+import { useReservationStore } from '@store';
 import { getPriceDisplay, getTagKinds } from './reservationProductHelpers';
-import { getMaxAllowedQty, getStockHeadroom } from '../../helpers/reservationProducts';
+import { getMaxAllowedQty, getMinQty, getScopedMaxQty, getScopedQty } from '../../helpers/reservationProducts';
 
 import Spacer from '@components/Spacer';
 import { TagBadge, PriceRow, productPartStyles } from './ReservationProductParts';
@@ -28,13 +29,20 @@ const ReservationProductCard = ({ item, currency, ticketId }: ReservationProduct
   const ref = useRef<BottomSheetRef>(null);
   const productOptions = item?.productOptions;
   const totalStock = productOptions.reduce((sum, o) => sum + o.quantity, 0);
+  const tickets = useReservationStore((s) => s.reservationData?.tickets);
+  const orderedTicketIds = useMemo(() => (tickets ?? []).map((t) => String(t.id)), [tickets]);
 
   let isButtonDisabled: boolean;
   if (ticketId) {
-    // Per-ticket: disabled only when every option has no stock headroom
+    // Per-ticket: disabled when no option can accept a legal quantity (spec §4 availability gate)
+    // Condition: getScopedMaxQty >= max(getMinQty, scopedQty + 1)
     isButtonDisabled =
       totalStock <= 0 ||
-      productOptions.every((option) => getStockHeadroom(item, option) <= 0);
+      productOptions.every((option) => {
+        const scopedMax = getScopedMaxQty(item, option, ticketId, orderedTicketIds);
+        const scopedQty = getScopedQty(item, option.id, ticketId);
+        return scopedMax < Math.max(getMinQty(option), scopedQty + 1);
+      });
   } else {
     isButtonDisabled =
       totalStock <= 0 ||

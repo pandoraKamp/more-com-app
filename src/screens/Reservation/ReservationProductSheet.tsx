@@ -13,6 +13,8 @@ import {
   getMinQty,
   getMaxAllowedQty,
   getStockHeadroom,
+  getScopedMaxQty,
+  getScopedQty as getScopedQtyHelper,
 } from '../../helpers/reservationProducts';
 
 import Spacer from '@components/Spacer';
@@ -52,6 +54,8 @@ const ReservationProductSheet = forwardRef<BottomSheetRef, ReservationProductShe
   const setIsAgeVerified = useReservationStore((state) => state.setIsAgeVerified);
   const setOptionQuantity = useReservationStore((state) => state.setOptionQuantity);
   const setTicketOptionQuantity = useReservationStore((state) => state.setTicketOptionQuantity);
+  const tickets = useReservationStore((state) => state.reservationData?.tickets);
+  const orderedTicketIds = React.useMemo(() => (tickets ?? []).map((t) => String(t.id)), [tickets]);
 
   const modalRef = useRef<BottomSheetModalMethods>(null);
   const isPresentedRef = useRef(false);
@@ -87,13 +91,17 @@ const ReservationProductSheet = forwardRef<BottomSheetRef, ReservationProductShe
     }
   }, [isExpired]);
 
+  // availability gate: scopedMax must be reachable by a legal quantity (>= min, > current)
+  const isOptionAddable = (option: ProductOption): boolean => {
+    if (!ticketId) return true; // per-order handled separately below
+    const scopedMax = getScopedMaxQty(item, option, ticketId, orderedTicketIds);
+    const scopedQty = getScopedQtyHelper(item, option.id, ticketId);
+    return option.quantity > 0 && scopedMax >= Math.max(getMinQty(option), scopedQty + 1);
+  };
+
   let isButtonDisabled: boolean;
   if (ticketId) {
-    isButtonDisabled =
-      addedToCart ||
-      totalStock <= 0 ||
-      (productOptions?.length === 1 &&
-        getStockHeadroom(item, productOptions[0]) <= 0);
+    isButtonDisabled = addedToCart || totalStock <= 0 || productOptions.every((o) => !isOptionAddable(o));
   } else {
     isButtonDisabled =
       addedToCart ||
@@ -238,7 +246,7 @@ const ReservationProductSheet = forwardRef<BottomSheetRef, ReservationProductShe
               >
                 {productOptions?.map((option, index) => {
                   const isOptionSoldOut = ticketId
-                    ? option.quantity === 0 || getStockHeadroom(item, option) <= 0
+                    ? !isOptionAddable(option)
                     : option.quantity === 0 ||
                       (item.optionQuantities.find((q) => q.optionId === option.id)?.quantity ?? 0) >= getMaxAllowedQty(option);
                   return (
