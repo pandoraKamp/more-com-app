@@ -115,9 +115,14 @@ const SelectLanguage = () => {
     [],
   );
 
+  const skeletonData = useMemo(
+    () => Array.from({ length: 8 }, (_, i) => ({ code: `skeleton-${i}`, localized_name: '' }) as ILanguage),
+    [],
+  );
+
   return (
     <FlatList
-      data={languages}
+      data={isLoading ? skeletonData : languages}
       contentContainerStyle={styles.container}
       keyExtractor={(item) => item.code}
       ItemSeparatorComponent={Separator}
