@@ -201,11 +201,11 @@ export function getMinimumViolations(
       ).length;
 
       if (satisfiedCount < maxSatisfiable) {
-        violations.push({
-          product,
-          violatingTicketIds: orderedTicketIds.filter((tid) => getTicketProductQty(product, tid) < required),
-          isProductMinimum: true,
+        const violatingTicketIds = orderedTicketIds.filter((tid) => {
+          const qty = getTicketProductQty(product, tid);
+          return qty > 0 && qty < required;
         });
+        violations.push({ product, violatingTicketIds, isProductMinimum: true });
         continue; // don't double-report with Rule 2
       }
     }

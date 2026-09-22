@@ -51,11 +51,8 @@ export function buildViolationMessagesFromServer(
   perOrderTemplate: (name: string, qty: number, inCart: number) => string,
 ): string[] {
   if (!metadata) return [];
-  const products: any[] = Array.isArray(metadata.products)
-    ? metadata.products
-    : metadata.products
-      ? [metadata.products]
-      : [];
+  const raw = metadata.products ?? metadata.product;
+  const products: any[] = Array.isArray(raw) ? raw : raw ? [raw] : [];
   return products.flatMap((p: any) => {
     const name: string = p['@name'] ?? p.name ?? '';
     const required: number = Number(p['@required'] ?? p.required ?? 0);

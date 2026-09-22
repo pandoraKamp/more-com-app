@@ -88,17 +88,16 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
     // Pre-validate per-ticket product minimums before form validation (spec §4)
     // Runs outside handleSubmit so it takes priority even when form has errors.
     const orderedTicketIds = (tickets ?? []).map((t) => String(t.id));
-    console.log('[violations-debug]', products.map(p => ({ name: p.name, isPerTicket: p.isPerTicket, minimumQuantity: p.minimumQuantity })), orderedTicketIds);
     const minimumViolations = getMinimumViolations(products, orderedTicketIds);
-    console.log('[violations-result]', minimumViolations.length);
     if (minimumViolations.length > 0) {
       const and = t('and');
       const msgs = buildViolationMessages(
         minimumViolations,
         orderedTicketIds,
         and,
-        (name, qty, ticket) => t(`Each ticket needs at least ${qty} of '${name}'. Check ticket ${ticket}.`),
-        (name, qty, tks) => t(`Each ticket needs at least ${qty} of '${name}'. Check tickets ${tks}.`),
+        (name, qty, ticket) =>
+          t("Each ticket needs at least {qty} of {name}. Check ticket {ticket}.", { qty, name, ticket }),
+        (name, qty, tks) => t("Each ticket needs at least {qty} of {name}. Check tickets {tks}.", { qty, name, tks }),
       );
       setViolationMessages(msgs);
       violationSheetRef.current?.show();
@@ -162,42 +161,51 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
           acceptedTerms,
           countryCodes,
         );
-        submitReservation(payload).catch(() => { setLoadingPaymentMethod(null); }).then((finalizeError) => {
-          if (!finalizeError) return;
-          if (finalizeError.perFieldErrors && Object.keys(finalizeError.perFieldErrors).length > 0) {
-            for (const [ticketId, fieldErrors] of Object.entries(finalizeError.perFieldErrors)) {
-              for (const [attributeId, message] of Object.entries(fieldErrors)) {
-                setError(`ticketPersonData.${ticketId}.${attributeId}` as any, { message });
+        submitReservation(payload)
+          .catch(() => {
+            setLoadingPaymentMethod(null);
+          })
+          .then((finalizeError) => {
+            if (!finalizeError) return;
+            if (finalizeError.perFieldErrors && Object.keys(finalizeError.perFieldErrors).length > 0) {
+              for (const [ticketId, fieldErrors] of Object.entries(finalizeError.perFieldErrors)) {
+                for (const [attributeId, message] of Object.entries(fieldErrors)) {
+                  setError(`ticketPersonData.${ticketId}.${attributeId}` as any, { message });
+                }
               }
-            }
-            onDismiss();
-            setTimeout(() => onScrollToFirstError?.(), 0);
-          } else if (finalizeError.errorCode === FinalizeErrorCode.OlympiacosAccessDenied) {
-            olympiacosAccessSheetRef.current?.show();
-          } else if (finalizeError.errorCode === FinalizeErrorCode.ProductMinimumQuantityNotMet) {
-            // 40007: show violation modal, do NOT refetch (spec §9.4)
-            const and = t('and');
-            const single = (name: string, qty: number, ticket: string) =>
-              t(`Each ticket needs at least ${qty} of '${name}'. Check ticket ${ticket}.`);
-            const plural = (name: string, qty: number, tks: string) =>
-              t(`Each ticket needs at least ${qty} of '${name}'. Check tickets ${tks}.`);
-            const perOrder = (name: string, qty: number, inCart: number) =>
-              t(`To proceed to checkout you need to add at least ${qty} of '${name}' to your order (currently ${inCart}).`);
-            const serverMessages = buildViolationMessagesFromServer(
-              finalizeError.minimumViolationMetadata,
-              and, single, plural, perOrder,
-            );
-            if (serverMessages.length > 0) {
-              setViolationMessages(serverMessages);
-              violationSheetRef.current?.show();
-            } else {
-              // Fallback: show generic error sheet
+              onDismiss();
+              setTimeout(() => onScrollToFirstError?.(), 0);
+            } else if (finalizeError.errorCode === FinalizeErrorCode.OlympiacosAccessDenied) {
+              olympiacosAccessSheetRef.current?.show();
+            } else if (finalizeError.errorCode === FinalizeErrorCode.ProductMinimumQuantityNotMet) {
+              // 40007: show violation modal, do NOT refetch (spec §9.4)
+              const and = t('and');
+              const single = (name: string, qty: number, ticket: string) =>
+                t(`Each ticket needs at least ${qty} of '${name}'. Check ticket ${ticket}.`);
+              const plural = (name: string, qty: number, tks: string) =>
+                t(`Each ticket needs at least ${qty} of '${name}'. Check tickets ${tks}.`);
+              const perOrder = (name: string, qty: number, inCart: number) =>
+                t(
+                  `To proceed to checkout you need to add at least ${qty} of '${name}' to your order (currently ${inCart}).`,
+                );
+              const serverMessages = buildViolationMessagesFromServer(
+                finalizeError.minimumViolationMetadata,
+                and,
+                single,
+                plural,
+                perOrder,
+              );
+              if (serverMessages.length > 0) {
+                setViolationMessages(serverMessages);
+                violationSheetRef.current?.show();
+              } else {
+                // Fallback: show generic error sheet
+                errorSheetRef.current?.show();
+              }
+            } else if (!finalizeError.errorCode || !PRODUCT_ERROR_CODES.has(finalizeError.errorCode as any)) {
               errorSheetRef.current?.show();
             }
-          } else if (!finalizeError.errorCode || !PRODUCT_ERROR_CODES.has(finalizeError.errorCode as any)) {
-            errorSheetRef.current?.show();
-          }
-        });
+          });
       },
       () => {
         // Also run AMKA cross-validation so those errors are visible alongside missing-field errors
@@ -227,7 +235,7 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
   const handleShowAlternativePaymentMethods = () => {
     onDismiss();
     ref?.current?.show();
-  }
+  };
 
   return (
     <>
@@ -250,10 +258,7 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
           isSecondaryDisabled={!!loadingPaymentMethod || isSubmittingReservation}
         />
       )}
-      <ReservationErrorSheet
-        ref={errorSheetRef}
-        onDismiss={() => handleSubmitButton(selectedPaymentMethod)}
-      />
+      <ReservationErrorSheet ref={errorSheetRef} onDismiss={() => handleSubmitButton(selectedPaymentMethod)} />
       <ReservationProductsUpdatedSheet visible={isProductsUpdated} onDismiss={clearProductsUpdated} />
       <ReservationOlympiacosAccessSheet ref={olympiacosAccessSheetRef} />
       <ReservationMinimumViolationSheet ref={violationSheetRef} messages={violationMessages} />

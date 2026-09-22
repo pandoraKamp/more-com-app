@@ -130,7 +130,7 @@ export function buildFinalizePayload(
         mobile: values.phonenumber,
         address: `${values.shippingStreet ?? ''} ${values.shippingNumber ?? ''}`.trim(),
         city: values.shippingCity ?? '',
-        country: values.shippingCountry ?? '',
+        country: values.shippingCountry || 'GR',
         area: values.shippingArea ?? '',
         postalCode: values.shippingPostcode ?? '',
       }
