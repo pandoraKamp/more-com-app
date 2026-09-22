@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { ILanguage, tx } from '@transifex/native';
+import { useGetLanguages } from '../../../hooks/useGetLanguages';
 import { useT } from '@transifex/react';
 import Toast from 'react-native-toast-message';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
@@ -20,8 +21,7 @@ import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
 const SelectLanguage = ({ navigation }) => {
   const t = useT();
-  const [languages, setLanguages] = useState<ILanguage[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { languages, isLoading } = useGetLanguages({ loadingDelay: 150 });
   const [changedLanguage, setChangedLanguage] = useState(false);
   const { selectedLanguage, setSelectedLanguage } = useUserStore();
   const [selectedLanguageLocal, setSelectedLanguageLocal] = useState(selectedLanguage);
@@ -34,22 +34,6 @@ const SelectLanguage = ({ navigation }) => {
     return unsubscribe;
   }, [navigation, selectedLanguageLocal, setSelectedLanguage]);
 
-  useEffect(() => {
-    let mounted = true;
-    const load = async () => {
-      try {
-        setIsLoading(true);
-        const lang = await tx.getLanguages();
-        if (mounted) setLanguages(lang);
-      } finally {
-        setTimeout(() => mounted && setIsLoading(false), 150);
-      }
-    };
-    load();
-    return () => {
-      mounted = false;
-    };
-  }, []);
 
   const prevLocalLanguageRef = React.useRef(selectedLanguage);
 

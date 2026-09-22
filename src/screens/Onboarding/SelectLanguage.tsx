@@ -1,9 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { StyleSheet, Text, Platform, View, TouchableOpacity } from 'react-native';
 import { BottomSheetFlatList as FlatList } from '@gorhom/bottom-sheet';
 import { useT } from '@transifex/react';
 import { ILanguage, tx } from '@transifex/native';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
+
+import { useGetLanguages } from '../../hooks/useGetLanguages';
 
 import { useUserStore } from '@store';
 
@@ -16,29 +18,12 @@ import { Theme } from '@theme';
 
 const SelectLanguage = () => {
   const t = useT();
-  const [isLoading, setIsLoading] = useState(true);
-  const [languages, setLanguages] = useState<ILanguage[]>([]);
+  const { languages, isLoading } = useGetLanguages();
   const selectedLanguage = useUserStore((state) => state.selectedLanguage);
   const setSelectedLanguage = useUserStore((state) => state.setSelectedLanguage);
   const setHasSelectedLanguage = useUserStore((state) => state.setHasSelectedLanguage);
   const [selectedLanguageLocal, setSelectedLanguageLocal] = useState(selectedLanguage);
 
-  useEffect(() => {
-    let mounted = true;
-    const load = async () => {
-      try {
-        setIsLoading(true);
-        const lang = await tx.getLanguages();
-        if (mounted) setLanguages(lang);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    load();
-    return () => {
-      mounted = false;
-    };
-  }, []);
 
   const handleOnLanguagePress = async (item: ILanguage) => {
     if (item.code === selectedLanguageLocal.code) return;
@@ -116,7 +101,7 @@ const SelectLanguage = () => {
   );
 
   const skeletonData = useMemo(
-    () => Array.from({ length: 8 }, (_, i) => ({ code: `skeleton-${i}`, localized_name: '' }) as ILanguage),
+    () => Array.from({ length: 8 }, (_, i) => ({ code: `skeleton-${i}`, localized_name: '' } as ILanguage)),
     [],
   );
 

@@ -74,23 +74,18 @@ const PerTicketProductSummarySection = ({
             return (
               <React.Fragment key={rowKey}>
                 <View style={styles.row}>
-                  <Text style={[styles.productName, { width: '80%' }]} numberOfLines={1}>
+                  <Text style={[styles.productName, { width: '80%' }]} numberOfLines={2}>
+                    <Text style={styles.ticketLabel}>{`${ticketLabel} - `}</Text>
                     {product.name}
-                    <Text style={styles.ticketLabel}>{` - ${ticketLabel}`}</Text>
                   </Text>
-                  {!showOptionLabel ? (
-                    <Text style={styles.productName}>
-                      {(entry.quantity * price).toFixed(2)} {currency}
-                    </Text>
-                  ) : null}
+                  <Text style={styles.productName}>
+                    {(entry.quantity * price).toFixed(2)} {currency}
+                  </Text>
                 </View>
                 {showOptionLabel ? (
                   <View style={styles.row}>
                     <Text style={[styles.productOption, { width: '80%' }]} numberOfLines={1}>
                       {productOption?.name}
-                    </Text>
-                    <Text style={styles.productName}>
-                      {(entry.quantity * price).toFixed(2)} {currency}
                     </Text>
                   </View>
                 ) : null}
@@ -152,7 +147,6 @@ const PerTicketProductSummarySection = ({
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
   },
   simpleRow: {

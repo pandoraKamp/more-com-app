@@ -231,9 +231,11 @@ function App(): React.JSX.Element {
     // Initialize locale if not already set
     if (!selectedLanguage.code || selectedLanguage.code === '') {
       // Set locale synchronously first to prevent English flash
-      const locale = 'en';
+      const locale = configureLocaleSync();
       tx.setCurrentLocale(locale);
       setSelectedLanguage({ code: locale, name: '', localized_name: '', rtl: false });
+      // Then fetch full locale data asynchronously
+      configureLocale(setSelectedLanguage);
     }
   }, []);
 
