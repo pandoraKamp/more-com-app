@@ -93,7 +93,7 @@ android {
         applicationId "com.more.morecom"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 96
+        versionCode 97
         versionName "1.4.1"
         manifestPlaceholders = [
             appAuthRedirectScheme: 'io.identityserver.demo'
