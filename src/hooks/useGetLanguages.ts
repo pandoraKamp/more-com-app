@@ -11,8 +11,7 @@ export const useGetLanguages = (options?: { loadingDelay?: number }) => {
       try {
         setIsLoading(true);
         const lang = await tx.getLanguages();
-        const filteredLanguages = lang?.filter((l: ILanguage) => l.code !== 'bg');
-        if (mounted) setLanguages(filteredLanguages);
+        if (mounted) setLanguages(lang);
       } finally {
         if (options?.loadingDelay) {
           setTimeout(() => mounted && setIsLoading(false), options.loadingDelay);

@@ -13,7 +13,7 @@ export const configureLocale = async (setSelectedLanguage: (langCode: ILanguage)
 };
 
 export const configureLocaleSync = (): string => {
-  const availableLocales = ['en', 'el', 'nl', 'hr', 'pt', 'ro'];
+  const availableLocales = ['en', 'el', 'nl', 'bg', 'hr', 'pt', 'ro'];
   const locale = findBestLanguageTag(availableLocales.map((l) => l));
   return locale ? locale.languageTag.substring(0, 2) : 'en';
 };
