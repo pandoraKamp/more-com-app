@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { BottomSheetRef } from '@components/BottomSheet';
@@ -8,6 +8,7 @@ import Spacer from '@components/Spacer';
 import BottomSheet from '@components/BottomSheet';
 
 import { Theme } from '@theme';
+import { useReservationStore } from '@store';
 import type { MinimumViolation } from '../../helpers/reservationProducts';
 import { getMinQty } from '../../helpers/reservationProducts';
 
@@ -79,6 +80,13 @@ type Props = { messages: string[] };
 
 const ReservationMinimumViolationSheet = forwardRef<BottomSheetRef, Props>(({ messages }, ref) => {
   const t = useT();
+  const isExpired = useReservationStore((state) => state.isExpired);
+
+  useEffect(() => {
+    if (isExpired) {
+      (ref as React.RefObject<BottomSheetRef>)?.current?.hide();
+    }
+  }, [isExpired]);
 
   const handleDismiss = () => {
     (ref as React.RefObject<BottomSheetRef>)?.current?.hide();
