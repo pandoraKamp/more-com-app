@@ -33,15 +33,20 @@ const ReservationShipping = () => {
   const resolvedMethod = useMemo(() => {
     if (canShip && !canCollectOnSite) return DeliveryMethod.Ship;
     if (!canShip && canCollectOnSite) return DeliveryMethod.Collect;
+    if (!canShip && deliveryMethodId === DeliveryMethod.Ship) return DeliveryMethod.Collect;
     return deliveryMethodId ?? (canShip ? DeliveryMethod.Ship : DeliveryMethod.Collect);
   }, [canShip, canCollectOnSite, deliveryMethodId]);
 
   // Sync form only when the resolved method differs (e.g. cart forces a different method)
   useEffect(() => {
+    if (cartProducts.length === 0) {
+      setValue('deliveryMethodId', null as unknown as DeliveryMethod);
+      return;
+    }
     if (resolvedMethod !== deliveryMethodId) {
       setValue('deliveryMethodId', resolvedMethod);
     }
-  }, [resolvedMethod]);
+  }, [resolvedMethod, cartProducts.length]);
 
   if (!cartProducts || cartProducts.length === 0 || products.length === 0) {
     return null;
