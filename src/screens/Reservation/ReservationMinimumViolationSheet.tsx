@@ -37,6 +37,14 @@ export function buildViolationMessages(
       .filter((n) => n > 0)
       .sort((a, b) => a - b);
 
+    if (ticketNumbers.length === 0) {
+      const allNumbers = orderedTicketIds.map((_, i) => i + 1);
+      const list = formatTicketList(allNumbers, and);
+      return allNumbers.length === 1
+        ? singleTemplate(v.product.name, minQty, list)
+        : pluralTemplate(v.product.name, minQty, list);
+    }
+
     const list = formatTicketList(ticketNumbers, and);
     return ticketNumbers.length === 1
       ? singleTemplate(v.product.name, minQty, list)
@@ -107,7 +115,7 @@ const ReservationMinimumViolationSheet = forwardRef<BottomSheetRef, Props>(({ me
         ))}
       </View>
       <Spacer spacing={32} />
-      <PrimaryButton primaryLabel={t('Continue')} onPress={handleDismiss} />
+      <PrimaryButton primaryLabel={t('Continue_reservation')} onPress={handleDismiss} />
     </BottomSheet>
   );
 });

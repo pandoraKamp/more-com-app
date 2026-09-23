@@ -95,8 +95,7 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
         minimumViolations,
         orderedTicketIds,
         and,
-        (name, qty, ticket) =>
-          t("Each ticket needs at least {qty} of {name}. Check ticket {ticket}.", { qty, name, ticket }),
+        (name, qty, ticket) => t("Each ticket needs at least {qty} of {name}. Check ticket {ticket}.", { qty, name, ticket }),
         (name, qty, tks) => t("Each ticket needs at least {qty} of {name}. Check tickets {tks}.", { qty, name, tks }),
       );
       setViolationMessages(msgs);
@@ -181,12 +180,12 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
               // 40007: show violation modal, do NOT refetch (spec §9.4)
               const and = t('and');
               const single = (name: string, qty: number, ticket: string) =>
-                t(`Each ticket needs at least ${qty} of '${name}'. Check ticket ${ticket}.`);
+                t("Each ticket needs at least {qty} of {name}. Check ticket {ticket}.", { qty, name, ticket });
               const plural = (name: string, qty: number, tks: string) =>
-                t(`Each ticket needs at least ${qty} of '${name}'. Check tickets ${tks}.`);
+                t("Each ticket needs at least {qty} of {name}. Check tickets {tks}.", { qty, name, tks });
               const perOrder = (name: string, qty: number, inCart: number) =>
                 t(
-                  `To proceed to checkout you need to add at least ${qty} of '${name}' to your order (currently ${inCart}).`,
+                  "To proceed to checkout you need to add at least {qty} of {name} to your order (currently {inCart}).",{ qty, name, inCart }
                 );
               const serverMessages = buildViolationMessagesFromServer(
                 finalizeError.minimumViolationMetadata,

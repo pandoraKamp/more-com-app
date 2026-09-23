@@ -85,22 +85,27 @@ function getTicketPersons(
       .map((f) => f.dynamicAttributeId),
   );
 
-  return tickets.map((ticket) => ({
-    ticketId: ticket.id,
-    seatId: ticket.seat?.id,
-    attributes: Object.entries(ticketPersonData[ticket.id] ?? {})
-      .filter(([, value]) => value !== null && value !== '' && value !== false)
+  return tickets.map((ticket) => {
+    const data = ticketPersonData[ticket.id] ?? {};
+    const entries = Object.entries(data).filter(([, value]) => value !== null && value !== '' && value !== false);
+
+    const attributes = entries
+      .filter(([attributeId]) => !attributeId.endsWith('_prefix'))
       .map(([attributeId, dynamicValue]) => {
-        const strVal = String(dynamicValue);
-        let formatted = strVal;
-        if (nameAttributeIds.has(attributeId)) {
-          formatted = filterNameInput(strVal);
+        let strVal = String(dynamicValue);
+        const prefix = data[`${attributeId}_prefix`];
+        if (prefix) {
+          strVal = `+${prefix} ${strVal}`;
+        } else if (nameAttributeIds.has(attributeId)) {
+          strVal = filterNameInput(strVal);
         } else if (dateAttributeIds.has(attributeId)) {
-          formatted = formatDateForApi(strVal);
+          strVal = formatDateForApi(strVal);
         }
-        return { ticketId: ticket.id, attributeId, dynamicValue: formatted };
-      }),
-  }));
+        return { ticketId: ticket.id, attributeId, dynamicValue: strVal };
+      });
+
+    return { ticketId: ticket.id, seatId: ticket.seat?.id, attributes };
+  });
 }
 
 export function buildFinalizePayload(
