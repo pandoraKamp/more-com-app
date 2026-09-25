@@ -1,0 +1,202 @@
+import React, { forwardRef, useState } from 'react';
+import { View, Text, TextInput, Pressable, StyleSheet, Platform } from 'react-native';
+import { useT } from '@transifex/react';
+import InAppReview from 'react-native-in-app-review';
+
+import BottomSheet, { BottomSheetRef } from '@components/BottomSheet';
+import PrimaryButton from '@components/buttons/PrimaryButton';
+import SecondaryButton from '@components/buttons/SecondaryButton';
+import Spacer from '@components/Spacer';
+import { Theme } from '@theme';
+import { logEvent } from '../../helpers/analyticsHelper';
+import useRemoteConfig from '../../hooks/useRemoteConfig';
+import FastImage from 'react-native-fast-image';
+
+type Step = 'rating' | 'comment' | 'thankyou';
+
+type Props = {
+  onDone: () => void;
+  onSkip: () => void;
+};
+
+const like = require('../../../assets/images/Like.png');
+const dislike = require('../../../assets/images/Dislike.png');
+
+const AppFeedbackSheet = forwardRef<BottomSheetRef, Props>((props, ref) => {
+  const { onDone, onSkip } = props;
+  const t = useT();
+  const { isInAppReviewCommentEnabled } = useRemoteConfig();
+  const [step, setStep] = useState<Step>('rating');
+  const [comment, setComment] = useState('');
+  const [likePressed, setLikePressed] = useState(false);
+  const [dislikePressed, setDislikePressed] = useState(false);
+
+  const resetState = () => {
+    setStep('rating');
+    setComment('');
+    setLikePressed(false);
+    setDislikePressed(false);
+  };
+
+  const handleLike = () => {
+    logEvent('app_feedback_like');
+    InAppReview.RequestInAppReview()
+      .then(() => {
+        setStep('thankyou');
+      })
+      .catch(() => {
+        setStep('thankyou');
+      });
+  };
+
+  const handleDislike = () => {
+    logEvent('app_feedback_dislike');
+    if (isInAppReviewCommentEnabled()) {
+      setStep('comment');
+    } else {
+      setStep('thankyou');
+    }
+  };
+
+  const handleCommentSubmit = () => {
+    // comment text must not go to Analytics — send to backend endpoint instead
+    logEvent('app_feedback_dislike_submit');
+    setStep('thankyou');
+  };
+
+  const handleSkip = () => {
+    logEvent('app_feedback_skip');
+    resetState();
+    onSkip();
+  };
+
+  const handleDone = () => {
+    resetState();
+    onDone();
+  };
+
+  const handleSheetClose = () => {
+    // The sheet can be dismissed by backdrop tap.
+    // Treat it the same as skip from rating, done from others.
+    if (step === 'rating') {
+      onSkip();
+    } else {
+      onDone();
+    }
+    resetState();
+  };
+
+  const renderRatingStep = () => (
+    <View style={styles.stepContainer}>
+      <Text style={styles.title}>{t('Rate your experience!')}</Text>
+      <Spacer spacing={4} />
+      <Text style={styles.subtitle}>{t('Enjoying the app? Share your feedback.')}</Text>
+      <Spacer spacing={24} />
+      <View style={styles.cardsRow}>
+        <Pressable onPressIn={() => setLikePressed(true)} onPressOut={() => setLikePressed(false)} onPress={handleLike}>
+          <FastImage source={like} style={{ width: 64, height: 87 }} />
+        </Pressable>
+        <Spacer spacing={54} horizontal />
+        <Pressable
+          onPressIn={() => setDislikePressed(true)}
+          onPressOut={() => setDislikePressed(false)}
+          onPress={handleDislike}
+        >
+          <FastImage source={dislike} style={{ width: 64, height: 87 }} />
+        </Pressable>
+      </View>
+      <Spacer spacing={24} />
+      <SecondaryButton label={t('Maybe later')} onPress={handleSkip} />
+    </View>
+  );
+
+  const renderCommentStep = () => (
+    <View style={styles.stepContainer}>
+      <Text style={styles.title}>{t('Your opinion matters!')}</Text>
+      <Spacer spacing={8} />
+      <Text style={styles.subtitle}>{t('Share your feedback and help us improve.')}</Text>
+      <Spacer spacing={20} />
+      <TextInput
+        style={styles.textArea}
+        multiline
+        value={comment}
+        onChangeText={setComment}
+        placeholder={t('Can you tell us more? (optional)')}
+        placeholderTextColor={Theme.colors.grey[700]}
+        cursorColor={Theme.colors.purple[500]}
+        selectionColor={Theme.colors.purple[500]}
+        textAlignVertical="top"
+        maxLength={300}
+      />
+      <Spacer spacing={8} />
+      <Text style={styles.characterCount}>{`${comment?.length}/300`}</Text>
+      <Spacer spacing={20} />
+      <PrimaryButton
+        primaryLabel={t('Submit')}
+        onPress={handleCommentSubmit}
+      />
+      <Spacer spacing={12} />
+      <SecondaryButton label={t('Cancel')} onPress={handleDone} outline />
+    </View>
+  );
+
+  const renderThankyouStep = () => (
+    <View style={styles.stepContainer}>
+      <Text style={styles.title}>{t('Thank you for your feedback!')}</Text>
+      <Spacer spacing={32} />
+      <PrimaryButton primaryLabel={t('Κλείσιμο')} onPress={handleDone} />
+    </View>
+  );
+
+  return (
+    <BottomSheet ref={ref} onClose={handleSheetClose}>
+      {step === 'rating' && renderRatingStep()}
+      {step === 'comment' && renderCommentStep()}
+      {step === 'thankyou' && renderThankyouStep()}
+    </BottomSheet>
+  );
+});
+
+const styles = StyleSheet.create({
+  stepContainer: {
+    width: '100%',
+  },
+  title: {
+    fontSize: Theme.fonts.fontSize.body1,
+    fontFamily: Theme.fonts.fontFamily.extrabold,
+    color: Theme.colors.darkBlue[900],
+  },
+  subtitle: {
+    fontSize: Theme.fonts.fontSize.body2,
+    fontFamily: Theme.fonts.fontFamily.normal,
+    color: Theme.colors.darkBlue[900],
+  },
+  characterCount: {
+    textAlign: 'right',
+    fontSize: Theme.fonts.fontSize.caption,
+    fontFamily: Theme.fonts.fontFamily.normal,
+    color: Theme.colors.darkBlue[900],
+  },
+  cardsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '100%',
+  },
+  textArea: {
+    width: '100%',
+    height: 184,
+    borderWidth: 1,
+    borderColor: Theme.colors.darkBlue[300],
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingTop: Platform.OS === 'ios' ? 12 : 8,
+    paddingBottom: 8,
+    fontSize: Theme.fonts.fontSize.body2,
+    fontFamily: Theme.fonts.fontFamily.normal,
+    color: Theme.colors.darkBlue[900],
+    textAlignVertical: 'top',
+  },
+});
+
+export default AppFeedbackSheet;

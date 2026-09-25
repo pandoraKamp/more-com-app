@@ -1,84 +1,70 @@
-import { useEffect, useRef } from 'react';
-import InAppReview from 'react-native-in-app-review';
+import { useEffect, useRef, useState } from 'react';
 import { useOrdersStore } from '@store';
 import { useUserStore } from '../../../store/useUserStore';
 import { ORDER_STATUS } from '../../../constants/orderDetails';
 import useRemoteConfig from '../../../hooks/useRemoteConfig';
 
 /**
- * Hook to trigger in-app review when viewing a completed order without unpaid service fee.
- * The review prompt is shown only once per app installation.
+ * Hook to trigger the custom app feedback sheet when viewing a completed order
+ * without unpaid service fee. Shows a custom UI first; native review is triggered
+ * only on the Like path.
  *
- * Conditions:
+ * Conditions to show:
  * - Order status is COMPLETED
  * - Order does NOT have an unpaid service fee
- * - User hasn't been prompted for review before
+ * - User hasn't permanently completed the review flow before
+ * - User has fewer than 2 skips (can skip once, then it's hidden forever)
+ * - Remote config flag is enabled
+ * - showInAppReview is set (triggered by checkout flow)
+ * - Not already triggered in this session
  */
 export const useInAppReview = () => {
   const orderDetails = useOrdersStore((state) => state.orderDetails);
   const hasRequestedAppReview = useUserStore((state) => state.hasRequestedAppReview);
+  const setHasRequestedAppReview = useUserStore((state) => state.setHasRequestedAppReview);
   const showInAppReview = useUserStore((state) => state.showInAppReview);
   const setShowInAppReview = useUserStore((state) => state.setShowInAppReview);
-  const setHasRequestedAppReview = useUserStore((state) => state.setHasRequestedAppReview);
-  const hasTriggeredReviewRef = useRef(false);
-  const { isInAppReviewEnabled, isLoading } = useRemoteConfig();
+  const appReviewSkipCount = useUserStore((state) => state.appReviewSkipCount);
+  const setAppReviewSkipCount = useUserStore((state) => state.setAppReviewSkipCount);
+  const { isInAppReviewEnabled, getInAppReviewDelayMs, isLoading } = useRemoteConfig();
+
+  const hasTriggeredRef = useRef(false);
+  const [showFeedbackSheet, setShowFeedbackSheet] = useState(false);
 
   useEffect(() => {
     const isCompleted = orderDetails?.status === ORDER_STATUS.COMPLETED;
     const hasUnpaidServiceFee = orderDetails?.isUnpaidServiceFee;
 
-    // Only trigger review if:
-    // 1. Order is completed
-    // 2. No unpaid service fee
-    // 3. Haven't requested review before (persisted)
-    // 4. Haven't triggered review in this session (ref)
     if (
       isCompleted &&
       !hasUnpaidServiceFee &&
       !hasRequestedAppReview &&
-      !hasTriggeredReviewRef.current &&
+      appReviewSkipCount < 2 &&
       isInAppReviewEnabled() &&
       showInAppReview &&
-      !isLoading
+      !isLoading &&
+      !hasTriggeredRef.current
     ) {
-      hasTriggeredReviewRef.current = true;
+      const timer = setTimeout(() => {
+        hasTriggeredRef.current = true;
+        setShowFeedbackSheet(true);
+      }, getInAppReviewDelayMs());
 
-      if (__DEV__) {
-        console.log('[useInAppReview] Conditions met - would trigger review in production', {
-          isCompleted,
-          hasUnpaidServiceFee,
-          hasRequestedAppReview,
-        });
-      }
-
-      // Check if in-app review is available on this device
-      const isAvailable = InAppReview.isAvailable();
-
-      if (__DEV__) {
-        console.log('[useInAppReview] isAvailable:', isAvailable);
-      }
-
-      if (isAvailable) {
-        // Request the in-app review
-        InAppReview.RequestInAppReview()
-          .then((hasFlowFinishedSuccessfully) => {
-            // Mark as requested regardless of outcome
-            // (we don't want to spam the user with review requests)
-            setHasRequestedAppReview(true);
-            setShowInAppReview(false);
-          })
-          .catch((error) => {
-            // Don't permanently block if the scene wasn't ready — it can be retried next time.
-            // Only suppress future attempts for unrecoverable errors.
-            if (error?.code !== '25') {
-              setHasRequestedAppReview(true);
-              setShowInAppReview(false);
-            } else {
-              // Reset the session ref so the next mount can retry
-              hasTriggeredReviewRef.current = false;
-            }
-          });
-      }
+      return () => clearTimeout(timer);
     }
-  }, [orderDetails, hasRequestedAppReview, setHasRequestedAppReview, isInAppReviewEnabled, isLoading]);
+  }, [orderDetails, hasRequestedAppReview, appReviewSkipCount, showInAppReview, isInAppReviewEnabled, getInAppReviewDelayMs, isLoading]);
+
+  const onFeedbackDone = () => {
+    setShowFeedbackSheet(false);
+    setHasRequestedAppReview(true);
+    setShowInAppReview(false);
+  };
+
+  const onFeedbackSkip = () => {
+    setShowFeedbackSheet(false);
+    setAppReviewSkipCount(appReviewSkipCount + 1);
+    setShowInAppReview(false);
+  };
+
+  return { showFeedbackSheet, onFeedbackDone, onFeedbackSkip };
 };

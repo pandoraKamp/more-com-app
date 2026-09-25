@@ -9,6 +9,8 @@ const REMOTE_CONFIG_DEFAULTS = {
   in_app_review_enabled: false,
   in_app_review_enabled_ios: true,
   in_app_review_enabled_android: true,
+  in_app_review_delay_ms: 4000,
+  in_app_review_comment_enabled: false,
 };
 
 export type RemoteConfigKeys = keyof typeof REMOTE_CONFIG_DEFAULTS;
@@ -97,10 +99,20 @@ const useRemoteConfig = () => {
     }
   }, []);
 
+  const getInAppReviewDelayMs = useCallback((): number => {
+    return remoteConfig().getNumber('in_app_review_delay_ms');
+  }, []);
+
+  const isInAppReviewCommentEnabled = useCallback((): boolean => {
+    return remoteConfig().getBoolean('in_app_review_comment_enabled');
+  }, []);
+
   return {
     isLoading,
     isInitialized,
     isInAppReviewEnabled,
+    getInAppReviewDelayMs,
+    isInAppReviewCommentEnabled,
     refresh,
     shouldPromptUpdate,
   };
