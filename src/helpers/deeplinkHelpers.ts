@@ -16,11 +16,6 @@ export const handleNotificationNavigation = (
   const navigate = () => {
     try {
       if (deeplink) {
-        if (deeplink.includes('order-details')) {
-          const setShowInAppReview = useUserStore.getState().setShowInAppReview;
-          // Enable the in-app review prompt for order details if the remote config flag is enabled
-          setShowInAppReview(true);
-        }
         // Use setTimeout with 0 to ensure navigation happens after the current call stack
         setTimeout(() => {
           Linking.openURL(deeplink);
