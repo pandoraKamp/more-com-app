@@ -1,33 +1,38 @@
 import React, { useState } from 'react';
 import { useT } from '@transifex/react';
 import FastImage from 'react-native-fast-image';
-import { View, TouchableOpacity, StyleSheet, Platform } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, Platform, Linking } from 'react-native';
 
 import useIsSamsungDevice from '../../hooks/useIsSamsungDevice';
-import { addToAppleWallet, addToGooglePay, addToSamsungWallet } from '@utils/walletPasses';
+import { addToAppleWallet, addToGooglePay, addToSamsungWallet,  } from '@utils/walletPasses';
 
 import AnimatedSpinner from '@components/spinners/AnimatedSpinner';
-import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
 import { ORDER_STATUS } from '../../constants/orderDetails';
+
+export type GovWalletType = 'adult' | 'minor' | 'foreign';
 
 interface WalletButtonsProps {
   contentId: string;
   ticketId: number;
   status: string;
   isGov?: boolean;
+  govType?: GovWalletType;
+  govCode?: string;
 }
 
 const apple_wallet = require('../../../assets/images/apple_wallet.png');
 const google_pay = require('../../../assets/images/google_wallet.png');
 const samsung_pay = require('../../../assets/images/samsung_button.png');
+const gov_wallet = require('../../../assets/images/gov_wallet.png');
 
-const WalletButtons: React.FC<WalletButtonsProps> = ({ contentId, ticketId, status, isGov = false }) => {
+const WalletButtons: React.FC<WalletButtonsProps> = ({ contentId, ticketId, status, isGov = false, govType, govCode }) => {
   const t = useT();
   const isSamsungDevice = useIsSamsungDevice();
   const [isLoading, setIsLoading] = useState(false);
   const [isSamsungLoading, setIsSamsungLoading] = useState(false);
+  const [isGovLoading, setIsGovLoading] = useState(false);
 
   // Only show for completed tickets
   if (status !== ORDER_STATUS.COMPLETED && !isGov) {
@@ -62,6 +67,34 @@ const WalletButtons: React.FC<WalletButtonsProps> = ({ contentId, ticketId, stat
       setIsSamsungLoading(false);
     }
   };
+
+  const addToGovWallet = async () => {
+    // if (!govType || !govCode) return;
+    setIsGovLoading(true);
+    try {
+      const url = `https://tickets.gov.gr/personalize?type=adult&code=${govCode}`;
+      await Linking.openURL(url);
+    } finally {
+      setIsGovLoading(false);
+    }
+  };
+
+  if (isGov) {
+    return (
+      <TouchableOpacity onPress={addToGovWallet} disabled={isGovLoading} style={{alignSelf: 'center',}} activeOpacity={0.7}>
+        <FastImage
+          source={gov_wallet}
+          style={{ width: 172, height: 56, opacity: isGovLoading ? 0.3 : 1 }}
+          resizeMode={FastImage.resizeMode.contain}
+        />
+        {isGovLoading ? (
+          <View style={styles.spinner}>
+            <AnimatedSpinner isDisabled={false} />
+          </View>
+        ) : null}
+      </TouchableOpacity>
+    );
+  }
 
   if (Platform.OS === 'ios') {
     return (

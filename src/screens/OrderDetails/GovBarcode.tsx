@@ -64,7 +64,12 @@ const GovBarcode = ({
       borderColor: Theme.colors.orange[500],
       backgroundColor: Theme.colors.orange[50],
       extraSpace: 28,
-      bottomComponent: null,
+      bottomComponent: (
+        <>
+          <Spacer spacing={12} />
+          <WalletButtons contentId={contentId} ticketId={ticketId} status={status} isGov={true} govCode={qrCode}/>
+        </>
+      ),
     },
     [ORDER_STATUS.NO_GOV]: {
       title: (
@@ -169,7 +174,7 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
     textAlign: 'center',
-    lineHeight: 16
+    lineHeight: 16,
   },
   normalText: {
     fontFamily: Theme.fonts.fontFamily.normal,
