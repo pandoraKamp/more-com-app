@@ -15,7 +15,8 @@ import ArtistDetailsInfo from './components/ArtistDetailsInfo';
 import DetailsLayout from './components/DetailsLayout';
 
 import { Theme } from '@theme';
-import { RESERVATION_ROUTES } from '../../constants/routes';
+import { RESERVATION_ROUTES, NATIVE_BOOKING_ROUTES } from '../../constants/routes';
+import type { MappedEventDate } from '../../api/getEventDetails';
 
 const HEADER_HEIGHT = 60;
 
@@ -39,6 +40,9 @@ const EventDetailsScreen = ({ navigation }: any) => {
 
   const onReservationCreated = (reservationId: string) =>
     navigation.navigate(RESERVATION_ROUTES.RESERVATION, { reservationId, sourceStack: 'home' });
+
+  const onDateSelected = (date: MappedEventDate) =>
+    navigation.navigate(NATIVE_BOOKING_ROUTES.SECTION_PICKER, { date });
 
   const handleButtonPress = () => {
     setShowButton(false);
@@ -84,6 +88,7 @@ const EventDetailsScreen = ({ navigation }: any) => {
           headerOffset={headerOffset}
           eventUrl={eventUrl}
           onReservationCreated={onReservationCreated}
+          onDateSelected={onDateSelected}
           showBookingPanel={showBookingPanel}
           showButton={showButton}
           buyButtonLabel={buyButtonLabel}

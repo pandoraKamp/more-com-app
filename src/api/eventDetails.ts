@@ -64,8 +64,14 @@ export interface EventContent {
 export interface EventDate {
   eventId: string;
   eventCode: string;
-  date: string;
-  time: string;
+  /** Separate date string if the API returns date and time separately. */
+  date?: string;
+  /** Separate time string if the API returns date and time separately. */
+  time?: string;
+  /** Combined ISO datetime returned by the backend (e.g. "2025-12-22T20:00:00"). */
+  eventDate?: string;
+  /** UUID/GUID used by the ticketing API (_api/events/{guid}). */
+  eventEntityId?: string;
   venueId: string;
   venueName: string;
   venueCity: string;
@@ -83,6 +89,8 @@ export interface EventDate {
   cancellationPolicy: number;
   allowCancel: boolean;
   allowUpdate: boolean;
+  /** API typo preserved — false means Teller returns seats directly at section=0 (no map image). */
+  hasTwoLevelFoolrplan?: boolean;
 }
 
 export interface EventMediaItem {

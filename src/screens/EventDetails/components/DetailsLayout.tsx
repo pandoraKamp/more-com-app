@@ -1,8 +1,9 @@
 import React from 'react';
 import { ScrollView, View } from 'react-native';
 
-import BookingPanel from '@screens/Home/components/BookingPanel';
+import EventDatesPanel from '@screens/NativeBooking/EventDatesPanel';
 import EventDetailsButton from './EventDetailsButton';
+import type { MappedEventDate } from '../../../api/getEventDetails';
 
 export type DetailsLayoutProps = {
   scrollRef: React.RefObject<ScrollView | null>;
@@ -10,12 +11,15 @@ export type DetailsLayoutProps = {
   spacerHeight: number;
   bookingPanelY: React.RefObject<number>;
   headerOffset: number;
+  /** @deprecated Kept for API compat; no longer used now that booking is native. */
   eventUrl: string;
+  /** @deprecated Kept for API compat; reservation is now navigated from EventDatesPanel. */
   onReservationCreated: (id: string) => void;
   showBookingPanel: boolean;
   showButton: boolean;
   buyButtonLabel: string | null;
   onButtonPress: () => void;
+  onDateSelected: (date: MappedEventDate) => void;
   children: React.ReactNode;
 };
 
@@ -24,13 +28,11 @@ const DetailsLayout: React.FC<DetailsLayoutProps> = ({
   handleScroll,
   spacerHeight,
   bookingPanelY,
-  headerOffset,
-  eventUrl,
-  onReservationCreated,
   showBookingPanel,
   showButton,
   buyButtonLabel,
   onButtonPress,
+  onDateSelected,
   children,
 }) => (
   <>
@@ -47,14 +49,7 @@ const DetailsLayout: React.FC<DetailsLayoutProps> = ({
       <View style={{ height: spacerHeight }} />
       {showBookingPanel && (
         <View onLayout={(e) => { bookingPanelY.current = e.nativeEvent.layout.y; }}>
-          <BookingPanel
-            key={eventUrl}
-            url={eventUrl}
-            scrollRef={scrollRef}
-            panelY={bookingPanelY}
-            headerOffset={headerOffset}
-            onReservationCreated={onReservationCreated}
-          />
+          <EventDatesPanel onDateSelected={onDateSelected} />
         </View>
       )}
     </ScrollView>

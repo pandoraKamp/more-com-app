@@ -31,6 +31,7 @@ import {
   fetchSearchTiles,
   fetchVenues,
 } from '../api/home';
+import { prefetchTellerEventGuids } from '../api/teller';
 import { deleteFcmToken, sendFcmToken } from '../api/notifications';
 import useGetNotificationCount from './useGetNotificationCount';
 
@@ -375,6 +376,8 @@ const useInitialize = () => {
     if (!selectedLanguage?.code) {
       return;
     }
+
+    prefetchTellerEventGuids();
 
     if (!hasBeenFetched('homeVenues') && !inFlightCallsRef.current.has('homeVenues')) {
       inFlightCallsRef.current.add('homeVenues');

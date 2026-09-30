@@ -17,8 +17,10 @@ import RegionScreen from '@screens/Search/RegionScreen';
 import VenueScreen from '@screens/Search/VenueScreen';
 import SearchScreen from '@screens/Search/SearchScreen';
 import EventMediaScreen from '@screens/EventDetails/EventMediaScreen';
+import SectionPickerScreen from '@screens/NativeBooking/SectionPickerScreen';
+import SeatViewScreen from '@screens/NativeBooking/SeatViewScreen';
 
-import { PROFILE_ROUTES, RESERVATION_ROUTES, HOME_ROUTES, COMMON_ROUTES, SEARCH_ROUTES } from '../constants/routes';
+import { PROFILE_ROUTES, RESERVATION_ROUTES, HOME_ROUTES, COMMON_ROUTES, SEARCH_ROUTES, NATIVE_BOOKING_ROUTES } from '../constants/routes';
 import { SORTING_VALUES } from '../constants/search';
 
 const Stack = createNativeStackNavigator();
@@ -70,6 +72,8 @@ const HomeStack = () => {
         <Stack.Screen name={SEARCH_ROUTES.VENUE_SCREEN} component={VenueScreen} options={{ animation: 'none' }} />
         <Stack.Screen name={SEARCH_ROUTES.SEARCH_SCREEN} component={SearchScreen} options={{ animation: 'none' }} />
         <Stack.Screen name={COMMON_ROUTES.EVENT_MEDIA} component={EventMediaScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={NATIVE_BOOKING_ROUTES.SECTION_PICKER} component={SectionPickerScreen} options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name={NATIVE_BOOKING_ROUTES.SEAT_VIEW} component={SeatViewScreen} options={{ animation: 'slide_from_right' }} />
       </Stack.Navigator>
     </FormProvider>
   );

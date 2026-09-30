@@ -65,6 +65,7 @@ export function mapEventContent(raw: EventContent): MappedEventContent {
 
 export interface MappedEventDate {
   eventId: string;
+  eventGuid: string;
   eventCode: string;
   date: string;
   time: string;
@@ -85,14 +86,28 @@ export interface MappedEventDate {
   allowCancel: boolean;
   allowUpdate: boolean;
   producerName: string;
+  hasTwoLevelFloorplan: boolean;
+}
+
+function parseDatetime(raw: EventDate): { date: string; time: string } {
+  // Prefer separate date/time fields if present
+  if (raw.date) return { date: raw.date, time: raw.time ?? '' };
+  // Fall back to the combined ISO datetime field the API actually returns
+  if (raw.eventDate) {
+    const [datePart, timePart] = raw.eventDate.split('T');
+    return { date: datePart ?? '', time: (timePart ?? '').slice(0, 5) };
+  }
+  return { date: '', time: '' };
 }
 
 export function mapEventDate(raw: EventDate): MappedEventDate {
+  const { date, time } = parseDatetime(raw);
   return {
     eventId: raw.eventId,
+    eventGuid: raw.eventEntityId ?? raw.eventId,
     eventCode: raw.eventCode,
-    date: raw.date,
-    time: raw.time,
+    date,
+    time,
     duration: raw.duration || null,
     intermission: raw.intermission ?? 0,
     accessibility: raw.accessibility ?? 0,
@@ -110,6 +125,7 @@ export function mapEventDate(raw: EventDate): MappedEventDate {
     allowCancel: raw.allowCancel,
     allowUpdate: raw.allowUpdate,
     producerName: raw.producerName,
+    hasTwoLevelFloorplan: raw.hasTwoLevelFoolrplan ?? false,
   };
 }
 

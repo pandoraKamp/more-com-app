@@ -73,6 +73,11 @@ export const PROFILE_ROUTES = {
   DELETE: 'DeleteScreen'
 };
 
+export const NATIVE_BOOKING_ROUTES = {
+  SECTION_PICKER: 'NativeBookingSectionPicker',
+  SEAT_VIEW: 'NativeBookingSeatView',
+};
+
 export const DEEPLINKS = {
   HOME: 'morecom://home',
   ORDERS: 'morecom://orders',
