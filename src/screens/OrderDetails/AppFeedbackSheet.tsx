@@ -2,15 +2,20 @@ import React, { forwardRef, useState } from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet, Platform } from 'react-native';
 import { useT } from '@transifex/react';
 import InAppReview from 'react-native-in-app-review';
+import { getFirestore, collection, addDoc, serverTimestamp } from '@react-native-firebase/firestore';
+import { getVersion, getBuildNumber, getSystemVersion } from 'react-native-device-info';
+import FastImage from 'react-native-fast-image';
+
+import { useOrdersStore, useUserStore } from '@store';
+import { logEvent } from '../../helpers/analyticsHelper';
+import useRemoteConfig from '../../hooks/useRemoteConfig';
 
 import BottomSheet, { BottomSheetRef } from '@components/BottomSheet';
 import PrimaryButton from '@components/buttons/PrimaryButton';
 import SecondaryButton from '@components/buttons/SecondaryButton';
 import Spacer from '@components/Spacer';
+
 import { Theme } from '@theme';
-import { logEvent } from '../../helpers/analyticsHelper';
-import useRemoteConfig from '../../hooks/useRemoteConfig';
-import FastImage from 'react-native-fast-image';
 
 type Step = 'rating' | 'comment' | 'thankyou';
 
@@ -26,6 +31,8 @@ const AppFeedbackSheet = forwardRef<BottomSheetRef, Props>((props, ref) => {
   const { onDone, onSkip } = props;
   const t = useT();
   const { isInAppReviewCommentEnabled } = useRemoteConfig();
+  const orderDetails = useOrdersStore((state) => state.orderDetails);
+  const user = useUserStore((state) => state.user);
   const [step, setStep] = useState<Step>('rating');
   const [comment, setComment] = useState('');
   const [likePressed, setLikePressed] = useState(false);
@@ -59,7 +66,19 @@ const AppFeedbackSheet = forwardRef<BottomSheetRef, Props>((props, ref) => {
   };
 
   const handleCommentSubmit = () => {
-    // comment text must not go to Analytics — send to backend endpoint instead
+    const db = getFirestore();
+    addDoc(collection(db, 'app_feedback'), {
+      comment: comment.trim().slice(0, 1000),
+      order_id: orderDetails?.id ?? null,
+      user_id: user?.id ?? null,
+      app_version: getVersion(),
+      build_number: getBuildNumber(),
+      platform: Platform.OS,
+      os_version: getSystemVersion(),
+      created_at: serverTimestamp(),
+    }).catch(() => {
+      // non-blocking — don't prevent the thank-you step
+    });
     logEvent('app_feedback_dislike_submit');
     setStep('thankyou');
   };
