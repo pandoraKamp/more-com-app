@@ -1,5 +1,5 @@
-import React, { forwardRef, useState } from 'react';
-import { View, Text, TextInput, Pressable, StyleSheet, Platform } from 'react-native';
+import React, { forwardRef, useState, useEffect } from 'react';
+import { View, Text, TextInput, Pressable, StyleSheet, Platform, Keyboard } from 'react-native';
 import { useT } from '@transifex/react';
 import InAppReview from 'react-native-in-app-review';
 import { getFirestore, collection, addDoc, serverTimestamp } from '@react-native-firebase/firestore';
@@ -26,6 +26,7 @@ type Props = {
 
 const like = require('../../../assets/images/Like.png');
 const dislike = require('../../../assets/images/Dislike.png');
+const check = require('../../../assets/images/check.png');
 
 const AppFeedbackSheet = forwardRef<BottomSheetRef, Props>((props, ref) => {
   const { onDone, onSkip } = props;
@@ -37,6 +38,18 @@ const AppFeedbackSheet = forwardRef<BottomSheetRef, Props>((props, ref) => {
   const [comment, setComment] = useState('');
   const [likePressed, setLikePressed] = useState(false);
   const [dislikePressed, setDislikePressed] = useState(false);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+
+  useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const show = Keyboard.addListener(showEvent, (e) => setKeyboardHeight(e.endCoordinates.height));
+    const hide = Keyboard.addListener(hideEvent, () => setKeyboardHeight(0));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
 
   const resetState = () => {
     setStep('rating');
@@ -130,7 +143,7 @@ const AppFeedbackSheet = forwardRef<BottomSheetRef, Props>((props, ref) => {
   );
 
   const renderCommentStep = () => (
-    <View style={styles.stepContainer}>
+    <Pressable style={styles.stepContainer} onPress={Keyboard.dismiss}>
       <Text style={styles.title}>{t('Your opinion matters!')}</Text>
       <Spacer spacing={8} />
       <Text style={styles.subtitle}>{t('Share your feedback and help us improve.')}</Text>
@@ -150,20 +163,20 @@ const AppFeedbackSheet = forwardRef<BottomSheetRef, Props>((props, ref) => {
       <Spacer spacing={8} />
       <Text style={styles.characterCount}>{`${comment?.length}/300`}</Text>
       <Spacer spacing={20} />
-      <PrimaryButton
-        primaryLabel={t('Submit')}
-        onPress={handleCommentSubmit}
-      />
+      <PrimaryButton primaryLabel={t('Submit')} onPress={handleCommentSubmit} />
       <Spacer spacing={12} />
       <SecondaryButton label={t('Cancel')} onPress={handleDone} outline />
-    </View>
+      {keyboardHeight > 0 && <View style={{ height: keyboardHeight - 160 }} />}
+    </Pressable>
   );
 
   const renderThankyouStep = () => (
-    <View style={styles.stepContainer}>
+    <View style={[styles.stepContainer, {alignItems: 'center'}]}>
+      <FastImage style={styles.image} source={check} />
+      <Spacer spacing={16} />
       <Text style={styles.title}>{t('Thank you for your feedback!')}</Text>
       <Spacer spacing={32} />
-      <PrimaryButton primaryLabel={t('Κλείσιμο')} onPress={handleDone} />
+      <PrimaryButton primaryLabel={t('Close')} onPress={handleDone} />
     </View>
   );
 
@@ -206,16 +219,17 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 184,
     borderWidth: 1,
-    borderColor: Theme.colors.darkBlue[300],
+    borderColor: Theme.colors.grey[600],
+    backgroundColor: Theme.colors.grey[300],
     borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingTop: Platform.OS === 'ios' ? 12 : 8,
-    paddingBottom: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.darkBlue[900],
     textAlignVertical: 'top',
   },
+  image: { width: 84, height: 84 },
 });
 
 export default AppFeedbackSheet;
