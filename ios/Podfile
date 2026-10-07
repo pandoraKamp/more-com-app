@@ -179,6 +179,31 @@ post_install do |installer|
      end
    end
 
+   # Fix gRPC-Core missing module.modulemap (Firestore dependency)
+   grpc_module_map = installer.sandbox.root + "gRPC-Core/include/grpc/module.modulemap"
+   unless File.exist?(grpc_module_map)
+     FileUtils.mkdir_p(File.dirname(grpc_module_map))
+     File.write(grpc_module_map, "framework module grpc {\n  umbrella header \"grpc.h\"\n  export *\n  module * { export * }\n}\n")
+   end
+
+   # Fix @react-native-community/blur missing VibrancyView headers on Xcode 26+
+   installer.pods_project.targets.each do |target|
+     if target.name == 'RNBlur'
+       target.build_phases.each do |phase|
+         next unless phase.is_a?(Xcodeproj::Project::Object::PBXHeadersBuildPhase)
+         phase.files.each do |file|
+           if file.file_ref.path =~ /VibrancyView/
+             file.settings = { 'ATTRIBUTES' => [] }
+           end
+         end
+       end
+       target.build_configurations.each do |config|
+         config.build_settings['EXCLUDED_SOURCE_FILE_NAMES'] ||= []
+         config.build_settings['EXCLUDED_SOURCE_FILE_NAMES'] << 'VibrancyView.m' << 'VibrancyViewManager.m'
+       end
+     end
+   end
+
    # Do NOT reference `config` here (it's out of scope).
   react_native_post_install(
     installer,

@@ -77,6 +77,8 @@ type UserStore = {
   setShowInAppReview: (show: boolean) => void;
   hasRequestedAppReview: boolean;
   setHasRequestedAppReview: (requested: boolean) => void;
+  appReviewSkipCount: number;
+  setAppReviewSkipCount: (count: number) => void;
   cities: City[];
   setCities: (cities: City[]) => void;
   selectedCity: City | null;
@@ -139,6 +141,8 @@ export const useUserStore = create<UserStore>()(
         setShowInAppReview: (show) => set({ showInAppReview: show }),
         hasRequestedAppReview: false,
         setHasRequestedAppReview: (requested) => set({ hasRequestedAppReview: requested }),
+        appReviewSkipCount: 0,
+        setAppReviewSkipCount: (count) => set({ appReviewSkipCount: count }),
         cities: [],
         setCities: (cities) => set({ cities }),
         selectedCity: null,
@@ -184,6 +188,7 @@ export const useUserStore = create<UserStore>()(
         hasRespondedToTracking,
         hasLoggedExistingLocationPermission,
         hasRequestedAppReview,
+        appReviewSkipCount,
         currentUrl,
       }) => ({
         user,
@@ -202,6 +207,7 @@ export const useUserStore = create<UserStore>()(
         hasRespondedToTracking,
         hasLoggedExistingLocationPermission,
         hasRequestedAppReview,
+        appReviewSkipCount,
         currentUrl,
       }),
     },

@@ -95,6 +95,9 @@ const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>((props, ref) =>
       enableOverDrag={false}
       enablePanDownToClose={canClose}
       backdropComponent={renderBackdrop}
+      keyboardBehavior="interactive"
+      keyboardBlurBehavior="restore"
+      android_keyboardInputMode="adjustResize"
       onChange={(index) => {
         if (index > 0) modalRef.current?.snapToIndex(0);
       }}
