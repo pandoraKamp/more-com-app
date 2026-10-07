@@ -27,7 +27,7 @@ const OnboardingScreen = ({ navigation }) => {
   const { hasSelectedLanguage, hasAcceptedTerms, hasCompletedLocationStep, hasCompletedNotificationStep } =
     useUserStore();
 
-  const isSplashDone = useContext(SplashContext);
+  const { isSplashDone } = useContext(SplashContext);
 
   const FIRST_STEP = !hasSelectedLanguage;
   const SECOND_STEP = hasSelectedLanguage && !hasAcceptedTerms;
