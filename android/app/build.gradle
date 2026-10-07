@@ -159,7 +159,7 @@ android {
             resValue "string", "build_config_package", "com.more.morecom"
             signingConfig signingConfigs.release
             minifyEnabled enableProguardInReleaseBuilds
-            proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
             shrinkResources enableProguardInReleaseBuilds
             matchingFallbacks = ['release']
         }
@@ -169,15 +169,15 @@ android {
             resValue "string", "build_config_package", "com.more.morecom"
             signingConfig signingConfigs.release
             minifyEnabled enableProguardInReleaseBuilds
-            proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
             shrinkResources enableProguardInReleaseBuilds
             matchingFallbacks = ['release']
         }
         release {
             signingConfig signingConfigs.release
             minifyEnabled enableProguardInReleaseBuilds
-            proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
-            // R8 optimization flags
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+            // R8 full mode optimization
             shrinkResources enableProguardInReleaseBuilds
         }
     }
