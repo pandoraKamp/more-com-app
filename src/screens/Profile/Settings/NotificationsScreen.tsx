@@ -6,7 +6,7 @@ import { useMutation } from '@tanstack/react-query';
 
 import { GetAll, getAll, getCount } from '../../../api/notifications';
 import { mapNotificationData } from '../../../mappings/getNotifications';
-import { useNotificationsStore } from '@store';
+import { useNotificationsStore, useAuthStore } from '@store';
 
 import Header from '../Header';
 import Container from '@components/Container';
@@ -20,13 +20,28 @@ import { PROFILE_ROUTES } from '../../../constants/routes';
 
 const Notifications = ({ route, navigation }) => {
   const t = useT();
-  const { notificationId, visitorNotificationId, notifications, setNotifications, setUnreadNotifications } =
-    useNotificationsStore();
+  const { isAuthenticated } = useAuthStore();
+  const {
+    notificationId,
+    visitorNotificationId,
+    notifications,
+    setNotifications,
+    setUnreadNotifications,
+    guestLastMenuOpenedAt,
+    setGuestLastMenuOpenedAt,
+    guestReadNotificationIds,
+  } = useNotificationsStore();
   const { goBackDestination } = route.params || {};
 
   const { mutate: fetchNotifications, isPending: isLoading } = useMutation({
     mutationFn: () => getAll({ userId: notificationId ?? visitorNotificationId }) as Promise<GetAll>,
-    onSuccess: (data: GetAll) => setNotifications(mapNotificationData(data?.notifications) as any),
+    onSuccess: (data: GetAll) => {
+      const mappedData = mapNotificationData(data?.notifications, {
+        isGuest: !isAuthenticated,
+        guestReadNotificationIds,
+      });
+      setNotifications(mappedData as any);
+    },
     onError: (err) => {
       console.log({ err });
     },
@@ -46,14 +61,26 @@ const Notifications = ({ route, navigation }) => {
       useCallback(() => {
         if (notificationId ?? visitorNotificationId) {
           fetchNotifications();
+          // For guests, update the lastMenuOpenedAt timestamp when opening the notifications menu
+          if (!isAuthenticated) {
+            setGuestLastMenuOpenedAt(new Date().toISOString());
+          }
         }
-      }, [notificationId, visitorNotificationId, fetchNotifications]),
+      }, [notificationId, visitorNotificationId, fetchNotifications, isAuthenticated, setGuestLastMenuOpenedAt]),
     );
 
   useEffect(() => {
-    //on umount get the updated notifications count in case the user opened a notification
-    return () => getNotificationsCount({ userId: notificationId ?? visitorNotificationId });
-  }, []);
+    // On unmount get the updated notifications count in case the user opened a notification
+    return () => {
+      const userId = notificationId ?? visitorNotificationId;
+      if (userId) {
+        getNotificationsCount({
+          userId,
+          lastMenuOpenedAt: isAuthenticated ? undefined : guestLastMenuOpenedAt,
+        });
+      }
+    };
+  }, [isAuthenticated, guestLastMenuOpenedAt]);
 
   const onNotificationPress = (id: number) => {
     navigation.navigate(PROFILE_ROUTES.NOTIFICATION_DETAILS, { notificationId: id });
