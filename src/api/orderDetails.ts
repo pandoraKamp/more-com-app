@@ -10,6 +10,7 @@ import type {
   OrderStatusInfo,
   OrderLayoutInfo,
   OrderProducersInfo,
+  SeasonEvent,
 } from '../types/orderDetails';
 
 /**
@@ -245,6 +246,60 @@ export const cancelTickets = async ({
     const response = await httpClient.post<void>(
       `${Config.BASE_URL_HOME_API}/_api/ticket-management/cancel`,
       { ticketIds, orderId, email },
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+      },
+    );
+    return response.data;
+  } catch (error: any) {
+    throw error;
+  }
+};
+
+/**
+ * Fetches individual game events for selected season tickets
+ * Endpoint: POST /_api/ticket-management/GetSeasonTicketEvents
+ */
+export const getSeasonTicketEvents = async (ticketIds: number[]): Promise<Omit<SeasonEvent, 'compositeId'>[]> => {
+  const accessToken = useAuthStore.getState().tokens?.accessToken;
+
+  try {
+    const response = await httpClient.post<Omit<SeasonEvent, 'compositeId'>[]>(
+      `${Config.BASE_URL_HOME_API}/_api/ticket-management/GetSeasonTicketEvents`,
+      ticketIds,
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+      },
+    );
+    return response.data;
+  } catch (error: any) {
+    throw error;
+  }
+};
+
+/**
+ * Releases selected season ticket seats
+ * Endpoint: POST /_api/ticket-management/ReleaseSeats
+ */
+export const releaseSeats = async (
+  ticketEvents: { TicketId: number; EventId: number }[],
+): Promise<void> => {
+  const accessToken = useAuthStore.getState().tokens?.accessToken;
+
+  if (!ticketEvents || ticketEvents.length === 0) {
+    throw new Error('No ticket events provided for release');
+  }
+
+  try {
+    const response = await httpClient.post<void>(
+      `${Config.BASE_URL_HOME_API}/_api/ticket-management/ReleaseSeats`,
+      { TicketEvents: ticketEvents },
       {
         headers: {
           Authorization: `Bearer ${accessToken}`,

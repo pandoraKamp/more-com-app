@@ -101,6 +101,28 @@ export interface OrderTicket {
 }
 
 /**
+ * Individual season ticket event from GetSeasonTicketEvents API
+ * releaseState: 1 = Available, 0 = Released, -1 = Unavailable
+ */
+export interface SeasonEvent {
+  id: number;           // EventId (LinkedEventId)
+  ticketId: number;
+  refundAmount: number | null;
+  serialNumber: string;
+  title: string;
+  eventDate: string;
+  eventDateTime: string;
+  fullName: string;
+  section: string;
+  seat: string;
+  releaseState: number; // 1=Available, 0=Released, -1=Unavailable
+  releaseByDate: string;
+  releaseBy: string;    // Formatted date e.g. "15 Mar"
+  shouldRefundAfterSale: boolean;
+  compositeId: string;  // Client-side derived: `${id}-${ticketId}`
+}
+
+/**
  * Individual product details from GetOrderProducts API
  */
 export interface OrderProduct {
