@@ -107,7 +107,7 @@ const ReleaseSeat = ({ onClose }: ReleaseSeatProps) => {
   };
 
   return (
-    <View style={[styles.container, { height: step === 1 ? containerHeight : undefined }]}>
+    <View style={[styles.container, { height: step < 2 ? containerHeight : undefined }]}>
       <Text style={styles.title}>{t('Release your seat')}</Text>
       <Spacer spacing={16} />
       <ScrollView showsVerticalScrollIndicator={false} style={styles.scrollView}>
@@ -136,7 +136,7 @@ const ReleaseSeat = ({ onClose }: ReleaseSeatProps) => {
       {step < 2 ? (
         <View style={styles.buttonContainer}>
           <PrimaryButton
-            primaryLabel={step === 0 ? t('Select tickets') : t('Next')}
+            primaryLabel={step === 0 ? t('Select tickets') : t('Release your seat')}
             onPress={step === 0 ? handleFetchEvents : () => setStep(2)}
             isDisabled={(step === 0 ? selectedTickets.length === 0 : selectedSeasonEvents.length === 0) || isLoading}
             isLoading={isLoading}
