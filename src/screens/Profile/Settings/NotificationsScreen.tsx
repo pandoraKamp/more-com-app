@@ -143,7 +143,7 @@ const Notifications = ({ route, navigation }) => {
           data={notifications?.ids}
           renderItem={renderItem}
           ItemSeparatorComponent={Separator}
-          refreshControl={<RefreshControl refreshing={isLoading && hasData} onRefresh={fetchNotifications} />}
+          refreshControl={<RefreshControl refreshing={isLoading && !hasData} onRefresh={fetchNotifications} />}
         />
       )}
     </Container>
