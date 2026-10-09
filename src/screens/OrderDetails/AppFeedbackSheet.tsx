@@ -197,6 +197,7 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body1,
     fontFamily: Theme.fonts.fontFamily.extrabold,
     color: Theme.colors.darkBlue[900],
+    textAlign: 'center'
   },
   subtitle: {
     fontSize: Theme.fonts.fontSize.body2,

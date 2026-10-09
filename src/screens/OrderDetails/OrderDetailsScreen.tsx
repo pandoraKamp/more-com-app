@@ -29,6 +29,7 @@ import {
   mapEventProperties,
 } from '../../mappings/getOrderDetails';
 import { useOrdersStore } from '@store';
+import { useUserStore } from '../../store/useUserStore';
 import { shareOrder } from '@utils/orderDetailsHelpers';
 import { handleOrderStatusChange } from './helpers/orderPollingHelpers';
 import { useOrderPolling } from './hooks/useOrderPolling';
@@ -290,6 +291,15 @@ const OrderDetailsScreen = ({ navigation }) => {
 
   // Track purchase event when order is complete and coming from checkout
   usePurchaseTracking({ contentId, isFromCheckout });
+
+  const setShowInAppReview = useUserStore((state) => state.setShowInAppReview);
+  const hasRequestedAppReview = useUserStore((state) => state.hasRequestedAppReview);
+  const appReviewSkipCount = useUserStore((state) => state.appReviewSkipCount);
+  useEffect(() => {
+    if (isFromCheckout && !hasRequestedAppReview && appReviewSkipCount < 2) {
+      setShowInAppReview(true);
+    }
+  }, []);
 
   // Feedback sheet state and callbacks
   const feedbackSheetRef = useRef<BottomSheetRef>(null);
