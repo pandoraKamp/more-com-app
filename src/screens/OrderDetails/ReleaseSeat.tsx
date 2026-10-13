@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useT } from '@transifex/react';
 import Toast from 'react-native-toast-message';
-import { Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useMutation } from '@tanstack/react-query';
+import { ScrollView } from 'react-native-gesture-handler';
 
 import { useOrdersStore } from '@store';
 import { getSeasonTicketEvents, releaseSeats } from '@api';

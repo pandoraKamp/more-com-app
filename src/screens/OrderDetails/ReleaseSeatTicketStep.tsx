@@ -26,18 +26,6 @@ const ReleaseSeatTicketStep = ({ tickets, selectedTickets, onTicketPress }: Rele
         <Spacer spacing={4} horizontal />
         <Text style={styles.breadcrumbInactive}>{t('Events')}</Text>
       </View>
-      {tickets.length > 1 ? (
-        <>
-          <Spacer spacing={16} />
-          <Pressable onPress={onTicketPress.bind(null, 'all')}>
-            {({ pressed }) => (
-              <Text style={pressed ? styles.pressedText : styles.pressableText}>
-                {selectedTickets.length === tickets.length ? t('Unselect all') : t('Select all')}
-              </Text>
-            )}
-          </Pressable>
-        </>
-      ) : null}
       <Spacer spacing={16} />
       {tickets.map((ticket) => (
         <ShareTicketCard

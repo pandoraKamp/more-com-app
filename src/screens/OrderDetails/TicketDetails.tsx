@@ -30,7 +30,7 @@ const TicketDetails = ({
   const formatDate = (date: string, format: string) => dayjs(date).locale(language).format(format);
   const displayDate = ticket.customDate
     ? ticket.customDate
-    : formatDate(dayjs(ticket.eventDateTime), 'D MMM YYYY, HH:mm');
+    : formatDate(dayjs(ticket.eventDateTime), 'ddd D MMM YYYY, HH:mm');
 
   const sectionTitleStyle = [
     styles.sectionTitle,

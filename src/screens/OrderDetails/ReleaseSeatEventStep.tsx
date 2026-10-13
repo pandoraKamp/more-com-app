@@ -33,18 +33,6 @@ const ReleaseSeatEventStep = ({
         <MoreIcons name="chevron-right" color={Theme.colors.darkBlue[200]} size={24} />
         <Text style={styles.breadcrumbActive}>{t('Events')}</Text>
       </View>
-      {seasonEvents.length > 1 && selectableEvents.length > 1 ? (
-        <>
-          <Spacer spacing={16} />
-          <Pressable onPress={onEventPress.bind(null, 'all')}>
-            {({ pressed }) => (
-              <Text style={pressed ? styles.pressedText : styles.pressableText}>
-                {selectedSeasonEvents.length === selectableEvents.length ? t('Unselect all') : t('Select all')}
-              </Text>
-            )}
-          </Pressable>
-        </>
-      ) : null}
       <Spacer spacing={16} />
       {seasonEvents.map((event) => (
         <ShareTicketCard

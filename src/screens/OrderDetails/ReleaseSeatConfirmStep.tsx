@@ -64,7 +64,7 @@ const ReleaseSeatConfirmStep = ({ selectedEvents, isLoading, onConfirm, onBack }
         onPrimaryPress={onConfirm}
         isPrimaryDisabled={isLoading}
         isLoading={isLoading}
-        secondaryLabel={t('No')}
+        secondaryLabel={t('Cancel')}
         onSecondaryPress={onBack}
         isSecondaryDisabled={isLoading}
       />

@@ -82,7 +82,7 @@ const ShareTicketCard = ({
               <Spacer spacing={8} />
               <View style={styles.wrappingRow}>
                 <View style={styles.cancelByContainer}>
-                  <Text style={styles.captionText}>{t(`Release by ${t_?.releaseBy}`)}</Text>
+                  <Text style={styles.captionText}>{`${t('Release by')} ${t_?.releaseBy}`}</Text>
                 </View>
                 {t_?.refundAmount ? (
                   <View style={styles.refundContainer}>
