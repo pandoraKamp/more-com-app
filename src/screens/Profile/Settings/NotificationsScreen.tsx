@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { useFocusEffect } from '@react-navigation/native';
@@ -27,7 +27,6 @@ const Notifications = ({ route, navigation }) => {
     notifications,
     setNotifications,
     setUnreadNotifications,
-    guestLastMenuOpenedAt,
     setGuestLastMenuOpenedAt,
     guestReadNotificationIds,
   } = useNotificationsStore();
@@ -58,29 +57,25 @@ const Notifications = ({ route, navigation }) => {
   });
   
     useFocusEffect(
-      useCallback(() => {
-        if (notificationId ?? visitorNotificationId) {
-          fetchNotifications();
-          // For guests, update the lastMenuOpenedAt timestamp when opening the notifications menu
-          if (!isAuthenticated) {
-            setGuestLastMenuOpenedAt(new Date().toISOString());
-          }
-        }
-      }, [notificationId, visitorNotificationId, fetchNotifications, isAuthenticated, setGuestLastMenuOpenedAt]),
-    );
-
-  useEffect(() => {
-    // On unmount get the updated notifications count in case the user opened a notification
-    return () => {
+    useCallback(() => {
       const userId = notificationId ?? visitorNotificationId;
       if (userId) {
-        getNotificationsCount({
-          userId,
-          lastMenuOpenedAt: isAuthenticated ? undefined : guestLastMenuOpenedAt,
-        });
+        fetchNotifications();
+        if (!isAuthenticated) {
+          setGuestLastMenuOpenedAt(new Date().toISOString());
+        }
       }
-    };
-  }, [isAuthenticated, guestLastMenuOpenedAt]);
+      return () => {
+        const currentUserId = notificationId ?? visitorNotificationId;
+        if (currentUserId) {
+          getNotificationsCount({
+            userId: currentUserId,
+            lastMenuOpenedAt: isAuthenticated ? undefined : useNotificationsStore.getState().guestLastMenuOpenedAt,
+          });
+        }
+      };
+    }, [notificationId, visitorNotificationId, fetchNotifications, isAuthenticated, setGuestLastMenuOpenedAt, getNotificationsCount]),
+  );
 
   const onNotificationPress = (id: number) => {
     navigation.navigate(PROFILE_ROUTES.NOTIFICATION_DETAILS, { notificationId: id });
