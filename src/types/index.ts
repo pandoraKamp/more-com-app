@@ -24,6 +24,7 @@ export type User = {
   country?: string;
   city?: string;
   update_profilePhoto?: boolean;
+  update_email?: boolean;
 };
 
 export type Country = {

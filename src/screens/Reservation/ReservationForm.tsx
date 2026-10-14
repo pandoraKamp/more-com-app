@@ -1,13 +1,10 @@
-import { useCallback, useState } from 'react';
 import { BottomSheetRef } from '@components/BottomSheet';
-import { Keyboard, StyleSheet, TouchableWithoutFeedback, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
-import { getReservation } from '@api';
 import { useReservationStore } from '@store';
-import { mapReservationData, mapReservationProducts } from '../../mappings/getReservation';
 import { useScrollToFirstError } from './useScrollToFirstError';
-import { useKeyboardScrollLock } from './useKeyboardScrollLock';
+import { useReservationFieldContext } from './ReservationFieldContext';
 
 import ReservationHeader from './ReservationHeader';
 import ReservationEventDetails from './ReservationEventDetails';
@@ -25,61 +22,56 @@ type ReservationFormProps = {
   summaryRef: React.RefObject<BottomSheetRef | null>;
 };
 
-// Inner component — must live inside FormProvider so useScrollToFirstError can call useFormContext
 const ReservationForm = ({ summaryRef }: ReservationFormProps) => {
   const { scrollViewRef, ticketInfoRef, scrollToFirstError } = useScrollToFirstError();
-  const { onScrollBeginDrag, onScrollEndDrag, onScroll } = useKeyboardScrollLock(scrollViewRef);
+  const { kaScrollViewRef } = useReservationFieldContext();
   const isExpired = useReservationStore((state) => state.isExpired);
-  const reservationId = useReservationStore((state) => state.reservationId ?? state.reservationData?.reservationId);
-  const refreshReservationData = useReservationStore((state) => state.refreshReservationData);
-  const [isRefreshing, setIsRefreshing] = useState(false);
 
-  const handleRefresh = useCallback(async () => {
-    if (!reservationId) return;
-    setIsRefreshing(true);
-    try {
-      const response = await getReservation(reservationId);
-      const raw = (response as any).data ?? response;
-      const data = mapReservationData(raw);
-      const freshProducts = mapReservationProducts(raw.products ?? raw.Products ?? []);
-      refreshReservationData(data, freshProducts);
-    } finally {
-      setIsRefreshing(false);
-    }
-  }, [reservationId, refreshReservationData]);
+  const scrollProps = {
+    style: { flex: 1 },
+    contentContainerStyle: { paddingBottom: 16 },
+    showsVerticalScrollIndicator: false,
+    keyboardShouldPersistTaps: 'handled' as const,
+    keyboardDismissMode: 'on-drag' as const,
+  };
+
+  const content = (
+    <View>
+      <ReservationEventDetails />
+      <ReservationContactDetails />
+      <ReservationTicketInformation ref={ticketInfoRef} />
+      <ReservationProducts />
+      <ReservationShipping />
+      <ReservationDonations />
+      <ReservationBilling />
+      <ReservationTerms />
+      <View style={{ height: 200 }} />
+    </View>
+  );
 
   return (
     <View style={styles.container}>
       <ReservationHeader />
-      <KeyboardAwareScrollView
-        innerRef={(ref) => { (scrollViewRef as any).current = ref; }}
-        style={{ flex: 1 }}
-        contentContainerStyle={{ paddingBottom: 16 }}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-        enableOnAndroid
-        extraScrollHeight={100}
-        enableResetScrollToCoords={false}
-        onScrollBeginDrag={onScrollBeginDrag}
-        onScrollEndDrag={onScrollEndDrag}
-        onScroll={onScroll}
-        scrollEventThrottle={16}
-      >
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-          <View>
-            <ReservationEventDetails />
-            <ReservationContactDetails />
-            <ReservationTicketInformation ref={ticketInfoRef} />
-            <ReservationProducts />
-            <ReservationShipping />
-            <ReservationDonations />
-            <ReservationBilling />
-            <ReservationTerms />
-            <View style={{ height: 200 }} />
-          </View>
-        </TouchableWithoutFeedback>
-      </KeyboardAwareScrollView>
+      {Platform.OS === 'ios' ? (
+        <ScrollView
+          ref={scrollViewRef}
+          {...scrollProps}
+          automaticallyAdjustKeyboardInsets={true}
+        >
+          {content}
+        </ScrollView>
+      ) : (
+        <KeyboardAwareScrollView
+          ref={kaScrollViewRef}
+          innerRef={(ref) => { scrollViewRef.current = ref; }}
+          {...scrollProps}
+          enableOnAndroid
+          extraScrollHeight={20}
+          enableResetScrollToCoords={false}
+        >
+          {content}
+        </KeyboardAwareScrollView>
+      )}
       <ReservationOrderSummary ref={summaryRef} onScrollToFirstError={scrollToFirstError} />
       <ReservationExpired visible={isExpired} />
     </View>

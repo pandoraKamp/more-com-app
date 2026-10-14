@@ -18,7 +18,7 @@ import { MoreIcons } from '@components/icons';
 import { Theme } from '@theme';
 
 export interface CustomFieldProps extends TextInputProps {
-  inputRef?: RefObject<TextInput>;
+  inputRef?: RefObject<TextInput | null>;
   isDisabled?: boolean;
   required?: boolean;
   status?: 'default' | 'warning' | 'error';
@@ -76,10 +76,7 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
 
   useEffect(() => {
     const sub = Keyboard.addListener('keyboardDidHide', () => {
-      if (resolvedRef.current?.isFocused()) {
-        setIsFocused(false);
-        resolvedRef.current?.blur();
-      }
+      setIsFocused(false);
     });
     return () => sub.remove();
   }, []);
@@ -105,6 +102,9 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
         <View style={{ flex: 1 }}>
           <TextInput
             {...otherTextInputProps}
+            autoComplete='off'
+            autoCapitalize='off'
+            autoCorrect={false}
             ref={resolvedRef}
             value={value}
             style={styles.input}
@@ -154,7 +154,7 @@ const createStyles = (
     floatingLabel: {
       position: 'absolute',
       top: -10,
-      left: 10,
+      left: Platform.OS === 'ios' ? 10 : 12,
       backgroundColor: backgroundColor,
       paddingHorizontal: 2,
       fontSize: 12,

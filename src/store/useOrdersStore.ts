@@ -13,6 +13,7 @@ import {
   StreamingInfo,
   OrderStatusInfo,
   EventProperties,
+  SeasonEvent,
 } from 'types/orderDetails';
 
 const ordersStorage = new MMKV({
@@ -71,6 +72,10 @@ type OrdersStore = {
 
   eventProperties: EventProperties | null;
   setEventProperties: (properties: EventProperties | null) => void;
+
+  seasonEvents: SeasonEvent[];
+  setSeasonEvents: (events: SeasonEvent[]) => void;
+
   // Clear all order details
   clearOrderDetails: () => void;
 };
@@ -116,6 +121,9 @@ export const useOrdersStore = create<OrdersStore>()(
         eventProperties: null,
         setEventProperties: (properties) => set({ eventProperties: properties }),
 
+        seasonEvents: [],
+        setSeasonEvents: (events) => set({ seasonEvents: events }),
+
         clearOrderDetails: () =>
           set({
             contentId: undefined,
@@ -127,6 +135,7 @@ export const useOrdersStore = create<OrdersStore>()(
             orderStreamingVideo: null,
             orderStatus: null,
             eventProperties: null,
+            seasonEvents: [],
           }),
 
         clearUserData: () => {
@@ -147,6 +156,7 @@ export const useOrdersStore = create<OrdersStore>()(
             orderStreamingVideo: null,
             orderStatus: null,
             eventProperties: null,
+            seasonEvents: [],
             calendarEventsAdded: [],
           });
         },

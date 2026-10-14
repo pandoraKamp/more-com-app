@@ -38,13 +38,12 @@ const ShippingFields = () => {
       <RegisteredFieldView fieldName="shippingNumber">
         <CustomField
           style={styles.field}
-          label={t('No.')}
-          placeholder={t('No.')}
+          label={t('Number')}
+          placeholder={t('Number')}
           value={numberField.value}
           onChangeText={numberField.onChange}
           onBlur={numberField.onBlur}
           isDisabled={false}
-          keyboardType="numeric"
           required
           autoComplete="address-line2"
           helperText={numberState.error?.message}
@@ -60,7 +59,6 @@ const ShippingFields = () => {
           onChangeText={postcodeField.onChange}
           onBlur={postcodeField.onBlur}
           isDisabled={false}
-          keyboardType="numeric"
           required
           autoComplete="postal-code"
           helperText={postcodeState.error?.message}

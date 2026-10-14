@@ -70,6 +70,7 @@ const HomeSection = (props: HomeSectionProps) => {
           onPressHeart={onPressHeart}
           url={url}
           onBannerClick={handleBannerClick}
+          customDateLabel={event?.customDateLabel}
         />
       );
     },

@@ -23,6 +23,7 @@ type HomeCardProps = {
   isFavorite?: boolean;
   isLoading?: boolean;
   url?: string;
+  customDateLabel?: string;
   onPressHeart?: (id: number) => void;
   onBannerClick?: (eventTitle: string, url: string) => void;
 };
@@ -30,7 +31,20 @@ type HomeCardProps = {
 const CARD_HEIGHT = 237;
 
 const HomeCard = (props: HomeCardProps) => {
-  const { id, code, imageUrl, title, dates, venue, isFavorite, isLoading, url, onPressHeart, onBannerClick } = props;
+  const {
+    id,
+    code,
+    imageUrl,
+    title,
+    dates,
+    venue,
+    isFavorite,
+    isLoading,
+    url,
+    customDateLabel,
+    onPressHeart,
+    onBannerClick,
+  } = props;
   const { venues, setSelectedEventGroupCode, setSelectedEntityType, setSelectedArtistNodeId } = useEventStore();
   const { fontScale, selectedLanguage, setCurrentUrl } = useUserStore();
   const navigation = useNavigation();
@@ -75,7 +89,7 @@ const HomeCard = (props: HomeCardProps) => {
         {title}
       </Text>
       <View style={styles.spacer} />
-      <Text style={[styles.caption, styles.dateText]}>{date}</Text>
+      <Text style={[styles.caption, styles.dateText]}>{customDateLabel ?? date}</Text>
       <Spacer spacing={2} />
       <Text style={[styles.caption, styles.venueText]} numberOfLines={1}>
         {venue ? venue : venues.byId?.[venue]?.name}

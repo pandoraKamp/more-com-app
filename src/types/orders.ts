@@ -52,6 +52,7 @@ export type EntertainmentOrderDTO = {
   numberOfTickets: number;
   numberOfProducts: number;
   numberOfDeletedTickets: number;
+  numberOfDeletedProducts: number;
   featuredImage: string;
   isSeasonTicket: boolean;
   dateCreated: string;

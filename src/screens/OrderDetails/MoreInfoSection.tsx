@@ -53,7 +53,7 @@ const MoreOptionsPressable = ({ label, onPress }: { label: string; onPress: () =
   return (
     <>
       <Pressable onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-        <Text style={styles.normalText}>{label}</Text>
+        <Text style={styles.normalText} numberOfLines={1}>{label}</Text>
         <MoreIcons name={'chevron-bold'} size={24} />
       </Pressable>
       <Spacer spacing={10} />
@@ -107,6 +107,7 @@ const MoreOptionsSection = ({ isLoading, contentId }: { isLoading: boolean; cont
   const actionSheetRef = useRef<BottomSheetModalMethods>(null);
   const [currentSelected, setCurrentSelected] = useState<MoreInfoOptions | null>(null);
   const [scrollEnabled, setScrollEnabled] = useState(false);
+  const isSwitchingDrawer = useRef(false);
   const renderBackdrop = useCallback(
     (backdropProps: BottomSheetBackdropProps) => (
       <BottomSheetBackdrop {...backdropProps} disappearsOnIndex={-1} appearsOnIndex={0} />
@@ -123,30 +124,19 @@ const MoreOptionsSection = ({ isLoading, contentId }: { isLoading: boolean; cont
     onDismiss();
   };
 
-  const onPressManageOrder = () => {
-    setCurrentSelected(MoreInfoOptions.Manage);
+  const openDrawer = (option: MoreInfoOptions) => {
+    if (currentSelected !== null) {
+      isSwitchingDrawer.current = true;
+    }
+    setCurrentSelected(option);
     actionSheetRef.current?.present();
   };
 
-  const onPressCancelOrder = () => {
-    setCurrentSelected(MoreInfoOptions.Cancel);
-    actionSheetRef.current?.present();
-  };
-
-  const onPressInfo = () => {
-    setCurrentSelected(MoreInfoOptions.Info);
-    actionSheetRef.current?.present();
-  };
-
-  const onPressBilling = () => {
-    setCurrentSelected(MoreInfoOptions.Billing);
-    actionSheetRef.current?.present();
-  };
-
-  const onPressOrganiser = () => {
-    setCurrentSelected(MoreInfoOptions.Organiser);
-    actionSheetRef.current?.present();
-  };
+  const onPressManageOrder = () => openDrawer(MoreInfoOptions.Manage);
+  const onPressCancelOrder = () => openDrawer(MoreInfoOptions.Cancel);
+  const onPressInfo = () => openDrawer(MoreInfoOptions.Info);
+  const onPressBilling = () => openDrawer(MoreInfoOptions.Billing);
+  const onPressOrganiser = () => openDrawer(MoreInfoOptions.Organiser);
 
   if (isLoading) {
     return (
@@ -183,6 +173,10 @@ const MoreOptionsSection = ({ isLoading, contentId }: { isLoading: boolean; cont
         handleComponent={null}
         backdropComponent={renderBackdrop}
         onDismiss={() => {
+          if (isSwitchingDrawer.current) {
+            isSwitchingDrawer.current = false;
+            return;
+          }
           setCurrentSelected(null);
           setScrollEnabled(false);
         }}
@@ -239,6 +233,7 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
     lineHeight: 24,
+    width: '90%',
   },
   semiboldText: {
     color: Theme.colors.darkBlue[900],

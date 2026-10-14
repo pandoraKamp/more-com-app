@@ -1,5 +1,4 @@
 import { useEffect, useMemo } from 'react';
-import { calculateShippingFee } from '../../utils/calculateShippingFee';
 import { useT } from '@transifex/react';
 import { useFormContext } from 'react-hook-form';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -16,31 +15,38 @@ import { DeliveryMethod, type ReservationFormValues } from '../../types/reservat
 const ReservationShipping = () => {
   const t = useT();
   const products = useReservationStore((s) => s.products);
-  const setShippingFee = useReservationStore((s) => s.setShippingFee);
   const { setValue, watch } = useFormContext<ReservationFormValues>();
   const deliveryMethodId = watch('deliveryMethodId');
   const cartProducts = useMemo(
-    () => products.filter((p) => p.optionQuantities.some((q) => q.quantity > 0)),
+    () =>
+      products.filter(
+        (p) =>
+          p.optionQuantities.some((q) => q.quantity > 0) ||
+          Object.values(p.ticketOptionQuantities).some((qtys) => qtys.some((q) => q.quantity > 0)),
+      ),
     [products],
   );
   const canShip = cartProducts.some((p) => p.canBeShipped);
   const canCollectOnSite = cartProducts.length > 0 && cartProducts.every((p) => p.canBeCollectedOnSite);
 
-  useEffect(() => {
-    if (canShip) {
-      setValue('deliveryMethodId', DeliveryMethod.Ship);
-    } else {
-      setValue('deliveryMethodId', DeliveryMethod.Collect);
-    }
-  }, [cartProducts, canShip, canCollectOnSite]);
+  // Resolve the correct method purely from cart state
+  const resolvedMethod = useMemo(() => {
+    if (canShip && !canCollectOnSite) return DeliveryMethod.Ship;
+    if (!canShip && canCollectOnSite) return DeliveryMethod.Collect;
+    if (!canShip && deliveryMethodId === DeliveryMethod.Ship) return DeliveryMethod.Collect;
+    return deliveryMethodId ?? (canShip ? DeliveryMethod.Ship : DeliveryMethod.Collect);
+  }, [canShip, canCollectOnSite, deliveryMethodId]);
 
+  // Sync form only when the resolved method differs (e.g. cart forces a different method)
   useEffect(() => {
-    if (deliveryMethodId === DeliveryMethod.Ship) {
-      setShippingFee(calculateShippingFee(cartProducts, 'GR'));
-    } else {
-      setShippingFee(0);
+    if (cartProducts.length === 0) {
+      setValue('deliveryMethodId', null as unknown as DeliveryMethod);
+      return;
     }
-  }, [deliveryMethodId, cartProducts]);
+    if (resolvedMethod !== deliveryMethodId) {
+      setValue('deliveryMethodId', resolvedMethod);
+    }
+  }, [resolvedMethod, cartProducts.length]);
 
   if (!cartProducts || cartProducts.length === 0 || products.length === 0) {
     return null;

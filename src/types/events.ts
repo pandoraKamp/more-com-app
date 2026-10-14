@@ -42,6 +42,7 @@ export type HomeEventEntity = {
   eventGroupCode: string;
   categoryId: number;
   name: string;
+  customDateLabel: string;
   nextEventDate: Dayjs;
   lastEventDate: Dayjs;
   venueName: number[];

@@ -1,10 +1,10 @@
 import React, { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
+import { calculateShippingFee } from '../../utils/calculateShippingFee';
 import { useT } from '@transifex/react';
 import { useFormContext } from 'react-hook-form';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { GestureDetector } from 'react-native-gesture-handler';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheetRef } from '@components/BottomSheet';
 
 import { useOrderTotal } from '../../hooks/useOrderTotal';
@@ -15,6 +15,7 @@ import Spacer from '@components/Spacer';
 import Divider from '@components/Divider';
 import TicketSummarySection from './TicketSummarySection';
 import ProductSummarySection from './ProductSummarySection';
+import PerTicketProductSummarySection from './PerTicketProductSummarySection';
 import ShippingSection from './ShippingSection';
 import DonationSection from './DonationSection';
 import CollectSection from './CollectSection';
@@ -26,12 +27,9 @@ import { DeliveryMethod, ReservationFormValues } from '../../types/reservation';
 
 type Props = { onScrollToFirstError?: () => void };
 
-const expand_anim = require('../../../assets/animations/Open details.json');
-const collapse_anim = require('../../../assets/animations/Close details.json');
 
 const ReservationOrderSummary = forwardRef<BottomSheetRef, Props>(({ onScrollToFirstError }, ref) => {
   const t = useT();
-  const insets = useSafeAreaInsets();
   const {
     bottomBarAnimStyle,
     isExpanded,
@@ -45,17 +43,33 @@ const ReservationOrderSummary = forwardRef<BottomSheetRef, Props>(({ onScrollToF
   const [bottomBarHeight, setBottomBarHeight] = useState(0);
   const hasToggled = useRef(false);
   const currency = useReservationStore((state) => state.reservationData?.currency);
-  const shippingFee = useReservationStore((state) => state.shippingFee);
   const donationAmount = useReservationStore((state) => state.donationAmount);
   const tickets = useReservationStore((state) => state.reservationData?.tickets);
   const products = useReservationStore((state) => state.products);
   const setOptionQuantity = useReservationStore((state) => state.setOptionQuantity);
-  const ticketsTotal = useMemo(() => tickets?.reduce((sum, t) => sum + (t.price ?? 0), 0), [tickets]);
-  const total = useOrderTotal(ticketsTotal, shippingFee ?? 0);
-  const cartProducts = products.filter((p) => p.optionQuantities.some((q) => q.quantity > 0));
+  const setTicketOptionQuantity = useReservationStore((state) => state.setTicketOptionQuantity);
+  const ticketsTotal = useMemo(() => tickets?.reduce((sum, t) => sum + (t.price ?? 0), 0) ?? 0, [tickets]);
+
+  const perOrderCartProducts = products.filter(
+    (p) => !p.isPerTicket && p.optionQuantities.some((q) => q.quantity > 0),
+  );
+  const perTicketCartProducts = products.filter(
+    (p) => p.isPerTicket && Object.values(p.ticketOptionQuantities).some((qtys) => qtys.some((q) => q.quantity > 0)),
+  );
+  const hasPerTicketInCart = perTicketCartProducts.length > 0;
+  const cartProducts = products.filter(
+    (p) => p.optionQuantities.some((q) => q.quantity > 0) ||
+           Object.values(p.ticketOptionQuantities).some((qtys) => qtys.some((q) => q.quantity > 0)),
+  );
+  const orderedTicketIds = useMemo(() => (tickets ?? []).map((t) => String(t.id)), [tickets]);
   const canShip = cartProducts.some((p) => p.canBeShipped);
-  const { getValues } = useFormContext<ReservationFormValues>();
-  const deliveryMethod = getValues('deliveryMethodId');
+  const { watch } = useFormContext<ReservationFormValues>();
+  const deliveryMethod = watch('deliveryMethodId');
+  const shippingFee = useMemo(
+    () => (deliveryMethod === DeliveryMethod.Ship ? calculateShippingFee(cartProducts, 'GR') : 0),
+    [deliveryMethod, cartProducts],
+  );
+  const total = useOrderTotal(ticketsTotal, shippingFee);
 
   // On Android, edge-to-edge (setDecorFitsSystemWindows=false) causes the RN view to shrink
   // when the keyboard opens via WindowInsetsCompat, regardless of windowSoftInputMode.
@@ -74,6 +88,7 @@ const ReservationOrderSummary = forwardRef<BottomSheetRef, Props>(({ onScrollToF
     hasToggled.current = true;
     toggle();
   };
+
   return (
     <Animated.View style={[styles.sheetWrapper, kbCompensationStyle]} pointerEvents="box-none">
       {/* Backdrop */}
@@ -104,8 +119,21 @@ const ReservationOrderSummary = forwardRef<BottomSheetRef, Props>(({ onScrollToF
         </GestureDetector>
         <ScrollView bounces={false} contentContainerStyle={styles.drawerContent} showsVerticalScrollIndicator={false}>
           <TicketSummarySection tickets={tickets ?? []} currency={currency} />
-          {cartProducts.length > 0 ? (
-            <ProductSummarySection products={cartProducts} currency={currency} onQuantityChange={setOptionQuantity} />
+          {hasPerTicketInCart ? (
+            <PerTicketProductSummarySection
+              products={perTicketCartProducts}
+              orderedTicketIds={orderedTicketIds}
+              currency={currency}
+              onQuantityChange={setTicketOptionQuantity}
+            />
+          ) : null}
+          {perOrderCartProducts.length > 0 ? (
+            <ProductSummarySection
+              products={perOrderCartProducts}
+              currency={currency}
+              onQuantityChange={setOptionQuantity}
+              title={hasPerTicketInCart ? t('Other products') : undefined}
+            />
           ) : null}
           {donationAmount > 0 || !isExpanded ? (
             <View style={{ opacity: donationAmount ? 1 : 0 }}>
@@ -126,7 +154,7 @@ const ReservationOrderSummary = forwardRef<BottomSheetRef, Props>(({ onScrollToF
         style={[styles.bottomBar, { paddingBottom: Platform.OS === 'android' ? 32 : 48 }, bottomBarAnimStyle]}
         onLayout={(e) => setBottomBarHeight(e.nativeEvent.layout.height)}
       >
-        <ReservationPaymentMethods onScrollToFirstError={onScrollToFirstError} onDismiss={collapse} />
+        <ReservationPaymentMethods onScrollToFirstError={onScrollToFirstError ?? (() => {})} onDismiss={collapse} />
       </Animated.View>
     </Animated.View>
   );

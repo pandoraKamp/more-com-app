@@ -9,6 +9,7 @@ import {
   OrderLayoutInfo,
   OrderProducersInfo,
   EventProperties,
+  SeasonEvent,
 } from '../types/orderDetails';
 
 /**
@@ -239,6 +240,32 @@ export const mapOrderProducersInfo = (data: any): OrderProducersInfo | null => {
 export const formatOrderDate = (date: string, format: string = 'D MMM YYYY, HH:mm'): string => {
   if (!date) return '';
   return dayjs(date).format(format);
+};
+
+/**
+ * Maps the raw backend response for season ticket events to frontend model
+ * Derives client-side compositeId from event id and ticketId
+ */
+export const mapSeasonEvents = (data: any[]): SeasonEvent[] => {
+  if (!Array.isArray(data)) return [];
+
+  return data.map((event) => ({
+    id: event.id || event.Id || 0,
+    ticketId: event.ticketId || event.TicketId || 0,
+    refundAmount: event.refundAmount ?? event.RefundAmount ?? null,
+    serialNumber: event.serialNumber || event.SerialNumber || '',
+    title: event.title || event.Title || '',
+    eventDate: event.eventDate || event.EventDate || '',
+    eventDateTime: event.eventDateTime || event.EventDateTime || '',
+    fullName: event.fullName || event.FullName || '',
+    section: event.section || event.Section || '',
+    seat: event.seat || event.Seat || '',
+    releaseState: event.releaseState ?? event.ReleaseState ?? -1,
+    releaseByDate: event.releaseByDate || event.ReleaseByDate || '',
+    releaseBy: event.releaseBy || event.ReleaseBy || '',
+    shouldRefundAfterSale: event.shouldRefundAfterSale ?? event.ShouldRefundAfterSale ?? false,
+    compositeId: `${event.id || event.Id}-${event.ticketId || event.TicketId}`,
+  }));
 };
 
 export const mapEventProperties = (data: any): EventProperties => {

@@ -21,7 +21,7 @@ const ItemCard = ({ children, isCancelled, isPending, isDelayed }: ItemCardProps
         styles.cardContainer,
         isCancelled && styles.cancelledContainer,
         isPending && styles.pendingContainer,
-        isDelayed && !isPending && styles.delayedContainer,
+        isDelayed && !isPending && !isCancelled && styles.delayedContainer,
       ]}
     >
       {children}

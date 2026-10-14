@@ -17,7 +17,8 @@ type Props = {
 const ReservationFormProvider = ({ user, summaryRef, insets }: Props) => {
   const [prefix, number] = user?.phonenumber ? user.phonenumber.split(' ') : ['', ''];
   const form = useForm<ReservationFormValues>({
-    mode: 'onBlur',
+    mode: 'onSubmit',
+    reValidateMode: 'onSubmit',
     defaultValues: {
       phonenumber: number || '',
       email: user?.email || '',

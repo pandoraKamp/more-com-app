@@ -1,23 +1,37 @@
-import { PropsWithChildren, createContext, useCallback, useEffect, useRef, useState } from 'react';
+import { PropsWithChildren, createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Intercom from '@intercom/intercom-react-native';
 import RNBootSplash from 'react-native-bootsplash';
 import LottieView from 'lottie-react-native';
-import { InteractionManager } from 'react-native';
+import { Animated, InteractionManager } from 'react-native';
 
 import { useUserStore } from '@store';
 import { getUserLocale } from '@utils/localizationUtils';
 
 import SplashScreen from '@screens/SplashScreen';
-import useInitialize from './src/hooks/useInitialize';
 
-export const SplashContext = createContext(false);
+const SPLASH_FADE_DURATION = 250;
+
+type SplashContextValue = {
+  isSplashDone: boolean;
+  onNavReady: () => void;
+};
+
+export const SplashContext = createContext<SplashContextValue>({
+  isSplashDone: false,
+  onNavReady: () => {},
+});
 
 export default function InitializationWrapper({ children }: PropsWithChildren) {
-  const { selectedLanguage } = useUserStore();
+  const { selectedLanguage, user } = useUserStore();
   const [isSplashDone, setIsSplashDone] = useState(false);
   const [isSplashReady, setIsSplashReady] = useState(false);
-  const { user } = useInitialize();
+  const [isOverlayMounted, setIsOverlayMounted] = useState(true);
+  const overlayOpacity = useRef(new Animated.Value(1)).current;
   const ref = useRef<LottieView>(null);
+  // Refs so imperative fade can check conditions without stale closures
+  const isNavReadyRef = useRef(false);
+  const isSplashDoneRef = useRef(false);
+  const hasFadedRef = useRef(false);
 
   const updateUserParameters = useCallback(async () => {
     const userLocale = getUserLocale(selectedLanguage);
@@ -46,7 +60,6 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
             await Intercom.loginUserWithUserAttributes({
               email: user.email,
               userId: user.id,
-              name: user.firstName,
             });
 
             await updateUserParameters();
@@ -67,8 +80,35 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
     return () => task.cancel();
   }, [user, updateUserParameters, selectedLanguage]);
 
-  const onSplashReady = useCallback(() => setIsSplashReady(true), []);
-  const onSplashDone = useCallback(() => setIsSplashDone(true), []);
+  // Starts the fade imperatively — no React cycle, fires immediately
+  const startFade = useCallback(() => {
+    if (hasFadedRef.current) return;
+    hasFadedRef.current = true;
+    Animated.timing(overlayOpacity, {
+      toValue: 0,
+      duration: SPLASH_FADE_DURATION,
+      useNativeDriver: true,
+    }).start(() => {
+      setIsOverlayMounted(false);
+    });
+  }, [overlayOpacity]);
+
+  const onSplashReady = useCallback(() => {
+    setIsSplashReady(true);
+  }, []);
+
+  const onSplashDone = useCallback(() => {
+    isSplashDoneRef.current = true;
+    setIsSplashDone(true);
+    // Start fade immediately if nav is already ready — skips the React setState cycle
+    if (isNavReadyRef.current) startFade();
+  }, [startFade]);
+
+  const onNavReady = useCallback(() => {
+    isNavReadyRef.current = true;
+    // Start fade immediately if animation already finished
+    if (isSplashDoneRef.current) startFade();
+  }, [startFade]);
 
   useEffect(() => {
     if (isSplashReady) {
@@ -77,15 +117,22 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
     }
   }, [isSplashReady]);
 
+  const contextValue = useMemo(() => ({ isSplashDone, onNavReady }), [isSplashDone, onNavReady]);
+
   return (
-    <SplashContext.Provider value={isSplashDone}>
-      {isSplashDone && children}
-      {!isSplashDone && (
-        <SplashScreen
-          ref={ref}
-          onReady={onSplashReady}
-          onAnimationFinish={onSplashDone}
-        />
+    <SplashContext.Provider value={contextValue}>
+      {children}
+      {isOverlayMounted && (
+        <Animated.View
+          style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, opacity: overlayOpacity }}
+          pointerEvents="auto"
+        >
+          <SplashScreen
+            ref={ref}
+            onReady={onSplashReady}
+            onAnimationFinish={onSplashDone}
+          />
+        </Animated.View>
       )}
     </SplashContext.Provider>
   );

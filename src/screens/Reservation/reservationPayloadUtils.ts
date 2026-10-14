@@ -2,6 +2,7 @@ import type {
   CountryCode,
   DeliveryMethod,
   FinalizePayload,
+  FinalizeProduct,
   ReservationFormValues,
   ReservationTicket,
   StoreProduct,
@@ -12,7 +13,7 @@ const NAME_MAPS = new Set(['FirstName', 'LastName']);
 
 /** Strip characters not valid in a name field (mirrors web's filterNameInput). */
 function filterNameInput(value: string): string {
-  return value.replace(/[^a-zA-ZÀ-ÿ\s'-]/g, '');
+  return value.replace(/[^a-zA-ZÀ-ÿ\u0370-\u03FF\u1F00-\u1FFF\s'-]/g, '');
 }
 
 /**
@@ -39,15 +40,27 @@ function getMobileFields(
 }
 
 function getSelectedProducts(products: StoreProduct[]) {
-  return products.flatMap((p) =>
-    p.optionQuantities
-      .filter((q) => q.quantity > 0)
-      .map((q) => ({
-        productId: p.id,
-        optionId: q.optionId,
-        quantity: q.quantity,
-      })),
-  );
+  const lines: FinalizeProduct[] = [];
+
+  for (const p of products) {
+    if (!p.isPerTicket) {
+      for (const q of p.optionQuantities) {
+        if (q.quantity > 0) {
+          lines.push({ productId: p.id, optionId: q.optionId, quantity: q.quantity, ticketId: null });
+        }
+      }
+    } else {
+      for (const [ticketIdStr, qtys] of Object.entries(p.ticketOptionQuantities ?? {})) {
+        for (const q of qtys) {
+          if (q.quantity > 0) {
+            lines.push({ productId: p.id, optionId: q.optionId, quantity: q.quantity, ticketId: Number(ticketIdStr) });
+          }
+        }
+      }
+    }
+  }
+
+  return lines;
 }
 
 /** Converts DD/MM/YYYY → DD-MM-YYYY to match the web API format. */
@@ -72,22 +85,35 @@ function getTicketPersons(
       .map((f) => f.dynamicAttributeId),
   );
 
-  return tickets.map((ticket) => ({
-    ticketId: ticket.id,
-    seatId: ticket.seat?.id,
-    attributes: Object.entries(ticketPersonData[ticket.id] ?? {})
-      .filter(([, value]) => value !== null && value !== '' && value !== false)
+  const phoneAttributeIds = new Set(
+    ticketPersonFormFields
+      .filter((f) => f.ticketPersonMap === 'Phone')
+      .map((f) => f.dynamicAttributeId),
+  );
+
+  return tickets.map((ticket) => {
+    const data = ticketPersonData[ticket.id] ?? {};
+    const entries = Object.entries(data).filter(([, value]) => value !== null && value !== '' && value !== false);
+
+    const attributes = entries
+      .filter(([attributeId]) => !attributeId.endsWith('_prefix'))
       .map(([attributeId, dynamicValue]) => {
-        const strVal = String(dynamicValue);
-        let formatted = strVal;
-        if (nameAttributeIds.has(attributeId)) {
-          formatted = filterNameInput(strVal);
+        let strVal = String(dynamicValue);
+        const prefix = phoneAttributeIds.has(attributeId)
+          ? (data[`${attributeId}_prefix`] as string | undefined) || '30'
+          : undefined;
+        if (prefix) {
+          strVal = `+${prefix} ${strVal}`;
+        } else if (nameAttributeIds.has(attributeId)) {
+          strVal = filterNameInput(strVal);
         } else if (dateAttributeIds.has(attributeId)) {
-          formatted = formatDateForApi(strVal);
+          strVal = formatDateForApi(strVal);
         }
-        return { ticketId: ticket.id, attributeId, dynamicValue: formatted };
-      }),
-  }));
+        return { ticketId: ticket.id, attributeId, dynamicValue: strVal };
+      });
+
+    return { ticketId: ticket.id, seatId: ticket.seat?.id, attributes };
+  });
 }
 
 export function buildFinalizePayload(
@@ -117,7 +143,7 @@ export function buildFinalizePayload(
         mobile: values.phonenumber,
         address: `${values.shippingStreet ?? ''} ${values.shippingNumber ?? ''}`.trim(),
         city: values.shippingCity ?? '',
-        country: values.shippingCountry ?? '',
+        country: values.shippingCountry || 'GR',
         area: values.shippingArea ?? '',
         postalCode: values.shippingPostcode ?? '',
       }

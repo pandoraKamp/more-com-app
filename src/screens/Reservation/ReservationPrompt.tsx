@@ -1,7 +1,9 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useEffect } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { BottomSheetRef } from '@components/BottomSheet';
 import { useT } from '@transifex/react';
+
+import { useReservationStore } from '@store';
 
 import Spacer from '@components/Spacer';
 import BottomSheet from '@components/BottomSheet';
@@ -19,6 +21,13 @@ type ReservationPromptProps = {
 const ReservationPrompt = forwardRef<BottomSheetRef, ReservationPromptProps>((props, ref) => {
   const { onPrimaryPress, onSecondaryPress } = props;
   const t = useT();
+  const isExpired = useReservationStore((state) => state.isExpired);
+
+  useEffect(() => {
+    if (isExpired) {
+      (ref as React.RefObject<BottomSheetRef>)?.current?.hide();
+    }
+  }, [isExpired]);
 
   return (
     <BottomSheet
@@ -34,8 +43,8 @@ const ReservationPrompt = forwardRef<BottomSheetRef, ReservationPromptProps>((pr
       </Text>
       <Spacer spacing={24} />
       <ButtonPair
-        primaryLabel={t('Continue reservation')}
-        secondaryLabel={t('Leave reservation')}
+        primaryLabel={t('No')}
+        secondaryLabel={t('Yes')}
         onPrimaryPress={onPrimaryPress}
         onSecondaryPress={onSecondaryPress}
         horizontal

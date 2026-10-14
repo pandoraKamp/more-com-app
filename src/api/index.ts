@@ -15,6 +15,8 @@ import {
   getStreamingInfo,
   getEventProperties,
   cancelTickets,
+  releaseSeats,
+  getSeasonTicketEvents,
 } from './orderDetails';
 import {
   addFavourite,
@@ -49,6 +51,8 @@ export {
   getProducers,
   getEventProperties,
   cancelTickets,
+  releaseSeats,
+  getSeasonTicketEvents,
   getUserCookie,
   getCount,
   getAll,

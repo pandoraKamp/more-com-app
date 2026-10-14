@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { useT } from '@transifex/react';
 import { BottomSheetRef } from '@components/BottomSheet';
@@ -8,6 +8,7 @@ import Spacer from '@components/Spacer';
 import BottomSheet from '@components/BottomSheet';
 import { MoreIcons } from '@components/icons';
 
+import { useReservationStore } from '@store';
 import { Theme } from '@theme';
 
 type Props = {
@@ -18,6 +19,7 @@ type Props = {
 const ReservationProductsUpdatedSheet = ({ visible, onDismiss }: Props) => {
   const t = useT();
   const ref = React.useRef<BottomSheetRef>(null);
+  const isExpired = useReservationStore((state) => state.isExpired);
 
   React.useEffect(() => {
     if (visible) {
@@ -26,6 +28,12 @@ const ReservationProductsUpdatedSheet = ({ visible, onDismiss }: Props) => {
       ref.current?.hide();
     }
   }, [visible]);
+
+  useEffect(() => {
+    if (isExpired) {
+      ref.current?.hide();
+    }
+  }, [isExpired]);
 
   return (
     <BottomSheet
@@ -40,7 +48,7 @@ const ReservationProductsUpdatedSheet = ({ visible, onDismiss }: Props) => {
         {t('Some products that are no longer available were automatically removed from your reservation. Please review the selected products before proceeding.')}
       </Text>
       <Spacer spacing={32} />
-      <PrimaryButton primaryLabel={t('Continue')} onPress={() => ref.current?.hide()} />
+      <PrimaryButton primaryLabel={t('Continue_reservation')} onPress={() => ref.current?.hide()} />
     </BottomSheet>
   );
 };

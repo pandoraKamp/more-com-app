@@ -83,7 +83,7 @@ const ReservationBilling = () => {
       validate: (value) => {
         if (!isInvoice || !isGreekCompany) return true;
         if (!value) return true; // covered by required
-        if (value.length < 9) return t('VAT number must be 9 digits');
+        if (value.length < 9) return t('Invalid VAT number');
         if (value.length === 9 && !isPendingRef.current && !billingValues.companyName) return t('Invalid VAT number');
         return true;
       },
@@ -160,6 +160,7 @@ const ReservationBilling = () => {
     setValue('billing.isGreekCompany', !isGreekCompany);
     resetVat();
     clearAutoFilledFields();
+    clearErrors('billing.vatNumber');
   };
 
   if (!showBilling) {
@@ -201,7 +202,7 @@ const ReservationBilling = () => {
               {isGreekCompany
                 ? t('Enter your VAT number to auto-fill your company details.')
                 : t('Enter your company details manually.')}{' '}
-              <Text style={styles.toggleLink} onPress={handleCompanyTypeToggle}>
+              <Text style={styles.toggleLink} onPress={handleCompanyTypeToggle} suppressHighlighting>
                 {isGreekCompany ? t('Not a Greek company?') : t('Greek company?')}
               </Text>
             </Text>

@@ -54,22 +54,28 @@ const ReservationDonations = () => {
   const disabledPlus = toNumber(fieldValue) >= parseFloat(maxAmount.toFixed(2));
   const disabledMinus = toNumber(fieldValue) <= parseFloat(minAmount.toFixed(2));
 
-  const handleIncrement = () => {
-    setDonationAmount(amountFromStore + stepAmount);
-    setEditingValue(null);
-    setErrorText('');
-    if (amountFromStore + stepAmount > maxAmount) {
+  const validateAndSetError = (amount: number) => {
+    if (amount < minAmount || amount > maxAmount) {
       setErrorText(
         `${t('Donation amount must be between ')}${formatValue(minAmount)}${t(' and ')}${formatValue(maxAmount)}`,
       );
+    } else {
+      setErrorText('');
     }
+  };
+
+  const handleIncrement = () => {
+    const amount = amountFromStore + stepAmount > maxAmount ? maxAmount : amountFromStore + stepAmount;
+    setDonationAmount(amount);
+    setEditingValue(null);
+    validateAndSetError(amount);
   };
 
   const handleDecrement = () => {
     const amount = amountFromStore - stepAmount < minAmount ? minAmount : amountFromStore - stepAmount;
     setDonationAmount(amount);
     setEditingValue(null);
-    setErrorText('');
+    validateAndSetError(amount);
   };
 
   const handleInputChange = (text: string) => {
@@ -87,15 +93,10 @@ const ReservationDonations = () => {
   const handleBlur = () => {
     if (editingValue === null) return;
     const parsed = editingValue.trim() === '' ? 0 : toNumber(editingValue);
-    setDonationAmount(parsed);
+    const clamped = Math.min(Math.max(parsed, minAmount), maxAmount);
+    setDonationAmount(clamped);
     setEditingValue(null);
-    if (parsed < minAmount || parsed > maxAmount) {
-      setErrorText(
-        `${t('Donation amount must be between ')}${formatValue(minAmount)}${t(' and ')}${formatValue(maxAmount)}`,
-      );
-    } else {
-      setErrorText('');
-    }
+    setErrorText('');
   };
 
   const showImage = !!donationCampaign.donationImageUrl && !imgError;
@@ -170,12 +171,12 @@ const ReservationDonations = () => {
             style={({ pressed }) => [
               styles.stepButton,
               pressed && styles.pressedStepButton,
-              (disabled || amountFromStore <= 0) && styles.stepButtonDisabled,
+              disabledMinus && styles.stepButtonDisabled,
             ]}
             onPress={handleDecrement}
-            disabled={disabledMinus || amountFromStore <= 0}
+            disabled={disabledMinus}
           >
-            <Text style={[styles.stepButtonText, (disabled || amountFromStore <= 0) && styles.stepButtonTextDisabled]}>
+            <Text style={[styles.stepButtonText, disabledMinus && styles.stepButtonTextDisabled]}>
               {'\u2212'}
             </Text>
           </Pressable>

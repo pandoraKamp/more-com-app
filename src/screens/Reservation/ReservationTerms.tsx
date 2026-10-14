@@ -16,7 +16,7 @@ import { Theme } from '@theme';
 
 const MerchantTermField = ({ termId, html, isMandatory }: { termId: number; html: string; isMandatory: boolean }) => {
   const t = useT();
-  const { control } = useFormContext<ReservationFormValues>();
+  const { control, clearErrors } = useFormContext<ReservationFormValues>();
   const { field, fieldState } = useController<ReservationFormValues>({
     name: `merchantTerms.${termId}` as any,
     control,
@@ -29,7 +29,10 @@ const MerchantTermField = ({ termId, html, isMandatory }: { termId: number; html
       value={!!field.value}
       required={isMandatory}
       helperText={fieldState.error?.message ?? ''}
-      onChange={(v) => field.onChange(v)}
+      onChange={(v) => {
+        field.onChange(v);
+        if (v) clearErrors(`merchantTerms.${termId}` as any);
+      }}
     />
   );
 };
@@ -47,6 +50,7 @@ const ReservationTerms = () => {
   const tosHtml = `${t("I accept More.com's")} <a href="${tosUrl}">${t('Terms of Use.')}</a>`;
   const receiveUpdatesHtml = `${t('I wish to receive updates from')} ${producerName}.`;
 
+  const { clearErrors } = useFormContext<ReservationFormValues>();
   const { field: tosField, fieldState: tosState } = useController<ReservationFormValues>({
     name: 'acceptedToS',
     control,
@@ -85,7 +89,10 @@ const ReservationTerms = () => {
           value={!!tosField.value}
           required
           helperText={tosState.error?.message ?? ''}
-          onChange={(v) => tosField.onChange(v)}
+          onChange={(v) => {
+            tosField.onChange(v);
+            if (v) clearErrors('acceptedToS');
+          }}
         />
       </RegisteredFieldView>
       <Spacer spacing={20} />

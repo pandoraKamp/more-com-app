@@ -145,6 +145,7 @@ const HomeCarousel = (props: Props) => {
             duration: 300,
           },
         }}
+        onConfigurePanGesture={(g) => g.activeOffsetX([-10, 10]).failOffsetY([-5, 5])}
       />
       <Spacer spacing={8} />
       <CarouselDots length={isLoading ? 0 : data.length} currentIndex={currentIndex} />

@@ -10,7 +10,7 @@ import { useRoute, RouteProp } from '@react-navigation/native';
 import FastImage from 'react-native-fast-image';
 
 import { getById } from '@api';
-import { useNotificationsStore } from '@store';
+import { useNotificationsStore, useAuthStore } from '@store';
 import { mapSelectedNotificationData } from '../../../mappings/getNotifications';
 import { inlineEmojiImages } from '../../../helpers/html';
 
@@ -35,11 +35,13 @@ const NotificationDetailsScreen = () => {
   const { notificationId } = route.params || {};
   const { width } = Dimensions.get('window');
 
+  const { isAuthenticated } = useAuthStore();
   const {
     notificationId: userId,
     visitorNotificationId,
     selectedNotification,
     setSelectedNotification,
+    addGuestReadNotificationId,
   } = useNotificationsStore();
 
   const { mutate: getSelectedNotification, isLoading } = useMutation({
@@ -55,8 +57,12 @@ const NotificationDetailsScreen = () => {
   useEffect(() => {
     if (notificationId) {
       getSelectedNotification({ userId: userId ?? visitorNotificationId, notificationId });
+      // For guests, track the read notification locally
+      if (!isAuthenticated) {
+        addGuestReadNotificationId(notificationId);
+      }
     }
-  }, [userId, visitorNotificationId, notificationId]);
+  }, [userId, visitorNotificationId, notificationId, isAuthenticated, addGuestReadNotificationId]);
 
   return (
     <Container containerStyle={styles.container} hasHorizontalPadding={false}>

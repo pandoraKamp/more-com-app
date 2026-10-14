@@ -42,57 +42,48 @@ const GovBarcode = ({
   const UI_MAPPER = {
     [ORDER_STATUS.COMPLETED]: {
       title: (
-        <Text style={[styles.semiboldText, { color: Theme.colors.green[500] }]}>{t('Successful verification')}</Text>
+        <View style={{ paddingTop: 5 }}>
+          <Text style={[styles.semiboldText, { color: Theme.colors.green[500] }]}>{t('Successful verification')}</Text>
+        </View>
       ),
       icon: 'check',
       subtitle: t('Find your ticket in gov.gr wallet'),
       borderColor: Theme.colors.green[500],
       backgroundColor: Theme.colors.green[50],
-      extraSpace: hasBothGovAndNoGov ? 19 : 0,
-      bottomComponent: (
-        <View style={{ flex: 1, justifyContent: 'center' }}>
-          <View style={{ flexGrow: 1 }} />
-          <Text style={styles.normalText}>{t('Find your ticket in gov.gr wallet')}</Text>
-          <Spacer spacing={16} />
-        </View>
-      ),
+      extraSpace: 28,
+      bottomComponent: null,
     },
     [ORDER_STATUS.PENDING]: {
       title: (
-        <Text style={[styles.semiboldText, { color: Theme.colors.orange[500] }]}>{t('Pending verification')}</Text>
+        <View style={{ paddingTop: 5 }}>
+          <Text style={[styles.semiboldText, { color: Theme.colors.orange[500] }]}>{t('Pending verification')}</Text>
+        </View>
       ),
       icon: 'clock',
       subtitle: t('Scan the QR code in gov.gr wallet '),
       borderColor: Theme.colors.orange[500],
       backgroundColor: Theme.colors.orange[50],
-      extraSpace: hasBothGovAndNoGov ? 19 : 0,
-      bottomComponent: (
-        <View style={{ flex: 1, justifyContent: 'center' }}>
-          <View style={{ flexGrow: 1 }} />
-          <Text style={styles.normalText}>{t('Scan the QR code in gov.gr wallet')}</Text>
-          <Spacer spacing={16} />
-        </View>
-      ),
+      extraSpace: 28,
+      bottomComponent: null,
     },
     [ORDER_STATUS.NO_GOV]: {
       title: (
-        <>
-          <Text style={styles.normalText}>
+        <View style={styles.noGovTitle}>
+          <Text style={styles.normalText} numberOfLines={3}>
             {t('This ticket can be used to enter the stadium. ')}
             <Text style={styles.semiboldText}>{t('No verification is required ')}</Text>
             <Text style={styles.normalText}>{t('through Gov.gr Wallet.')}</Text>
           </Text>
-          <Spacer spacing={7} />
-        </>
+        </View>
       ),
       icon: null,
       subtitle: null,
       borderColor: Theme.colors.grey[500],
       backgroundColor: Theme.colors.white,
-      extraSpace: 0,
+      extraSpace: 12,
       bottomComponent: (
         <>
-          <Spacer spacing={24} />
+          <Spacer spacing={8} />
           <WalletButtons contentId={contentId} ticketId={ticketId} status={status} isGov={true} />
         </>
       ),
@@ -102,7 +93,8 @@ const GovBarcode = ({
 
   const copyToClipboard = useCallback(() => {
     if (qrCode) {
-      Clipboard.setString(qrCode);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (Clipboard as any).setString(qrCode, { android: { toast: false } });
       Toast.show({
         ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS],
         text1: 'Copied',
@@ -118,19 +110,27 @@ const GovBarcode = ({
         {
           backgroundColor: component?.backgroundColor,
           borderColor: component?.borderColor,
-          minHeight: isSamsungDevice ? 291 : hasBothGovAndNoGov ? 276 : 242,
+          minHeight: isSamsungDevice ? 300 : 258,
         },
       ]}
     >
-      {component.icon ? <MoreIcons name={component.icon} size={28} color={component?.borderColor} /> : null}
-      {component?.title}
-      <Spacer spacing={24 + component?.extraSpace} />
+      <View style={styles.codeRow}>
+        {component.icon ? <MoreIcons name={component.icon} size={28} color={component?.borderColor} /> : null}
+        {component?.title}
+      </View>
+      {component.subtitle ? (
+        <>
+          <Spacer spacing={4} />
+          <Text style={styles.normalText}>{component.subtitle}</Text>
+        </>
+      ) : null}
+      <Spacer spacing={component.extraSpace} />
       <FastImage
         source={{
-          uri: `https://travel.viva.gr/cmstemplates/vivatravelaspx/data/common/barcode.ashx?code=${govBarcode}&type=qrcode&width=64&height=64&hideText=true&linewidth=4`,
+          uri: `https://travel.viva.gr/cmstemplates/vivatravelaspx/data/common/barcode.ashx?code=${govBarcode}&type=qrcode&width=80&height=80&hideText=true&linewidth=4`,
           priority: FastImage.priority.high,
         }}
-        style={{ width: 64, height: 64 }}
+        style={{ width: 80, height: 80 }}
         resizeMode={FastImage.resizeMode.contain}
       />
       <Spacer spacing={8} />
@@ -147,13 +147,14 @@ const GovBarcode = ({
 
 const styles = StyleSheet.create({
   container: {
-    paddingTop: 16,
+    paddingTop: 8,
     paddingHorizontal: 8,
-    paddingBottom: 8,
+    paddingBottom: 12,
     borderRadius: 8,
     borderWidth: 1,
     alignItems: 'center',
   },
+  noGovTitle: { paddingTop: 8, height: 68 },
   codeRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -168,6 +169,7 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
     textAlign: 'center',
+    lineHeight: 16
   },
   normalText: {
     fontFamily: Theme.fonts.fontFamily.normal,

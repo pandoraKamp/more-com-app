@@ -47,8 +47,11 @@ export const mapReservationProducts = (raw: any[]): ReservationProduct[] => {
           priceAdditionalUnit: s.priceAdditionalUnit ?? s.PriceAdditionalUnit ?? 0,
         }))
       : null,
+    isPerTicket: p.isPerTicket ?? p.IsPerTicket ?? false,
+    minimumQuantity: p.minimumQuantity ?? p.MinimumQuantity ?? null,
     // Cart quantities are always empty on load — populated by user interaction
     optionQuantities: [],
+    ticketOptionQuantities: {},
   }));
 };
 
@@ -166,6 +169,7 @@ const mapTicketPersonFormFields = (raw: any[]): TicketPersonFormField[] => {
     content: f.content || '',
     width: f.width ?? 100,
     visibleWhere: f.visibleWhere ?? 1,
+    notRequiredForFreeTickets: f.notRequiredForFreeTickets ?? false,
   }));
 };
 
@@ -187,6 +191,7 @@ export const mapReservationData = (raw: any): ReservationData => ({
     address: raw.venue?.address || raw.Venue?.Address,
   },
   playTitle: raw.playTitle || raw.PlayTitle || '',
+  playType: raw.playType || raw.PlayType || null,
   eventDate: raw.eventDate || raw.EventDate || '',
   playUrl: raw.playUrl || raw.PlayUrl || '',
   eventImage:

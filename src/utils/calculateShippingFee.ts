@@ -16,7 +16,12 @@ export function calculateShippingFee(productsInCart: StoreProduct[], countryCode
     .filter((p) => p.canBeShipped && p.shippingInfo)
     .map((p) => {
       const info = p.shippingInfo!.find((si) => si.location === location);
-      const qty = p.optionQuantities.reduce((sum, q) => sum + q.quantity, 0);
+      const perOrderQty = p.optionQuantities.reduce((sum, q) => sum + q.quantity, 0);
+      const perTicketQty = Object.values(p.ticketOptionQuantities).reduce(
+        (sum, qtys) => sum + qtys.reduce((s, q) => s + q.quantity, 0),
+        0,
+      );
+      const qty = perOrderQty + perTicketQty;
       return info && qty > 0
         ? { qty, priceSingleUnit: info.priceSingleUnit, priceAdditionalUnit: info.priceAdditionalUnit }
         : null;

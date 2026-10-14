@@ -106,7 +106,7 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
     );
   }
 
-  if (hasDelayedTicketDelivery) {
+  if (status === ORDER_STATUS.COMPLETED && hasDelayedTicketDelivery) {
     return (
       <View style={{ paddingHorizontal: 16 }}>
         <View style={styles.orderDetailsContainer}>

@@ -26,6 +26,8 @@ const ReservationHeader = () => {
   const playUrl = useReservationStore()?.reservationData?.playUrl;
   const expiresAt = useReservationStore()?.reservationData?.expiresAt;
   const reservationId = useReservationStore((state) => state.reservationId ?? state.reservationData?.reservationId);
+  const selectedCountry = useUserStore((state) => state.selectedCountry);
+  const selectedLanguage = useUserStore((state) => state.selectedLanguage?.code);
 
   const deleteReservationMutation = useMutation({
     mutationFn: () => deleteReservation(reservationId),
@@ -48,7 +50,7 @@ const ReservationHeader = () => {
   const onSecondaryPress = () => {
     deleteReservationMutation?.mutate();
     ref?.current?.hide();
-    setCurrentUrl(`${Config.MINI_SITE_URL}${playUrl}`);
+    setCurrentUrl(`${Config.MINI_SITE_URL}/${selectedCountry?.toLowerCase()}-${selectedLanguage}${playUrl}`);
     navigation.goBack();
   };
 

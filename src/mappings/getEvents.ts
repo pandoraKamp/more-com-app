@@ -128,6 +128,7 @@ export const mapHomeEventData = (events: HomeEventEntity[]): Entity<any> => {
         categoryId: event.categoryId,
         name: event.name,
         dates: [event.nextEventDate, event.lastEventDate],
+        customDateLabel: event.customDateLabel,
         venue: event.venueName,
         imageUrl: `https://www.more.com${event.imageUrl}`,
         mobileImageUrl: `https://www.more.com${event.mobileImageUrl ?? event.imageUrl}`,

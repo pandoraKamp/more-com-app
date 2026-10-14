@@ -22,6 +22,7 @@ type GenericCardProps = {
   code: string;
   imageUrl: string;
   title: string;
+  customDateLabel: string;
   dates: string[];
   venue: string;
   isFavorite: boolean;
@@ -48,6 +49,7 @@ const GenericCard = (props: GenericCardProps) => {
     isLoading,
     style,
     url,
+    customDateLabel,
     onPress,
     onHeartPress,
     imageSize = 75,
@@ -59,7 +61,6 @@ const GenericCard = (props: GenericCardProps) => {
   const { fontScale, setCurrentUrl, selectedLanguage } = useUserStore();
   const { width: screenWidth } = Dimensions.get('window');
   const IMAGE_SIZE = imageSize * fontScale;
-  const CONTAINER_HEIGHT = containerHeight * fontScale;
   const PADDING_HORIZONTAL = 16;
   const INNER_PADDING_HORIZONTAL = 8;
   const IMAGE_TITLE_HORIZONTAL_SPACING = 8;
@@ -118,12 +119,12 @@ const GenericCard = (props: GenericCardProps) => {
   };
 
   return isLoading ? (
-    <View style={[styles.container, { height: CONTAINER_HEIGHT }]}>
+    <View style={[styles.container]}>
       <SkeletonContent
-        containerStyle={{ width: IMAGE_SIZE }}
+        containerStyle={{ width: imageSize }}
         isLoading={true}
         boneColor={Theme.colors.grey[600]}
-        layout={[{ key: 'image', width: IMAGE_SIZE, height: IMAGE_SIZE, borderRadius: 4 }]}
+        layout={[{ key: 'image', width: imageSize, height: imageSize, borderRadius: 4 }]}
       />
       <Spacer spacing={8} horizontal />
       <SkeletonContent
@@ -174,7 +175,7 @@ const GenericCard = (props: GenericCardProps) => {
         </View>
         <View>
           <Text style={[styles.caption, styles.date]} numberOfLines={1}>
-            {date}
+            {customDateLabel ?? date}
           </Text>
           <Spacer spacing={2} />
           <Text style={[styles.caption, styles.venue]} numberOfLines={1}>

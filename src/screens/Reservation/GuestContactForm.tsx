@@ -1,6 +1,7 @@
 import { useT } from '@transifex/react';
+import { useRef } from 'react';
 import { useController, useFormContext } from 'react-hook-form';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { useAuthStore, useReservationStore } from '@store';
 
@@ -17,7 +18,7 @@ const GuestContactForm = () => {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const setShouldUpdateUserMobile = useReservationStore((state) => state.setShouldUpdateUserMobile);
   const countryCodes = useReservationStore((state) => state.countryCodes);
-  const { control, setValue } = useFormContext<ReservationFormValues>();
+  const { control, setValue, trigger, clearErrors } = useFormContext<ReservationFormValues>();
   const requiredMsg = t('This field is mandatory');
   const { field, fieldState: phoneState } = useController<ReservationFormValues>({
     name: 'phonenumber',
@@ -59,10 +60,27 @@ const GuestContactForm = () => {
     },
   });
 
+  const phoneInputRef = useRef<TextInput>(null);
+
+  const focusPhoneField = () => {
+    setTimeout(() => phoneInputRef.current?.focus(), 50);
+  };
+
   const handlePhoneBlur = () => {
-    setValue(field.name, field.value.replace(/\s/g, ''));
+    const phoneVal = field.value as string;
+    setValue(field.name, phoneVal.replace(/\s/g, ''));
     field.onBlur();
   };
+
+  const makeChangeHandler =
+    (rhfOnChange: (...args: any[]) => void, hasError: boolean, fieldName: keyof ReservationFormValues) =>
+    (val: string) => {
+      rhfOnChange(val);
+      if (hasError) {
+        if (val) trigger(fieldName);
+        else clearErrors(fieldName);
+      }
+    };
 
   return (
     <View style={styles.container}>
@@ -73,11 +91,15 @@ const GuestContactForm = () => {
           label={t('First Name')}
           placeholder={t('First Name')}
           value={firstNameField.value as string}
-          onChangeText={firstNameField.onChange}
+          onChangeText={makeChangeHandler(firstNameField.onChange, !!firstNameState.error, 'firstName')}
           onBlur={firstNameField.onBlur}
           isDisabled={false}
-          autoComplete="given-name"
           helperText={firstNameState.error?.message}
+          required={true}
+          autoComplete="off"
+          textContentType="none"
+          autoCorrect={false}
+          spellCheck={false}
         />
       </RegisteredFieldView>
       <Spacer spacing={16} />
@@ -86,11 +108,15 @@ const GuestContactForm = () => {
           label={t('Last Name')}
           placeholder={t('Last Name')}
           value={lastNameField.value as string}
-          onChangeText={lastNameField.onChange}
+          onChangeText={makeChangeHandler(lastNameField.onChange, !!lastNameState.error, 'lastName')}
           onBlur={lastNameField.onBlur}
           isDisabled={false}
-          autoComplete="family-name"
           helperText={lastNameState.error?.message}
+          required={true}
+          autoComplete="off"
+          textContentType="none"
+          autoCorrect={false}
+          spellCheck={false}
         />
       </RegisteredFieldView>
       <Spacer spacing={16} />
@@ -99,10 +125,19 @@ const GuestContactForm = () => {
           label={t('Email')}
           placeholder={t('Email')}
           value={emailAddressField.value as string}
-          onChangeText={emailAddressField.onChange}
+          onChangeText={makeChangeHandler(emailAddressField.onChange, !!emailState.error, 'email')}
           onBlur={emailAddressField.onBlur}
           isDisabled={false}
           helperText={emailState.error?.message}
+          required={true}
+          keyboardType="email-address"
+          autoComplete="off"
+          textContentType="none"
+          autoCorrect={false}
+          spellCheck={false}
+          autoCapitalize="none"
+          returnKeyType="next"
+          onSubmitEditing={focusPhoneField}
         />
       </RegisteredFieldView>
       <Spacer spacing={16} />
@@ -111,8 +146,13 @@ const GuestContactForm = () => {
           label={t('Mobile number')}
           placeholder={t('Mobile number')}
           value={field.value as string}
+          inputRef={phoneInputRef}
           onChangeText={(v) => {
             field.onChange(v);
+            if (phoneState.error) {
+              if (v) trigger('phonenumber');
+              else clearErrors('phonenumber');
+            }
           }}
           onBlur={() => {
             handlePhoneBlur();
@@ -120,12 +160,13 @@ const GuestContactForm = () => {
               if (isAuthenticated) setShouldUpdateUserMobile(true);
             }
           }}
+          autoComplete="off"
+          textContentType="none"
           countryCodePrefix={(countryCodeField.value as string) ?? '30'}
           onChangeCountryCode={countryCodeField.onChange}
           countryCodes={countryCodes}
-          autoComplete="tel-national"
-          textContentType="telephoneNumber"
           helperText={phoneState.error?.message ?? countryCodeState.error?.message}
+          required={true}
         />
       </RegisteredFieldView>
     </View>

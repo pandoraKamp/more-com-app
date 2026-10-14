@@ -1,6 +1,6 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { StyleSheet, Pressable, GestureResponderEvent } from 'react-native';
-import { ResizeMode, Video, VideoRef } from 'react-native-video';
+import { Platform, StyleSheet, Pressable, GestureResponderEvent, View } from 'react-native';
+import { ResizeMode, Video, VideoRef, ViewType } from 'react-native-video';
 
 import CarouselItemSkeleton from './CarouselItemSkeleton';
 
@@ -9,14 +9,15 @@ type VideoSlideProps = {
   isActive: boolean;
   isFocused: boolean;
   tileWidth: number;
-  onPress: () => void;
   onEnd: () => void;
-  isTransitioning: React.RefObject<boolean>;
+  // iOS only — Android tap is handled at the carousel level via GestureDetector
+  onPress?: () => void;
+  isTransitioning?: React.RefObject<boolean>;
 };
 
 const SWIPE_THRESHOLD = 8;
 
-const VideoSlide = React.memo(({ source, isActive, isFocused, tileWidth, onPress, onEnd, isTransitioning }: VideoSlideProps) => {
+const VideoSlide = React.memo(({ source, isActive, isFocused, tileWidth, onEnd, onPress, isTransitioning }: VideoSlideProps) => {
   const videoRef = useRef<VideoRef>(null);
   const [ready, setReady] = useState(false);
   const pressStartX = useRef<number>(0);
@@ -39,34 +40,49 @@ const VideoSlide = React.memo(({ source, isActive, isFocused, tileWidth, onPress
   }, []);
 
   const handlePress = useCallback(() => {
-    if (!didSwipe.current && !isTransitioning.current) {
-      onPress();
+    if (!didSwipe.current && !isTransitioning?.current) {
+      onPress?.();
     }
   }, [onPress, isTransitioning]);
 
+  const video = (
+    <Video
+      ref={videoRef}
+      source={source}
+      style={[styles.video, { width: tileWidth }]}
+      resizeMode={ResizeMode.COVER}
+      repeat={false}
+      muted
+      paused={!isActive || !isFocused}
+      playInBackground={false}
+      disableFocus
+      viewType={Platform.OS === 'android' ? ViewType.TEXTURE : undefined}
+      pointerEvents="none"
+      onEnd={handleEnd}
+      onReadyForDisplay={() => setReady(true)}
+      onLoad={() => setReady(true)}
+    />
+  );
+
+  if (Platform.OS === 'ios') {
+    return (
+      <Pressable
+        style={({ pressed }) => [styles.tile, { width: tileWidth }, pressed && { opacity: 0.6 }]}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
+        onPress={handlePress}
+      >
+        {video}
+        {!ready && <CarouselItemSkeleton />}
+      </Pressable>
+    );
+  }
+
   return (
-    <Pressable
-      style={({ pressed }) => [styles.tile, { width: tileWidth }, pressed && { opacity: 0.6 }]}
-      onPressIn={handlePressIn}
-      onPressOut={handlePressOut}
-      onPress={handlePress}
-    >
-      <Video
-        ref={videoRef}
-        source={source}
-        style={[styles.video, { width: tileWidth }]}
-        resizeMode={ResizeMode.COVER}
-        repeat={false}
-        muted
-        paused={!isActive || !isFocused}
-        playInBackground={false}
-        onEnd={handleEnd}
-        onReadyForDisplay={() => setReady(true)}
-      />
-      {!ready && (
-       <CarouselItemSkeleton />
-      )}
-    </Pressable>
+    <View style={[styles.tile, { width: tileWidth }]}>
+      {video}
+      {!ready && <CarouselItemSkeleton />}
+    </View>
   );
 });
 

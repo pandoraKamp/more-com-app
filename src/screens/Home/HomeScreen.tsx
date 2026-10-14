@@ -31,9 +31,7 @@ import HomeHeader from './HomeHeader';
 import HomeSectionHeader from './HomeSectionHeader';
 import ErrorScreen from '@components/errorHandling/ErrorScreen';
 import EmptyState from './EmptyState';
-import { TOAST_TYPES } from '@components/toasts/toastTypes';
 import LoginPrompt from './LoginPrompt';
-import MapsBanner from './MapsBanner';
 import NearbyEventsWrapper from './NearbyEventsWrapper';
 import Spacer from '@components/Spacer';
 import SafeView from '@components/SafeView';
@@ -43,6 +41,7 @@ import SportsBanner from './SportsBanner';
 import { artSections, getCountries } from '../../constants/home';
 
 import { HomeToastTypes } from '../../constants/toast';
+import { TOAST_TYPES } from '@components/toasts/toastTypes';
 import { Theme } from '@theme';
 
 const HomeScreen = () => {
@@ -96,7 +95,14 @@ const HomeScreen = () => {
     [events.ids, eventsById],
   );
   const sportsEvents = useMemo(
-    () => events.ids.filter((eventId) => eventsById[eventId]?.categoryId === 3 && eventsById[eventId]?.isPopular),
+    () =>
+      events.ids
+        .filter((eventId) => eventsById[eventId]?.categoryId === 3 && eventsById[eventId]?.isPopular)
+        .sort((a, b) => {
+          const dateA = eventsById[a]?.dates?.[0] ?? '';
+          const dateB = eventsById[b]?.dates?.[0] ?? '';
+          return dateA.localeCompare(dateB);
+        }),
     [events.ids, eventsById],
   );
   const cinemaEvents = useMemo(

@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useEffect } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { BottomSheetRef } from '@components/BottomSheet';
 import { useT } from '@transifex/react';
@@ -21,8 +21,16 @@ type ReservationLoginPromptProps = {
 const ReservationLoginPrompt = forwardRef<BottomSheetRef, ReservationLoginPromptProps>((props, ref) => {
   const t = useT();
   const { onPrimaryPress, onSecondaryPress } = props;
+  const isExpired = useReservationStore((state) => state.isExpired);
   const producer = useReservationStore((state) => state.reservationData?.producer?.id);
-  const isOlympiacos = producer === PRODUCER_ID_OLYMPIACOS;
+  const playType = useReservationStore((state) => state.reservationData?.playType);
+  const isOlympiacos = producer === PRODUCER_ID_OLYMPIACOS && playType && playType === 'sports';
+
+  useEffect(() => {
+    if (isExpired) {
+      (ref as React.RefObject<BottomSheetRef>)?.current?.hide();
+    }
+  }, [isExpired]);
 
   return (
     <BottomSheet

@@ -30,6 +30,7 @@
     "@react-native-firebase/analytics": "23.8.8",
     "@react-native-firebase/app": "23.8.8",
     "@react-native-firebase/crashlytics": "23.8.8",
+    "@react-native-firebase/firestore": "23.8.8",
     "@react-native-firebase/messaging": "23.8.8",
     "@react-native-firebase/remote-config": "^23.8.8",
     "@react-navigation/bottom-tabs": "^6.5.8",

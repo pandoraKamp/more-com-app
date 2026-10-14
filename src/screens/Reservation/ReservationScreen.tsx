@@ -19,12 +19,11 @@ import { useAuthStore, useReservationStore, useUserStore } from '@store';
 import ReservationSkeleton from './ReservationSkeleton';
 import ErrorScreen from '@components/errorHandling/ErrorScreen';
 import ReservationLogin from './ReservationLoginPrompt';
+import ReservationExpired from './ReservationExpired';
 import { ReservationFieldProvider } from './ReservationFieldContext';
 import ReservationFormProvider from './ReservationFormProvider';
 
 import type { ReservationScreenParams, StoreProduct } from '../../types/reservation';
-
-
 
 const ReservationScreenContent = ({ route }: any) => {
   const { reservationId } = route.params as ReservationScreenParams;
@@ -34,23 +33,36 @@ const ReservationScreenContent = ({ route }: any) => {
   const loginRef = useRef<BottomSheetRef>(null);
   const { isAuthenticated, login } = useAuthStore();
   const setReservationData = useReservationStore((state) => state.setReservationData);
+  const setIsExpired = useReservationStore((state) => state.setIsExpired);
+  const isExpired = useReservationStore((state) => state.isExpired);
   const setCountryCodes = useReservationStore((state) => state.setCountryCodes);
   const resetReservationStore = useReservationStore((state) => state.resetReservationStore);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [hasFetched, setHasFetched] = useState(false);
   const user = useUserStore((state) => state.user);
   const isUserLoading = useUserStore((state) => state.isUserLoading);
 
   const reservationMutation = useMutation({
-    mutationFn: () => getReservation(reservationId),
+    mutationFn: () => {
+      return getReservation(reservationId);
+    },
     onSuccess: (response) => {
+      setHasFetched(true);
       const raw: any = response.data;
       const data = mapReservationData(raw);
       const products = mapReservationProducts(raw.products ?? raw.Products ?? []) as StoreProduct[];
       const tickets = mapReservationTickets(raw.tickets ?? raw.Tickets ?? []);
       const ticketPersonData = initTicketPersonData(tickets);
       setReservationData(data, products, tickets, ticketPersonData);
+      const isCanceled = data.status === 'Canceled';
+      const isExpiredByTime = !!data.expiresAt && new Date(data.expiresAt).getTime() < Date.now();
+      const hasNoTickets = tickets.length === 0;
+      if (isCanceled || isExpiredByTime || hasNoTickets) {
+        setIsExpired(true);
+      }
     },
     onError: (error) => {
+      setHasFetched(true);
       logEvent('get_reservation_failed', formatApiErrorParams(error, { reservationId }));
       logBreadcrumb('ReservationScreen: reservation fetch failed', {
         category: 'error',
@@ -77,16 +89,18 @@ const ReservationScreenContent = ({ route }: any) => {
 
   useEffect(() => {
     resetReservationStore();
+    setHasFetched(false);
     fetchAllData();
     logScreenView('ReservationScreen', { reservation_id: reservationId });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reservationId]);
 
   useEffect(() => {
-    if (!isAuthenticated) {
+    const storeIsExpired = useReservationStore.getState().isExpired;
+    if (!isAuthenticated && reservationMutation.isSuccess && !storeIsExpired) {
       loginRef.current?.show();
     }
-  }, [isAuthenticated, loginRef]);
+  }, [isAuthenticated, reservationMutation.isSuccess]);
 
   useEffect(() => {
     return () => {
@@ -101,16 +115,19 @@ const ReservationScreenContent = ({ route }: any) => {
     }
   }, [isLoggingIn, user]);
 
-  const isIdle = reservationMutation.isIdle;
-  const isLoading = reservationMutation.isPending;
+  const isLoading = !hasFetched;
   const isError = reservationMutation.isError;
 
   const handlePressLogin = async () => {
     loginRef.current?.hide();
     setIsLoggingIn(true);
-    await login().then(() => {
-      setIsLoggingIn(false);
-    });
+    await login()
+      .then((loginResult) => {
+        if (!loginResult) {
+          loginRef.current?.show();
+        }
+        setIsLoggingIn(false);
+      })
   };
 
   const handleGuestPress = async () => {
@@ -119,7 +136,7 @@ const ReservationScreenContent = ({ route }: any) => {
 
   return (
     <>
-      {isIdle || isLoading || isLoggingIn || isUserLoading ? (
+      {isLoading || isLoggingIn || isUserLoading ? (
         <ReservationSkeleton />
       ) : isError ? (
         <ErrorScreen
@@ -129,9 +146,15 @@ const ReservationScreenContent = ({ route }: any) => {
           subtitle={t('Try again in a few seconds or check your connection.')}
         />
       ) : (
-        <ReservationFormProvider key={isAuthenticated ? 'auth' : 'guest'} user={user} summaryRef={summaryRef} insets={insets} />
+        <ReservationFormProvider
+          key={isAuthenticated ? 'auth' : 'guest'}
+          user={user}
+          summaryRef={summaryRef}
+          insets={insets}
+        />
       )}
       <ReservationLogin ref={loginRef} onPrimaryPress={handlePressLogin} onSecondaryPress={handleGuestPress} />
+      <ReservationExpired visible={isExpired} />
     </>
   );
 };
@@ -141,6 +164,5 @@ const ReservationScreen = ({ route }: any) => (
     <ReservationScreenContent route={route} />
   </ReservationFieldProvider>
 );
-
 
 export default ReservationScreen;

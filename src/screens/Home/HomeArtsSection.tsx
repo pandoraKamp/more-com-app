@@ -98,6 +98,7 @@ const HomeArtsSection = (props: HomeSectionProps) => {
                   isLoading={isLoading}
                   url={url}
                   onBannerClick={handleBannerClick}
+                  customDateLabel={event?.customDateLabel}
                 />
               </View>
             );

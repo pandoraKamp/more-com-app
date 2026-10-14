@@ -119,7 +119,7 @@ const TicketCard = ({
           <Spacer spacing={8} />
         </>
       ) : null}
-      {isGov && !hasBothGovAndNoGov && !isCancelled ? (
+      {isGov && !hasBothGovAndNoGov && !isCancelled && !isPending ? (
         <>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
@@ -138,7 +138,7 @@ const TicketCard = ({
         </>
       ) : null}
       {hasBothCanceledAndActive && isCancelled && !isGov ? (
-        <>
+        <View style={{ minHeight: 212 }}>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
           <View style={{ paddingHorizontal: 4 }}>
@@ -148,10 +148,12 @@ const TicketCard = ({
           <View style={[styles.imageContainer]}>
             <Image source={placeholder} style={styles.image} />
           </View>
-        </>
+        </View>
       ) : null}
-      {hasBothCanceledAndActive && isCancelled && isGov ? (
-        <View style={{ minHeight: isSamsungDevice ? 291 : 273 }}>
+      {hasBothCanceledAndActive && isCancelled && isGov && !isPending ? (
+        <View
+          style={{ minHeight: isSamsungDevice ? 330 : 286 }}
+        >
           <Spacer spacing={8} />
           <Spacer spacing={8} />
           <View style={{ paddingHorizontal: 4 }}>
@@ -164,8 +166,8 @@ const TicketCard = ({
           </View>
         </View>
       ) : null}
-      {hasBothGovAndNoGov && isGov ? (
-        <View style={{ minHeight: isSamsungDevice ? 291 : 316 }}>
+      {hasBothGovAndNoGov && isGov && !isCancelled ? (
+        <View style={{ minHeight: isSamsungDevice ? 291 : 240 }}>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
           <View style={{ paddingHorizontal: 4 }}>

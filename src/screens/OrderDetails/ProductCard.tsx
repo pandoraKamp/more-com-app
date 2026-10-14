@@ -29,6 +29,10 @@ const ProductCard = ({ product, hasBothCanceledAndActive }: ProductCardProps) =>
   const isIrisPending = useOrdersStore()?.orderDetails?.hasPendingServiceFeePayment ?? false;
   const isPending =
     product.status === ORDER_STATUS.PENDING || product.status === ORDER_STATUS.IN_PROGRESS || isIrisPending;
+  const format = useOrdersStore()?.orderDetails?.barcodeType ?? [];
+  const isQr = format === 'qrcode';
+  const barcodeWidth = isQr ? 88 : 265;
+  const barcodeHeight = isQr ? 86 : 67;
 
   return (
     <ItemCard isCancelled={isCancelled} isPending={isPending}>
@@ -60,7 +64,7 @@ const ProductCard = ({ product, hasBothCanceledAndActive }: ProductCardProps) =>
             <DashedLine dashLength={10} dashGap={10} dashThickness={1} dashColor={Theme.colors.grey[600]} />
           </View>
           <Spacer spacing={8} />
-          <BarcodeDisplay value={product.barcode} />
+          <BarcodeDisplay value={product.barcode} format={format} width={barcodeWidth} height={barcodeHeight} />
         </>
       ) : null}
     </ItemCard>

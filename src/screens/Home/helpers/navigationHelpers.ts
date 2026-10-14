@@ -128,7 +128,7 @@ export const handleExternalLink = (
     return false;
   }
 
-  if (url.includes('terms')) {
+  if (url.includes('terms') && !url.includes('terms=olympiacos')) {
     Linking.openURL(url);
     return false;
   }

@@ -22,6 +22,7 @@ export type TicketPersonFormField = {
   content: string;
   width: number;
   visibleWhere: number;
+  notRequiredForFreeTickets: boolean;
 };
 
 export type TicketFormFieldValue = {
@@ -86,11 +87,14 @@ export type ReservationProduct = {
   canBeCollectedOnSite: boolean;
   onSitePickupDetails: string | null;
   shippingInfo: ShippingInfo[] | null;
+  isPerTicket: boolean;
+  minimumQuantity: number | null;
 };
 
 // ReservationProduct extended with cart state — used in the store, never sent to the API
 export type StoreProduct = ReservationProduct & {
   optionQuantities: { optionId: number; quantity: number }[];
+  ticketOptionQuantities: Record<string, { optionId: number; quantity: number }[]>;
 };
 
 export interface DonationCampaign {
@@ -145,6 +149,7 @@ export type ReservationData = {
   currency: string;
   venue: ReservationVenue;
   playTitle: string;
+  playType: string | null;
   eventDate: string;
   playUrl: string;
   eventImage: { imageUrl: string } | null;
@@ -194,6 +199,7 @@ export type FinalizeProduct = {
   productId: number;
   optionId: number;
   quantity: number;
+  ticketId: number | null;
 };
 
 export type FinalizeTicketAttribute = {

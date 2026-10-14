@@ -39,6 +39,12 @@ type NotificationsStore = {
   setNotifications: (notifications: { notifications: Entity<any> }) => void;
   selectedNotification: NotificationEntity;
   setSelectedNotification: (notification: NotificationEntity) => void;
+  // Guest-specific notification state (to avoid DB writes)
+  guestLastMenuOpenedAt: string | null;
+  setGuestLastMenuOpenedAt: (date: string | null) => void;
+  guestReadNotificationIds: number[];
+  addGuestReadNotificationId: (id: number) => void;
+  clearGuestNotificationState: () => void;
 };
 
 export const useNotificationsStore = create<NotificationsStore>()(
@@ -62,6 +68,21 @@ export const useNotificationsStore = create<NotificationsStore>()(
         })),
       selectedNotification: null,
       setSelectedNotification: (notification) => set({ selectedNotification: notification }),
+      // Guest-specific notification state
+      guestLastMenuOpenedAt: null,
+      setGuestLastMenuOpenedAt: (date) => set({ guestLastMenuOpenedAt: date }),
+      guestReadNotificationIds: [],
+      addGuestReadNotificationId: (id) =>
+        set((state) => ({
+          guestReadNotificationIds: state.guestReadNotificationIds.includes(id)
+            ? state.guestReadNotificationIds
+            : [...state.guestReadNotificationIds, id],
+        })),
+      clearGuestNotificationState: () =>
+        set({
+          guestLastMenuOpenedAt: null,
+          guestReadNotificationIds: [],
+        }),
     }),
     {
       name: 'notification-store',
@@ -70,6 +91,8 @@ export const useNotificationsStore = create<NotificationsStore>()(
         notificationId: state.notificationId,
         visitorNotificationId: state.visitorNotificationId,
         fcmToken: state.fcmToken,
+        guestLastMenuOpenedAt: state.guestLastMenuOpenedAt,
+        guestReadNotificationIds: state.guestReadNotificationIds,
       }),
     },
   ),

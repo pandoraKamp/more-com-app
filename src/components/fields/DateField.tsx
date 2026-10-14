@@ -33,6 +33,7 @@ const DateField: React.FC<DateFieldProps> = ({
   const t = useT();
 
   const handleOpen = () => {
+    Keyboard.dismiss();
     const parsed = parseDate(value);
     setPendingDate(parsed instanceof Date && !isNaN(parsed.getTime()) ? parsed : new Date());
     setShowPicker(true);

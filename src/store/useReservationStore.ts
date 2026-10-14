@@ -57,6 +57,7 @@ type ReservationStore = {
   ) => void;
   setCountryCodes: (codes: CountryCode[]) => void;
   setOptionQuantity: (productId: number, optionId: number, quantity: number) => void;
+  setTicketOptionQuantity: (productId: number, optionId: number, ticketId: string, quantity: number) => void;
   setTicketPersonField: (ticketId: string, attributeId: string, value: string | boolean) => void;
   setDonationAmount: (amount: number) => void;
   reconcileProducts: (freshProducts: ReservationProduct[]) => void;
@@ -136,6 +137,30 @@ export const useReservationStore = create<ReservationStore>()(
             }),
           })),
 
+        setTicketOptionQuantity: (productId, optionId, ticketId, quantity) =>
+          set((state) => ({
+            products: state.products.map((p) => {
+              if (p.id !== productId) return p;
+              const ticketQtys = p.ticketOptionQuantities[ticketId] ?? [];
+              let newTicketQtys: { optionId: number; quantity: number }[];
+              if (quantity === 0) {
+                newTicketQtys = ticketQtys.filter((q) => q.optionId !== optionId);
+              } else {
+                const exists = ticketQtys.some((q) => q.optionId === optionId);
+                newTicketQtys = exists
+                  ? ticketQtys.map((q) => (q.optionId === optionId ? { ...q, quantity } : q))
+                  : [...ticketQtys, { optionId, quantity }];
+              }
+              const newTicketOptionQuantities = { ...p.ticketOptionQuantities };
+              if (newTicketQtys.length === 0) {
+                delete newTicketOptionQuantities[ticketId];
+              } else {
+                newTicketOptionQuantities[ticketId] = newTicketQtys;
+              }
+              return { ...p, ticketOptionQuantities: newTicketOptionQuantities };
+            }),
+          })),
+
         setTicketPersonField: (ticketId, attributeId, value) =>
           set((state) => ({
             ticketPersonData: {
@@ -149,23 +174,49 @@ export const useReservationStore = create<ReservationStore>()(
         refreshReservationData: (data, freshProducts) =>
           set((state) => {
             const prevMap = new Map(state.products.map((p) => [p.id, p]));
+            const orderedTicketIds = (data.tickets ?? state.tickets).map((t) => String(t.id));
+            const validTicketIds = new Set(orderedTicketIds);
+
             const reconciled = freshProducts.map((fresh) => {
               const prev = prevMap.get(fresh.id);
-              if (!prev) return { ...fresh, optionQuantities: [] };
+              if (!prev) return { ...fresh, optionQuantities: [], ticketOptionQuantities: {} };
               const freshOptionMap = new Map(fresh.productOptions.map((o) => [o.id, o]));
-              const newOptionQuantities = [];
-              for (const { optionId, quantity: qty } of prev.optionQuantities) {
-                if (qty === 0) continue;
-                const freshOption = freshOptionMap.get(optionId);
-                if (!freshOption) continue;
-                const maxQty =
-                  freshOption.maximumOrder > 0
+
+              if (!fresh.isPerTicket) {
+                const newOptionQuantities = [];
+                for (const { optionId, quantity: qty } of prev.optionQuantities) {
+                  if (qty === 0) continue;
+                  const freshOption = freshOptionMap.get(optionId);
+                  if (!freshOption) continue;
+                  const maxQty = freshOption.maximumOrder > 0
                     ? Math.min(freshOption.maximumOrder, freshOption.quantity)
                     : freshOption.quantity;
-                if (maxQty === 0) continue;
-                newOptionQuantities.push({ optionId, quantity: Math.min(qty, maxQty) });
+                  if (maxQty === 0) continue;
+                  newOptionQuantities.push({ optionId, quantity: Math.min(qty, maxQty) });
+                }
+                return { ...fresh, optionQuantities: newOptionQuantities, ticketOptionQuantities: {} };
+              } else {
+                const prevTicketQtys = prev.ticketOptionQuantities ?? {};
+                const newTicketOptionQuantities: Record<string, { optionId: number; quantity: number }[]> = {};
+                for (const option of fresh.productOptions) {
+                  // Budget = raw stock only (maximumOrder is now per-ticket, not order-wide)
+                  if (option.quantity === 0) continue;
+                  const minQty = option.minimumOrder > 0 ? option.minimumOrder : 1;
+                  const ticketMax = option.maximumOrder > 0 ? option.maximumOrder : Infinity;
+                  let remaining = option.quantity;
+                  for (const ticketId of orderedTicketIds) {
+                    if (!validTicketIds.has(ticketId)) continue;
+                    const ticketQtys = prevTicketQtys[ticketId] ?? [];
+                    const prevQty = ticketQtys.find((q) => q.optionId === option.id)?.quantity ?? 0;
+                    const take = Math.min(prevQty, remaining, ticketMax);
+                    if (take < minQty) continue; // partial hold is illegal — skip, pass units to next ticket
+                    if (!newTicketOptionQuantities[ticketId]) newTicketOptionQuantities[ticketId] = [];
+                    newTicketOptionQuantities[ticketId].push({ optionId: option.id, quantity: take });
+                    remaining -= take;
+                  }
+                }
+                return { ...fresh, optionQuantities: [], ticketOptionQuantities: newTicketOptionQuantities };
               }
-              return { ...fresh, optionQuantities: newOptionQuantities };
             });
             return { reservationData: data, products: reconciled };
           }),
@@ -173,27 +224,52 @@ export const useReservationStore = create<ReservationStore>()(
         reconcileProducts: (freshProducts) =>
           set((state) => {
             const prevMap = new Map<number, StoreProduct>(state.products.map((p) => [p.id, p]));
+            const validTicketIds = new Set(state.tickets.map((t) => String(t.id)));
+            const orderedTicketIds = state.tickets.map((t) => String(t.id));
 
             const reconciled: StoreProduct[] = freshProducts.map((fresh) => {
               const prev = prevMap.get(fresh.id);
-              if (!prev) return { ...fresh, optionQuantities: [] };
+              if (!prev) return { ...fresh, optionQuantities: [], ticketOptionQuantities: {} };
 
               const freshOptionMap = new Map<number, ProductOption>(fresh.productOptions.map((o) => [o.id, o]));
-              const newOptionQuantities: { optionId: number; quantity: number }[] = [];
 
-              for (const { optionId, quantity: qty } of prev.optionQuantities) {
-                if (qty === 0) continue;
-                const freshOption = freshOptionMap.get(optionId);
-                if (!freshOption) continue;
-                const maxQty =
-                  freshOption.maximumOrder > 0
+              if (!fresh.isPerTicket) {
+                const newOptionQuantities: { optionId: number; quantity: number }[] = [];
+                for (const { optionId, quantity: qty } of prev.optionQuantities) {
+                  if (qty === 0) continue;
+                  const freshOption = freshOptionMap.get(optionId);
+                  if (!freshOption) continue;
+                  const maxQty = freshOption.maximumOrder > 0
                     ? Math.min(freshOption.maximumOrder, freshOption.quantity)
                     : freshOption.quantity;
-                if (maxQty === 0) continue;
-                newOptionQuantities.push({ optionId, quantity: Math.min(qty, maxQty) });
-              }
+                  if (maxQty === 0) continue;
+                  newOptionQuantities.push({ optionId, quantity: Math.min(qty, maxQty) });
+                }
+                return { ...fresh, optionQuantities: newOptionQuantities, ticketOptionQuantities: {} };
+              } else {
+                const prevTicketQtys = prev.ticketOptionQuantities ?? {};
+                const newTicketOptionQuantities: Record<string, { optionId: number; quantity: number }[]> = {};
 
-              return { ...fresh, optionQuantities: newOptionQuantities };
+                for (const option of fresh.productOptions) {
+                  if (!freshOptionMap.has(option.id) || option.quantity === 0) continue;
+                  // Budget = raw stock only (maximumOrder is now per-ticket, not order-wide)
+                  const minQty = option.minimumOrder > 0 ? option.minimumOrder : 1;
+                  const ticketMax = option.maximumOrder > 0 ? option.maximumOrder : Infinity;
+                  let remaining = option.quantity;
+                  for (const ticketId of orderedTicketIds) {
+                    if (!validTicketIds.has(ticketId)) continue;
+                    const ticketQtys = prevTicketQtys[ticketId] ?? [];
+                    const prevQty = ticketQtys.find((q) => q.optionId === option.id)?.quantity ?? 0;
+                    const take = Math.min(prevQty, remaining, ticketMax);
+                    if (take < minQty) continue; // partial hold is illegal — skip, pass units to next ticket
+                    if (!newTicketOptionQuantities[ticketId]) newTicketOptionQuantities[ticketId] = [];
+                    newTicketOptionQuantities[ticketId].push({ optionId: option.id, quantity: take });
+                    remaining -= take;
+                  }
+                }
+
+                return { ...fresh, optionQuantities: [], ticketOptionQuantities: newTicketOptionQuantities };
+              }
             });
 
             return { products: reconciled };
