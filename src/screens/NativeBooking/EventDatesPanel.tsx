@@ -7,53 +7,24 @@
  */
 
 import React, { useCallback } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  ActivityIndicator,
-} from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, FlatList } from 'react-native';
 
-import { useEventDetailsStore } from '@store';
+import { useEventDetailsStore, useUserStore } from '@store';
 import { Theme } from '@theme';
 import type { MappedEventDate } from '../../api/getEventDetails';
+import dayjs from 'dayjs';
 
 type Props = {
   onDateSelected: (date: MappedEventDate) => void;
 };
 
-const MONTH_ABBR: Record<string, string> = {
-  '01': 'Ιαν', '02': 'Φεβ', '03': 'Μαρ', '04': 'Απρ',
-  '05': 'Μαΐ', '06': 'Ιουν', '07': 'Ιουλ', '08': 'Αυγ',
-  '09': 'Σεπ', '10': 'Οκτ', '11': 'Νοε', '12': 'Δεκ',
-};
-
-function formatDate(dateStr: string | undefined): { day: string; month: string } {
-  if (!dateStr) return { day: '--', month: '--' };
-  // dateStr is typically "YYYY-MM-DD" or a locale-formatted date
-  const parts = dateStr.match(/(\d{4})-(\d{2})-(\d{2})/);
-  if (parts) {
-    return { day: parts[3], month: MONTH_ABBR[parts[2]] ?? parts[2] };
-  }
-  // Fallback: try parsing as a Date object
-  const d = new Date(dateStr);
-  if (!isNaN(d.getTime())) {
-    const day = String(d.getDate()).padStart(2, '0');
-    const month = MONTH_ABBR[String(d.getMonth() + 1).padStart(2, '0')] ?? '';
-    return { day, month };
-  }
-  // Last resort: show raw string sliced to fit the box
-  const tokens = dateStr.trim().split(/\s+/);
-  return { day: tokens[0] ?? '--', month: tokens[1] ?? '' };
-}
-
 const EventDatesPanel: React.FC<Props> = ({ onDateSelected }) => {
   const dates = useEventDetailsStore((s) => s.dates);
+  const content = useEventDetailsStore((s) => s.content);
+  const selectedLanguage = useUserStore((s) => s.selectedLanguage.code);
 
   const renderDate = useCallback(
     (date: MappedEventDate) => {
-      const { day, month } = formatDate(date.date);
       const isSoldOut = date.soldOut;
 
       return (
@@ -64,18 +35,24 @@ const EventDatesPanel: React.FC<Props> = ({ onDateSelected }) => {
           activeOpacity={isSoldOut ? 1 : 0.7}
           disabled={isSoldOut}
         >
-          <View style={styles.dateBox}>
-            <Text style={[styles.dateDay, isSoldOut && styles.textMuted]}>{day}</Text>
-            <Text style={[styles.dateMonth, isSoldOut && styles.textMuted]}>{month}</Text>
+          <View
+            style={[styles.dateBox, { borderLeftColor: isSoldOut ? Theme.colors.red[500] : Theme.colors.green[500] }]}
+          >
+            <Text style={styles.dateMonth}>{dayjs(date.date).locale(selectedLanguage).format('MMM')}</Text>
+            <Text style={styles.dateDay}>{dayjs(date.date).locale(selectedLanguage).format('DD')}</Text>
+            <Text style={styles.dateMonth}>{dayjs(date.date).locale(selectedLanguage).format('ddd')}</Text>
           </View>
 
           <View style={styles.info}>
-            <Text style={[styles.venueName, isSoldOut && styles.textMuted]} numberOfLines={1}>
+            <Text style={styles.venueName} numberOfLines={2}>
+              {content?.title || date.venue.name}
+            </Text>
+            <Text style={styles.venueCity} numberOfLines={1}>
               {date.venue.name}
             </Text>
-            <Text style={[styles.venueCity, isSoldOut && styles.textMuted]}>
+            <Text style={styles.venueCity} numberOfLines={1}>
               {date.time}
-              {date.venue.city ? `, ${date.venue.city}` : ''}
+              {content?.venueAddress ? ` · ${content.venueAddress}` : date.venue.city ? `, ${date.venue.city}` : ''}
             </Text>
           </View>
 
@@ -83,9 +60,7 @@ const EventDatesPanel: React.FC<Props> = ({ onDateSelected }) => {
             <View style={styles.soldOutBadge}>
               <Text style={styles.soldOutText}>Sold out</Text>
             </View>
-          ) : (
-            <Text style={styles.arrow}>›</Text>
-          )}
+          ) : null}
         </TouchableOpacity>
       );
     },
@@ -100,16 +75,13 @@ const EventDatesPanel: React.FC<Props> = ({ onDateSelected }) => {
     );
   }
 
-  return (
-    <View style={styles.container}>
-      {dates.map(renderDate)}
-    </View>
-  );
+  return <FlatList style={styles.container} data={dates} renderItem={({ item }) => renderDate(item)} />;
 };
 
 const styles = StyleSheet.create({
   container: {
     backgroundColor: Theme.colors.white,
+    flex: 1,
   },
   loading: {
     paddingVertical: 40,
@@ -120,25 +92,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: Theme.colors.gray?.[200] ?? '#E5E7EB',
   },
   rowSoldOut: {
     opacity: 0.6,
   },
   dateBox: {
-    width: 40,
     alignItems: 'center',
     marginRight: 12,
+    paddingHorizontal: 8,
+    borderLeftWidth: 1,
   },
   dateDay: {
-    fontSize: 16,
-    fontWeight: '700',
+    fontSize: Theme.fonts.fontSize.h56,
+    fontFamily: Theme.fonts.fontWeight.semibold,
     color: Theme.colors.darkBlue[800],
   },
   dateMonth: {
     fontSize: 11,
-    fontWeight: '500',
+    fontFamily: Theme.fonts.fontWeight.regular,
     color: Theme.colors.darkBlue[500],
     textTransform: 'uppercase',
   },

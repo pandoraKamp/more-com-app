@@ -47,15 +47,8 @@ const DetailsLayout: React.FC<DetailsLayoutProps> = ({
     >
       {children}
       <View style={{ height: spacerHeight }} />
-      {showBookingPanel && (
-        <View onLayout={(e) => { bookingPanelY.current = e.nativeEvent.layout.y; }}>
-          <EventDatesPanel onDateSelected={onDateSelected} />
-        </View>
-      )}
     </ScrollView>
-    {showButton && !!buyButtonLabel && (
-      <EventDetailsButton label={buyButtonLabel} onPress={onButtonPress} />
-    )}
+    <EventDetailsButton label={buyButtonLabel} onPress={onButtonPress} />
   </>
 );
 

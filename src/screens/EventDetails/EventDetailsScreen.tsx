@@ -31,7 +31,7 @@ const EventDetailsScreen = ({ navigation }: any) => {
 
   const [infoContentBottom, setInfoContentBottom] = useState(0);
 
-  const { scrollRef, scrollY, bookingPanelY, showButton, setShowButton, handleScroll, scrollToBookingPanel } =
+  const { scrollRef, scrollY, bookingPanelY, showButton, handleScroll } =
     useEventDetailsScroll(insets.top + HEADER_HEIGHT);
 
   const bannerSourceUrl = isArtist ? artist?.profileImg ?? undefined : mappedContent?.bannerUrl ?? undefined;
@@ -44,10 +44,8 @@ const EventDetailsScreen = ({ navigation }: any) => {
   const onDateSelected = (date: MappedEventDate) =>
     navigation.navigate(NATIVE_BOOKING_ROUTES.SECTION_PICKER, { date });
 
-  const handleButtonPress = () => {
-    setShowButton(false);
-    scrollToBookingPanel();
-  };
+  const handleButtonPress = () =>
+    navigation.navigate(NATIVE_BOOKING_ROUTES.EVENT_DATES);
 
   const loading = isArtist ? artistLoading : eventLoading;
   const headerTitle = isArtist ? artist?.title : mappedContent?.title;
