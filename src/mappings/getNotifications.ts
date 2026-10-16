@@ -1,7 +1,13 @@
 import { Entity, NotificationEntity } from 'types/notifications';
 
+type GuestReadOptions = {
+  isGuest: boolean;
+  guestReadNotificationIds: number[];
+};
+
 export const mapNotificationData = (
   notifications: NotificationEntity[],
+  guestOptions?: GuestReadOptions,
 ): { finalNotifications: Entity<NotificationEntity> } => {
   if (!notifications || notifications.length === 0)
     return {
@@ -16,6 +22,10 @@ export const mapNotificationData = (
 
   notifications.map((notification: NotificationEntity) => {
     if (!finalNotifications.byId[notification.id]) {
+      // For guests, check if the notification has been read locally
+      const isReadLocally =
+        guestOptions?.isGuest && guestOptions?.guestReadNotificationIds?.includes(notification.id);
+
       finalNotifications.byId = {
         ...finalNotifications.byId,
 
@@ -30,7 +40,8 @@ export const mapNotificationData = (
             previewImageUrl: notification.content.previewImageUrl,
             redirectImmediately: notification.content.redirectImmediately,
           },
-          read: notification.read,
+          // For guests, use local read status; for logged-in users, use API response
+          read: isReadLocally || notification.read,
           readPreview: notification.readPreview,
           dateSent: notification.dateSent,
         },

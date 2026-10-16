@@ -85,6 +85,12 @@ function getTicketPersons(
       .map((f) => f.dynamicAttributeId),
   );
 
+  const phoneAttributeIds = new Set(
+    ticketPersonFormFields
+      .filter((f) => f.ticketPersonMap === 'Phone')
+      .map((f) => f.dynamicAttributeId),
+  );
+
   return tickets.map((ticket) => {
     const data = ticketPersonData[ticket.id] ?? {};
     const entries = Object.entries(data).filter(([, value]) => value !== null && value !== '' && value !== false);
@@ -93,7 +99,9 @@ function getTicketPersons(
       .filter(([attributeId]) => !attributeId.endsWith('_prefix'))
       .map(([attributeId, dynamicValue]) => {
         let strVal = String(dynamicValue);
-        const prefix = data[`${attributeId}_prefix`];
+        const prefix = phoneAttributeIds.has(attributeId)
+          ? (data[`${attributeId}_prefix`] as string | undefined) || '30'
+          : undefined;
         if (prefix) {
           strVal = `+${prefix} ${strVal}`;
         } else if (nameAttributeIds.has(attributeId)) {
