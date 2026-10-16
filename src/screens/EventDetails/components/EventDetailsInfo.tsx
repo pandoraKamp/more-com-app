@@ -14,6 +14,7 @@ import HTMLText from '@components/HTMLText';
 import EventDescriptionSheet from './EventDescriptionSheet';
 import EventInfoSections from './EventInfoSections';
 import MediaSection from './MediaSection';
+import YoutubeTrailerBanner from './YoutubeTrailerBanner';
 
 import { Theme } from '@theme';
 
@@ -28,6 +29,8 @@ type EventDetailsInfoProps = {
   venueCity?: string;
   multipleVenues?: boolean;
   description?: string;
+  isMovie?: boolean;
+  trailerUrl?: string;
   onContentHeight?: (height: number) => void;
 };
 
@@ -42,6 +45,8 @@ const EventDetailsInfo = ({
   venueCity,
   multipleVenues,
   description,
+  isMovie,
+  trailerUrl,
   onContentHeight,
 }: EventDetailsInfoProps) => {
   const { top } = useSafeAreaInsets();
@@ -57,9 +62,13 @@ const EventDetailsInfo = ({
     ? t('Multiple Venues')
     : `${venue ?? ''}, ${venueAddress ? `${venueAddress}, ` : ''}${venueCity ?? ''}`;
 
+  const showTrailer = isMovie && !!trailerUrl;
+
   return (
     <>
-      {bannerImageUrl && (
+      {showTrailer ? (
+        <YoutubeTrailerBanner trailerUrl={trailerUrl!} height={bannerHeight ?? 300} />
+      ) : bannerImageUrl ? (
         <View style={[styles.blurredBanner, { height: bannerHeight, paddingHorizontal: 16 }]} pointerEvents="none">
           <FastImage
             source={{ uri: bannerImageUrl }}
@@ -77,17 +86,23 @@ const EventDetailsInfo = ({
             style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: Platform.OS === 'ios' ? 220 : 110 }}
           />
         </View>
-      )}
+      ) : null}
+
       <View
         style={{ paddingHorizontal: 16, position: 'absolute', top: top + 60, left: 0, right: 0 }}
         onLayout={(e) => onContentHeight?.(top + 60 + e.nativeEvent.layout.height)}
       >
-        {bannerImage ? (
-          <FastImage source={{ uri: bannerImage }} style={styles.banner} resizeMode={FastImage.resizeMode.cover} />
-        ) : (
-          <View style={[styles.banner, styles.bannerPlaceholder]} />
+        {!showTrailer && (
+          <>
+            {bannerImage ? (
+              <FastImage source={{ uri: bannerImage }} style={styles.banner} resizeMode={FastImage.resizeMode.cover} />
+            ) : (
+              <View style={[styles.banner, styles.bannerPlaceholder]} />
+            )}
+            <Spacer spacing={16} />
+          </>
         )}
-        <Spacer spacing={16} />
+        {showTrailer && <Spacer spacing={(bannerHeight ?? 0) - (top + 60) - 16} />}
         <Text style={styles.title} numberOfLines={3}>
           {title}
         </Text>

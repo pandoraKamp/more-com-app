@@ -25,6 +25,7 @@ export interface MappedEventContent {
   cancellationPolicy: number;
   nodeAliasPath: string;
   category: string;
+  documentType: string;
   playDate: string;
   playVenue: string;
   venueCity: string;
@@ -53,6 +54,7 @@ export function mapEventContent(raw: EventContent): MappedEventContent {
     cancellationPolicy: raw.cancellationPolicy?.allowCancel ?? 0,
     nodeAliasPath: raw.nodeAliasPath ?? '',
     category: raw.header?.category ?? '',
+    documentType: raw.documentType ?? '',
     playDate: raw.header?.playDate ?? '',
     playVenue: raw.header?.playVenue ?? '',
     venueAddress: raw.header?.venueAddress ?? '',
@@ -137,7 +139,7 @@ export function mapEventDates(raw: EventDate[]): MappedEventDate[] {
 
 export interface MappedEventMedia {
   images: { url: string }[];
-  videos: { url: string; thumbnailUrl: string }[];
+  videos: { url: string; thumbnailUrl: string; title: string }[];
 }
 
 const IMAGE_EXTENSIONS = /\.(jpg|jpeg|png|gif)$/i;
@@ -155,7 +157,7 @@ export function mapEventMedia(raw: EventMediaItem[]): MappedEventMedia {
     if (item.title === 'photo' || IMAGE_EXTENSIONS.test(item.src)) {
       images.push({ url: item.src });
     } else if (item.type === 'iframe') {
-      videos.push({ url: item.src, thumbnailUrl: getYoutubeThumbnail(item.src) });
+      videos.push({ url: item.src, thumbnailUrl: getYoutubeThumbnail(item.src), title: item.title ?? '' });
     }
   }
 

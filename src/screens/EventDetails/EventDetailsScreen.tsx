@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ActivityIndicator, Animated, Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useUserStore } from '@store';
+import { useEventDetailsStore, useUserStore } from '@store';
 import useEventStore from '../../store/useEventsStore';
 import useEventDetailsData from '../Home/hooks/useEventDetailsData';
 import useArtistDetailsData from './hooks/useArtistDetailsData';
@@ -27,6 +27,7 @@ const EventDetailsScreen = ({ navigation }: any) => {
   const isArtist = selectedEntityType === 'artist';
 
   const { loading: eventLoading, mappedContent } = useEventDetailsData();
+  const media = useEventDetailsStore((s) => s.media);
   const { loading: artistLoading, artist, eventGroups } = useArtistDetailsData(isArtist ? selectedArtistNodeId : null);
 
   const [infoContentBottom, setInfoContentBottom] = useState(0);
@@ -114,6 +115,11 @@ const EventDetailsScreen = ({ navigation }: any) => {
               venueAddress={mappedContent?.venueAddress ?? undefined}
               multipleVenues={mappedContent?.multipleVenues}
               description={mappedContent?.description}
+              isMovie={mappedContent?.documentType?.toLowerCase().includes('movie')}
+              trailerUrl={
+                (media?.videos.find((v) => v.title.toLowerCase().includes('official trailer')) ??
+                  media?.videos[0])?.url
+              }
               onContentHeight={setInfoContentBottom}
             />
           )}
