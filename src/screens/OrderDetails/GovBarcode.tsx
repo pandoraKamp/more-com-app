@@ -67,7 +67,14 @@ const GovBarcode = ({
       bottomComponent: (
         <>
           <Spacer spacing={12} />
-          <WalletButtons contentId={contentId} ticketId={ticketId} status={status} isGov={true} govCode={qrCode}/>
+          <WalletButtons
+            contentId={contentId}
+            ticketId={ticketId}
+            status={status}
+            govStatus={status}
+            isGov={true}
+            govCode={qrCode}
+          />
         </>
       ),
     },
@@ -154,7 +161,7 @@ const styles = StyleSheet.create({
   container: {
     paddingTop: 8,
     paddingHorizontal: 8,
-    paddingBottom: 12,
+    paddingBottom: 8,
     borderRadius: 8,
     borderWidth: 1,
     alignItems: 'center',
