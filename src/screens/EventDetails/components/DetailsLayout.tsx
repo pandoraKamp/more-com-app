@@ -9,17 +9,13 @@ export type DetailsLayoutProps = {
   scrollRef: React.RefObject<ScrollView | null>;
   handleScroll: (...args: any[]) => void;
   spacerHeight: number;
-  bookingPanelY: React.RefObject<number>;
   headerOffset: number;
   /** @deprecated Kept for API compat; no longer used now that booking is native. */
   eventUrl: string;
   /** @deprecated Kept for API compat; reservation is now navigated from EventDatesPanel. */
   onReservationCreated: (id: string) => void;
-  showBookingPanel: boolean;
-  showButton: boolean;
   buyButtonLabel: string | null;
   onButtonPress: () => void;
-  onDateSelected: (date: MappedEventDate) => void;
   children: React.ReactNode;
 };
 
@@ -27,12 +23,8 @@ const DetailsLayout: React.FC<DetailsLayoutProps> = ({
   scrollRef,
   handleScroll,
   spacerHeight,
-  bookingPanelY,
-  showBookingPanel,
-  showButton,
   buyButtonLabel,
   onButtonPress,
-  onDateSelected,
   children,
 }) => (
   <>

@@ -13,6 +13,7 @@ import EventDetailsHeader from '../Home/components/EventDetailsHeader';
 import EventDetailsInfo from './components/EventDetailsInfo';
 import ArtistDetailsInfo from './components/ArtistDetailsInfo';
 import DetailsLayout from './components/DetailsLayout';
+import EventDetailsSkeleton from './components/EventDetailsSkeleton';
 
 import { Theme } from '@theme';
 import { RESERVATION_ROUTES, NATIVE_BOOKING_ROUTES } from '../../constants/routes';
@@ -32,8 +33,9 @@ const EventDetailsScreen = ({ navigation }: any) => {
 
   const [infoContentBottom, setInfoContentBottom] = useState(0);
 
-  const { scrollRef, scrollY, bookingPanelY, showButton, handleScroll } =
-    useEventDetailsScroll(insets.top + HEADER_HEIGHT);
+  const { scrollRef, scrollY, bookingPanelY, showButton, handleScroll } = useEventDetailsScroll(
+    insets.top + HEADER_HEIGHT,
+  );
 
   const bannerSourceUrl = isArtist ? artist?.profileImg ?? undefined : mappedContent?.bannerUrl ?? undefined;
 
@@ -42,11 +44,9 @@ const EventDetailsScreen = ({ navigation }: any) => {
   const onReservationCreated = (reservationId: string) =>
     navigation.navigate(RESERVATION_ROUTES.RESERVATION, { reservationId, sourceStack: 'home' });
 
-  const onDateSelected = (date: MappedEventDate) =>
-    navigation.navigate(NATIVE_BOOKING_ROUTES.SECTION_PICKER, { date });
+  const onDateSelected = (date: MappedEventDate) => navigation.navigate(NATIVE_BOOKING_ROUTES.SECTION_PICKER, { date });
 
-  const handleButtonPress = () =>
-    navigation.navigate(NATIVE_BOOKING_ROUTES.EVENT_DATES);
+  const handleButtonPress = () => navigation.navigate(NATIVE_BOOKING_ROUTES.EVENT_DATES);
 
   const loading = isArtist ? artistLoading : eventLoading;
   const headerTitle = isArtist ? artist?.title : mappedContent?.title;
@@ -67,63 +67,59 @@ const EventDetailsScreen = ({ navigation }: any) => {
         style={[styles.statusBar, { height: insets.top, backgroundColor: statusBarBg }]}
         pointerEvents="none"
       />
-      <EventDetailsHeader
-        onBackPress={() => navigation.goBack()}
-        scrollY={scrollY}
-        threshold={bannerHeight}
-        title={headerTitle}
-        isDarkImage={isDarkImage}
-      />
       {loading ? (
-        <View style={styles.center}>
-          <ActivityIndicator size="large" color={Theme.colors.purple[500]} />
-        </View>
+        <EventDetailsSkeleton />
       ) : (
-        <DetailsLayout
-          scrollRef={scrollRef}
-          handleScroll={handleScroll}
-          spacerHeight={spacerHeight}
-          bookingPanelY={bookingPanelY}
-          headerOffset={headerOffset}
-          eventUrl={eventUrl}
-          onReservationCreated={onReservationCreated}
-          onDateSelected={onDateSelected}
-          showBookingPanel={showBookingPanel}
-          showButton={showButton}
-          buyButtonLabel={buyButtonLabel}
-          onButtonPress={handleButtonPress}
-        >
-          {isArtist ? (
-            artist && (
-              <ArtistDetailsInfo
-                artist={artist}
-                eventGroups={eventGroups}
-                bannerImageUrl={bannerImageUrl}
+        <>
+          <EventDetailsHeader
+            onBackPress={() => navigation.goBack()}
+            scrollY={scrollY}
+            threshold={bannerHeight}
+            title={headerTitle}
+            isDarkImage={isDarkImage}
+          />
+          <DetailsLayout
+            scrollRef={scrollRef}
+            handleScroll={handleScroll}
+            spacerHeight={spacerHeight}
+            headerOffset={headerOffset}
+            eventUrl={eventUrl}
+            onReservationCreated={onReservationCreated}
+            buyButtonLabel={buyButtonLabel}
+            onButtonPress={handleButtonPress}
+          >
+            {isArtist ? (
+              artist && (
+                <ArtistDetailsInfo
+                  artist={artist}
+                  eventGroups={eventGroups}
+                  bannerImageUrl={bannerImageUrl}
+                  bannerHeight={bannerHeight}
+                  onContentHeight={setInfoContentBottom}
+                />
+              )
+            ) : (
+              <EventDetailsInfo
+                bannerImageUrl={bannerImageUrl ?? undefined}
                 bannerHeight={bannerHeight}
+                bannerUrl={mappedContent?.bannerUrl ?? undefined}
+                title={mappedContent?.title}
+                subtitle={mappedContent?.subtitle}
+                venueCity={mappedContent?.venueCity}
+                venue={mappedContent?.playVenue}
+                venueAddress={mappedContent?.venueAddress ?? undefined}
+                multipleVenues={mappedContent?.multipleVenues}
+                description={mappedContent?.description}
+                isMovie={mappedContent?.documentType?.toLowerCase().includes('movie')}
+                trailerUrl={
+                  (media?.videos.find((v) => v.title.toLowerCase().includes('official trailer')) ?? media?.videos[0])
+                    ?.url
+                }
                 onContentHeight={setInfoContentBottom}
               />
-            )
-          ) : (
-            <EventDetailsInfo
-              bannerImageUrl={bannerImageUrl ?? undefined}
-              bannerHeight={bannerHeight}
-              bannerUrl={mappedContent?.bannerUrl ?? undefined}
-              title={mappedContent?.title}
-              subtitle={mappedContent?.subtitle}
-              venueCity={mappedContent?.venueCity}
-              venue={mappedContent?.playVenue}
-              venueAddress={mappedContent?.venueAddress ?? undefined}
-              multipleVenues={mappedContent?.multipleVenues}
-              description={mappedContent?.description}
-              isMovie={mappedContent?.documentType?.toLowerCase().includes('movie')}
-              trailerUrl={
-                (media?.videos.find((v) => v.title.toLowerCase().includes('official trailer')) ??
-                  media?.videos[0])?.url
-              }
-              onContentHeight={setInfoContentBottom}
-            />
-          )}
-        </DetailsLayout>
+            )}
+          </DetailsLayout>
+        </>
       )}
     </View>
   );

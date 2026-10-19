@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useT } from '@transifex/react';
@@ -51,6 +51,7 @@ const EventDetailsInfo = ({
 }: EventDetailsInfoProps) => {
   const { top } = useSafeAreaInsets();
   const t = useT();
+  const [descriptionHeight, setDescriptionHeight] = useState(0);
   const descriptionSheetRef = useRef<BottomSheetRef>(null);
   const bannerImage = bannerUrl
     ? bannerUrl.startsWith('http')
@@ -115,13 +116,15 @@ const EventDetailsInfo = ({
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionHeaderText}>{t('Description')}</Text>
         </View>
-        <View style={styles.descriptionClip}>
+        <View style={styles.descriptionClip} onLayout={(e) => setDescriptionHeight(e.nativeEvent.layout.height)}>
           <HTMLText html={description ?? ''} />
         </View>
         <Spacer spacing={8} />
-        <Pressable onPress={() => descriptionSheetRef.current?.show()}>
-          {({ pressed }) => <Text style={pressed ? styles.pressedText : styles.pressableText}>{t('See more')}</Text>}
-        </Pressable>
+        {descriptionHeight >= 390 ? (
+          <Pressable onPress={() => descriptionSheetRef.current?.show()}>
+            {({ pressed }) => <Text style={pressed ? styles.pressedText : styles.pressableText}>{t('See more')}</Text>}
+          </Pressable>
+        ) : null}
         <Spacer spacing={24} />
         <EventInfoSections />
         <MediaSection />
@@ -164,7 +167,7 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   descriptionClip: {
-    height: 396,
+    maxHeight: 396,
     overflow: 'hidden',
   },
 });
