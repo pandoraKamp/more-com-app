@@ -52,6 +52,7 @@ const EventDetailsInfo = ({
   const { top } = useSafeAreaInsets();
   const t = useT();
   const [descriptionHeight, setDescriptionHeight] = useState(0);
+  const [titleHeight, setTitleHeight] = useState(0);
   const descriptionSheetRef = useRef<BottomSheetRef>(null);
   const bannerImage = bannerUrl
     ? bannerUrl.startsWith('http')
@@ -103,14 +104,20 @@ const EventDetailsInfo = ({
             <Spacer spacing={16} />
           </>
         )}
-        {showTrailer && <Spacer spacing={(bannerHeight ?? 0) - (top + 60) - 16} />}
-        <Text style={styles.title} numberOfLines={3}>
+        {showTrailer && <Spacer spacing={(bannerHeight ?? 0) - (top + 60) - (titleHeight > 40 ? 110 : 90)} />}
+        <Text
+          style={[styles.title, showTrailer && styles.titleLight]}
+          numberOfLines={2}
+          onLayout={(e) => setTitleHeight(e.nativeEvent.layout.height)}
+        >
           {title}
         </Text>
         <Spacer spacing={8} />
         <View>
-          {displayDate ? <OrderListItemRow title={displayDate} icon={'calendar'} /> : null}
-          <OrderListItemRow title={eventLocation} icon={'location-marker'} />
+          {displayDate ? (
+            <OrderListItemRow title={displayDate} icon={'calendar'} color={showTrailer ? 'white' : undefined} />
+          ) : null}
+          <OrderListItemRow title={eventLocation} icon={'location-marker'} color={showTrailer ? 'white' : undefined} />
         </View>
         <Spacer spacing={24} />
         <View style={styles.sectionHeader}>
@@ -147,6 +154,9 @@ const styles = StyleSheet.create({
     color: Theme.colors.black,
     fontSize: Theme.fonts.fontSize.h7,
     fontFamily: Theme.fonts.fontFamily.extrabold,
+  },
+  titleLight: {
+    color: Theme.colors.white,
   },
   sectionHeader: { paddingBottom: 8 },
   sectionHeaderText: {
