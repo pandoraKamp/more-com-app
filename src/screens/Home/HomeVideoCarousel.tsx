@@ -117,7 +117,7 @@ const HomeCarousel = (props) => {
         />
       );
     },
-    [currentIndex, isFocused],
+    [currentIndex, isFocused, video_data, screenWidth, handleVideoEnd],
   );
 
   if (isLoading) return null;
