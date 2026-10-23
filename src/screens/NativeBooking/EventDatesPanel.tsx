@@ -6,20 +6,27 @@
  * to SectionPickerScreen.
  */
 
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, FlatList } from 'react-native';
+import { useT } from '@transifex/react';
+import dayjs from 'dayjs';
 
 import { useEventDetailsStore, useUserStore } from '@store';
-import { Theme } from '@theme';
 import type { MappedEventDate } from '../../api/getEventDetails';
-import dayjs from 'dayjs';
+import Spacer from '@components/Spacer';
+import Divider from '@components/Divider';
+
+import { Theme } from '@theme';
 
 type Props = {
   onDateSelected: (date: MappedEventDate) => void;
+  filterDate?: string; // YYYY-MM-DD — when set, only shows dates matching this day
 };
 
-const EventDatesPanel: React.FC<Props> = ({ onDateSelected }) => {
-  const dates = useEventDetailsStore((s) => s.dates);
+const EventDatesPanel: React.FC<Props> = ({ onDateSelected, filterDate }) => {
+  const t = useT();
+  const allDates = useEventDetailsStore((s) => s.dates);
+  const dates = filterDate ? allDates.filter((d) => dayjs(d.date).format('YYYY-MM-DD') === filterDate) : allDates;
   const content = useEventDetailsStore((s) => s.content);
   const selectedLanguage = useUserStore((s) => s.selectedLanguage.code);
 
@@ -30,9 +37,9 @@ const EventDatesPanel: React.FC<Props> = ({ onDateSelected }) => {
       return (
         <TouchableOpacity
           key={date.eventId}
-          style={[styles.row, isSoldOut && styles.rowSoldOut]}
+          style={styles.row}
           onPress={() => !isSoldOut && onDateSelected(date)}
-          activeOpacity={isSoldOut ? 1 : 0.7}
+          activeOpacity={1}
           disabled={isSoldOut}
         >
           <View
@@ -58,7 +65,7 @@ const EventDatesPanel: React.FC<Props> = ({ onDateSelected }) => {
 
           {isSoldOut ? (
             <View style={styles.soldOutBadge}>
-              <Text style={styles.soldOutText}>Sold out</Text>
+              <Text style={styles.soldOutText}>{t('Sold out')}</Text>
             </View>
           ) : null}
         </TouchableOpacity>
@@ -66,6 +73,19 @@ const EventDatesPanel: React.FC<Props> = ({ onDateSelected }) => {
     },
     [onDateSelected],
   );
+
+  const renderSeparator = useCallback(
+    () => (
+      <View style={{ paddingHorizontal: 16 }}>
+        <Spacer spacing={12} />
+        <Divider color={Theme.colors.grey[600]} />
+        <Spacer spacing={12} />
+      </View>
+    ),
+    [],
+  );
+
+  const renderHeader = useMemo(() => () => <Spacer spacing={24} />, []);
 
   if (dates.length === 0) {
     return (
@@ -75,7 +95,15 @@ const EventDatesPanel: React.FC<Props> = ({ onDateSelected }) => {
     );
   }
 
-  return <FlatList style={styles.container} data={dates} renderItem={({ item }) => renderDate(item)} />;
+  return (
+    <FlatList
+      style={styles.container}
+      data={dates}
+      renderItem={({ item }) => renderDate(item)}
+      ItemSeparatorComponent={renderSeparator}
+      ListHeaderComponent={renderHeader}
+    />
+  );
 };
 
 const styles = StyleSheet.create({
@@ -89,9 +117,7 @@ const styles = StyleSheet.create({
   },
   row: {
     flexDirection: 'row',
-    alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 14,
   },
   rowSoldOut: {
     opacity: 0.6,
@@ -100,30 +126,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginRight: 12,
     paddingHorizontal: 8,
-    borderLeftWidth: 1,
+    borderLeftWidth: 2,
   },
   dateDay: {
     fontSize: Theme.fonts.fontSize.h56,
-    fontFamily: Theme.fonts.fontWeight.semibold,
+    fontFamily: Theme.fonts.fontFamily.semibold,
     color: Theme.colors.darkBlue[800],
   },
   dateMonth: {
-    fontSize: 11,
+    fontSize: Theme.fonts.fontSize.overline,
     fontFamily: Theme.fonts.fontWeight.regular,
     color: Theme.colors.darkBlue[500],
-    textTransform: 'uppercase',
+    lineHeight: 21,
   },
   info: {
     flex: 1,
     marginRight: 8,
   },
   venueName: {
-    fontSize: 14,
+    fontSize: Theme.fonts.fontSize.caption,
     fontWeight: '600',
     color: Theme.colors.darkBlue[800],
   },
   venueCity: {
-    fontSize: 12,
+    fontSize: Theme.fonts.fontSize.overline,
     color: Theme.colors.darkBlue[500],
     marginTop: 2,
   },
@@ -131,15 +157,16 @@ const styles = StyleSheet.create({
     color: Theme.colors.darkBlue[400],
   },
   soldOutBadge: {
-    backgroundColor: Theme.colors.darkBlue[200],
+    backgroundColor: Theme.colors.red[500],
     borderRadius: 4,
     paddingHorizontal: 8,
     paddingVertical: 4,
+    alignSelf: 'flex-start',
   },
   soldOutText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: Theme.colors.darkBlue[600],
+    fontSize: Theme.fonts.fontSize.overline,
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    color: Theme.colors.white,
   },
   arrow: {
     fontSize: 20,
