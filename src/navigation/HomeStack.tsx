@@ -18,6 +18,10 @@ import VenueScreen from '@screens/Search/VenueScreen';
 import SearchScreen from '@screens/Search/SearchScreen';
 import EventMediaScreen from '@screens/EventDetails/EventMediaScreen';
 import EventDatesScreen from '@screens/NativeBooking/EventDatesScreen';
+import EventDatesVenueScreen from '@screens/NativeBooking/EventDatesVenueScreen';
+import EventDatesCitiesScreen from '@screens/NativeBooking/EventDatesCitiesScreen';
+import EventDatesLocationSearchScreen from '@screens/NativeBooking/EventDatesLocationSearchScreen';
+import EventDatesFilterScreen from '@screens/NativeBooking/EventDatesFilterScreen';
 import SectionPickerScreen from '@screens/NativeBooking/SectionPickerScreen';
 import SeatViewScreen from '@screens/NativeBooking/SeatViewScreen';
 
@@ -76,6 +80,10 @@ const HomeStack = () => {
         <Stack.Screen name={NATIVE_BOOKING_ROUTES.EVENT_DATES} component={EventDatesScreen} options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name={NATIVE_BOOKING_ROUTES.SECTION_PICKER} component={SectionPickerScreen} options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name={NATIVE_BOOKING_ROUTES.SEAT_VIEW} component={SeatViewScreen} options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name={NATIVE_BOOKING_ROUTES.EVENT_DATES_VENUES} component={EventDatesVenueScreen} options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name={NATIVE_BOOKING_ROUTES.EVENT_DATES_CITIES} component={EventDatesCitiesScreen} options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name={NATIVE_BOOKING_ROUTES.EVENT_DATES_LOCATION_SEARCH} component={EventDatesLocationSearchScreen} options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name={NATIVE_BOOKING_ROUTES.EVENT_DATES_FILTER} component={EventDatesFilterScreen} options={{ animation: 'slide_from_right' }} />
       </Stack.Navigator>
     </FormProvider>
   );

@@ -8,6 +8,12 @@ type EventDetailsStore = {
   organizers: MappedEventOrganizer[];
   isLoading: boolean;
   error: string | null;
+  eventDatesFilterPending: { venueIds: string[]; cityNames: string[] };
+  eventDatesAppliedFilters: {
+    venueIds: string[];
+    cityNames: string[];
+    dateRange: { start: string | null; end: string | null };
+  };
 
   setContent: (content: MappedEventContent) => void;
   setDates: (dates: MappedEventDate[]) => void;
@@ -15,16 +21,20 @@ type EventDetailsStore = {
   setOrganizers: (organizers: MappedEventOrganizer[]) => void;
   setIsLoading: (loading: boolean) => void;
   setError: (error: string | null) => void;
+  setEventDatesFilterPending: (filter: { venueIds: string[]; cityNames: string[] }) => void;
+  setEventDatesAppliedFilters: (filters: { venueIds: string[]; cityNames: string[]; dateRange: { start: string | null; end: string | null } }) => void;
   reset: () => void;
 };
 
-const initialState: Pick<EventDetailsStore, 'content' | 'dates' | 'media' | 'organizers' | 'isLoading' | 'error'> = {
+const initialState: Pick<EventDetailsStore, 'content' | 'dates' | 'media' | 'organizers' | 'isLoading' | 'error' | 'eventDatesFilterPending' | 'eventDatesAppliedFilters'> = {
   content: null,
   dates: [],
   media: null,
   organizers: [],
   isLoading: false,
   error: null,
+  eventDatesFilterPending: { venueIds: [], cityNames: [] },
+  eventDatesAppliedFilters: { venueIds: [], cityNames: [], dateRange: { start: null, end: null } },
 };
 
 export const useEventDetailsStore = create<EventDetailsStore>((set) => ({
@@ -35,5 +45,7 @@ export const useEventDetailsStore = create<EventDetailsStore>((set) => ({
   setOrganizers: (organizers) => set({ organizers }),
   setIsLoading: (isLoading) => set({ isLoading }),
   setError: (error) => set({ error }),
+  setEventDatesFilterPending: (eventDatesFilterPending) => set({ eventDatesFilterPending }),
+  setEventDatesAppliedFilters: (eventDatesAppliedFilters) => set({ eventDatesAppliedFilters }),
   reset: () => set(initialState),
 }));

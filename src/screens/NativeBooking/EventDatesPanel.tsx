@@ -11,7 +11,7 @@ import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, FlatList }
 import { useT } from '@transifex/react';
 import dayjs from 'dayjs';
 
-import { useEventDetailsStore, useUserStore } from '@store';
+import { useEventDetailsStore, useEventStore, useUserStore } from '@store';
 import type { MappedEventDate } from '../../api/getEventDetails';
 import Spacer from '@components/Spacer';
 import Divider from '@components/Divider';
@@ -26,7 +26,24 @@ type Props = {
 const EventDatesPanel: React.FC<Props> = ({ onDateSelected, filterDate }) => {
   const t = useT();
   const allDates = useEventDetailsStore((s) => s.dates);
-  const dates = filterDate ? allDates.filter((d) => dayjs(d.date).format('YYYY-MM-DD') === filterDate) : allDates;
+  const appliedFilters = useEventDetailsStore((s) => s.eventDatesAppliedFilters);
+  const venues = useEventStore((s) => s.venues);
+  let dates = filterDate ? allDates.filter((d) => dayjs(d.date).format('YYYY-MM-DD') === filterDate) : allDates;
+  if (appliedFilters.venueIds.length > 0) {
+    dates = dates.filter((d) => appliedFilters.venueIds.includes(d.venue.id));
+  }
+  if (appliedFilters.cityNames.length > 0) {
+    dates = dates.filter((d) => {
+      const city = venues.byId[parseInt(d.venue.id)]?.city;
+      return appliedFilters.cityNames.includes(city);
+    });
+  }
+  if (appliedFilters.dateRange.start) {
+    dates = dates.filter((d) => d.date >= appliedFilters.dateRange.start!);
+  }
+  if (appliedFilters.dateRange.end) {
+    dates = dates.filter((d) => d.date <= appliedFilters.dateRange.end!);
+  }
   const content = useEventDetailsStore((s) => s.content);
   const selectedLanguage = useUserStore((s) => s.selectedLanguage.code);
 

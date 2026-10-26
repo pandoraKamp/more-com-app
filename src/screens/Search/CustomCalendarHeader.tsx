@@ -2,17 +2,21 @@ import { Dispatch, SetStateAction, useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Dayjs } from 'dayjs';
 
-import { IconButton } from '@components/buttons';
-import Spacer from '@components/Spacer';
-import { Theme } from '@theme';
 import { useUserStore } from '@store';
 
+import { IconButton } from '@components/buttons';
+import Spacer from '@components/Spacer';
+import Divider from '@components/Divider';
+
+import { Theme } from '@theme';
+
 type CustomCalendarHeaderProps = {
+  showDivider?: boolean;
   visibleMonth: Dayjs;
   setVisibleMonth: Dispatch<SetStateAction<Dayjs>>;
 };
 const CustomCalendarHeader = (props: CustomCalendarHeaderProps) => {
-  const { visibleMonth, setVisibleMonth } = props;
+  const { showDivider = false, visibleMonth, setVisibleMonth } = props;
   const { selectedLanguage } = useUserStore();
 
   // Generate localized day names using dayjs
@@ -54,6 +58,7 @@ const CustomCalendarHeader = (props: CustomCalendarHeaderProps) => {
           <Text key={day}>{day}</Text>
         ))}
       </View>
+      {showDivider ? <Divider color={Theme.colors.grey[600]} /> : null}
     </>
   );
 };
