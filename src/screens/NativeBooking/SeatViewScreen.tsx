@@ -23,19 +23,18 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Text as SvgText, Rect } from 'react-native-svg';
 import { GestureDetector, Gesture, GestureHandlerRootView } from 'react-native-gesture-handler';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { useUserStore } from '@store';
+import { useUserStore, useEventDetailsStore } from '@store';
+
 import { Theme } from '@theme';
 import { getSectionSeats } from '../../api/teller';
 import { validateSeats, reserveSeats } from '../../api/nativeTicketing';
 import { buildSeatGrid, preselectSeats } from '../../utils/tellerParser';
 import type { TicketSeat, SeatGrid, SectionOffer } from '../../types/ticketing';
+import type { MappedEventDate } from '../../api/getEventDetails';
 import { RESERVATION_ROUTES } from '../../constants/routes';
+import NativeBookingHeader from './components/NativeBookingHeader';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -52,17 +51,14 @@ type Props = {
       offer: SectionOffer;
       quantity: number;
       seatSize: number;
+      date: MappedEventDate;
     };
   };
 };
 
 // ─── Seat colour logic ────────────────────────────────────────────────────────
 
-function getSeatColor(
-  seat: TicketSeat,
-  selectedIds: Set<number>,
-  zoneColorHex: string,
-): string {
+function getSeatColor(seat: TicketSeat, selectedIds: Set<number>, zoneColorHex: string): string {
   if (seat.status === 'taken' || seat.status === 'unavailable') {
     return '#CCCCCC';
   }
@@ -80,82 +76,81 @@ interface SeatGridSvgProps {
   onSeatPress: (seat: TicketSeat) => void;
 }
 
-const SeatGridSvg: React.FC<SeatGridSvgProps> = React.memo(
-  ({ grid, selectedIds, zoneColorHex, onSeatPress }) => {
-    const totalWidth = (grid.positionCount + 1) * CELL_SIZE;
-    const totalHeight = (grid.lines.length + 1) * CELL_SIZE;
+const SeatGridSvg: React.FC<SeatGridSvgProps> = React.memo(({ grid, selectedIds, zoneColorHex, onSeatPress }) => {
+  const totalWidth = (grid.positionCount + 1) * CELL_SIZE;
+  const totalHeight = (grid.lines.length + 1) * CELL_SIZE;
 
-    return (
-      <Svg width={totalWidth} height={totalHeight}>
-        {grid.lines.map((line, lineIdx) => {
-          const cy = (lineIdx + 1) * CELL_SIZE;
-          // Row label on the left
-          const label = line.label ? (
-            <SvgText
-              key={`lbl-${lineIdx}`}
-              x={CELL_SIZE * 0.5}
-              y={cy + 4}
-              fontSize={8}
-              fill={Theme.colors.darkBlue[400]}
-              textAnchor="middle"
-            >
-              {line.label.replace(/^\D+/, '')}
-            </SvgText>
-          ) : null;
+  return (
+    <Svg width={totalWidth} height={totalHeight}>
+      {grid.lines.map((line, lineIdx) => {
+        const cy = (lineIdx + 1) * CELL_SIZE;
+        // Row label on the left
+        const label = line.label ? (
+          <SvgText
+            key={`lbl-${lineIdx}`}
+            x={CELL_SIZE * 0.5}
+            y={cy + 4}
+            fontSize={8}
+            fill={Theme.colors.darkBlue[400]}
+            textAnchor="middle"
+          >
+            {line.label.replace(/^\D+/, '')}
+          </SvgText>
+        ) : null;
 
-          const seatCircles = [...line.byPosition.entries()].map(([pos, seat]) => {
-            const cx = (pos + 1) * CELL_SIZE; // +1 for row-label column offset
-            const fill = getSeatColor(seat, selectedIds, zoneColorHex);
-            const isTappable = seat.status === 'available';
-
-            return (
-              <Circle
-                key={seat.seatId}
-                cx={cx}
-                cy={cy}
-                r={SEAT_RADIUS}
-                fill={fill}
-                onPress={isTappable ? () => onSeatPress(seat) : undefined}
-              />
-            );
-          });
+        const seatCircles = [...line.byPosition.entries()].map(([pos, seat]) => {
+          const cx = (pos + 1) * CELL_SIZE; // +1 for row-label column offset
+          const fill = getSeatColor(seat, selectedIds, zoneColorHex);
+          const isTappable = seat.status === 'available';
 
           return (
-            <React.Fragment key={lineIdx}>
-              {label}
-              {seatCircles}
-            </React.Fragment>
+            <Circle
+              key={seat.seatId}
+              cx={cx}
+              cy={cy}
+              r={SEAT_RADIUS}
+              fill={fill}
+              onPress={isTappable ? () => onSeatPress(seat) : undefined}
+            />
           );
-        })}
-        {/* Stage label at the bottom */}
-        <Rect
-          x={CELL_SIZE}
-          y={(grid.lines.length + 0.2) * CELL_SIZE}
-          width={(grid.positionCount - 1) * CELL_SIZE}
-          height={CELL_SIZE * 0.7}
-          fill={Theme.colors.darkBlue[200]}
-          rx={4}
-        />
-        <SvgText
-          x={totalWidth / 2}
-          y={(grid.lines.length + 0.65) * CELL_SIZE}
-          fontSize={9}
-          fill={Theme.colors.darkBlue[600]}
-          textAnchor="middle"
-        >
-          STAGE
-        </SvgText>
-      </Svg>
-    );
-  },
-);
+        });
+
+        return (
+          <React.Fragment key={lineIdx}>
+            {label}
+            {seatCircles}
+          </React.Fragment>
+        );
+      })}
+      {/* Stage label at the bottom */}
+      <Rect
+        x={CELL_SIZE}
+        y={(grid.lines.length + 0.2) * CELL_SIZE}
+        width={(grid.positionCount - 1) * CELL_SIZE}
+        height={CELL_SIZE * 0.7}
+        fill={Theme.colors.darkBlue[200]}
+        rx={4}
+      />
+      <SvgText
+        x={totalWidth / 2}
+        y={(grid.lines.length + 0.65) * CELL_SIZE}
+        fontSize={9}
+        fill={Theme.colors.darkBlue[600]}
+        textAnchor="middle"
+      >
+        STAGE
+      </SvgText>
+    </Svg>
+  );
+});
 
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 const SeatViewScreen: React.FC<Props> = ({ navigation, route }) => {
-  const { eventId, offer, quantity, seatSize } = route.params;
+  const { eventId, offer, quantity, seatSize, date } = route.params;
   const insets = useSafeAreaInsets();
   const lang = useUserStore((s) => s.selectedLanguage?.code ?? 'el');
+  const eventTitle = useEventDetailsStore((s) => s.content?.title ?? '');
 
   const [grid, setGrid] = useState<SeatGrid | null>(null);
   const [loading, setLoading] = useState(true);
@@ -195,19 +190,24 @@ const SeatViewScreen: React.FC<Props> = ({ navigation, route }) => {
     }
   }, [eventId, offer, quantity, seatSize]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
-  const toggleSeat = useCallback((seat: TicketSeat) => {
-    setSelectedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(seat.seatId)) {
-        next.delete(seat.seatId);
-      } else if (next.size < quantity) {
-        next.add(seat.seatId);
-      }
-      return next;
-    });
-  }, [quantity]);
+  const toggleSeat = useCallback(
+    (seat: TicketSeat) => {
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        if (next.has(seat.seatId)) {
+          next.delete(seat.seatId);
+        } else if (next.size < quantity) {
+          next.add(seat.seatId);
+        }
+        return next;
+      });
+    },
+    [quantity],
+  );
 
   const canContinue = selectedIds.size === quantity && !reserving;
 
@@ -227,11 +227,9 @@ const SeatViewScreen: React.FC<Props> = ({ navigation, route }) => {
 
       if (!isValid) {
         // Seats taken — reload
-        Alert.alert(
-          'Θέσεις μη διαθέσιμες',
-          'Κάποιες από τις θέσεις σας έχουν ήδη κρατηθεί. Παρακαλώ επιλέξτε ξανά.',
-          [{ text: 'ΟΚ', onPress: load }],
-        );
+        Alert.alert('Θέσεις μη διαθέσιμες', 'Κάποιες από τις θέσεις σας έχουν ήδη κρατηθεί. Παρακαλώ επιλέξτε ξανά.', [
+          { text: 'ΟΚ', onPress: load },
+        ]);
         return;
       }
 
@@ -294,11 +292,7 @@ const SeatViewScreen: React.FC<Props> = ({ navigation, route }) => {
   const composed = Gesture.Simultaneous(pinch, pan);
 
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: translateX.value },
-      { translateY: translateY.value },
-      { scale: scale.value },
-    ],
+    transform: [{ translateX: translateX.value }, { translateY: translateY.value }, { scale: scale.value }],
   }));
 
   // ─── Selected seats summary ────────────────────────────────────────────────
@@ -323,15 +317,11 @@ const SeatViewScreen: React.FC<Props> = ({ navigation, route }) => {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <View style={[styles.root, { paddingBottom: insets.bottom }]}>
         {/* Header */}
-        <View style={[styles.header, { paddingTop: insets.top }]}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} hitSlop={8}>
-            <Text style={styles.backArrow}>‹</Text>
-          </TouchableOpacity>
-          <View style={styles.headerCenter}>
-            <Text style={styles.headerTitle}>{offer.section.name}</Text>
-            <Text style={styles.headerSubtitle}>{offer.zone.name} · {offer.price.toFixed(0)}{symbol}</Text>
-          </View>
-        </View>
+        <NativeBookingHeader
+          date={date}
+          eventTitle={eventTitle}
+          onBack={() => navigation.goBack()}
+        />
 
         {loading ? (
           <View style={styles.center}>
@@ -369,13 +359,10 @@ const SeatViewScreen: React.FC<Props> = ({ navigation, route }) => {
                 showsHorizontalScrollIndicator={false}
               >
                 {selectedSeats.map((seat) => (
-                  <TouchableOpacity
-                    key={seat.seatId}
-                    style={styles.seatChip}
-                    onPress={() => toggleSeat(seat)}
-                  >
+                  <TouchableOpacity key={seat.seatId} style={styles.seatChip} onPress={() => toggleSeat(seat)}>
                     <Text style={styles.seatChipText}>
-                      {seat.rowLabel}{seat.seatLabel}
+                      {seat.rowLabel}
+                      {seat.seatLabel}
                     </Text>
                     <Text style={styles.seatChipX}>×</Text>
                   </TouchableOpacity>
@@ -390,7 +377,8 @@ const SeatViewScreen: React.FC<Props> = ({ navigation, route }) => {
                   {selectedSeats.length} {selectedSeats.length === 1 ? 'εισιτήριο' : 'εισιτήρια'}
                 </Text>
                 <Text style={styles.totalAmount}>
-                  Σύνολο {total.toFixed(0)}{symbol}
+                  Σύνολο {total.toFixed(0)}
+                  {symbol}
                 </Text>
               </View>
               <TouchableOpacity
@@ -430,19 +418,17 @@ const legendStyles = StyleSheet.create({
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: Theme.colors.white },
+  root: { flex: 1 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: Theme.colors.grey?.[200] ?? '#E5E7EB',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Theme.colors.grey?.[200],
     backgroundColor: Theme.colors.white,
+    borderRadius: 24
   },
-  backBtn: { padding: 4, marginRight: 8 },
-  backArrow: { fontSize: 28, color: Theme.colors.darkBlue[700], lineHeight: 32 },
-  headerCenter: { flex: 1 },
   headerTitle: { fontSize: 16, fontWeight: '700', color: Theme.colors.darkBlue[800] },
   headerSubtitle: { fontSize: 13, color: Theme.colors.darkBlue[500], marginTop: 2 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },

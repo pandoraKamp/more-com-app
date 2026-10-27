@@ -18,9 +18,7 @@ import {
   ActivityIndicator,
   Image,
   Dimensions,
-  ScrollView,
   Animated as RNAnimated,
-  PanResponder,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Polygon, Circle, Rect, Text as SvgText } from 'react-native-svg';
@@ -35,7 +33,8 @@ import type { SeatOverview } from '../../utils/tellerParser';
 import type { EventAvailability, Floorplan, SectionOffer } from '../../types/ticketing';
 import type { MappedEventDate } from '../../api/getEventDetails';
 import { RESERVATION_ROUTES, NATIVE_BOOKING_ROUTES } from '../../constants/routes';
-import dayjs from 'dayjs';
+import NativeBookingHeader from './components/NativeBookingHeader';
+import SnapDrawer from './components/SnapDrawer';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const FLOORPLAN_WIDTH = SCREEN_WIDTH - 32;
@@ -69,29 +68,10 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
   // Floorplan image natural dimensions (fetched on load)
   const [imageSize, setImageSize] = useState<{ width: number; height: number } | null>(null);
 
-  const contentMaxHeight = useRef(new RNAnimated.Value(500)).current;
-  const isExpandedRef = useRef(true);
-
-  const expandDrawer = () => {
-    isExpandedRef.current = true;
-    RNAnimated.spring(contentMaxHeight, { toValue: 500, useNativeDriver: false, damping: 20, stiffness: 180 }).start();
-  };
-  const collapseDrawer = () => {
-    isExpandedRef.current = false;
-    RNAnimated.spring(contentMaxHeight, { toValue: 0, useNativeDriver: false, damping: 20, stiffness: 180 }).start();
-  };
-  const toggleDrawer = () => (isExpandedRef.current ? collapseDrawer() : expandDrawer());
-
-  const panResponder = useRef(
-    PanResponder.create({
-      onMoveShouldSetPanResponder: (_, g) => g.dy > 5 && Math.abs(g.dy) > Math.abs(g.dx),
-      onPanResponderRelease: (_, g) => {
-        if (!isExpandedRef.current) return;
-        if (g.vy > 0.5 || g.dy > 60) collapseDrawer();
-        else expandDrawer();
-      },
-    }),
-  ).current;
+  // snapAnim: 0→1 visual styles only — shared with NativeBookingHeader + root background
+  const snapAnim = useRef(new RNAnimated.Value(0)).current;
+  const [contentAreaHeight, setContentAreaHeight] = useState(0);
+  const [floorplanRenderedHeight, setFloorplanRenderedHeight] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -196,6 +176,7 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
           offer,
           quantity,
           seatSize: availability?.seatSize ?? 10,
+          date,
         });
         return;
       }
@@ -250,48 +231,6 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
   const totalPrice = useMemo(
     () => offers.reduce((sum, offer) => sum + (quantities[offer.key] ?? 0) * offer.price, 0),
     [offers, quantities],
-  );
-
-  const handleAutoSelect = useCallback(
-    (offer: SectionOffer) => {
-      if (!seatOverview) return;
-      // Work directly on the already-fetched overview seats for this zone.
-      // Group available seats by row, then find the best consecutive run of `quantity`.
-      const available = seatOverview.seats.filter(
-        (s) => s.status === 'available' && s.seatId !== 0 && s.zoneId === offer.zone.id,
-      );
-
-      // Build rows: rowIndex → sorted columns
-      const rows = new Map<number, typeof available>();
-      for (const s of available) {
-        if (!rows.has(s.rowIndex)) rows.set(s.rowIndex, []);
-        rows.get(s.rowIndex)!.push(s);
-      }
-      for (const row of rows.values()) row.sort((a, b) => a.columnIndex - b.columnIndex);
-
-      // Find the best consecutive run of exactly `quantity` seats in one row
-      let bestRun: typeof available = [];
-      for (const row of [...rows.values()].sort((a, b) => a[0].rowIndex - b[0].rowIndex)) {
-        let run: typeof available = [];
-        for (let i = 0; i < row.length; i++) {
-          if (run.length === 0 || row[i].columnIndex === run[run.length - 1].columnIndex + 1) {
-            run.push(row[i]);
-            if (run.length === quantity) {
-              bestRun = run;
-              break;
-            }
-          } else {
-            run = [row[i]];
-          }
-        }
-        if (bestRun.length === quantity) break;
-        // Keep longest partial run across rows if we haven't found a full one
-        if (run.length > bestRun.length) bestRun = run;
-      }
-
-      setSelectedSeatIds(new Set(bestRun.map((s) => s.seatId)));
-    },
-    [seatOverview, quantity],
   );
 
   const handleSubmitOverview = useCallback(async () => {
@@ -549,7 +488,7 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
 
   // ─── Active tab for numbered events ─────────────────────────────────────
 
-const renderSortButton = () => (
+  const renderSortButton = () => (
     <TouchableOpacity style={styles.sortBtn} onPress={() => setSortByPrice((v) => !v)}>
       <Text style={styles.sortText}>{sortByPrice ? 'Φθίνουσα τιμή' : 'Αύξουσα τιμή'}</Text>
       <Text style={styles.sortArrow}>{sortByPrice ? '↓' : '↑'}</Text>
@@ -615,14 +554,7 @@ const renderSortButton = () => (
     return (
       <View style={styles.zoneThumb}>
         <Svg width={THUMB_SIZE} height={THUMB_SIZE} style={StyleSheet.absoluteFill}>
-          <Rect
-            x={stageBarX}
-            y={stageBarY}
-            width={STAGE_W}
-            height={STAGE_H}
-            rx={0}
-            fill={Theme.colors.grey[900]}
-          />
+          <Rect x={stageBarX} y={stageBarY} width={STAGE_W} height={STAGE_H} rx={0} fill={Theme.colors.grey[900]} />
           {seats.map((seat, i) => {
             if (seat.status === 'na') return null;
             const x = PAD + (seat.columnIndex - 1) * STEP_X + (STEP_X - RW) / 2;
@@ -675,41 +607,20 @@ const renderSortButton = () => (
     );
   };
 
-  const FEW_SEATS_THRESHOLD = 10;
-
-  const renderAvailabilityBadge = (availableSeats: number, isSoldOut: boolean) => {
-    if (isSoldOut) {
-      return (
-        <View style={styles.soldOutBadge}>
-          <Text style={styles.soldOutText}>Εξαντλήθηκε</Text>
-        </View>
-      );
-    }
-    if (availableSeats > 0 && availableSeats <= FEW_SEATS_THRESHOLD) {
-      return (
-        <View style={styles.fewSeatsBadge}>
-          <Text style={styles.fewSeatsText}>Λίγα εισιτήρια</Text>
-        </View>
-      );
-    }
-    return null;
-  };
+  const rootBg = snapAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [Theme.colors.grey[200], Theme.colors.white],
+  });
 
   return (
-    <View style={styles.root}>
+    <RNAnimated.View style={[styles.root, { backgroundColor: rootBg }]}>
       {/* Header */}
-      <View style={[styles.header, { paddingTop: insets.top }]}>
-        <View style={styles.headerCenter}>
-          <Text style={styles.headerTitle} numberOfLines={1}>
-            {eventTitle || date.venue.name}
-          </Text>
-          <Text style={styles.headerSubtitle}>
-            {dayjs(date.date).format('D MMMM YYYY')}
-            {date.time ? `, ${date.time}` : ''}
-          </Text>
-        </View>
-      </View>
-
+      <NativeBookingHeader
+        date={date}
+        eventTitle={eventTitle}
+        onBack={() => navigation.goBack()}
+        snapAnim={snapAnim}
+      />
       {loading ? (
         <View style={styles.center}>
           <ActivityIndicator size="large" color="#703EFF" />
@@ -728,11 +639,19 @@ const renderSortButton = () => (
           </TouchableOpacity>
         </View>
       ) : (
-        <View style={styles.content}>
+        <View
+          style={styles.content}
+          onLayout={(e) => {
+            setContentAreaHeight(e.nativeEvent.layout.height);
+          }}
+        >
           {/* Floorplan fills the screen behind the drawer */}
           <View style={styles.floorplanBg}>
             {(floorplan || seatOverview || floorplanImageUrl) && (
-              <View style={styles.floorplanWrapper}>
+              <View
+                style={styles.floorplanWrapper}
+                onLayout={(e) => setFloorplanRenderedHeight(e.nativeEvent.layout.height)}
+              >
                 {renderFloorplanImage()}
                 {renderFloorplan()}
                 {renderSeatOverview()}
@@ -741,172 +660,159 @@ const renderSortButton = () => (
           </View>
 
           {/* Custom drawer — overlays floorplan, anchored to bottom */}
-          <View style={styles.drawer}>
-              {/* Peek section: drag handle — always visible */}
-              <View style={styles.peekSection} {...panResponder.panHandlers}>
-                <TouchableOpacity
-                  onPress={toggleDrawer}
-                  activeOpacity={0.8}
-                  style={styles.handleRow}
-                >
-                  <View style={styles.handle} />
-                </TouchableOpacity>
-              </View>
-              {renderSortButton()}
-
-              {/* Scrollable offer list — collapses when drawer is closed */}
-              <RNAnimated.View style={{ maxHeight: contentMaxHeight, overflow: 'hidden' }}>
-              <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
-                {isNonNumbered ? (
-                  offers.length === 0 ? (
-                    <View style={styles.emptyOffers}>
-                      <Text style={styles.emptyText}>Δεν υπάρχουν διαθέσιμα εισιτήρια.</Text>
-                    </View>
-                  ) : (
-                    offers.map((offer) => {
-                      const qty = quantities[offer.key] ?? 0;
-                      const atMax = totalQty >= maxQuantity;
-                      const isSoldOut = offer.discount.isSoldOut;
-                      return (
-                        <View key={offer.key} style={styles.offerRow}>
-                          {renderOfferThumbnail(offer)}
-                          <View style={styles.offerInfo}>
-                            <Text style={styles.offerSectionName}>{offer.zone.name}</Text>
-                            {offer.zoneSection.name !== offer.zone.name && (
-                              <Text style={styles.offerSubtitle}>{offer.zoneSection.name}</Text>
-                            )}
-                            <View style={styles.offerPriceRow}>
-                              <Text style={styles.offerPriceInline}>
-                                {offer.price > 0
-                                  ? `${offer.price.toFixed(0)}${availability?.currencySymbol ?? '€'}`
-                                  : 'Δωρεάν'}
-                              </Text>
-                              {/* {renderAvailabilityBadge(offer.zoneSection.availableSeats, isSoldOut)} */}
-                            </View>
-                          </View>
-                          <View style={styles.stepper}>
-                            <TouchableOpacity
-                              style={[styles.stepBtn, (qty === 0 || isSoldOut) && styles.stepBtnDisabled]}
-                              onPress={() =>
-                                setQuantities((prev) => ({
-                                  ...prev,
-                                  [offer.key]: Math.max(0, (prev[offer.key] ?? 0) - 1),
-                                }))
-                              }
-                              disabled={qty === 0 || isSoldOut}
-                            >
-                              <Text
-                                style={[styles.stepBtnText, (qty === 0 || isSoldOut) && styles.stepBtnTextDisabled]}
-                              >
-                                −
-                              </Text>
-                            </TouchableOpacity>
-                            <Text style={styles.quantityValue}>{qty}</Text>
-                            <TouchableOpacity
-                              style={[styles.stepBtn, (atMax || isSoldOut) && styles.stepBtnDisabled]}
-                              onPress={() =>
-                                setQuantities((prev) => ({ ...prev, [offer.key]: (prev[offer.key] ?? 0) + 1 }))
-                              }
-                              disabled={atMax || isSoldOut}
-                            >
-                              <Text style={[styles.stepBtnText, (atMax || isSoldOut) && styles.stepBtnTextDisabled]}>
-                                +
-                              </Text>
-                            </TouchableOpacity>
-                          </View>
-                        </View>
-                      );
-                    })
-                  )
-                ) : offers.length === 0 ? (
-                  <View style={styles.emptyOffers}>
-                    <Text style={styles.emptyText}>
-                      Δεν υπάρχουν διαθέσιμες θέσεις για {quantity} {quantity === 1 ? 'εισιτήριο' : 'εισιτήρια'}.
-                    </Text>
-                  </View>
-                ) : (
-                  offers.map((offer) => {
-                    const isSoldOut = offer.discount.isSoldOut;
-                    return (
-                      <TouchableOpacity
-                        key={offer.key}
-                        style={styles.offerRow}
-                        onPress={() => (floorplan ? handleOfferTap(offer) : undefined)}
-                        disabled={reserving || isSoldOut}
-                        activeOpacity={floorplan ? 0.7 : 1}
-                      >
-                        {renderOfferThumbnail(offer)}
-                        <View style={styles.offerInfo}>
-                          <Text style={[styles.offerSectionName, isSoldOut && styles.textDisabled]}>
-                            {offer.section.name}
-                          </Text>
-                          <Text style={[styles.offerSubtitle, isSoldOut && styles.textDisabled]}>
-                            {offer.zone.name}
-                          </Text>
-                        </View>
-                        <View style={styles.offerRight}>
-                          <Text style={[styles.offerPrice, isSoldOut && styles.textDisabled]}>
+          <SnapDrawer
+            snapAnim={snapAnim}
+            contentAreaHeight={contentAreaHeight}
+            floorplanRenderedHeight={floorplanRenderedHeight}
+            insetBottom={insets.bottom}
+            stickyContent={renderSortButton()}
+          >
+            {isNonNumbered ? (
+              offers.length === 0 ? (
+                <View style={styles.emptyOffers}>
+                  <Text style={styles.emptyText}>Δεν υπάρχουν διαθέσιμα εισιτήρια.</Text>
+                </View>
+              ) : (
+                offers.map((offer) => {
+                  const qty = quantities[offer.key] ?? 0;
+                  const atMax = totalQty >= maxQuantity;
+                  const isSoldOut = offer.discount.isSoldOut;
+                  return (
+                    <View key={offer.key} style={styles.offerRow}>
+                      {renderOfferThumbnail(offer)}
+                      <View style={styles.offerInfo}>
+                        <Text style={styles.offerSectionName}>{offer.zone.name}</Text>
+                        {offer.zoneSection.name !== offer.zone.name && (
+                          <Text style={styles.offerSubtitle}>{offer.zoneSection.name}</Text>
+                        )}
+                        <View style={styles.offerPriceRow}>
+                          <Text style={styles.offerPriceInline}>
                             {offer.price > 0
                               ? `${offer.price.toFixed(0)}${availability?.currencySymbol ?? '€'}`
                               : 'Δωρεάν'}
                           </Text>
+                          {/* {renderAvailabilityBadge(offer.zoneSection.availableSeats, isSoldOut)} */}
                         </View>
-                      </TouchableOpacity>
-                    );
-                  })
-                )}
-                <View style={{ height: insets.bottom + 90 }} />
-              </ScrollView>
-              </RNAnimated.View>
-          </View>
+                      </View>
+                      <View style={styles.stepper}>
+                        <TouchableOpacity
+                          style={[styles.stepBtn, (qty === 0 || isSoldOut) && styles.stepBtnDisabled]}
+                          onPress={() =>
+                            setQuantities((prev) => ({
+                              ...prev,
+                              [offer.key]: Math.max(0, (prev[offer.key] ?? 0) - 1),
+                            }))
+                          }
+                          disabled={qty === 0 || isSoldOut}
+                        >
+                          <Text
+                            style={[styles.stepBtnText, (qty === 0 || isSoldOut) && styles.stepBtnTextDisabled]}
+                          >
+                            −
+                          </Text>
+                        </TouchableOpacity>
+                        <Text style={styles.quantityValue}>{qty}</Text>
+                        <TouchableOpacity
+                          style={[styles.stepBtn, (atMax || isSoldOut) && styles.stepBtnDisabled]}
+                          onPress={() =>
+                            setQuantities((prev) => ({ ...prev, [offer.key]: (prev[offer.key] ?? 0) + 1 }))
+                          }
+                          disabled={atMax || isSoldOut}
+                        >
+                          <Text style={[styles.stepBtnText, (atMax || isSoldOut) && styles.stepBtnTextDisabled]}>
+                            +
+                          </Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  );
+                })
+              )
+            ) : offers.length === 0 ? (
+              <View style={styles.emptyOffers}>
+                <Text style={styles.emptyText}>
+                  Δεν υπάρχουν διαθέσιμες θέσεις για {quantity} {quantity === 1 ? 'εισιτήριο' : 'εισιτήρια'}.
+                </Text>
+              </View>
+            ) : (
+              offers.map((offer) => {
+                const isSoldOut = offer.discount.isSoldOut;
+                return (
+                  <TouchableOpacity
+                    key={offer.key}
+                    style={styles.offerRow}
+                    onPress={() => (floorplan ? handleOfferTap(offer) : undefined)}
+                    disabled={reserving || isSoldOut}
+                    activeOpacity={floorplan ? 0.7 : 1}
+                  >
+                    {renderOfferThumbnail(offer)}
+                    <View style={styles.offerInfo}>
+                      <Text style={[styles.offerSectionName, isSoldOut && styles.textDisabled]}>
+                        {offer.section.name}
+                      </Text>
+                      <Text style={[styles.offerSubtitle, isSoldOut && styles.textDisabled]}>
+                        {offer.zone.name}
+                      </Text>
+                    </View>
+                    <View style={styles.offerRight}>
+                      <Text style={[styles.offerPrice, isSoldOut && styles.textDisabled]}>
+                        {offer.price > 0
+                          ? `${offer.price.toFixed(0)}${availability?.currencySymbol ?? '€'}`
+                          : 'Δωρεάν'}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                );
+              })
+            )}
+          </SnapDrawer>
 
           {/* Footer — absolutely pinned to bottom of screen */}
           {(isNonNumbered || seatOverview) && !floorplan && (
-              <View
-                style={[
-                  styles.footer,
-                  { paddingBottom: insets.bottom + 12, position: 'absolute', bottom: 0, left: 0, right: 0 },
-                ]}
-              >
-                <View style={styles.footerSummary}>
-                  {(seatOverview ? selectedSeatIds.size : totalQty) > 0 ? (
-                    <>
-                      <Text style={styles.footerQty}>
-                        {seatOverview ? selectedSeatIds.size : totalQty}{' '}
-                        {(seatOverview ? selectedSeatIds.size : totalQty) === 1 ? 'εισιτήριο' : 'εισιτήρια'}
+            <View
+              style={[
+                styles.footer,
+                { paddingBottom: insets.bottom + 12, position: 'absolute', bottom: 0, left: 0, right: 0 },
+              ]}
+            >
+              <View style={styles.footerSummary}>
+                {(seatOverview ? selectedSeatIds.size : totalQty) > 0 ? (
+                  <>
+                    <Text style={styles.footerQty}>
+                      {seatOverview ? selectedSeatIds.size : totalQty}{' '}
+                      {(seatOverview ? selectedSeatIds.size : totalQty) === 1 ? 'εισιτήριο' : 'εισιτήρια'}
+                    </Text>
+                    {totalPrice > 0 && (
+                      <Text style={styles.footerPrice}>
+                        {totalPrice.toFixed(2)}
+                        {availability?.currencySymbol ?? '€'}
                       </Text>
-                      {totalPrice > 0 && (
-                        <Text style={styles.footerPrice}>
-                          {totalPrice.toFixed(2)}
-                          {availability?.currencySymbol ?? '€'}
-                        </Text>
-                      )}
-                    </>
-                  ) : (
-                    <Text style={styles.footerHint}>Επιλέξτε εισιτήρια</Text>
-                  )}
-                </View>
-                <TouchableOpacity
-                  style={[
-                    styles.ctaBtn,
-                    (reserving || (seatOverview ? selectedSeatIds.size === 0 : totalQty === 0)) &&
-                      styles.ctaBtnDisabled,
-                  ]}
-                  onPress={seatOverview ? handleSubmitOverview : handleSubmitNonNumbered}
-                  disabled={reserving || (seatOverview ? selectedSeatIds.size === 0 : totalQty === 0)}
-                  activeOpacity={0.8}
-                >
-                  {reserving ? (
-                    <ActivityIndicator size="small" color="#fff" />
-                  ) : (
-                    <Text style={styles.ctaBtnText}>Συνέχεια</Text>
-                  )}
-                </TouchableOpacity>
+                    )}
+                  </>
+                ) : (
+                  <Text style={styles.footerHint}>Επιλέξτε εισιτήρια</Text>
+                )}
               </View>
-            )}
+              <TouchableOpacity
+                style={[
+                  styles.ctaBtn,
+                  (reserving || (seatOverview ? selectedSeatIds.size === 0 : totalQty === 0)) && styles.ctaBtnDisabled,
+                ]}
+                onPress={seatOverview ? handleSubmitOverview : handleSubmitNonNumbered}
+                disabled={reserving || (seatOverview ? selectedSeatIds.size === 0 : totalQty === 0)}
+                activeOpacity={0.8}
+              >
+                {reserving ? (
+                  <ActivityIndicator size="small" color="#fff" />
+                ) : (
+                  <Text style={styles.ctaBtnText}>Συνέχεια</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
       )}
-    </View>
+    </RNAnimated.View>
   );
 };
 
@@ -917,26 +823,7 @@ const TEXT_SECONDARY = Theme.colors.grey[800];
 const TEXT_MUTED = Theme.colors.grey[600];
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: Theme.colors.grey[200] },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: Theme.colors.grey[700],
-    backgroundColor: Theme.colors.white,
-  },
-  headerCenter: { flex: 1, alignItems: 'center' },
-  headerTitle: {
-    fontSize: Theme.fonts.fontSize.body2,
-    fontFamily: Theme.fonts.fontFamily.semibold,
-    color: Theme.colors.darkBlue[900],
-    textAlign: 'center',
-  },
-  headerSubtitle: { fontSize: Theme.fonts.fontSize.caption, color: Theme.colors.grey[800] },
-  scroll: { flex: 1 },
+  root: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   errorText: { fontSize: 15, color: TEXT_SECONDARY, textAlign: 'center', marginBottom: 16 },
   retryBtn: { backgroundColor: PURPLE, paddingHorizontal: 24, paddingVertical: 12, borderRadius: 8 },
@@ -962,100 +849,9 @@ const styles = StyleSheet.create({
   },
   stageLabel: { fontSize: 9, fontFamily: Theme.fonts.fontFamily.semibold, color: Theme.colors.white },
 
-  // Tabs row (numbered events)
-  tabsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: BORDER,
-    gap: 8,
-  },
-  tabs: {
-    flex: 1,
-    flexDirection: 'row',
-    borderWidth: 1,
-    borderColor: '#DCDDE1',
-    borderRadius: 6,
-    padding: 2,
-    gap: 2,
-  },
   content: { flex: 1 },
   // Floorplan background (fills screen behind drawer)
   floorplanBg: { flex: 1 },
-
-  // Custom drawer
-  drawerWrapper: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
-  drawer: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    maxHeight: '75%',
-    backgroundColor: Theme.colors.white,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 8,
-  },
-  peekSection: {
-    paddingBottom: 4,
-  },
-  handleRow: {
-    alignItems: 'center',
-    paddingVertical: 10,
-  },
-  handle: {
-    width: 36,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: '#DCDDE1',
-  },
-
-  // Tabs
-  tabActive: { backgroundColor: '#F3EFFF' },
-  tabText: { fontSize: 12, color: TEXT_SECONDARY },
-  tabTextActive: { fontFamily: Theme.fonts.fontFamily.semibold, color: PURPLE },
-  tabBadge: {
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: PURPLE,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 5,
-  },
-  tabBadgeText: { fontSize: 11, fontFamily: Theme.fonts.fontFamily.semibold, color: '#fff' },
-
-  tab: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 5,
-    borderRadius: 4,
-    gap: 6,
-  },
-  // Controls (non-numbered sort row)
-  controls: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: BORDER,
-  },
 
   // Sort button
   sortBtn: {
@@ -1100,25 +896,12 @@ const styles = StyleSheet.create({
   offerPriceRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
   offerPriceInline: { fontSize: 13, fontFamily: Theme.fonts.fontFamily.semibold, color: TEXT_PRIMARY },
   offerRight: { alignItems: 'flex-end', gap: 6 },
-  offerPrice: { fontSize: Theme.fonts.fontSize.body2, fontFamily: Theme.fonts.fontFamily.semibold, color: TEXT_PRIMARY },
+  offerPrice: {
+    fontSize: Theme.fonts.fontSize.body2,
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    color: TEXT_PRIMARY,
+  },
   textDisabled: { color: TEXT_MUTED },
-
-  // Availability badges
-  fewSeatsBadge: {
-    backgroundColor: Theme.colors.orange[500],
-    borderRadius: 4,
-    paddingHorizontal: 6,
-    paddingVertical: 3,
-  },
-  fewSeatsText: { fontSize: 11, fontFamily: '700', color: '#fff' },
-  soldOutBadge: {
-    backgroundColor: Theme.colors.red[500],
-    borderRadius: 4,
-    paddingHorizontal: 6,
-    paddingVertical: 3,
-  },
-  soldOutText: { fontSize: 11, fontFamily: '700', color: '#fff' },
-  autoSelectText: { fontSize: 12, fontFamily: Theme.fonts.fontFamily.semibold, color: PURPLE },
 
   // Stepper (non-numbered)
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -1135,9 +918,6 @@ const styles = StyleSheet.create({
   stepBtnText: { fontSize: 16, color: PURPLE, lineHeight: 20 },
   stepBtnTextDisabled: { color: TEXT_MUTED },
   quantityValue: { fontSize: 15, fontFamily: '700', color: TEXT_PRIMARY, minWidth: 20, textAlign: 'center' },
-
-  // Remove seat
-  removeSeatText: { fontSize: 16, color: TEXT_MUTED, padding: 4 },
 
   // Empty
   emptyOffers: { padding: 32, alignItems: 'center' },
@@ -1169,15 +949,6 @@ const styles = StyleSheet.create({
   ctaBtnDisabled: { backgroundColor: '#C9C3DE' },
   ctaBtnText: { fontSize: 14, fontFamily: Theme.fonts.fontFamily.semibold, color: '#fff' },
 
-  // Reserving overlay (kept for potential future use)
-  reservingOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.55)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 12,
-  },
-  reservingText: { color: Theme.colors.white, fontSize: 15, fontFamily: Theme.fonts.fontFamily.semibold },
 });
 
 export default SectionPickerScreen;
