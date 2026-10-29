@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useImperativeHandle, useRef, forwardRef } from 'react';
 import {
   View,
   StyleSheet,
@@ -10,120 +10,163 @@ import {
 import { Theme } from '@theme';
 
 type Props = {
-  /** Shared with NativeBookingHeader + root background — visual styles only, never setValue'd during drag */
+  /** Shared with NativeBookingHeader + root background — visual styles only */
   snapAnim: RNAnimated.Value;
   contentAreaHeight: number;
   floorplanRenderedHeight: number;
   insetBottom: number;
+  /**
+   * Natural (resting) height of the drawer in pixels.
+   * When omitted, falls back to `contentAreaHeight - floorplanRenderedHeight - 24`.
+   * Changing this prop animates the drawer to the new height.
+   */
+  naturalHeight?: number;
+  /** When true, drag gestures are ignored and the drawer stays at naturalHeight */
+  locked?: boolean;
   /** Rendered above the ScrollView (e.g. sort button) */
   stickyContent?: React.ReactNode;
+  /** Optional external Animated.Value that will mirror the internal drawer height */
+  heightAnim?: RNAnimated.Value;
   children: React.ReactNode;
+};
+
+export type SnapDrawerHandle = {
+  animateTo: (h: number) => void;
 };
 
 const SNAP_SPRING   = { useNativeDriver: false, damping: 18, stiffness: 150 } as const;
 const NORMAL_SPRING = { useNativeDriver: false, damping: 20, stiffness: 180 } as const;
 
-const SnapDrawer: React.FC<Props> = ({
+const SnapDrawer = forwardRef<SnapDrawerHandle, Props>(({
   snapAnim,
   contentAreaHeight,
   floorplanRenderedHeight,
   insetBottom,
+  naturalHeight,
+  locked = false,
   stickyContent,
+  heightAnim,
   children,
-}) => {
-  const contentMaxHeight  = useRef(new RNAnimated.Value(500)).current;
-  const drawerFraction    = useRef(new RNAnimated.Value(0)).current;
-  const drawerFractionRef = useRef(0);
-  const isSnappedRef      = useRef(false);
-  const isExpandedRef     = useRef(true);
+}, ref) => {
   const contentAreaHeightRef = useRef(contentAreaHeight);
-
-  // Keep refs in sync with latest prop/animated values
   useEffect(() => { contentAreaHeightRef.current = contentAreaHeight; }, [contentAreaHeight]);
 
-  useEffect(() => {
-    const id = drawerFraction.addListener(({ value }) => { drawerFractionRef.current = value; });
-    return () => drawerFraction.removeListener(id);
-  }, [drawerFraction]);
+  const fallbackH = () =>
+    floorplanRenderedHeight > 0
+      ? contentAreaHeightRef.current - floorplanRenderedHeight - 24
+      : contentAreaHeightRef.current * 0.6;
 
-  const SNAP_DIST = () => Math.max(contentAreaHeightRef.current * 0.25, 120);
+  const initialH = naturalHeight ?? fallbackH();
+
+  const drawerHeight    = useRef(new RNAnimated.Value(initialH)).current;
+  const drawerHeightRef = useRef(initialH);
+  const naturalHRef     = useRef(initialH);
+  const isSnappedRef    = useRef(false);
+  const hasSettledRef   = useRef(initialH > 0);
+  const gestureStartH   = useRef(0);
+  const lockedRef       = useRef(locked);
+  useEffect(() => { lockedRef.current = locked; }, [locked]);
+
+  useEffect(() => {
+    const id = drawerHeight.addListener(({ value }) => {
+      drawerHeightRef.current = value;
+      heightAnim?.setValue(value);
+    });
+    return () => drawerHeight.removeListener(id);
+  }, [drawerHeight, heightAnim]);
+
+  useImperativeHandle(ref, () => ({
+    animateTo: (h: number) => {
+      naturalHRef.current = h;
+      isSnappedRef.current = false;
+      RNAnimated.parallel([
+        RNAnimated.timing(drawerHeight, { toValue: h, duration: 150, useNativeDriver: false }),
+        RNAnimated.timing(snapAnim,     { toValue: 0, duration: 150, useNativeDriver: false }),
+      ]).start();
+    },
+  }), [drawerHeight, snapAnim]);
+
+  // Animate to the new natural height whenever it changes
+  useEffect(() => {
+    const h = naturalHeight ?? fallbackH();
+    if (Math.abs(h - naturalHRef.current) > 4) {
+      const collapsing = h < naturalHRef.current;
+      naturalHRef.current = h;
+      isSnappedRef.current = false;
+      if (!hasSettledRef.current) {
+        // First real layout — snap without animation
+        hasSettledRef.current = true;
+        drawerHeight.setValue(h);
+      } else if (collapsing) {
+        RNAnimated.parallel([
+          RNAnimated.timing(drawerHeight, { toValue: h, duration: 150, useNativeDriver: false }),
+          RNAnimated.timing(snapAnim,     { toValue: 0, duration: 150, useNativeDriver: false }),
+        ]).start();
+      } else {
+        RNAnimated.parallel([
+          RNAnimated.spring(drawerHeight, { toValue: h, ...NORMAL_SPRING }),
+          RNAnimated.spring(snapAnim,     { toValue: 0, ...NORMAL_SPRING }),
+        ]).start();
+      }
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [naturalHeight, contentAreaHeight, floorplanRenderedHeight]);
 
   const panResponder = useRef(
     PanResponder.create({
       onMoveShouldSetPanResponder: (_, g) =>
-        Math.abs(g.dy) > 4 && Math.abs(g.dy) > Math.abs(g.dx),
+        !lockedRef.current && Math.abs(g.dy) > 4 && Math.abs(g.dy) > Math.abs(g.dx),
 
       onPanResponderGrant: () => {
+        gestureStartH.current = drawerHeightRef.current;
+        drawerHeight.stopAnimation();
         snapAnim.stopAnimation();
-        drawerFraction.stopAnimation();
-        contentMaxHeight.stopAnimation();
       },
 
       onPanResponderMove: (_, g) => {
-        const dist = SNAP_DIST();
-        if (isSnappedRef.current) {
-          const v = Math.min(1, Math.max(0, 1 - g.dy / dist));
-          drawerFraction.setValue(v);
-          contentMaxHeight.setValue(500 + v * 1500);
-        } else if (isExpandedRef.current) {
-          const v = Math.min(1, Math.max(0, -g.dy / dist));
-          drawerFraction.setValue(v);
-          contentMaxHeight.setValue(500 + v * 1500);
-        }
+        const maxH = contentAreaHeightRef.current;
+        const minH = naturalHRef.current;
+        const newH = Math.min(maxH, Math.max(minH, gestureStartH.current - g.dy));
+        drawerHeight.setValue(newH);
+        const fraction = maxH > minH ? (newH - minH) / (maxH - minH) : 0;
+        snapAnim.setValue(Math.min(1, Math.max(0, fraction)));
       },
 
       onPanResponderRelease: (_, g) => {
-        // Sync snapAnim to current drawerFraction so both springs start from same point
-        snapAnim.setValue(drawerFractionRef.current);
+        const maxH = contentAreaHeightRef.current;
+        const naturalH = naturalHRef.current;
 
         if (isSnappedRef.current) {
           if (g.vy > 0.5 || g.dy > 60) {
             isSnappedRef.current = false;
             RNAnimated.parallel([
-              RNAnimated.spring(snapAnim,        { toValue: 0, ...SNAP_SPRING }),
-              RNAnimated.spring(drawerFraction,  { toValue: 0, ...SNAP_SPRING }),
-              RNAnimated.spring(contentMaxHeight,{ toValue: 500, ...SNAP_SPRING }),
+              RNAnimated.spring(drawerHeight, { toValue: naturalH, ...SNAP_SPRING }),
+              RNAnimated.spring(snapAnim,     { toValue: 0, ...SNAP_SPRING }),
             ]).start();
           } else {
             RNAnimated.parallel([
-              RNAnimated.spring(snapAnim,        { toValue: 1, ...SNAP_SPRING }),
-              RNAnimated.spring(drawerFraction,  { toValue: 1, ...SNAP_SPRING }),
-              RNAnimated.spring(contentMaxHeight,{ toValue: 2000, ...SNAP_SPRING }),
+              RNAnimated.spring(drawerHeight, { toValue: maxH, ...SNAP_SPRING }),
+              RNAnimated.spring(snapAnim,     { toValue: 1, ...SNAP_SPRING }),
             ]).start();
           }
           return;
         }
 
-        if (!isExpandedRef.current) {
-          if (g.vy < -0.5 || g.dy < -60) {
-            isExpandedRef.current = true;
-            RNAnimated.spring(contentMaxHeight, { toValue: 500, ...NORMAL_SPRING }).start();
-          }
-          return;
-        }
-
-        // expanded, not snapped
         if (g.vy < -0.5 || g.dy < -60) {
           isSnappedRef.current = true;
-          isExpandedRef.current = true;
           RNAnimated.parallel([
-            RNAnimated.spring(snapAnim,        { toValue: 1, ...SNAP_SPRING }),
-            RNAnimated.spring(drawerFraction,  { toValue: 1, ...SNAP_SPRING }),
-            RNAnimated.spring(contentMaxHeight,{ toValue: 2000, ...SNAP_SPRING }),
+            RNAnimated.spring(drawerHeight, { toValue: maxH, ...SNAP_SPRING }),
+            RNAnimated.spring(snapAnim,     { toValue: 1, ...SNAP_SPRING }),
           ]).start();
-        } else if (g.vy > 0.5 || g.dy > 60) {
-          isExpandedRef.current = false;
-          RNAnimated.spring(contentMaxHeight, { toValue: 0, ...NORMAL_SPRING }).start();
         } else {
-          RNAnimated.spring(contentMaxHeight, { toValue: 500, ...NORMAL_SPRING }).start();
+          RNAnimated.parallel([
+            RNAnimated.spring(drawerHeight, { toValue: naturalH, ...NORMAL_SPRING }),
+            RNAnimated.spring(snapAnim,     { toValue: 0, ...NORMAL_SPRING }),
+          ]).start();
         }
       },
     }),
   ).current;
-
-  const defaultH = floorplanRenderedHeight > 0
-    ? contentAreaHeight - floorplanRenderedHeight - 24
-    : contentAreaHeight * 0.6;
 
   return (
     <RNAnimated.View
@@ -136,31 +179,26 @@ const SnapDrawer: React.FC<Props> = ({
           elevation:            snapAnim.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }),
           borderTopWidth:       snapAnim.interpolate({ inputRange: [0, 0.8, 1], outputRange: [0, 0, 1] }),
           borderTopColor: Theme.colors.grey[600],
-          ...(contentAreaHeight > 0
-            ? {
-                height: drawerFraction.interpolate({
-                  inputRange:  [0, 1],
-                  outputRange: [defaultH, contentAreaHeight],
-                }),
-              }
-            : { height: '60%' }),
+          height: drawerHeight,
         },
       ]}
     >
-      {/* Invisible drag zone — captures vertical swipes without a visible handle */}
+      {/* Invisible drag zone */}
       <View style={styles.dragZone} {...panResponder.panHandlers} />
 
       {stickyContent}
 
-      <RNAnimated.View style={{ flex: 1, maxHeight: contentMaxHeight }}>
-        <ScrollView style={{ flex: 1 }} bounces={false} showsVerticalScrollIndicator={false}>
-          {children}
-          <View style={{ height: insetBottom + 90 }} />
-        </ScrollView>
-      </RNAnimated.View>
+      <ScrollView
+        style={{ flex: 1 }}
+        bounces={false}
+        showsVerticalScrollIndicator={false}
+      >
+        {children}
+        <View style={{ height: insetBottom + 90 }} />
+      </ScrollView>
     </RNAnimated.View>
   );
-};
+});
 
 const styles = StyleSheet.create({
   drawer: {
@@ -169,7 +207,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     backgroundColor: Theme.colors.white,
-    shadowColor: '#000',
+    shadowColor: Theme.colors.black,
     shadowOffset: { width: 0, height: -4 },
     shadowRadius: 8,
   },

@@ -151,6 +151,7 @@ export const Theme = {
       body2: 16,
       caption: 14,
       overline: 12,
+      badge: 9
     },
   },
 };

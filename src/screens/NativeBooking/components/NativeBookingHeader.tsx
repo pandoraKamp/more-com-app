@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Animated, TouchableOpacity } from 'react-native
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import dayjs from 'dayjs';
 import { useT } from '@transifex/react';
+import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
 import { IconButton } from '@components/buttons';
 import Spacer from '@components/Spacer';
@@ -13,17 +14,20 @@ import EventDateSelectionSheet from './EventDateSelectionSheet';
 import { Theme } from '@theme';
 import type { MappedEventDate } from '../../../api/getEventDetails';
 
+const BONE = Theme.colors.grey[600];
+
 type Props = {
   date: MappedEventDate;
   eventTitle: string;
   onBack: () => void;
   snapAnim?: Animated.Value;
+  loading?: boolean;
 };
 
 // Fallback so interpolations work even without snapAnim (e.g. SeatViewScreen)
 const ZERO = new Animated.Value(0);
 
-const NativeBookingHeader: React.FC<Props> = ({ date, eventTitle, onBack, snapAnim }) => {
+const NativeBookingHeader: React.FC<Props> = ({ date, eventTitle, onBack, snapAnim, loading = false }) => {
   const t = useT();
   const insets = useSafeAreaInsets();
   const infoSheetRef = useRef<BottomSheetRef>(null);
@@ -32,23 +36,23 @@ const NativeBookingHeader: React.FC<Props> = ({ date, eventTitle, onBack, snapAn
   const anim = snapAnim ?? ZERO;
 
   const title = eventTitle || date.venue.name;
-  const subtitle = `${dayjs(date.date).format('D MMMM YYYY')}${date.time ? `, ${date.time}` : ''}`;
+  const subtitle = `${dayjs(date.date).format('D MMM YYYY')}${date.time ? `, ${date.time}` : ''}`;
 
   // ─── Header container ─────────────────────────────────────────────────────
   // Only horizontal layout + visual properties animate — vertical position is fixed
   const headerMarginH = anim.interpolate({ inputRange: [0, 1], outputRange: [16, 0] });
-  const headerRadius  = anim.interpolate({ inputRange: [0, 1], outputRange: [24, 0] });
-  const headerShadow  = anim.interpolate({ inputRange: [0, 1], outputRange: [0.15, 0] });
-  const headerElev    = anim.interpolate({ inputRange: [0, 1], outputRange: [4, 0] });
+  const headerRadius = anim.interpolate({ inputRange: [0, 1], outputRange: [24, 0] });
+  const headerShadow = anim.interpolate({ inputRange: [0, 1], outputRange: [0.15, 0] });
+  const headerElev = anim.interpolate({ inputRange: [0, 1], outputRange: [4, 0] });
 
   // ─── Title cross-fade (simultaneous so there's no empty gap) ─────────────
-  const leftTitleOpacity   = anim.interpolate({ inputRange: [0, 0.45], outputRange: [1, 0], extrapolate: 'clamp' });
+  const leftTitleOpacity = anim.interpolate({ inputRange: [0, 0.45], outputRange: [1, 0], extrapolate: 'clamp' });
   const centerTitleOpacity = anim.interpolate({ inputRange: [0.45, 0.9], outputRange: [0, 1], extrapolate: 'clamp' });
 
   // ─── Pills ────────────────────────────────────────────────────────────────
   const pillShadowOpacity = anim.interpolate({ inputRange: [0, 1], outputRange: [0.15, 0] });
-  const pillElevation     = anim.interpolate({ inputRange: [0, 1], outputRange: [4, 0] });
-  const pillBorderWidth   = anim.interpolate({ inputRange: [0, 0.8, 1], outputRange: [0, 0, 1] });
+  const pillElevation = anim.interpolate({ inputRange: [0, 1], outputRange: [4, 0] });
+  const pillBorderWidth = anim.interpolate({ inputRange: [0, 0.8, 1], outputRange: [0, 0, 1] });
 
   // ─── Right-side divider ───────────────────────────────────────────────────
   const dividerOpacity = anim.interpolate({ inputRange: [0, 0.4, 1], outputRange: [1, 0, 0] });
@@ -68,46 +72,115 @@ const NativeBookingHeader: React.FC<Props> = ({ date, eventTitle, onBack, snapAn
           },
         ]}
       >
-        {/* Left: back chevron + left-aligned title (fades out when snapped) */}
+        {/* Left: back chevron + title */}
         <View style={styles.left}>
           <IconButton name={'chevron-left'} size={24} onPress={onBack} color={Theme.colors.darkBlue[900]} />
-          <Animated.View style={[styles.leftTitleRow, { opacity: leftTitleOpacity }]}>
-            <Spacer spacing={12} horizontal />
-            <View style={styles.titleBlock}>
-              <Text style={styles.headerTitle} numberOfLines={1}>{title}</Text>
-              <Text style={styles.headerSubtitle} numberOfLines={1}>{subtitle}</Text>
+          {loading ? (
+            <View style={styles.skeletonTitleBlock}>
+              <SkeletonContent
+                isLoading
+                boneColor={BONE}
+                layout={[{ key: 'st', width: 177, height: 14, borderRadius: 4 }]}
+              />
+              <SkeletonContent
+                isLoading
+                boneColor={BONE}
+                layout={[{ key: 'ss', width: 118, height: 12, borderRadius: 4 }]}
+                containerStyle={{ marginTop: 5 }}
+              />
             </View>
-          </Animated.View>
+          ) : (
+            <Animated.View style={[styles.leftTitleRow, { opacity: leftTitleOpacity }]}>
+              <Spacer spacing={12} horizontal />
+              <View style={styles.titleBlock}>
+                <Text style={styles.headerTitle} numberOfLines={1}>
+                  {title}
+                </Text>
+                <Text style={styles.headerSubtitle} numberOfLines={1}>
+                  {subtitle}
+                </Text>
+              </View>
+            </Animated.View>
+          )}
         </View>
 
         {/* Centered title — absolutely positioned, fades in when snapped */}
-        <Animated.View style={[styles.centeredTitle, { opacity: centerTitleOpacity }]} pointerEvents="none">
-          <Text style={styles.headerTitle} numberOfLines={1}>{title}</Text>
-          <Text style={styles.headerSubtitle} numberOfLines={1}>{subtitle}</Text>
-        </Animated.View>
+        {!loading ? (
+          <Animated.View style={[styles.centeredTitle, { opacity: centerTitleOpacity }]} pointerEvents="none">
+            <Text style={styles.headerTitle} numberOfLines={1}>
+              {title}
+            </Text>
+            <Text style={styles.headerSubtitle} numberOfLines={1}>
+              {subtitle}
+            </Text>
+          </Animated.View>
+        ) : null}
 
-        {/* Right icons: divider fades out when snapped */}
+        {/* Right icons */}
         <View style={styles.actionsWrapper}>
-          <Animated.View style={[styles.divider, { opacity: dividerOpacity }]} />
-          <Spacer spacing={6} horizontal />
-          <IconButton name={'info'} size={24} onPress={() => infoSheetRef.current?.show()} color={Theme.colors.darkBlue[900]} />
-          <Spacer spacing={8} horizontal />
-          <IconButton name={'calendar'} size={24} onPress={() => dateSheetRef.current?.show()} color={Theme.colors.darkBlue[900]} />
+          {!loading ? (
+            <>
+              <Animated.View style={[styles.divider, { opacity: dividerOpacity }]} />
+              <Spacer spacing={6} horizontal />
+              <IconButton
+                name={'info'}
+                size={24}
+                onPress={() => infoSheetRef.current?.show()}
+                color={Theme.colors.darkBlue[900]}
+              />
+              <Spacer spacing={8} horizontal />
+              <IconButton
+                name={'calendar'}
+                size={24}
+                onPress={() => dateSheetRef.current?.show()}
+                color={Theme.colors.darkBlue[900]}
+              />
+            </>
+          ) : null}
         </View>
       </Animated.View>
 
-      {/* Pills — animated shadow→border as drawer snaps */}
+      {/* Pills */}
       <View style={styles.pillsRow}>
-        <Animated.View style={[styles.pillWrap, { shadowOpacity: pillShadowOpacity, elevation: pillElevation, borderWidth: pillBorderWidth }]}>
-          <TouchableOpacity style={styles.pill}>
-            <Text style={styles.pillText}>{t('Find my seats')}</Text>
-          </TouchableOpacity>
-        </Animated.View>
-        <Animated.View style={[styles.pillWrap, { shadowOpacity: pillShadowOpacity, elevation: pillElevation, borderWidth: pillBorderWidth }]}>
-          <TouchableOpacity style={styles.pill}>
-            <Text style={styles.pillText}>{t('Discount code')}</Text>
-          </TouchableOpacity>
-        </Animated.View>
+        {loading ? (
+          <>
+            <SkeletonContent
+              isLoading
+              boneColor={BONE}
+              layout={[{ key: 'sp1', width: 110, height: 32, borderRadius: 4 }]}
+              containerStyle={{ alignSelf: 'flex-start' }}
+            />
+            <SkeletonContent
+              isLoading
+              boneColor={BONE}
+              layout={[{ key: 'sp2', width: 110, height: 32, borderRadius: 4 }]}
+              containerStyle={{ alignSelf: 'flex-start' }}
+            />
+          </>
+        ) : (
+          <>
+            <Animated.View
+              style={[
+                styles.pillWrap,
+                { shadowOpacity: pillShadowOpacity, elevation: pillElevation, borderWidth: pillBorderWidth },
+              ]}
+            >
+              <TouchableOpacity style={styles.pill}>
+                <Text style={styles.pillText}>{t('Find my seats')}</Text>
+              </TouchableOpacity>
+            </Animated.View>
+            <Animated.View
+              style={[
+                styles.pillWrap,
+                { shadowOpacity: pillShadowOpacity, elevation: pillElevation, borderWidth: pillBorderWidth },
+              ]}
+            >
+              <TouchableOpacity style={styles.pill}>
+                <Text style={styles.pillText}>{t('Discount code')}</Text>
+              </TouchableOpacity>
+            </Animated.View>
+          </>
+        )}
       </View>
 
       <EventUsefulInfoSheet ref={infoSheetRef} />
@@ -193,6 +266,9 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.caption,
     fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.darkBlue[900],
+  },
+  skeletonTitleBlock: {
+    marginLeft: 12,
   },
 });
 

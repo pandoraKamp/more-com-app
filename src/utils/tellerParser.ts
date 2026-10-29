@@ -282,6 +282,12 @@ export interface OverviewSeat {
   status: 'available' | 'taken' | 'unavailable' | 'na';
   /** True for seats physically on the stage (section name contains "σκηνής"). */
   isOnStage: boolean;
+  /** Human-readable row label (e.g. "Σ03"), empty for unnumbered seats. */
+  rowLabel: string;
+  /** Human-readable seat label (e.g. "Θ09"), empty for unnumbered seats. */
+  seatLabel: string;
+  /** Section name from data-section attribute. */
+  sectionName: string;
 }
 
 export interface SeatOverview {
@@ -327,6 +333,8 @@ export function parseAllSeatsOverview(scriptBody: string): SeatOverview {
     const sectionName = extractAttr(attrs, 'data-section') ?? '';
     const isOnStage = sectionName.toLowerCase().includes('σκηνής') ||
       sectionName.toLowerCase().includes('σκηνη');
+    const rowLabel = extractAttr(attrs, 'data-row') ?? '';
+    const seatLabel = extractAttr(attrs, 'data-seat') ?? '';
 
     let seatId = 0;
     if (isNa) {
@@ -345,7 +353,7 @@ export function parseAllSeatsOverview(scriptBody: string): SeatOverview {
       else status = 'na';
     }
 
-    seats.push({ seatId, rowIndex, columnIndex, zoneId, status, isOnStage });
+    seats.push({ seatId, rowIndex, columnIndex, zoneId, status, isOnStage, rowLabel, seatLabel, sectionName });
     if (rowIndex > rowCount) rowCount = rowIndex;
     if (columnIndex > columnCount) columnCount = columnIndex;
   }
@@ -626,14 +634,14 @@ export function offersForFlatTheater(
     for (const zoneSection of zone.sections) {
       if (zoneSection.availableSeats < quantity) continue;
 
-      // Pick the cheapest available discount that fits the quantity
+      // Pick the priciest available discount that fits the quantity
       const discount = zoneSection.discounts
         .filter((d) =>
           !d.isSoldOut &&
           d.minQuantity <= quantity &&
           (d.maxQuantity === 0 || d.maxQuantity >= quantity),
         )
-        .sort((a, b) => a.price - b.price)[0];
+        .sort((a, b) => b.price - a.price)[0];
 
       if (!discount) continue;
 
