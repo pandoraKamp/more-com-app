@@ -59,7 +59,10 @@ const NativeBookingHeader: React.FC<Props> = ({ date, eventTitle, onBack, snapAn
   const dividerOpacity = anim.interpolate({ inputRange: [0, 0.4, 1], outputRange: [1, 0, 0] });
 
   return (
-    <View style={styles.absoluteWrapper} onLayout={onLayout ? (e) => onLayout(e.nativeEvent.layout.height) : undefined}>
+    <Animated.View
+      style={[styles.absoluteWrapper, { backgroundColor: anim.interpolate({ inputRange: [0, 1], outputRange: ['rgba(255,255,255,0)', Theme.colors.white] }) }]}
+      onLayout={onLayout ? (e) => onLayout(e.nativeEvent.layout.height) : undefined}
+    >
       {/* ─── Header bar ──────────────────────────────────────────────────── */}
       <Animated.View
         style={[
@@ -186,7 +189,7 @@ const NativeBookingHeader: React.FC<Props> = ({ date, eventTitle, onBack, snapAn
 
       <EventUsefulInfoSheet ref={infoSheetRef} />
       <EventDateSelectionSheet ref={dateSheetRef} />
-    </View>
+    </Animated.View>
   );
 };
 

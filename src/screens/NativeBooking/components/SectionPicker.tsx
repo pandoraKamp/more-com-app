@@ -152,6 +152,7 @@ const SectionPicker: React.FC<Props> = ({
         snapAnim={snapAnim}
         contentAreaHeight={contentAreaHeight}
         floorplanRenderedHeight={floorplanRenderedHeight}
+        headerHeight={headerHeight}
         insetBottom={insets.bottom}
         naturalHeight={drawerNaturalHeight}
         locked={!!selectedOffer}

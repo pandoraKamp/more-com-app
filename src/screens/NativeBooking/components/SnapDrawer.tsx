@@ -5,6 +5,7 @@ import {
   ScrollView,
   Animated as RNAnimated,
   PanResponder,
+  Easing,
 } from 'react-native';
 
 import { Theme } from '@theme';
@@ -14,6 +15,7 @@ type Props = {
   snapAnim: RNAnimated.Value;
   contentAreaHeight: number;
   floorplanRenderedHeight: number;
+  headerHeight: number;
   insetBottom: number;
   /**
    * Natural (resting) height of the drawer in pixels.
@@ -36,13 +38,20 @@ export type SnapDrawerHandle = {
   restore: () => void;
 };
 
-const SNAP_SPRING   = { useNativeDriver: false, damping: 18, stiffness: 150 } as const;
-const NORMAL_SPRING = { useNativeDriver: false, damping: 20, stiffness: 180 } as const;
+const EASE_SNAP   = Easing.out(Easing.cubic);
+const EASE_NORMAL = Easing.out(Easing.quad);
+
+const snapTiming = (anim: RNAnimated.Value, toValue: number, duration = 320) =>
+  RNAnimated.timing(anim, { toValue, duration, easing: EASE_SNAP, useNativeDriver: false });
+
+const normalTiming = (anim: RNAnimated.Value, toValue: number, duration = 260) =>
+  RNAnimated.timing(anim, { toValue, duration, easing: EASE_NORMAL, useNativeDriver: false });
 
 const SnapDrawer = forwardRef<SnapDrawerHandle, Props>(({
   snapAnim,
   contentAreaHeight,
   floorplanRenderedHeight,
+  headerHeight,
   insetBottom,
   naturalHeight,
   locked = false,
@@ -51,7 +60,11 @@ const SnapDrawer = forwardRef<SnapDrawerHandle, Props>(({
   children,
 }, ref) => {
   const contentAreaHeightRef = useRef(contentAreaHeight);
+  const headerHeightRef = useRef(headerHeight);
   useEffect(() => { contentAreaHeightRef.current = contentAreaHeight; }, [contentAreaHeight]);
+  useEffect(() => { headerHeightRef.current = headerHeight; }, [headerHeight]);
+
+  const maxDrawerH = () => contentAreaHeightRef.current - headerHeightRef.current;
 
   const fallbackH = () =>
     floorplanRenderedHeight > 0
@@ -100,8 +113,8 @@ const SnapDrawer = forwardRef<SnapDrawerHandle, Props>(({
       isSnappedRef.current = false;
       isCollapsedRef.current = false;
       RNAnimated.parallel([
-        RNAnimated.spring(drawerHeight, { toValue: naturalHRef.current, ...NORMAL_SPRING }),
-        RNAnimated.spring(snapAnim,     { toValue: 0, ...NORMAL_SPRING }),
+        normalTiming(drawerHeight, naturalHRef.current),
+        normalTiming(snapAnim, 0),
       ]).start();
     },
   }), [drawerHeight, snapAnim]);
@@ -125,8 +138,8 @@ const SnapDrawer = forwardRef<SnapDrawerHandle, Props>(({
         ]).start();
       } else {
         RNAnimated.parallel([
-          RNAnimated.spring(drawerHeight, { toValue: h, ...NORMAL_SPRING }),
-          RNAnimated.spring(snapAnim,     { toValue: 0, ...NORMAL_SPRING }),
+          normalTiming(drawerHeight, h),
+          normalTiming(snapAnim, 0),
         ]).start();
       }
     }
@@ -142,10 +155,11 @@ const SnapDrawer = forwardRef<SnapDrawerHandle, Props>(({
         gestureStartH.current = drawerHeightRef.current;
         drawerHeight.stopAnimation();
         snapAnim.stopAnimation();
+        console.log('[SnapDrawer] grant — startH:', drawerHeightRef.current, 'naturalH:', naturalHRef.current, 'maxH:', maxDrawerH());
       },
 
       onPanResponderMove: (_, g) => {
-        const maxH = contentAreaHeightRef.current;
+        const maxH = maxDrawerH();
         const minH = naturalHRef.current;
         const newH = Math.min(maxH, Math.max(minH, gestureStartH.current - g.dy));
         drawerHeight.setValue(newH);
@@ -154,35 +168,40 @@ const SnapDrawer = forwardRef<SnapDrawerHandle, Props>(({
       },
 
       onPanResponderRelease: (_, g) => {
-        const maxH = contentAreaHeightRef.current;
+        const maxH = maxDrawerH();
         const naturalH = naturalHRef.current;
+        console.log('[SnapDrawer] release — vy:', g.vy.toFixed(2), 'dy:', g.dy.toFixed(0), 'currentH:', drawerHeightRef.current.toFixed(0), 'naturalH:', naturalH.toFixed(0), 'maxH:', maxH.toFixed(0), 'isSnapped:', isSnappedRef.current);
 
         if (isSnappedRef.current) {
           if (g.vy > 0.5 || g.dy > 60) {
+            console.log('[SnapDrawer] → unsnap to naturalH:', naturalH);
             isSnappedRef.current = false;
             RNAnimated.parallel([
-              RNAnimated.spring(drawerHeight, { toValue: naturalH, ...SNAP_SPRING }),
-              RNAnimated.spring(snapAnim,     { toValue: 0, ...SNAP_SPRING }),
+              snapTiming(drawerHeight, naturalH),
+              snapTiming(snapAnim, 0),
             ]).start();
           } else {
+            console.log('[SnapDrawer] → stay snapped at maxH:', maxH);
             RNAnimated.parallel([
-              RNAnimated.spring(drawerHeight, { toValue: maxH, ...SNAP_SPRING }),
-              RNAnimated.spring(snapAnim,     { toValue: 1, ...SNAP_SPRING }),
+              snapTiming(drawerHeight, maxH),
+              snapTiming(snapAnim, 1),
             ]).start();
           }
           return;
         }
 
         if (g.vy < -0.5 || g.dy < -60) {
+          console.log('[SnapDrawer] → snap up to maxH:', maxH);
           isSnappedRef.current = true;
           RNAnimated.parallel([
-            RNAnimated.spring(drawerHeight, { toValue: maxH, ...SNAP_SPRING }),
-            RNAnimated.spring(snapAnim,     { toValue: 1, ...SNAP_SPRING }),
+            snapTiming(drawerHeight, maxH),
+            snapTiming(snapAnim, 1),
           ]).start();
         } else {
+          console.log('[SnapDrawer] → restore to naturalH:', naturalH);
           RNAnimated.parallel([
-            RNAnimated.spring(drawerHeight, { toValue: naturalH, ...NORMAL_SPRING }),
-            RNAnimated.spring(snapAnim,     { toValue: 0, ...NORMAL_SPRING }),
+            normalTiming(drawerHeight, naturalH),
+            normalTiming(snapAnim, 0),
           ]).start();
         }
       },
