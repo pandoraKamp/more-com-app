@@ -1,20 +1,20 @@
-import React, { useState, useRef } from 'react';
-import { useT } from '@transifex/react';
-import { View, Text, TouchableOpacity, StyleSheet, Animated as RNAnimated } from 'react-native';
+import React from 'react';
+import { View, StyleSheet, Animated as RNAnimated } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { SeatOverview } from '../../../utils/tellerParser';
-import { autoSelectSeats } from '../helpers/floorplanHelper';
+import { useSectionPickerState } from '../helpers/useSectionPickerState';
 
-import SnapDrawer, { type SnapDrawerHandle } from './SnapDrawer';
+import SnapDrawer from './SnapDrawer';
 import FloorplanView from './FloorplanView';
 import CartBottomSheet from './CartBottomSheet';
+import CartSheet from './CartSheet';
 import SectionOfferRow from './SectionOfferRow';
 import SectionDetailView from './SectionDetailView';
+import DrawerHeader from './DrawerHeader';
+import SectionsBackPill from './SectionsBackPill';
 
-import { Theme } from '@theme';
 import type { EventAvailability, Floorplan, SectionOffer } from '../../../types/ticketing';
-import { MoreIcons } from '@components/icons';
 
 type Props = {
   availability: EventAvailability;
@@ -29,8 +29,8 @@ type Props = {
   snapAnim: RNAnimated.Value;
   contentAreaHeight: number;
   floorplanRenderedHeight: number;
-  onContentAreaLayout: (h: number) => void;
   onFloorplanLayout: (h: number) => void;
+  headerHeight: number;
   sortByPrice: boolean;
   setSortByPrice: React.Dispatch<React.SetStateAction<boolean>>;
   onOfferTap: (offer: SectionOffer) => void;
@@ -51,239 +51,168 @@ const SectionPicker: React.FC<Props> = ({
   snapAnim,
   contentAreaHeight,
   floorplanRenderedHeight,
-  onContentAreaLayout,
   onFloorplanLayout,
+  headerHeight,
   sortByPrice,
   setSortByPrice,
   onOfferTap,
   onSubmitOverview,
   reserving,
 }) => {
-  const t = useT();
   const insets = useSafeAreaInsets();
   const currencySymbol = availability.currencySymbol ?? '€';
 
-  const [selectedOffer, setSelectedOffer] = useState<SectionOffer | null>(null);
-  const [detailNaturalH, setDetailNaturalH] = useState<number | undefined>(undefined);
-  const [listCollapsedH, setListCollapsedH] = useState<number | undefined>(undefined);
-  const [quantity, setQuantity] = useState(2);
-  const [isDetailCollapsed, setIsDetailCollapsed] = useState(false);
-  const [isListCollapsed, setIsListCollapsed] = useState(false);
-  const drawerHeightAnim = useRef(new RNAnimated.Value(contentAreaHeight * 0.6)).current;
-  const snapDrawerRef = useRef<SnapDrawerHandle>(null);
+  const {
+    isCartOpen,
+    selectedOffer,
+    detailNaturalH,
+    setDetailNaturalH,
+    listCollapsedH,
+    setListCollapsedH,
+    quantity,
+    setQuantity,
+    isDetailCollapsed,
+    isListCollapsed,
+    drawerHeightAnim,
+    snapDrawerRef,
+    cartSheetH,
+    minPrice,
+    maxQty,
+    selectedZoneSeats,
+    totalPrice,
+    cartSeats,
+    onSeatToggle,
+    handleSelectSeats,
+    handleClearZoneSeats,
+    handleRemoveSeat,
+    handleDeleteAll,
+    handleExpandList,
+    handleExpandDetail,
+    handleOpenCart,
+    handleCloseCart,
+    handleSelectOffer,
+    handleBackToSections,
+  } = useSectionPickerState({
+    availability,
+    offers,
+    seatOverview,
+    selectedSeatIds,
+    setSelectedSeatIds,
+    insetBottom: insets.bottom,
+  });
 
-  const minPrice =
-    offers.length > 0 ? Math.min(...offers.flatMap((o) => o.zoneSection.discounts.map((d) => d.price))) : null;
-
-  const onSeatToggle = (seatId: number) => {
-    const updateSeatIds = () => setSelectedSeatIds((prev) => {
-      const next = new Set(prev);
-      next.has(seatId) ? next.delete(seatId) : next.add(seatId);
-      return next;
-    });
-
-    if (selectedOffer) {
-      setIsDetailCollapsed(true);
-      updateSeatIds();
-    } else {
-      const targetH = listCollapsedH ?? 70 + cartSheetH;
-      snapDrawerRef.current?.animateTo(targetH);
-      // Defer ALL state updates until after animation completes so JS thread is free
-      setTimeout(() => {
-        setIsListCollapsed(true);
-        setListCollapsedH((prev) => prev ?? targetH);
-        updateSeatIds();
-      }, 150);
-    }
-  };
-
-  const handleSelectSeats = () => {
-    if (!selectedOffer || !seatOverview) return;
-    const zoneId = selectedOffer.zone.id;
-    const currentZoneSelected = new Set(
-      seatOverview.seats.filter((s) => s.zoneId === zoneId && selectedSeatIds.has(s.seatId)).map((s) => s.seatId),
-    );
-    const newIds = autoSelectSeats(seatOverview, zoneId, quantity, currentZoneSelected);
-    setSelectedSeatIds((prev) => {
-      const next = new Set(prev);
-      newIds.forEach((id) => next.add(id));
-      return next;
-    });
-  };
-
-  const maxQty = selectedOffer?.zoneSection.availableSeats ?? 10;
-
-  const selectedZoneSeats =
-    selectedOffer && seatOverview
-      ? seatOverview.seats.filter((s) => s.zoneId === selectedOffer.zone.id && selectedSeatIds.has(s.seatId))
-      : [];
-
-  const totalPrice = seatOverview
-    ? seatOverview.seats
-        .filter((s) => selectedSeatIds.has(s.seatId))
-        .reduce((sum, s) => {
-          const offer = offers.find((o) => o.zone.id === s.zoneId);
-          return sum + (offer?.discount.price ?? 0);
-        }, 0)
-    : 0;
-
-  const handleClearZoneSeats = () => {
-    if (!selectedOffer || !seatOverview) return;
-    const zoneSeats = new Set(
-      seatOverview.seats.filter((s) => s.zoneId === selectedOffer.zone.id).map((s) => s.seatId),
-    );
-    setSelectedSeatIds((prev) => new Set([...prev].filter((id) => !zoneSeats.has(id))));
-  };
-
-  // CartBottomSheet fixed height: paddingTop(12) + button(44) + paddingBottom(12) + insetBottom
-  const cartSheetH = 88 + insets.bottom;
-
-  const sortButton = (
-    <View style={styles.row}>
-      <Text style={styles.title}>{t('Sections')}</Text>
-      <TouchableOpacity style={styles.sortBtn} onPress={() => setSortByPrice((v) => !v)}>
-        <Text style={styles.sortText}>{sortByPrice ? t('Price high to low') : t('Price low to high')}</Text>
-        <Text style={styles.sortText}>{'↓↑'}</Text>
-      </TouchableOpacity>
-    </View>
-  );
-
-  const listCollapsedHeader =
-    minPrice != null ? (
-      <TouchableOpacity
-        style={styles.row}
-        onLayout={(e) => setListCollapsedH(e.nativeEvent.layout.height + 20 + cartSheetH)}
-        onPress={() => setIsListCollapsed(false)}
-        activeOpacity={0.7}
-      >
-        <Text style={styles.title}>{t('Sections')}</Text>
-        <Text style={styles.collapsedPrice}>
-          {t('From')} {minPrice}
-          {currencySymbol}
-        </Text>
-      </TouchableOpacity>
-    ) : null;
-
-  const collapsedHeader = selectedOffer ? (
-    <TouchableOpacity
-      style={[styles.row, { paddingBottom: cartSheetH + 16 }]}
-      onPress={() => setIsDetailCollapsed(false)}
-      activeOpacity={0.7}
-      onLayout={(e) => setDetailNaturalH(e.nativeEvent.layout.height + 20)}
-    >
-      <View style={styles.collapsedZoneRow}>
-        <View style={[styles.collapsedZoneBar, { backgroundColor: selectedOffer.zone.colorHex }]} />
-        <Text style={styles.title}>{selectedOffer.zone.name}</Text>
-      </View>
-      <Text style={styles.collapsedPrice}>{selectedOffer.zone.priceRange}</Text>
-    </TouchableOpacity>
-  ) : null;
-
-  const detailView = selectedOffer ? (
-    <SectionDetailView
-      offer={selectedOffer}
-      quantity={quantity}
-      maxQty={maxQty}
-      cartSheetH={cartSheetH}
-      reserving={reserving}
-      selectedZoneSeats={selectedZoneSeats}
-      collapsed={isDetailCollapsed}
-      onExpand={() => setIsDetailCollapsed(false)}
-      onQuantityChange={setQuantity}
-      onSelectSeats={handleSelectSeats}
-      onClearZoneSeats={handleClearZoneSeats}
-      onLayout={(h) => setDetailNaturalH(h)}
-    />
-  ) : null;
+  const drawerNaturalHeight =
+    selectedOffer
+      ? detailNaturalH
+      : isListCollapsed
+      ? listCollapsedH
+      : floorplanRenderedHeight > 0 && headerHeight > 0
+      ? contentAreaHeight - floorplanRenderedHeight - headerHeight - 24
+      : undefined;
 
   return (
-    <View style={styles.root} onLayout={(e) => onContentAreaLayout(e.nativeEvent.layout.height)}>
-      <RNAnimated.View
-        style={[
-          styles.floorplanBg,
-          {
-            transform: [{
-              translateY: RNAnimated.divide(
-                RNAnimated.subtract(contentAreaHeight - floorplanRenderedHeight - 24, drawerHeightAnim),
-                2,
-              ),
-            }],
-          },
-        ]}
-      >
-        <FloorplanView
-          floorplan={floorplan}
-          seatOverview={seatOverview}
-          availability={availability}
-          imageSize={imageSize}
-          floorplanImageUrl={floorplanImageUrl}
-          offers={offers}
-          eligibleCodes={eligibleCodes}
-          selectedSeatIds={selectedSeatIds}
-          onSeatToggle={onSeatToggle}
-          onSectionPress={onOfferTap}
-          selectedZoneId={selectedOffer?.zone.id ?? null}
-          onLayout={onFloorplanLayout}
-        />
-      </RNAnimated.View>
+    <View style={styles.root}>
+      {/* Floorplan — full screen, behind everything */}
+      <View style={styles.floorplanClip}>
+        <RNAnimated.View
+          style={{
+            transform: [
+              {
+                translateY: RNAnimated.add(
+                  RNAnimated.divide(
+                    RNAnimated.subtract(contentAreaHeight - floorplanRenderedHeight - 24, drawerHeightAnim),
+                    2,
+                  ),
+                  headerHeight / 2,
+                ),
+              },
+            ],
+          }}
+        >
+          <FloorplanView
+            floorplan={floorplan}
+            seatOverview={seatOverview}
+            availability={availability}
+            imageSize={imageSize}
+            floorplanImageUrl={floorplanImageUrl}
+            offers={offers}
+            eligibleCodes={eligibleCodes}
+            selectedSeatIds={selectedSeatIds}
+            onSeatToggle={onSeatToggle}
+            onSectionPress={onOfferTap}
+            selectedZoneId={selectedOffer?.zone.id ?? null}
+            onLayout={onFloorplanLayout}
+          />
+        </RNAnimated.View>
+      </View>
 
-      <SnapDrawer ref={snapDrawerRef}
+      {/* Drawer */}
+      <SnapDrawer
+        ref={snapDrawerRef}
         snapAnim={snapAnim}
         contentAreaHeight={contentAreaHeight}
         floorplanRenderedHeight={floorplanRenderedHeight}
         insetBottom={insets.bottom}
-        naturalHeight={selectedOffer ? detailNaturalH : isListCollapsed ? listCollapsedH : undefined}
+        naturalHeight={drawerNaturalHeight}
         locked={!!selectedOffer}
         heightAnim={drawerHeightAnim}
         stickyContent={
-          selectedOffer
-            ? isDetailCollapsed
-              ? collapsedHeader
-              : undefined
-            : isListCollapsed
-            ? listCollapsedHeader
-            : sortButton
+          <DrawerHeader
+            selectedOffer={selectedOffer}
+            isDetailCollapsed={isDetailCollapsed}
+            isListCollapsed={isListCollapsed}
+            sortByPrice={sortByPrice}
+            minPrice={minPrice}
+            currencySymbol={currencySymbol}
+            cartSheetH={cartSheetH}
+            onToggleSort={() => setSortByPrice((v) => !v)}
+            onExpandList={handleExpandList}
+            onExpandDetail={handleExpandDetail}
+            onDetailLayout={(h) => setDetailNaturalH(h)}
+            onListCollapsedLayout={() => setListCollapsedH(60 + cartSheetH)}
+          />
         }
       >
-        {selectedOffer
-          ? isDetailCollapsed
-            ? null
-            : detailView
-          : offers.map((offer) => (
-              <SectionOfferRow
-                key={offer.key}
-                offer={offer}
-                currencySymbol={currencySymbol}
-                reserving={reserving}
-                floorplan={floorplan}
-                seatOverview={seatOverview}
-                imageSize={imageSize}
-                floorplanImageUrl={floorplanImageUrl}
-                onPress={() => {
-                  setSelectedOffer(offer);
-                  setIsDetailCollapsed(false);
-                }}
-              />
-            ))}
+        {selectedOffer ? (
+          isDetailCollapsed ? null : (
+            <SectionDetailView
+              offer={selectedOffer}
+              quantity={quantity}
+              maxQty={maxQty}
+              cartSheetH={cartSheetH}
+              reserving={reserving}
+              selectedZoneSeats={selectedZoneSeats}
+              collapsed={isDetailCollapsed}
+              onExpand={() => setQuantity(quantity)}
+              onQuantityChange={setQuantity}
+              onSelectSeats={handleSelectSeats}
+              onClearZoneSeats={handleClearZoneSeats}
+              onLayout={(h) => setDetailNaturalH(h)}
+            />
+          )
+        ) : (
+          offers.map((offer) => (
+            <SectionOfferRow
+              key={offer.key}
+              offer={offer}
+              currencySymbol={currencySymbol}
+              reserving={reserving}
+              floorplan={floorplan}
+              seatOverview={seatOverview}
+              imageSize={imageSize}
+              floorplanImageUrl={floorplanImageUrl}
+              onPress={() => handleSelectOffer(offer)}
+            />
+          ))
+        )}
       </SnapDrawer>
 
-      {/* Floating "Sections" pill — rendered after drawer so it paints on top */}
+      {/* Floating "Sections" back pill */}
       {selectedOffer ? (
-        <View style={[styles.backPillWrap, { bottom: (detailNaturalH ?? 0) + 12 }]} pointerEvents="box-none">
-          <TouchableOpacity
-            style={styles.backPill}
-            onPress={() => {
-              setSelectedOffer(null);
-              setDetailNaturalH(undefined);
-            }}
-            activeOpacity={0.85}
-          >
-            <Text style={styles.backPillText}>{t('Sections')}</Text>
-            <MoreIcons name={'list'} size={24} color={Theme.colors.darkBlue[900]} />
-          </TouchableOpacity>
-        </View>
+        <SectionsBackPill detailNaturalH={detailNaturalH} onPress={handleBackToSections} />
       ) : null}
 
+      {/* Cart bottom bar */}
       {seatOverview ? (
         <View style={styles.cartSheetWrap} pointerEvents="box-none">
           <CartBottomSheet
@@ -294,70 +223,30 @@ const SectionPicker: React.FC<Props> = ({
             reserving={reserving}
             disabled={reserving || selectedSeatIds.size === 0}
             insetBottom={insets.bottom}
+            onPress={selectedSeatIds.size > 0 ? handleOpenCart : undefined}
           />
         </View>
       ) : null}
+
+      {/* Cart sheet */}
+      <CartSheet
+        visible={isCartOpen}
+        cartSheetH={cartSheetH}
+        seats={cartSeats}
+        offers={offers}
+        currencySymbol={currencySymbol}
+        onClose={handleCloseCart}
+        onRemoveSeat={handleRemoveSeat}
+        onDeleteAll={handleDeleteAll}
+      />
     </View>
   );
 };
 
-const TEXT_PRIMARY = Theme.colors.darkBlue[900];
-const TEXT_MUTED = Theme.colors.grey[600];
-
 const styles = StyleSheet.create({
   root: { flex: 1 },
   cartSheetWrap: { position: 'absolute', bottom: 0, left: 0, right: 0 },
-  floorplanBg: { flex: 1 },
-  sortBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5 },
-  sortText: {
-    fontSize: Theme.fonts.fontSize.caption,
-    fontFamily: Theme.fonts.fontFamily.semibold,
-    color: Theme.colors.darkBlue[900],
-  },
-  empty: { padding: 32, alignItems: 'center' },
-  emptyText: { fontSize: 14, color: TEXT_MUTED, textAlign: 'center' },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
-  title: { fontSize: Theme.fonts.fontSize.body2, fontFamily: Theme.fonts.fontFamily.extrabold, color: TEXT_PRIMARY },
-  backPillWrap: {
-    position: 'absolute',
-    bottom: 16,
-    left: 0,
-    right: 0,
-    alignItems: 'center',
-  },
-  backPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: Theme.colors.white,
-    borderRadius: 20,
-    paddingLeft: 24,
-    paddingRight: 20,
-    paddingVertical: 8,
-    shadowColor: Theme.colors.black,
-    shadowOpacity: 0.12,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 6,
-    elevation: 4,
-    borderWidth: 1,
-    borderColor: Theme.colors.grey[300],
-  },
-  backPillText: {
-    fontSize: Theme.fonts.fontSize.body2,
-    fontFamily: Theme.fonts.fontFamily.semibold,
-    color: TEXT_PRIMARY,
-  },
-  backPillIcon: {
-    fontSize: 14,
-    color: TEXT_PRIMARY,
-  },
-  collapsedZoneRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  collapsedZoneBar: { width: 4, height: 20, borderRadius: 2 },
-  collapsedPrice: {
-    fontSize: Theme.fonts.fontSize.body2,
-    fontFamily: Theme.fonts.fontFamily.semibold,
-    color: TEXT_PRIMARY,
-  },
+  floorplanClip: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
 });
 
 export default SectionPicker;

@@ -6,7 +6,7 @@ const SCREEN_WIDTH = Dimensions.get('window').width;
 export const FLOORPLAN_WIDTH = SCREEN_WIDTH - 32;
 
 export const DOT = 8;
-export const GAP = 3;
+export const GAP = 4;
 export const STEP = DOT + GAP;
 export const THUMB_SIZE = 44;
 

@@ -22,12 +22,13 @@ type Props = {
   onBack: () => void;
   snapAnim?: Animated.Value;
   loading?: boolean;
+  onLayout?: (height: number) => void;
 };
 
 // Fallback so interpolations work even without snapAnim (e.g. SeatViewScreen)
 const ZERO = new Animated.Value(0);
 
-const NativeBookingHeader: React.FC<Props> = ({ date, eventTitle, onBack, snapAnim, loading = false }) => {
+const NativeBookingHeader: React.FC<Props> = ({ date, eventTitle, onBack, snapAnim, loading = false, onLayout }) => {
   const t = useT();
   const insets = useSafeAreaInsets();
   const infoSheetRef = useRef<BottomSheetRef>(null);
@@ -58,7 +59,7 @@ const NativeBookingHeader: React.FC<Props> = ({ date, eventTitle, onBack, snapAn
   const dividerOpacity = anim.interpolate({ inputRange: [0, 0.4, 1], outputRange: [1, 0, 0] });
 
   return (
-    <>
+    <View style={styles.absoluteWrapper} onLayout={onLayout ? (e) => onLayout(e.nativeEvent.layout.height) : undefined}>
       {/* ─── Header bar ──────────────────────────────────────────────────── */}
       <Animated.View
         style={[
@@ -185,11 +186,18 @@ const NativeBookingHeader: React.FC<Props> = ({ date, eventTitle, onBack, snapAn
 
       <EventUsefulInfoSheet ref={infoSheetRef} />
       <EventDateSelectionSheet ref={dateSheetRef} />
-    </>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
+  absoluteWrapper: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 10,
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

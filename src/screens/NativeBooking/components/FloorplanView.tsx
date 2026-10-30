@@ -1,20 +1,12 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Image, StyleSheet, Animated } from 'react-native';
-import Svg, { Polygon, Circle, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Polygon } from 'react-native-svg';
 
 import type { SeatOverview } from '../../../utils/tellerParser';
-import {
-  FLOORPLAN_WIDTH,
-  DOT,
-  STEP,
-  buildZoneColorMap,
-  computeGridLayout,
-  computeStageLayout,
-  computeFloorplanDimensions,
-} from '../helpers/floorplanHelper';
-
+import { FLOORPLAN_WIDTH, computeFloorplanDimensions } from '../helpers/floorplanHelper';
 import { Theme } from '@theme';
 import type { EventAvailability, Floorplan, SectionOffer } from '../../../types/ticketing';
+import SeatGrid from './SeatGrid';
 
 type Props = {
   floorplan: Floorplan | null;
@@ -61,7 +53,7 @@ const FloorplanView: React.FC<Props> = ({
   return (
     <View style={styles.wrapper} onLayout={onLayout ? (e) => onLayout(e.nativeEvent.layout.height) : undefined}>
       {/* Static floorplan image (non-numbered) */}
-      {floorplanImageUrl && imageSize && (
+      {floorplanImageUrl && imageSize ? (
         <View style={[styles.container, { height: floorplanHeight }]}>
           <Image
             source={{ uri: floorplanImageUrl }}
@@ -69,10 +61,10 @@ const FloorplanView: React.FC<Props> = ({
             resizeMode="contain"
           />
         </View>
-      )}
+      ) : null}
 
       {/* Interactive zone floorplan */}
-      {floorplan && dims && (
+      {floorplan && dims ? (
         <View style={[styles.container, { height: floorplanHeight }]}>
           <Image
             source={{ uri: floorplan.imageUrl }}
@@ -122,10 +114,10 @@ const FloorplanView: React.FC<Props> = ({
             </Svg>
           </Animated.View>
         </View>
-      )}
+      ) : null}
 
       {/* Flat seat-grid */}
-      {seatOverview && availability && (
+      {seatOverview && availability ? (
         <SeatGrid
           seatOverview={seatOverview}
           availability={availability}
@@ -134,109 +126,11 @@ const FloorplanView: React.FC<Props> = ({
           selectedZoneId={selectedZoneId}
           dimAnim={dimAnim}
         />
-      )}
+      ) : null}
     </View>
   );
 };
 
-// ─── Seat grid sub-component ─────────────────────────────────────────────────
-
-type SeatGridProps = {
-  seatOverview: SeatOverview;
-  availability: EventAvailability;
-  selectedSeatIds: Set<number>;
-  onSeatToggle: (seatId: number) => void;
-  selectedZoneId: number | null;
-  dimAnim: Animated.Value;
-};
-
-const SeatGrid: React.FC<SeatGridProps> = ({ seatOverview, availability, selectedSeatIds, onSeatToggle, selectedZoneId, dimAnim }) => {
-  const layout = computeGridLayout(seatOverview);
-  const stage = computeStageLayout(seatOverview);
-  if (!layout) return null;
-
-  const { gridW, gridH, svgW, svgH, containerHeight } = layout;
-  const zoneColor = buildZoneColorMap(availability);
-  const { seats, stageStartRow } = seatOverview;
-
-  return (
-    <View style={[styles.container, { height: containerHeight }]}>
-      <Svg width={svgW} height={svgH} viewBox={`0 0 ${gridW} ${gridH}`}>
-        {stage && stageStartRow != null && (
-          <>
-            <Rect
-              x={stage.stageBarX}
-              y={stage.stageBarY}
-              width={stage.stageBarW}
-              height={stage.stageBarH}
-              rx={4}
-              fill={Theme.colors.darkBlue[200]}
-            />
-            <SvgText
-              x={gridW / 2}
-              y={stage.stageBarY + stage.stageBarH / 2 + 4}
-              fontSize={10}
-              fontFamily="600"
-              fill={Theme.colors.white}
-              textAnchor="middle"
-            >
-              {stage.label}
-            </SvgText>
-          </>
-        )}
-        {seats.map((seat, i) => {
-          const cx = (seat.columnIndex - 1) * STEP + DOT / 2;
-          const cy = (seat.rowIndex - 1) * STEP + DOT / 2;
-          const isSelected = selectedSeatIds.has(seat.seatId);
-          const isTappable = seat.status === 'available' && seat.seatId !== 0;
-          let fill: string;
-          if (isSelected) fill = Theme.colors.yellow[200];
-          else if (seat.status === 'na') fill = '#E5E7EB';
-          else if (seat.status === 'taken' || seat.status === 'unavailable') fill = '#CCCCCC';
-          else fill = zoneColor[seat.zoneId] ?? '#CCCCCC';
-          return (
-            <Circle
-              key={i}
-              cx={cx}
-              cy={cy}
-              r={DOT / 2}
-              fill={fill}
-              fillOpacity={isTappable ? 0.2 : 1}
-              stroke={isSelected ? '#000000' : fill}
-              strokeWidth={1}
-              onPress={isTappable ? () => onSeatToggle(seat.seatId) : undefined}
-            />
-          );
-        })}
-      </Svg>
-      <Animated.View style={{ position: 'absolute', top: 0, opacity: dimAnim }} pointerEvents="none">
-        <Svg width={svgW} height={svgH} viewBox={`0 0 ${gridW} ${gridH}`}>
-          {seats.map((seat, i) => {
-            if (seat.zoneId === selectedZoneId) return null;
-            const cx = (seat.columnIndex - 1) * STEP + DOT / 2;
-            const cy = (seat.rowIndex - 1) * STEP + DOT / 2;
-            return (
-              <Circle
-                key={i}
-                cx={cx}
-                cy={cy}
-                r={DOT / 2}
-                fill={Theme.colors.grey[400]}
-                stroke={Theme.colors.grey[600]}
-                strokeWidth={1}
-              />
-            );
-          })}
-        </Svg>
-      </Animated.View>
-      {stageStartRow == null && stage && (
-        <View style={[styles.stageBar, { width: svgW * 0.6, marginTop: 8 }]}>
-          <SvgText>{stage.label}</SvgText>
-        </View>
-      )}
-    </View>
-  );
-};
 
 const styles = StyleSheet.create({
   wrapper: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14 },
@@ -246,13 +140,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: 'transparent',
     alignItems: 'center',
-  },
-  stageBar: {
-    height: 22,
-    borderRadius: 4,
-    backgroundColor: Theme.colors.darkBlue[200],
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });
 

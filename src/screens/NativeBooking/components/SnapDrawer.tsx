@@ -32,6 +32,8 @@ type Props = {
 
 export type SnapDrawerHandle = {
   animateTo: (h: number) => void;
+  collapse: (onDone?: () => void) => void;
+  restore: () => void;
 };
 
 const SNAP_SPRING   = { useNativeDriver: false, damping: 18, stiffness: 150 } as const;
@@ -62,6 +64,7 @@ const SnapDrawer = forwardRef<SnapDrawerHandle, Props>(({
   const drawerHeightRef = useRef(initialH);
   const naturalHRef     = useRef(initialH);
   const isSnappedRef    = useRef(false);
+  const isCollapsedRef  = useRef(false);
   const hasSettledRef   = useRef(initialH > 0);
   const gestureStartH   = useRef(0);
   const lockedRef       = useRef(locked);
@@ -84,10 +87,28 @@ const SnapDrawer = forwardRef<SnapDrawerHandle, Props>(({
         RNAnimated.timing(snapAnim,     { toValue: 0, duration: 150, useNativeDriver: false }),
       ]).start();
     },
+    collapse: (onDone?: () => void) => {
+      isSnappedRef.current = false;
+      isCollapsedRef.current = true;
+      RNAnimated.parallel([
+        RNAnimated.timing(drawerHeight, { toValue: 0, duration: 180, useNativeDriver: false }),
+        RNAnimated.timing(snapAnim,     { toValue: 0, duration: 180, useNativeDriver: false }),
+      ]).start();
+      if (onDone) setTimeout(onDone, 260);
+    },
+    restore: () => {
+      isSnappedRef.current = false;
+      isCollapsedRef.current = false;
+      RNAnimated.parallel([
+        RNAnimated.spring(drawerHeight, { toValue: naturalHRef.current, ...NORMAL_SPRING }),
+        RNAnimated.spring(snapAnim,     { toValue: 0, ...NORMAL_SPRING }),
+      ]).start();
+    },
   }), [drawerHeight, snapAnim]);
 
   // Animate to the new natural height whenever it changes
   useEffect(() => {
+    if (isCollapsedRef.current) return;
     const h = naturalHeight ?? fallbackH();
     if (Math.abs(h - naturalHRef.current) > 4) {
       const collapsing = h < naturalHRef.current;
@@ -212,7 +233,7 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
   },
   dragZone: {
-    height: 20,
+    height: 24,
     width: '100%',
   },
 });

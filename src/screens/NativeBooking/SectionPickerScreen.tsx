@@ -44,6 +44,7 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
   const snapAnim = useRef(new RNAnimated.Value(0)).current;
   const [contentAreaHeight, setContentAreaHeight] = useState(0);
   const [floorplanRenderedHeight, setFloorplanRenderedHeight] = useState(0);
+  const [headerHeight, setHeaderHeight] = useState(0);
   const [sortByPrice, setSortByPrice] = useState(false);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [reserving, setReserving] = useState(false);
@@ -178,14 +179,7 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
   });
 
   return (
-    <RNAnimated.View style={[styles.root, { backgroundColor: rootBg }]}>
-      <NativeBookingHeader
-        date={date}
-        eventTitle={eventTitle}
-        onBack={() => navigation.goBack()}
-        snapAnim={snapAnim}
-        loading={loading}
-      />
+    <RNAnimated.View style={[styles.root, { backgroundColor: rootBg }]} onLayout={(e) => setContentAreaHeight(e.nativeEvent.layout.height)}>
       {loading ? (
         <SectionSkeleton />
       ) : error ? (
@@ -219,8 +213,8 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
           snapAnim={snapAnim}
           contentAreaHeight={contentAreaHeight}
           floorplanRenderedHeight={floorplanRenderedHeight}
-          onContentAreaLayout={setContentAreaHeight}
           onFloorplanLayout={setFloorplanRenderedHeight}
+          headerHeight={headerHeight}
           sortByPrice={sortByPrice}
           setSortByPrice={setSortByPrice}
           onOfferTap={handleOfferTap}
@@ -228,6 +222,15 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
           reserving={reserving}
         />
       ) : null}
+      {/* Header absolutely on top so floorplan can extend behind it when zoomed */}
+      <NativeBookingHeader
+        date={date}
+        eventTitle={eventTitle}
+        onBack={() => navigation.goBack()}
+        snapAnim={snapAnim}
+        loading={loading}
+        onLayout={(h) => setHeaderHeight(h)}
+      />
     </RNAnimated.View>
   );
 };
