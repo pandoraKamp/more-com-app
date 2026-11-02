@@ -189,3 +189,9 @@ Moved to → knowledge:concerns/firestore-missing-from-lockfile.md.
 Observed on a Samsung SM-A165F (Android 16), debug build served by Metro, 2026-11-02. With a signed-in user (persisted t
 1 sections; last added 2026-11-02.
 Moved to → knowledge:concerns/signed-in-cold-start-drops-deep-links.md.
+
+## Web well known deeplink files
+<!-- meta: status=current confidence=verified scope=web-well-known-deeplink-files last-verified=2026-11-02 -->
+Fetched live on 2026-11-02. Neither file is in this repo; the web team owns both.
+1 sections; last added 2026-11-02.
+Moved to → knowledge:concerns/web-well-known-deeplink-files.md.
