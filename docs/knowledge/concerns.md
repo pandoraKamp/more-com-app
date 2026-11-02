@@ -207,3 +207,9 @@ Moved to → knowledge:concerns/android-push-cold-start-link-unverified.md.
 The react-native jest preset Linking methods are shared jest.fns: spyOn returns them unwrapped and mockReset strips their defaults.
 1 sections; last added 2026-11-02.
 Moved to → knowledge:concerns/jest-preset-linking-mocks.md.
+
+## yarn tx-push needs a secret that is in no file, and may not expand on Windows
+<!-- meta: status=current confidence=inferred scope=transifex-push-credentials last-verified=2026-11-02 -->
+The tx-push script needs TX_SECRET_MORE, which no file or env holds; on Windows yarn 1 runs scripts in cmd.exe, so call txjs-cli directly.
+1 sections; last added 2026-11-02.
+Moved to → knowledge:concerns/transifex-push-credentials.md.
