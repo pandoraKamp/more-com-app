@@ -183,3 +183,9 @@ Moved to → knowledge:concerns/android-post-double-send.md.
 Commit `c7387120` ("configured firestore & added it in reviews flow") added `@react-native-firebase/firestore` 23.8.8 to
 1 sections; last added 2026-11-02.
 Moved to → knowledge:concerns/firestore-missing-from-lockfile.md.
+
+## Signed in cold start drops deep links
+<!-- meta: status=current confidence=verified scope=signed-in-cold-start-drops-deep-links last-verified=2026-11-02 -->
+Observed on a Samsung SM-A165F (Android 16), debug build served by Metro, 2026-11-02. With a signed-in user (persisted t
+1 sections; last added 2026-11-02.
+Moved to → knowledge:concerns/signed-in-cold-start-drops-deep-links.md.
