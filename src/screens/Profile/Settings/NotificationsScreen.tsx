@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { useFocusEffect } from '@react-navigation/native';
@@ -6,7 +6,7 @@ import { useMutation } from '@tanstack/react-query';
 
 import { GetAll, getAll, getCount } from '../../../api/notifications';
 import { mapNotificationData } from '../../../mappings/getNotifications';
-import { useNotificationsStore } from '@store';
+import { useNotificationsStore, useAuthStore } from '@store';
 
 import Header from '../Header';
 import Container from '@components/Container';
@@ -20,13 +20,27 @@ import { PROFILE_ROUTES } from '../../../constants/routes';
 
 const Notifications = ({ route, navigation }) => {
   const t = useT();
-  const { notificationId, visitorNotificationId, notifications, setNotifications, setUnreadNotifications } =
-    useNotificationsStore();
+  const { isAuthenticated } = useAuthStore();
+  const {
+    notificationId,
+    visitorNotificationId,
+    notifications,
+    setNotifications,
+    setUnreadNotifications,
+    setGuestLastMenuOpenedAt,
+    guestReadNotificationIds,
+  } = useNotificationsStore();
   const { goBackDestination } = route.params || {};
 
   const { mutate: fetchNotifications, isPending: isLoading } = useMutation({
     mutationFn: () => getAll({ userId: notificationId ?? visitorNotificationId }) as Promise<GetAll>,
-    onSuccess: (data: GetAll) => setNotifications(mapNotificationData(data?.notifications) as any),
+    onSuccess: (data: GetAll) => {
+      const mappedData = mapNotificationData(data?.notifications, {
+        isGuest: !isAuthenticated,
+        guestReadNotificationIds,
+      });
+      setNotifications(mappedData as any);
+    },
     onError: (err) => {
       console.log({ err });
     },
@@ -43,17 +57,25 @@ const Notifications = ({ route, navigation }) => {
   });
   
     useFocusEffect(
-      useCallback(() => {
-        if (notificationId ?? visitorNotificationId) {
-          fetchNotifications();
+    useCallback(() => {
+      const userId = notificationId ?? visitorNotificationId;
+      if (userId) {
+        fetchNotifications();
+        if (!isAuthenticated) {
+          setGuestLastMenuOpenedAt(new Date().toISOString());
         }
-      }, [notificationId, visitorNotificationId, fetchNotifications]),
-    );
-
-  useEffect(() => {
-    //on umount get the updated notifications count in case the user opened a notification
-    return () => getNotificationsCount({ userId: notificationId ?? visitorNotificationId });
-  }, []);
+      }
+      return () => {
+        const currentUserId = notificationId ?? visitorNotificationId;
+        if (currentUserId) {
+          getNotificationsCount({
+            userId: currentUserId,
+            lastMenuOpenedAt: isAuthenticated ? undefined : useNotificationsStore.getState().guestLastMenuOpenedAt,
+          });
+        }
+      };
+    }, [notificationId, visitorNotificationId, fetchNotifications, isAuthenticated, setGuestLastMenuOpenedAt, getNotificationsCount]),
+  );
 
   const onNotificationPress = (id: number) => {
     navigation.navigate(PROFILE_ROUTES.NOTIFICATION_DETAILS, { notificationId: id });
@@ -116,7 +138,7 @@ const Notifications = ({ route, navigation }) => {
           data={notifications?.ids}
           renderItem={renderItem}
           ItemSeparatorComponent={Separator}
-          refreshControl={<RefreshControl refreshing={isLoading && hasData} onRefresh={fetchNotifications} />}
+          refreshControl={<RefreshControl refreshing={isLoading && !hasData} onRefresh={fetchNotifications} />}
         />
       )}
     </Container>

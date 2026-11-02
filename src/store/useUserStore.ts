@@ -49,6 +49,8 @@ type UserStore = {
   setFontScale: (fontScale: number) => void;
   currentUrl: string;
   setCurrentUrl: (url: string) => void;
+  hasSelectedLanguage: boolean;
+  setHasSelectedLanguage: (selected: boolean) => void;
   hasAcceptedTerms: boolean;
   setHasAcceptedTerms: (accepted: boolean) => void;
   hasCompletedOnboarding: boolean;
@@ -75,6 +77,8 @@ type UserStore = {
   setShowInAppReview: (show: boolean) => void;
   hasRequestedAppReview: boolean;
   setHasRequestedAppReview: (requested: boolean) => void;
+  appReviewSkipCount: number;
+  setAppReviewSkipCount: (count: number) => void;
   cities: City[];
   setCities: (cities: City[]) => void;
   selectedCity: City | null;
@@ -98,6 +102,8 @@ export const useUserStore = create<UserStore>()(
         selectedCountry: 'GR',
         setSelectedCountry: (country) => set({ selectedCountry: country }),
         setSelectedLanguage: (lang) => set({ selectedLanguage: lang }),
+        setHasSelectedLanguage: (selected) => set({ hasSelectedLanguage: selected }),
+        hasSelectedLanguage: false,
         fetchUserStatus: StatusType.IDLE,
         updateUserStatus: StatusType.IDLE,
         setUser: (user) => set({ user }),
@@ -135,6 +141,8 @@ export const useUserStore = create<UserStore>()(
         setShowInAppReview: (show) => set({ showInAppReview: show }),
         hasRequestedAppReview: false,
         setHasRequestedAppReview: (requested) => set({ hasRequestedAppReview: requested }),
+        appReviewSkipCount: 0,
+        setAppReviewSkipCount: (count) => set({ appReviewSkipCount: count }),
         cities: [],
         setCities: (cities) => set({ cities }),
         selectedCity: null,
@@ -169,6 +177,7 @@ export const useUserStore = create<UserStore>()(
         selectedCountry,
         hasCompletedOnboarding,
         hasAcceptedTerms,
+        hasSelectedLanguage,
         hasCompletedLocationStep,
         hasCompletedNotificationStep,
         hasCompletedSignInStep,
@@ -179,6 +188,7 @@ export const useUserStore = create<UserStore>()(
         hasRespondedToTracking,
         hasLoggedExistingLocationPermission,
         hasRequestedAppReview,
+        appReviewSkipCount,
         currentUrl,
       }) => ({
         user,
@@ -186,6 +196,7 @@ export const useUserStore = create<UserStore>()(
         selectedCountry,
         hasCompletedOnboarding,
         hasAcceptedTerms,
+        hasSelectedLanguage,
         hasCompletedLocationStep,
         hasCompletedNotificationStep,
         hasCompletedSignInStep,
@@ -196,6 +207,7 @@ export const useUserStore = create<UserStore>()(
         hasRespondedToTracking,
         hasLoggedExistingLocationPermission,
         hasRequestedAppReview,
+        appReviewSkipCount,
         currentUrl,
       }),
     },

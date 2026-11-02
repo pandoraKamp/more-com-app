@@ -86,6 +86,8 @@ export interface FinalizeError {
   errorCode?: number;
   errorTickets?: number[];
   perFieldErrors?: PerFieldErrors;
+  /** Populated only for errorCode 40007 — raw metadata from the server response for building the violation modal. */
+  minimumViolationMetadata?: Record<string, any>;
 }
 
 export const PRODUCT_ERROR_CODES = new Set([
@@ -266,6 +268,11 @@ export const useSubmitReservation = (onSuccess: () => void): UseSubmitReservatio
           setIsProductsUpdated(true);
           const message = response?.message ?? t('Something went wrong');
           finalizeError = { message, errorCode, errorTickets };
+        } else if (errorCode === FinalizeErrorCode.ProductMinimumQuantityNotMet) {
+          // 40007: do NOT refetch — show the violation modal directly (spec §9.4)
+          const message = response?.message ?? t('Something went wrong');
+          const minimumViolationMetadata = response?.response?.metadata ?? response?.metadata;
+          finalizeError = { message, errorCode, errorTickets, minimumViolationMetadata };
         } else if (errorCode) {
           const message = response?.message ?? t('Something went wrong');
           finalizeError = { message, errorCode, errorTickets };

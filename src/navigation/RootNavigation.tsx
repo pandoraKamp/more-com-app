@@ -1,8 +1,9 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useContext, useEffect, useRef } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useUserStore } from '@store';
 import { View, Platform } from 'react-native';
+import { SplashContext } from '../../InitializationWrapper';
 import { getMessaging, onNotificationOpenedApp, getInitialNotification } from '@react-native-firebase/messaging';
 
 import { handleNotificationNavigation } from '../helpers/deeplinkHelpers';
@@ -19,6 +20,7 @@ import { Theme } from '@theme';
 const Stack = createNativeStackNavigator();
 
 export default function RootNavigator() {
+  const { onNavReady } = useContext(SplashContext);
   const hasCompletedOnboarding = useUserStore((s) => s.hasCompletedOnboarding);
   // wait for zustand-persist hydration before deciding the initial route
   const [hydrated, setHydrated] = React.useState(useUserStore.persist.hasHydrated());
@@ -75,12 +77,13 @@ export default function RootNavigator() {
   const handleNavigationReady = React.useCallback(() => {
     logLifecycleEvent('active');
     navigationReadyRef.current = true;
+    onNavReady();
 
     if (pendingNotificationRef.current) {
       handleNotificationNavigation(navigationRef, pendingNotificationRef.current, true);
       pendingNotificationRef.current = null;
     }
-  }, []);
+  }, [onNavReady]);
 
   // optional: show splash/blank until hydrated to avoid flicker
   if (!hydrated) return null;

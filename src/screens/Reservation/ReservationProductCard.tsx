@@ -1,11 +1,12 @@
-import { useRef } from 'react';
+import { useRef, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Config from 'react-native-config';
 import FastImage from 'react-native-fast-image';
 import type { BottomSheetRef } from '@components/BottomSheet';
 
+import { useReservationStore } from '@store';
 import { getPriceDisplay, getTagKinds } from './reservationProductHelpers';
-import { getMaxAllowedQty } from '../../helpers/reservationProducts';
+import { getMaxAllowedQty, getMinQty, getScopedMaxQty, getScopedQty } from '../../helpers/reservationProducts';
 
 import Spacer from '@components/Spacer';
 import { TagBadge, PriceRow, productPartStyles } from './ReservationProductParts';
@@ -19,17 +20,34 @@ export const CARD_WIDTH = 260;
 interface ReservationProductCardProps {
   item: StoreProduct;
   currency: string;
+  ticketId?: string;
 }
 
-const ReservationProductCard = ({ item, currency }: ReservationProductCardProps) => {
+const ReservationProductCard = ({ item, currency, ticketId }: ReservationProductCardProps) => {
   const tags = getTagKinds(item);
   const priceDisplay = getPriceDisplay(item.productOptions);
   const ref = useRef<BottomSheetRef>(null);
   const productOptions = item?.productOptions;
   const totalStock = productOptions.reduce((sum, o) => sum + o.quantity, 0);
-  const isButtonDisabled =
-    totalStock <= 0 ||
-    (productOptions?.length === 1 && item?.optionQuantities?.[0]?.quantity === getMaxAllowedQty(productOptions[0]));
+  const tickets = useReservationStore((s) => s.reservationData?.tickets);
+  const orderedTicketIds = useMemo(() => (tickets ?? []).map((t) => String(t.id)), [tickets]);
+
+  let isButtonDisabled: boolean;
+  if (ticketId) {
+    // Per-ticket: disabled when no option can accept a legal quantity (spec §4 availability gate)
+    // Condition: getScopedMaxQty >= max(getMinQty, scopedQty + 1)
+    isButtonDisabled =
+      totalStock <= 0 ||
+      productOptions.every((option) => {
+        const scopedMax = getScopedMaxQty(item, option, ticketId, orderedTicketIds);
+        const scopedQty = getScopedQty(item, option.id, ticketId);
+        return scopedMax < Math.max(getMinQty(option), scopedQty + 1);
+      });
+  } else {
+    isButtonDisabled =
+      totalStock <= 0 ||
+      (productOptions?.length === 1 && item?.optionQuantities?.[0]?.quantity === getMaxAllowedQty(productOptions[0]));
+  }
 
   return (
     <>
@@ -49,7 +67,7 @@ const ReservationProductCard = ({ item, currency }: ReservationProductCardProps)
         <Spacer spacing={4} />
         <PriceRow display={priceDisplay} currency={currency} />
       </Pressable>
-      <ReservationProductSheet ref={ref} item={item} currency={currency} />
+      <ReservationProductSheet ref={ref} item={item} currency={currency} ticketId={ticketId} />
     </>
   );
 };

@@ -1,4 +1,5 @@
 import type { ProductOption, StoreProduct } from '../../types/reservation';
+import { getStockHeadroom } from '../../helpers/reservationProducts';
 import { Theme } from '@theme';
 
 export const effectivePrice = (o: ProductOption): number =>
@@ -38,7 +39,7 @@ export type TagKind = 'offer' | 'few' | 'soldOut' | 'ageRestricted';
 
 export const getTagKinds = (product: StoreProduct): TagKind[] => {
   const { productOptions, isAgeRestricted } = product;
-  const totalStock = productOptions.reduce((sum, o) => sum + o.quantity, 0);
+  const totalStock = productOptions.reduce((sum, o) => sum + getStockHeadroom(product, o), 0);
   const tags: TagKind[] = [];
 
   if (totalStock <= 0) {

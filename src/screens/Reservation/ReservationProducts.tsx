@@ -12,7 +12,8 @@ import { IconButton } from '@components/buttons';
 
 const ReservationProducts = () => {
   const t = useT();
-  const products = useReservationStore((s) => s.products);
+  const allProducts = useReservationStore((s) => s.products);
+  const products = allProducts.filter((p) => !p.isPerTicket);
   const currency = useReservationStore((s) => s.currency);
   const flatListRef = useRef<FlatList>(null);
   const [toolTipVisible, setTooltipVisible] = useState(false);

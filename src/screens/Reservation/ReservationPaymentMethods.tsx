@@ -9,6 +9,7 @@ import { mapUserData } from '../../mappings/getUser';
 import { useReservationStore, useUserStore } from '@store';
 import { buildFinalizePayload } from './reservationPayloadUtils';
 import { collectAmkaErrors } from './ticketPersonUtils';
+import { getMinimumViolations } from '../../helpers/reservationProducts';
 import { FinalizeErrorCode, PRODUCT_ERROR_CODES, useSubmitReservation } from '../../hooks/useSubmitReservation';
 
 import Spacer from '@components/Spacer';
@@ -19,6 +20,8 @@ import SecondaryButton from '@components/buttons/SecondaryButton';
 import ReservationErrorSheet from './ReservationErrorSheet';
 import ReservationProductsUpdatedSheet from './ReservationProductsUpdatedSheet';
 import ReservationOlympiacosAccessSheet from './ReservationOlympiacosAccessSheet';
+import ReservationMinimumViolationSheet from './ReservationMinimumViolationSheet';
+import { buildViolationMessages, buildViolationMessagesFromServer } from './ReservationMinimumViolationSheet';
 
 import { Theme } from '@theme';
 import { PaymentMethod, PaymentMethodName, ReservationFormValues } from '../../types/reservation';
@@ -41,6 +44,8 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
   const ref = useRef<BottomSheetRef>(null);
   const errorSheetRef = useRef<BottomSheetRef>(null);
   const olympiacosAccessSheetRef = useRef<BottomSheetRef>(null);
+  const violationSheetRef = useRef<BottomSheetRef>(null);
+  const [violationMessages, setViolationMessages] = useState<string[]>([]);
   const reservationId = useReservationStore((state) => state.reservationId ?? state.reservationData?.reservationId);
   const ticketPersonData = useReservationStore((state) => state.ticketPersonData);
   const ticketPersonFormFields = useReservationStore((state) => state.reservationData?.ticketPersonFormFields);
@@ -79,6 +84,26 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
     onDismiss();
     setSelectedPaymentMethod(paymentMethod);
     setLoadingPaymentMethod(paymentMethod);
+
+    // Pre-validate per-ticket product minimums before form validation (spec §4)
+    // Runs outside handleSubmit so it takes priority even when form has errors.
+    const orderedTicketIds = (tickets ?? []).map((t) => String(t.id));
+    const minimumViolations = getMinimumViolations(products, orderedTicketIds);
+    if (minimumViolations.length > 0) {
+      const and = t('and');
+      const msgs = buildViolationMessages(
+        minimumViolations,
+        orderedTicketIds,
+        and,
+        (name, qty, ticket) => t("Each ticket needs at least {qty} of {name}. Check ticket {ticket}.", { qty, name, ticket }),
+        (name, qty, tks) => t("Each ticket needs at least {qty} of {name}. Check tickets {tks}.", { qty, name, tks }),
+      );
+      setViolationMessages(msgs);
+      violationSheetRef.current?.show();
+      setLoadingPaymentMethod(null);
+      return;
+    }
+
     handleSubmit(
       async (values) => {
         const amkaErrors = collectAmkaErrors(tickets ?? [], ticketPersonData, ticketPersonFormFields ?? [], {
@@ -135,22 +160,51 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
           acceptedTerms,
           countryCodes,
         );
-        submitReservation(payload).catch(() => { setLoadingPaymentMethod(null); }).then((finalizeError) => {
-          if (!finalizeError) return;
-          if (finalizeError.perFieldErrors && Object.keys(finalizeError.perFieldErrors).length > 0) {
-            for (const [ticketId, fieldErrors] of Object.entries(finalizeError.perFieldErrors)) {
-              for (const [attributeId, message] of Object.entries(fieldErrors)) {
-                setError(`ticketPersonData.${ticketId}.${attributeId}` as any, { message });
+        submitReservation(payload)
+          .catch(() => {
+            setLoadingPaymentMethod(null);
+          })
+          .then((finalizeError) => {
+            if (!finalizeError) return;
+            if (finalizeError.perFieldErrors && Object.keys(finalizeError.perFieldErrors).length > 0) {
+              for (const [ticketId, fieldErrors] of Object.entries(finalizeError.perFieldErrors)) {
+                for (const [attributeId, message] of Object.entries(fieldErrors)) {
+                  setError(`ticketPersonData.${ticketId}.${attributeId}` as any, { message });
+                }
               }
+              onDismiss();
+              setTimeout(() => onScrollToFirstError?.(), 0);
+            } else if (finalizeError.errorCode === FinalizeErrorCode.OlympiacosAccessDenied) {
+              olympiacosAccessSheetRef.current?.show();
+            } else if (finalizeError.errorCode === FinalizeErrorCode.ProductMinimumQuantityNotMet) {
+              // 40007: show violation modal, do NOT refetch (spec §9.4)
+              const and = t('and');
+              const single = (name: string, qty: number, ticket: string) =>
+                t("Each ticket needs at least {qty} of {name}. Check ticket {ticket}.", { qty, name, ticket });
+              const plural = (name: string, qty: number, tks: string) =>
+                t("Each ticket needs at least {qty} of {name}. Check tickets {tks}.", { qty, name, tks });
+              const perOrder = (name: string, qty: number, inCart: number) =>
+                t(
+                  "To proceed to checkout you need to add at least {qty} of {name} to your order (currently {inCart}).",{ qty, name, inCart }
+                );
+              const serverMessages = buildViolationMessagesFromServer(
+                finalizeError.minimumViolationMetadata,
+                and,
+                single,
+                plural,
+                perOrder,
+              );
+              if (serverMessages.length > 0) {
+                setViolationMessages(serverMessages);
+                violationSheetRef.current?.show();
+              } else {
+                // Fallback: show generic error sheet
+                errorSheetRef.current?.show();
+              }
+            } else if (!finalizeError.errorCode || !PRODUCT_ERROR_CODES.has(finalizeError.errorCode as any)) {
+              errorSheetRef.current?.show();
             }
-            onDismiss();
-            setTimeout(() => onScrollToFirstError?.(), 0);
-          } else if (finalizeError.errorCode === FinalizeErrorCode.OlympiacosAccessDenied) {
-            olympiacosAccessSheetRef.current?.show();
-          } else if (!finalizeError.errorCode || !PRODUCT_ERROR_CODES.has(finalizeError.errorCode as any)) {
-            errorSheetRef.current?.show();
-          }
-        });
+          });
       },
       () => {
         // Also run AMKA cross-validation so those errors are visible alongside missing-field errors
@@ -180,7 +234,7 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
   const handleShowAlternativePaymentMethods = () => {
     onDismiss();
     ref?.current?.show();
-  }
+  };
 
   return (
     <>
@@ -203,12 +257,10 @@ const ReservationPaymentMethods = (props: ReservationPaymentMethodsProps) => {
           isSecondaryDisabled={!!loadingPaymentMethod || isSubmittingReservation}
         />
       )}
-      <ReservationErrorSheet
-        ref={errorSheetRef}
-        onDismiss={() => handleSubmitButton(selectedPaymentMethod)}
-      />
+      <ReservationErrorSheet ref={errorSheetRef} onDismiss={() => handleSubmitButton(selectedPaymentMethod)} />
       <ReservationProductsUpdatedSheet visible={isProductsUpdated} onDismiss={clearProductsUpdated} />
       <ReservationOlympiacosAccessSheet ref={olympiacosAccessSheetRef} />
+      <ReservationMinimumViolationSheet ref={violationSheetRef} messages={violationMessages} />
       <BottomSheet ref={ref} title={t('Book now & pay later')}>
         <Spacer spacing={24} />
         <Text style={styles.subtitle}>{t('Payment should be completed before your reservation expires.')}</Text>

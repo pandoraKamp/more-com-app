@@ -11,9 +11,16 @@ type Count = {
   totalCount: number;
 };
 
-export const getCount = async ({ userId }: { userId: string }) => {
+export const getCount = async ({
+  userId,
+  lastMenuOpenedAt,
+}: {
+  userId: string;
+  lastMenuOpenedAt?: string | null;
+}) => {
   const accessToken = useAuthStore.getState().tokens?.accessToken;
   const country = useUserStore.getState().selectedCountry ?? 'GR';
+  const isGuest = !accessToken;
 
   try {
     const response = await httpClient.get<Count>(`${Config.BASE_URL_LOGIN}/api/notifications/notification/count`, {
@@ -26,6 +33,8 @@ export const getCount = async ({ userId }: { userId: string }) => {
         UserId: userId,
         Platform: 2,
         Country: country,
+        // For guests, pass the last menu opened date to calculate unread count server-side
+        ...(isGuest && lastMenuOpenedAt ? { LastMenuOpenedAt: lastMenuOpenedAt } : {}),
       },
     });
     return response.data;

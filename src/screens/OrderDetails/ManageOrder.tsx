@@ -8,9 +8,10 @@ import Spacer from '@components/Spacer';
 import ExportTickets from './ExportTickets';
 import { MoreIcons } from '@components/icons';
 import DrawerContent from './DrawerContent';
+import ReleaseSeat from './ReleaseSeat';
+import CancelTickets from './CancelTickets';
 
 import { Theme } from '@theme';
-import CancelTickets from './CancelTickets';
 import { ORDER_STATUS } from '../../constants/orderDetails';
 
 const MODES = {
@@ -67,20 +68,22 @@ const ManageOrder = ({ onClose }: { onClose: () => void }) => {
           onPress={() => setSelectedMode(MODES.CANCEL_TICKETS)}
         />
       ) : null} */}
-      {/* {isReleaseSeatAllowed ? (
+      {isReleaseSeatAllowed ? (
         <ManageOrderOption
           label={t('Release seat')}
-          icon={'x-circle'}
+          icon={'release'}
           onPress={() => setSelectedMode(MODES.RELEASE_SEAT)}
         />
-      ) : null} */}
+      ) : null}
     </DrawerContent>
   ) : selectedMode === MODES.SHARE_TICKETS ? (
     <ExportTickets mode={'tickets'} title={ticketsTitle} onClose={onClose} />
   ) : selectedMode === MODES.SHARE_PRODUCTS ? (
     <ExportTickets mode={'products'} title={productsTitle} onClose={onClose} />
   ) : selectedMode === MODES.CANCEL_TICKETS ? (
-    <CancelTickets onClose={onClose} />
+    <CancelTickets onClose={onClose}/>
+  ) : selectedMode === MODES.RELEASE_SEAT ? (
+    <ReleaseSeat onClose={onClose}/>
   ) : null;
 };
 
@@ -89,7 +92,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 4,
-    height: 40
+    height: 40,
   },
   pressed: {
     backgroundColor: Theme.colors.purple[50],

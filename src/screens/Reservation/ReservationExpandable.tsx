@@ -52,9 +52,10 @@ const ReservationExpandable = (props: ReservationExpandableProps) => {
       animatedHeight.setValue(contentHeightRef.current);
       return;
     }
+    const duration = Math.min(200 + contentHeightRef.current * 0.3, 400);
     Animated.timing(animatedHeight, {
       toValue: expanded ? contentHeightRef.current : 0,
-      duration: 250,
+      duration,
       useNativeDriver: false,
     }).start();
   }, [expanded, measured, skipExpandAnimation]);
@@ -71,11 +72,7 @@ const ReservationExpandable = (props: ReservationExpandableProps) => {
       animatedHeight.setValue(expandedRef.current ? h : 0);
       setMeasured(true);
     } else if (expandedRef.current) {
-      Animated.timing(animatedHeight, {
-        toValue: h,
-        duration: 200,
-        useNativeDriver: false,
-      }).start();
+      animatedHeight.setValue(h);
     }
   };
 

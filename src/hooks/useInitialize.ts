@@ -72,8 +72,15 @@ const useInitialize = () => {
     setHasLoggedExistingLocationPermission,
   } = useUserStore();
   const { tokens, isAuthenticated, authCookie, setAuthCookie } = useAuthStore();
-  const { notificationId, visitorNotificationId, fcmToken, setFcmToken, setNotificationId, setUnreadNotifications } =
-    useNotificationsStore();
+  const {
+    notificationId,
+    visitorNotificationId,
+    fcmToken,
+    setFcmToken,
+    setNotificationId,
+    setUnreadNotifications,
+    guestLastMenuOpenedAt,
+  } = useNotificationsStore();
   const {
     setHomeVenues,
     setLoading,
@@ -424,9 +431,9 @@ const useInitialize = () => {
       getNotificationsCount({ userId: appUser?.id });
     } else if (!isAuthenticated && visitorNotificationId && selectedCountry) {
       setNotificationId(visitorNotificationId);
-      getNotificationsCount({ userId: visitorNotificationId });
+      getNotificationsCount({ userId: visitorNotificationId, lastMenuOpenedAt: guestLastMenuOpenedAt });
     }
-  }, [isAuthenticated, appUser?.id, visitorNotificationId, selectedCountry]);
+  }, [isAuthenticated, appUser?.id, visitorNotificationId, selectedCountry, guestLastMenuOpenedAt]);
 
   // Send FCM token to backend when available
   useEffect(() => {
@@ -496,7 +503,12 @@ const useInitialize = () => {
 
         // Fetch notification count when app comes to foreground
         if (notificationId) {
-          getNotificationsCount({ userId: notificationId });
+          const { isAuthenticated: currentlyAuth } = useAuthStore.getState();
+          const { guestLastMenuOpenedAt: lastMenuOpened } = useNotificationsStore.getState();
+          getNotificationsCount({
+            userId: notificationId,
+            lastMenuOpenedAt: currentlyAuth ? undefined : lastMenuOpened,
+          });
         }
 
         // Check if we need to fetch/renew the auth cookie
@@ -640,7 +652,12 @@ const useInitialize = () => {
 
   useEffect(() => {
     const unsubscribe = onMessage(getMessaging(), async (remoteMessage) => {
-      getNotificationsCount({ userId: notificationId });
+      const { isAuthenticated: currentlyAuth } = useAuthStore.getState();
+      const { guestLastMenuOpenedAt: lastMenuOpened } = useNotificationsStore.getState();
+      getNotificationsCount({
+        userId: notificationId,
+        lastMenuOpenedAt: currentlyAuth ? undefined : lastMenuOpened,
+      });
     });
 
     return unsubscribe;
@@ -663,15 +680,19 @@ const useInitialize = () => {
       setNotificationId(appUser?.id);
       getNotificationsCount({ userId: appUser?.id });
     } else if (notificationId) {
-      getNotificationsCount({ userId: notificationId });
+      getNotificationsCount({
+        userId: notificationId,
+        lastMenuOpenedAt: isAuthenticated ? undefined : guestLastMenuOpenedAt,
+      });
     } else if (visitorNotificationId) {
-      getNotificationsCount({ userId: visitorNotificationId });
+      getNotificationsCount({ userId: visitorNotificationId, lastMenuOpenedAt: guestLastMenuOpenedAt });
     }
   }, [
     isAuthenticated,
     appUser?.id,
     notificationId,
     visitorNotificationId,
+    guestLastMenuOpenedAt,
     getHomeVenues,
     getHomeEvents,
     getCarouselEvents,

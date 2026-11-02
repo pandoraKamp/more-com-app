@@ -17,6 +17,7 @@ import Spacer from '@components/Spacer';
 import ReservationExpandable from './ReservationExpandable';
 import TicketFormField from './TicketFormField';
 import RegisteredFieldView from './RegisteredFieldView';
+import PerTicketProducts from './PerTicketProducts';
 
 import {
   PRODUCER_ID_KOK,
@@ -33,6 +34,8 @@ const ReservationTicketInformation = forwardRef((_, ref) => {
   const ticketPersonData = useReservationStore((state) => state.ticketPersonData);
   const data = useReservationStore((state) => state.reservationData);
   const setTicketPersonField = useReservationStore((state) => state.setTicketPersonField);
+  const products = useReservationStore((state) => state.products);
+  const hasPerTicketProducts = products.some((p) => p.isPerTicket);
   const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set());
   const [instantExpandIds, setInstantExpandIds] = useState<Set<number>>(new Set());
   const totalPrice = useReservationStore((state) => state.totalAmount);
@@ -90,7 +93,7 @@ const ReservationTicketInformation = forwardRef((_, ref) => {
         isKokEvent,
         kokAgeField?.dynamicAttributeId,
         isOlympiacosEvent,
-        isFreeOrder
+        isFreeOrder,
       ),
     [ticketPersonData, isKokEvent, kokAgeField, isOlympiacosEvent],
   );
@@ -129,7 +132,7 @@ const ReservationTicketInformation = forwardRef((_, ref) => {
     },
   }));
 
-  if (!tickets?.length || !ticketPersonFormFields?.length) return null;
+  if (!tickets?.length || (!ticketPersonFormFields?.length && !hasPerTicketProducts)) return null;
 
   const handleToggle = (ticketId: number) => {
     setInstantExpandIds(new Set());
@@ -155,6 +158,8 @@ const ReservationTicketInformation = forwardRef((_, ref) => {
         const certificateType = certTypeAttrId
           ? (ticketPersonData[ticketId]?.[certTypeAttrId] as string | undefined)
           : undefined;
+        const visibleFields = displayFields.filter((f) => isFieldVisible(f, ticket, isFreeOrder));
+        const hasFields = visibleFields.length > 0;
 
         return (
           <React.Fragment key={ticket.id}>
@@ -165,7 +170,7 @@ const ReservationTicketInformation = forwardRef((_, ref) => {
               onToggle={() => handleToggle(ticket.id)}
               skipExpandAnimation={instantExpandIds.has(ticket.id)}
             >
-              <Spacer spacing={16} />
+              {hasFields && <Spacer spacing={16} />}
               {displayFields.map((field, fieldIndex) => {
                 if (!isFieldVisible(field, ticket, isFreeOrder)) return null;
 
@@ -192,7 +197,11 @@ const ReservationTicketInformation = forwardRef((_, ref) => {
 
                 const fieldName = `ticketPersonData.${ticketId}.${field.dynamicAttributeId}`;
                 return (
-                  <RegisteredFieldView key={field.dynamicAttributeId} fieldName={fieldName} style={fieldIndex > 0 ? styles.fieldSpacing : undefined}>
+                  <RegisteredFieldView
+                    key={field.dynamicAttributeId}
+                    fieldName={fieldName}
+                    style={fieldIndex > 0 ? styles.fieldSpacing : undefined}
+                  >
                     <TicketFormField
                       name={`ticketPersonData.${ticketId}.${field.dynamicAttributeId}`}
                       value={ticketPersonData[ticketId]?.[field.dynamicAttributeId] ?? ''}
@@ -238,6 +247,7 @@ const ReservationTicketInformation = forwardRef((_, ref) => {
                   </RegisteredFieldView>
                 );
               })}
+              {hasPerTicketProducts && expandedIds.has(ticket.id) ? <PerTicketProducts ticketId={ticketId} /> : null}
               <Spacer spacing={8} />
             </ReservationExpandable>
             {index < tickets.length - 1 ? <Spacer spacing={16} /> : null}

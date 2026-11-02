@@ -22,9 +22,10 @@ type ProductSummarySectionProps = {
   products: StoreProduct[];
   currency: string | undefined;
   onQuantityChange: (productId: number, optionId: number, quantity: number) => void;
+  title?: string;
 };
 
-const ProductSummarySection = ({ products, currency, onQuantityChange }: ProductSummarySectionProps) => {
+const ProductSummarySection = ({ products, currency, onQuantityChange, title }: ProductSummarySectionProps) => {
   const t = useT();
   const totalProducts = products.reduce((total, product) => {
     const productTotal = product.optionQuantities.reduce((optionTotal, entry) => optionTotal + entry.quantity, 0);
@@ -51,7 +52,7 @@ const ProductSummarySection = ({ products, currency, onQuantityChange }: Product
       <Spacer spacing={16} />
       <Divider color={Theme.colors.grey[600]} />
       <Spacer spacing={16} />
-      <Text style={styles.sectionLabel}>{`${t('Products')} (${totalProducts})`}</Text>
+      <Text style={styles.sectionLabel}>{`${title ?? t('Products')} (${totalProducts})`}</Text>
       <Spacer spacing={4} />
       {products.map((product, index) => (
         <React.Fragment key={product.id}>

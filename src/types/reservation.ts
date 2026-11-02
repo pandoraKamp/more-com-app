@@ -87,11 +87,14 @@ export type ReservationProduct = {
   canBeCollectedOnSite: boolean;
   onSitePickupDetails: string | null;
   shippingInfo: ShippingInfo[] | null;
+  isPerTicket: boolean;
+  minimumQuantity: number | null;
 };
 
 // ReservationProduct extended with cart state — used in the store, never sent to the API
 export type StoreProduct = ReservationProduct & {
   optionQuantities: { optionId: number; quantity: number }[];
+  ticketOptionQuantities: Record<string, { optionId: number; quantity: number }[]>;
 };
 
 export interface DonationCampaign {
@@ -196,6 +199,7 @@ export type FinalizeProduct = {
   productId: number;
   optionId: number;
   quantity: number;
+  ticketId: number | null;
 };
 
 export type FinalizeTicketAttribute = {

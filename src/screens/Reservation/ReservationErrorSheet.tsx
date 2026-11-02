@@ -1,8 +1,9 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useEffect } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { useT } from '@transifex/react';
 import { BottomSheetRef } from '@components/BottomSheet';
 
+import { useReservationStore } from '@store';
 import { PrimaryButton } from '@components/buttons';
 import Spacer from '@components/Spacer';
 import BottomSheet from '@components/BottomSheet';
@@ -15,6 +16,13 @@ type ReservationErrorSheetProps = {
 
 const ReservationErrorSheet = forwardRef<BottomSheetRef, ReservationErrorSheetProps>(({ onDismiss }, ref) => {
   const t = useT();
+  const isExpired = useReservationStore((state) => state.isExpired);
+
+  useEffect(() => {
+    if (isExpired) {
+      (ref as React.RefObject<BottomSheetRef>)?.current?.hide();
+    }
+  }, [isExpired]);
 
   const handleDismiss = () => {
     (ref as React.RefObject<BottomSheetRef>)?.current?.hide();

@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { BottomSheetRef } from '@components/BottomSheet';
+import AppFeedbackSheet from './AppFeedbackSheet';
 import { StyleSheet, ScrollView, RefreshControl, Platform } from 'react-native';
 import { useRoute } from '@react-navigation/native';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -27,6 +29,7 @@ import {
   mapEventProperties,
 } from '../../mappings/getOrderDetails';
 import { useOrdersStore } from '@store';
+import { useUserStore } from '../../store/useUserStore';
 import { shareOrder } from '@utils/orderDetailsHelpers';
 import { handleOrderStatusChange } from './helpers/orderPollingHelpers';
 import { useOrderPolling } from './hooks/useOrderPolling';
@@ -289,8 +292,26 @@ const OrderDetailsScreen = ({ navigation }) => {
   // Track purchase event when order is complete and coming from checkout
   usePurchaseTracking({ contentId, isFromCheckout });
 
-  // Trigger in-app review for completed orders without unpaid service fee
-  useInAppReview();
+  const setShowInAppReview = useUserStore((state) => state.setShowInAppReview);
+  const hasRequestedAppReview = useUserStore((state) => state.hasRequestedAppReview);
+  const appReviewSkipCount = useUserStore((state) => state.appReviewSkipCount);
+  useEffect(() => {
+    if (isFromCheckout && !hasRequestedAppReview && appReviewSkipCount < 2) {
+      setShowInAppReview(true);
+    }
+  }, []);
+
+  // Feedback sheet state and callbacks
+  const feedbackSheetRef = useRef<BottomSheetRef>(null);
+  const { showFeedbackSheet, onFeedbackDone, onFeedbackSkip } = useInAppReview();
+
+  useEffect(() => {
+    if (showFeedbackSheet) {
+      feedbackSheetRef.current?.show();
+    } else {
+      feedbackSheetRef.current?.hide();
+    }
+  }, [showFeedbackSheet]);
 
   const {
     isLoading,
@@ -386,6 +407,7 @@ const OrderDetailsScreen = ({ navigation }) => {
         <MoreInfoSection isLoading={isLoading} contentId={contentId} />
         <Spacer spacing={56} />
       </ScrollView>
+      <AppFeedbackSheet ref={feedbackSheetRef} onDone={onFeedbackDone} onSkip={onFeedbackSkip} />
     </Container>
   );
 };

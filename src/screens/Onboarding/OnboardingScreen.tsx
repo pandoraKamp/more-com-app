@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import type { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
@@ -15,6 +15,7 @@ import { ONBOARDING_ROUTES } from '../../constants/routes';
 import { Theme } from '@theme';
 import Spacer from '@components/Spacer';
 import Terms from './Terms';
+import SelectLanguage from './SelectLanguage';
 
 const animation = require('../../../assets/animations/onboarding_gradient.json');
 
@@ -23,12 +24,15 @@ const OnboardingScreen = ({ navigation }) => {
   const lottieRef = useRef<LottieView>(null);
   const fade = useRef(new Animated.Value(0)).current;
   const bottomInset = initialWindowMetrics?.insets.bottom ?? 0;
-  const { hasAcceptedTerms, hasCompletedLocationStep, hasCompletedNotificationStep } = useUserStore();
+  const { hasSelectedLanguage, hasAcceptedTerms, hasCompletedLocationStep, hasCompletedNotificationStep } =
+    useUserStore();
 
-  const isSplashDone = useContext(SplashContext);
+  const { isSplashDone } = useContext(SplashContext);
 
-  const FIRST_STEP = !hasAcceptedTerms;
-  const SECOND_STEP = hasAcceptedTerms && !hasCompletedLocationStep;
+  const FIRST_STEP = !hasSelectedLanguage;
+  const SECOND_STEP = hasSelectedLanguage && !hasAcceptedTerms;
+  const THIRD_STEP = hasSelectedLanguage && hasAcceptedTerms && !hasCompletedLocationStep;
+  const FOURTH_STEP = hasSelectedLanguage && hasAcceptedTerms && hasCompletedLocationStep;
 
   useEffect(() => {
     if (hasCompletedNotificationStep) {
@@ -72,9 +76,10 @@ const OnboardingScreen = ({ navigation }) => {
         onDismiss={handleSheetDismiss}
       >
         <BottomSheetView>
-          {FIRST_STEP ? <Terms /> : null}
-          {SECOND_STEP ? <LocationPremissions /> : null}
-          {hasAcceptedTerms && hasCompletedLocationStep ? <NotificationsPremissions /> : null}
+          {FIRST_STEP ? <SelectLanguage /> : null}
+          {SECOND_STEP ? <Terms /> : null}
+          {THIRD_STEP ? <LocationPremissions /> : null}
+          {FOURTH_STEP ? <NotificationsPremissions /> : null}
           <Spacer spacing={Platform.OS === 'ios' ? 48 : Math.max(32, bottomInset)} />
         </BottomSheetView>
       </BottomSheetModal>
