@@ -28,3 +28,12 @@ Seed `App.tsx`/`InitializationWrapper.tsx` line refs were offset (+121/+27) beca
 
 ## 2026-09-18 — bootstrap
 Synthesis pass complete: 1 framing inconsistency flagged (store-persistence wording, → knowledge:architecture.md#synthesis--cross-cutting-persisted-state-map-across-the-six-zustand-stores), 4 explorer discrepancies corrected during append (Teller-key file, MMKV shared-id count, banner-tracking bug status, empty-catch count), 5 cross-cutting themes linked in architecture.md.
+
+## 2026-09-21 — verification
+Auth-cookie trace: token-signin sends tokens in the JSON body and returns the cookie value as the response body, never via Set-Cookie (→ knowledge:architecture.md#bearer-token-to-session-cookie-exchange-tokens-go-in-the-json-body-the-cookie-comes-back-as-the-response-body-no-set-cookie-parsing-anywhere); Android native HttpModule path lacks HTML-login detection (→ knowledge:concerns.md#android-native-httpmodule-path-has-no-html-login-page-detection-so-cookie-expiry-recovery-only-covers-axios-traffic).
+
+## 2026-09-23 — verification
+Ticket-holder Phone field trace: dial code is stored under a synthetic `<attributeId>_prefix` key, never merged into the number, and is serialised to finalize as a server-unknown attribute (→ knowledge:concerns.md#ticket-holder-phone-field-country-code-is-never-combined-with-the-number-and-the-selected-prefix-leaks-out-as-a-synthetic-attributeid_prefix-attribute).
+
+## 2026-09-25 — verification
+tsc (529 errors), eslint (375 errors) and jest (smoke suite fails on the NetInfo import, 0 tests run) are all red at HEAD 264e9d80; plans must scope their gates per file (→ knowledge:concerns.md#all-three-repo-gates-tsc-eslint-jest-are-red-at-head-264e9d80--scope-any-plans-gate-to-the-files-it-writes).
