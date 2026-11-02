@@ -40,3 +40,6 @@ tsc (529 errors), eslint (375 errors) and jest (smoke suite fails on the NetInfo
 
 ## 2026-11-02 — feature
 Vending-machine order link shipped: `morecom://link-order/{guid}` and `https://…/_api/orders/{guid}/link-order` open `LinkOrderScreen` in SearchStack, which claims the order via `POST /_api/orders/{guid}/link-user` (→ knowledge:patterns.md#link-order-screen-in-search-stack).
+
+## 2026-11-02 — fix
+Signed-in Android cold starts keep deep links: `linking.getInitialURL` waits up to 2 s and `subscribe` no longer re-sends the launch URL, in `1ed73b05` (→ knowledge:concerns/signed-in-cold-start-drops-deep-links.md).

@@ -195,3 +195,15 @@ Moved to → knowledge:concerns/signed-in-cold-start-drops-deep-links.md.
 Fetched live on 2026-11-02. Neither file is in this repo; the web team owns both.
 1 sections; last added 2026-11-02.
 Moved to → knowledge:concerns/web-well-known-deeplink-files.md.
+
+## Android push cold start link unverified
+<!-- meta: status=current confidence=inferred scope=android-push-cold-start-link-unverified last-verified=2026-11-02 -->
+RootNavigation.tsx assumes Android push taps from a killed state reach getInitialURL; unverified, depends on the backend FCM payload.
+1 sections; last added 2026-11-02.
+Moved to → knowledge:concerns/android-push-cold-start-link-unverified.md.
+
+## Jest preset Linking mocks
+<!-- meta: status=current confidence=verified scope=jest-preset-linking-mocks last-verified=2026-11-02 -->
+The react-native jest preset Linking methods are shared jest.fns: spyOn returns them unwrapped and mockReset strips their defaults.
+1 sections; last added 2026-11-02.
+Moved to → knowledge:concerns/jest-preset-linking-mocks.md.
