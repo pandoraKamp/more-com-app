@@ -675,6 +675,110 @@ export function offersForFlatTheater(
   return offers;
 }
 
+/**
+ * One SectionOffer per price zone (pricelist entry) for venues with a floorplan.
+ * Picks the first valid zoneSection as the zone's representative.
+ * Use this for the section list UI. Use `offersFor` for floorplan polygon matching.
+ */
+export function offersPerZone(
+  availability: EventAvailability,
+  floorplanSections: FloorplanSection[],
+  quantity: number,
+  sortByPrice = false,
+): SectionOffer[] {
+  const sectionByType = new Map(floorplanSections.map((s) => [s.seatTypeId, s]));
+  const offers: SectionOffer[] = [];
+
+  for (const zone of availability.zones) {
+    for (const zoneSection of zone.sections) {
+      const section = sectionByType.get(zoneSection.seatTypeId);
+      if (!section || zoneSection.availableSeats < quantity) continue;
+      const discount = fullPriceDiscountOf(zone, zoneSection);
+      if (
+        !discount ||
+        discount.isSoldOut ||
+        discount.minQuantity > quantity ||
+        (discount.maxQuantity > 0 && discount.maxQuantity < quantity)
+      ) {
+        continue;
+      }
+      offers.push({
+        section,
+        zone,
+        zoneSection,
+        discount,
+        key: `zone-${zone.id}`,
+        price: discount.price,
+      });
+      break; // one representative section per zone
+    }
+  }
+
+  offers.sort(
+    sortByPrice
+      ? (a, b) => a.price - b.price || sectionNameComparator(a.zone.name, b.zone.name)
+      : (a, b) => sectionNameComparator(a.zone.name, b.zone.name) || a.price - b.price,
+  );
+
+  return offers;
+}
+
+/**
+ * One SectionOffer per price zone for flat (non-floorplan) theaters.
+ * Picks the priciest available discount across all sections in each zone.
+ */
+export function offersPerZoneFlat(
+  availability: EventAvailability,
+  quantity: number,
+  sortByPrice = false,
+): SectionOffer[] {
+  const offers: SectionOffer[] = [];
+
+  for (const zone of availability.zones) {
+    let zoneOffer: SectionOffer | null = null;
+    for (const zoneSection of zone.sections) {
+      if (zoneSection.availableSeats < quantity) continue;
+      const discount = zoneSection.discounts
+        .filter(
+          (d) =>
+            !d.isSoldOut &&
+            d.minQuantity <= quantity &&
+            (d.maxQuantity === 0 || d.maxQuantity >= quantity),
+        )
+        .sort((a, b) => b.price - a.price)[0];
+      if (!discount) continue;
+      if (!zoneOffer || discount.price > zoneOffer.price) {
+        const section: FloorplanSection = {
+          sectionCode: zoneSection.seatTypeId,
+          seatTypeId: zoneSection.seatTypeId,
+          name: zoneSection.name,
+          stagePosition: 'bottom',
+          points: [],
+          zoneColors: {},
+          primaryColorHex: '',
+        };
+        zoneOffer = {
+          section,
+          zone,
+          zoneSection,
+          discount,
+          key: `zone-${zone.id}`,
+          price: discount.price,
+        };
+      }
+    }
+    if (zoneOffer) offers.push(zoneOffer);
+  }
+
+  offers.sort(
+    sortByPrice
+      ? (a, b) => a.price - b.price || sectionNameComparator(a.zone.name, b.zone.name)
+      : (a, b) => sectionNameComparator(a.zone.name, b.zone.name) || a.price - b.price,
+  );
+
+  return offers;
+}
+
 export function eligibleSectionCodes(
   availability: EventAvailability,
   floorplanSections: FloorplanSection[],

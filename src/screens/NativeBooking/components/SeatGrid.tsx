@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, Animated } from 'react-native';
+import { View, Text, StyleSheet, Animated } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Reanimated from 'react-native-reanimated';
 import Svg, { Circle, Rect, Text as SvgText } from 'react-native-svg';
@@ -20,6 +20,7 @@ export type SeatGridProps = {
   onSeatToggle: (seatId: number) => void;
   selectedZoneId: number | null;
   dimAnim: Animated.Value;
+  maxHeight?: number;
 };
 
 const SeatGrid: React.FC<SeatGridProps> = ({
@@ -29,8 +30,9 @@ const SeatGrid: React.FC<SeatGridProps> = ({
   onSeatToggle,
   selectedZoneId,
   dimAnim,
+  maxHeight,
 }) => {
-  const layout = computeGridLayout(seatOverview);
+  const layout = computeGridLayout(seatOverview, maxHeight);
   const stage = computeStageLayout(seatOverview);
   if (!layout) return null;
 
@@ -78,8 +80,10 @@ const SeatGrid: React.FC<SeatGridProps> = ({
                   const cy = (seat.rowIndex - 1) * STEP + DOT / 2;
                   const isSelected = selectedSeatIds.has(seat.seatId);
                   const isTappable = seat.status === 'available' && seat.seatId !== 0;
+                  const isOutOfZone = selectedZoneId != null && seat.zoneId !== selectedZoneId;
                   let fill: string;
-                  if (seat.status === 'na') fill = '#E5E7EB';
+                  if (isOutOfZone && isSelected) fill = Theme.colors.grey[600];
+                  else if (seat.status === 'na') fill = '#E5E7EB';
                   else if (seat.status === 'taken' || seat.status === 'unavailable') fill = '#CCCCCC';
                   else fill = zoneColor[seat.zoneId] ?? '#CCCCCC';
                   return (
@@ -105,6 +109,7 @@ const SeatGrid: React.FC<SeatGridProps> = ({
                 <Svg width={svgW} height={paddedSvgH} viewBox={`0 -${ringPad} ${gridW} ${gridH + 2 * ringPad}`}>
                   {seats.map((seat, i) => {
                     if (seat.zoneId === selectedZoneId) return null;
+                    if (selectedSeatIds.has(seat.seatId)) return null;
                     const cx = (seat.columnIndex - 1) * STEP + DOT / 2;
                     const cy = (seat.rowIndex - 1) * STEP + DOT / 2;
                     return (
@@ -121,6 +126,11 @@ const SeatGrid: React.FC<SeatGridProps> = ({
                   })}
                 </Svg>
               </Animated.View>
+              {stageStartRow == null && stage && (
+                <View style={[styles.stageBar, { width: svgW * 0.6, marginTop: 8, alignSelf: 'center' }]}>
+                  <Text style={styles.stageLabel}>{stage.label}</Text>
+                </View>
+              )}
             </Reanimated.View>
           </Reanimated.View>
         </GestureDetector>
@@ -129,11 +139,6 @@ const SeatGrid: React.FC<SeatGridProps> = ({
             <IconButton name="reset" color={Theme.colors.darkBlue[900]} onPress={resetZoom} size={24} />
           </View>
         ) : null}
-        {stageStartRow == null && stage && (
-          <View style={[styles.stageBar, { width: svgW * 0.6, marginTop: 8 }]}>
-            <SvgText>{stage.label}</SvgText>
-          </View>
-        )}
       </View>
     </View>
   );
@@ -154,6 +159,11 @@ const styles = StyleSheet.create({
     backgroundColor: Theme.colors.darkBlue[200],
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  stageLabel: {
+    fontSize: 10,
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    color: Theme.colors.white,
   },
   resetZoomBtn: {
     position: 'absolute',

@@ -28,16 +28,19 @@ export type GridLayout = {
   containerHeight: number;
 };
 
-export function computeGridLayout(seatOverview: SeatOverview): GridLayout | null {
+export function computeGridLayout(seatOverview: SeatOverview, maxHeight?: number): GridLayout | null {
   const { rowCount, columnCount, stageStartRow } = seatOverview;
   if (rowCount === 0 || columnCount === 0) return null;
 
   const gridW = columnCount * STEP;
   const gridH = (rowCount - 1) * STEP + DOT;
-  const scale = Math.min(1, FLOORPLAN_WIDTH / gridW);
+  const FALLBACK_BAR_H = 30;
+  const effectiveMaxH = maxHeight != null
+    ? maxHeight - (stageStartRow == null ? FALLBACK_BAR_H : 0)
+    : Infinity;
+  const scale = Math.min(1, FLOORPLAN_WIDTH / gridW, effectiveMaxH / gridH);
   const svgW = gridW * scale;
   const svgH = gridH * scale;
-  const FALLBACK_BAR_H = 30;
   const containerHeight = stageStartRow == null ? svgH + FALLBACK_BAR_H : svgH;
 
   return { gridW, gridH, svgW, svgH, scale, containerHeight };

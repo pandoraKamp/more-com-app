@@ -74,7 +74,6 @@ const SectionDetailView: React.FC<Props> = ({
       style={[styles.detailContainer, { paddingBottom: cartSheetH + 16 }]}
       onLayout={(e) => onLayout(e.nativeEvent.layout.height + 20)}
     >
-      {/* Zone header — always shown */}
       <View style={styles.detailHeader}>
         <View style={[styles.detailZoneBar, { backgroundColor: offer.zone.colorHex }]} />
         <Text style={styles.detailZoneName}>{offer.zone.name}</Text>

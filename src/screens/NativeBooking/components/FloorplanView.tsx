@@ -1,9 +1,11 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Image, StyleSheet, Animated } from 'react-native';
+import { View, Image, StyleSheet, Animated, Dimensions } from 'react-native';
 import Svg, { Polygon } from 'react-native-svg';
 
 import type { SeatOverview } from '../../../utils/tellerParser';
 import { FLOORPLAN_WIDTH, computeFloorplanDimensions } from '../helpers/floorplanHelper';
+
+const MAX_SEAT_GRID_HEIGHT = Dimensions.get('window').height * 0.4;
 import { Theme } from '@theme';
 import type { EventAvailability, Floorplan, SectionOffer } from '../../../types/ticketing';
 import SeatGrid from './SeatGrid';
@@ -125,6 +127,7 @@ const FloorplanView: React.FC<Props> = ({
           onSeatToggle={onSeatToggle}
           selectedZoneId={selectedZoneId}
           dimAnim={dimAnim}
+          maxHeight={MAX_SEAT_GRID_HEIGHT}
         />
       ) : null}
     </View>
@@ -133,7 +136,7 @@ const FloorplanView: React.FC<Props> = ({
 
 
 const styles = StyleSheet.create({
-  wrapper: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14 },
+  wrapper: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14, alignItems: 'center' },
   container: {
     width: FLOORPLAN_WIDTH,
     borderRadius: 8,

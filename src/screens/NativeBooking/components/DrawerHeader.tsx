@@ -115,11 +115,11 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.semibold,
     color: TEXT_PRIMARY,
   },
-  collapsedZoneRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  collapsedZoneBar: { width: 4, height: 20, borderRadius: 2 },
+  collapsedZoneRow: { flexDirection: 'row', gap: 10 },
+  collapsedZoneBar: { width: 4, height: 28, borderRadius: 3 },
   collapsedPrice: {
     fontSize: Theme.fonts.fontSize.body2,
-    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontFamily: Theme.fonts.fontFamily.extrabold,
     color: TEXT_PRIMARY,
   },
 });

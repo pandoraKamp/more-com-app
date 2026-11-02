@@ -25,6 +25,8 @@ type Props = {
   naturalHeight?: number;
   /** When true, drag gestures are ignored and the drawer stays at naturalHeight */
   locked?: boolean;
+  /** Change this value to reset scroll position to top */
+  scrollResetKey?: string | number;
   /** Rendered above the ScrollView (e.g. sort button) */
   stickyContent?: React.ReactNode;
   /** Optional external Animated.Value that will mirror the internal drawer height */
@@ -57,6 +59,7 @@ const SnapDrawer = forwardRef<SnapDrawerHandle, Props>(({
   locked = false,
   stickyContent,
   heightAnim,
+  scrollResetKey,
   children,
 }, ref) => {
   const contentAreaHeightRef = useRef(contentAreaHeight);
@@ -82,6 +85,11 @@ const SnapDrawer = forwardRef<SnapDrawerHandle, Props>(({
   const gestureStartH   = useRef(0);
   const lockedRef       = useRef(locked);
   useEffect(() => { lockedRef.current = locked; }, [locked]);
+
+  const scrollViewRef = useRef<ScrollView>(null);
+  useEffect(() => {
+    scrollViewRef.current?.scrollTo({ y: 0, animated: false });
+  }, [scrollResetKey]);
 
   useEffect(() => {
     const id = drawerHeight.addListener(({ value }) => {
@@ -229,6 +237,7 @@ const SnapDrawer = forwardRef<SnapDrawerHandle, Props>(({
       {stickyContent}
 
       <ScrollView
+        ref={scrollViewRef}
         style={{ flex: 1 }}
         bounces={false}
         showsVerticalScrollIndicator={false}
