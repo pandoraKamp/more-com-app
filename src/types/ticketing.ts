@@ -135,9 +135,8 @@ export interface ReserveSeatsRequest {
   sectionCode: number;
   seatTypeId: number;
   zoneId: number;
-  discountId: string;
-  discountNumericId: number;
-  seatIds: number[];
+  /** Per-seat discount mapping: seatId → numeric discountId */
+  seatDiscounts: Record<number, number>;
   quantity: number;
 }
 

@@ -4,7 +4,7 @@ import { Animated as RNAnimated } from 'react-native';
 import type { SeatOverview } from '../../../utils/tellerParser';
 import { autoSelectSeats } from './floorplanHelper';
 import type { SnapDrawerHandle } from '../components/SnapDrawer';
-import type { EventAvailability, SectionOffer } from '../../../types/ticketing';
+import type { Discount, EventAvailability, SectionOffer } from '../../../types/ticketing';
 
 type Params = {
   availability: EventAvailability;
@@ -13,6 +13,7 @@ type Params = {
   selectedSeatIds: Set<number>;
   setSelectedSeatIds: React.Dispatch<React.SetStateAction<Set<number>>>;
   insetBottom: number;
+  onDiscountOverridesChange: (overrides: Record<number, Discount>) => void;
 };
 
 export const useSectionPickerState = ({
@@ -21,8 +22,11 @@ export const useSectionPickerState = ({
   selectedSeatIds,
   setSelectedSeatIds,
   insetBottom,
+  onDiscountOverridesChange,
 }: Params) => {
   const [isCartOpen, setIsCartOpen] = useState(false);
+  // seatId → Discount override chosen by user in DiscountSheet
+  const [discountOverrides, setDiscountOverrides] = useState<Record<number, Discount>>({});
   const [selectedOffer, setSelectedOffer] = useState<SectionOffer | null>(null);
   const [detailNaturalH, setDetailNaturalH] = useState<number | undefined>(undefined);
   const [listCollapsedH, setListCollapsedH] = useState<number | undefined>(undefined);
@@ -51,7 +55,8 @@ export const useSectionPickerState = ({
         .filter((s) => selectedSeatIds.has(s.seatId))
         .reduce((sum, s) => {
           const offer = offers.find((o) => o.zone.id === s.zoneId);
-          return sum + (offer?.discount.price ?? 0);
+          const effectiveDiscount = discountOverrides[s.seatId] ?? offer?.discount;
+          return sum + (effectiveDiscount?.price ?? 0);
         }, 0)
     : 0;
 
@@ -145,6 +150,12 @@ export const useSectionPickerState = ({
     setIsDetailCollapsed(false);
   };
 
+  const handleDiscountChange = (seatId: number, discount: Discount) => {
+    setDiscountOverrides((prev) => ({ ...prev, [seatId]: discount }));
+    // Notify parent outside the updater — updaters may be called multiple times in StrictMode
+    onDiscountOverridesChange({ ...discountOverrides, [seatId]: discount });
+  };
+
   const handleBackToSections = () => {
     setSelectedOffer(null);
     setDetailNaturalH(undefined);
@@ -183,5 +194,7 @@ export const useSectionPickerState = ({
     handleCloseCart,
     handleSelectOffer,
     handleBackToSections,
+    discountOverrides,
+    handleDiscountChange,
   };
 };

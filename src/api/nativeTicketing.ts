@@ -90,7 +90,7 @@ function mapAvailability(raw: RawEventAvailability): EventAvailability {
         discounts: (sec.discounts ?? []).map((d) => ({
           id: d.id,
           discountId: d.discountId ?? 0,
-          name: (d.name ?? '').trim(),
+          name: (d.name ?? '').replace(/\s*[\d.,]+\s*[€$£₹¥₩]?\s*$/, '').trim(),
           price: typeof d.price === 'number' ? d.price : 0,
           minQuantity: d.minQuantity ?? 1,
           maxQuantity: d.maxQuantity ?? 0,
@@ -188,11 +188,11 @@ export async function reserveSeats(
   request: ReserveSeatsRequest,
   lang: string,
 ): Promise<ReservationResult> {
-  const seats: SeatToReserve[] = request.seatIds.map((seatId) => ({
-    seatId,
+  const seats: SeatToReserve[] = Object.entries(request.seatDiscounts).map(([seatId, discountId]) => ({
+    seatId: Number(seatId),
     pricelistItemId: request.zoneId,
     seatTypeId: request.seatTypeId,
-    discountId: request.discountNumericId,
+    discountId,
   }));
 
   const response = await httpClient.post<ReservationResponseDto>(

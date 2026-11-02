@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -10,19 +10,22 @@ import Divider from '@components/Divider';
 import { MoreIcons } from '@components/icons';
 import Spacer from '@components/Spacer';
 import { IconButton } from '@components/buttons';
+import DiscountSheet from './DiscountSheet';
 
 import { Theme } from '@theme';
-import type { SectionOffer } from '../../../types/ticketing';
+import type { Discount, SectionOffer } from '../../../types/ticketing';
 
 type Props = {
   visible: boolean;
   cartSheetH: number;
   seats: OverviewSeat[];
   offers: SectionOffer[];
+  discountOverrides: Record<number, Discount>;
   currencySymbol: string;
   onClose: () => void;
   onRemoveSeat: (seatId: number) => void;
   onDeleteAll: () => void;
+  onDiscountChange: (seatId: number, discount: Discount) => void;
 };
 
 const CartSheet: React.FC<Props> = ({
@@ -30,12 +33,15 @@ const CartSheet: React.FC<Props> = ({
   cartSheetH,
   seats,
   offers,
+  discountOverrides,
   currencySymbol,
   onClose,
   onRemoveSeat,
   onDeleteAll,
+  onDiscountChange,
 }) => {
   const t = useT();
+  const [discountSeatId, setDiscountSeatId] = useState<number | null>(null);
   const drawerTranslateY = useSharedValue(1000);
   const backdropOpacity = useSharedValue(0);
   const drawerHeightRef = useRef(0);
@@ -49,6 +55,15 @@ const CartSheet: React.FC<Props> = ({
       backdropOpacity.value = withTiming(0, { duration: 220 });
     }
   }, [visible, drawerTranslateY, backdropOpacity]);
+
+  useEffect(() => {
+    if (!visible) return;
+    if (discountSeatId != null) {
+      drawerTranslateY.value = withTiming(Math.max(drawerHeightRef.current + 50, 1000), { duration: 220 });
+    } else {
+      drawerTranslateY.value = withTiming(0, { duration: 260 });
+    }
+  }, [discountSeatId, visible, drawerTranslateY]);
 
   const onDrawerLayout = (e: { nativeEvent: { layout: { height: number } } }) => {
     const h = e.nativeEvent.layout.height;
@@ -114,9 +129,9 @@ const CartSheet: React.FC<Props> = ({
 
         {seats.length === 0 ? (
           <View style={styles.emptyState}>
-            <Spacer spacing={16}/>
+            <Spacer spacing={16} />
             <Text style={styles.emptyText}>{t(`You haven't selected any seats yet.`)}</Text>
-            <Spacer spacing={24}/>
+            <Spacer spacing={24} />
           </View>
         ) : null}
 
@@ -125,10 +140,11 @@ const CartSheet: React.FC<Props> = ({
             const offer = offers.find((o) => o.zone.id === zoneId);
             const zoneName = offer?.zone.name ?? String(zoneId);
             const colorHex = offer?.zone.colorHex ?? Theme.colors.grey[600];
+            const availableDiscounts = offer?.zoneSection.discounts ?? [];
+            const hasMultipleDiscounts = availableDiscounts.length > 1;
 
             return (
               <View key={zoneId}>
-                {/* Zone header */}
                 <Spacer spacing={8} />
                 <View style={styles.zoneHeader}>
                   <View style={[styles.zoneBar, { backgroundColor: colorHex }]} />
@@ -138,13 +154,10 @@ const CartSheet: React.FC<Props> = ({
                     {` (${zoneSeats.length})`}
                   </Text>
                 </View>
-                {/* Seats */}
                 {zoneSeats.map((seat, index) => {
-                  const seatOffer = offer;
-                  const discountName = seatOffer?.discount.name ?? '';
-                  const price = seatOffer?.discount.price ?? 0;
-                  const availableDiscounts = seatOffer?.zoneSection.discounts ?? [];
-                  const hasMultipleDiscounts = availableDiscounts.length > 1;
+                  const effectiveDiscount = discountOverrides[seat.seatId] ?? offer?.discount;
+                  const discountName = effectiveDiscount?.name ?? '';
+                  const price = effectiveDiscount?.price ?? 0;
 
                   return (
                     <View key={seat.seatId}>
@@ -155,28 +168,35 @@ const CartSheet: React.FC<Props> = ({
                             {seat.sectionName} - {seat.rowLabel}/{seat.seatLabel}
                           </Text>
                           <Spacer spacing={6} />
-                          <TouchableOpacity style={styles.discountContainer}>
+
+                          <TouchableOpacity
+                            style={styles.discountContainer}
+                            onPress={() => setDiscountSeatId(seat.seatId)}
+                            activeOpacity={0.7}
+                            disabled={!hasMultipleDiscounts}
+                          >
                             {discountName ? <Text style={styles.discountName}>{discountName}</Text> : null}
+                            <Spacer spacing={4} horizontal />
                             {hasMultipleDiscounts ? (
-                              <>
-                                <Spacer spacing={4} horizontal />
-                                <TouchableOpacity
-                                  onPress={() => console.log('discount press', seat.seatId)}
-                                  hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
-                                >
-                                  <MoreIcons name="chevron-right" size={18} color={Theme.colors.darkBlue[900]} />
-                                </TouchableOpacity>
-                              </>
+                              <MoreIcons name="chevron-right" size={18} color={Theme.colors.darkBlue[900]} />
                             ) : null}
                           </TouchableOpacity>
+
                           <Spacer spacing={16} />
                         </View>
-                        <IconButton
-                          name={'x-circle'}
-                          size={24}
-                          color={Theme.colors.darkBlue[900]}
-                          onPress={() => onRemoveSeat(seat.seatId)}
-                        />
+                        <View style={styles.seatRight}>
+                          <Text style={styles.seatPrice}>
+                            {price}
+                            {currencySymbol}
+                          </Text>
+                          <Spacer spacing={8} horizontal />
+                          <IconButton
+                            name={'x-circle'}
+                            size={24}
+                            color={Theme.colors.darkBlue[900]}
+                            onPress={() => onRemoveSeat(seat.seatId)}
+                          />
+                        </View>
                       </View>
                       {index < zoneSeats.length - 1 ? <Divider fullWidth color={Theme.colors.grey[600]} /> : null}
                     </View>
@@ -187,6 +207,24 @@ const CartSheet: React.FC<Props> = ({
           })}
         </ScrollView>
       </Animated.View>
+
+      {(() => {
+        const seat = discountSeatId != null ? seats.find((s) => s.seatId === discountSeatId) : null;
+        const offer = seat ? offers.find((o) => o.zone.id === seat.zoneId) : null;
+        const effectiveDiscount = discountSeatId != null ? discountOverrides[discountSeatId] ?? offer?.discount : null;
+        return (
+          <DiscountSheet
+            visible={discountSeatId != null}
+            discounts={offer?.zoneSection.discounts ?? []}
+            selectedDiscountId={effectiveDiscount?.id ?? ''}
+            currencySymbol={currencySymbol}
+            onSelect={(discount) => {
+              if (discountSeatId != null) onDiscountChange(discountSeatId, discount);
+            }}
+            onClose={() => setDiscountSeatId(null)}
+          />
+        );
+      })()}
     </Animated.View>
   );
 };
@@ -277,6 +315,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     flexDirection: 'row',
     alignItems: 'center',
+    alignSelf: 'baseline',
   },
   discountName: {
     fontSize: Theme.fonts.fontSize.caption,

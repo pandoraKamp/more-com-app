@@ -4,7 +4,7 @@ import Config from 'react-native-config';
 
 import { useUserStore, useEventDetailsStore } from '@store';
 import { reserveBestSeats, reserveSeats } from '../../api/nativeTicketing';
-import { offersFor, offersForFlatTheater, eligibleSectionCodes } from '../../utils/tellerParser';
+import { offersFor, offersForFlatTheater, offersPerZone, offersPerZoneFlat, eligibleSectionCodes } from '../../utils/tellerParser';
 import { useSectionPickerData } from './helpers/useSectionPickerData';
 
 import NativeBookingHeader from './components/NativeBookingHeader';
@@ -48,14 +48,28 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
   const [sortByPrice, setSortByPrice] = useState(false);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [reserving, setReserving] = useState(false);
+  const discountOverridesRef = useRef<Record<number, import('../../types/ticketing').Discount>>({});
+  const handleDiscountOverridesChange = useCallback((overrides: Record<number, import('../../types/ticketing').Discount>) => {
+    discountOverridesRef.current = overrides;
+  }, []);
   const lang = useUserStore((s) => s.selectedLanguage?.code ?? 'el');
 
   const isNonNumbered = availability != null && !availability.hasNumberedSeats && !floorplan;
 
+  // One offer per price zone — used for the section list UI
   const offers = useMemo(() => {
     if (!availability) return [];
-    if (floorplan) return offersFor(availability, floorplan.sections, 1, sortByPrice);
-    return offersForFlatTheater(availability, 1, sortByPrice);
+    return floorplan
+      ? offersPerZone(availability, floorplan.sections, 1, sortByPrice)
+      : offersPerZoneFlat(availability, 1, sortByPrice);
+  }, [availability, floorplan, sortByPrice]);
+
+  // Full per-(zone × section) list — used only for floorplan polygon matching
+  const floorplanOffers = useMemo(() => {
+    if (!availability) return [];
+    return floorplan
+      ? offersFor(availability, floorplan.sections, 1, sortByPrice)
+      : offersForFlatTheater(availability, 1, sortByPrice);
   }, [availability, floorplan, sortByPrice]);
 
   const eligibleCodes = useMemo(() => {
@@ -121,7 +135,14 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
     if (!firstSeat) return;
     const offer = offers.find((o) => o.zone.id === firstSeat.zoneId);
     if (!offer) return;
-    const seatIds = [...selectedSeatIds];
+
+    // Build per-seat discount map — each seat uses its override or falls back to zone default
+    const seatDiscounts: Record<number, number> = {};
+    for (const seatId of selectedSeatIds) {
+      const effectiveDiscount = discountOverridesRef.current[seatId] ?? offer.discount;
+      seatDiscounts[seatId] = effectiveDiscount.discountId;
+    }
+
     setReserving(true);
     try {
       const result = await reserveSeats(
@@ -130,10 +151,8 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
           sectionCode: offer.section.sectionCode,
           seatTypeId: offer.zoneSection.seatTypeId,
           zoneId: offer.zone.id,
-          discountId: offer.discount.id,
-          discountNumericId: offer.discount.discountId,
-          seatIds,
-          quantity: seatIds.length,
+          seatDiscounts,
+          quantity: Object.keys(seatDiscounts).length,
         },
         lang,
       );
@@ -207,6 +226,7 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
           imageSize={imageSize}
           floorplanImageUrl={floorplanImageUrl}
           offers={offers}
+          floorplanOffers={floorplanOffers}
           eligibleCodes={eligibleCodes}
           selectedSeatIds={selectedSeatIds}
           setSelectedSeatIds={setSelectedSeatIds}
@@ -219,6 +239,7 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
           setSortByPrice={setSortByPrice}
           onOfferTap={handleOfferTap}
           onSubmitOverview={handleSubmitOverview}
+          onDiscountOverridesChange={handleDiscountOverridesChange}
           reserving={reserving}
         />
       ) : null}

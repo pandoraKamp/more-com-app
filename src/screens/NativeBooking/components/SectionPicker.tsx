@@ -23,6 +23,7 @@ type Props = {
   imageSize: { width: number; height: number } | null;
   floorplanImageUrl: string | null;
   offers: SectionOffer[];
+  floorplanOffers: SectionOffer[];
   eligibleCodes: Set<number>;
   selectedSeatIds: Set<number>;
   setSelectedSeatIds: React.Dispatch<React.SetStateAction<Set<number>>>;
@@ -35,6 +36,7 @@ type Props = {
   setSortByPrice: React.Dispatch<React.SetStateAction<boolean>>;
   onOfferTap: (offer: SectionOffer) => void;
   onSubmitOverview: () => void;
+  onDiscountOverridesChange: (overrides: Record<number, import('../../../types/ticketing').Discount>) => void;
   reserving: boolean;
 };
 
@@ -45,6 +47,7 @@ const SectionPicker: React.FC<Props> = ({
   imageSize,
   floorplanImageUrl,
   offers,
+  floorplanOffers,
   eligibleCodes,
   selectedSeatIds,
   setSelectedSeatIds,
@@ -57,6 +60,7 @@ const SectionPicker: React.FC<Props> = ({
   setSortByPrice,
   onOfferTap,
   onSubmitOverview,
+  onDiscountOverridesChange,
   reserving,
 }) => {
   const insets = useSafeAreaInsets();
@@ -92,6 +96,8 @@ const SectionPicker: React.FC<Props> = ({
     handleCloseCart,
     handleSelectOffer,
     handleBackToSections,
+    discountOverrides,
+    handleDiscountChange,
   } = useSectionPickerState({
     availability,
     offers,
@@ -99,9 +105,10 @@ const SectionPicker: React.FC<Props> = ({
     selectedSeatIds,
     setSelectedSeatIds,
     insetBottom: insets.bottom,
+    onDiscountOverridesChange,
   });
 
-  const drawerNaturalHeight =
+const drawerNaturalHeight =
     selectedOffer
       ? detailNaturalH
       : isListCollapsed
@@ -135,7 +142,7 @@ const SectionPicker: React.FC<Props> = ({
             availability={availability}
             imageSize={imageSize}
             floorplanImageUrl={floorplanImageUrl}
-            offers={offers}
+            offers={floorplanOffers}
             eligibleCodes={eligibleCodes}
             selectedSeatIds={selectedSeatIds}
             onSeatToggle={onSeatToggle}
@@ -157,6 +164,7 @@ const SectionPicker: React.FC<Props> = ({
         naturalHeight={drawerNaturalHeight}
         locked={!!selectedOffer}
         heightAnim={drawerHeightAnim}
+        scrollResetKey={selectedOffer?.zone.id ?? 'list'}
         stickyContent={
           <DrawerHeader
             selectedOffer={selectedOffer}
@@ -239,6 +247,8 @@ const SectionPicker: React.FC<Props> = ({
         onClose={handleCloseCart}
         onRemoveSeat={handleRemoveSeat}
         onDeleteAll={handleDeleteAll}
+        discountOverrides={discountOverrides}
+        onDiscountChange={handleDiscountChange}
       />
     </View>
   );
