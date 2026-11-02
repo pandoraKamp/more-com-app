@@ -1,0 +1,6 @@
+# Android post double send
+> On Android, `httpClient.post` (`src/api/httpClient.ts:239-281`) sends through `NativeHttpClient.post` first. When that r
+
+## Android httpClient.post re-sends every failed non-401 POST through axios, so non-idempotent POSTs like link-user, cancel and release reach the server twice
+<!-- meta: status=current confidence=verified scope=http last-verified=2026-11-02 -->
+On Android, `httpClient.post` (`src/api/httpClient.ts:239-281`) sends through `NativeHttpClient.post` first. When that rejects with anything but a 401, `handle401Error` rethrows and the `.catch` at `httpClient.ts:276-278` re-sends the same request through `axios.post`. So every failed POST reaches the server twice: once natively and once through axios. That includes a native timeout after the server already processed the request. This is harmless for the read-style POSTs (`get-order-*`) but not for non-idempotent ones: `linkOrderToUser` (`POST /_api/orders/{contentId}/link-user`, `src/api/orderDetails.ts`), `cancelTickets`, `releaseSeats`. A backend that answers "already linked" or "already cancelled" to the second send turns a success into the error toast. Any new state-changing POST inherits this. Fixing it means retrying through axios only on a native transport failure (no HTTP status), not on an HTTP error response.

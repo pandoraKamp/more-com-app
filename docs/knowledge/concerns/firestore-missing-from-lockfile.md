@@ -1,0 +1,6 @@
+# Firestore missing from lockfile
+> Commit `c7387120` ("configured firestore & added it in reviews flow") added `@react-native-firebase/firestore` 23.8.8 to
+
+## @react-native-firebase/firestore is in package.json but was never added to yarn.lock, so frozen installs fail and stale checkouts cannot bundle
+<!-- meta: status=current confidence=verified scope=deps last-verified=2026-11-02 -->
+Commit `c7387120` ("configured firestore & added it in reviews flow") added `@react-native-firebase/firestore` 23.8.8 to `package.json` but never added it to `yarn.lock`. `yarn install --frozen-lockfile` therefore refuses with "Your lockfile needs to be updated", and a checkout installed before that commit has no `node_modules/@react-native-firebase/firestore`. Metro then fails the whole bundle with "Unable to resolve module @react-native-firebase/firestore" from `src/screens/OrderDetails/AppFeedbackSheet.tsx`, and a debug APK built from that checkout lacks Firestore's native module (autolinking only links installed packages). Recovery: plain `yarn install`, then rebuild the APK. On 2026-11-02 that rewrote `yarn.lock` by +426/−311 lines, so other package.json/lockfile drift existed too. Until a reviewed lockfile is committed, CI or fresh clones using `--frozen-lockfile` fail.

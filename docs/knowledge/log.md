@@ -37,3 +37,6 @@ Ticket-holder Phone field trace: dial code is stored under a synthetic `<attribu
 
 ## 2026-09-25 — verification
 tsc (529 errors), eslint (375 errors) and jest (smoke suite fails on the NetInfo import, 0 tests run) are all red at HEAD 264e9d80; plans must scope their gates per file (→ knowledge:concerns.md#all-three-repo-gates-tsc-eslint-jest-are-red-at-head-264e9d80--scope-any-plans-gate-to-the-files-it-writes).
+
+## 2026-11-02 — feature
+Vending-machine order link shipped: `morecom://link-order/{guid}` and `https://…/_api/orders/{guid}/link-order` open `LinkOrderScreen` in SearchStack, which claims the order via `POST /_api/orders/{guid}/link-user` (→ knowledge:patterns.md#link-order-screen-in-search-stack).

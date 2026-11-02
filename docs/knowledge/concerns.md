@@ -165,3 +165,21 @@ For a `ticketPersonMap === 'Phone'` field the number digits are stored under `fi
 ## All three repo gates (tsc, eslint, jest) are red at HEAD 264e9d80 — scope any plan's gate to the files it writes
 <!-- meta: status=current confidence=verified scope=quality last-verified=2026-09-25 -->
 Measured on `release/1.4` at `264e9d80` on 2026-09-25, from the repo root: `node_modules/.bin/tsc --noEmit -p tsconfig.json` exits 2 with 529 `error TS` lines (there is no `typecheck` script in `package.json`; e.g. `src/utils/TikTokEventsLogger.ts:17` cannot resolve `react-native-tiktok-business`); `yarn lint` (`eslint .`) exits 1 with 2290 problems (375 errors, 1915 warnings); `yarn test` exits 1 with "Test Suites: 1 failed, 1 total / Tests: 0 total" because `__tests__/App.test.tsx` imports `App.tsx`, whose `@react-native-community/netinfo` import has no jest mock (`jest.config.js` is `preset: 'react-native'` only). Consequences: a feature plan cannot use the whole-repo gates as its acceptance criteria — it must record per-file baselines for the files it modifies (tsc/eslint error counts must not rise, new files must be clean) and run jest only on tests that do not import `App.tsx`, asserting the number of tests that ran. Repairing the 529 type errors and the missing native-module jest mocks is a separate cleanup task owned by the app team, not by any feature ticket. Per-file tsc baseline for files EVP-13207 touches: `src/screens/OrderDetails/OrderDetailsScreen.tsx` 3, `src/store/useUserStore.ts` 2, `src/helpers/deeplinkHelpers.ts` 2, `src/hooks/useRemoteConfig.ts` 0, `src/components/BottomSheet.tsx` 0, `src/screens/OrderDetails/hooks/useInAppReview.ts` 0.
+
+## Linking js oversize
+<!-- meta: status=current confidence=verified scope=linking-js-oversize last-verified=2026-11-02 -->
+`src/navigation/linking.js` is 744 lines (737 before the vending link-order handler added its require and 6-line early r
+1 sections; last added 2026-11-02.
+Moved to → knowledge:concerns/linking-js-oversize.md.
+
+## Android post double send
+<!-- meta: status=current confidence=verified scope=android-post-double-send last-verified=2026-11-02 -->
+On Android, `httpClient.post` (`src/api/httpClient.ts:239-281`) sends through `NativeHttpClient.post` first. When that r
+1 sections; last added 2026-11-02.
+Moved to → knowledge:concerns/android-post-double-send.md.
+
+## Firestore missing from lockfile
+<!-- meta: status=current confidence=verified scope=firestore-missing-from-lockfile last-verified=2026-11-02 -->
+Commit `c7387120` ("configured firestore & added it in reviews flow") added `@react-native-firebase/firestore` 23.8.8 to
+1 sections; last added 2026-11-02.
+Moved to → knowledge:concerns/firestore-missing-from-lockfile.md.

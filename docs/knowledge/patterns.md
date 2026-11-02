@@ -56,3 +56,9 @@ Screens typically call `const { a, b, c } = useUserStore();` / `useEventStore();
 ## Permission flows: react-native-permissions request → RESULTS switch → logEvent + Alert-to-Settings, one-time-grant special case
 <!-- meta: status=current confidence=verified scope=permissions last-verified=2026-09-18 -->
 `requestLocationPermission` (`src/helpers/permissions.ts:36-169`) and `requestNotificationPermission` (`permissions.ts:194-291`) both switch on `RESULTS.GRANTED/BLOCKED/DENIED` from `react-native-permissions`, log a `location_permission_granted/denied` or equivalent event via `logEvent` on every branch, and on `BLOCKED` show an `Alert.alert` with an "Open Settings" action that re-checks permission via an `AppState.addEventListener('change', ...)` listener once the user returns from Settings. Android-only special case: for one-time location grants, a native `LocationPermissionModule.requestIfOneTime()` call re-prompts because `react-native-permissions` silently reports `GRANTED` for active one-time grants (`permissions.ts:50-71`, ticket `EVP-12453`). `usePermissions.tsx:23-34` treats Android photo-library access as always-granted (system picker handles its own scoping) with no native permission check at all.
+
+## Link order screen in search stack
+<!-- meta: status=current confidence=verified scope=link-order-screen-in-search-stack last-verified=2026-11-02 -->
+`LinkOrderScreen` (the vending-machine "claim this order" screen, `src/screens/LinkOrder/LinkOrderScreen.tsx`) is regist
+1 sections; last added 2026-11-02.
+Moved to → knowledge:patterns/link-order-screen-in-search-stack.md.
