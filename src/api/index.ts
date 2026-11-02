@@ -17,6 +17,7 @@ import {
   cancelTickets,
   releaseSeats,
   getSeasonTicketEvents,
+  linkOrderToUser,
 } from './orderDetails';
 import {
   addFavourite,
@@ -51,6 +52,7 @@ export {
   cancelTickets,
   releaseSeats,
   getSeasonTicketEvents,
+  linkOrderToUser,
   getUserCookie,
   getCount,
   getAll,

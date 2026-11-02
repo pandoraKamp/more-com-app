@@ -1,6 +1,7 @@
 import { useAuthStore, useUserStore } from '@store';
 import httpClient from './httpClient';
 import Config from 'react-native-config';
+import { isAxiosError } from 'axios';
 import type {
   OrderDetails,
   OrderTicket,
@@ -158,6 +159,32 @@ export const getOrderStatus = async (contentId: string): Promise<OrderStatusInfo
     if (error.response?.status === 404) {
       return null;
     }
+    throw error;
+  }
+};
+
+/**
+ * Links a vending-machine order to the signed-in user
+ * Endpoint: POST /_api/orders/{contentId}/link-user
+ */
+export const linkOrderToUser = async (contentId: string): Promise<void> => {
+  const accessToken = useAuthStore.getState().tokens?.accessToken;
+
+  try {
+    await httpClient.post(
+      `${Config.BASE_URL_HOME_API}/_api/orders/${encodeURIComponent(contentId)}/link-user`,
+      undefined,
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      },
+    );
+  } catch (error: unknown) {
+    console.error(
+      '[OrderDetails API] Error linking order to user:',
+      isAxiosError(error) ? error.response?.data || error.message : error,
+    );
     throw error;
   }
 };

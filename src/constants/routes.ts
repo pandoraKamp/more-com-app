@@ -50,6 +50,10 @@ export const RESERVATION_ROUTES = {
   SMART_CHECKOUT: 'SmartCheckoutScreen',
 };
 
+export const LINK_ORDER_ROUTES = {
+  LINK_ORDER: 'LinkOrderScreen',
+};
+
 export const PROFILE_ROUTES = {
   PROFILE: 'Profile',
   MY_PROFILE: 'MyProfile',
