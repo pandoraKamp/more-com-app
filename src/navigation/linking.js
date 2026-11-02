@@ -6,6 +6,7 @@ const {
   COMMON_ROUTES,
   RESERVATION_ROUTES,
 } = require('../constants/routes');
+const { getLinkOrderState } = require('./linkOrderDeepLink');
 
 export const linking = {
   prefixes: [
@@ -18,6 +19,12 @@ export const linking = {
 
   // Custom getStateFromPath to handle dynamic deep links with unknown number of segments
   getStateFromPath: (path, config) => {
+    // Vending-machine link-order deep links (https _api/orders/{id}/link-order, morecom://link-order/{id})
+    const linkOrderState = getLinkOrderState(path);
+    if (linkOrderState) {
+      return linkOrderState;
+    }
+
     // Handle order-details deep links: search/event/order-details/{contentId}
     // Redirects to OrderDetailsScreen in OrdersStack
     const orderDetailsMatch = path.match(/^\/?search\/event\/order-details\/([^/?]+)/);

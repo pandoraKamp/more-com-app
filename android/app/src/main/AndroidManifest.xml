@@ -189,6 +189,16 @@
                 <data android:scheme="https" android:host="preview.more.com" android:pathPattern="/..-../order-details/.*" />
             </intent-filter>
 
+            <!-- Universal links for vending machine order linking -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="more.com" android:pathPattern="/_api/orders/.*/link-order.*" />
+                <data android:scheme="https" android:host="www.more.com" android:pathPattern="/_api/orders/.*/link-order.*" />
+                <data android:scheme="https" android:host="preview.more.com" android:pathPattern="/_api/orders/.*/link-order.*" />
+            </intent-filter>
+
             <!-- Universal links for user account page -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
