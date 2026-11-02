@@ -1,3 +1,4 @@
+import { Linking } from 'react-native';
 import { linking } from '../src/navigation/linking';
 
 const GUID = 'fadb1d3f-7244-420f-b551-0cc04e886ca6';
@@ -48,5 +49,62 @@ describe('linking getStateFromPath', () => {
       name: 'ReservationScreen',
       params: { reservationId: '12345' },
     });
+  });
+});
+
+describe('linking launch URL', () => {
+  const LAUNCH_URL = `morecom://link-order/${GUID}`;
+  // The react-native preset's Linking methods are shared jest.fn()s; put their defaults back after each test
+  const defaultGetInitialURL = Linking.getInitialURL.getMockImplementation();
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    Linking.addEventListener.mockClear();
+    Linking.getInitialURL.mockClear();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    Linking.getInitialURL.mockImplementation(defaultGetInitialURL);
+  });
+
+  it('waits past 150 ms for a slow launch URL', async () => {
+    Linking.getInitialURL.mockImplementation(
+      () => new Promise((resolveUrl) => setTimeout(() => resolveUrl(LAUNCH_URL), 300)),
+    );
+    const result = linking.getInitialURL();
+    jest.advanceTimersByTime(300);
+    await expect(result).resolves.toBe(LAUNCH_URL);
+    expect(jest.getTimerCount()).toBe(0);
+  });
+
+  it('gives up after INITIAL_URL_TIMEOUT_MS when the launch URL never arrives', async () => {
+    Linking.getInitialURL.mockImplementation(() => new Promise(() => {}));
+    const result = linking.getInitialURL();
+    jest.advanceTimersByTime(2000);
+    await expect(result).resolves.toBeUndefined();
+  });
+
+  it('subscribe does not re-send the launch URL', async () => {
+    Linking.getInitialURL.mockImplementation(() => Promise.resolve(LAUNCH_URL));
+    const listener = jest.fn();
+    const unsubscribe = linking.subscribe(listener);
+    await jest.runAllTimersAsync();
+    expect(Linking.getInitialURL).not.toHaveBeenCalled();
+    expect(listener).not.toHaveBeenCalled();
+    unsubscribe();
+  });
+
+  it('subscribe forwards url events', () => {
+    const remove = jest.fn();
+    Linking.addEventListener.mockReturnValueOnce({ remove });
+    const listener = jest.fn();
+    const unsubscribe = linking.subscribe(listener);
+    const [event, onUrl] = Linking.addEventListener.mock.calls[0];
+    expect(event).toBe('url');
+    onUrl({ url: LAUNCH_URL });
+    expect(listener).toHaveBeenCalledWith(LAUNCH_URL);
+    unsubscribe();
+    expect(remove).toHaveBeenCalled();
   });
 });

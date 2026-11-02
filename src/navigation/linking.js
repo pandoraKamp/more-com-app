@@ -7,6 +7,7 @@ const {
   RESERVATION_ROUTES,
 } = require('../constants/routes');
 const { getLinkOrderState } = require('./linkOrderDeepLink');
+const { getInitialURLWithTimeout } = require('./initialUrl');
 
 export const linking = {
   prefixes: [
@@ -16,6 +17,8 @@ export const linking = {
     'https://preview.more.com',
     'https://preview-moreapp.more.com',
   ],
+
+  getInitialURL: () => getInitialURLWithTimeout(),
 
   // Custom getStateFromPath to handle dynamic deep links with unknown number of segments
   getStateFromPath: (path, config) => {
@@ -729,13 +732,6 @@ export const linking = {
 
     // Add event listener for deep links
     const subscription = require('react-native').Linking.addEventListener('url', onReceiveURL);
-
-    // Also check for initial URL on app launch
-    require('react-native').Linking.getInitialURL().then((url) => {
-      if (url) {
-        listener(url);
-      }
-    });
 
     return () => {
       subscription?.remove();
