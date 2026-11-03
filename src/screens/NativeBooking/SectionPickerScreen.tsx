@@ -4,7 +4,13 @@ import Config from 'react-native-config';
 
 import { useUserStore, useEventDetailsStore } from '@store';
 import { reserveBestSeats, reserveSeats } from '../../api/nativeTicketing';
-import { offersFor, offersForFlatTheater, offersPerZone, offersPerZoneFlat, eligibleSectionCodes } from '../../utils/tellerParser';
+import {
+  offersFor,
+  offersForFlatTheater,
+  offersPerZone,
+  offersPerZoneFlat,
+  eligibleSectionCodes,
+} from '../../utils/tellerParser';
 import { useSectionPickerData } from './helpers/useSectionPickerData';
 
 import NativeBookingHeader from './components/NativeBookingHeader';
@@ -16,6 +22,7 @@ import { Theme } from '@theme';
 import type { MappedEventDate } from '../../api/getEventDetails';
 import { RESERVATION_ROUTES, NATIVE_BOOKING_ROUTES } from '../../constants/routes';
 import type { SectionOffer } from '../../types/ticketing';
+import { Discount } from '../../types/ticketing';
 
 type Props = {
   navigation: any;
@@ -48,8 +55,8 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
   const [sortByPrice, setSortByPrice] = useState(false);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [reserving, setReserving] = useState(false);
-  const discountOverridesRef = useRef<Record<number, import('../../types/ticketing').Discount>>({});
-  const handleDiscountOverridesChange = useCallback((overrides: Record<number, import('../../types/ticketing').Discount>) => {
+  const discountOverridesRef = useRef<Record<number, Discount>>({});
+  const handleDiscountOverridesChange = useCallback((overrides: Record<number, Discount>) => {
     discountOverridesRef.current = overrides;
   }, []);
   const lang = useUserStore((s) => s.selectedLanguage?.code ?? 'el');
@@ -198,7 +205,20 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
   });
 
   return (
-    <RNAnimated.View style={[styles.root, { backgroundColor: rootBg }]} onLayout={(e) => setContentAreaHeight(e.nativeEvent.layout.height)}>
+    <RNAnimated.View
+      style={[styles.root, { backgroundColor: rootBg }]}
+      onLayout={(e) => setContentAreaHeight(e.nativeEvent.layout.height)}
+    >
+      {/* Header absolutely on top so floorplan can extend behind it when zoomed */}
+      <NativeBookingHeader
+        date={date}
+        eventTitle={eventTitle}
+        onBack={() => navigation.goBack()}
+        snapAnim={isNonNumbered ? undefined : snapAnim}
+        loading={loading}
+        onLayout={(h) => setHeaderHeight(h)}
+        solid={isNonNumbered}
+      />
       {loading ? (
         <SectionSkeleton />
       ) : error ? (
@@ -217,6 +237,7 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
           availability={availability}
           onSubmit={handleSubmitNonNumbered}
           reserving={reserving}
+          floorplanImageUrl={floorplanImageUrl}
         />
       ) : availability ? (
         <SectionPicker
@@ -243,15 +264,6 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
           reserving={reserving}
         />
       ) : null}
-      {/* Header absolutely on top so floorplan can extend behind it when zoomed */}
-      <NativeBookingHeader
-        date={date}
-        eventTitle={eventTitle}
-        onBack={() => navigation.goBack()}
-        snapAnim={snapAnim}
-        loading={loading}
-        onLayout={(h) => setHeaderHeight(h)}
-      />
     </RNAnimated.View>
   );
 };

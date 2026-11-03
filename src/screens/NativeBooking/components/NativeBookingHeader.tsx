@@ -23,18 +23,29 @@ type Props = {
   snapAnim?: Animated.Value;
   loading?: boolean;
   onLayout?: (height: number) => void;
+  /** Renders inline (no absolute positioning), locked to snapped state, no pills */
+  solid?: boolean;
 };
 
 // Fallback so interpolations work even without snapAnim (e.g. SeatViewScreen)
 const ZERO = new Animated.Value(0);
+const ONE = new Animated.Value(1);
 
-const NativeBookingHeader: React.FC<Props> = ({ date, eventTitle, onBack, snapAnim, loading = false, onLayout }) => {
+const NativeBookingHeader: React.FC<Props> = ({
+  date,
+  eventTitle,
+  onBack,
+  snapAnim,
+  loading = false,
+  onLayout,
+  solid = false,
+}) => {
   const t = useT();
   const insets = useSafeAreaInsets();
   const infoSheetRef = useRef<BottomSheetRef>(null);
   const dateSheetRef = useRef<BottomSheetRef>(null);
 
-  const anim = snapAnim ?? ZERO;
+  const anim = solid ? ONE : snapAnim ?? ZERO;
 
   const title = eventTitle || date.venue.name;
   const subtitle = `${dayjs(date.date).format('D MMM YYYY')}${date.time ? `, ${date.time}` : ''}`;
@@ -60,7 +71,15 @@ const NativeBookingHeader: React.FC<Props> = ({ date, eventTitle, onBack, snapAn
 
   return (
     <Animated.View
-      style={[styles.absoluteWrapper, { backgroundColor: anim.interpolate({ inputRange: [0, 1], outputRange: ['rgba(255,255,255,0)', Theme.colors.white] }) }]}
+      style={[
+        solid ? styles.solidWrapper : styles.absoluteWrapper,
+        {
+          backgroundColor: anim.interpolate({
+            inputRange: [0, 1],
+            outputRange: ['rgba(255,255,255,0)', Theme.colors.white],
+          }),
+        },
+      ]}
       onLayout={onLayout ? (e) => onLayout(e.nativeEvent.layout.height) : undefined}
     >
       {/* ─── Header bar ──────────────────────────────────────────────────── */}
@@ -111,10 +130,10 @@ const NativeBookingHeader: React.FC<Props> = ({ date, eventTitle, onBack, snapAn
         {/* Centered title — absolutely positioned, fades in when snapped */}
         {!loading ? (
           <Animated.View style={[styles.centeredTitle, { opacity: centerTitleOpacity }]} pointerEvents="none">
-            <Text style={styles.headerTitle} numberOfLines={1}>
+            <Text style={[styles.headerTitle, { width: '100%', textAlign: 'center' }]} numberOfLines={1}>
               {title}
             </Text>
-            <Text style={styles.headerSubtitle} numberOfLines={1}>
+            <Text style={[styles.headerSubtitle, { width: '100%', textAlign: 'center' }]} numberOfLines={1}>
               {subtitle}
             </Text>
           </Animated.View>
@@ -133,59 +152,61 @@ const NativeBookingHeader: React.FC<Props> = ({ date, eventTitle, onBack, snapAn
                 color={Theme.colors.darkBlue[900]}
               />
               <Spacer spacing={8} horizontal />
-              <IconButton
+             { <IconButton
                 name={'calendar'}
                 size={24}
                 onPress={() => dateSheetRef.current?.show()}
                 color={Theme.colors.darkBlue[900]}
-              />
+              />}
             </>
           ) : null}
         </View>
       </Animated.View>
 
       {/* Pills */}
-      <View style={styles.pillsRow}>
-        {loading ? (
-          <>
-            <SkeletonContent
-              isLoading
-              boneColor={BONE}
-              layout={[{ key: 'sp1', width: 110, height: 32, borderRadius: 4 }]}
-              containerStyle={{ alignSelf: 'flex-start' }}
-            />
-            <SkeletonContent
-              isLoading
-              boneColor={BONE}
-              layout={[{ key: 'sp2', width: 110, height: 32, borderRadius: 4 }]}
-              containerStyle={{ alignSelf: 'flex-start' }}
-            />
-          </>
-        ) : (
-          <>
-            <Animated.View
-              style={[
-                styles.pillWrap,
-                { shadowOpacity: pillShadowOpacity, elevation: pillElevation, borderWidth: pillBorderWidth },
-              ]}
-            >
-              <TouchableOpacity style={styles.pill}>
-                <Text style={styles.pillText}>{t('Find my seats')}</Text>
-              </TouchableOpacity>
-            </Animated.View>
-            <Animated.View
-              style={[
-                styles.pillWrap,
-                { shadowOpacity: pillShadowOpacity, elevation: pillElevation, borderWidth: pillBorderWidth },
-              ]}
-            >
-              <TouchableOpacity style={styles.pill}>
-                <Text style={styles.pillText}>{t('Discount code')}</Text>
-              </TouchableOpacity>
-            </Animated.View>
-          </>
-        )}
-      </View>
+      {!solid ? (
+        <View style={styles.pillsRow}>
+          {loading ? (
+            <>
+              <SkeletonContent
+                isLoading
+                boneColor={BONE}
+                layout={[{ key: 'sp1', width: 110, height: 32, borderRadius: 4 }]}
+                containerStyle={{ alignSelf: 'flex-start' }}
+              />
+              <SkeletonContent
+                isLoading
+                boneColor={BONE}
+                layout={[{ key: 'sp2', width: 110, height: 32, borderRadius: 4 }]}
+                containerStyle={{ alignSelf: 'flex-start' }}
+              />
+            </>
+          ) : (
+            <>
+              <Animated.View
+                style={[
+                  styles.pillWrap,
+                  { shadowOpacity: pillShadowOpacity, elevation: pillElevation, borderWidth: pillBorderWidth },
+                ]}
+              >
+                <TouchableOpacity style={styles.pill}>
+                  <Text style={styles.pillText}>{t('Find my seats')}</Text>
+                </TouchableOpacity>
+              </Animated.View>
+              <Animated.View
+                style={[
+                  styles.pillWrap,
+                  { shadowOpacity: pillShadowOpacity, elevation: pillElevation, borderWidth: pillBorderWidth },
+                ]}
+              >
+                <TouchableOpacity style={styles.pill}>
+                  <Text style={styles.pillText}>{t('Discount code')}</Text>
+                </TouchableOpacity>
+              </Animated.View>
+            </>
+          )}
+        </View>
+      ) : null}
 
       <EventUsefulInfoSheet ref={infoSheetRef} />
       <EventDateSelectionSheet ref={dateSheetRef} />
@@ -200,6 +221,11 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     zIndex: 10,
+  },
+  solidWrapper: {
+    backgroundColor: Theme.colors.white,
+    borderBottomColor: Theme.colors.grey[600],
+    borderBottomWidth: 1,
   },
   header: {
     flexDirection: 'row',
@@ -228,8 +254,8 @@ const styles = StyleSheet.create({
   },
   centeredTitle: {
     position: 'absolute',
-    left: 0,
-    right: 0,
+    left: 88,
+    right: 88,
     alignItems: 'center',
   },
   headerTitle: {

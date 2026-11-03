@@ -1,12 +1,17 @@
-import React, { useMemo } from 'react';
-import {
-  View, Text, TouchableOpacity, FlatList, StyleSheet,
-} from 'react-native';
+import React, { useMemo, useRef, useState } from 'react';
+import { View, Text, Image, FlatList, StyleSheet, Animated, Easing } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useT } from '@transifex/react';
+
+import CartBottomSheet from './CartBottomSheet';
+import NonNumberedCartSheet from './NonNumberedCartSheet';
+import Spacer from '@components/Spacer';
+import Stepper from '@components/Stepper';
+import Divider from '@components/Divider';
+import { IconButton } from '@components/buttons';
 
 import { Theme } from '@theme';
 import type { EventAvailability, SectionOffer } from '../../../types/ticketing';
-import CartBottomSheet from './CartBottomSheet';
 
 type Props = {
   offers: SectionOffer[];
@@ -16,6 +21,7 @@ type Props = {
   availability: EventAvailability;
   onSubmit: () => void;
   reserving: boolean;
+  floorplanImageUrl?: string | null;
 };
 
 type ZoneGroup = {
@@ -61,13 +67,21 @@ function groupByZone(offers: SectionOffer[]): ZoneGroup[] {
 
 type ZoneHeaderProps = { group: ZoneGroup };
 const ZoneHeader: React.FC<ZoneHeaderProps> = ({ group }) => (
-  <View style={[styles.zoneHeader, { borderLeftColor: group.colorHex }]}>
-    <Text style={styles.zoneName}>{group.zoneName}</Text>
+  <View style={styles.zoneHeader}>
+    <View
+      style={[styles.indicator, { backgroundColor: group.isSoldOut ? Theme.colors.darkBlue[50] : group.colorHex }]}
+    />
+    <Spacer spacing={12} horizontal />
+    <Text style={[styles.zoneName, group.isSoldOut && styles.offerRowDisabled]}>{group.zoneName}</Text>
     {group.isSoldOut && (
-      <View style={styles.soldOutBadge}><Text style={styles.badgeText}>Sold out</Text></View>
+      <View style={styles.soldOutBadge}>
+        <Text style={styles.badgeText}>Sold out</Text>
+      </View>
     )}
     {!group.isSoldOut && group.hasFewSeats && (
-      <View style={styles.fewSeatsBadge}><Text style={styles.badgeText}>Λίγα εισιτήρια</Text></View>
+      <View style={styles.fewSeatsBadge}>
+        <Text style={styles.badgeText}>Λίγα εισιτήρια</Text>
+      </View>
     )}
   </View>
 );
@@ -83,26 +97,19 @@ type OfferRowProps = {
   onIncrement: () => void;
 };
 const ZoneOfferRow: React.FC<OfferRowProps> = ({ offer, qty, atMax, currencySymbol, onDecrement, onIncrement }) => {
+  // const isSoldOut = true;
   const isSoldOut = offer.discount.isSoldOut;
   return (
     <View style={[styles.offerRow, isSoldOut && styles.offerRowDisabled]}>
       <View style={styles.offerInfo}>
-        <Text style={[styles.offerName, isSoldOut && styles.textMuted]}>{offer.zoneSection.name}</Text>
-        <Text style={[styles.offerPrice, isSoldOut && styles.textMuted]}>
+        <Text style={styles.offerName}>{offer.zoneSection.name}</Text>
+        <Text style={styles.offerPrice}>
           {offer.price > 0 ? `${offer.price.toFixed(0)}${currencySymbol}` : 'Δωρεάν'}
         </Text>
       </View>
-      {!isSoldOut && (
-        <View style={styles.stepper}>
-          <TouchableOpacity style={[styles.stepBtn, qty === 0 && styles.stepBtnDisabled]} onPress={onDecrement} disabled={qty === 0}>
-            <Text style={[styles.stepText, qty === 0 && styles.stepTextDisabled]}>−</Text>
-          </TouchableOpacity>
-          <Text style={styles.qtyValue}>{qty}</Text>
-          <TouchableOpacity style={[styles.stepBtn, atMax && styles.stepBtnDisabled]} onPress={onIncrement} disabled={atMax}>
-            <Text style={[styles.stepText, atMax && styles.stepTextDisabled]}>+</Text>
-          </TouchableOpacity>
-        </View>
-      )}
+      {!isSoldOut ? (
+        <Stepper value={qty} min={0} max={atMax ? qty : Infinity} onDecrement={onDecrement} onIncrement={onIncrement} />
+      ) : null}
     </View>
   );
 };
@@ -110,9 +117,18 @@ const ZoneOfferRow: React.FC<OfferRowProps> = ({ offer, qty, atMax, currencySymb
 // ─── Main component ───────────────────────────────────────────────────────────
 
 const NonNumberedVenue: React.FC<Props> = ({
-  offers, quantities, setQuantities, maxQuantity, availability, onSubmit, reserving,
+  offers,
+  quantities,
+  setQuantities,
+  maxQuantity,
+  availability,
+  onSubmit,
+  reserving,
+  floorplanImageUrl,
 }) => {
+  const t = useT();
   const insets = useSafeAreaInsets();
+  const [isCartOpen, setIsCartOpen] = useState(false);
   const groups = useMemo(() => groupByZone(offers), [offers]);
   const totalQty = useMemo(() => Object.values(quantities).reduce((s, v) => s + v, 0), [quantities]);
   const totalPrice = useMemo(
@@ -120,10 +136,30 @@ const NonNumberedVenue: React.FC<Props> = ({
     [offers, quantities],
   );
   const currencySymbol = availability.currencySymbol ?? '€';
+  const cartSheetH = 78 + insets.bottom;
+
+  const IMAGE_HEIGHT = 180;
+  const [mapOpen, setMapOpen] = useState(false);
+  const mapAnim = useRef(new Animated.Value(0)).current;
+
+  const toggleMap = () => {
+    const toValue = mapOpen ? 0 : 1;
+    setMapOpen(!mapOpen);
+    Animated.timing(mapAnim, {
+      toValue,
+      duration: 300,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    }).start();
+  };
+
+  const animatedImageHeight = mapAnim.interpolate({ inputRange: [0, 1], outputRange: [0, IMAGE_HEIGHT] });
+  const headerBottomRadius = mapAnim.interpolate({ inputRange: [0, 1], outputRange: [8, 0] });
 
   const renderGroup = ({ item: group }: { item: ZoneGroup }) => (
     <View style={styles.zoneCard}>
       <ZoneHeader group={group} />
+      <Divider color={Theme.colors.grey[600]} />
       {group.offers.map((offer) => (
         <ZoneOfferRow
           key={offer.key}
@@ -134,9 +170,7 @@ const NonNumberedVenue: React.FC<Props> = ({
           onDecrement={() =>
             setQuantities((prev) => ({ ...prev, [offer.key]: Math.max(0, (prev[offer.key] ?? 0) - 1) }))
           }
-          onIncrement={() =>
-            setQuantities((prev) => ({ ...prev, [offer.key]: (prev[offer.key] ?? 0) + 1 }))
-          }
+          onIncrement={() => setQuantities((prev) => ({ ...prev, [offer.key]: (prev[offer.key] ?? 0) + 1 }))}
         />
       ))}
     </View>
@@ -144,11 +178,25 @@ const NonNumberedVenue: React.FC<Props> = ({
 
   return (
     <View style={styles.root}>
+      <Text style={styles.header}>{t('Choose tickets')}</Text>
+      <Spacer spacing={16} />
+      {floorplanImageUrl ? (
+        <View style={styles.mapContainer}>
+          <Animated.View style={[styles.imageHeader, { borderBottomLeftRadius: headerBottomRadius, borderBottomRightRadius: headerBottomRadius }]}>
+            <Text style={styles.mapHeader}>{t('Map')}</Text>
+            <IconButton name={mapOpen ? 'eyeOff' : 'eyeOn'} size={24} onPress={toggleMap} />
+          </Animated.View>
+          <Animated.View style={[styles.floorplanImageWrapper, { height: animatedImageHeight }]}>
+            <Image source={{ uri: floorplanImageUrl }} style={styles.floorplanImage} resizeMode="contain" />
+          </Animated.View>
+          <Spacer spacing={16} />
+        </View>
+      ) : null}
       <FlatList
         data={groups}
         keyExtractor={(g) => String(g.zoneId)}
         renderItem={renderGroup}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: insets.bottom + 90 }}
+        contentContainerStyle={styles.scrollView}
         showsVerticalScrollIndicator={false}
       />
       <CartBottomSheet
@@ -159,61 +207,114 @@ const NonNumberedVenue: React.FC<Props> = ({
         reserving={reserving}
         disabled={reserving || totalQty === 0}
         insetBottom={insets.bottom}
+        onPress={totalQty > 0 ? () => setIsCartOpen(true) : undefined}
+      />
+      <NonNumberedCartSheet
+        visible={isCartOpen}
+        cartSheetH={cartSheetH}
+        offers={offers}
+        quantities={quantities}
+        maxQuantity={maxQuantity}
+        currencySymbol={currencySymbol}
+        onClose={() => setIsCartOpen(false)}
+        onQuantityChange={(key, qty) => setQuantities((prev) => ({ ...prev, [key]: qty }))}
+        onDeleteAll={() => {
+          setQuantities({});
+          setIsCartOpen(false);
+        }}
       />
     </View>
   );
 };
 
-const PURPLE = Theme.colors.purple[500];
 const TEXT_PRIMARY = Theme.colors.darkBlue[900];
-const TEXT_MUTED = Theme.colors.grey[600];
 const BORDER = Theme.colors.grey[700];
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: Theme.colors.white },
+  root: { flex: 1, backgroundColor: Theme.colors.white, paddingVertical: 16 },
+  header: {
+    fontSize: Theme.fonts.fontSize.body1,
+    fontFamily: Theme.fonts.fontFamily.extrabold,
+    color: TEXT_PRIMARY,
+    paddingHorizontal: 16,
+  },
+  scrollView: {
+    paddingHorizontal: 16,
+  },
+  mapContainer: {
+    marginHorizontal: 20,
+  },
+  imageHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderColor: Theme.colors.grey[600],
+    borderWidth: 1,
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
+  },
+  floorplanImageWrapper: {
+    borderBottomLeftRadius: 8,
+    borderBottomRightRadius: 8,
+    overflow: 'hidden',
+  },
+  floorplanImage: {
+    width: '100%',
+    height: 180,
+  },
+  indicator: { height: 28, width: 6, borderRadius: 3 },
   zoneCard: {
     borderRadius: 12,
     borderWidth: 1,
     borderColor: BORDER,
     marginBottom: 12,
     overflow: 'hidden',
+    padding: 16,
   },
   zoneHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderLeftWidth: 4,
-    backgroundColor: Theme.colors.grey[100] ?? Theme.colors.grey[200],
-    gap: 8,
+    paddingBottom: 16,
   },
-  zoneName: { flex: 1, fontSize: 15, fontFamily: Theme.fonts.fontFamily.semibold, color: TEXT_PRIMARY },
-  soldOutBadge: { backgroundColor: Theme.colors.red[500], borderRadius: 4, paddingHorizontal: 6, paddingVertical: 3 },
-  fewSeatsBadge: { backgroundColor: Theme.colors.orange[500], borderRadius: 4, paddingHorizontal: 6, paddingVertical: 3 },
-  badgeText: { fontSize: 11, fontFamily: '700', color: '#fff' },
+  zoneName: {
+    flex: 1,
+    fontSize: Theme.fonts.fontSize.body2,
+    fontFamily: Theme.fonts.fontFamily.extrabold,
+    color: TEXT_PRIMARY,
+  },
+  soldOutBadge: { backgroundColor: Theme.colors.red[500], borderRadius: 4, padding: 4 },
+  fewSeatsBadge: {
+    backgroundColor: Theme.colors.orange[500],
+    borderRadius: 4,
+    padding: 4,
+  },
+  badgeText: {
+    fontSize: Theme.fonts.fontSize.overline,
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    color: Theme.colors.white,
+  },
+  mapHeader: {
+    fontSize: Theme.fonts.fontSize.body2,
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    color: Theme.colors.darkBlue[900],
+  },
   offerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingTop: 16,
     borderTopColor: BORDER,
   },
-  offerRowDisabled: { opacity: 0.45 },
+  offerRowDisabled: { opacity: 0.4 },
   offerInfo: { flex: 1 },
-  offerName: { fontSize: 14, color: TEXT_PRIMARY },
-  offerPrice: { fontSize: 13, fontFamily: Theme.fonts.fontFamily.semibold, color: TEXT_PRIMARY, marginTop: 2 },
-  textMuted: { color: TEXT_MUTED },
-  stepper: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  stepBtn: {
-    width: 28, height: 28, borderRadius: 14,
-    borderWidth: 1, borderColor: PURPLE,
-    alignItems: 'center', justifyContent: 'center',
+  offerName: { fontSize: Theme.fonts.fontSize.body2, color: TEXT_PRIMARY, fontFamily: Theme.fonts.fontFamily.normal },
+  offerPrice: {
+    fontSize: Theme.fonts.fontSize.body2,
+    fontFamily: Theme.fonts.fontFamily.extrabold,
+    color: TEXT_PRIMARY,
+    marginTop: 2,
   },
-  stepBtnDisabled: { borderColor: '#DCDDE1' },
-  stepText: { fontSize: 16, color: PURPLE, lineHeight: 20 },
-  stepTextDisabled: { color: TEXT_MUTED },
-  qtyValue: { fontSize: 15, fontFamily: '700', color: TEXT_PRIMARY, minWidth: 20, textAlign: 'center' },
 });
 
 export default NonNumberedVenue;
