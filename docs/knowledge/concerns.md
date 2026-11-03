@@ -57,10 +57,6 @@ The only test is `__tests__/App.test.tsx` rendering `<App />`; `src/` has zero `
 <!-- meta: status=current confidence=inferred scope=deps last-verified=2026-09-18 -->
 `package.json` lists `react-native-skia` ^0.0.1 (not the real `@shopify/react-native-skia`), `@microsoft/clarity-mcp-server` ^2.0.1 (an MCP server in a mobile app's runtime deps), `react-native-codegen` ^0.70.7 (superseded by RN's bundled `@react-native/codegen`), and `metro-react-native-babel-preset` 0.76.8 next to `@react-native/babel-preset` 0.81.6. The `@auth` alias in `tsconfig.json`/`babel.config.js` targets a non-existent `src/auth`. `patches/react-native-fast-image+8.6.3.patch.backup` is dead clutter. Verify each is unused before removing (`yarn remove`, never a manifest hand-edit).
 
-## Uncommitted changes present on release/1.4 at bootstrap
-<!-- meta: status=current confidence=verified scope=git last-verified=2026-09-18 -->
-`git status` on 2026-09-18 shows `android/settings.gradle` and `yarn.lock` modified and unstaged on `release/1.4`. Intent unknown — do not stage them with unrelated work.
-
 ## Production crash history and its load-bearing fixes live in CRASH_REPORT.md
 <!-- meta: status=current confidence=verified scope=stability last-verified=2026-09-18 -->
 Root-level `CRASH_REPORT.md` catalogues CRASH-001..006 (Android) and iOS-001..003 with Crashlytics IDs, root causes and files changed. Constraints it records: `MainApplication.kt` SoLoader-before-OkHttp order (CRASH-003); 64-bit-only ABI filters + splits (CRASH-002/005); ref guards in `src/screens/Home/HomeCarousel.tsx` and `CarouselItem.tsx` `onLoadEnd` (CRASH-004); 1940–2026 date range and `@react-native-community/datetimepicker` on iOS in `src/screens/Profile/MyProfile/DatePickerModal.tsx` (CRASH-006/iOS-003); Portal instead of RN `Modal` in `src/components/LoaderOverlay.tsx` (iOS-001). Read it before editing any of those files.
@@ -213,3 +209,9 @@ Moved to → knowledge:concerns/jest-preset-linking-mocks.md.
 The tx-push script needs TX_SECRET_MORE, which no file or env holds; on Windows yarn 1 runs scripts in cmd.exe, so call txjs-cli directly.
 1 sections; last added 2026-11-02.
 Moved to → knowledge:concerns/transifex-push-credentials.md.
+
+## Debug builds never verify Android App Links
+<!-- meta: status=current confidence=verified scope=android-app-links-debug-builds last-verified=2026-11-03 -->
+Debug builds carry the RN debug key, which assetlinks.json does not list, so https links open the browser; approve the host with pm set-app-links-user-selection to test.
+1 sections; last added 2026-11-03.
+Moved to → knowledge:concerns/android-app-links-debug-builds.md.

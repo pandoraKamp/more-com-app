@@ -43,3 +43,6 @@ Vending-machine order link shipped: `morecom://link-order/{guid}` and `https://�
 
 ## 2026-11-02 — fix
 Signed-in Android cold starts keep deep links: `linking.getInitialURL` waits up to 2 s and `subscribe` no longer re-sends the launch URL, in `1ed73b05` (→ knowledge:concerns/signed-in-cold-start-drops-deep-links.md).
+
+## 2026-11-03 — maintenance
+Committed the reviewed `yarn.lock` (`5a2fb23e`, frozen installs pass) and dropped the react-native build-from-source substitution from `android/settings.gradle` (`2a9b3d4c`) (→ knowledge:concerns/firestore-missing-from-lockfile.md).
