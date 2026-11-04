@@ -2,6 +2,7 @@ import Config from 'react-native-config';
 import CookieManager from '@react-native-cookies/cookies';
 import httpClient from './httpClient';
 import { useAuthStore } from '../store/useAuthStore';
+import { useReservationStore } from '../store/useReservationStore';
 import type {
   ReservationResponse,
   FinalizePayload,
@@ -46,8 +47,23 @@ export const finalizeReservation = async (
     });
   }
 
-  const cookies = await CookieManager.get(Config.BASE_URL_HOME_API);
-  const cookieHeader = Object.entries(cookies)
+  // Restore ActivatedCoupon captured at booking interception time (it may have been
+  // cleared by the web page during checkout navigation before finalize is called).
+  const { activatedCoupon } = useReservationStore.getState();
+  if (activatedCoupon) {
+    await CookieManager.set(Config.BASE_URL_HOME_API, {
+      name: 'ActivatedCoupon',
+      value: activatedCoupon,
+      domain: Config.COOKIE_DOMAIN,
+      path: '/',
+      secure: true,
+    });
+  }
+
+  const nativeCookies = await CookieManager.get(Config.BASE_URL_HOME_API);
+  const webViewCookies = await CookieManager.get(Config.BASE_URL_HOME_API, true);
+  const merged = { ...webViewCookies, ...nativeCookies };
+  const cookieHeader = Object.entries(merged)
     .map(([name, cookie]) => `${name}=${cookie.value}`)
     .join('; ');
 
