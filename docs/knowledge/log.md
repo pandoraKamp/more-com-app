@@ -49,3 +49,6 @@ Committed the reviewed `yarn.lock` (`5a2fb23e`, frozen installs pass) and droppe
 
 ## 2026-11-05 — discovery
 LinkOrderScreen lag traced to a key-less root reset that remounts the whole tab tree and a full-screen software-rendered Lottie; also corrected the stale App.tsx bootstrap section and removed the resolved stale-closure concern (→ knowledge:concerns/root-reset-remounts-tabs.md).
+
+## 2026-11-05 — fix
+LinkOrder and reservation-leave close via the key-preserving `useLeaveToHomeTab` (Home tap 36 → 1 JS log lines), and LinkOrder uses a static SVG gradient (idle frames 490 → 0); see → knowledge:patterns/leave-to-home-tab.md and → knowledge:mistakes/nested-navigator-undefined-state.md.

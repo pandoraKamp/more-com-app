@@ -16,3 +16,15 @@ During the 2026-09-18 bootstrap the main agent `cat`-ed `index.js`, `Initializat
 For the vending link-order success state, `assets/images/payment_3d.png` was first produced from the Figma MCP `download
 1 sections; last added 2026-11-02.
 Moved to → knowledge:mistakes/figma-export-opaque-icon.md.
+
+## Nested navigator undefined state
+<!-- meta: status=current confidence=verified scope=nested-navigator-undefined-state last-verified=2026-11-05 -->
+state: undefined on a deep-link-mounted stack re-initialises to params.screen.
+1 sections; last added 2026-11-05.
+Moved to → knowledge:mistakes/nested-navigator-undefined-state.md.
+
+## Tab press resets confound probes
+<!-- meta: status=current confidence=verified scope=tab-press-resets-confound-probes last-verified=2026-11-05 -->
+Profile, Orders and Search tabPress listeners reset their stacks; probe history through Favourites or JS logs.
+1 sections; last added 2026-11-05.
+Moved to → knowledge:mistakes/tab-press-resets-confound-probes.md.

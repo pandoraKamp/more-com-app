@@ -62,3 +62,9 @@ Screens typically call `const { a, b, c } = useUserStore();` / `useEventStore();
 `LinkOrderScreen` (the vending-machine "claim this order" screen, `src/screens/LinkOrder/LinkOrderScreen.tsx`) is regist
 1 sections; last added 2026-11-02.
 Moved to → knowledge:patterns/link-order-screen-in-search-stack.md.
+
+## Leave to Home tab
+<!-- meta: status=current confidence=verified scope=leave-to-home-tab last-verified=2026-11-05 -->
+useLeaveToHomeTab + buildLeaveToHomeState close a screen and land on Home without remounting MainNavigator.
+1 sections; last added 2026-11-05.
+Moved to → knowledge:patterns/leave-to-home-tab.md.

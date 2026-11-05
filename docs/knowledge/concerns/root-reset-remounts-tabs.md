@@ -1,19 +1,18 @@
 # Root reset remounts tabs
-> `RESET_TO_HOME` (`src/screens/LinkOrder/LinkOrderScreen.tsx:20-31`), dispatched by Done, Not mine and the error state's 
+> A key-less CommonActions.reset to App remounts MainNavigator and every tab; fixed for LinkOrder and reservation leave, still in SmartCheckoutScreen and EventDetailsScreen.
 
 ## Key-less CommonActions.reset to Home (LinkOrderScreen Done/Not mine, ReservationEventDetails) remounts MainNavigator, every tab stack and HomeScreen
 <!-- meta: status=current confidence=verified scope=navigation last-verified=2026-11-05 -->
-`RESET_TO_HOME` (`src/screens/LinkOrder/LinkOrderScreen.tsx:20-31`), dispatched by Done, Not mine and the error state's Home button, is a `CommonActions.reset` whose routes carry no `key`. The action bubbles to the root stack in `src/navigation/RootNavigation.tsx`. React Navigation 6 rehydrates key-less routes with fresh keys (`node_modules/@react-navigation/routers/src/StackRouter.tsx:144`, `key: route.key || \`${route.name}-${nanoid()}\``), so the `App` route gets a new key.
-
-As a result, `MainNavigator` and its whole subtree unmount and mount again in the same commit as the tap:
-- the tab navigator;
-- every tab stack's state, so the user's place in Search, Favourites, Orders and Profile is lost;
-- `HomeScreen`, which renders its whole feed from scratch.
+A `CommonActions.reset` to `App` whose routes carry no `key` bubbles to the root stack in `src/navigation/RootNavigation.tsx`. React Navigation 6 rehydrates key-less routes with fresh keys (`node_modules/@react-navigation/routers/src/StackRouter.tsx:144`). The `App` route gets a new key, so `MainNavigator` and its whole subtree unmount and mount again: the tab navigator, every tab stack's history, and `HomeScreen`'s feed.
 
 The remount re-runs mount work:
-- `MainNavigator`'s `useRemoteConfig()` calls `setDefaults`, `setConfigSettings` and `fetchAndActivate` again (`src/hooks/useRemoteConfig.ts:26-38`). The minimum fetch interval is 0 in `__DEV__`, so debug builds hit the network every time, and `MainNavigator` re-renders when the fetch settles.
-- `HomeScreen` fetches favourites on mount when signed in (`src/screens/Home/HomeScreen.tsx:128-132`).
+- `useRemoteConfig()` calls `fetchAndActivate` again (`src/hooks/useRemoteConfig.ts:26-38`).
+- `HomeScreen` re-fetches favourites (`src/screens/Home/HomeScreen.tsx:128-132`).
 
-`ReservationEventDetails.tsx` `onLeaveReservation` has the same shape.
+Measured on the Samsung A16: one LinkOrder Home tap at HEAD `0acd0ee9` logged 36 JS lines, 2 `fetchAndActivate` and 7 `banner_view` (`docs/plans/NOTES-link-order-lag.md`).
 
-`MainNavigator.tsx`'s own auth effect shows a key-preserving alternative: it builds the reset from `navigationRef.getState()`, so existing keys survive and only the replaced stack rebuilds. Navigating to the Home tab and then resetting only the stack that held the closed screen avoids the remount entirely.
+Fixed for LinkOrder (Done, Not mine, error Home) and `ReservationEventDetails` leave by `useLeaveToHomeTab` (→ knowledge:patterns/leave-to-home-tab.md). These callers still dispatch a key-less root reset to `App` and remount everything:
+- `src/screens/SmartCheckout/SmartCheckoutScreen.tsx:45`;
+- `src/screens/Home/EventDetailsScreen.tsx:519`, `:771` and `:1312`.
+
+Each sets the tab `index: 3` (Orders), so moving them over needs an Orders variant of the builder.

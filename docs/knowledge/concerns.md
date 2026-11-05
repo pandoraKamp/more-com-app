@@ -220,3 +220,15 @@ Moved to → knowledge:concerns/root-reset-remounts-tabs.md.
 `assets/animations/in_app_gradient.json` is a 414×896, 60 fps, 15 s loop of three shape layers with gradient fills (`gf`
 1 sections; last added 2026-11-05.
 Moved to → knowledge:concerns/software-lottie-gradient.md.
+
+## TS 5.0 navigation state unions
+<!-- meta: status=current confidence=verified scope=ts50-navigation-state-unions last-verified=2026-11-05 -->
+Union route arrays break .find and PartialState assignment under TS 5.0.4.
+1 sections; last added 2026-11-05.
+Moved to → knowledge:concerns/ts50-navigation-state-unions.md.
+
+## Leave to Home skips beforeRemove
+<!-- meta: status=current confidence=verified scope=leave-to-home-skips-before-remove last-verified=2026-11-05 -->
+Parent-level reset emits no beforeRemove; Home can show stale favourites after a link-order close.
+1 sections; last added 2026-11-05.
+Moved to → knowledge:concerns/leave-to-home-skips-before-remove.md.
