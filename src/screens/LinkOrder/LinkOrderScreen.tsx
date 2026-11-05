@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { CommonActions, RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { RouteProp, useRoute } from '@react-navigation/native';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,27 +8,18 @@ import { logScreenView } from '../../helpers/breadcrumbs';
 import ErrorScreen from '@components/errorHandling/ErrorScreen';
 import LoaderOverlay from '@components/LoaderOverlay';
 import SecondaryButton from '@components/buttons/SecondaryButton';
+import LinkOrderBackground from './LinkOrderBackground';
 import LinkOrderContent from './LinkOrderContent';
 import LinkOrderLoginPrompt from './LinkOrderLoginPrompt';
 import { useLinkOrder } from './useLinkOrder';
 import { useLinkOrderLogin } from './useLinkOrderLogin';
 
-import { HOME_ROUTES, ROOT_ROUTES, TAB_ROUTES } from '../../constants/routes';
+import { useLeaveToHomeTab } from '../../hooks/useLeaveToHomeTab';
+import { HOME_ROUTES } from '../../constants/routes';
 
 type LinkOrderParamList = { LinkOrderScreen: { contentId: string } };
 
-const RESET_TO_HOME = CommonActions.reset({
-  index: 0,
-  routes: [
-    {
-      name: ROOT_ROUTES.APP,
-      state: {
-        index: 0,
-        routes: [{ name: TAB_ROUTES.HOME_STACK, state: { index: 0, routes: [{ name: HOME_ROUTES.HOME }] } }],
-      },
-    },
-  ],
-});
+const HOME_ROUTE_NAMES = [HOME_ROUTES.HOME];
 
 // The route has no header, back gesture or tab bar, so the error state needs its own way out.
 const LinkOrderError = ({ onTryAgain, onHome }: { onTryAgain: () => void; onHome: () => void }) => {
@@ -42,6 +33,7 @@ const LinkOrderError = ({ onTryAgain, onHome }: { onTryAgain: () => void; onHome
         label={t('Try again')}
         title={t('Oops! Something went wrong.')}
         subtitle={t('Try again in a few seconds or check your connection.')}
+        background={<LinkOrderBackground />}
       />
       <View style={[styles.homeButton, { bottom: bottom + 16 }]}>
         <SecondaryButton label={t('Home')} onPress={onHome} outline />
@@ -51,7 +43,6 @@ const LinkOrderError = ({ onTryAgain, onHome }: { onTryAgain: () => void; onHome
 };
 
 const LinkOrderScreen = () => {
-  const navigation = useNavigation();
   const { contentId } = useRoute<RouteProp<LinkOrderParamList, 'LinkOrderScreen'>>().params;
   const order = useLinkOrder();
   const { summary, isOrderError, fetchOrder, linkOrder, resetLink } = order;
@@ -67,7 +58,7 @@ const LinkOrderScreen = () => {
     fetchOrder(contentId);
   }, [contentId, isAuthenticated, fetchOrder]);
 
-  const goHome = () => navigation.dispatch(RESET_TO_HOME);
+  const goHome = useLeaveToHomeTab(HOME_ROUTE_NAMES);
 
   const handleConfirm = () => {
     if (isAuthenticated) {

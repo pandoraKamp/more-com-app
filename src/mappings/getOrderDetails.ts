@@ -38,6 +38,7 @@ export const mapOrderDetails = (data: any): OrderDetails => {
     venueMapUrl: data.venueMapUrl || data.VenueMapUrl || '',
     producerName: data.producerName || data.ProducerName || '',
     eventName: data.eventName || data.EventName || '',
+    imageUrl: data.imageUrl || data.ImageUrl || '',
     isStreaming: data.isStreaming || data.IsStreaming || false,
     ticketsCount: data.ticketsCount || data.TicketsCount || 0,
     pendingTicketsCount: data.pendingTicketsCount || data.PendingTicketsCount || 0,

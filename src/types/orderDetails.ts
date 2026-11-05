@@ -23,6 +23,7 @@ export interface OrderDetails {
   venueMapUrl: string;
   producerName: string;
   eventName: string;
+  imageUrl: string; // Event thumbnail, same URL format as OrderTicket.imageUrl
   isStreaming: boolean;
   ticketsCount: number;
   pendingTicketsCount: number;

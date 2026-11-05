@@ -2,12 +2,12 @@ import { useMutation } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import Toast from 'react-native-toast-message';
 
-import { getOrderDetails, getOrderTickets, linkOrderToUser } from '@api';
+import { getOrderDetails, linkOrderToUser } from '@api';
 import { useUserStore } from '@store';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 import { logEvent, formatApiErrorParams } from '../../helpers/analyticsHelper';
 import { logBreadcrumb } from '../../helpers/breadcrumbs';
-import { mapOrderDetails, mapOrderTickets } from '../../mappings/getOrderDetails';
+import { mapOrderDetails } from '../../mappings/getOrderDetails';
 import { OrderDetailsToastTypes } from '../../constants/toast';
 
 export type LinkOrderSummary = {
@@ -21,15 +21,10 @@ export type LinkOrderSummary = {
 };
 
 /**
- * Loads the order and its first ticket image. A tickets failure only loses the image.
+ * Loads the order summary, including its thumbnail, in one call.
  */
 const fetchSummary = async (contentId: string, language: string): Promise<LinkOrderSummary> => {
-  const [order, tickets] = await Promise.all([
-    getOrderDetails(contentId).then(mapOrderDetails),
-    getOrderTickets(contentId)
-      .then(mapOrderTickets)
-      .catch(() => []),
-  ]);
+  const order = await getOrderDetails(contentId).then(mapOrderDetails);
 
   const displayDate = order.customDate
     ? order.customTime
@@ -39,7 +34,7 @@ const fetchSummary = async (contentId: string, language: string): Promise<LinkOr
 
   return {
     eventName: order.eventName,
-    imageUrl: tickets[0]?.imageUrl ?? '',
+    imageUrl: order.imageUrl,
     displayDate,
     venueName: order.venueName,
     ticketsCount: order.totalTickets,

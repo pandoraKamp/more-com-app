@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { Theme } from '@theme';
@@ -13,21 +14,25 @@ const Error = ({
   subtitle,
   label,
   onPressTryAgain,
+  background,
 }: {
   label: string;
   title: string;
   subtitle: string;
   onPressTryAgain?: () => void;
+  background?: ReactNode;
 }) => {
   return (
     <View style={{ alignItems: 'center', justifyContent: 'center', flex: 1 }}>
-      <LottieView
-        source={gradient}
-        autoPlay
-        loop
-        renderMode="SOFTWARE"
-        style={[StyleSheet.absoluteFillObject, { transform: [{ scale: 1.2 }] }]}
-      />
+      {background ?? (
+        <LottieView
+          source={gradient}
+          autoPlay
+          loop
+          renderMode="SOFTWARE"
+          style={[StyleSheet.absoluteFillObject, { transform: [{ scale: 1.2 }] }]}
+        />
+      )}
       <View style={styles.subContainer}>
         <Image source={errorImage} style={styles.image} resizeMode="contain" />
         <Spacer spacing={8} />
