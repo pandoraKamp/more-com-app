@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useT } from '@transifex/react';
+import { useReservationStore } from '@store';
 
 import { Theme } from '@theme';
 import { THUMB_SIZE } from '../helpers/floorplanHelper';
@@ -10,6 +11,7 @@ import OfferThumbnail from './OfferThumbnail';
 
 type OfferRowProps = {
   offer: SectionOffer;
+  hasTwoLevelFloorplan: boolean;
   currencySymbol: string;
   reserving: boolean;
   floorplan: Floorplan | null;
@@ -21,6 +23,7 @@ type OfferRowProps = {
 
 const SectionOfferRow: React.FC<OfferRowProps> = ({
   offer,
+  hasTwoLevelFloorplan,
   currencySymbol,
   reserving,
   floorplan,
@@ -30,9 +33,11 @@ const SectionOfferRow: React.FC<OfferRowProps> = ({
   onPress,
 }) => {
   const t = useT();
+  const activatedCoupon = useReservationStore((s) => s.activatedCoupon);
   const availableDiscounts = offer.zoneSection.discounts.filter((d) => !d.isSoldOut);
   const isSoldOut = offer.zoneSection.availableSeats === 0 || availableDiscounts.length === 0;
-
+  const isCouponZone = offer.zoneSection.discounts.some((d) => d.isCouponCampaign);
+  
   return (
     <View style={[styles.offerRow, isSoldOut && styles.offerRowSoldOut]}>
       <TouchableOpacity
@@ -50,17 +55,25 @@ const SectionOfferRow: React.FC<OfferRowProps> = ({
         />
         <View style={styles.offerInfo}>
           <Text style={[styles.offerZone, isSoldOut && styles.textMuted]}>{offer.zone.name}</Text>
-          {isSoldOut && <Text style={styles.soldOutLabel}>{t('Sold out')}</Text>}
+          {hasTwoLevelFloorplan ? (
+            <Text style={[styles.sectionName, isSoldOut && styles.textMuted]}>{offer.section.name}</Text>
+          ) : null}
         </View>
-        <Text style={[styles.offerPrice, isSoldOut && styles.textMuted]}>
-          {offer.zone.priceRange || (offer.price > 0 ? `${offer.price.toFixed(0)}${currencySymbol}` : t('Free'))}
-        </Text>
+        <View style={styles.priceColumn}>
+          <Text style={[styles.offerPrice, isSoldOut && styles.textMuted]}>
+            {offer.zone.priceRange || (offer.price > 0 ? `${offer.price.toFixed(0)}${currencySymbol}` : t('Free'))}
+          </Text>
+          {isCouponZone && activatedCoupon ? (
+            <Text style={styles.couponBadge} numberOfLines={1}>
+              {activatedCoupon}
+            </Text>
+          ) : null}
+        </View>
       </TouchableOpacity>
     </View>
   );
 };
 
-const PURPLE = Theme.colors.purple[500];
 const TEXT_PRIMARY = Theme.colors.darkBlue[900];
 const TEXT_MUTED = Theme.colors.grey[600];
 const BORDER = Theme.colors.grey[700];
@@ -84,6 +97,12 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.extrabold,
     color: TEXT_PRIMARY,
   },
+  sectionName: {
+    fontSize: Theme.fonts.fontSize.caption,
+    fontFamily: Theme.fonts.fontFamily.normal,
+    color: Theme.colors.darkBlue[300],
+    marginTop: 2,
+  },
   soldOutLabel: {
     fontSize: Theme.fonts.fontSize.caption,
     fontFamily: Theme.fonts.fontFamily.normal,
@@ -96,6 +115,17 @@ const styles = StyleSheet.create({
     color: TEXT_PRIMARY,
   },
   textMuted: { color: TEXT_MUTED },
+  priceColumn: { alignItems: 'flex-end', maxWidth: 200 },
+  couponBadge: {
+    fontSize: Theme.fonts.fontSize.overline,
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    color: Theme.colors.purple[500],
+    backgroundColor: Theme.colors.purple[50],
+    padding: 4,
+    borderRadius: 4,
+    marginTop: 2,
+    maxWidth: 200,
+  },
   discountRow: {
     flexDirection: 'row',
     alignItems: 'center',

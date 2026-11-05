@@ -6,13 +6,42 @@
  */
 
 import Config from 'react-native-config';
+import CookieManager from '@react-native-cookies/cookies';
 import httpClient from './httpClient';
+import { useAuthStore } from '@store';
 import type {
   EventAvailability,
   ReserveSeatsRequest,
   ReserveBestSeatsRequest,
   ReservationResult,
 } from '../types/ticketing';
+
+/**
+ * Sets the auth session cookie in the native cookie store then returns all
+ * cookies for BASE_URL_HOME_API as a Cookie header string.
+ */
+async function buildSessionCookieHeader(): Promise<string> {
+  const url = Config.BASE_URL_HOME_API as string;
+  const { authCookie } = useAuthStore.getState();
+  if (authCookie) {
+    await CookieManager.set(url, {
+      name: Config.AUTH_COOKIE as string,
+      value: authCookie,
+      domain: Config.COOKIE_DOMAIN as string,
+      path: '/',
+      secure: true,
+      httpOnly: true,
+    });
+  }
+  const cookies = await CookieManager.get(url);
+  return Object.entries(cookies).map(([name, cookie]) => `${name}=${cookie.value}`).join('; ');
+}
+
+/** Convert a 2-letter language code to a culture string the backend accepts (e.g. "el" → "el-GR"). */
+function toCulture(lang: string): string {
+  // more.com is Greece-only; country is always GR
+  return `${lang.toLowerCase()}-GR`;
+}
 
 // The ticketing API lives on www.more.com, same host as the reservation API.
 // MINI_SITE_URL points to moreapp.more.com (the web app shell), not the API host.
@@ -29,6 +58,7 @@ interface RawDiscount {
   maxQuantity?: number;
   step?: number;
   soldout?: boolean;
+  couponCampaign?: boolean;
 }
 
 interface RawZoneSection {
@@ -62,11 +92,18 @@ interface RawVenue {
   seatingChart?: RawSeatingChart;
 }
 
+interface RawCampaign {
+  id?: number;
+  promptMessage?: string;
+  needsEmailValidation?: boolean;
+}
+
 interface RawEventAvailability {
   name?: string;
   hasNumberedSeats?: boolean;
   floorplanImagePath?: string;
   maxTicketsPerOrder?: number;
+  campaigns?: RawCampaign[];
   pricelist?: RawPriceZone[];
   currency?: RawCurrency;
   venue?: RawVenue;
@@ -96,6 +133,7 @@ function mapAvailability(raw: RawEventAvailability): EventAvailability {
           maxQuantity: d.maxQuantity ?? 0,
           step: d.step ?? 1,
           isSoldOut: d.soldout ?? false,
+          isCouponCampaign: d.couponCampaign ?? false,
         })),
       })),
     })),
@@ -104,6 +142,11 @@ function mapAvailability(raw: RawEventAvailability): EventAvailability {
     unnumberedSectionCodes: new Set(raw.venue?.seatingChart?.unnumberedSections ?? []),
     currencySymbol: raw.currency?.symbolNative ?? raw.currency?.symbol ?? '€',
     floorplanImagePath: raw.floorplanImagePath || null,
+    campaigns: (raw.campaigns ?? []).map((c) => ({
+      id: c.id ?? 0,
+      promptMessage: (c.promptMessage ?? '').trim(),
+      needsEmailValidation: c.needsEmailValidation ?? false,
+    })),
   };
 }
 
@@ -114,12 +157,53 @@ function mapAvailability(raw: RawEventAvailability): EventAvailability {
 export async function getEventAvailability(
   eventId: string,
   lang: string,
+  coupon?: string,
 ): Promise<EventAvailability> {
+  const url = coupon
+    ? `${BASE}/_api/events/${eventId}/${encodeURIComponent(coupon)}`
+    : `${BASE}/_api/events/${eventId}`;
+
+  const nativeCookies = await CookieManager.get(BASE as string);
+  const webViewCookies = await CookieManager.get(BASE as string, true);
+  console.log('[coupon] getEventAvailability — coupon param:', coupon ?? '(none)');
+  console.log('[coupon] getEventAvailability — native cookies:', JSON.stringify(nativeCookies));
+  console.log('[coupon] getEventAvailability — webview cookies:', JSON.stringify(webViewCookies));
+
   const response = await httpClient.get<RawEventAvailability>(
-    `${BASE}/_api/events/${eventId}`,
+    url,
     { params: { withAvailability: true, lang } },
   );
+  const pricezoneNames = response.data.pricelist?.map((z) => z.name) ?? [];
+  console.log('[coupon] getEventAvailability — pricezones returned:', pricezoneNames);
   return mapAvailability(response.data);
+}
+
+export async function validateCoupon(
+  eventId: string,
+  coupon: string,
+  lang: string,
+  memberEmail?: string,
+): Promise<{ succeeded: boolean; message: string }> {
+  const body = new URLSearchParams();
+  body.append('coupon', coupon);
+  body.append('eventId', eventId);
+  body.append('culture', toCulture(lang));
+  if (memberEmail) body.append('memberEmail', memberEmail);
+
+  const cookieHeader = await buildSessionCookieHeader();
+  const response = await httpClient.post<{ succeeded?: boolean; message?: string }>(
+    `${BASE}/site/data/common/coupon.ashx?action=validate`,
+    body.toString(),
+    {
+      skipAuth: true,
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', Cookie: cookieHeader },
+    } as any,
+  );
+
+  return {
+    succeeded: response.data.succeeded ?? false,
+    message: response.data.message ?? '',
+  };
 }
 
 // ─── Seat Validation ─────────────────────────────────────────────────────────

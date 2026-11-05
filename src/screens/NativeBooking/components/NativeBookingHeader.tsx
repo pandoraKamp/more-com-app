@@ -1,9 +1,11 @@
-import React, { useRef } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { View, Text, StyleSheet, Animated, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import dayjs from 'dayjs';
 import { useT } from '@transifex/react';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
+
+import { useEventDetailsStore, useReservationStore } from '@store';
 
 import { IconButton } from '@components/buttons';
 import Spacer from '@components/Spacer';
@@ -25,6 +27,7 @@ type Props = {
   onLayout?: (height: number) => void;
   /** Renders inline (no absolute positioning), locked to snapped state, no pills */
   solid?: boolean;
+  onDiscountCodePress?: () => void;
 };
 
 // Fallback so interpolations work even without snapAnim (e.g. SeatViewScreen)
@@ -39,14 +42,18 @@ const NativeBookingHeader: React.FC<Props> = ({
   loading = false,
   onLayout,
   solid = false,
+  onDiscountCodePress,
 }) => {
   const t = useT();
   const insets = useSafeAreaInsets();
   const infoSheetRef = useRef<BottomSheetRef>(null);
   const dateSheetRef = useRef<BottomSheetRef>(null);
-
+  const dates = useEventDetailsStore((state) => state.dates);
+  const campaigns = useEventDetailsStore((state) => state.campaigns);
+  const coupon = useReservationStore((state) => state.activatedCoupon);
+  const showDiscountCode = useMemo(() => campaigns.length > 0 && !coupon, [campaigns, coupon]);
+  const showCalendar = useMemo(() => dates.length > 1, [dates]);
   const anim = solid ? ONE : snapAnim ?? ZERO;
-
   const title = eventTitle || date.venue.name;
   const subtitle = `${dayjs(date.date).format('D MMM YYYY')}${date.time ? `, ${date.time}` : ''}`;
 
@@ -152,12 +159,14 @@ const NativeBookingHeader: React.FC<Props> = ({
                 color={Theme.colors.darkBlue[900]}
               />
               <Spacer spacing={8} horizontal />
-             { <IconButton
-                name={'calendar'}
-                size={24}
-                onPress={() => dateSheetRef.current?.show()}
-                color={Theme.colors.darkBlue[900]}
-              />}
+              {showCalendar ? (
+                <IconButton
+                  name={'calendar'}
+                  size={24}
+                  onPress={() => dateSheetRef.current?.show()}
+                  color={Theme.colors.darkBlue[900]}
+                />
+              ) : null}
             </>
           ) : null}
         </View>
@@ -193,16 +202,18 @@ const NativeBookingHeader: React.FC<Props> = ({
                   <Text style={styles.pillText}>{t('Find my seats')}</Text>
                 </TouchableOpacity>
               </Animated.View>
-              <Animated.View
-                style={[
-                  styles.pillWrap,
-                  { shadowOpacity: pillShadowOpacity, elevation: pillElevation, borderWidth: pillBorderWidth },
-                ]}
-              >
-                <TouchableOpacity style={styles.pill}>
-                  <Text style={styles.pillText}>{t('Discount code')}</Text>
-                </TouchableOpacity>
-              </Animated.View>
+              {showDiscountCode ? (
+                <Animated.View
+                  style={[
+                    styles.pillWrap,
+                    { shadowOpacity: pillShadowOpacity, elevation: pillElevation, borderWidth: pillBorderWidth },
+                  ]}
+                >
+                  <TouchableOpacity style={styles.pill} onPress={onDiscountCodePress}>
+                    <Text style={styles.pillText}>{t('Discount code')}</Text>
+                  </TouchableOpacity>
+                </Animated.View>
+              ) : null}
             </>
           )}
         </View>

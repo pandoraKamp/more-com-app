@@ -34,6 +34,7 @@ type Props = {
   headerHeight: number;
   sortByPrice: boolean;
   setSortByPrice: React.Dispatch<React.SetStateAction<boolean>>;
+  hasTwoLevelFloorplan: boolean;
   onOfferTap: (offer: SectionOffer) => void;
   onSubmitOverview: () => void;
   onDiscountOverridesChange: (overrides: Record<number, import('../../../types/ticketing').Discount>) => void;
@@ -58,6 +59,7 @@ const SectionPicker: React.FC<Props> = ({
   headerHeight,
   sortByPrice,
   setSortByPrice,
+  hasTwoLevelFloorplan,
   onOfferTap,
   onSubmitOverview,
   onDiscountOverridesChange,
@@ -204,6 +206,7 @@ const drawerNaturalHeight =
             <SectionOfferRow
               key={offer.key}
               offer={offer}
+              hasTwoLevelFloorplan={hasTwoLevelFloorplan}
               currencySymbol={currencySymbol}
               reserving={reserving}
               floorplan={floorplan}

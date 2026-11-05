@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
-import { ActivityIndicator, Animated, Platform, StyleSheet, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Animated, Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import CookieManager from '@react-native-cookies/cookies';
+import Config from 'react-native-config';
 
-import { useEventDetailsStore, useUserStore } from '@store';
+import { useEventDetailsStore, useUserStore, useReservationStore } from '@store';
 import useEventStore from '../../store/useEventsStore';
 import useEventDetailsData from '../Home/hooks/useEventDetailsData';
 import useArtistDetailsData from './hooks/useArtistDetailsData';
@@ -31,9 +33,21 @@ const EventDetailsScreen = ({ navigation }: any) => {
   const media = useEventDetailsStore((s) => s.media);
   const { loading: artistLoading, artist, eventGroups } = useArtistDetailsData(isArtist ? selectedArtistNodeId : null);
 
+  const setActivatedCoupon = useReservationStore((s) => s.setActivatedCoupon);
+  useEffect(
+    () => () => {
+      const url = Config.BASE_URL_HOME_API as string;
+      setActivatedCoupon(null);
+      for (const name of ['ActivatedCoupon', 'ActivatedCouponCategory', 'ActivatedMemberEmail']) {
+        CookieManager.clearByName(url, name);
+      }
+    },
+    [],
+  );
+
   const [infoContentBottom, setInfoContentBottom] = useState(0);
 
-  const { scrollRef, scrollY, bookingPanelY, showButton, handleScroll } = useEventDetailsScroll(
+  const { scrollRef, scrollY, handleScroll } = useEventDetailsScroll(
     insets.top + HEADER_HEIGHT,
   );
 

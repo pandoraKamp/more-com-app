@@ -2,7 +2,7 @@ import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Animated as RNAnimated } from 'react-native';
 import Config from 'react-native-config';
 
-import { useUserStore, useEventDetailsStore } from '@store';
+import { useUserStore, useEventDetailsStore, useReservationStore } from '@store';
 import { reserveBestSeats, reserveSeats } from '../../api/nativeTicketing';
 import {
   offersFor,
@@ -17,6 +17,7 @@ import NativeBookingHeader from './components/NativeBookingHeader';
 import SectionSkeleton from './components/SectionSkeleton';
 import NonNumberedVenue from './components/NonNumberedVenue';
 import SectionPicker from './components/SectionPicker';
+import CouponSheet, { CouponSheetRef } from './components/CouponSheet';
 
 import { Theme } from '@theme';
 import type { MappedEventDate } from '../../api/getEventDetails';
@@ -35,6 +36,9 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
   const { date } = route.params;
   const eventTitle = useEventDetailsStore((s) => s.content?.title ?? '');
 
+  const activatedCoupon = useReservationStore((s) => s.activatedCoupon);
+  const setActivatedCoupon = useReservationStore((s) => s.setActivatedCoupon);
+
   const {
     resolvedGuid,
     availability,
@@ -46,7 +50,7 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
     loading,
     error,
     retry,
-  } = useSectionPickerData(date);
+  } = useSectionPickerData(date, activatedCoupon ?? undefined);
 
   const snapAnim = useRef(new RNAnimated.Value(0)).current;
   const [contentAreaHeight, setContentAreaHeight] = useState(0);
@@ -60,6 +64,9 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
     discountOverridesRef.current = overrides;
   }, []);
   const lang = useUserStore((s) => s.selectedLanguage?.code ?? 'el');
+  const campaigns = useEventDetailsStore((s) => s.campaigns);
+  const couponSheetRef = useRef<CouponSheetRef>(null);
+  const firstCampaign = campaigns[0] ?? null;
 
   const isNonNumbered = availability != null && !availability.hasNumberedSeats && !floorplan;
 
@@ -218,6 +225,7 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
         loading={loading}
         onLayout={(h) => setHeaderHeight(h)}
         solid={isNonNumbered}
+        onDiscountCodePress={firstCampaign ? () => couponSheetRef.current?.show() : undefined}
       />
       {loading ? (
         <SectionSkeleton />
@@ -258,10 +266,20 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
           headerHeight={headerHeight}
           sortByPrice={sortByPrice}
           setSortByPrice={setSortByPrice}
+          hasTwoLevelFloorplan={date.hasTwoLevelFloorplan}
           onOfferTap={handleOfferTap}
           onSubmitOverview={handleSubmitOverview}
           onDiscountOverridesChange={handleDiscountOverridesChange}
           reserving={reserving}
+        />
+      ) : null}
+      {firstCampaign ? (
+        <CouponSheet
+          ref={couponSheetRef}
+          eventId={resolvedGuid}
+          lang={lang}
+          campaign={firstCampaign}
+          onSuccess={setActivatedCoupon}
         />
       ) : null}
     </RNAnimated.View>

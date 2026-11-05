@@ -77,7 +77,9 @@ const FloorplanView: React.FC<Props> = ({
             {floorplan.sections.map((section) => {
               const isEligible = eligibleCodes.has(section.sectionCode);
               const offer = offers.find((o) => o.section.sectionCode === section.sectionCode);
-              const fill = offer?.zone.colorHex ?? section.primaryColorHex;
+              const fill = isEligible
+                ? (offer?.zone.colorHex ?? section.primaryColorHex)
+                : 'transparent';
               const points = section.points.map((p) => `${p.x * dims.scaleX},${p.y * dims.scaleY}`).join(' ');
               return (
                 <Polygon

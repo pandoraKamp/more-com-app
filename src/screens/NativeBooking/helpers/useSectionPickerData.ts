@@ -1,8 +1,8 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Image } from 'react-native';
 import Config from 'react-native-config';
 
-import { useUserStore } from '@store';
+import { useUserStore, useEventDetailsStore } from '@store';
 import { getEventAvailability } from '../../../api/nativeTicketing';
 import { getFloorplan, resolveEventGuid, getAllSeatsOverview } from '../../../api/teller';
 import type { EventAvailability, Floorplan } from '../../../types/ticketing';
@@ -22,8 +22,9 @@ export type SectionPickerData = {
   retry: () => void;
 };
 
-export function useSectionPickerData(date: MappedEventDate): SectionPickerData {
+export function useSectionPickerData(date: MappedEventDate, coupon?: string): SectionPickerData {
   const lang = useUserStore((s) => s.selectedLanguage?.code ?? 'el');
+  const setCampaigns = useEventDetailsStore((s) => s.setCampaigns);
 
   const [resolvedGuid, setResolvedGuid] = useState(date.eventGuid);
   const [availability, setAvailability] = useState<EventAvailability | null>(null);
@@ -41,9 +42,17 @@ export function useSectionPickerData(date: MappedEventDate): SectionPickerData {
     setRetryCount((n) => n + 1);
   }, []);
 
+  // Track whether we have ever finished the initial load so coupon re-fetches
+  // can run silently (no skeleton) and avoid unmounting/remounting SectionPicker.
+  const hasDataRef = useRef(false);
+
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
+    // Only show the full loading skeleton on the first load or an explicit retry.
+    // Coupon changes re-fetch silently so the floorplan stays mounted.
+    if (!hasDataRef.current) {
+      setLoading(true);
+    }
     setError(null);
 
     const resolveGuid = (): Promise<string> => {
@@ -56,9 +65,11 @@ export function useSectionPickerData(date: MappedEventDate): SectionPickerData {
       .then(async (guid) => {
         if (!cancelled) setResolvedGuid(guid);
 
-        const avail = await getEventAvailability(guid, lang);
+        const avail = await getEventAvailability(guid, lang, coupon);
         if (cancelled) return;
         setAvailability(avail);
+        setCampaigns(avail.campaigns);
+        hasDataRef.current = true;
 
         if (avail.floorplanImagePath) {
           const base = (Config as any).BASE_URL_HOME_API ?? 'https://www.more.com';
@@ -90,7 +101,7 @@ export function useSectionPickerData(date: MappedEventDate): SectionPickerData {
       .finally(() => { if (!cancelled) setLoading(false); });
 
     return () => { cancelled = true; };
-  }, [date.eventGuid, lang, retryCount]);
+  }, [date.eventGuid, lang, coupon, retryCount]);
 
   return {
     resolvedGuid, availability, floorplan, seatOverview, imageSize,

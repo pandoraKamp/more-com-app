@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { MappedEventContent, MappedEventDate, MappedEventMedia, MappedEventOrganizer } from '../api/getEventDetails';
+import type { Campaign } from '../types/ticketing';
 
 type EventDetailsStore = {
   content: MappedEventContent | null;
@@ -14,6 +15,7 @@ type EventDetailsStore = {
     cityNames: string[];
     dateRange: { start: string | null; end: string | null };
   };
+  campaigns: Campaign[];
 
   setContent: (content: MappedEventContent) => void;
   setDates: (dates: MappedEventDate[]) => void;
@@ -23,10 +25,11 @@ type EventDetailsStore = {
   setError: (error: string | null) => void;
   setEventDatesFilterPending: (filter: { venueIds: string[]; cityNames: string[] }) => void;
   setEventDatesAppliedFilters: (filters: { venueIds: string[]; cityNames: string[]; dateRange: { start: string | null; end: string | null } }) => void;
+  setCampaigns: (campaigns: Campaign[]) => void;
   reset: () => void;
 };
 
-const initialState: Pick<EventDetailsStore, 'content' | 'dates' | 'media' | 'organizers' | 'isLoading' | 'error' | 'eventDatesFilterPending' | 'eventDatesAppliedFilters'> = {
+const initialState: Pick<EventDetailsStore, 'content' | 'dates' | 'media' | 'organizers' | 'isLoading' | 'error' | 'eventDatesFilterPending' | 'eventDatesAppliedFilters' | 'campaigns'> = {
   content: null,
   dates: [],
   media: null,
@@ -35,6 +38,7 @@ const initialState: Pick<EventDetailsStore, 'content' | 'dates' | 'media' | 'org
   error: null,
   eventDatesFilterPending: { venueIds: [], cityNames: [] },
   eventDatesAppliedFilters: { venueIds: [], cityNames: [], dateRange: { start: null, end: null } },
+  campaigns: [],
 };
 
 export const useEventDetailsStore = create<EventDetailsStore>((set) => ({
@@ -47,5 +51,6 @@ export const useEventDetailsStore = create<EventDetailsStore>((set) => ({
   setError: (error) => set({ error }),
   setEventDatesFilterPending: (eventDatesFilterPending) => set({ eventDatesFilterPending }),
   setEventDatesAppliedFilters: (eventDatesAppliedFilters) => set({ eventDatesAppliedFilters }),
+  setCampaigns: (campaigns) => set({ campaigns }),
   reset: () => set(initialState),
 }));

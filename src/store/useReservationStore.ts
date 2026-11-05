@@ -62,6 +62,8 @@ type ReservationStore = {
   setDonationAmount: (amount: number) => void;
   reconcileProducts: (freshProducts: ReservationProduct[]) => void;
   refreshReservationData: (data: ReservationData, freshProducts: ReservationProduct[]) => void;
+  activatedCoupon: string | null;
+  setActivatedCoupon: (coupon: string | null) => void;
   resetReservationStore: () => void;
 };
 
@@ -84,6 +86,7 @@ const initialState = {
   acceptedToS: false,
   acceptedReceiveUpdates: false,
   shouldUpdateUserMobile: true,
+  activatedCoupon: null as string | null,
 };
 
 export const useReservationStore = create<ReservationStore>()(
@@ -274,6 +277,8 @@ export const useReservationStore = create<ReservationStore>()(
 
             return { products: reconciled };
           }),
+
+        setActivatedCoupon: (coupon) => set({ activatedCoupon: coupon }),
 
         resetReservationStore: () => set((state) => ({ ...initialState, countryCodes: state.countryCodes })),
       }),

@@ -12,6 +12,7 @@ export interface Discount {
   maxQuantity: number;
   step: number;
   isSoldOut: boolean;
+  isCouponCampaign: boolean;
 }
 
 export interface ZoneSection {
@@ -33,6 +34,12 @@ export interface PriceZone {
   sections: ZoneSection[];
 }
 
+export interface Campaign {
+  id: number;
+  promptMessage: string;
+  needsEmailValidation: boolean;
+}
+
 export interface EventAvailability {
   name: string;
   /** 0 = backend did not specify. */
@@ -47,6 +54,7 @@ export interface EventAvailability {
   currencySymbol: string;
   /** Relative path to a floorplan image for non-seated events, e.g. `/getattachment/...`. */
   floorplanImagePath: string | null;
+  campaigns: Campaign[];
 }
 
 // ─── Floorplan ────────────────────────────────────────────────────────────────
