@@ -142,7 +142,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
     lastProcessedRouteParams.current = undefined;
     return url || '';
   }, [url, urlFromRoute, selectedCountry, selectedCode]);
-  const { setReservationId } = useReservationStore();
+  const { setReservationId, setActivatedCoupon } = useReservationStore();
   const [currentUrl, setCurrentUrl] = useState<string>(url ? url : initialUrl);
   const [canGoBack, setCanGoBack] = useState(false);
   const [cookiesReady, setCookiesReady] = useState(false);
@@ -187,6 +187,22 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   currentUrlRef.current = currentUrl;
   initialUrlRef.current = initialUrl;
   urlFromRouteRef.current = urlFromRoute;
+
+  // Inject JS to read ActivatedCoupon from document.cookie (more reliable than
+  // CookieManager.get since it reads exactly what the web page has access to).
+  // The result is returned via postMessage and handled in handleScroll.
+  const captureActivatedCoupon = () => {
+    webViewRef.current?.injectJavaScript(`
+      (function() {
+        try {
+          var match = document.cookie.match(/(?:^|;\\s*)ActivatedCoupon=([^;]+)/);
+          var value = match ? decodeURIComponent(match[1]) : null;
+          window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'activatedCoupon', value: value }));
+        } catch(e) {}
+      })();
+      true;
+    `);
+  };
 
   // Safely remount WebView with a delay to prevent DeadObjectException on Android
   // Samsung devices with aggressive memory management can crash if WebView is remounted
@@ -556,6 +572,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
       if (reservationId) {
         setReservationId(reservationId);
         navigatedToNativeReservation.current = true;
+        captureActivatedCoupon();
         navigation.navigate(RESERVATION_ROUTES.RESERVATION, { reservationId, eventId: currentUrl });
         return false;
       }
@@ -722,6 +739,10 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
     // This catches client-side navigations that bypass onShouldStartLoadWithRequest.
     try {
       const parsed = JSON.parse(data);
+      if (parsed?.type === 'activatedCoupon') {
+        setActivatedCoupon(parsed.value ?? null);
+        return;
+      }
       if (parsed?.type === 'urlChange') {
         const changedUrl: string = parsed.url;
 
@@ -730,6 +751,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
           const reservationId = extractReservationId(changedUrl);
           if (reservationId) {
             navigatedToNativeReservation.current = true;
+            captureActivatedCoupon();
             navigation.navigate(RESERVATION_ROUTES.RESERVATION, { reservationId, eventId: currentUrl });
             return;
           }
@@ -1262,6 +1284,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
               if (reservationId) {
                 webViewRef.current?.stopLoading();
                 navigatedToNativeReservation.current = true;
+                captureActivatedCoupon();
                 navigation.navigate(RESERVATION_ROUTES.RESERVATION, { reservationId, eventId: currentUrl });
                 return;
               }

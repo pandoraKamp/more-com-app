@@ -39,6 +39,8 @@ type ReservationStore = {
   acceptedReceiveUpdates: boolean;
   shouldUpdateUserMobile: boolean;
   totalAmount: number;
+  activatedCoupon: string | null;
+  setActivatedCoupon: (coupon: string | null) => void;
   setTotalAmount: (total: number) => void;
   setPaymentUrl: (url: string) => void;
   setShouldUpdateUserMobile: (shouldUpdate: boolean) => void;
@@ -84,6 +86,7 @@ const initialState = {
   acceptedToS: false,
   acceptedReceiveUpdates: false,
   shouldUpdateUserMobile: true,
+  activatedCoupon: null as string | null,
 };
 
 export const useReservationStore = create<ReservationStore>()(
@@ -92,6 +95,7 @@ export const useReservationStore = create<ReservationStore>()(
       (set) => ({
         ...initialState,
         setReservationId: (id) => set({ reservationId: id }),
+        setActivatedCoupon: (coupon) => set({ activatedCoupon: coupon }),
 
         setIsExpired: (expired) => set({ isExpired: expired }),
 
