@@ -1,5 +1,6 @@
 package com.more.morecom
 
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import androidx.core.view.WindowCompat
@@ -13,6 +14,13 @@ class MainActivity : ReactActivity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     RNBootSplash.init(this, R.style.BootTheme)
+
+    // Saved state means Android is restoring this Activity (after the process was killed, or a font or language
+    // change), and it hands back the original launch intent. That link was already opened, so drop it; otherwise
+    // Linking.getInitialURL() would open it again.
+    if (savedInstanceState != null) {
+      intent.data = null
+    }
 
     // Must be set before super.onCreate() so that initialWindowMetrics captured
     // by react-native-safe-area-context already reflects the edge-to-edge layout.
@@ -31,6 +39,14 @@ class MainActivity : ReactActivity() {
     // purple splash color (#703eff), which bleeds through the transparent nav bar
     // on devices where the tab bar doesn't fully cover the bottom safe area.
     window.setBackgroundDrawableResource(android.R.color.white)
+  }
+
+  // singleTask: a link opened while the app is running, or while it restarts after being killed, arrives here.
+  // React Native drops it when React is not ready yet (ReactHostImpl.onNewIntent), so keep it as the Activity's
+  // intent, where Linking.getInitialURL() reads it once React starts.
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    setIntent(intent)
   }
 
   /**
