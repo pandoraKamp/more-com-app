@@ -55,3 +55,6 @@ LinkOrder and reservation-leave close via the key-preserving `useLeaveToHomeTab`
 
 ## 2026-11-05 — fix
 Android scans after the camera kills the app now open the scanned link (MainActivity `setIntent` + clear used link on restore); the iOS AASA now includes link-order (→ knowledge:concerns/android-new-intent-dropped-after-process-death.md).
+
+## 2026-11-05 — change
+Gradient Lotties on ErrorScreen, LoginPrompt, NoInternet and SignIn now render `AUTOMATIC` on iOS and stay `SOFTWARE` on Android (→ knowledge:concerns/software-lottie-gradient.md).
