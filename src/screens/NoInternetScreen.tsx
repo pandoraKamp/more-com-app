@@ -23,7 +23,7 @@ const NoInternetScreen = () => {
           source={gradient}
           autoPlay
           loop
-          renderMode="SOFTWARE"
+          renderMode={Platform.select({ android: 'SOFTWARE' })}
           style={[StyleSheet.absoluteFillObject, { transform: [{ scale: 1.2 }] }]}
         />
         <View style={styles.innerContainer}>

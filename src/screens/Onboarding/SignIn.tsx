@@ -52,14 +52,14 @@ const SignIn = () => {
         source={gradient}
         autoPlay
         loop
-        renderMode="SOFTWARE"
+        renderMode={Platform.select({ android: 'SOFTWARE' })}
         style={[StyleSheet.absoluteFillObject, { transform: [{ scale: 1.2 }] }]}
       />
       <LottieView
         source={selectedLanguage?.code === 'el' ? greek_wordings : english_wordings}
         autoPlay
         loop={false}
-        renderMode="SOFTWARE"
+        renderMode={Platform.select({ android: 'SOFTWARE' })}
         style={{ position: 'absolute', width: 240, height: 300, top: 88, left: 16 }}
       />
       <View style={[styles.actions, { paddingBottom: Platform.OS === 'ios' ? 48 : 32 }]}>

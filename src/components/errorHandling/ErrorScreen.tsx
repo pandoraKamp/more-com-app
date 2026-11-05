@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, Platform, StyleSheet, Text, View } from 'react-native';
 
 import { Theme } from '@theme';
 import Spacer from '@components/Spacer';
@@ -29,7 +29,7 @@ const Error = ({
           source={gradient}
           autoPlay
           loop
-          renderMode="SOFTWARE"
+          renderMode={Platform.select({ android: 'SOFTWARE' })}
           style={[StyleSheet.absoluteFillObject, { transform: [{ scale: 1.2 }] }]}
         />
       )}

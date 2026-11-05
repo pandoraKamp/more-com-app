@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Image } from 'react-native';
+import { View, Text, StyleSheet, Image, Platform } from 'react-native';
 import { useT } from '@transifex/react';
 import LottieView from 'lottie-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -62,7 +62,7 @@ const LoginPromptScreen = ({ tabName }) => {
           source={gradient}
           autoPlay
           loop
-          renderMode="SOFTWARE"
+          renderMode={Platform.select({ android: 'SOFTWARE' })}
           style={[StyleSheet.absoluteFillObject, { transform: [{ scale: 1.2 }] }]}
         />
         <View style={{ alignSelf: 'flex-end' }}>{UI_MAPPER?.[tabName]?.header}</View>
