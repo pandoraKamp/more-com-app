@@ -88,13 +88,6 @@ Deep-link/notification handling logs the entire FCM `remoteMessage` object to co
 - Total `console.log|warn|error` occurrences across `src/`: 235 across 62 files (pattern `console\.(log|warn|error)`); most are ad-hoc, not systematically `__DEV__`-gated — e.g. unconditional `console.log`/`console.error` in `App.tsx:128,173,186,197` and `src/store/useAuthStore.ts:114,125,139` (token-refresh-failure logs, not payload-bearing but always-on in release).
 - Reactotron (`src/config/ReactotronConfig.ts:34-111`) is fully gated behind `if (__DEV__)`, including the axios request/response body dumps in `setupReactotronAxiosTracking` (`ReactotronConfig.ts:113-163`) — not reachable in release builds. This part is safe.
 
-## Stale-closure bug defeats the "already refetching" guard in App.tsx
-<!-- meta: status=current confidence=verified scope=race-condition last-verified=2026-09-18 -->
-`attemptDataRefetch`'s `isRefetching` check always reads the first-render value because the `useEffect`s that call it have `[]` deps and never re-subscribe with fresh closures.
-- `App.tsx:82` — `const { isRefetching, refetchAllData } = useEventStore();` re-created every render but not memoized.
-- `App.tsx:139-157` — `attemptDataRefetch` closes over that render's `isRefetching`/`refetchAllData`.
-- `App.tsx:160-180` and `App.tsx:183-212` — both `useEffect(() => {...}, [])` capture the mount-time `attemptDataRefetch`/`attemptTokenRefresh` forever; the `if (isRefetching)` guard at `App.tsx:150` therefore always evaluates the initial `false`, so concurrent-refetch prevention is a no-op in practice.
-
 ## Token-refresh race/staleness across App.tsx, authInterceptor.ts, and hydration gating
 <!-- meta: status=current confidence=verified scope=race-condition last-verified=2026-09-18 -->
 Two independent staleness issues around bearer-token refresh, on top of the concurrency machinery in `tokenRefreshManager.ts`.
@@ -215,3 +208,15 @@ Moved to → knowledge:concerns/transifex-push-credentials.md.
 Debug builds carry the RN debug key, which assetlinks.json does not list, so https links open the browser; approve the host with pm set-app-links-user-selection to test.
 1 sections; last added 2026-11-03.
 Moved to → knowledge:concerns/android-app-links-debug-builds.md.
+
+## Root reset remounts tabs
+<!-- meta: status=current confidence=verified scope=root-reset-remounts-tabs last-verified=2026-11-05 -->
+`RESET_TO_HOME` (`src/screens/LinkOrder/LinkOrderScreen.tsx:20-31`), dispatched by Done, Not mine and the error state's 
+1 sections; last added 2026-11-05.
+Moved to → knowledge:concerns/root-reset-remounts-tabs.md.
+
+## Software Lottie gradient
+<!-- meta: status=current confidence=verified scope=software-lottie-gradient last-verified=2026-11-05 -->
+`assets/animations/in_app_gradient.json` is a 414×896, 60 fps, 15 s loop of three shape layers with gradient fills (`gf`
+1 sections; last added 2026-11-05.
+Moved to → knowledge:concerns/software-lottie-gradient.md.

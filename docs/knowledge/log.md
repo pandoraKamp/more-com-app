@@ -46,3 +46,6 @@ Signed-in Android cold starts keep deep links: `linking.getInitialURL` waits up 
 
 ## 2026-11-03 — maintenance
 Committed the reviewed `yarn.lock` (`5a2fb23e`, frozen installs pass) and dropped the react-native build-from-source substitution from `android/settings.gradle` (`2a9b3d4c`) (→ knowledge:concerns/firestore-missing-from-lockfile.md).
+
+## 2026-11-05 — discovery
+LinkOrderScreen lag traced to a key-less root reset that remounts the whole tab tree and a full-screen software-rendered Lottie; also corrected the stale App.tsx bootstrap section and removed the resolved stale-closure concern (→ knowledge:concerns/root-reset-remounts-tabs.md).
