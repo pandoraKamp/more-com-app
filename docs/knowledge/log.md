@@ -52,3 +52,6 @@ LinkOrderScreen lag traced to a key-less root reset that remounts the whole tab 
 
 ## 2026-11-05 — fix
 LinkOrder and reservation-leave close via the key-preserving `useLeaveToHomeTab` (Home tap 36 → 1 JS log lines), and LinkOrder uses a static SVG gradient (idle frames 490 → 0); see → knowledge:patterns/leave-to-home-tab.md and → knowledge:mistakes/nested-navigator-undefined-state.md.
+
+## 2026-11-05 — fix
+Android scans after the camera kills the app now open the scanned link (MainActivity `setIntent` + clear used link on restore); the iOS AASA now includes link-order (→ knowledge:concerns/android-new-intent-dropped-after-process-death.md).

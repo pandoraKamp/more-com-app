@@ -180,9 +180,9 @@ Observed on a Samsung SM-A165F (Android 16), debug build served by Metro, 2026-1
 Moved to → knowledge:concerns/signed-in-cold-start-drops-deep-links.md.
 
 ## Web well known deeplink files
-<!-- meta: status=current confidence=verified scope=web-well-known-deeplink-files last-verified=2026-11-02 -->
-Fetched live on 2026-11-02. Neither file is in this repo; the web team owns both.
-1 sections; last added 2026-11-02.
+<!-- meta: status=current confidence=verified scope=web-well-known-deeplink-files last-verified=2026-11-05 -->
+iOS AASA now includes link-order (2026-11-05) but not order-details; bare more.com and preview.more.com fail verification. Web team owns both files.
+1 sections; last added 2026-11-05.
 Moved to → knowledge:concerns/web-well-known-deeplink-files.md.
 
 ## Android push cold start link unverified
@@ -232,3 +232,9 @@ Moved to → knowledge:concerns/ts50-navigation-state-unions.md.
 Parent-level reset emits no beforeRemove; Home can show stale favourites after a link-order close.
 1 sections; last added 2026-11-05.
 Moved to → knowledge:concerns/leave-to-home-skips-before-remove.md.
+
+## Android new intent dropped after process death
+<!-- meta: status=current confidence=verified scope=android-new-intent-dropped-after-process-death last-verified=2026-11-05 -->
+singleTask MainActivity never calls setIntent; a scan after the camera kills the app is lost or replays an old link.
+1 sections; last added 2026-11-05.
+Moved to → knowledge:concerns/android-new-intent-dropped-after-process-death.md.

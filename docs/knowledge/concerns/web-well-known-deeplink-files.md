@@ -1,10 +1,18 @@
 # Web well known deeplink files
-> Fetched live on 2026-11-02. Neither file is in this repo; the web team owns both.
+> iOS AASA now includes link-order (2026-11-05) but not order-details; bare more.com and preview.more.com fail verification. Web team owns both files.
 
-## iOS AASA excludes the link-order and order-details paths, and bare more.com and preview.more.com fail App Link verification
-<!-- meta: status=current confidence=verified scope=deeplinks last-verified=2026-11-02 -->
-Fetched live on 2026-11-02. Neither file is in this repo; the web team owns both.
-- **iOS** `https://www.more.com/.well-known/apple-app-site-association` (appID `7SPC4B3X25.com.more.morecom`) has 103 `components`: 46 includes (localized and plain `tickets/<category>/*`, `artists/?*`, `venues/?*`, `/`, `/??-??/`) and 57 excludes, ending in a catch-all `"/*"` exclude. First match wins, so every path not explicitly included opens in Safari. That includes `/_api/orders/{guid}/link-order` (vending) and `/order-details/{guid}`, even though the app handles both (`src/navigation/linking.js`) and Android has filters for them. Adding a path means inserting an include component **before** the catch-all exclude.
-- **Android** `https://www.more.com/.well-known/assetlinks.json` grants `handle_all_urls` to `com.more.morecom` with one SHA-256 fingerprint (`96:AD:…:B2:B1`). Verification is per host, not per path, so a new `pathPattern` (like the link-order filter in `android/app/src/main/AndroidManifest.xml`) needs no web change for `www.more.com`.
-- **Bare `more.com`** answers both files with a 301 to `www.more.com`. Apple does not follow redirects for AASA, and Android App Link verification does not either, so links on `https://more.com/…` do not verify on either platform. **`preview.more.com`** returns a 500 HTML error for both files. On Android 11 and older, one failed host in an `autoVerify` filter fails verification for the whole app, `www.more.com` included. Android 12+ verifies each host separately.
-- `GET https://www.more.com/_api/orders/00000000-0000-0000-0000-000000000000/link-order` (dummy id, browser UA) returns 500 with an empty body. Anyone without the app gets whatever the server returns for that path, so it needs a browser fallback page.
+## iOS AASA now includes link-order but still excludes order-details; bare more.com and preview.more.com fail App Link verification
+<!-- meta: status=current confidence=verified scope=deeplinks last-verified=2026-11-05 -->
+Neither file is in this repo; the web team owns both. The iOS file was re-fetched live on 2026-11-05; the rest is from the 2026-11-02 fetch.
+
+**iOS** `https://www.more.com/.well-known/apple-app-site-association` (appID `7SPC4B3X25.com.more.morecom`) has 105 `components`, ending in a catch-all `"/*"` exclude. First match wins, so every path not explicitly included opens in Safari.
+- The link-order includes `/_api/orders/*/link-order` and `/_api/orders/*/link-order/` were **added** between 2026-11-02 and 2026-11-05 (components 100-101).
+- Evaluating the first-match rule for `/_api/orders/{guid}/link-order` (with and without a trailing slash) lands on those includes, so the vending QR opens the app on iOS once the device has the new file. Apple's CDN caches it; an app install or update refreshes it.
+- `/order-details/{guid}` is still not included, so it opens in Safari.
+- To add a path, insert an include component **before** the catch-all exclude.
+
+**Android** `https://www.more.com/.well-known/assetlinks.json` grants `handle_all_urls` to `com.more.morecom` with one SHA-256 fingerprint (`96:AD:…:B2:B1`). Verification is per host, not per path, so a new `pathPattern` (like the link-order filter in `android/app/src/main/AndroidManifest.xml`) needs no web change for `www.more.com`.
+
+**Bare `more.com`** answers both files with a 301 to `www.more.com`. Neither Apple (for AASA) nor Android App Link verification follows redirects, so links on `https://more.com/…` do not verify on either platform. **`preview.more.com`** returns a 500 HTML error for both files. On Android 11 and older, one failed host in an `autoVerify` filter fails verification for the whole app, `www.more.com` included. Android 12+ verifies each host separately.
+
+`GET https://www.more.com/_api/orders/00000000-0000-0000-0000-000000000000/link-order` (dummy id, browser UA) returned 500 with an empty body. Anyone without the app gets whatever the server returns for that path, so it needs a browser fallback page.
