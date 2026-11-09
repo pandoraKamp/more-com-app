@@ -113,6 +113,7 @@ const TicketCard = ({
                 ticketId={ticket.id}
                 status={ticket.status}
                 allTickets={allTickets}
+                govStatus={ticket.govStatus}
               />
             </>
           ) : null}
