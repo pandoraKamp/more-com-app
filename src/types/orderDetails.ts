@@ -66,6 +66,8 @@ export interface OrderDetails {
   barcodeType: 'qrcode' | 'barcode';
 }
 
+export type GovTicketType = 'adult' | 'minor' | 'foreign'
+
 /**
  * Individual ticket details from GetOrderTickets API
  */
@@ -93,6 +95,7 @@ export interface OrderTicket {
   isGovWalletEnabled: boolean;
   govStatus: string;
   govShowBarcode: boolean;
+  govTicketType: GovTicketType;
   publicCode: string;
   isDeliveryAllowed: boolean;
   allowCancel: boolean;
@@ -105,7 +108,7 @@ export interface OrderTicket {
  * releaseState: 1 = Available, 0 = Released, -1 = Unavailable
  */
 export interface SeasonEvent {
-  id: number;           // EventId (LinkedEventId)
+  id: number; // EventId (LinkedEventId)
   ticketId: number;
   refundAmount: number | null;
   serialNumber: string;
@@ -117,9 +120,9 @@ export interface SeasonEvent {
   seat: string;
   releaseState: number; // 1=Available, 0=Released, -1=Unavailable
   releaseByDate: string;
-  releaseBy: string;    // Formatted date e.g. "15 Mar"
+  releaseBy: string; // Formatted date e.g. "15 Mar"
   shouldRefundAfterSale: boolean;
-  compositeId: string;  // Client-side derived: `${id}-${ticketId}`
+  compositeId: string; // Client-side derived: `${id}-${ticketId}`
 }
 
 /**

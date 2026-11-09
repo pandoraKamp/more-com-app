@@ -10,16 +10,14 @@ import AnimatedSpinner from '@components/spinners/AnimatedSpinner';
 
 import { Theme } from '@theme';
 import { ORDER_STATUS } from '../../constants/orderDetails';
-
-export type GovWalletType = 'adult' | 'minor' | 'foreign';
-
+import { GovTicketType } from '../../types/orderDetails';
 interface WalletButtonsProps {
   contentId: string;
   ticketId: number;
   status: string;
   govStatus: typeof ORDER_STATUS;
   isGov?: boolean;
-  govType?: GovWalletType;
+  govTicketType?: GovTicketType;
   govCode?: string;
 }
 
@@ -34,7 +32,7 @@ const WalletButtons: React.FC<WalletButtonsProps> = ({
   status,
   govStatus,
   isGov = false,
-  govType,
+  govTicketType,
   govCode,
 }) => {
   const t = useT();
@@ -82,7 +80,7 @@ const WalletButtons: React.FC<WalletButtonsProps> = ({
     // if (!govType || !govCode) return;
     setIsGovLoading(true);
     try {
-      const url = `ticket://personalize?id=${govCode}&type=adult`;
+      const url = `https://tickets.gov.gr/personalize?type=${govTicketType}&code=${encodeURIComponent(govCode ?? '')}`;
       await Linking.openURL(url);
     } catch (error) {
       console.error('Error opening Gov wallet:', error);

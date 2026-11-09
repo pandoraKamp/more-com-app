@@ -17,6 +17,7 @@ import { Theme } from '@theme';
 import { ORDER_STATUS } from '../../constants/orderDetails';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 import { OrderDetailsToastTypes } from '../../constants/toast';
+import { GovTicketType } from '../../types/orderDetails';
 
 const GovBarcode = ({
   ticketId,
@@ -24,14 +25,14 @@ const GovBarcode = ({
   qrCode = '',
   govShowBarcode,
   status,
-  hasBothGovAndNoGov,
+  govTicketType
 }: {
   ticketId: number;
   barcode: number;
   qrCode: string;
   status: typeof ORDER_STATUS;
   govShowBarcode: boolean;
-  hasBothGovAndNoGov?: boolean;
+  govTicketType: GovTicketType
 }) => {
   const t = useT();
   const contentId = useOrdersStore()?.contentId;
@@ -72,6 +73,7 @@ const GovBarcode = ({
             ticketId={ticketId}
             status={status}
             govStatus={status}
+            govTicketType={govTicketType}
             isGov={true}
             govCode={qrCode}
           />

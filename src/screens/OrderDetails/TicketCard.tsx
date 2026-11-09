@@ -134,6 +134,7 @@ const TicketCard = ({
             qrCode={ticket?.publicCode}
             ticketId={ticket.id}
             status={ticket.govStatus}
+            govTicketType={ticket?.govTicketType}
             govShowBarcode={govShowBarcode}
           />
         </>
@@ -152,9 +153,7 @@ const TicketCard = ({
         </View>
       ) : null}
       {hasBothCanceledAndActive && isCancelled && isGov && !isPending ? (
-        <View
-          style={{ minHeight: isSamsungDevice ? 330 : 286 }}
-        >
+        <View style={{ minHeight: isSamsungDevice ? 330 : 286 }}>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
           <View style={{ paddingHorizontal: 4 }}>
@@ -182,7 +181,7 @@ const TicketCard = ({
             ticketId={ticket.id}
             status={ticket.govStatus}
             govShowBarcode={govShowBarcode}
-            hasBothGovAndNoGov={hasBothGovAndNoGov}
+            govTicketType={ticket?.govTicketType}
           />
         </View>
       ) : null}
