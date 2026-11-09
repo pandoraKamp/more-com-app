@@ -27,6 +27,7 @@ const EventDetailsScreen = ({ navigation }: any) => {
   const insets = useSafeAreaInsets();
   const { currentUrl: eventUrl } = useUserStore();
   const { selectedEntityType = 'event', selectedArtistNodeId } = useEventStore();
+  const dates = useEventDetailsStore((state) => state.dates);
   const isArtist = selectedEntityType === 'artist';
 
   const { loading: eventLoading, mappedContent } = useEventDetailsData();
@@ -47,9 +48,7 @@ const EventDetailsScreen = ({ navigation }: any) => {
 
   const [infoContentBottom, setInfoContentBottom] = useState(0);
 
-  const { scrollRef, scrollY, handleScroll } = useEventDetailsScroll(
-    insets.top + HEADER_HEIGHT,
-  );
+  const { scrollRef, scrollY, handleScroll } = useEventDetailsScroll(insets.top + HEADER_HEIGHT);
 
   const bannerSourceUrl = isArtist ? artist?.profileImg ?? undefined : mappedContent?.bannerUrl ?? undefined;
 
@@ -58,9 +57,10 @@ const EventDetailsScreen = ({ navigation }: any) => {
   const onReservationCreated = (reservationId: string) =>
     navigation.navigate(RESERVATION_ROUTES.RESERVATION, { reservationId, sourceStack: 'home' });
 
-  const onDateSelected = (date: MappedEventDate) => navigation.navigate(NATIVE_BOOKING_ROUTES.SECTION_PICKER, { date });
-
-  const handleButtonPress = () => navigation.navigate(NATIVE_BOOKING_ROUTES.EVENT_DATES);
+  const handleButtonPress = () =>
+    dates.length > 1
+      ? navigation.navigate(NATIVE_BOOKING_ROUTES.EVENT_DATES)
+      : navigation.navigate(NATIVE_BOOKING_ROUTES.SECTION_PICKER, { date: dates[0] });
 
   const loading = isArtist ? artistLoading : eventLoading;
   const headerTitle = isArtist ? artist?.title : mappedContent?.title;
@@ -68,7 +68,6 @@ const EventDetailsScreen = ({ navigation }: any) => {
   const headerOffset = insets.top + HEADER_HEIGHT;
 
   // Entity-specific config
-  const showBookingPanel = isArtist ? eventGroups.length > 0 : true;
   const buyButtonLabel = isArtist
     ? eventGroups.length > 0
       ? 'Buy Tickets'
