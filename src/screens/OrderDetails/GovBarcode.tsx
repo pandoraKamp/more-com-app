@@ -17,6 +17,7 @@ import { Theme } from '@theme';
 import { ORDER_STATUS } from '../../constants/orderDetails';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 import { OrderDetailsToastTypes } from '../../constants/toast';
+import { GovTicketType } from '../../types/orderDetails';
 
 const GovBarcode = ({
   ticketId,
@@ -24,14 +25,14 @@ const GovBarcode = ({
   qrCode = '',
   govShowBarcode,
   status,
-  hasBothGovAndNoGov,
+  govTicketType
 }: {
   ticketId: number;
   barcode: number;
   qrCode: string;
   status: typeof ORDER_STATUS;
   govShowBarcode: boolean;
-  hasBothGovAndNoGov?: boolean;
+  govTicketType: GovTicketType
 }) => {
   const t = useT();
   const contentId = useOrdersStore()?.contentId;
@@ -64,7 +65,20 @@ const GovBarcode = ({
       borderColor: Theme.colors.orange[500],
       backgroundColor: Theme.colors.orange[50],
       extraSpace: 28,
-      bottomComponent: null,
+      bottomComponent: (
+        <>
+          <Spacer spacing={12} />
+          <WalletButtons
+            contentId={contentId}
+            ticketId={ticketId}
+            status={status}
+            govStatus={status}
+            govTicketType={govTicketType}
+            isGov={true}
+            govCode={qrCode}
+          />
+        </>
+      ),
     },
     [ORDER_STATUS.NO_GOV]: {
       title: (
@@ -149,7 +163,7 @@ const styles = StyleSheet.create({
   container: {
     paddingTop: 8,
     paddingHorizontal: 8,
-    paddingBottom: 12,
+    paddingBottom: 8,
     borderRadius: 8,
     borderWidth: 1,
     alignItems: 'center',
@@ -169,7 +183,7 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
     textAlign: 'center',
-    lineHeight: 16
+    lineHeight: 16,
   },
   normalText: {
     fontFamily: Theme.fonts.fontFamily.normal,
