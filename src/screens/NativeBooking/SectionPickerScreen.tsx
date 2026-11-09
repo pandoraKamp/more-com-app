@@ -221,10 +221,9 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
         date={date}
         eventTitle={eventTitle}
         onBack={() => navigation.goBack()}
-        snapAnim={isNonNumbered ? undefined : snapAnim}
-        loading={loading}
+        snapAnim={isNonNumbered || !date.hasNumberedSeats ? undefined : snapAnim}
         onLayout={(h) => setHeaderHeight(h)}
-        solid={isNonNumbered}
+        solid={isNonNumbered || !date.hasNumberedSeats}
         onDiscountCodePress={firstCampaign ? () => couponSheetRef.current?.show() : undefined}
       />
       {loading ? (

@@ -90,6 +90,7 @@ export interface EventDate {
   allowCancel: boolean;
   allowUpdate: boolean;
   /** API typo preserved — false means Teller returns seats directly at section=0 (no map image). */
+  hasNumberedSeats?: boolean;
   hasTwoLevelFoolrplan?: boolean;
 }
 

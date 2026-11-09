@@ -105,7 +105,7 @@ const NativeBookingHeader: React.FC<Props> = ({
         {/* Left: back chevron + title */}
         <View style={styles.left}>
           <IconButton name={'chevron-left'} size={24} onPress={onBack} color={Theme.colors.darkBlue[900]} />
-          {loading ? (
+          {loading && !solid ? (
             <View style={styles.skeletonTitleBlock}>
               <SkeletonContent
                 isLoading
@@ -119,7 +119,7 @@ const NativeBookingHeader: React.FC<Props> = ({
                 containerStyle={{ marginTop: 5 }}
               />
             </View>
-          ) : (
+          ) : !loading ? (
             <Animated.View style={[styles.leftTitleRow, { opacity: leftTitleOpacity }]}>
               <Spacer spacing={12} horizontal />
               <View style={styles.titleBlock}>
@@ -131,11 +131,26 @@ const NativeBookingHeader: React.FC<Props> = ({
                 </Text>
               </View>
             </Animated.View>
-          )}
+          ) : null}
         </View>
 
-        {/* Centered title — absolutely positioned, fades in when snapped */}
-        {!loading ? (
+        {/* Centered title — skeleton for non-numbered loading, real text (fades in) when loaded */}
+        {loading && solid ? (
+          <View style={styles.centeredTitle} pointerEvents="none">
+            <SkeletonContent
+              isLoading
+              boneColor={BONE}
+              layout={[{ key: 'st', width: 160, height: 14, borderRadius: 4 }]}
+              containerStyle={{ alignItems: 'center' }}
+            />
+            <SkeletonContent
+              isLoading
+              boneColor={BONE}
+              layout={[{ key: 'ss', width: 110, height: 12, borderRadius: 4 }]}
+              containerStyle={{ marginTop: 5, alignItems: 'center', marginBottom: 10 }}
+            />
+          </View>
+        ) : !loading ? (
           <Animated.View style={[styles.centeredTitle, { opacity: centerTitleOpacity }]} pointerEvents="none">
             <Text style={[styles.headerTitle, { width: '100%', textAlign: 'center' }]} numberOfLines={1}>
               {title}
@@ -148,7 +163,14 @@ const NativeBookingHeader: React.FC<Props> = ({
 
         {/* Right icons */}
         <View style={styles.actionsWrapper}>
-          {!loading ? (
+          {loading && solid ? (
+            <SkeletonContent
+              isLoading
+              boneColor={BONE}
+              layout={[{ key: 'icon', width: 24, height: 24, borderRadius: 4 }]}
+              containerStyle={{ width: 24 }}
+            />
+          ) : !loading ? (
             <>
               <Animated.View style={[styles.divider, { opacity: dividerOpacity }]} />
               <Spacer spacing={6} horizontal />
@@ -243,8 +265,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 12,
-    paddingTop: 8,
-    paddingBottom: 8,
+    paddingTop: 3,
+    paddingBottom: 10,
     backgroundColor: Theme.colors.white,
     shadowColor: Theme.colors.black,
     shadowOffset: { height: 2, width: 0 },

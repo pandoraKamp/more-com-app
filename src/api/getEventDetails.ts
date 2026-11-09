@@ -88,6 +88,7 @@ export interface MappedEventDate {
   allowCancel: boolean;
   allowUpdate: boolean;
   producerName: string;
+  hasNumberedSeats: boolean;
   hasTwoLevelFloorplan: boolean;
 }
 
@@ -127,6 +128,7 @@ export function mapEventDate(raw: EventDate): MappedEventDate {
     allowCancel: raw.allowCancel,
     allowUpdate: raw.allowUpdate,
     producerName: raw.producerName,
+    hasNumberedSeats: raw.hasNumberedSeats ?? true,
     hasTwoLevelFloorplan: raw.hasTwoLevelFoolrplan ?? false,
   };
 }
