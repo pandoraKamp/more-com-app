@@ -165,16 +165,11 @@ export async function getEventAvailability(
 
   const nativeCookies = await CookieManager.get(BASE as string);
   const webViewCookies = await CookieManager.get(BASE as string, true);
-  console.log('[coupon] getEventAvailability — coupon param:', coupon ?? '(none)');
-  console.log('[coupon] getEventAvailability — native cookies:', JSON.stringify(nativeCookies));
-  console.log('[coupon] getEventAvailability — webview cookies:', JSON.stringify(webViewCookies));
 
   const response = await httpClient.get<RawEventAvailability>(
     url,
     { params: { withAvailability: true, lang } },
   );
-  const pricezoneNames = response.data.pricelist?.map((z) => z.name) ?? [];
-  console.log('[coupon] getEventAvailability — pricezones returned:', pricezoneNames);
   return mapAvailability(response.data);
 }
 
