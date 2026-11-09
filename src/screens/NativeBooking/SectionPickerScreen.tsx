@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Animated as RNAnimated } from 'react-native';
 import Config from 'react-native-config';
 
@@ -69,6 +69,13 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
   const firstCampaign = campaigns[0] ?? null;
 
   const isNonNumbered = availability != null && !availability.hasNumberedSeats && !floorplan;
+  const allZonesLocked = !loading && availability != null && availability.zones.length === 0 && !activatedCoupon;
+
+  useEffect(() => {
+    if (allZonesLocked && firstCampaign) {
+      couponSheetRef.current?.show();
+    }
+  }, [allZonesLocked, firstCampaign]);
 
   // One offer per price zone — used for the section list UI
   const offers = useMemo(() => {
@@ -225,8 +232,9 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
         onLayout={(h) => setHeaderHeight(h)}
         solid={isNonNumbered || !date.hasNumberedSeats}
         onDiscountCodePress={firstCampaign ? () => couponSheetRef.current?.show() : undefined}
+        loading={loading || allZonesLocked}
       />
-      {loading ? (
+      {loading || allZonesLocked ? (
         <SectionSkeleton />
       ) : error ? (
         <View style={styles.center}>
@@ -279,6 +287,7 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
           lang={lang}
           campaign={firstCampaign}
           onSuccess={setActivatedCoupon}
+          allZonesLocked={allZonesLocked}
         />
       ) : null}
     </RNAnimated.View>
@@ -292,7 +301,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   errorText: { fontSize: 15, color: Theme.colors.grey[800], textAlign: 'center', marginBottom: 16 },
   retryBtn: { backgroundColor: PURPLE, paddingHorizontal: 24, paddingVertical: 12, borderRadius: 8 },
-  retryText: { color: '#fff', fontFamily: Theme.fonts.fontFamily.semibold },
+  retryText: { color: Theme.colors.white, fontFamily: Theme.fonts.fontFamily.semibold },
 });
 
 export default SectionPickerScreen;
