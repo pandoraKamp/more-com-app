@@ -19,7 +19,6 @@ import EventDetailsSkeleton from './components/EventDetailsSkeleton';
 
 import { Theme } from '@theme';
 import { RESERVATION_ROUTES, NATIVE_BOOKING_ROUTES } from '../../constants/routes';
-import type { MappedEventDate } from '../../api/getEventDetails';
 
 const HEADER_HEIGHT = 60;
 

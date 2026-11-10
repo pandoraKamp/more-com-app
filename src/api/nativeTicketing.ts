@@ -163,9 +163,6 @@ export async function getEventAvailability(
     ? `${BASE}/_api/events/${eventId}/${encodeURIComponent(coupon)}`
     : `${BASE}/_api/events/${eventId}`;
 
-  const nativeCookies = await CookieManager.get(BASE as string);
-  const webViewCookies = await CookieManager.get(BASE as string, true);
-
   const response = await httpClient.get<RawEventAvailability>(
     url,
     { params: { withAvailability: true, lang } },

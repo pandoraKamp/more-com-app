@@ -18,7 +18,6 @@ type Props = {
 
 const PURPLE = Theme.colors.purple[500];
 const TEXT_PRIMARY = Theme.colors.darkBlue[900];
-const TEXT_MUTED = Theme.colors.grey[600];
 const TEXT_SECONDARY = Theme.colors.grey[800];
 const BORDER = Theme.colors.grey[700];
 
