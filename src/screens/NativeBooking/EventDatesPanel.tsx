@@ -7,14 +7,14 @@
  */
 
 import React, { useCallback, useMemo } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, FlatList } from 'react-native';
-import { useT } from '@transifex/react';
+import { View, StyleSheet, ActivityIndicator, FlatList } from 'react-native';
 import dayjs from 'dayjs';
 
 import { useEventDetailsStore, useEventStore, useUserStore } from '@store';
 import type { MappedEventDate } from '../../api/getEventDetails';
 import Spacer from '@components/Spacer';
 import Divider from '@components/Divider';
+import EventDateRow from './components/EventDateRow';
 
 import { Theme } from '@theme';
 
@@ -24,7 +24,6 @@ type Props = {
 };
 
 const EventDatesPanel: React.FC<Props> = ({ onDateSelected, filterDate }) => {
-  const t = useT();
   const allDates = useEventDetailsStore((s) => s.dates);
   const appliedFilters = useEventDetailsStore((s) => s.eventDatesAppliedFilters);
   const venues = useEventStore((s) => s.venues);
@@ -48,47 +47,15 @@ const EventDatesPanel: React.FC<Props> = ({ onDateSelected, filterDate }) => {
   const selectedLanguage = useUserStore((s) => s.selectedLanguage.code);
 
   const renderDate = useCallback(
-    (date: MappedEventDate) => {
-      const isSoldOut = date.soldOut;
-
-      return (
-        <TouchableOpacity
-          key={date.eventId}
-          style={styles.row}
-          onPress={() => !isSoldOut && onDateSelected(date)}
-          activeOpacity={1}
-          disabled={isSoldOut}
-        >
-          <View
-            style={[styles.dateBox, { borderLeftColor: isSoldOut ? Theme.colors.red[500] : Theme.colors.green[500] }]}
-          >
-            <Text style={styles.dateMonth}>{dayjs(date.date).locale(selectedLanguage).format('MMM')}</Text>
-            <Text style={styles.dateDay}>{dayjs(date.date).locale(selectedLanguage).format('DD')}</Text>
-            <Text style={styles.dateMonth}>{dayjs(date.date).locale(selectedLanguage).format('ddd')}</Text>
-          </View>
-
-          <View style={styles.info}>
-            <Text style={styles.venueName} numberOfLines={2}>
-              {content?.title || date.venue.name}
-            </Text>
-            <Text style={styles.venueCity} numberOfLines={1}>
-              {date.venue.name}
-            </Text>
-            <Text style={styles.venueCity} numberOfLines={1}>
-              {date.time}
-              {content?.venueAddress ? ` · ${content.venueAddress}` : date.venue.city ? `, ${date.venue.city}` : ''}
-            </Text>
-          </View>
-
-          {isSoldOut ? (
-            <View style={styles.soldOutBadge}>
-              <Text style={styles.soldOutText}>{t('Sold out')}</Text>
-            </View>
-          ) : null}
-        </TouchableOpacity>
-      );
-    },
-    [onDateSelected],
+    ({ item }: { item: MappedEventDate }) => (
+      <EventDateRow
+        date={item}
+        title={content?.title}
+        selectedLanguage={selectedLanguage}
+        onPress={onDateSelected}
+      />
+    ),
+    [onDateSelected, content?.title, selectedLanguage],
   );
 
   const renderSeparator = useCallback(
@@ -116,7 +83,7 @@ const EventDatesPanel: React.FC<Props> = ({ onDateSelected, filterDate }) => {
     <FlatList
       style={styles.container}
       data={dates}
-      renderItem={({ item }) => renderDate(item)}
+      renderItem={renderDate}
       ItemSeparatorComponent={renderSeparator}
       ListHeaderComponent={renderHeader}
     />
@@ -131,63 +98,6 @@ const styles = StyleSheet.create({
   loading: {
     paddingVertical: 40,
     alignItems: 'center',
-  },
-  row: {
-    flexDirection: 'row',
-    paddingHorizontal: 16,
-  },
-  rowSoldOut: {
-    opacity: 0.6,
-  },
-  dateBox: {
-    alignItems: 'center',
-    marginRight: 12,
-    paddingHorizontal: 8,
-    borderLeftWidth: 2,
-  },
-  dateDay: {
-    fontSize: Theme.fonts.fontSize.h56,
-    fontFamily: Theme.fonts.fontFamily.semibold,
-    color: Theme.colors.darkBlue[800],
-  },
-  dateMonth: {
-    fontSize: Theme.fonts.fontSize.overline,
-    fontFamily: Theme.fonts.fontWeight.regular,
-    color: Theme.colors.darkBlue[500],
-    lineHeight: 21,
-  },
-  info: {
-    flex: 1,
-    marginRight: 8,
-  },
-  venueName: {
-    fontSize: Theme.fonts.fontSize.caption,
-    fontWeight: '600',
-    color: Theme.colors.darkBlue[800],
-  },
-  venueCity: {
-    fontSize: Theme.fonts.fontSize.overline,
-    color: Theme.colors.darkBlue[500],
-    marginTop: 2,
-  },
-  textMuted: {
-    color: Theme.colors.darkBlue[400],
-  },
-  soldOutBadge: {
-    backgroundColor: Theme.colors.red[500],
-    borderRadius: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    alignSelf: 'flex-start',
-  },
-  soldOutText: {
-    fontSize: Theme.fonts.fontSize.overline,
-    fontFamily: Theme.fonts.fontFamily.semibold,
-    color: Theme.colors.white,
-  },
-  arrow: {
-    fontSize: 20,
-    color: Theme.colors.darkBlue[400],
   },
 });
 

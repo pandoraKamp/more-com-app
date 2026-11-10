@@ -55,7 +55,7 @@ const EventDatesFilterScreen: React.FC = () => {
       const dateStr = dayjs(d.date).format('YYYY-MM-DD');
       marked[dateStr] = {
         marked: true,
-        dotColor: d.soldOut ? Theme.colors.red[500] : Theme.colors.green[500],
+        dotColor: d.availabilityColor,
       };
     });
     // Mark all days in visible month that have no event as disabled

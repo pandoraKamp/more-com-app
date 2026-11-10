@@ -92,6 +92,10 @@ export interface EventDate {
   /** API typo preserved — false means Teller returns seats directly at section=0 (no map image). */
   hasNumberedSeats?: boolean;
   hasTwoLevelFoolrplan?: boolean;
+  isBookingInactive?: boolean;
+  showAvailability?: boolean;
+  availabilityPercentage?: number;
+  lowestPrice?: number;
 }
 
 export interface EventMediaItem {

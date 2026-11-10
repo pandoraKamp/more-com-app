@@ -5,6 +5,7 @@
  * Each function transforms the raw response into a UI-ready model.
  */
 
+import { Theme } from '@theme';
 import type { EventContent, EventDate, EventMediaItem, EventOrganizer } from './eventDetails';
 
 // ─── Content ──────────────────────────────────────────────────────────────────
@@ -44,9 +45,7 @@ export function mapEventContent(raw: EventContent): MappedEventContent {
     additionalText: raw.body?.additionalText ? stripHtml(raw.body.additionalText) : '',
     cast: raw.cast?.contentText ? stripHtml(raw.cast.contentText) : '',
     fromPriceIsVisible: raw.fromPrice?.isVisible ?? false,
-    fromPrice: raw.fromPrice?.isVisible
-      ? String(raw.fromPrice.startingPrice.replace(/[^0-9.]/g, '')) || null
-      : null,
+    fromPrice: raw.fromPrice?.isVisible ? String(raw.fromPrice.startingPrice.replace(/[^0-9.]/g, '')) || null : null,
     buyButtonLabel: raw.ticketsButtonText || 'Buy Tickets',
     isStreaming: raw.isStreaming ?? false,
     allowCancel: raw.cancellationPolicy?.cancellationsAllowed ?? false,
@@ -90,6 +89,11 @@ export interface MappedEventDate {
   producerName: string;
   hasNumberedSeats: boolean;
   hasTwoLevelFloorplan: boolean;
+  isBookingInactive?: boolean;
+  showAvailability?: boolean;
+  availabilityPercentage?: number;
+  lowestPrice?: number;
+  availabilityColor?: string;
 }
 
 function parseDatetime(raw: EventDate): { date: string; time: string } {
@@ -102,6 +106,12 @@ function parseDatetime(raw: EventDate): { date: string; time: string } {
   }
   return { date: '', time: '' };
 }
+
+const getAvailabilityColor = (percentage: number, isSoldOut: boolean): string => {
+  if (isSoldOut || percentage === 0) return Theme.colors.red[500]; // red
+  if (percentage < 50) return Theme.colors.orange[500]; // orange
+  return Theme.colors.green[500]; // green
+};
 
 export function mapEventDate(raw: EventDate): MappedEventDate {
   const { date, time } = parseDatetime(raw);
@@ -130,6 +140,11 @@ export function mapEventDate(raw: EventDate): MappedEventDate {
     producerName: raw.producerName,
     hasNumberedSeats: raw.hasNumberedSeats ?? true,
     hasTwoLevelFloorplan: raw.hasTwoLevelFoolrplan ?? false,
+    showAvailability: raw.showAvailability ?? false,
+    availabilityPercentage: raw.availabilityPercentage ?? 0,
+    isBookingInactive: raw.isBookingInactive ?? false,
+    lowestPrice: raw.lowestPrice ?? 0,
+    availabilityColor: getAvailabilityColor(raw.availabilityPercentage, raw.soldOut) ?? Theme.colors.grey[600],
   };
 }
 

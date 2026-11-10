@@ -37,6 +37,14 @@ const SectionOfferRow: React.FC<OfferRowProps> = ({
   const availableDiscounts = offer.zoneSection.discounts.filter((d) => !d.isSoldOut);
   const isSoldOut = offer.zoneSection.availableSeats === 0 || availableDiscounts.length === 0;
   const isCouponZone = offer.zoneSection.discounts.some((d) => d.isCouponCampaign);
+
+  const isLimitedTickets = (() => {
+    if (isSoldOut || !seatOverview) return false;
+    const zoneSeats = seatOverview.seats.filter((s) => s.zoneId === offer.zone.id && s.status !== 'na');
+    if (zoneSeats.length === 0) return false;
+    const availablePct = (zoneSeats.filter((s) => s.status === 'available').length / zoneSeats.length) * 100;
+    return availablePct < 50;
+  })();
   
   return (
     <View style={[styles.offerRow, isSoldOut && styles.offerRowSoldOut]}>
@@ -67,6 +75,9 @@ const SectionOfferRow: React.FC<OfferRowProps> = ({
             <Text style={styles.couponBadge} numberOfLines={1}>
               {activatedCoupon}
             </Text>
+          ) : null}
+          {isLimitedTickets ? (
+            <Text style={styles.limitedBadge}>{t('Limited Tickets')}</Text>
           ) : null}
         </View>
       </TouchableOpacity>
@@ -116,6 +127,15 @@ const styles = StyleSheet.create({
   },
   textMuted: { color: TEXT_MUTED },
   priceColumn: { alignItems: 'flex-end', maxWidth: 200 },
+  limitedBadge: {
+    fontSize: Theme.fonts.fontSize.overline,
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    color: Theme.colors.white,
+    backgroundColor: Theme.colors.orange[500],
+    padding: 4,
+    borderRadius: 4,
+    marginTop: 2,
+  },
   couponBadge: {
     fontSize: Theme.fonts.fontSize.overline,
     fontFamily: Theme.fonts.fontFamily.semibold,
