@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 12,
-    paddingTop: 3,
+    paddingTop: 7,
     paddingBottom: 10,
     backgroundColor: Theme.colors.white,
     shadowColor: Theme.colors.black,

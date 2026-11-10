@@ -34,7 +34,7 @@ const CartBottomSheet: React.FC<Props> = ({
   const t = useT();
 
   return (
-    <View style={[styles.footer, { paddingBottom: 16 + insetBottom, minHeight: 78 + insetBottom }]}>
+    <View style={[styles.footer, { paddingBottom: 16 + insetBottom, minHeight: 58 + insetBottom }]}>
       <TouchableOpacity style={styles.summary} onPress={onPress} activeOpacity={onPress ? 0.7 : 1} disabled={!onPress}>
         <View style={styles.cartIcon}>
           <MoreIcons name={'bag'} size={20} color={totalQty > 0 ? PURPLE : TEXT_SECONDARY} />

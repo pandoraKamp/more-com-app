@@ -175,7 +175,7 @@ const CartSheet: React.FC<Props> = ({
                             activeOpacity={0.7}
                             disabled={!hasMultipleDiscounts}
                           >
-                            {discountName ? <Text style={styles.discountName}>{discountName}</Text> : null}
+                            {discountName ? <Text style={styles.discountName} numberOfLines={1}>{discountName}</Text> : null}
                             <Spacer spacing={4} horizontal />
                             {hasMultipleDiscounts ? (
                               <MoreIcons name="chevron-right" size={18} color={Theme.colors.darkBlue[900]} />
@@ -321,6 +321,7 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.caption,
     fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.darkBlue[900],
+    maxWidth: '80%'
   },
   seatRight: {
     flexDirection: 'row',

@@ -128,6 +128,7 @@ const NonNumberedVenue: React.FC<Props> = ({
 }) => {
   const t = useT();
   const insets = useSafeAreaInsets();
+  const [mapOpen, setMapOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const groups = useMemo(() => groupByZone(offers), [offers]);
   const totalQty = useMemo(() => Object.values(quantities).reduce((s, v) => s + v, 0), [quantities]);
@@ -138,28 +139,16 @@ const NonNumberedVenue: React.FC<Props> = ({
   const currencySymbol = availability.currencySymbol ?? '€';
   const cartSheetH = 78 + insets.bottom;
 
-  const IMAGE_HEIGHT = 180;
-  const [mapOpen, setMapOpen] = useState(false);
-  const mapAnim = useRef(new Animated.Value(0)).current;
-
   const toggleMap = () => {
-    const toValue = mapOpen ? 0 : 1;
     setMapOpen(!mapOpen);
-    Animated.timing(mapAnim, {
-      toValue,
-      duration: 300,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: false,
-    }).start();
   };
 
-  const animatedImageHeight = mapAnim.interpolate({ inputRange: [0, 1], outputRange: [0, IMAGE_HEIGHT] });
-  const headerBottomRadius = mapAnim.interpolate({ inputRange: [0, 1], outputRange: [8, 0] });
+  const headerBottomRadius = mapOpen ? 0 : 8;
 
   const renderGroup = ({ item: group }: { item: ZoneGroup }) => (
     <View style={styles.zoneCard}>
       <ZoneHeader group={group} />
-      <Divider color={Theme.colors.grey[600]} />
+      <Divider color={BORDER} />
       {group.offers.map((offer) => (
         <ZoneOfferRow
           key={offer.key}
@@ -182,13 +171,20 @@ const NonNumberedVenue: React.FC<Props> = ({
       <Spacer spacing={16} />
       {floorplanImageUrl ? (
         <View style={styles.mapContainer}>
-          <Animated.View style={[styles.imageHeader, { borderBottomLeftRadius: headerBottomRadius, borderBottomRightRadius: headerBottomRadius }]}>
+          <View
+            style={[
+              styles.imageHeader,
+              { borderBottomLeftRadius: headerBottomRadius, borderBottomRightRadius: headerBottomRadius },
+            ]}
+          >
             <Text style={styles.mapHeader}>{t('Map')}</Text>
             <IconButton name={mapOpen ? 'eyeOff' : 'eyeOn'} size={24} onPress={toggleMap} />
-          </Animated.View>
-          <Animated.View style={[styles.floorplanImageWrapper, { height: animatedImageHeight }]}>
-            <Image source={{ uri: floorplanImageUrl }} style={styles.floorplanImage} resizeMode="contain" />
-          </Animated.View>
+          </View>
+          {mapOpen ? (
+            <View style={styles.floorplanImageWrapper}>
+              <Image source={{ uri: floorplanImageUrl }} style={styles.floorplanImage} resizeMode="contain" />
+            </View>
+          ) : null}
           <Spacer spacing={16} />
         </View>
       ) : null}
@@ -250,7 +246,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 14,
-    borderColor: Theme.colors.grey[600],
+    borderColor: BORDER,
     borderWidth: 1,
     borderTopLeftRadius: 8,
     borderTopRightRadius: 8,
@@ -259,6 +255,11 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 8,
     borderBottomRightRadius: 8,
     overflow: 'hidden',
+    borderColor: BORDER,
+    borderTopWidth: 0,
+    borderBottomWidth: 1,
+    borderRightWidth: 1,
+    borderLeftWidth: 1,
   },
   floorplanImage: {
     width: '100%',

@@ -40,32 +40,35 @@ const SkeletonOfferRow: React.FC<{ index: number }> = ({ index: i }) => (
   </View>
 );
 
-const SkeletonCartSheet: React.FC = () => (
-  <View style={styles.sheetContainer}>
-    <View style={{ flex: 1 }}>
-      <SkeletonContent
-        isLoading
-        boneColor={BONE}
-        layout={[{ key: `t1`, width: '100%', height: 20, borderRadius: 4 }]}
-        containerStyle={{ paddingLeft: 0 }}
-      />
-      <SkeletonContent
-        isLoading
-        boneColor={BONE}
-        layout={[{ key: `t2`, width: '100%', height: 20, borderRadius: 4 }]}
-        containerStyle={{ marginTop: 2 }}
-      />
+const SkeletonCartSheet: React.FC = () => {
+  const insetBottom = useSafeAreaInsets()?.bottom;
+  return (
+    <View style={[styles.sheetContainer, { paddingBottom: 16 + insetBottom, minHeight: 58 + insetBottom }]}>
+      <View style={{ flex: 1 }}>
+        <SkeletonContent
+          isLoading
+          boneColor={BONE}
+          layout={[{ key: `t1`, width: '100%', height: 20, borderRadius: 4 }]}
+          containerStyle={{ paddingLeft: 0 }}
+        />
+        <SkeletonContent
+          isLoading
+          boneColor={BONE}
+          layout={[{ key: `t2`, width: '100%', height: 20, borderRadius: 4 }]}
+          containerStyle={{ marginTop: 2 }}
+        />
+      </View>
+      <View style={{ flex: 1 }}>
+        <SkeletonContent
+          isLoading
+          boneColor={BONE}
+          layout={[{ key: `button`, width: '100%', height: 40, borderRadius: 4 }]}
+          containerStyle={{ paddingLeft: 0 }}
+        />
+      </View>
     </View>
-    <View style={{ flex: 1 }}>
-      <SkeletonContent
-        isLoading
-        boneColor={BONE}
-        layout={[{ key: `button`, width: '100%', height: 40, borderRadius: 4 }]}
-        containerStyle={{ paddingLeft: 0 }}
-      />
-    </View>
-  </View>
-);
+  );
+};
 
 const NonNumberedSection: React.FC<{ index: number }> = ({ index: i }) => (
   <View style={styles.ticketRow}>
@@ -204,7 +207,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingTop: 14,
-    paddingHorizontal: 16,
     gap: 6,
     backgroundColor: Theme.colors.white,
   },
