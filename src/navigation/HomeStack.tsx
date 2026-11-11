@@ -77,13 +77,13 @@ const HomeStack = () => {
         <Stack.Screen name={SEARCH_ROUTES.VENUE_SCREEN} component={VenueScreen} options={{ animation: 'none' }} />
         <Stack.Screen name={SEARCH_ROUTES.SEARCH_SCREEN} component={SearchScreen} options={{ animation: 'none' }} />
         <Stack.Screen name={COMMON_ROUTES.EVENT_MEDIA} component={EventMediaScreen} options={{ animation: 'none' }} />
-        <Stack.Screen name={NATIVE_BOOKING_ROUTES.EVENT_DATES} component={EventDatesScreen} options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name={NATIVE_BOOKING_ROUTES.SECTION_PICKER} component={SectionPickerScreen} options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name={NATIVE_BOOKING_ROUTES.SEAT_VIEW} component={SeatViewScreen} options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name={NATIVE_BOOKING_ROUTES.EVENT_DATES_VENUES} component={EventDatesVenueScreen} options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name={NATIVE_BOOKING_ROUTES.EVENT_DATES_CITIES} component={EventDatesCitiesScreen} options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name={NATIVE_BOOKING_ROUTES.EVENT_DATES_LOCATION_SEARCH} component={EventDatesLocationSearchScreen} options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name={NATIVE_BOOKING_ROUTES.EVENT_DATES_FILTER} component={EventDatesFilterScreen} options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name={NATIVE_BOOKING_ROUTES.EVENT_DATES} component={EventDatesScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={NATIVE_BOOKING_ROUTES.SECTION_PICKER} component={SectionPickerScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={NATIVE_BOOKING_ROUTES.SEAT_VIEW} component={SeatViewScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={NATIVE_BOOKING_ROUTES.EVENT_DATES_VENUES} component={EventDatesVenueScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={NATIVE_BOOKING_ROUTES.EVENT_DATES_CITIES} component={EventDatesCitiesScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={NATIVE_BOOKING_ROUTES.EVENT_DATES_LOCATION_SEARCH} component={EventDatesLocationSearchScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={NATIVE_BOOKING_ROUTES.EVENT_DATES_FILTER} component={EventDatesFilterScreen} options={{ animation: 'none' }} />
       </Stack.Navigator>
     </FormProvider>
   );

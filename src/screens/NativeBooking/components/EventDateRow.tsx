@@ -10,10 +10,11 @@ type Props = {
   date: MappedEventDate;
   title?: string;
   selectedLanguage: string;
+  isCurrentDate?: boolean;
   onPress: (date: MappedEventDate) => void;
 };
 
-const EventDateRow: React.FC<Props> = ({ date, title, selectedLanguage, onPress }) => {
+const EventDateRow: React.FC<Props> = ({ date, title, selectedLanguage, isCurrentDate, onPress }) => {
   const t = useT();
   const isSoldOut = date.soldOut;
 
@@ -53,7 +54,11 @@ const EventDateRow: React.FC<Props> = ({ date, title, selectedLanguage, onPress 
           <Text style={styles.whiteText}>{t('Sold out')}</Text>
         </View>
       ) : null}
-      {!isSoldOut && date.availabilityPercentage < 50 ? (
+      {!isSoldOut && isCurrentDate ? (
+        <View style={styles.currentBadge}>
+          <Text style={styles.darkText}>{t('Current')}</Text>
+        </View>
+      ) : !isSoldOut && (date.availabilityPercentage ?? 100) < 50 ? (
         <View style={styles.limitedTicketsBadge}>
           <Text style={styles.whiteText}>{t('Limited Tickets')}</Text>
         </View>
@@ -118,6 +123,13 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     alignSelf: 'flex-start',
   },
+  currentBadge: {
+    backgroundColor: Theme.colors.grey[400],
+    borderRadius: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    alignSelf: 'flex-start',
+  },
   limitedTicketsBadge: {
     backgroundColor: Theme.colors.orange[500],
     borderRadius: 4,
@@ -129,6 +141,11 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.overline,
     fontFamily: Theme.fonts.fontFamily.semibold,
     color: Theme.colors.white,
+  },
+  darkText: {
+    fontSize: Theme.fonts.fontSize.overline,
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    color: Theme.colors.darkBlue[900],
   },
 });
 

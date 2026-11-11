@@ -28,6 +28,8 @@ type Props = {
   /** Renders inline (no absolute positioning), locked to snapped state, no pills */
   solid?: boolean;
   onDiscountCodePress?: () => void;
+  onDateConfirmed?: (date: MappedEventDate) => void;
+  selectedSeatCount?: number;
 };
 
 // Fallback so interpolations work even without snapAnim (e.g. SeatViewScreen)
@@ -43,6 +45,8 @@ const NativeBookingHeader: React.FC<Props> = ({
   onLayout,
   solid = false,
   onDiscountCodePress,
+  onDateConfirmed,
+  selectedSeatCount = 0,
 }) => {
   const t = useT();
   const insets = useSafeAreaInsets();
@@ -242,7 +246,7 @@ const NativeBookingHeader: React.FC<Props> = ({
       ) : null}
 
       <EventUsefulInfoSheet ref={infoSheetRef} />
-      <EventDateSelectionSheet ref={dateSheetRef} />
+      <EventDateSelectionSheet ref={dateSheetRef} currentDate={date} selectedSeatCount={selectedSeatCount} onDateConfirmed={onDateConfirmed ?? (() => {})} />
     </Animated.View>
   );
 };

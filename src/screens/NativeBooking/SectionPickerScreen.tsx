@@ -232,6 +232,8 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
         onLayout={(h) => setHeaderHeight(h)}
         solid={isNonNumbered || !date.hasNumberedSeats}
         onDiscountCodePress={firstCampaign ? () => couponSheetRef.current?.show() : undefined}
+        onDateConfirmed={(newDate) => navigation.replace(NATIVE_BOOKING_ROUTES.SECTION_PICKER, { date: newDate })}
+        selectedSeatCount={selectedSeatIds.size}
         loading={loading || allZonesLocked}
       />
       {loading || allZonesLocked ? (
