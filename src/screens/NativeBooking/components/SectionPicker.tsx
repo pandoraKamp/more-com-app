@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useRef } from 'react';
 import { View, StyleSheet, Animated as RNAnimated } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -13,8 +13,10 @@ import SectionOfferRow from './SectionOfferRow';
 import SectionDetailView from './SectionDetailView';
 import DrawerHeader from './DrawerHeader';
 import SectionsBackPill from './SectionsBackPill';
+import { IconButton } from '@components/buttons';
 
 import type { EventAvailability, Floorplan, SectionOffer } from '../../../types/ticketing';
+import { Theme } from '@theme';
 
 type Props = {
   availability: EventAvailability;
@@ -110,12 +112,13 @@ const SectionPicker: React.FC<Props> = ({
     onDiscountOverridesChange,
   });
 
-const drawerNaturalHeight =
-    selectedOffer
-      ? detailNaturalH
-      : isListCollapsed
-      ? listCollapsedH
-      : floorplanRenderedHeight > 0 && headerHeight > 0
+  const [isGridZoomed, setIsGridZoomed] = useState(false);
+  const resetGridZoomRef = useRef<(() => void) | null>(null);
+  const handleZoomChange = useRef((zoomed: boolean, reset: () => void) => {
+    setIsGridZoomed(zoomed);
+    resetGridZoomRef.current = reset;
+  }).current;
+
       ? contentAreaHeight - floorplanRenderedHeight - headerHeight - 24
       : undefined;
 
@@ -151,6 +154,7 @@ const drawerNaturalHeight =
             onSectionPress={onOfferTap}
             selectedZoneId={selectedOffer?.zone.id ?? null}
             onLayout={onFloorplanLayout}
+            onZoomChange={handleZoomChange}
           />
         </RNAnimated.View>
       </View>
@@ -220,8 +224,13 @@ const drawerNaturalHeight =
       </SnapDrawer>
 
       {/* Floating "Sections" back pill */}
-      {selectedOffer ? (
-        <SectionsBackPill detailNaturalH={detailNaturalH} onPress={handleBackToSections} />
+      {selectedOffer ? <SectionsBackPill detailNaturalH={detailNaturalH} onPress={handleBackToSections} /> : null}
+
+      {/* Reset zoom button — floats above CartBottomSheet when grid is zoomed */}
+      {isGridZoomed ? (
+        <RNAnimated.View style={[styles.resetZoomBtn, { bottom: RNAnimated.add(drawerHeightAnim, 16) }]}>
+          <IconButton name="reset" color={Theme.colors.darkBlue[900]} size={24} onPress={() => resetGridZoomRef.current?.()} />
+        </RNAnimated.View>
       ) : null}
 
       {/* Cart bottom bar */}
@@ -261,6 +270,16 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   cartSheetWrap: { position: 'absolute', bottom: 0, left: 0, right: 0 },
   floorplanClip: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
+  resetZoomBtn: {
+    position: 'absolute',
+    left: 16,
+    backgroundColor: Theme.colors.white,
+    borderRadius: 24,
+    padding: 8,
+    zIndex: 20,
+    borderWidth: 1,
+    borderColor: Theme.colors.grey[600],
+  },
 });
 
 export default SectionPicker;

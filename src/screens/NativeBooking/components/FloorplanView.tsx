@@ -23,6 +23,7 @@ type Props = {
   onSectionPress: (offer: SectionOffer) => void;
   onLayout?: (height: number) => void;
   selectedZoneId: number | null;
+  onZoomChange?: (isZoomed: boolean, resetZoom: () => void) => void;
 };
 
 const FloorplanView: React.FC<Props> = ({
@@ -38,6 +39,7 @@ const FloorplanView: React.FC<Props> = ({
   onSectionPress,
   onLayout,
   selectedZoneId,
+  onZoomChange,
 }) => {
   const dims = imageSize ? computeFloorplanDimensions(imageSize) : null;
   const floorplanHeight = dims?.height ?? 200;
@@ -130,6 +132,7 @@ const FloorplanView: React.FC<Props> = ({
           selectedZoneId={selectedZoneId}
           dimAnim={dimAnim}
           maxHeight={MAX_SEAT_GRID_HEIGHT}
+          onZoomChange={onZoomChange}
         />
       ) : null}
     </View>

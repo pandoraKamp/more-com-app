@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, Text, StyleSheet, Animated } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Reanimated from 'react-native-reanimated';
@@ -7,8 +7,6 @@ import Svg, { Circle, Rect, Text as SvgText } from 'react-native-svg';
 import type { SeatOverview } from '../../../utils/tellerParser';
 import { DOT, STEP, buildZoneColorMap, computeGridLayout, computeStageLayout } from '../helpers/floorplanHelper';
 import { usePinchZoom } from '../helpers/usePinchZoom';
-
-import { IconButton } from '@components/buttons';
 
 import { Theme } from '@theme';
 import type { EventAvailability } from '../../../types/ticketing';
@@ -21,6 +19,7 @@ export type SeatGridProps = {
   selectedZoneId: number | null;
   dimAnim: Animated.Value;
   maxHeight?: number;
+  onZoomChange?: (isZoomed: boolean, resetZoom: () => void) => void;
 };
 
 const SeatGrid: React.FC<SeatGridProps> = ({
@@ -31,6 +30,7 @@ const SeatGrid: React.FC<SeatGridProps> = ({
   selectedZoneId,
   dimAnim,
   maxHeight,
+  onZoomChange,
 }) => {
   const layout = computeGridLayout(seatOverview, maxHeight);
   const stage = computeStageLayout(seatOverview);
@@ -45,6 +45,10 @@ const SeatGrid: React.FC<SeatGridProps> = ({
   const paddedSvgH = svgH + 2 * ringPad * scale;
 
   const { gesture, animStyle, isZoomed, resetZoom } = usePinchZoom({ contentW: svgW, contentH: paddedSvgH });
+
+  useEffect(() => {
+    onZoomChange?.(isZoomed, resetZoom);
+  }, [isZoomed]);
 
   return (
     <View style={styles.root}>
@@ -134,11 +138,6 @@ const SeatGrid: React.FC<SeatGridProps> = ({
             </Reanimated.View>
           </Reanimated.View>
         </GestureDetector>
-        {isZoomed ? (
-          <View style={styles.resetZoomBtn}>
-            <IconButton name="reset" color={Theme.colors.darkBlue[900]} onPress={resetZoom} size={24} />
-          </View>
-        ) : null}
       </View>
     </View>
   );
@@ -146,7 +145,8 @@ const SeatGrid: React.FC<SeatGridProps> = ({
 
 const styles = StyleSheet.create({
   root: {
-    position: 'relative',
+    width: '100%',
+    alignItems: 'center',
   },
   gestureArea: {
     flex: 1,
@@ -164,17 +164,6 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontFamily: Theme.fonts.fontFamily.semibold,
     color: Theme.colors.white,
-  },
-  resetZoomBtn: {
-    position: 'absolute',
-    bottom: -16,
-    left: 0,
-    backgroundColor: Theme.colors.white,
-    borderRadius: 24,
-    padding: 8,
-    zIndex: 10,
-    borderWidth: 1,
-    borderColor: Theme.colors.grey[600],
   },
 });
 
