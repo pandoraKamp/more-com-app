@@ -119,8 +119,41 @@ const SectionPicker: React.FC<Props> = ({
     resetGridZoomRef.current = reset;
   }).current;
 
+// Minimum usable drawer height (comfortably fits 2–3 section offer rows).
+  const MIN_DRAWER_H = 300;
+  // maxHeight passed to FloorplanView is for the image only — subtract the
+  // wrapper's vertical padding (top 12 + bottom 14 = 26) so the total rendered
+  // height (image + padding) doesn't exceed what leaves MIN_DRAWER_H for the drawer.
+  const FLOORPLAN_V_PADDING = 26;
+  const maxFloorplanHeight =
+    contentAreaHeight > 0 && headerHeight > 0
+      ? contentAreaHeight - headerHeight - MIN_DRAWER_H - 24 - FLOORPLAN_V_PADDING
+      : undefined;
+
+  const [listNaturalH, setListNaturalH] = useState<number | undefined>(undefined);
+  const [drawerHeaderH, setDrawerHeaderH] = useState<number | undefined>(undefined);
+
+  // SnapDrawer overhead: 24px drag-zone + DrawerHeader + (insets.bottom + 90) bottom spacer
+  const DRAWER_DRAG_ZONE = 24;
+  const DRAWER_BOTTOM_SPACER = insets.bottom + 90;
+  const listDrawerH =
+    listNaturalH !== undefined && drawerHeaderH !== undefined
+      ? listNaturalH + DRAWER_DRAG_ZONE + drawerHeaderH + DRAWER_BOTTOM_SPACER
+      : undefined;
+
+  const maxListH =
+    floorplanRenderedHeight > 0 && headerHeight > 0
       ? contentAreaHeight - floorplanRenderedHeight - headerHeight - 24
       : undefined;
+
+  const drawerNaturalHeight = selectedOffer
+    ? detailNaturalH
+    : isListCollapsed
+    ? listCollapsedH
+    : maxListH !== undefined && listDrawerH !== undefined
+    ? Math.min(listDrawerH, maxListH)
+    : maxListH ?? listDrawerH;
+
 
   return (
     <View style={styles.root}>
@@ -154,6 +187,7 @@ const SectionPicker: React.FC<Props> = ({
             onSectionPress={onOfferTap}
             selectedZoneId={selectedOffer?.zone.id ?? null}
             onLayout={onFloorplanLayout}
+            maxHeight={maxFloorplanHeight}
             onZoomChange={handleZoomChange}
           />
         </RNAnimated.View>
@@ -172,20 +206,22 @@ const SectionPicker: React.FC<Props> = ({
         heightAnim={drawerHeightAnim}
         scrollResetKey={selectedOffer?.zone.id ?? 'list'}
         stickyContent={
-          <DrawerHeader
-            selectedOffer={selectedOffer}
-            isDetailCollapsed={isDetailCollapsed}
-            isListCollapsed={isListCollapsed}
-            sortByPrice={sortByPrice}
-            minPrice={minPrice}
-            currencySymbol={currencySymbol}
-            cartSheetH={cartSheetH}
-            onToggleSort={() => setSortByPrice((v) => !v)}
-            onExpandList={handleExpandList}
-            onExpandDetail={handleExpandDetail}
-            onDetailLayout={(h) => setDetailNaturalH(h)}
-            onListCollapsedLayout={() => setListCollapsedH(60 + cartSheetH)}
-          />
+          <View onLayout={(e) => setDrawerHeaderH(e.nativeEvent.layout.height)}>
+            <DrawerHeader
+              selectedOffer={selectedOffer}
+              isDetailCollapsed={isDetailCollapsed}
+              isListCollapsed={isListCollapsed}
+              sortByPrice={sortByPrice}
+              minPrice={minPrice}
+              currencySymbol={currencySymbol}
+              cartSheetH={cartSheetH}
+              onToggleSort={() => setSortByPrice((v) => !v)}
+              onExpandList={handleExpandList}
+              onExpandDetail={handleExpandDetail}
+              onDetailLayout={(h) => setDetailNaturalH(h)}
+              onListCollapsedLayout={() => setListCollapsedH(60 + cartSheetH)}
+            />
+          </View>
         }
       >
         {selectedOffer ? (
@@ -206,20 +242,22 @@ const SectionPicker: React.FC<Props> = ({
             />
           )
         ) : (
-          offers.map((offer) => (
-            <SectionOfferRow
-              key={offer.key}
-              offer={offer}
-              hasTwoLevelFloorplan={hasTwoLevelFloorplan}
-              currencySymbol={currencySymbol}
-              reserving={reserving}
-              floorplan={floorplan}
-              seatOverview={seatOverview}
-              imageSize={imageSize}
-              floorplanImageUrl={floorplanImageUrl}
-              onPress={() => handleSelectOffer(offer)}
-            />
-          ))
+          <View onLayout={(e) => setListNaturalH(e.nativeEvent.layout.height)}>
+            {offers.map((offer) => (
+              <SectionOfferRow
+                key={offer.key}
+                offer={offer}
+                hasTwoLevelFloorplan={hasTwoLevelFloorplan}
+                currencySymbol={currencySymbol}
+                reserving={reserving}
+                floorplan={floorplan}
+                seatOverview={seatOverview}
+                imageSize={imageSize}
+                floorplanImageUrl={floorplanImageUrl}
+                onPress={() => handleSelectOffer(offer)}
+              />
+            ))}
+          </View>
         )}
       </SnapDrawer>
 
@@ -234,7 +272,7 @@ const SectionPicker: React.FC<Props> = ({
       ) : null}
 
       {/* Cart bottom bar */}
-      {seatOverview ? (
+      {seatOverview || floorplan ? (
         <View style={styles.cartSheetWrap} pointerEvents="box-none">
           <CartBottomSheet
             totalQty={selectedSeatIds.size}

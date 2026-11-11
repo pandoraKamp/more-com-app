@@ -3,7 +3,12 @@ import type { EventAvailability } from '../../../types/ticketing';
 import type { OverviewSeat, SeatOverview } from '../../../utils/tellerParser';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
+const SCREEN_HEIGHT = Dimensions.get('window').height;
 export const FLOORPLAN_WIDTH = SCREEN_WIDTH - 32;
+// Vertical padding inside FloorplanView wrapper (paddingTop: 12 + paddingBottom: 14).
+export const FLOORPLAN_WRAPPER_PADDING = 26;
+// Fallback cap when dynamic contentAreaHeight is not yet known.
+const MAX_FLOORPLAN_HEIGHT = SCREEN_HEIGHT * 0.4;
 
 export const DOT = 8;
 export const GAP = 4;
@@ -73,12 +78,15 @@ export function computeStageLayout(seatOverview: SeatOverview): StageLayout | nu
   return { stageBarX, stageBarW, stageBarY, stageBarH, label };
 }
 
-export function computeFloorplanDimensions(imageSize: { width: number; height: number }) {
-  const height = (imageSize.height / imageSize.width) * FLOORPLAN_WIDTH;
+export function computeFloorplanDimensions(imageSize: { width: number; height: number }, maxHeight?: number) {
+  const naturalHeight = (imageSize.height / imageSize.width) * FLOORPLAN_WIDTH;
+  const cap = maxHeight ?? MAX_FLOORPLAN_HEIGHT;
+  const height = Math.min(naturalHeight, cap);
+  const scale = height / imageSize.height;
   return {
     height,
-    scaleX: FLOORPLAN_WIDTH / imageSize.width,
-    scaleY: height / imageSize.height,
+    scaleX: scale,
+    scaleY: scale,
   };
 }
 
