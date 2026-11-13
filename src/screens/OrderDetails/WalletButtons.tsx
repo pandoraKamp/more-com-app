@@ -41,9 +41,11 @@ const WalletButtons: React.FC<WalletButtonsProps> = ({
   const [isSamsungLoading, setIsSamsungLoading] = useState(false);
   const [isGovLoading, setIsGovLoading] = useState(false);
   const isPending = govStatus === ORDER_STATUS.PENDING;
+  const hasAddToWallet = isGov && isPending && govTicketType;
+  const skipAddToWallet = isGov && isPending && !govTicketType;
 
   // Only show for completed tickets
-  if (status !== ORDER_STATUS.COMPLETED && !isGov) {
+  if ((status !== ORDER_STATUS.COMPLETED && !isGov) || skipAddToWallet) {
     return null;
   }
 
@@ -89,7 +91,7 @@ const WalletButtons: React.FC<WalletButtonsProps> = ({
     }
   };
 
-  if (isGov && isPending) {
+  if (hasAddToWallet) {
     return (
       <TouchableOpacity
         onPress={addToGovWallet}
