@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import * as RNLocalize from 'react-native-localize';
 import { tx } from '@transifex/native';
+import NetInfo from '@react-native-community/netinfo';
 
 import { useUserStore } from '@store';
 import { configureLocale, configureLocaleSync } from '@utils/localizationUtils';
@@ -10,6 +11,7 @@ import { AvailableCountries } from '../store/useUserStore';
 export default function useLocaleSetup() {
   const { selectedCountry, selectedLanguage, setSelectedCountry, setSelectedLanguage } = useUserStore();
   const initialized = useRef(false);
+  const translationsFetched = useRef(false);
 
   // One-time: detect country and initialize locale
   useEffect(() => {
@@ -30,9 +32,25 @@ export default function useLocaleSetup() {
       tx.setCurrentLocale(locale);
       setSelectedLanguage({ code: locale, name: '', localized_name: '', rtl: false });
       // Then fetch full locale data asynchronously
-      configureLocale(setSelectedLanguage);
+      configureLocale(setSelectedLanguage)
+        .then(() => { translationsFetched.current = true; })
+        .catch(() => { /* will retry on reconnect */ });
+    } else {
+      translationsFetched.current = true;
     }
   }, []);
+
+  // Retry fetching translations when connectivity is restored after a failed cold start
+  useEffect(() => {
+    const unsubscribe = NetInfo.addEventListener((state) => {
+      if (state.isConnected && !translationsFetched.current) {
+        configureLocale(setSelectedLanguage)
+          .then(() => { translationsFetched.current = true; })
+          .catch(() => { /* will retry on next reconnect */ });
+      }
+    });
+    return () => unsubscribe();
+  }, [setSelectedLanguage]);
 
   // Sync locale whenever the user changes language
   useEffect(() => {

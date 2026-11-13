@@ -1,28 +1,42 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ILanguage, tx } from '@transifex/native';
+import NetInfo from '@react-native-community/netinfo';
 
 export const useGetLanguages = (options?: { loadingDelay?: number }) => {
   const [languages, setLanguages] = useState<ILanguage[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const fetched = useRef(false);
+
+  const load = async (mounted: { current: boolean }) => {
+    try {
+      setIsLoading(true);
+      const lang = await tx.getLanguages();
+      if (mounted.current) {
+        setLanguages(lang);
+        fetched.current = true;
+      }
+    } finally {
+      if (options?.loadingDelay) {
+        setTimeout(() => mounted.current && setIsLoading(false), options.loadingDelay);
+      } else if (mounted.current) {
+        setIsLoading(false);
+      }
+    }
+  };
 
   useEffect(() => {
-    let mounted = true;
-    const load = async () => {
-      try {
-        setIsLoading(true);
-        const lang = await tx.getLanguages();
-        if (mounted) setLanguages(lang);
-      } finally {
-        if (options?.loadingDelay) {
-          setTimeout(() => mounted && setIsLoading(false), options.loadingDelay);
-        } else if (mounted) {
-          setIsLoading(false);
-        }
+    const mounted = { current: true };
+    load(mounted);
+
+    const unsubscribe = NetInfo.addEventListener((state) => {
+      if (state.isConnected && !fetched.current) {
+        load(mounted);
       }
-    };
-    load();
+    });
+
     return () => {
-      mounted = false;
+      mounted.current = false;
+      unsubscribe();
     };
   }, []);
 
