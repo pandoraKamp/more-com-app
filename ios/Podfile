@@ -204,7 +204,34 @@ post_install do |installer|
      end
    end
 
-   # Do NOT reference `config` here (it's out of scope).
+   # Fix Xcode 26 C++20 ABI breakage in React-hermes:
+  # 1. Force C++17 — libc++ changed __shared_ptr_emplace hierarchy in C++20 mode,
+  #    causing "Incompatible pointer types" and "No matching constructor" errors.
+  # 2. Patch HermesExecutorFactory.cpp to add <thread> which is no longer
+  #    transitively included in Xcode 26, causing "No member named 'thread' in std".
+  installer.pods_project.targets.each do |target|
+    if target.name == 'React-hermes'
+      target.build_configurations.each do |config|
+        config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
+      end
+    end
+  end
+
+  hermes_executor_cpp = installer.sandbox.root + "React-hermes/hermes/executor/HermesExecutorFactory.cpp"
+  if File.exist?(hermes_executor_cpp)
+    begin
+      system "chmod +w #{hermes_executor_cpp}"
+      contents = File.read(hermes_executor_cpp)
+      unless contents.include?('#include <thread>')
+        patched = contents.sub('#include "HermesExecutorFactory.h"', "#include \"HermesExecutorFactory.h\"\n#include <thread>")
+        File.write(hermes_executor_cpp, patched) if patched != contents
+      end
+    rescue => e
+      Pod::UI.warn "Failed to patch HermesExecutorFactory.cpp: #{e.message}"
+    end
+  end
+
+  # Do NOT reference `config` here (it's out of scope).
   react_native_post_install(
     installer,
     :mac_catalyst_enabled => false
