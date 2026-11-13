@@ -113,6 +113,7 @@ export const mapOrderTickets = (data: any[]): OrderTicket[] => {
     isGovWalletEnabled: ticket.isGovWalletEnabled ?? ticket.IsGovWalletEnabled ?? false,
     govStatus: ticket.govStatus || ticket.GovStatus || '',
     govShowBarcode: ticket.govShowBarcode ?? ticket.GovShowBarcode ?? false,
+    govTicketType: ticket.govTicketType ?? ticket.GovTicketType ?? null,
     isDeliveryAllowed: ticket.isDeliveryAllowed ?? ticket.IsDeliveryAllowed ?? false,
     allowCancel: ticket.allowCancel ?? ticket.AllowCancel ?? false,
     cancellationPolicy: ticket.cancellationPolicy || ticket.CancellationPolicy || 0,
