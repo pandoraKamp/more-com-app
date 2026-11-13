@@ -6,7 +6,6 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { useAuthStore, useOrdersStore, useUserStore } from '@store';
 import { formatEventDateTime } from '@utils/orderDetailsHelpers';
-import useIsSamsungDevice from '../../hooks/useIsSamsungDevice';
 
 import ItemCard from '@components/ItemCard';
 import ItemHeader from '@components/ItemHeader';
@@ -16,6 +15,8 @@ import TicketDetails from './TicketDetails';
 import BarcodeDisplay from './BarcodeDisplay';
 import WalletButtons from './WalletButtons';
 import GovBarcode from './GovBarcode';
+
+import { useCarouselSection } from './CarouselAlignmentContext';
 
 import { Theme } from '@theme';
 import { OrderTicket } from '../../types/orderDetails';
@@ -50,13 +51,22 @@ const TicketCard = ({
   const setCurrentUrl = useUserStore()?.setCurrentUrl;
   const isGov = useOrdersStore()?.orderDetails?.isGovWalletEnabled ?? false;
   const govShowBarcode = ticket?.govShowBarcode ?? false;
-  const isSamsungDevice = useIsSamsungDevice();
   const isQr = format === 'qrcode';
   const barcodeWidth = isQr ? 88 : 265;
   const barcodeHeight = isQr ? 86 : 67;
 
+  const cardSection = useCarouselSection('card');
+  const detailsSection = useCarouselSection('details');
+  const barcodeSection = useCarouselSection('barcode');
+
   return (
-    <ItemCard isCancelled={isCancelled} isPending={isPending} isDelayed={isDelayed}>
+    <ItemCard
+      isCancelled={isCancelled}
+      isPending={isPending}
+      isDelayed={isDelayed}
+      minHeight={cardSection.minHeight}
+      onLayout={cardSection.onLayout}
+    >
       <ItemHeader imageUrl={ticket.imageUrl}>
         <Pressable
           onPress={() => {
@@ -94,7 +104,9 @@ const TicketCard = ({
         <OrderListItemRow title={ticket.location} icon={'location-marker'} />
       </ItemHeader>
       <Spacer spacing={16} />
-      <TicketDetails ticket={ticket} />
+      <View onLayout={detailsSection.onLayout} style={detailsSection.minHeight ? { minHeight: detailsSection.minHeight } : undefined}>
+        <TicketDetails ticket={ticket} />
+      </View>
       {isCompleted && !isGov && !isDelayed ? (
         <>
           <Spacer spacing={8} />
@@ -136,11 +148,13 @@ const TicketCard = ({
             status={ticket.govStatus}
             govTicketType={ticket?.govTicketType}
             govShowBarcode={govShowBarcode}
+            minHeight={barcodeSection.minHeight}
+            onLayout={barcodeSection.onLayout}
           />
         </>
       ) : null}
       {hasBothCanceledAndActive && isCancelled && !isGov ? (
-        <View style={{ minHeight: 212 }}>
+        <View>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
           <View style={{ paddingHorizontal: 4 }}>
@@ -153,7 +167,7 @@ const TicketCard = ({
         </View>
       ) : null}
       {hasBothCanceledAndActive && isCancelled && isGov && !isPending ? (
-        <View style={{ minHeight: isSamsungDevice ? 330 : 286 }}>
+        <View>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
           <View style={{ paddingHorizontal: 4 }}>
@@ -167,7 +181,7 @@ const TicketCard = ({
         </View>
       ) : null}
       {hasBothGovAndNoGov && isGov && !isCancelled ? (
-        <View style={{ minHeight: isSamsungDevice ? 291 : 240 }}>
+        <View>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
           <View style={{ paddingHorizontal: 4 }}>
@@ -182,6 +196,8 @@ const TicketCard = ({
             status={ticket.govStatus}
             govShowBarcode={govShowBarcode}
             govTicketType={ticket?.govTicketType}
+            minHeight={barcodeSection.minHeight}
+            onLayout={barcodeSection.onLayout}
           />
         </View>
       ) : null}

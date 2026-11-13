@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import { useT } from '@transifex/react';
 import Toast from 'react-native-toast-message';
 import FastImage from 'react-native-fast-image';
@@ -6,7 +6,6 @@ import { StyleSheet, Text, View } from 'react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
 
 import { useOrdersStore } from '@store';
-import useIsSamsungDevice from '../../hooks/useIsSamsungDevice';
 
 import Spacer from '@components/Spacer';
 import { MoreIcons } from '@components/icons';
@@ -25,18 +24,21 @@ const GovBarcode = ({
   qrCode = '',
   govShowBarcode,
   status,
-  govTicketType
+  govTicketType,
+  minHeight,
+  onLayout,
 }: {
   ticketId: number;
-  barcode: number;
+  barcode: string | number;
   qrCode: string;
-  status: typeof ORDER_STATUS;
+  status: string;
   govShowBarcode: boolean;
-  govTicketType: GovTicketType
+  govTicketType: GovTicketType;
+  minHeight?: number;
+  onLayout?: (e: { nativeEvent: { layout: { height: number } } }) => void;
 }) => {
   const t = useT();
   const contentId = useOrdersStore()?.contentId;
-  const isSamsungDevice = useIsSamsungDevice();
   const UIStatus = govShowBarcode ? ORDER_STATUS.NO_GOV : status;
   const govBarcode = govShowBarcode ? barcode : qrCode;
 
@@ -69,10 +71,10 @@ const GovBarcode = ({
         <>
           <Spacer spacing={12} />
           <WalletButtons
-            contentId={contentId}
+            contentId={contentId ?? ''}
             ticketId={ticketId}
             status={status}
-            govStatus={status}
+            govStatus={status as unknown as typeof ORDER_STATUS}
             govTicketType={govTicketType}
             isGov={true}
             govCode={qrCode}
@@ -98,7 +100,7 @@ const GovBarcode = ({
       bottomComponent: (
         <>
           <Spacer spacing={8} />
-          <WalletButtons contentId={contentId} ticketId={ticketId} status={status} isGov={true} />
+          <WalletButtons contentId={contentId ?? ''} ticketId={ticketId} status={status} govStatus={status as unknown as typeof ORDER_STATUS} isGov={true} />
         </>
       ),
     },
@@ -119,12 +121,13 @@ const GovBarcode = ({
 
   return (
     <View
+      onLayout={onLayout}
       style={[
         styles.container,
         {
           backgroundColor: component?.backgroundColor,
           borderColor: component?.borderColor,
-          minHeight: isSamsungDevice ? 300 : 258,
+          minHeight,
         },
       ]}
     >

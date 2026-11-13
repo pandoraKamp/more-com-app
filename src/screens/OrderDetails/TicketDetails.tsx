@@ -46,7 +46,7 @@ const TicketDetails = ({
   ];
 
   return (
-    <View style={{ minHeight: 100 }}>
+    <View>
       {hasTitle ? (
         <>
           <Text style={ticketTitleStyle}>{t(ticket.title)}</Text>

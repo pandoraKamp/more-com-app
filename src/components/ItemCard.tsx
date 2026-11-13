@@ -1,5 +1,5 @@
 import React, { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { LayoutChangeEvent, StyleSheet, View } from 'react-native';
 
 import { Theme } from '@theme';
 
@@ -7,6 +7,8 @@ interface ItemCardProps {
   isCancelled: boolean;
   isPending: boolean;
   isDelayed?: boolean;
+  minHeight?: number;
+  onLayout?: (e: LayoutChangeEvent) => void;
   children: ReactNode;
 }
 
@@ -14,14 +16,16 @@ interface ItemCardProps {
  * Shared card container component for tickets and products
  * Provides consistent styling across all item types
  */
-const ItemCard = ({ children, isCancelled, isPending, isDelayed }: ItemCardProps) => {
+const ItemCard = ({ children, isCancelled, isPending, isDelayed, minHeight, onLayout }: ItemCardProps) => {
   return (
     <View
+      onLayout={onLayout}
       style={[
         styles.cardContainer,
         isCancelled && styles.cancelledContainer,
         isPending && styles.pendingContainer,
         isDelayed && !isPending && !isCancelled && styles.delayedContainer,
+        minHeight != null ? { minHeight } : undefined,
       ]}
     >
       {children}
