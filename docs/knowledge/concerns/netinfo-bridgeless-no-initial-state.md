@@ -1,0 +1,24 @@
+# Netinfo bridgeless no initial state
+> Patched in `patches/@react-native-community+netinfo+9.5.0.patch`. The iOS device check is still pending (owner).
+
+## netinfo 9.5.0 spreads its native module, so under the New Architecture an offline cold start is never detected
+<!-- meta: status=current confidence=verified scope=networking last-verified=2026-11-13 -->
+Patched in `patches/@react-native-community+netinfo+9.5.0.patch`. The iOS device check is still pending (owner).
+
+`@react-native-community/netinfo` 9.5.0 built its native interface as `export default { ...RNCNetInfo, get eventEmitter() {...} }` (`src/internal/nativeInterface.ts:31-32` before the patch). The New Architecture is on for both platforms (`ios/More/Info.plist:131-132` `RCTNewArchEnabled`, `android/gradle.properties:37`, RN 0.81.6). Under it, a native module reaches JS as an empty object whose prototype is the native host object, and methods are copied onto it only when first accessed (`node_modules/react-native/ReactCommon/react/nativemodule/core/ReactCommon/TurboModuleBinding.cpp:178-193`). The spread therefore copied no `getCurrentState`. `NetInfo.fetch()` rejected (`state.ts:71`), and the initial `this.latest().then(handler)` (`state.ts:118`) never called a listener. Only native change events reached JS:
+- iOS emits only on a later change (`ios/RNCNetInfo.m:85`), so an offline cold start never reached JS. Home's `ErrorScreen` showed instead of `NoInternetScreen`.
+- Android posts an initial update from `register()` (`NetworkCallbackConnectivityReceiver.java:53-62`), so JS did learn it was offline.
+
+The patch applies upstream's 11.3.1 fix: `Object.assign(RNCNetInfo, {...})` in `src/internal/nativeInterface.ts` (bundled by Metro), `lib/commonjs` (loaded by jest) and `lib/module`. `__tests__/netinfoNativeInterface.test.ts` pins it with a prototype-backed module. On the Samsung SM-A165F (2026-11-13), the patched build logged no `getCurrentState is not a function` on offline or online launches. Delete the patch when upgrading netinfo to 11.3.1 or later.
+
+With JS now receiving launch callbacks, `useAppLifecycle` refetches only on an offline→online change. `src/helpers/networkState.ts` `getOnlineState` treats Android's pre-update `type: 'unknown'` (reported as `isConnected: false`) as not known yet. Both are pinned by `__tests__/useAppLifecycle.test.tsx` and `__tests__/networkState.test.ts`.
+
+
+## Upgrading netinfo to 12.0.1 replaces the 9.5.0 patch with no JS change, at the cost of a native rebuild on both platforms
+<!-- meta: status=current confidence=verified scope=netinfo-bridgeless-no-initial-state last-verified=2026-11-13 -->
+Upgrading netinfo to 12.0.1 (npm `latest`, 2026-02-14) would replace `patches/@react-native-community+netinfo+9.5.0.patch`, and no JS change is needed. It would not replace the other offline fixes. Checked on 2026-11-13 against the unpacked 12.0.1 tarball.
+- **The fix is included.** 12.0.1's `src/internal/nativeInterface.ts` reads `configure`, `addListener`, `removeListeners` and `getCurrentState` off the module by name, so prototype methods survive. On RN 0.77 and later, `nativeModule.ts` still loads `NativeModules.RNCNetInfo`. `__tests__/netinfoNativeInterface.test.ts` passes unchanged against 12.0.1 when a scratch jest config maps the package to the tarball. The Acceptance `Object.assign` lines would no longer match.
+- **Breaking changes, all met here.** 10.0 needs `AbortController` (Node v20.19.4, RN has it). 11.0 needs compileSdk 33 or higher (`android/build.gradle:14` is 36). 12.0 needs iOS 14 or higher (`ios/Podfile:17` is 15.1), and it reads the Wi-Fi SSID through `NEHotspotNetwork`, which only runs with `shouldFetchWiFiSSID`. The app never sets that.
+- **Unchanged.** `defaultConfiguration.ts` is identical, including the reachability URL and timings. The public exports are the same plus `useNetInfoInstance`. The state types loosen from `true`/`false` literals to `boolean`. iOS still emits only on change. Android's `ConnectivityReceiver.java` is unchanged, so `type: 'unknown'` before the first update still happens, and `getOnlineState` stays.
+- **Native cost.** 11.5.0 added native New Architecture support. iOS becomes `RNCNetInfo.mm` with a codegen `NativeRNCNetInfoSpec` and links `NetworkExtension`. 12.0.0's iOS build failures were fixed in 12.0.1. Android splits into `newarch`/`oldarch`. Both platforms need a rebuild, and iOS needs `pod install` on a Mac.
+- **Open upstream issues checked (2026-11-13).** #801, #802 and #821 need Gradle 9, AGP 9 or the configuration cache; this repo uses Gradle 8.13 and has no configuration cache. #799 (Android 16 location dot from `WifiManager.getConnectionInfo`) and #797 (iOS `clearTimeout called with an invalid handle`, fix #809 unmerged) are the same code in 9.5.0, so they are not regressions.

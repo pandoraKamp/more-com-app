@@ -58,3 +58,21 @@ Android scans after the camera kills the app now open the scanned link (MainActi
 
 ## 2026-11-05 — change
 Gradient Lotties on ErrorScreen, LoginPrompt, NoInternet and SignIn now render `AUTOMATIC` on iOS and stay `SOFTWARE` on Android (→ knowledge:concerns/software-lottie-gradient.md).
+
+## 2026-11-12 — discovery
+Offline cold start never shows NoInternetScreen: iOS goes to the Home error screen (netinfo 9.5.0 bridgeless spread) and Android stays on a white splash overlay (fade waits for NavigationContainer onReady); see → knowledge:concerns/netinfo-bridgeless-no-initial-state.md and → knowledge:concerns/offline-cold-start-splash-never-fades.md.
+
+## 2026-11-12 — correction
+stack.md's runtime-libraries section had stale App.tsx refs (QueryClient now :37, onlineManager :46-50, isHuaweiDevice in useSdkInit.ts:52), and the netinfo concern is now verified from RN's TurboModuleBinding.cpp:178-193.
+
+## 2026-11-13 — discovery
+Android offline white screen has a second cause: react-native-app-auth prefetchConfiguration deadlocks the native-modules thread so the white BootSplash dialog is never hidden; see → knowledge:concerns/app-auth-prefetch-offline-deadlock.md.
+
+## 2026-11-13 — fix
+Offline cold start fixed (netinfo + app-auth patches, NoInternetScreen onNavReady, getOnlineState); Android device legs pass, splash concern removed, netinfo iOS check pending; see → knowledge:concerns/netinfo-bridgeless-no-initial-state.md.
+
+## 2026-11-13 — verification
+No react-native-app-auth release fixes the prefetch latch (8.5.1, 9.0.0 and main match 8.1.0); upstream PR #1140 would, but it is unmerged, so the patch stays (→ knowledge:concerns/app-auth-prefetch-offline-deadlock.md).
+
+## 2026-11-13 — verification
+netinfo 12.0.1 contains the bridgeless fix and needs no JS change (the regression test passes against it), but it rebuilds native code on both platforms (→ knowledge:concerns/netinfo-bridgeless-no-initial-state.md).

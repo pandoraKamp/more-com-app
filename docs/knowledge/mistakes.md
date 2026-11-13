@@ -28,3 +28,9 @@ Moved to → knowledge:mistakes/nested-navigator-undefined-state.md.
 Profile, Orders and Search tabPress listeners reset their stacks; probe history through Favourites or JS logs.
 1 sections; last added 2026-11-05.
 Moved to → knowledge:mistakes/tab-press-resets-confound-probes.md.
+
+## White screen diagnosis
+<!-- meta: status=current confidence=verified scope=white-screen-diagnosis last-verified=2026-11-13 -->
+**What happened.** `docs/plans/PLAN-fix-offline-cold-start.md` blamed Android's offline white screen only on the Lottie 
+1 sections; last added 2026-11-13.
+Moved to → knowledge:mistakes/white-screen-diagnosis.md.

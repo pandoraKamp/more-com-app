@@ -22,16 +22,16 @@ Write one self-contained `##` section per finding, naming concrete symbols and p
 - Scripts (`package.json`): `yarn start | android | ios | lint | test`, `yarn pod-install`, `yarn config-clear` (deletes react-native-config's generated `GeneratedDotEnv.m`), `yarn tx-push` (pushes Transifex strings from `src/`, needs `TX_TOKEN_MORE` / `TX_SECRET_MORE` in the shell env).
 
 ## Key runtime libraries grouped by concern
-<!-- meta: status=current confidence=verified scope=stack last-verified=2026-09-18 -->
-Client state is zustand 4 with persist (`useUserStore.persist` in `src/navigation/RootNavigation.tsx:24-31`) backed by `react-native-mmkv` 3; server state is `@tanstack/react-query` 5 (`QueryClient` at `App.tsx:48`, `onlineManager` wired to NetInfo at `App.tsx:59-65`).
+<!-- meta: status=current confidence=verified scope=stack last-verified=2026-11-12 -->
+Client state is zustand 4 with persist (`useUserStore.persist` in `src/navigation/RootNavigation.tsx:24-31`) backed by `react-native-mmkv` 3; server state is `@tanstack/react-query` 5 (`QueryClient` at `App.tsx:37`, `onlineManager` wired to NetInfo at `App.tsx:46-50`; App.tsx refs re-verified 2026-11-12).
 - HTTP: `axios` 1.x via `src/api/httpClient.ts` with interceptors (`src/api/authInterceptor.ts`, `src/api/tokenRefreshManager.ts`); a native HMS-compatible client `src/api/NativeHttpClient.ts` backed by `android/app/src/main/java/com/more/morecom/HttpModule.kt`.
 - Auth: `react-native-app-auth` 8 (OIDC; `ios/More/AppDelegate.swift` conforms to `RNAppAuthAuthorizationFlowManager`), `@react-native-cookies/cookies`.
 - Navigation: `@react-navigation/native` 6 + `native-stack` + `bottom-tabs`.
-- i18n: `@transifex/native` + `@transifex/react` (`tx.init` at `App.tsx:43-46` with a custom `src/utils/MemoryCache.ts`), `react-native-localize`, `dayjs` with locales (`src/config/dayjsConfig.ts`).
+- i18n: `@transifex/native` + `@transifex/react` (`tx.init` at `App.tsx:32-35` with a custom `src/utils/MemoryCache.ts`), `react-native-localize`, `dayjs` with locales (`src/config/dayjsConfig.ts`).
 - Firebase 23.8.8: app, analytics, crashlytics, messaging, remote-config. `firebase.json` turns analytics/perf auto-collection off and crashlytics auto-collection on.
 - Marketing/analytics SDKs: Intercom (`@intercom/intercom-react-native` 9.1.1), Microsoft Clarity (`@microsoft/react-native-clarity`), Facebook (`react-native-fbsdk-next`; Android autolinking disabled in `react-native.config.js:7-11`), TikTok events (`src/utils/TikTokEventsLogger.ts`), Google Ads (`src/utils/GoogleAdsTracking.ts`), `src/utils/CampaignAttribution.ts`. Init sequencing lives in `src/helpers/sdkInitializers.ts`.
-- Maps: `react-native-maps` 1.27.1 + `react-native-map-clustering`; Huawei `@hmscore/react-native-hms-map` is installed and `isHuaweiDevice` is detected (`App.tsx:249-255`) but the HMS map component is unreferenced (→ knowledge:architecture.md#huaweimaptsx-is-fully-dead-code-ishuaweidevice-reaches-custommap-as-an-unused-prop).
-- UI: `react-native-reanimated` 4.0.3 + `react-native-worklets`, `react-native-gesture-handler`, `@gorhom/bottom-sheet` 5, `react-native-portalize` (`Host` in `App.tsx:307`), `lottie-react-native`, `react-native-fast-image`, `react-native-svg` 15.15.3, `react-native-render-html`, `react-native-skeleton-content-nonexpo`, `react-native-toast-message`, `react-native-bootsplash`. `react-native-modal` is declared but has zero import sites under `src/`.
+- Maps: `react-native-maps` 1.27.1 + `react-native-map-clustering`; Huawei `@hmscore/react-native-hms-map` is installed and `isHuaweiDevice` is detected (`src/hooks/useSdkInit.ts:52`) but the HMS map component is unreferenced (→ knowledge:architecture.md#huaweimaptsx-is-fully-dead-code-ishuaweidevice-reaches-custommap-as-an-unused-prop).
+- UI: `react-native-reanimated` 4.0.3 + `react-native-worklets`, `react-native-gesture-handler`, `@gorhom/bottom-sheet` 5, `react-native-portalize` (`Host` in `App.tsx:84`), `lottie-react-native`, `react-native-fast-image`, `react-native-svg` 15.15.3, `react-native-render-html`, `react-native-skeleton-content-nonexpo`, `react-native-toast-message`, `react-native-bootsplash`. `react-native-modal` is declared but has zero import sites under `src/`.
 - Forms: `react-hook-form` 7. Config: `react-native-config` 1.5.0. Dev only: Reactotron (`src/config/ReactotronConfig.ts`, required before `App` in `index.js:6-8`), `@tanstack/react-query-devtools`.
 
 ## Native platform facts: Android com.more.morecom 1.4 (versionCode 95), iOS 15.1+ with static frameworks
@@ -42,8 +42,18 @@ Android `android/app/build.gradle:93-97` — applicationId `com.more.morecom`, v
 - iOS `ios/Podfile:17,42` — platform 15.1, `use_frameworks! :linkage => :static` (needed for Firebase Swift pods); explicit Firebase Messaging/Crashlytics/Analytics pods with `modular_headers`. Swift `ios/More/AppDelegate.swift`; two Xcode schemes `More` and `More Preview`; the version comes from `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` build settings, not Info.plist literals. CocoaPods via `Gemfile` + `.ruby-version`.
 
 ## patch-package patches applied on postinstall
-<!-- meta: status=current confidence=verified scope=deps last-verified=2026-09-18 -->
-`patches/` holds patches for react-native-animated-dots-carousel 2.0.1, react-native-fast-image 8.6.3 (CRASH-001 concurrent-modification fix; see `CRASH_REPORT.md`), react-native-in-app-review 4.4.2, react-native-maps 1.27.1, react-native-skeleton-content-nonexpo 1.0.4, react-native-svg 15.15.3. A stray `react-native-fast-image+8.6.3.patch.backup` is ignored by patch-package. Bumping any of these packages requires re-validating its patch.
+<!-- meta: status=current confidence=verified scope=deps last-verified=2026-11-13 -->
+`patches/` holds patches for:
+- react-native-animated-dots-carousel 2.0.1;
+- react-native-fast-image 8.6.3 (the CRASH-001 concurrent-modification fix; see `CRASH_REPORT.md`);
+- react-native-in-app-review 4.4.2;
+- react-native-maps 1.27.1;
+- react-native-skeleton-content-nonexpo 1.0.4;
+- react-native-svg 15.15.3;
+- @react-native-community/netinfo 9.5.0: `Object.assign` keeps the bridgeless native module, the upstream 11.3.1 fix. Delete it on upgrade (→ knowledge:concerns/netinfo-bridgeless-no-initial-state.md).
+- react-native-app-auth 8.1.0: Android `prefetchConfiguration` releases its latch on error. 9.0.0 still needs it (→ knowledge:concerns/app-auth-prefetch-offline-deadlock.md). It is Java, so it needs a native rebuild.
+
+A stray `react-native-fast-image+8.6.3.patch.backup` is ignored by patch-package. Bumping any of these packages requires re-validating its patch. On Windows, generate patches with a separator-agnostic `--include` (→ knowledge:concerns/patch-package-include-windows.md).
 
 ## Android manifest: permissions, universal-link intent filters, and disabled Firebase init providers
 <!-- meta: status=current confidence=verified scope=android last-verified=2026-09-18 -->

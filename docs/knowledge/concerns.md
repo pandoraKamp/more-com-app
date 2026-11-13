@@ -238,3 +238,21 @@ Moved to → knowledge:concerns/leave-to-home-skips-before-remove.md.
 singleTask MainActivity never calls setIntent; a scan after the camera kills the app is lost or replays an old link.
 1 sections; last added 2026-11-05.
 Moved to → knowledge:concerns/android-new-intent-dropped-after-process-death.md.
+
+## Netinfo bridgeless no initial state
+<!-- meta: status=current confidence=verified scope=netinfo-bridgeless-no-initial-state last-verified=2026-11-13 -->
+Patched in `patches/@react-native-community+netinfo+9.5.0.patch`. The iOS device check is still pending (owner).
+2 sections; last added 2026-11-13.
+Moved to → knowledge:concerns/netinfo-bridgeless-no-initial-state.md.
+
+## App auth prefetch offline deadlock
+<!-- meta: status=current confidence=verified scope=app-auth-prefetch-offline-deadlock last-verified=2026-11-13 -->
+The offline deadlock is patched in `patches/react-native-app-auth+8.1.0.patch`. A slow network can still hold the thread, and that remainder is open.
+3 sections; last added 2026-11-13.
+Moved to → knowledge:concerns/app-auth-prefetch-offline-deadlock.md.
+
+## Patch package include windows
+<!-- meta: status=current confidence=verified scope=patch-package-include-windows last-verified=2026-11-13 -->
+On Windows, patch-package 8.0.1 matches `--include` against backslash paths (`node_modules/patch-package/dist/filterFile
+1 sections; last added 2026-11-13.
+Moved to → knowledge:concerns/patch-package-include-windows.md.

@@ -6,14 +6,30 @@
 Write one self-contained `##` section per finding, naming concrete symbols and paths inline — the injected digest quotes only each heading's first content line, so a finding split across sections may never surface.
 
 ## App bootstrap sequence: index.js → App.tsx → InitializationWrapper → RootNavigator
-<!-- meta: status=current confidence=verified scope=bootstrap last-verified=2026-11-05 -->
+<!-- meta: status=current confidence=verified scope=bootstrap last-verified=2026-11-13 -->
 `index.js:7` requires `src/config/ReactotronConfig` in `__DEV__` before importing `App`, registers the FCM background handler (`index.js:17`), then calls `AppRegistry.registerComponent` (`index.js:24`).
-- `App.tsx` module scope runs once at import: `tx.init` with `MemoryCache` (`App.tsx:32-35`), `new QueryClient()` (`:37`), `setupAuthInterceptors()` (`:39`), Reactotron axios tracking in dev (`:41-43`), react-query `onlineManager` fed by NetInfo (`:46-50`).
-- `App()` (`App.tsx:70-93`) has no effects of its own; it calls four hooks. `useNetworkMonitor` maps NetInfo to `isConnected` (`src/hooks/useNetworkMonitor.ts`). `useAppLifecycle` refreshes the token on launch, foreground and reconnect (1 s debounce) and runs the daily `refetchAllData` gated by `shouldRefreshData()` (3 s debounce); both read the stores with `getState()` at call time (`src/hooks/useAppLifecycle.ts:19-94`). `useLocaleSetup` does the RNLocalize country and `configureLocaleSync`/`configureLocale` setup (`src/hooks/useLocaleSetup.ts`). `useSdkInit` runs Crashlytics → Analytics → Clarity behind `InteractionManager.runAfterInteractions` + `setTimeout`, plus Facebook and TikTok (`src/hooks/useSdkInit.ts:18-22`).
-- `useInitialize()` runs in a render-nothing `DataLoader` (`App.tsx:53-56`), so its mutation churn does not re-render the navigator. `ContentTree` is `React.memo` and re-renders only when `isConnected` changes, swapping `NoInternetScreen` for `RootNavigator` (`App.tsx:60-68`).
-- Provider tree (`App.tsx:79-92`): QueryClientProvider > SafeAreaProvider > GestureHandlerRootView > BottomSheetModalProvider > portalize `Host` > `ContentTree` (`InitializationWrapper` > `DataLoader` + View > NoInternetScreen | RootNavigator). `Toast` is a sibling of `BottomSheetModalProvider`.
-- `InitializationWrapper.tsx` owns `SplashContext` (`isSplashDone`, `onNavReady`; `:14-20`, `:120`). It renders `children` immediately (`:124`) and lays the Lottie `SplashScreen` over them as an absolute overlay (`:125-136`), so the navigator mounts under the splash. `RNBootSplash.hide` runs once the Lottie is ready (`:113-118`). The overlay fades once the animation has finished and the navigator has reported ready (`:100-111`). Intercom identified or anonymous login is at `:39-72`.
-- `src/navigation/RootNavigation.tsx` renders `null` until `useUserStore.persist` has hydrated (`:26-31`, `:89`). It then renders a `NavigationContainer` with `linking` (`src/navigation/linking.js`) and `onReady={handleNavigationReady}` (`:92-96`), and a root stack that picks `MainNavigator` or `OnboardingStack` by `hasCompletedOnboarding` (`:100`). FCM taps come through `onNotificationOpenedApp` (`:40`) and `getInitialNotification` (`:52`), buffered in `pendingNotificationRef` until the container is ready (`:64`, `:77-84`).
+- **`App.tsx` module scope** runs once at import:
+  - `tx.init` with `MemoryCache` (`App.tsx:33-36`);
+  - `new QueryClient()` (`:38`);
+  - `setupAuthInterceptors()` (`:40`);
+  - Reactotron axios tracking in dev;
+  - react-query `onlineManager`, fed by NetInfo through `getOnlineState` (`:47-54`). That helper lives in `src/helpers/networkState.ts`, and its `null`, meaning not known yet, is ignored.
+- **`App()`** (`App.tsx:74-97`) has no effects of its own. It calls four hooks:
+  - `useNetworkMonitor` maps NetInfo to `isConnected` through `getOnlineState` (`src/hooks/useNetworkMonitor.ts`).
+  - `useAppLifecycle` refreshes the token on launch and foreground (1 s debounce), and runs the daily `refetchAllData` gated by `shouldRefreshData()` (3 s debounce). Both read the stores with `getState()` at call time (`src/hooks/useAppLifecycle.ts:15-100`). Its NetInfo listener refreshes the token and refetches only on an offline→online change, never on launch callbacks or a Wi-Fi↔cellular handover.
+  - `useLocaleSetup` does the RNLocalize country and `configureLocaleSync`/`configureLocale` setup (`src/hooks/useLocaleSetup.ts`).
+  - `useSdkInit` runs Crashlytics → Analytics → Clarity behind `InteractionManager.runAfterInteractions` + `setTimeout`, plus Facebook and TikTok (`src/hooks/useSdkInit.ts:18-22`).
+- **`useInitialize()`** runs in a render-nothing `DataLoader` (`App.tsx:57-60`), so its mutation churn does not re-render the navigator. `ContentTree` is `React.memo` and re-renders only when `isConnected` changes, swapping `NoInternetScreen` for `RootNavigator` (`App.tsx:64-72`).
+- **Provider tree** (`App.tsx:84-95`): QueryClientProvider > SafeAreaProvider > GestureHandlerRootView > BottomSheetModalProvider > portalize `Host` > `ContentTree` (`InitializationWrapper` > `DataLoader` + View > NoInternetScreen | RootNavigator). `Toast` is a sibling of `BottomSheetModalProvider`.
+- **`InitializationWrapper.tsx`** owns `SplashContext` (`isSplashDone`, `onNavReady`, `onNavUnready`; `:14-24`, `:127-130`). It renders `children` immediately (`:134`) and lays the Lottie `SplashScreen` over them as an absolute overlay (`:135-142`), so the navigator or `NoInternetScreen` mounts under the splash.
+  - `RNBootSplash.hide` runs once the Lottie is ready (`:120-125`). On Android it is an async native-module call, so anything that blocks the native-modules thread keeps the white BootSplash dialog up (→ knowledge:concerns/app-auth-prefetch-offline-deadlock.md).
+  - The overlay fades once the animation has finished and the content under it has reported ready (`:101-112`). The navigator reports from `NavigationContainer` `onReady`. `NoInternetScreen` reports from a mount effect and withdraws in its cleanup (`onNavUnready`, `:116-118`; `src/screens/NoInternetScreen.tsx:18-22`).
+  - The withdraw matters on a reconnect during the splash: the swap to `RootNavigator` runs `NoInternetScreen`'s cleanup before `NavigationContainer`'s passive `onReady` effect, so the fade waits for the navigator. `RootNavigator` needs no withdraw, because its only replacement, `NoInternetScreen`, reports ready in the same commit.
+  - `startFade` runs only once (`:86`).
+  - Intercom identified or anonymous login is at `:38-82`.
+- **`src/navigation/RootNavigation.tsx`** renders `null` until `useUserStore.persist` has hydrated (`:26-31`, `:89`).
+  - It then renders a `NavigationContainer` with `linking` (`src/navigation/linking.js`) and `onReady={handleNavigationReady}` (`:92-96`), and a root stack that picks `MainNavigator` or `OnboardingStack` by `hasCompletedOnboarding` (`:100`).
+  - FCM taps come through `onNotificationOpenedApp` (`:40`) and `getInitialNotification` (`:52`), buffered in `pendingNotificationRef` until the container is ready (`:64`, `:77-84`).
 
 ## Source layout under src/: domain-split api, six zustand stores, per-tab navigation stacks, feature-folder screens
 <!-- meta: status=current confidence=verified scope=layout last-verified=2026-09-18 -->
