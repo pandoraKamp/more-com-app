@@ -14,11 +14,13 @@ const SPLASH_FADE_DURATION = 250;
 type SplashContextValue = {
   isSplashDone: boolean;
   onNavReady: () => void;
+  onNavUnready: () => void;
 };
 
 export const SplashContext = createContext<SplashContextValue>({
   isSplashDone: false,
   onNavReady: () => {},
+  onNavUnready: () => {},
 });
 
 export default function InitializationWrapper({ children }: PropsWithChildren) {
@@ -71,8 +73,7 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
             await Intercom.logout();
             await Intercom.loginUnidentifiedUser();
             await updateUserParameters();
-          } catch (error) {
-          }
+          } catch (error) {}
         }
       })();
     });
@@ -110,6 +111,12 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
     if (isSplashDoneRef.current) startFade();
   }, [startFade]);
 
+  // The content that reported ready unmounted (NoInternetScreen on reconnect) — wait for its replacement.
+  // After the fade has started this is harmless: startFade runs only once.
+  const onNavUnready = useCallback(() => {
+    isNavReadyRef.current = false;
+  }, []);
+
   useEffect(() => {
     if (isSplashReady) {
       RNBootSplash.hide({ fade: false });
@@ -117,7 +124,10 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
     }
   }, [isSplashReady]);
 
-  const contextValue = useMemo(() => ({ isSplashDone, onNavReady }), [isSplashDone, onNavReady]);
+  const contextValue = useMemo(
+    () => ({ isSplashDone, onNavReady, onNavUnready }),
+    [isSplashDone, onNavReady, onNavUnready],
+  );
 
   return (
     <SplashContext.Provider value={contextValue}>
@@ -127,11 +137,7 @@ export default function InitializationWrapper({ children }: PropsWithChildren) {
           style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, opacity: overlayOpacity }}
           pointerEvents="auto"
         >
-          <SplashScreen
-            ref={ref}
-            onReady={onSplashReady}
-            onAnimationFinish={onSplashDone}
-          />
+          <SplashScreen ref={ref} onReady={onSplashReady} onAnimationFinish={onSplashDone} />
         </Animated.View>
       )}
     </SplashContext.Provider>

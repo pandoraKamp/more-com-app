@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import NetInfo from '@react-native-community/netinfo';
 
-const isOnline = (state: { isConnected: boolean | null; isInternetReachable: boolean | null }) =>
-  !!state.isConnected && state.isInternetReachable !== false;
+import { getOnlineState } from '../helpers/networkState';
 
 export default function useNetworkMonitor() {
   const [isConnected, setIsConnected] = useState<boolean | null>(null);
@@ -11,13 +10,17 @@ export default function useNetworkMonitor() {
     // Fetch initial state immediately (important for iOS offline startup)
     NetInfo.fetch().then((state) => {
       // Only update if we have a definitive answer, otherwise let the listener handle it
-      if (state.isConnected !== null) {
-        setIsConnected(isOnline(state));
+      const online = getOnlineState(state);
+      if (online !== null) {
+        setIsConnected(online);
       }
     });
 
     const unsubscribe = NetInfo.addEventListener((state) => {
-      setIsConnected(isOnline(state));
+      const online = getOnlineState(state);
+      if (online !== null) {
+        setIsConnected(online);
+      }
     });
 
     return () => unsubscribe();

@@ -13,6 +13,7 @@ import Toast from 'react-native-toast-message';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 
 import MemoryCache from '@utils/MemoryCache';
+import { getOnlineState } from './src/helpers/networkState';
 import { setupAuthInterceptors } from '@api/authInterceptor';
 import { setupReactotronAxiosTracking } from './src/config/ReactotronConfig';
 import { getToastConfig } from '@components/toasts/toastConfig';
@@ -45,7 +46,10 @@ if (__DEV__) {
 // Online manager for Tanstack Query with reachability check
 onlineManager.setEventListener((setOnline) => {
   return NetInfo.addEventListener((state) => {
-    setOnline(!!state.isConnected && state.isInternetReachable !== false);
+    const online = getOnlineState(state);
+    if (online !== null) {
+      setOnline(online);
+    }
   });
 });
 

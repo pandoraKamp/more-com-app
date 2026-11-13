@@ -1,0 +1,20 @@
+diff --git a/node_modules/react-native-app-auth/android/src/main/java/com/rnappauth/RNAppAuthModule.java b/node_modules/react-native-app-auth/android/src/main/java/com/rnappauth/RNAppAuthModule.java
+index dd35442..a72e53e 100644
+--- a/node_modules/react-native-app-auth/android/src/main/java/com/rnappauth/RNAppAuthModule.java
++++ b/node_modules/react-native-app-auth/android/src/main/java/com/rnappauth/RNAppAuthModule.java
+@@ -120,6 +120,7 @@ public class RNAppAuthModule extends ReactContextBaseJavaModule implements Activ
+                     fetchConfigurationLatch.countDown();
+                 } catch (Exception e) {
+                     promise.reject("configuration_error", "Failed to convert serviceConfiguration", e);
++                    fetchConfigurationLatch.countDown();
+                 }
+             } else if (!hasServiceConfiguration(issuer)) {
+                 final Uri issuerUri = Uri.parse(issuer);
+@@ -132,6 +133,7 @@ public class RNAppAuthModule extends ReactContextBaseJavaModule implements Activ
+                                 if (ex != null) {
+                                     promise.reject("service_configuration_fetch_error", "Failed to fetch configuration",
+                                             ex);
++                                    fetchConfigurationLatch.countDown();
+                                     return;
+                                 }
+                                 setServiceConfiguration(issuer, fetchedConfiguration);

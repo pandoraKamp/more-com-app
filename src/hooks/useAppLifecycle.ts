@@ -7,6 +7,7 @@ import { useAuthStore, useEventStore, useUserStore } from '@store';
 import { setRefreshing, setRefreshPromise, isCurrentlyRefreshing } from '@api/tokenRefreshManager';
 import { isTokenExpired, shouldRefreshData, markDataRefreshed } from '../helpers/appHelpers';
 import { logLifecycleEvent } from '../helpers/breadcrumbs';
+import { getOnlineState } from '../helpers/networkState';
 
 const TOKEN_REFRESH_DEBOUNCE = 1000;
 const DATA_REFETCH_DEBOUNCE = 3000;
@@ -53,14 +54,18 @@ export default function useAppLifecycle() {
     refetchAllData();
   };
 
-  // Token refresh when the app comes back online
+  // Token + data refresh on offline → online only; launch and unknown states never refetch
   useEffect(() => {
-    let isInitialMount = true;
+    let wasOnline: boolean | null = null;
 
     const unsubscribe = NetInfo.addEventListener(async (state) => {
-      if (isInitialMount) { isInitialMount = false; return; }
-      const hasConnection = !!state.isConnected && state.isInternetReachable !== false;
-      if (hasConnection) {
+      const online = getOnlineState(state);
+      if (online === null) {
+        return;
+      }
+      const reconnected = wasOnline === false && online;
+      wasOnline = online;
+      if (reconnected) {
         await attemptTokenRefresh('network connected');
         attemptDataRefetch('network connected (daily refresh)');
       }
