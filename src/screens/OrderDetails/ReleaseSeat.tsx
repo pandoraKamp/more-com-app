@@ -45,6 +45,11 @@ const ReleaseSeat = ({ onClose }: ReleaseSeatProps) => {
     },
     onError: (err) => {
       console.error('[ReleaseSeat] Error fetching season events:', err);
+      Toast.show({
+        ...OrderDetailsToastTypes[TOAST_TYPES.ERROR],
+        text1: t('Something went wrong'),
+      });
+      onClose();
     },
   });
 
