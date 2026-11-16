@@ -18,6 +18,7 @@ import ReleaseSeatConfirmStep from './ReleaseSeatConfirmStep';
 import { Theme } from '@theme';
 import { OrderDetailsToastTypes } from '../../constants/toast';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
+import { ORDER_STATUS } from '../../constants/orderDetails';
 
 interface ReleaseSeatProps {
   onClose?: () => void;
@@ -29,7 +30,7 @@ const ReleaseSeat = ({ onClose }: ReleaseSeatProps) => {
   // Fixed height = max sheet size minus actionSheetContainer paddingTop (24)
   const containerHeight = screenHeight * 0.9 - 24;
 
-  const tickets = useOrdersStore()?.orderTickets ?? [];
+  const tickets = (useOrdersStore()?.orderTickets ?? []).filter((t) => t.status !== ORDER_STATUS.CANCELLED);
   const seasonEvents = useOrdersStore()?.seasonEvents ?? [];
   const setSeasonEvents = useOrdersStore()?.setSeasonEvents;
 
