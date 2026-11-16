@@ -68,7 +68,7 @@ const GovBarcode = ({
       backgroundColor: Theme.colors.orange[50],
       extraSpace: 28,
       bottomComponent: (
-        <View style={{ flex: 1, justifyContent: 'center' }}>
+        <View style={styles.govWalletContainer}>
           <WalletButtons
             contentId={contentId ?? ''}
             ticketId={ticketId}
@@ -170,6 +170,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignItems: 'center',
   },
+  govWalletContainer: { flex: 1, justifyContent: 'center', paddingTop: 8 },
   noGovTitle: { paddingTop: 8, height: 68 },
   codeRow: {
     flexDirection: 'row',
