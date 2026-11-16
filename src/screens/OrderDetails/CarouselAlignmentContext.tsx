@@ -32,15 +32,29 @@ export const useCarouselSection = (key: string) => {
 
 export const CarouselIndexProvider = CarouselIndexContext.Provider;
 
-export const useCarouselAlignmentProvider = () => {
+/**
+ * @param resetKey Changes whenever the carousel content changes in a way that can affect layout
+ * (e.g. ticket status after pull-to-refresh). Sections that already have `minHeight` applied
+ * report that stretched height, so old measurements can't shrink on their own. On a new key
+ * all measurements are dropped and the cards must remount (see TicketCarousel) to report their
+ * natural heights again.
+ */
+export const useCarouselAlignmentProvider = (resetKey: string) => {
   const heightsRef = useRef<Record<string, Record<number, number>>>({});
   const [maxHeights, setMaxHeights] = useState<Record<string, number>>({});
+  const [prevResetKey, setPrevResetKey] = useState(resetKey);
+
+  if (prevResetKey !== resetKey) {
+    heightsRef.current = {};
+    setPrevResetKey(resetKey);
+    setMaxHeights({});
+  }
 
   const reportHeight = useCallback((key: string, index: number, height: number) => {
     if (!heightsRef.current[key]) heightsRef.current[key] = {};
     heightsRef.current[key][index] = height;
     const max = Math.max(...Object.values(heightsRef.current[key]));
-    setMaxHeights((prev) => (max > (prev[key] ?? 0) ? { ...prev, [key]: max } : prev));
+    setMaxHeights((prev) => (max !== prev[key] ? { ...prev, [key]: max } : prev));
   }, []);
 
   const getMinHeight = useCallback((key: string) => maxHeights[key], [maxHeights]);
