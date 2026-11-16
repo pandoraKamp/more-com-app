@@ -68,8 +68,7 @@ const GovBarcode = ({
       backgroundColor: Theme.colors.orange[50],
       extraSpace: 28,
       bottomComponent: (
-        <>
-          <Spacer spacing={12} />
+        <View style={{ flex: 1, justifyContent: 'center' }}>
           <WalletButtons
             contentId={contentId ?? ''}
             ticketId={ticketId}
@@ -79,7 +78,7 @@ const GovBarcode = ({
             isGov={true}
             govCode={qrCode}
           />
-        </>
+        </View>
       ),
     },
     [ORDER_STATUS.NO_GOV]: {
@@ -100,7 +99,7 @@ const GovBarcode = ({
       bottomComponent: (
         <>
           <Spacer spacing={8} />
-          <WalletButtons contentId={contentId ?? ''} ticketId={ticketId} status={status} govStatus={status as unknown as typeof ORDER_STATUS} isGov={true} />
+          <WalletButtons contentId={contentId ?? ''} ticketId={ticketId} status={status} isGov={true} />
         </>
       ),
     },
