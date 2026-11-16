@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useT } from '@transifex/react';
-import { Pressable, Platform, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Toast from 'react-native-toast-message';
-import { ScrollView } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
 
 import { useOrdersStore } from '@store';
 import {
@@ -32,6 +32,9 @@ const ExportTickets = ({
   onClose: () => void;
 }) => {
   const t = useT();
+  const { height: screenHeight } = useWindowDimensions();
+  // Bottom sheet caps content at 90% of the screen, minus its 24px top padding
+  const maxContainerHeight = screenHeight * 0.9 - 24;
   const tickets = useOrdersStore()?.orderTickets ?? [];
   const products = useOrdersStore()?.orderProducts ?? [];
   const orderDetails = useOrdersStore()?.orderDetails;
@@ -108,8 +111,8 @@ const ExportTickets = ({
   };
 
   return (
-    <>
-      <ScrollView showsVerticalScrollIndicator={false} stickyHeaderIndices={[0]}>
+    <View style={{ maxHeight: maxContainerHeight }}>
+      <ScrollView showsVerticalScrollIndicator={false} stickyHeaderIndices={[0]} style={styles.scrollView}>
         <View style={styles.stickyHeader}>
           <Text style={styles.semiboldText}>{title}</Text>
           <Spacer spacing={16} />
@@ -168,11 +171,15 @@ const ExportTickets = ({
         )}
         <Spacer spacing={Platform.OS === 'ios' ? 48 : 32} />
       </View>
-    </>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
+  scrollView: {
+    flexGrow: 0,
+    flexShrink: 1,
+  },
   stickyHeader: {
     backgroundColor: Theme.colors.white,
   },
