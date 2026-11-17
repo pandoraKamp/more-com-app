@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { MappedEventContent, MappedEventDate, MappedEventMedia, MappedEventOrganizer } from '../api/getEventDetails';
+import type { MappedEventContent, MappedEventDate, MappedEventMedia, MappedEventOrganizer } from '../mappings/getEventDetails';
 import type { Campaign } from '../types/ticketing';
 
 type EventDetailsStore = {

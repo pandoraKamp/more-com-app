@@ -8,7 +8,7 @@ import Spacer from '@components/Spacer';
 import ButtonPair from '@components/buttons/ButtonPair';
 
 import { Theme } from '@theme';
-import type { MappedEventDate } from '../../../api/getEventDetails';
+import type { MappedEventDate } from '../../../mappings/getEventDetails';
 
 type Props = {
   currentDate: MappedEventDate;

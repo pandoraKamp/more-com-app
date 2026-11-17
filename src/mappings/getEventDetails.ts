@@ -6,7 +6,7 @@
  */
 
 import { Theme } from '@theme';
-import type { EventContent, EventDate, EventMediaItem, EventOrganizer } from './eventDetails';
+import type { EventContent, EventDate, EventMediaItem, EventOrganizer } from '../api/eventDetails';
 
 // ─── Content ──────────────────────────────────────────────────────────────────
 

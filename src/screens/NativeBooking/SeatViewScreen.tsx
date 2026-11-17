@@ -32,7 +32,7 @@ import { getSectionSeats } from '../../api/teller';
 import { validateSeats, reserveSeats } from '../../api/nativeTicketing';
 import { buildSeatGrid, preselectSeats } from '../../utils/tellerParser';
 import type { TicketSeat, SeatGrid, SectionOffer } from '../../types/ticketing';
-import type { MappedEventDate } from '../../api/getEventDetails';
+import type { MappedEventDate } from '../../mappings/getEventDetails';
 import { RESERVATION_ROUTES } from '../../constants/routes';
 import NativeBookingHeader from './components/NativeBookingHeader';
 

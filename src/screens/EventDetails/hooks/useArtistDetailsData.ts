@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { useUserStore } from '@store';
-import { mapArtist, mapArtistEventGroups, MappedArtist, MappedArtistEventGroup } from '../../../api/getArtistDetails';
+import { mapArtist, mapArtistEventGroups, MappedArtist, MappedArtistEventGroup } from '../../../mappings/getArtistDetails';
 import { fetchArtistDetails } from '@api';
 import { fetchArtistEventGroups } from '../../../api/artist';
 

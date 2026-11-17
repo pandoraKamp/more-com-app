@@ -5,7 +5,7 @@ import dayjs from 'dayjs';
 import { useT } from '@transifex/react';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
-import { useEventDetailsStore, useReservationStore } from '@store';
+import { useEventDetailsStore, useReservationStore, useUserStore } from '@store';
 
 import { IconButton } from '@components/buttons';
 import Spacer from '@components/Spacer';
@@ -14,7 +14,7 @@ import EventUsefulInfoSheet from '../../EventDetails/components/EventUsefulInfoS
 import EventDateSelectionSheet from './EventDateSelectionSheet';
 
 import { Theme } from '@theme';
-import type { MappedEventDate } from '../../../api/getEventDetails';
+import type { MappedEventDate } from '../../../mappings/getEventDetails';
 
 const BONE = Theme.colors.grey[600];
 
@@ -55,11 +55,12 @@ const NativeBookingHeader: React.FC<Props> = ({
   const dates = useEventDetailsStore((state) => state.dates);
   const campaigns = useEventDetailsStore((state) => state.campaigns);
   const coupon = useReservationStore((state) => state.activatedCoupon);
+  const selectedLanguage = useUserStore((state) => state.selectedLanguage.code);
   const showDiscountCode = useMemo(() => campaigns.length > 0 && !coupon, [campaigns, coupon]);
   const showCalendar = useMemo(() => dates.length > 1, [dates]);
   const anim = solid ? ONE : snapAnim ?? ZERO;
   const title = eventTitle || date.venue.name;
-  const subtitle = `${dayjs(date.date).format('D MMM YYYY')}${date.time ? `, ${date.time}` : ''}`;
+  const subtitle = `${dayjs(date.date).locale(selectedLanguage).format('D MMM YYYY')}${date.time ? `, ${date.time}` : ''}`;
 
   // ─── Header container ─────────────────────────────────────────────────────
   // Only horizontal layout + visual properties animate — vertical position is fixed
@@ -246,7 +247,12 @@ const NativeBookingHeader: React.FC<Props> = ({
       ) : null}
 
       <EventUsefulInfoSheet ref={infoSheetRef} />
-      <EventDateSelectionSheet ref={dateSheetRef} currentDate={date} selectedSeatCount={selectedSeatCount} onDateConfirmed={onDateConfirmed ?? (() => {})} />
+      <EventDateSelectionSheet
+        ref={dateSheetRef}
+        currentDate={date}
+        selectedSeatCount={selectedSeatCount}
+        onDateConfirmed={onDateConfirmed ?? (() => {})}
+      />
     </Animated.View>
   );
 };

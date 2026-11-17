@@ -10,7 +10,7 @@ import type { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescrip
 import LinearGradient from 'react-native-linear-gradient';
 
 import { useEventDetailsStore, useUserStore } from '@store';
-import type { MappedEventDate } from '../../../api/getEventDetails';
+import type { MappedEventDate } from '../../../mappings/getEventDetails';
 
 import { BottomSheetRef } from '@components/BottomSheet';
 import Spacer from '@components/Spacer';
@@ -190,9 +190,9 @@ const styles = StyleSheet.create({
   },
   gradient: {
     position: 'absolute',
-    top: 0,
     left: 0,
     right: 0,
+    bottom: 0,
     height: Platform.OS === 'ios' ? 222 : 110,
   },
   bannerTitle: {

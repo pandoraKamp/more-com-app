@@ -1,5 +1,5 @@
 import Config from 'react-native-config';
-import type { ArtistResponse, ArtistEventGroupResponse } from './artist';
+import type { ArtistResponse, ArtistEventGroupResponse } from '../api/artist';
 
 export interface MappedArtist {
   nodeId: number;

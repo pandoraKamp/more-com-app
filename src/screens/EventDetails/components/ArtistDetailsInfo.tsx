@@ -8,7 +8,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useT } from '@transifex/react';
 
-import type { MappedArtist, MappedArtistEventGroup } from '../../../api/getArtistDetails';
+import type { MappedArtist, MappedArtistEventGroup } from '../../../mappings/getArtistDetails';
 
 import Spacer from '@components/Spacer';
 

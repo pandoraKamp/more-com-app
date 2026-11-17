@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 
 import { useEventStore, useEventDetailsStore } from '@store';
 import { fetchEventContent, fetchEventDates, fetchEventMedia, fetchEventProducers } from '@api';
-import { mapEventContent, mapEventDates, mapEventMedia, mapEventOrganizers } from '../../../api/getEventDetails';
+import { mapEventContent, mapEventDates, mapEventMedia, mapEventOrganizers } from '../../../mappings/getEventDetails';
 
 const useEventDetailsData = () => {
   const { selectedEventGroupCode: eventGroupCode } = useEventStore();

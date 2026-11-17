@@ -18,7 +18,6 @@ import type { Floorplan, SeatMapData } from '../types/ticketing';
 import type { SeatOverview } from '../utils/tellerParser';
 
 const TELLER_BASE = 'https://teller.more.com/api';
-const TELLER_WEB_BASE = 'https://teller.viva.gr';
 const DEFAULT_SEAT_SIZE = 10;
 
 // Teller Basic-auth credentials (move to .env as TELLER_USER / TELLER_PASS)
@@ -41,48 +40,6 @@ interface TellerEventDto {
   eventGroupCode?: string;
 }
 
-/** In-memory cache: numeric eventId → GUID. Populated on first call. */
-const guidByEventId = new Map<number, string>();
-let eventListFetched = false;
-
-/** Fetch and cache the full Teller event list (eventId → eventEntityId). */
-async function fetchEventList(): Promise<void> {
-  if (eventListFetched) return;
-  try {
-    const response = await axios.get<TellerEventDto[]>(
-      `${TELLER_WEB_BASE}/web/events/`,
-      { auth: TELLER_AUTH },
-    );
-    for (const ev of response.data ?? []) {
-      if (ev.eventEntityId) guidByEventId.set(ev.eventId, ev.eventEntityId);
-    }
-    eventListFetched = true;
-  } catch {
-    // Silently ignore — resolveEventGuid will retry on next call
-  }
-}
-
-/**
- * Call this once during app initialisation (useInitialize) so the GUID map
- * is warm before the user opens any event.
- */
-export function prefetchTellerEventGuids(): void {
-  fetchEventList(); // fire-and-forget
-}
-
-/**
- * Resolve the Teller/ticketing GUID (eventEntityId) for a numeric eventId.
- *
- * Fetches `GET /web/events/` from teller.viva.gr once per app session and
- * caches the full list. Subsequent calls are instant.
- */
-export async function resolveEventGuid(numericEventId: number | string): Promise<string | null> {
-  const id = Number(numericEventId);
-  if (guidByEventId.has(id)) return guidByEventId.get(id)!;
-  await fetchEventList();
-  return guidByEventId.get(id) ?? null;
-}
-
 // ─── All-seats overview (flat theaters) ──────────────────────────────────────
 
 /**
@@ -100,6 +57,26 @@ export async function getAllSeatsOverview(
       sz: seatSize,
       'av-mode': 'false',
       section: 0,
+      modules: 'maps',
+      id: '1',
+    },
+    responseType: 'text',
+  });
+  return parseAllSeatsOverview(response.data);
+}
+
+export async function getSectionSeatsOverview(
+  eventGuid: string,
+  sectionCode: number,
+  seatSize: number = DEFAULT_SEAT_SIZE,
+): Promise<SeatOverview> {
+  const response = await tellerClient.get<string>('/modules/data.ashx', {
+    params: {
+      event: eventGuid,
+      in: 'true',
+      sz: seatSize,
+      'av-mode': 'false',
+      section: sectionCode,
       modules: 'maps',
       id: '1',
     },

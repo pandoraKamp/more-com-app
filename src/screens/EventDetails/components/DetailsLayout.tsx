@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 
 import EventDatesPanel from '@screens/NativeBooking/EventDatesPanel';
 import EventDetailsButton from './EventDetailsButton';
-import type { MappedEventDate } from '../../../api/getEventDetails';
+import type { MappedEventDate } from '../../../mappings/getEventDetails';
 
 export type DetailsLayoutProps = {
   scrollRef: React.RefObject<ScrollView | null>;

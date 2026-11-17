@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheetModal, BottomSheetBackdrop, BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import dayjs from 'dayjs';
 
-import type { MappedEventDate } from '../../api/getEventDetails';
+import type { MappedEventDate } from '../../mappings/getEventDetails';
 import { useEventDetailsStore, useUserStore } from '@store';
 
 import EventDatesPanel from './EventDatesPanel';
