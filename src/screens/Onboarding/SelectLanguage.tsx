@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, Platform, View, TouchableOpacity } from 'react-native';
 import { BottomSheetFlatList as FlatList } from '@gorhom/bottom-sheet';
 import { useT } from '@transifex/react';
@@ -22,8 +22,21 @@ const SelectLanguage = () => {
   const selectedLanguage = useUserStore((state) => state.selectedLanguage);
   const setSelectedLanguage = useUserStore((state) => state.setSelectedLanguage);
   const setHasSelectedLanguage = useUserStore((state) => state.setHasSelectedLanguage);
-  const [selectedLanguageLocal, setSelectedLanguageLocal] = useState(selectedLanguage);
+  // The tapped language is applied to tx immediately but only persisted to the store on Save.
+  // If this component remounts before Save (e.g. NoInternetScreen replaces the tree while offline),
+  // seed from tx's current locale so the checkmark matches the language the app is actually showing.
+  const [selectedLanguageLocal, setSelectedLanguageLocal] = useState<ILanguage>(() => {
+    const currentCode = tx.getCurrentLocale();
+    return currentCode && currentCode !== selectedLanguage.code
+      ? { ...selectedLanguage, code: currentCode }
+      : selectedLanguage;
+  });
 
+  // Once languages are available, replace the seeded value with the full language object.
+  useEffect(() => {
+    const match = languages.find((lang) => lang.code === selectedLanguageLocal.code);
+    if (match && match !== selectedLanguageLocal) setSelectedLanguageLocal(match);
+  }, [languages]);
 
   const handleOnLanguagePress = async (item: ILanguage) => {
     if (item.code === selectedLanguageLocal.code) return;
