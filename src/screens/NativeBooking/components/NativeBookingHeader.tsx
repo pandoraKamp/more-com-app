@@ -32,7 +32,7 @@ type Props = {
   selectedSeatCount?: number;
 };
 
-// Fallback so interpolations work even without snapAnim (e.g. SeatViewScreen)
+// Fallback so interpolations work even without snapAnim
 const ZERO = new Animated.Value(0);
 const ONE = new Animated.Value(1);
 

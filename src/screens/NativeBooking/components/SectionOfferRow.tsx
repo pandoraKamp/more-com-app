@@ -3,11 +3,12 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useT } from '@transifex/react';
 import { useReservationStore } from '@store';
 
-import { Theme } from '@theme';
+import OfferThumbnail from './OfferThumbnail';
+
 import { THUMB_SIZE } from '../helpers/floorplanHelper';
 import type { Floorplan, SectionOffer } from '../../../types/ticketing';
 import type { SeatOverview } from '../../../utils/tellerParser';
-import OfferThumbnail from './OfferThumbnail';
+import { Theme } from '@theme';
 
 type OfferRowProps = {
   offer: SectionOffer;

@@ -1,14 +1,17 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useT } from '@transifex/react';
 
-import { Theme } from '@theme';
 import Stepper from '@components/Stepper';
-import type { SectionOffer } from '../../../types/ticketing';
-import type { OverviewSeat } from '../../../utils/tellerParser';
 import Divider from '@components/Divider';
 import SecondaryButton from '@components/buttons/SecondaryButton';
 import Spacer from '@components/Spacer';
+import { MoreIcons } from '@components/icons';
+import PricezoneSheet, { type PricezoneSheetRef } from './PricezoneSheet';
+
+import { Theme } from '@theme';
+import type { OverviewSeat } from '../../../utils/tellerParser';
+import type { SectionOffer } from '../../../types/ticketing';
 
 type Props = {
   offer: SectionOffer;
@@ -19,12 +22,16 @@ type Props = {
   /** Selected seats belonging to this zone */
   selectedZoneSeats: OverviewSeat[];
   collapsed: boolean;
+  hasTwoLevelFloorplan: boolean;
   onExpand: () => void;
   onQuantityChange: (q: number) => void;
   onSelectSeats: () => void;
   /** Called when the user wants to go back to the stepper */
   onClearZoneSeats: () => void;
   onLayout: (h: number) => void;
+  /** All offers sharing the same section — enables pricezone switching */
+  allOffersForSection: SectionOffer[];
+  onChangePricezone: (offer: SectionOffer) => void;
 };
 
 const SectionDetailView: React.FC<Props> = ({
@@ -39,10 +46,16 @@ const SectionDetailView: React.FC<Props> = ({
   onQuantityChange,
   onSelectSeats,
   onLayout,
+  allOffersForSection,
+  onChangePricezone,
+  hasTwoLevelFloorplan
 }) => {
   const t = useT();
   const [showStepper, setShowStepper] = useState(false);
   const hasSelection = selectedZoneSeats.length > 0 && !showStepper;
+  const pricezoneSheetRef = useRef<PricezoneSheetRef>(null);
+
+  const hasMultipleZones = allOffersForSection.length > 1;
 
   const selectedSeats = useMemo(() => {
     const byRow = new Map<string, string[]>();
@@ -71,54 +84,86 @@ const SectionDetailView: React.FC<Props> = ({
   }
 
   return (
-    <View
-      style={[styles.detailContainer, { paddingBottom: cartSheetH + 16 }]}
-      onLayout={(e) => onLayout(e.nativeEvent.layout.height + 20)}
-    >
-      <View style={styles.detailHeader}>
-        <View style={[styles.detailZoneBar, { backgroundColor: offer.zone.colorHex }]} />
-        <Text style={styles.detailZoneName}>{offer.zone.name}</Text>
-        <Text style={styles.detailZonePrice}>{offer.zone.priceRange}</Text>
-      </View>
-      <Spacer spacing={16} />
-      <Divider color={Theme.colors.grey[600]} />
-
-      {hasSelection ? (
-        /* ── Summary view ── */
-        <View style={styles.summaryRow}>
-          <View style={styles.summaryInfo}>
-            <Text style={styles.summaryLabel}>{t('Selected seats')}</Text>
-            <Text style={styles.summarySeats}>{selectedSeats}</Text>
-          </View>
-          <TouchableOpacity onPress={() => setShowStepper(true)} disabled={reserving} activeOpacity={0.7}>
-            <Text style={styles.addSeatsBtnText}>{t('Select seats')}</Text>
+    <>
+      <View
+        style={[styles.detailContainer, { paddingBottom: cartSheetH + 16 }]}
+        onLayout={(e) => onLayout(e.nativeEvent.layout.height + 20)}
+      >
+        {hasTwoLevelFloorplan && hasMultipleZones ? (
+          <TouchableOpacity
+            style={styles.pricezoneRow}
+            onPress={() => pricezoneSheetRef.current?.show()}
+            activeOpacity={0.7}
+          >
+            <View style={[styles.row, { flex: 1 }]}>
+              <View style={[styles.detailZoneBar, { backgroundColor: offer.zone.colorHex }]} />
+              <Spacer spacing={10} horizontal />
+              <Text style={styles.detailZoneName}>{offer.zone.name}</Text>
+              <Spacer spacing={10} horizontal />
+              <Text style={styles.detailZonePrice}>{offer.zone.priceRange}</Text>
+            </View>
+            <MoreIcons name="chevron-down" size={24} color={Theme.colors.darkBlue[900]} />
           </TouchableOpacity>
-        </View>
-      ) : (
-        /* ── Stepper view ── */
-        <>
-          <View style={styles.stepperRow}>
-            <Text style={styles.stepperLabel}>{t('How many seats?')}</Text>
-            <Stepper
-              value={quantity}
-              min={1}
-              max={maxQty}
-              onDecrement={() => onQuantityChange(Math.max(1, quantity - 1))}
-              onIncrement={() => onQuantityChange(Math.min(maxQty, quantity + 1))}
-            />
+        ) : (
+          <View style={styles.detailHeader}>
+            <View style={[styles.detailZoneBar, { backgroundColor: offer.zone.colorHex }]} />
+            <Text style={styles.detailZoneName}>{offer.zone.name}</Text>
+            <Text style={styles.detailZonePrice}>{offer.zone.priceRange}</Text>
           </View>
-          <SecondaryButton
-            onPress={() => {
-              onSelectSeats();
-              setShowStepper(false);
-            }}
-            isDisabled={reserving}
-            label={t('Select seats')}
-            outline
-          />
-        </>
-      )}
-    </View>
+        )}
+
+        <Spacer spacing={16} />
+        <Divider color={Theme.colors.grey[600]} />
+
+        {hasSelection ? (
+          /* ── Summary view ── */
+          <View style={styles.summaryRow}>
+            <View style={styles.summaryInfo}>
+              <Text style={styles.summaryLabel}>{t('Selected seats')}</Text>
+              <Text style={styles.summarySeats}>{selectedSeats}</Text>
+            </View>
+            <TouchableOpacity onPress={() => setShowStepper(true)} disabled={reserving} activeOpacity={0.7}>
+              <Text style={styles.addSeatsBtnText}>{t('Select seats')}</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          /* ── Stepper view ── */
+          <>
+            <View style={styles.stepperRow}>
+              <Text style={styles.stepperLabel}>{t('How many seats?')}</Text>
+              <Stepper
+                value={quantity}
+                min={1}
+                max={maxQty}
+                onDecrement={() => onQuantityChange(Math.max(1, quantity - 1))}
+                onIncrement={() => onQuantityChange(Math.min(maxQty, quantity + 1))}
+              />
+            </View>
+            <SecondaryButton
+              onPress={() => {
+                onSelectSeats();
+                setShowStepper(false);
+              }}
+              isDisabled={reserving}
+              label={t('Select seats')}
+              outline
+            />
+          </>
+        )}
+      </View>
+
+      {hasMultipleZones ? (
+        <PricezoneSheet
+          ref={pricezoneSheetRef}
+          offers={allOffersForSection}
+          selectedOffer={offer}
+          onSelect={(o) => {
+            onChangePricezone(o);
+            pricezoneSheetRef.current?.hide();
+          }}
+        />
+      ) : null}
+    </>
   );
 };
 
@@ -132,9 +177,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
-  detailZoneBar: { width: 4, height: 28, borderRadius: 2 },
+  detailZoneBar: { width: 6, height: 28, borderRadius: 2 },
   detailZoneName: {
-    flex: 1,
     fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.extrabold,
     color: TEXT_PRIMARY,
@@ -144,8 +188,20 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.extrabold,
     color: TEXT_PRIMARY,
   },
-
-  // ── Summary ──────────────────────────────────────────────────────────────────
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  pricezoneRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderColor: Theme.colors.grey[600],
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
   summaryRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',

@@ -34,19 +34,24 @@ export type GridLayout = {
 };
 
 export function computeGridLayout(seatOverview: SeatOverview, maxHeight?: number): GridLayout | null {
-  const { rowCount, columnCount, stageStartRow } = seatOverview;
+  const { rowCount, columnCount, stageStartRow, stagePosition } = seatOverview;
   if (rowCount === 0 || columnCount === 0) return null;
 
   const gridW = columnCount * STEP;
   const gridH = (rowCount - 1) * STEP + DOT;
-  const FALLBACK_BAR_H = 30;
+  const FALLBACK_BAR = 30;
+  const isSideStage = stageStartRow == null && (stagePosition === 'left' || stagePosition === 'right');
+  const isTopBottomStage = stageStartRow == null && !isSideStage;
+
+  // For side stages reserve width, for top/bottom reserve height
+  const effectiveMaxW = isSideStage ? FLOORPLAN_WIDTH - FALLBACK_BAR : FLOORPLAN_WIDTH;
   const effectiveMaxH = maxHeight != null
-    ? maxHeight - (stageStartRow == null ? FALLBACK_BAR_H : 0)
+    ? maxHeight - (isTopBottomStage ? FALLBACK_BAR : 0)
     : Infinity;
-  const scale = Math.min(1, FLOORPLAN_WIDTH / gridW, effectiveMaxH / gridH);
+  const scale = Math.min(1, effectiveMaxW / gridW, effectiveMaxH / gridH);
   const svgW = gridW * scale;
   const svgH = gridH * scale;
-  const containerHeight = stageStartRow == null ? svgH + FALLBACK_BAR_H : svgH;
+  const containerHeight = isTopBottomStage ? svgH + FALLBACK_BAR : svgH;
 
   return { gridW, gridH, svgW, svgH, scale, containerHeight };
 }
@@ -83,8 +88,10 @@ export function computeFloorplanDimensions(imageSize: { width: number; height: n
   const cap = maxHeight ?? MAX_FLOORPLAN_HEIGHT;
   const height = Math.min(naturalHeight, cap);
   const scale = height / imageSize.height;
+  const width = imageSize.width * scale;
   return {
     height,
+    width,
     scaleX: scale,
     scaleY: scale,
   };

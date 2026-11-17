@@ -17,25 +17,36 @@ type ThumbProps = {
 };
 
 const OfferThumbnail: React.FC<ThumbProps> = ({ offer, floorplan, seatOverview, imageSize, floorplanImageUrl }) => {
-  if (floorplan && imageSize) {
-    const { scale, dx, dy } = computeThumbScale(imageSize);
+  const resolvedImageUrl = floorplanImageUrl ?? floorplan?.imageUrl ?? null;
+  if (floorplan && imageSize && resolvedImageUrl) {
+    const { scale } = computeThumbScale(imageSize);
+    const imgW = imageSize.width * scale;
+    const imgH = imageSize.height * scale;
     return (
       <View style={styles.thumb}>
-        <Svg width={THUMB_SIZE} height={THUMB_SIZE} style={StyleSheet.absoluteFill}>
-          {floorplan.sections.map((sec) => {
-            const isActive = sec.sectionCode === offer.section.sectionCode;
-            const points = sec.points.map((p) => `${p.x * scale + dx},${p.y * scale + dy}`).join(' ');
-            return (
-              <Polygon
-                key={sec.sectionCode}
-                points={points}
-                fill={isActive ? offer.zone.colorHex : '#E9EAEE'}
-                stroke="#fff"
-                strokeWidth={0.5}
-              />
-            );
-          })}
-        </Svg>
+        <View style={{ width: imgW, height: imgH }}>
+          <Image
+            source={{ uri: resolvedImageUrl as string }}
+            style={{ width: imgW, height: imgH }}
+            resizeMode="contain"
+          />
+          <Svg width={imgW} height={imgH} style={StyleSheet.absoluteFill}>
+            {floorplan.sections.map((sec) => {
+              const isActive = sec.sectionCode === offer.section.sectionCode;
+              const points = sec.points.map((p) => `${p.x * scale},${p.y * scale}`).join(' ');
+              return (
+                <Polygon
+                  key={sec.sectionCode}
+                  points={points}
+                  fill={isActive ? offer.zone.colorHex : Theme.colors.grey[200]}
+                  fillOpacity={isActive ? 0.5 : 0.6}
+                  stroke={isActive ? '#FFFFFF' : 'transparent'}
+                  strokeWidth={0.5}
+                />
+              );
+            })}
+          </Svg>
+        </View>
       </View>
     );
   }
@@ -109,6 +120,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 4,
     flexShrink: 0,
+    overflow: 'hidden',
   },
 });
 

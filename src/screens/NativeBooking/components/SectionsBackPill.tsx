@@ -8,18 +8,20 @@ import { Theme } from '@theme';
 type Props = {
   detailNaturalH: number | undefined;
   onPress: () => void;
+  label?: string;
+  iconName?: string;
 };
 
 const TEXT_PRIMARY = Theme.colors.darkBlue[900];
 
-const SectionsBackPill: React.FC<Props> = ({ detailNaturalH, onPress }) => {
+const SectionsBackPill: React.FC<Props> = ({ detailNaturalH, onPress, label, iconName = 'list' }) => {
   const t = useT();
 
   return (
     <View style={[styles.wrap, { bottom: (detailNaturalH ?? 0) + 12 }]} pointerEvents="box-none">
       <TouchableOpacity style={styles.pill} onPress={onPress} activeOpacity={0.85}>
-        <Text style={styles.pillText}>{t('Sections')}</Text>
-        <MoreIcons name={'list'} size={24} color={TEXT_PRIMARY} />
+        <Text style={styles.pillText}>{label ?? t('Sections')}</Text>
+        <MoreIcons name={iconName} size={24} color={TEXT_PRIMARY} />
       </TouchableOpacity>
     </View>
   );

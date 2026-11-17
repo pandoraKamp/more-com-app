@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { View, StyleSheet, Animated as RNAnimated } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useT } from '@transifex/react';
 
 import type { SeatOverview } from '../../../utils/tellerParser';
 import { useSectionPickerState } from '../helpers/useSectionPickerState';
@@ -13,6 +14,7 @@ import SectionOfferRow from './SectionOfferRow';
 import SectionDetailView from './SectionDetailView';
 import DrawerHeader from './DrawerHeader';
 import SectionsBackPill from './SectionsBackPill';
+import FloorplanThumbnail from './FloorplanThumbnail';
 import { IconButton } from '@components/buttons';
 
 import type { EventAvailability, Floorplan, SectionOffer } from '../../../types/ticketing';
@@ -41,6 +43,10 @@ type Props = {
   onSubmitOverview: () => void;
   onDiscountOverridesChange: (overrides: Record<number, import('../../../types/ticketing').Discount>) => void;
   reserving: boolean;
+  initialSelectedOffer?: SectionOffer;
+  onSelectedOfferChange?: (offer: SectionOffer | null) => void;
+  /** When provided, overrides the back-pill press handler (label/icon still controlled by hasTwoLevelFloorplan) */
+  onSectionsBack?: () => void;
 };
 
 const SectionPicker: React.FC<Props> = ({
@@ -66,7 +72,11 @@ const SectionPicker: React.FC<Props> = ({
   onSubmitOverview,
   onDiscountOverridesChange,
   reserving,
+  initialSelectedOffer,
+  onSelectedOfferChange,
+  onSectionsBack,
 }) => {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const currencySymbol = availability.currencySymbol ?? '€';
 
@@ -105,12 +115,17 @@ const SectionPicker: React.FC<Props> = ({
   } = useSectionPickerState({
     availability,
     offers,
+    floorplanOffers,
     seatOverview,
     selectedSeatIds,
     setSelectedSeatIds,
     insetBottom: insets.bottom,
     onDiscountOverridesChange,
+    initialSelectedOffer,
+    onSelectedOfferChange,
   });
+
+  // Let SectionPickerScreen call handleSelectOffer directly (for 2-level inline section tap)
 
   const [isGridZoomed, setIsGridZoomed] = useState(false);
   const resetGridZoomRef = useRef<(() => void) | null>(null);
@@ -129,6 +144,11 @@ const SectionPicker: React.FC<Props> = ({
     contentAreaHeight > 0 && headerHeight > 0
       ? contentAreaHeight - headerHeight - MIN_DRAWER_H - 24 - FLOORPLAN_V_PADDING
       : undefined;
+
+  const allOffersForSection = selectedOffer
+    ? floorplanOffers.filter((o) => o.section.sectionCode === selectedOffer.section.sectionCode)
+    : [];
+
 
   const [listNaturalH, setListNaturalH] = useState<number | undefined>(undefined);
   const [drawerHeaderH, setDrawerHeaderH] = useState<number | undefined>(undefined);
@@ -161,6 +181,7 @@ const SectionPicker: React.FC<Props> = ({
       <View style={styles.floorplanClip}>
         <RNAnimated.View
           style={{
+            overflow: 'visible',
             transform: [
               {
                 translateY: RNAnimated.add(
@@ -175,11 +196,11 @@ const SectionPicker: React.FC<Props> = ({
           }}
         >
           <FloorplanView
-            floorplan={floorplan}
+            floorplan={hasTwoLevelFloorplan && selectedOffer ? null : floorplan}
             seatOverview={seatOverview}
             availability={availability}
-            imageSize={imageSize}
-            floorplanImageUrl={floorplanImageUrl}
+            imageSize={hasTwoLevelFloorplan && selectedOffer ? null : imageSize}
+            floorplanImageUrl={hasTwoLevelFloorplan && selectedOffer ? null : floorplanImageUrl}
             offers={floorplanOffers}
             eligibleCodes={eligibleCodes}
             selectedSeatIds={selectedSeatIds}
@@ -239,6 +260,9 @@ const SectionPicker: React.FC<Props> = ({
               onSelectSeats={handleSelectSeats}
               onClearZoneSeats={handleClearZoneSeats}
               onLayout={(h) => setDetailNaturalH(h)}
+              allOffersForSection={allOffersForSection}
+              onChangePricezone={handleSelectOffer}
+              hasTwoLevelFloorplan={hasTwoLevelFloorplan}
             />
           )
         ) : (
@@ -254,20 +278,40 @@ const SectionPicker: React.FC<Props> = ({
                 seatOverview={seatOverview}
                 imageSize={imageSize}
                 floorplanImageUrl={floorplanImageUrl}
-                onPress={() => handleSelectOffer(offer)}
+                onPress={() => (floorplan || !offer.zoneSection.hasNumberedSeats) ? onOfferTap(offer) : handleSelectOffer(offer)}
               />
             ))}
           </View>
         )}
       </SnapDrawer>
 
-      {/* Floating "Sections" back pill */}
-      {selectedOffer ? <SectionsBackPill detailNaturalH={detailNaturalH} onPress={handleBackToSections} /> : null}
+      {/* Floating "Sections" / "Map" back pill */}
+      {selectedOffer ? (
+        <SectionsBackPill
+          detailNaturalH={detailNaturalH}
+          onPress={onSectionsBack ?? handleBackToSections}
+          label={onSectionsBack ?? hasTwoLevelFloorplan ? t('Map') : undefined}
+          iconName={onSectionsBack ?? hasTwoLevelFloorplan ? 'map' : undefined}
+        />
+      ) : null}
 
       {/* Reset zoom button — floats above CartBottomSheet when grid is zoomed */}
       {isGridZoomed ? (
         <RNAnimated.View style={[styles.resetZoomBtn, { bottom: RNAnimated.add(drawerHeightAnim, 16) }]}>
           <IconButton name="reset" color={Theme.colors.darkBlue[900]} size={24} onPress={() => resetGridZoomRef.current?.()} />
+        </RNAnimated.View>
+      ) : null}
+
+      {/* Mini-map thumbnail — 2-level only, shown once a section is chosen */}
+      {hasTwoLevelFloorplan && selectedOffer && floorplan && imageSize && !isCartOpen ? (
+        <RNAnimated.View style={[styles.thumbnailWrap, { bottom: RNAnimated.add(drawerHeightAnim, 16) }]}>
+          <FloorplanThumbnail
+            floorplan={floorplan}
+            imageUrl={floorplan.imageUrl}
+            imageSize={imageSize}
+            selectedSectionCode={selectedOffer.section.sectionCode}
+            offers={floorplanOffers}
+          />
         </RNAnimated.View>
       ) : null}
 
@@ -292,7 +336,7 @@ const SectionPicker: React.FC<Props> = ({
         visible={isCartOpen}
         cartSheetH={cartSheetH}
         seats={cartSeats}
-        offers={offers}
+        offers={floorplanOffers}
         currencySymbol={currencySymbol}
         onClose={handleCloseCart}
         onRemoveSeat={handleRemoveSeat}
@@ -307,7 +351,12 @@ const SectionPicker: React.FC<Props> = ({
 const styles = StyleSheet.create({
   root: { flex: 1 },
   cartSheetWrap: { position: 'absolute', bottom: 0, left: 0, right: 0 },
-  floorplanClip: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
+  floorplanClip: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, overflow: 'visible' },
+  thumbnailWrap: {
+    position: 'absolute',
+    right: 16,
+    zIndex: 10,
+  },
   resetZoomBtn: {
     position: 'absolute',
     left: 16,

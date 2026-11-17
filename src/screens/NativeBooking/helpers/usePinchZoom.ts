@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Gesture } from 'react-native-gesture-handler';
-import { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+// eslint-disable-next-line deprecation/deprecation
+import { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 const MIN_SCALE = 1;
 const MAX_SCALE = 4;
@@ -20,6 +21,7 @@ export const usePinchZoom = ({ contentW, contentH }: Options) => {
   const [isZoomed, setIsZoomed] = useState(false);
 
   const clamp = (tx: number, ty: number, s: number) => {
+    'worklet';
     const maxX = (contentW * (s - 1)) / 2;
     const maxY = (contentH * (s - 1)) / 2;
     return {
@@ -29,11 +31,13 @@ export const usePinchZoom = ({ contentW, contentH }: Options) => {
   };
 
   const pinchGesture = Gesture.Pinch()
-    .runOnJS(true)
     .onUpdate((e) => {
+      'worklet';
       zoomScale.value = Math.min(MAX_SCALE, Math.max(MIN_SCALE, savedScale.value * e.scale));
+
     })
     .onEnd(() => {
+      'worklet';
       savedScale.value = zoomScale.value;
       if (zoomScale.value <= 1.05) {
         zoomScale.value = withTiming(1, { duration: 200 });
@@ -42,21 +46,23 @@ export const usePinchZoom = ({ contentW, contentH }: Options) => {
         savedScale.value = 1;
         savedX.value = 0;
         savedY.value = 0;
-        setIsZoomed(false);
+        runOnJS(setIsZoomed)(false);
       } else {
-        setIsZoomed(true);
+        runOnJS(setIsZoomed)(true);
       }
     });
 
   const panGesture = Gesture.Pan()
-    .runOnJS(true)
+    .minDistance(10)
     .onUpdate((e) => {
+      'worklet';
       if (savedScale.value <= 1) return;
       const clamped = clamp(savedX.value + e.translationX, savedY.value + e.translationY, savedScale.value);
       translateX.value = clamped.x;
       translateY.value = clamped.y;
     })
     .onEnd((e) => {
+      'worklet';
       if (savedScale.value <= 1) return;
       const clamped = clamp(savedX.value + e.translationX, savedY.value + e.translationY, savedScale.value);
       savedX.value = clamped.x;

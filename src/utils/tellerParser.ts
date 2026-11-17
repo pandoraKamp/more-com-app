@@ -164,10 +164,11 @@ function parseSectionsMeta(
 
 function stagePositionFromCode(code: string | undefined): StagePosition {
   switch ((code ?? '').toLowerCase()) {
-    case 'bottom': return 'bottom';
-    case 'left':   return 'left';
-    case 'right':  return 'right';
-    default:       return 'top';
+    case 'b': case 'bottom': return 'bottom';
+    case 'l': case 'left':   return 'left';
+    case 'r': case 'right':  return 'right';
+    case 't': case 'top':    return 'top';
+    default:                  return 'top';
   }
 }
 
@@ -297,6 +298,8 @@ export interface SeatOverview {
   stageText?: string;
   /** First rowIndex that belongs to on-stage seats; null if none. */
   stageStartRow: number | null;
+  /** Where the stage/court is relative to the seating area. */
+  stagePosition: StagePosition;
 }
 
 /**
@@ -366,7 +369,12 @@ export function parseAllSeatsOverview(scriptBody: string): SeatOverview {
   const stageRows = seats.filter((s) => s.isOnStage).map((s) => s.rowIndex);
   const stageStartRow = stageRows.length > 0 ? Math.min(...stageRows) : null;
 
-  return { seats, rowCount, columnCount, stageText, stageStartRow };
+  // Derive stagePosition from sections metadata if present
+  const sectionsMeta = parseSectionsMeta(data.sections);
+  const firstMeta = sectionsMeta.size > 0 ? sectionsMeta.values().next().value : undefined;
+  const stagePosition = stagePositionFromCode(firstMeta?.stagePosition);
+
+  return { seats, rowCount, columnCount, stageText, stageStartRow, stagePosition };
 }
 
 /**
@@ -670,6 +678,58 @@ export function offersForFlatTheater(
     sortByPrice
       ? (a, b) => a.price - b.price || sectionNameComparator(a.zone.name, b.zone.name)
       : (a, b) => sectionNameComparator(a.zone.name, b.zone.name) || a.price - b.price,
+  );
+
+  return offers;
+}
+
+/**
+ * One SectionOffer per floorplan section. For sections that appear in multiple
+ * price zones, picks the cheapest valid zone as representative. The full set
+ * of zones for a section is available via `offersFor` filtered by sectionCode.
+ * Use this for the section list UI. Use `offersFor` for floorplan polygon matching.
+ */
+export function offersPerSection(
+  availability: EventAvailability,
+  floorplanSections: FloorplanSection[],
+  quantity: number,
+  sortByPrice = false,
+): SectionOffer[] {
+  const offers: SectionOffer[] = [];
+
+  for (const section of floorplanSections) {
+    let best: SectionOffer | null = null;
+
+    for (const zone of availability.zones) {
+      const zoneSection = zone.sections.find((zs) => zs.seatTypeId === section.seatTypeId);
+      if (!zoneSection || zoneSection.availableSeats < quantity) continue;
+      const discount = fullPriceDiscountOf(zone, zoneSection);
+      if (
+        !discount ||
+        discount.isSoldOut ||
+        discount.minQuantity > quantity ||
+        (discount.maxQuantity > 0 && discount.maxQuantity < quantity)
+      ) {
+        continue;
+      }
+      const candidate: SectionOffer = {
+        section,
+        zone,
+        zoneSection,
+        discount,
+        key: `section-${section.sectionCode}`,
+        price: discount.price,
+      };
+      if (!best || candidate.price < best.price) best = candidate;
+    }
+
+    if (best) offers.push(best);
+  }
+
+  offers.sort(
+    sortByPrice
+      ? (a, b) => a.price - b.price || sectionNameComparator(a.section.name, b.section.name)
+      : (a, b) => sectionNameComparator(a.section.name, b.section.name) || a.price - b.price,
   );
 
   return offers;

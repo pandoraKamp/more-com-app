@@ -76,7 +76,7 @@ export const PROFILE_ROUTES = {
 export const NATIVE_BOOKING_ROUTES = {
   EVENT_DATES: 'NativeBookingEventDates',
   SECTION_PICKER: 'NativeBookingSectionPicker',
-  SEAT_VIEW: 'NativeBookingSeatView',
+  TWO_LEVEL_SEAT: 'NativeBookingTwoLevelSeat',
   EVENT_DATES_VENUES: 'NativeBookingEventDatesVenues',
   EVENT_DATES_CITIES: 'NativeBookingEventDatesCities',
   EVENT_DATES_LOCATION_SEARCH: 'NativeBookingEventDatesLocationSearch',

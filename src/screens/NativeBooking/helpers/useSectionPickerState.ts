@@ -9,25 +9,32 @@ import type { Discount, EventAvailability, SectionOffer } from '../../../types/t
 type Params = {
   availability: EventAvailability;
   offers: SectionOffer[];
+  /** Every zone x section pair — used for per-seat price/zone lookups. */
+  floorplanOffers: SectionOffer[];
   seatOverview: SeatOverview | null;
   selectedSeatIds: Set<number>;
   setSelectedSeatIds: React.Dispatch<React.SetStateAction<Set<number>>>;
   insetBottom: number;
   onDiscountOverridesChange: (overrides: Record<number, Discount>) => void;
+  initialSelectedOffer?: SectionOffer;
+  onSelectedOfferChange?: (offer: SectionOffer | null) => void;
 };
 
 export const useSectionPickerState = ({
   offers,
+  floorplanOffers,
   seatOverview,
   selectedSeatIds,
   setSelectedSeatIds,
   insetBottom,
   onDiscountOverridesChange,
+  initialSelectedOffer,
+  onSelectedOfferChange,
 }: Params) => {
   const [isCartOpen, setIsCartOpen] = useState(false);
   // seatId → Discount override chosen by user in DiscountSheet
   const [discountOverrides, setDiscountOverrides] = useState<Record<number, Discount>>({});
-  const [selectedOffer, setSelectedOffer] = useState<SectionOffer | null>(null);
+  const [selectedOffer, setSelectedOffer] = useState<SectionOffer | null>(initialSelectedOffer ?? null);
   const [detailNaturalH, setDetailNaturalH] = useState<number | undefined>(undefined);
   const [listCollapsedH, setListCollapsedH] = useState<number | undefined>(undefined);
   const [quantity, setQuantity] = useState(2);
@@ -54,7 +61,7 @@ export const useSectionPickerState = ({
     ? seatOverview.seats
         .filter((s) => selectedSeatIds.has(s.seatId))
         .reduce((sum, s) => {
-          const offer = offers.find((o) => o.zone.id === s.zoneId);
+          const offer = floorplanOffers.find((o) => o.zone.id === s.zoneId);
           const effectiveDiscount = discountOverrides[s.seatId] ?? offer?.discount;
           return sum + (effectiveDiscount?.price ?? 0);
         }, 0)
@@ -148,6 +155,7 @@ export const useSectionPickerState = ({
   const handleSelectOffer = (offer: SectionOffer) => {
     setSelectedOffer(offer);
     setIsDetailCollapsed(false);
+    onSelectedOfferChange?.(offer);
   };
 
   const handleDiscountChange = (seatId: number, discount: Discount) => {

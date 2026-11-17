@@ -1,40 +1,42 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Animated as RNAnimated } from 'react-native';
 import Config from 'react-native-config';
+import { useNavigation } from '@react-navigation/native';
 
-import { useUserStore, useEventDetailsStore, useReservationStore } from '@store';
-import { reserveBestSeats, reserveSeats } from '../../api/nativeTicketing';
+import { useUserStore, useEventDetailsStore, useReservationStore, useSectionPickerStore } from '@store';
 import {
   offersFor,
   offersForFlatTheater,
-  offersPerZone,
+  offersPerSection,
   offersPerZoneFlat,
   eligibleSectionCodes,
 } from '../../utils/tellerParser';
+import type { SectionOffer } from '../../types/ticketing';
 import { useSectionPickerData } from './helpers/useSectionPickerData';
+import { useOfferActions } from './helpers/useOfferActions';
 
 import NativeBookingHeader from './components/NativeBookingHeader';
 import SectionSkeleton from './components/SectionSkeleton';
 import NonNumberedVenue from './components/NonNumberedVenue';
 import SectionPicker from './components/SectionPicker';
 import CouponSheet, { CouponSheetRef } from './components/CouponSheet';
+import NonNumberedSheet from './components/NonNumberedSheet';
 
 import { Theme } from '@theme';
-import type { MappedEventDate } from '../../api/getEventDetails';
-import { RESERVATION_ROUTES, NATIVE_BOOKING_ROUTES } from '../../constants/routes';
-import type { SectionOffer } from '../../types/ticketing';
-import { Discount } from '../../types/ticketing';
+import type { MappedEventDate } from '../../mappings/getEventDetails';
+import { NATIVE_BOOKING_ROUTES } from '../../constants/routes';
 
 type Props = {
-  navigation: any;
   route: { params: { date: MappedEventDate } };
 };
 
 const MAX_QUANTITY_FALLBACK = 10;
 
-const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
+const SectionPickerScreen: React.FC<Props> = ({ route }) => {
   const { date } = route.params;
+  const navigation = useNavigation<any>();
   const eventTitle = useEventDetailsStore((s) => s.content?.title ?? '');
+  const lang = useUserStore((s) => s.selectedLanguage?.code ?? 'el');
 
   const activatedCoupon = useReservationStore((s) => s.activatedCoupon);
   const setActivatedCoupon = useReservationStore((s) => s.setActivatedCoupon);
@@ -53,17 +55,11 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
   } = useSectionPickerData(date, activatedCoupon ?? undefined);
 
   const snapAnim = useRef(new RNAnimated.Value(0)).current;
+  const currentOfferRef = useRef<SectionOffer | null>(null);
   const [contentAreaHeight, setContentAreaHeight] = useState(0);
   const [floorplanRenderedHeight, setFloorplanRenderedHeight] = useState(0);
   const [headerHeight, setHeaderHeight] = useState(0);
   const [sortByPrice, setSortByPrice] = useState(false);
-  const [quantities, setQuantities] = useState<Record<string, number>>({});
-  const [reserving, setReserving] = useState(false);
-  const discountOverridesRef = useRef<Record<number, Discount>>({});
-  const handleDiscountOverridesChange = useCallback((overrides: Record<number, Discount>) => {
-    discountOverridesRef.current = overrides;
-  }, []);
-  const lang = useUserStore((s) => s.selectedLanguage?.code ?? 'el');
   const campaigns = useEventDetailsStore((s) => s.campaigns);
   const couponSheetRef = useRef<CouponSheetRef>(null);
   const firstCampaign = campaigns[0] ?? null;
@@ -77,15 +73,13 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
     }
   }, [allZonesLocked, firstCampaign]);
 
-  // One offer per price zone — used for the section list UI
   const offers = useMemo(() => {
     if (!availability) return [];
     return floorplan
-      ? offersPerZone(availability, floorplan.sections, 1, sortByPrice)
+      ? offersPerSection(availability, floorplan.sections, 1, sortByPrice)
       : offersPerZoneFlat(availability, 1, sortByPrice);
   }, [availability, floorplan, sortByPrice]);
 
-  // Full per-(zone × section) list — used only for floorplan polygon matching
   const floorplanOffers = useMemo(() => {
     if (!availability) return [];
     return floorplan
@@ -110,108 +104,22 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
     return `${base}${availability.floorplanImagePath}`;
   }, [availability?.floorplanImagePath]);
 
-  const handleOfferTap = useCallback(
-    async (offer: SectionOffer) => {
-      if (reserving) return;
-      const isNumbered =
-        offer.zoneSection.hasNumberedSeats && !availability?.unnumberedSectionCodes.has(offer.section.sectionCode);
-      if (isNumbered) {
-        navigation.navigate(NATIVE_BOOKING_ROUTES.SEAT_VIEW, {
-          eventId: resolvedGuid,
-          offer,
-          quantity: 1,
-          seatSize: availability?.seatSize ?? 10,
-          date,
-        });
-        return;
-      }
-      setReserving(true);
-      try {
-        const result = await reserveBestSeats(
-          {
-            eventGuid: resolvedGuid,
-            zoneId: offer.zone.id,
-            seatTypeId: offer.zoneSection.seatTypeId,
-            discountId: offer.discount.id,
-            quantity: 1,
-          },
-          lang,
-        );
-        navigation.navigate(RESERVATION_ROUTES.RESERVATION, {
-          reservationId: result.reservationId,
-          sourceStack: 'home',
-        });
-      } catch (e: any) {
-        // error surfaced by parent; no local state here
-      } finally {
-        setReserving(false);
-      }
-    },
-    [availability, resolvedGuid, lang, navigation, reserving, date],
-  );
+  // Sync derived data into the store so useOfferActions can read it without prop drilling
+  const { setSession, quantities, setQuantities } = useSectionPickerStore();
+  useEffect(() => {
+    setSession({ resolvedGuid, availability, seatOverview, floorplanOffers, offers, floorplan, imageSize });
+  }, [resolvedGuid, availability, seatOverview, floorplanOffers, offers, floorplan, imageSize]);
 
-  const handleSubmitOverview = useCallback(async () => {
-    if (reserving || selectedSeatIds.size === 0 || !availability || !seatOverview) return;
-    const firstSeat = seatOverview.seats.find((s) => selectedSeatIds.has(s.seatId));
-    if (!firstSeat) return;
-    const offer = offers.find((o) => o.zone.id === firstSeat.zoneId);
-    if (!offer) return;
-
-    // Build per-seat discount map — each seat uses its override or falls back to zone default
-    const seatDiscounts: Record<number, number> = {};
-    for (const seatId of selectedSeatIds) {
-      const effectiveDiscount = discountOverridesRef.current[seatId] ?? offer.discount;
-      seatDiscounts[seatId] = effectiveDiscount.discountId;
-    }
-
-    setReserving(true);
-    try {
-      const result = await reserveSeats(
-        {
-          eventGuid: resolvedGuid,
-          sectionCode: offer.section.sectionCode,
-          seatTypeId: offer.zoneSection.seatTypeId,
-          zoneId: offer.zone.id,
-          seatDiscounts,
-          quantity: Object.keys(seatDiscounts).length,
-        },
-        lang,
-      );
-      navigation.navigate(RESERVATION_ROUTES.RESERVATION, { reservationId: result.reservationId, sourceStack: 'home' });
-    } catch (e: any) {
-      // handled silently; could add toast
-    } finally {
-      setReserving(false);
-    }
-  }, [reserving, selectedSeatIds, availability, seatOverview, offers, resolvedGuid, lang, navigation]);
-
-  const handleSubmitNonNumbered = useCallback(async () => {
-    if (reserving) return;
-    setReserving(true);
-    try {
-      let firstId: string | null = null;
-      for (const offer of offers) {
-        const qty = quantities[offer.key] ?? 0;
-        if (qty === 0) continue;
-        const result = await reserveBestSeats(
-          {
-            eventGuid: resolvedGuid,
-            zoneId: offer.zone.id,
-            seatTypeId: offer.zoneSection.seatTypeId,
-            discountId: offer.discount.id,
-            quantity: qty,
-          },
-          lang,
-        );
-        if (!firstId) firstId = result.reservationId;
-      }
-      if (firstId) navigation.navigate(RESERVATION_ROUTES.RESERVATION, { reservationId: firstId, sourceStack: 'home' });
-    } catch {
-      // handled silently
-    } finally {
-      setReserving(false);
-    }
-  }, [offers, quantities, reserving, resolvedGuid, lang, navigation]);
+  const {
+    reserving,
+    nonNumberedOffer,
+    setNonNumberedOffer,
+    handleDiscountOverridesChange,
+    handleOfferTap,
+    handleConfirmNonNumbered,
+    handleSubmitOverview,
+    handleSubmitNonNumbered,
+  } = useOfferActions(date);
 
   const rootBg = snapAnim.interpolate({
     inputRange: [0, 1],
@@ -223,7 +131,6 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
       style={[styles.root, { backgroundColor: rootBg }]}
       onLayout={(e) => setContentAreaHeight(e.nativeEvent.layout.height)}
     >
-      {/* Header absolutely on top so floorplan can extend behind it when zoomed */}
       <NativeBookingHeader
         date={date}
         eventTitle={eventTitle}
@@ -237,7 +144,7 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
         loading={loading || allZonesLocked}
       />
       {loading || allZonesLocked ? (
-        <SectionSkeleton />
+        <SectionSkeleton isNonNumbered={isNonNumbered || !date.hasNumberedSeats} />
       ) : error ? (
         <View style={styles.center}>
           <Text style={styles.errorText}>{error}</Text>
@@ -277,11 +184,20 @@ const SectionPickerScreen: React.FC<Props> = ({ navigation, route }) => {
           setSortByPrice={setSortByPrice}
           hasTwoLevelFloorplan={date.hasTwoLevelFloorplan}
           onOfferTap={handleOfferTap}
-          onSubmitOverview={handleSubmitOverview}
+          onSubmitOverview={() => handleSubmitOverview(selectedSeatIds, currentOfferRef.current ?? undefined)}
           onDiscountOverridesChange={handleDiscountOverridesChange}
+          onSelectedOfferChange={(o) => { currentOfferRef.current = o; }}
           reserving={reserving}
         />
       ) : null}
+      <NonNumberedSheet
+        offer={nonNumberedOffer}
+        maxQuantity={maxQuantity}
+        reserving={reserving}
+        currencySymbol={availability?.currencySymbol ?? '€'}
+        onConfirm={handleConfirmNonNumbered}
+        onDismiss={() => setNonNumberedOffer(null)}
+      />
       {firstCampaign ? (
         <CouponSheet
           ref={couponSheetRef}

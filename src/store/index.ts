@@ -5,5 +5,6 @@ import { useUserStore } from './useUserStore';
 import { useNotificationsStore } from './useNotificationsStore';
 import { useReservationStore } from './useReservationStore';
 import { useEventDetailsStore } from './useEventDetailsStore';
+import { useSectionPickerStore } from './useSectionPickerStore';
 
-export { useAuthStore, useEventStore, useUserStore, useOrdersStore, useNotificationsStore, useReservationStore, useEventDetailsStore };
+export { useAuthStore, useEventStore, useUserStore, useOrdersStore, useNotificationsStore, useReservationStore, useEventDetailsStore, useSectionPickerStore };
