@@ -95,7 +95,7 @@ const EventMediaScreen = () => {
 
       <Modal visible={galleryIndex !== null} animationType="fade" statusBarTranslucent>
         <GestureHandlerRootView style={styles.galleryRoot}>
-          <View style={[styles.galleryHeader, { paddingTop: top + 8 }]}>
+          <View style={[styles.galleryHeader, { paddingTop: top + 24 }]}>
             <Text style={styles.galleryCounter}>
               {currentPage + 1} {t('of')} {media.images.length}
             </Text>
@@ -117,7 +117,7 @@ const EventMediaScreen = () => {
             >
               {media.images.map((img, idx) => (
                 <View key={idx} style={{ width, height: containerHeight, justifyContent: 'center', alignItems: 'center' }}>
-                  <Zoomable isDoubleTapEnabled style={{ width: width - 32, height: width - 32 }}>
+                  <Zoomable isDoubleTapEnabled style={{ flex: 0, width: width - 32, height: width - 32 }}>
                     <FastImage
                       source={{ uri: imageUrl(img.url) }}
                       style={{ width: width - 32, height: width - 32, borderRadius: 8 }}
@@ -172,6 +172,11 @@ const styles = StyleSheet.create({
     backgroundColor: Theme.colors.white,
   },
   galleryHeader: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -188,6 +193,7 @@ const styles = StyleSheet.create({
   galleryCloseButton: {
     position: 'absolute',
     right: 16,
+    bottom: 8,
   },
 });
 

@@ -66,24 +66,6 @@ const MediaSection = () => {
       <Pressable style={styles.pressable} onPress={handleShowImages}>
         <MoreIcons name={'show_images'} size={17} />
       </Pressable>
-
-      <Modal visible={galleryIndex !== null} animationType="fade" statusBarTranslucent>
-        <GestureHandlerRootView style={styles.galleryRoot}>
-          <View style={[styles.galleryHeader, { paddingTop: top + 8 }]}>
-            <Text style={styles.galleryCounter}>1 {t('of')} 1</Text>
-            <Pressable style={styles.galleryCloseButton} onPress={() => setGalleryIndex(null)}>
-              <MoreIcons name={'cross'} size={24} />
-            </Pressable>
-          </View>
-          <Zoomable isDoubleTapEnabled style={styles.galleryZoomable}>
-            <FastImage
-              source={{ uri: imageUrl(media.images[0].url) }}
-              style={{ width: width - 32, height: width - 32, borderRadius: 8 }}
-              resizeMode="contain"
-            />
-          </Zoomable>
-        </GestureHandlerRootView>
-      </Modal>
     </View>
   );
 };

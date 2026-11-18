@@ -29,7 +29,7 @@ const EventDatesScreen: React.FC<Props> = ({ navigation }) => {
   const appliedFilters = useEventDetailsStore((s) => s.eventDatesAppliedFilters);
   const setEventDatesAppliedFilters = useEventDetailsStore((s) => s.setEventDatesAppliedFilters);
   const setEventDatesFilterPending = useEventDetailsStore((s) => s.setEventDatesFilterPending);
-  const headerPadding = useMemo(() => (Platform.OS === 'ios' ? insets.top : insets.top + 16), [insets.top]);
+  const headerPadding = useMemo(() => insets.top + 16, [insets.top]);
   const hasMultipleVenues = useMemo(() => {
     const ids = new Set(allDates.map((d) => d.venue.id));
     return ids.size > 1;
@@ -102,7 +102,7 @@ const EventDatesScreen: React.FC<Props> = ({ navigation }) => {
 
   return (
     <View style={[styles.root, { paddingBottom: insets.bottom }]}>
-      <View style={[styles.header, { paddingTop: insets.top + headerPadding }]}>
+      <View style={[styles.header, { paddingTop: headerPadding }]}>
         <IconButton
           name={'chevron-left'}
           onPress={() => navigation.goBack()}

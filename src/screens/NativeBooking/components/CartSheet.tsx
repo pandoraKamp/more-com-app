@@ -294,11 +294,13 @@ const styles = StyleSheet.create({
     color: Theme.colors.grey[600],
   },
   seatRow: {
+    flex: 1,
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
   },
   seatLeft: {
+    flex: 1,
     marginRight: 12,
   },
   seatLabel: {
@@ -315,13 +317,14 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     flexDirection: 'row',
     alignItems: 'center',
-    alignSelf: 'baseline',
+    alignSelf: 'flex-start',
+    maxWidth: '100%',
   },
   discountName: {
+    flexShrink: 1,
     fontSize: Theme.fonts.fontSize.caption,
     fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.darkBlue[900],
-    maxWidth: '80%'
   },
   seatRight: {
     flexDirection: 'row',

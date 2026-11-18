@@ -467,6 +467,7 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.caption,
     fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.darkBlue[900],
+    includeFontPadding: false,
   },
   skeletonTitleBlock: {
     marginLeft: 12,

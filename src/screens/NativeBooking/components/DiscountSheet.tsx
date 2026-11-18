@@ -126,6 +126,7 @@ const styles = StyleSheet.create({
     color: TEXT_PRIMARY,
   },
   row: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -145,6 +146,7 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.normal,
     color: TEXT_PRIMARY,
+    paddingRight: 8,
   },
   soldOut: {
     marginTop: 2,
