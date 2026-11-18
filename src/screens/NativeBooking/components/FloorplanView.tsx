@@ -98,9 +98,10 @@ const FloorplanView: React.FC<Props> = ({
   const { gesture: imageGesture, animStyle: imageAnimStyle, isZoomed: imageZoomed, resetZoom: imageReset } =
     usePinchZoom({ contentW: FLOORPLAN_WIDTH, contentH: floorplanHeight });
 
-  // Pinch zoom for the interactive zone floorplan
+  // Pinch zoom for the interactive zone floorplan. Pan bounds use the width the
+  // image actually renders at (dims.width), which can be narrower than FLOORPLAN_WIDTH.
   const { gesture: floorplanGesture, animStyle: floorplanAnimStyle, isZoomed: floorplanZoomed, resetZoom: floorplanReset } =
-    usePinchZoom({ contentW: FLOORPLAN_WIDTH, contentH: floorplanHeight });
+    usePinchZoom({ contentW: dims?.width ?? FLOORPLAN_WIDTH, contentH: floorplanHeight });
 
   useEffect(() => {
     if (floorplanImageUrl && imageSize && !floorplan) {
@@ -140,7 +141,7 @@ const FloorplanView: React.FC<Props> = ({
             <Reanimated.View style={[{ width: dims.width, height: floorplanHeight }, floorplanAnimStyle]}>
               <Image
                 source={{ uri: floorplan.imageUrl }}
-                style={{ width: dims.width, height: floorplanHeight }}
+                style={[styles.roundedImage, { width: dims.width, height: floorplanHeight }]}
                 resizeMode="contain"
               />
               <Svg style={StyleSheet.absoluteFill} width={dims.width} height={floorplanHeight}>
@@ -225,12 +226,17 @@ const FloorplanView: React.FC<Props> = ({
 
 const styles = StyleSheet.create({
   wrapper: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14, alignItems: 'center' },
+  // No overflow clipping here: the zoomed floorplan must be free to grow past its
+  // resting bounds. Layout stays within FLOORPLAN_WIDTH; only the transform overflows.
   container: {
     width: FLOORPLAN_WIDTH,
-    borderRadius: 8,
-    overflow: 'hidden',
     backgroundColor: 'transparent',
     alignItems: 'center',
+    overflow: 'visible',
+  },
+  // Rounded corners at rest, applied to the image instead of clipping the container.
+  roundedImage: {
+    borderRadius: 8,
   },
 });
 
