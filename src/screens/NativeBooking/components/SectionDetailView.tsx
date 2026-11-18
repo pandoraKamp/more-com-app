@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, type LayoutChangeEvent } from 'react-native';
 import { useT } from '@transifex/react';
 
 import Stepper from '@components/Stepper';
@@ -10,58 +10,62 @@ import { MoreIcons } from '@components/icons';
 import PricezoneSheet, { type PricezoneSheetRef } from './PricezoneSheet';
 
 import { Theme } from '@theme';
-import type { OverviewSeat } from '../../../utils/tellerParser';
-import type { SectionOffer } from '../../../types/ticketing';
+import { useBooking, useEventData } from '../helpers/SectionPickerContext';
+import { useDelayedFlag } from '../helpers/useDelayedFlag';
 
-type Props = {
-  offer: SectionOffer;
-  quantity: number;
-  maxQty: number;
-  cartSheetH: number;
-  reserving: boolean;
-  /** Selected seats belonging to this zone */
-  selectedZoneSeats: OverviewSeat[];
-  collapsed: boolean;
-  hasTwoLevelFloorplan: boolean;
-  onExpand: () => void;
-  onQuantityChange: (q: number) => void;
-  /** `origin` is the button's centre in window coordinates (for the fly-to-bag dot). */
-  onSelectSeats: (origin: { x: number; y: number } | null) => void;
-  /** Called when the user wants to go back to the stepper */
-  onClearZoneSeats: () => void;
-  onLayout: (h: number) => void;
-  /** All offers sharing the same section — enables pricezone switching */
-  allOffersForSection: SectionOffer[];
-  onChangePricezone: (offer: SectionOffer) => void;
-};
+// Covers SnapDrawer.animateTo (150ms): the compact rendering swaps in after it.
+const COLLAPSE_SWAP_MS = 170;
+// Size of the dot flown from the "Select seats" button (px per seat-SVG unit).
+// There's no seat grid to size it from, so it's close to a typical on-screen seat.
+const SELECT_SEATS_DOT_UNIT = 1.5;
 
-const SectionDetailView: React.FC<Props> = ({
-  offer,
-  quantity,
-  maxQty,
-  cartSheetH,
-  reserving,
-  selectedZoneSeats,
-  collapsed,
-  onExpand,
-  onQuantityChange,
-  onSelectSeats,
-  onLayout,
-  allOffersForSection,
-  onChangePricezone,
-  hasTwoLevelFloorplan
-}) => {
+/** The selected section in the drawer: zone, pricezone switcher, quantity and "Select seats". */
+const SectionDetailView: React.FC = () => {
   const t = useT();
+  const { reserving, floorplanOffers, hasTwoLevelFloorplan } = useEventData();
+  const {
+    selectedOffer: offer,
+    quantity,
+    setQuantity,
+    maxQty,
+    cartSheetH,
+    selectedZoneSeats,
+    isDetailCollapsed,
+    handleExpandDetail,
+    handleSelectSeats,
+    handleSelectOffer,
+    handleCollapsedDetailLayout,
+    setDetailNaturalH,
+    flyToBag,
+  } = useBooking();
+
   const [showStepper, setShowStepper] = useState(false);
   const hasSelection = selectedZoneSeats.length > 0 && !showStepper;
   const pricezoneSheetRef = useRef<PricezoneSheetRef>(null);
   const selectSeatsBtnRef = useRef<View>(null);
 
-  // Hands the button's centre to the parent (start of the fly-to-bag dot). Measured
-  // before switching to the summary view, which unmounts the button.
+  // On collapse the full body stays while the drawer shrinks over it, and only
+  // swaps to the compact rendering once that animation is done. Expanding is immediate.
+  const collapsed = useDelayedFlag(isDetailCollapsed, { onDelayMs: COLLAPSE_SWAP_MS });
+
+  // The drawer's resting height follows this view's height.
+  const handleLayout = (e: LayoutChangeEvent) => {
+    const h = e.nativeEvent.layout.height + 20;
+    if (collapsed) handleCollapsedDetailLayout(h);
+    // Mid-collapse the still-expanded body may re-layout (e.g. stepper -> "Selected
+    // seats" summary). Ignore it, or the drawer would grow back.
+    else if (!isDetailCollapsed) setDetailNaturalH(h);
+  };
+
+  // Auto-selects seats; if any were added, one dot in the section's colour flies
+  // from the button to the bag. Measured before switching to the summary view,
+  // which unmounts the button.
   const handleSelectSeatsPress = () => {
     const select = (origin: { x: number; y: number } | null) => {
-      onSelectSeats(origin);
+      const added = handleSelectSeats();
+      if (added > 0 && origin && offer) {
+        flyToBag.launchFlight({ ...origin, unit: SELECT_SEATS_DOT_UNIT, color: offer.zone.colorHex });
+      }
       setShowStepper(false);
     };
     const btn = selectSeatsBtnRef.current;
@@ -72,6 +76,12 @@ const SectionDetailView: React.FC<Props> = ({
     btn.measureInWindow((x, y, w, h) => select(w > 0 ? { x: x + w / 2, y: y + h / 2 } : null));
   };
 
+  // Every pricezone of this section, for the switcher.
+  const sectionCode = offer?.section.sectionCode;
+  const allOffersForSection = useMemo(
+    () => floorplanOffers.filter((o) => o.section.sectionCode === sectionCode),
+    [floorplanOffers, sectionCode],
+  );
   const hasMultipleZones = allOffersForSection.length > 1;
 
   const selectedSeats = useMemo(() => {
@@ -83,12 +93,14 @@ const SectionDetailView: React.FC<Props> = ({
     return [...byRow.entries()].map(([row, seats]) => `${row}/${seats.join('-')}`).join(', ');
   }, [selectedZoneSeats]);
 
+  if (!offer) return null;
+
   if (collapsed) {
     return (
       <TouchableOpacity
         style={[styles.detailContainer, { paddingBottom: cartSheetH + 16 }]}
-        onLayout={(e) => onLayout(e.nativeEvent.layout.height + 20)}
-        onPress={onExpand}
+        onLayout={handleLayout}
+        onPress={handleExpandDetail}
         activeOpacity={0.7}
       >
         <View style={styles.detailHeader}>
@@ -104,7 +116,7 @@ const SectionDetailView: React.FC<Props> = ({
     <>
       <View
         style={[styles.detailContainer, { paddingBottom: cartSheetH + 16 }]}
-        onLayout={(e) => onLayout(e.nativeEvent.layout.height + 20)}
+        onLayout={handleLayout}
       >
         {hasTwoLevelFloorplan && hasMultipleZones ? (
           <TouchableOpacity
@@ -152,8 +164,8 @@ const SectionDetailView: React.FC<Props> = ({
                 value={quantity}
                 min={1}
                 max={maxQty}
-                onDecrement={() => onQuantityChange(Math.max(1, quantity - 1))}
-                onIncrement={() => onQuantityChange(Math.min(maxQty, quantity + 1))}
+                onDecrement={() => setQuantity(Math.max(1, quantity - 1))}
+                onIncrement={() => setQuantity(Math.min(maxQty, quantity + 1))}
               />
             </View>
             <View ref={selectSeatsBtnRef} collapsable={false}>
@@ -174,7 +186,7 @@ const SectionDetailView: React.FC<Props> = ({
           offers={allOffersForSection}
           selectedOffer={offer}
           onSelect={(o) => {
-            onChangePricezone(o);
+            handleSelectOffer(o);
             pricezoneSheetRef.current?.hide();
           }}
         />

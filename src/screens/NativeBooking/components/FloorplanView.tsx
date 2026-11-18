@@ -9,28 +9,17 @@ import { usePinchZoom } from '../helpers/usePinchZoom';
 import SeatGrid from './SeatGrid';
 import SplitCircle from './SplitCircle';
 
-import type { SeatOverview } from '../../../utils/tellerParser';
 import { FLOORPLAN_WIDTH, computeFloorplanDimensions } from '../helpers/floorplanHelper';
 import { Theme } from '@theme';
-import type { EventAvailability, Floorplan, SectionOffer } from '../../../types/ticketing';
+import type { SectionOffer } from '../../../types/ticketing';
+import { useBooking, useEventData } from '../helpers/SectionPickerContext';
 
 const MAX_SEAT_GRID_HEIGHT = Dimensions.get('window').height * 0.4;
 
 type Props = {
-  floorplan: Floorplan | null;
-  seatOverview: SeatOverview | null;
-  availability: EventAvailability | null;
-  imageSize: { width: number; height: number } | null;
-  floorplanImageUrl: string | null;
-  offers: SectionOffer[];
-  eligibleCodes: Set<number>;
-  selectedSeatIds: Set<number>;
-  onSeatToggle: (seatId: number) => void;
-  onSeatAdded?: (p: { x: number; y: number; unit: number; color: string }) => void;
-  onSeatRemoved?: () => void;
-  onSectionPress: (offer: SectionOffer) => void;
+  /** Two-level venue with a section chosen: show only its seat grid, not the floorplan. */
+  seatsOnly: boolean;
   onLayout?: (height: number) => void;
-  selectedZoneId: number | null;
   maxHeight?: number;
   onZoomChange?: (isZoomed: boolean, resetZoom: () => void) => void;
 };
@@ -43,24 +32,16 @@ function polygonCentroid(points: { x: number; y: number }[]): { x: number; y: nu
 }
 
 
-const FloorplanView: React.FC<Props> = ({
-  floorplan,
-  seatOverview,
-  availability,
-  imageSize,
-  floorplanImageUrl,
-  offers,
-  eligibleCodes,
-  selectedSeatIds,
-  onSeatToggle,
-  onSeatAdded,
-  onSeatRemoved,
-  onSectionPress,
-  onLayout,
-  selectedZoneId,
-  maxHeight,
-  onZoomChange,
-}) => {
+/** The venue: floorplan image, interactive section polygons, or a seat grid. */
+const FloorplanView: React.FC<Props> = ({ seatsOnly, onLayout, maxHeight, onZoomChange }) => {
+  const data = useEventData();
+  const { availability, seatOverview, eligibleCodes, floorplanOffers: offers } = data;
+  const floorplan = seatsOnly ? null : data.floorplan;
+  const imageSize = seatsOnly ? null : data.imageSize;
+  const floorplanImageUrl = seatsOnly ? null : data.floorplanImageUrl;
+  const { selectedSeatIds, onSeatToggle, onOfferTap: onSectionPress, selectedOffer, flyToBag } = useBooking();
+  const selectedZoneId = selectedOffer?.zone.id ?? null;
+
   const dims = imageSize ? computeFloorplanDimensions(imageSize, maxHeight) : null;
   const floorplanHeight = dims?.height ?? 200;
 
@@ -211,14 +192,14 @@ const FloorplanView: React.FC<Props> = ({
       ) : null}
 
       {/* Flat seat-grid */}
-      {seatOverview && availability ? (
+      {seatOverview ? (
         <SeatGrid
           seatOverview={seatOverview}
           availability={availability}
           selectedSeatIds={selectedSeatIds}
           onSeatToggle={onSeatToggle}
-          onSeatAdded={onSeatAdded}
-          onSeatRemoved={onSeatRemoved}
+          onSeatAdded={flyToBag.launchFlight}
+          onSeatRemoved={flyToBag.pulseBag}
           selectedZoneId={selectedZoneId}
           dimAnim={dimAnim}
           maxHeight={MAX_SEAT_GRID_HEIGHT}

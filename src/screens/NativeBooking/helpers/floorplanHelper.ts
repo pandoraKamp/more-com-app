@@ -1,4 +1,5 @@
 import { Dimensions } from 'react-native';
+import Config from 'react-native-config';
 import type { EventAvailability } from '../../../types/ticketing';
 import type { OverviewSeat, SeatOverview } from '../../../utils/tellerParser';
 
@@ -14,6 +15,13 @@ export const DOT = 8;
 export const GAP = 4;
 export const STEP = DOT + GAP;
 export const THUMB_SIZE = 44;
+
+/** Full URL of the venue's static floorplan image (events without section polygons), if any. */
+export function floorplanImageUrlFor(availability: EventAvailability | null): string | null {
+  if (!availability?.floorplanImagePath) return null;
+  const base = (Config as any).BASE_URL_HOME_API ?? 'https://www.more.com';
+  return `${base}${availability.floorplanImagePath}`;
+}
 
 /** zoneId → #hex color */
 export function buildZoneColorMap(availability: EventAvailability): Record<number, string> {

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
-import { View, Text, StyleSheet, Animated, TouchableOpacity, useWindowDimensions } from 'react-native';
+import { View, Text, StyleSheet, Animated, TouchableOpacity, useWindowDimensions, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import dayjs from 'dayjs';
 import { useT } from '@transifex/react';
@@ -72,7 +72,9 @@ const NativeBookingHeader: React.FC<Props> = ({
   const showCalendar = useMemo(() => dates.length > 1, [dates]);
   const anim = solid ? ONE : snapAnim ?? ZERO;
   const title = eventTitle || date.venue.name;
-  const subtitle = `${dayjs(date.date).locale(selectedLanguage).format('D MMM YYYY')}${date.time ? `, ${date.time}` : ''}`;
+  const subtitle = `${dayjs(date.date).locale(selectedLanguage).format('D MMM YYYY')}${
+    date.time ? `, ${date.time}` : ''
+  }`;
 
   // ─── Header morph: card -> flat bar ───────────────────────────────────────
   // Nothing here changes layout. The bar is always full width; the "card" look is
@@ -131,10 +133,7 @@ const NativeBookingHeader: React.FC<Props> = ({
   );
 
   // ─── Right-side divider ───────────────────────────────────────────────────
-  const dividerOpacity = useMemo(
-    () => anim.interpolate({ inputRange: [0, 0.4, 1], outputRange: [1, 0, 0] }),
-    [anim],
-  );
+  const dividerOpacity = useMemo(() => anim.interpolate({ inputRange: [0, 0.4, 1], outputRange: [1, 0, 0] }), [anim]);
 
   const renderPill = (label: string, onPress?: () => void) => (
     <View style={styles.pillWrap}>
@@ -147,7 +146,10 @@ const NativeBookingHeader: React.FC<Props> = ({
       <TouchableOpacity style={styles.pill} onPress={onPress}>
         <Text style={styles.pillText}>{label}</Text>
       </TouchableOpacity>
-      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.pillBorder, { opacity: pillBorderOpacity }]} />
+      <Animated.View
+        pointerEvents="none"
+        style={[StyleSheet.absoluteFill, styles.pillBorder, { opacity: pillBorderOpacity }]}
+      />
     </View>
   );
 
@@ -158,7 +160,10 @@ const NativeBookingHeader: React.FC<Props> = ({
     >
       {/* Full-bleed white behind header + pills, fades in as the drawer snaps */}
       {!solid ? (
-        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.white, { opacity: whiteOpacity }]} />
+        <Animated.View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, styles.white, { opacity: whiteOpacity }]}
+        />
       ) : null}
 
       {/* ─── Header bar ──────────────────────────────────────────────────── */}
@@ -330,6 +335,12 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     zIndex: 10,
+    // Android status bar is translucent, so the header needs a little offset.
+    // Padding (not margin): onLayout reports a view's height without its own
+    // margin, so a margin here made the measured header 8px short and the screen
+    // laid the floorplan out under the pills. Padding also keeps the white snap
+    // background covering the offset.
+    paddingTop: Platform.OS === 'ios' ? 0 : 8,
   },
   solidWrapper: {
     backgroundColor: Theme.colors.white,
@@ -398,10 +409,12 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.caption,
     fontFamily: Theme.fonts.fontFamily.extrabold,
     color: Theme.colors.darkBlue[900],
+    includeFontPadding: false,
   },
   headerSubtitle: {
     fontSize: Theme.fonts.fontSize.overline,
     color: Theme.colors.grey[800],
+    includeFontPadding: false,
   },
   actionsWrapper: {
     flexDirection: 'row',

@@ -4,31 +4,23 @@ import { useT } from '@transifex/react';
 
 import Spacer from '@components/Spacer';
 import { Theme } from '@theme';
-import type { SectionOffer } from '../../../types/ticketing';
-
-type Props = {
-  selectedOffer: SectionOffer | null;
-  isListCollapsed: boolean;
-  sortByPrice: boolean;
-  minPrice: number | null;
-  currencySymbol: string;
-  onToggleSort: () => void;
-  onExpandList: () => void;
-  onListCollapsedLayout: () => void;
-};
+import { useBooking, useEventData } from '../helpers/SectionPickerContext';
 
 const TEXT_PRIMARY = Theme.colors.darkBlue[900];
 
-const DrawerHeader: React.FC<Props> = ({
-  selectedOffer,
-  isListCollapsed,
-  sortByPrice,
-  minPrice,
-  currencySymbol,
-  onToggleSort,
-  onExpandList,
-  onListCollapsedLayout,
-}) => {
+/** The drawer's sticky header in list mode: "Sections" + sort, or the collapsed "From" row. */
+const DrawerHeader: React.FC = () => {
+  const { currencySymbol } = useEventData();
+  const {
+    selectedOffer,
+    isListCollapsed,
+    sortByPrice,
+    toggleSort,
+    minPrice,
+    cartSheetH,
+    setListCollapsedH,
+    handleExpandList,
+  } = useBooking();
   const t = useT();
 
   if (!selectedOffer && isListCollapsed && minPrice != null) {
@@ -36,8 +28,8 @@ const DrawerHeader: React.FC<Props> = ({
       <>
         <TouchableOpacity
           style={styles.row}
-          onLayout={onListCollapsedLayout}
-          onPress={onExpandList}
+          onLayout={() => setListCollapsedH(60 + cartSheetH)}
+          onPress={handleExpandList}
           activeOpacity={0.7}
         >
           <Text style={styles.title}>{t('Sections')}</Text>
@@ -55,7 +47,7 @@ const DrawerHeader: React.FC<Props> = ({
     return (
       <View style={styles.row}>
         <Text style={styles.title}>{t('Sections')}</Text>
-        <TouchableOpacity style={styles.sortBtn} onPress={onToggleSort}>
+        <TouchableOpacity style={styles.sortBtn} onPress={toggleSort}>
           <Text style={styles.sortText}>{sortByPrice ? t('Price high to low') : t('Price low to high')}</Text>
           <Text style={styles.sortText}>{'↓↑'}</Text>
         </TouchableOpacity>

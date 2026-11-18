@@ -16,6 +16,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useUserStore, useEventDetailsStore, useReservationStore, useSectionPickerStore } from '@store';
 import { getSectionSeatsOverview } from '../../api/teller';
 import { useOfferActions } from './helpers/useOfferActions';
+import { useBookingScreenLayout } from './helpers/useBookingScreenLayout';
 
 import NativeBookingHeader from './components/NativeBookingHeader';
 import SectionSkeleton from './components/SectionSkeleton';
@@ -34,7 +35,6 @@ type Props = {
 };
 
 const MAX_QUANTITY_FALLBACK = 10;
-const EMPTY_CODES = new Set<number>();
 
 const TwoLevelSeatScreen: React.FC<Props> = ({ route }) => {
   const { date, offer } = route.params;
@@ -73,14 +73,9 @@ const TwoLevelSeatScreen: React.FC<Props> = ({ route }) => {
     load();
   }, [load]);
 
-  const snapAnim = useRef(new RNAnimated.Value(0)).current;
-  // Native-driven twin of snapAnim: the header only animates transforms/opacities.
-  const headerSnapAnim = useRef(new RNAnimated.Value(0)).current;
+  const { layout, rootBg, onRootLayout, onHeaderLayout } = useBookingScreenLayout();
   // Currently active offer — starts as the tapped section, may change via pricezone switch
   const currentOfferRef = useRef<SectionOffer>(offer);
-  const [contentAreaHeight, setContentAreaHeight] = useState(0);
-  const [floorplanRenderedHeight, setFloorplanRenderedHeight] = useState(0);
-  const [headerHeight, setHeaderHeight] = useState(0);
   const [sortByPrice, setSortByPrice] = useState(false);
   const campaigns = useEventDetailsStore((s) => s.campaigns);
   const couponSheetRef = useRef<CouponSheetRef>(null);
@@ -114,22 +109,17 @@ const TwoLevelSeatScreen: React.FC<Props> = ({ route }) => {
     [availability, date, navigation, setNonNumberedOffer],
   );
 
-  const rootBg = snapAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [Theme.colors.grey[200], Theme.colors.white],
-  });
-
   return (
     <RNAnimated.View
       style={[styles.root, { backgroundColor: rootBg }]}
-      onLayout={(e) => setContentAreaHeight(e.nativeEvent.layout.height)}
+      onLayout={onRootLayout}
     >
       <NativeBookingHeader
         date={date}
         eventTitle={eventTitle}
         onBack={() => navigation.goBack()}
-        snapAnim={headerSnapAnim}
-        onLayout={(h) => setHeaderHeight(h)}
+        snapAnim={layout.headerSnapAnim}
+        onLayout={onHeaderLayout}
         solid={false}
         onDiscountCodePress={firstCampaign ? () => couponSheetRef.current?.show() : undefined}
         onDateConfirmed={(newDate) => navigation.replace(NATIVE_BOOKING_ROUTES.SECTION_PICKER, { date: newDate })}
@@ -151,18 +141,11 @@ const TwoLevelSeatScreen: React.FC<Props> = ({ route }) => {
           floorplan={floorplan}
           seatOverview={seatOverview}
           imageSize={imageSize}
-          floorplanImageUrl={null}
           offers={offers}
           floorplanOffers={floorplanOffers}
-          eligibleCodes={EMPTY_CODES}
           selectedSeatIds={selectedSeatIds}
           setSelectedSeatIds={setSelectedSeatIds}
-          snapAnim={snapAnim}
-          headerSnapAnim={headerSnapAnim}
-          contentAreaHeight={contentAreaHeight}
-          floorplanRenderedHeight={floorplanRenderedHeight}
-          onFloorplanLayout={setFloorplanRenderedHeight}
-          headerHeight={headerHeight}
+          layout={layout}
           sortByPrice={sortByPrice}
           setSortByPrice={setSortByPrice}
           hasTwoLevelFloorplan

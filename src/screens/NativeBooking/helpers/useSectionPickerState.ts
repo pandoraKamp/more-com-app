@@ -3,6 +3,7 @@ import { Animated as RNAnimated } from 'react-native';
 
 import type { SeatOverview } from '../../../utils/tellerParser';
 import { autoSelectSeats } from './floorplanHelper';
+import { useStableCallback } from './useStableCallback';
 import type { SnapDrawerHandle } from '../components/SnapDrawer';
 import type { Discount, EventAvailability, SectionOffer } from '../../../types/ticketing';
 
@@ -131,9 +132,7 @@ export const useSectionPickerState = ({
 
   // Stable identity: SeatGrid is memoized, and a new function every render would
   // re-render every seat on every SectionPicker render.
-  const onSeatToggleRef = useRef(onSeatToggleImpl);
-  onSeatToggleRef.current = onSeatToggleImpl;
-  const onSeatToggle = useCallback((seatId: number) => onSeatToggleRef.current(seatId), []);
+  const onSeatToggle = useStableCallback(onSeatToggleImpl);
 
   /** Auto-selects `quantity` seats in the current zone; returns how many were added. */
   const handleSelectSeats = (): number => {

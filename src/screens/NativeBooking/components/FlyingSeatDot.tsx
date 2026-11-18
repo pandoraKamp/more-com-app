@@ -100,4 +100,17 @@ const styles = StyleSheet.create({
   },
 });
 
+/** All in-flight dots, above everything; never intercepts touches. */
+export const FlyingSeatsLayer: React.FC<{ flights: SeatFlight[]; onArrive: (id: number) => void }> = ({
+  flights,
+  onArrive,
+}) =>
+  flights.length > 0 ? (
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      {flights.map((f) => (
+        <FlyingSeatDot key={f.id} flight={f} onArrive={onArrive} />
+      ))}
+    </View>
+  ) : null;
+
 export default FlyingSeatDot;
