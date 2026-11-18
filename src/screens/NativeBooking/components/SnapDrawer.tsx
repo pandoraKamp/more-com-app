@@ -29,6 +29,24 @@ type Props = {
   scrollResetKey?: string | number;
   /** Rendered above the ScrollView (e.g. sort button) */
   stickyContent?: React.ReactNode;
+  /**
+   * When false the drawer does NOT wrap children in a ScrollView — the child is
+   * expected to be its own scroller (e.g. a FlatList). Nesting a VirtualizedList
+   * inside the ScrollView would disable virtualization, so long lists pass false.
+   */
+  scrollable?: boolean;
+  /**
+   * Scroll offset of an external scroller (used with scrollable={false}).
+   * The consumer updates it from its list's onScroll so the drawer knows whether
+   * a downward drag should scroll the list or pull the drawer down.
+   */
+  externalScrollYRef?: React.MutableRefObject<number>;
+  /**
+   * Optional second snap value animated with the native driver, in lockstep with
+   * snapAnim. Drives the header, whose snap styles are all transforms/opacities.
+   * snapAnim itself stays JS-driven because it also animates colours/radii.
+   */
+  nativeSnapAnim?: RNAnimated.Value;
   /** Optional external Animated.Value that will mirror the internal drawer height */
   heightAnim?: RNAnimated.Value;
   children: React.ReactNode;
@@ -58,6 +76,9 @@ const SnapDrawer = forwardRef<SnapDrawerHandle, Props>(({
   naturalHeight,
   locked = false,
   stickyContent,
+  scrollable = true,
+  externalScrollYRef,
+  nativeSnapAnim,
   heightAnim,
   scrollResetKey,
   children,
@@ -76,7 +97,15 @@ const SnapDrawer = forwardRef<SnapDrawerHandle, Props>(({
 
   const initialH = naturalHeight ?? fallbackH();
 
-  const drawerHeight    = useRef(new RNAnimated.Value(initialH)).current;
+  // When the parent passes heightAnim, animate it directly. Mirroring through a
+  // listener made everything that follows the drawer (floorplan, mini-map, reset
+  // button) lag one callback behind it, which reads as jitter during a snap.
+  const drawerHeight    = useRef(heightAnim ?? new RNAnimated.Value(initialH)).current;
+  const seededRef       = useRef(false);
+  if (heightAnim && !seededRef.current) {
+    seededRef.current = true;
+    heightAnim.setValue(initialH);
+  }
   const drawerHeightRef = useRef(initialH);
   const naturalHRef     = useRef(initialH);
   const isSnappedRef    = useRef(false);
@@ -86,18 +115,34 @@ const SnapDrawer = forwardRef<SnapDrawerHandle, Props>(({
   const lockedRef       = useRef(locked);
   useEffect(() => { lockedRef.current = locked; }, [locked]);
 
+  // Animates snapAnim (JS) and nativeSnapAnim (UI thread) to the same target with
+  // the same curve, so the header and the drawer move together.
+  const snapTo = (toValue: number, duration: number, easing?: (t: number) => number) => {
+    const anims = [RNAnimated.timing(snapAnim, { toValue, duration, easing, useNativeDriver: false })];
+    if (nativeSnapAnim) {
+      anims.push(RNAnimated.timing(nativeSnapAnim, { toValue, duration, easing, useNativeDriver: true }));
+    }
+    return RNAnimated.parallel(anims);
+  };
+  const snapToRef = useRef(snapTo);
+  snapToRef.current = snapTo;
+
   const scrollViewRef = useRef<ScrollView>(null);
+  const internalScrollYRef = useRef(0);
+  const scrollYRef = externalScrollYRef ?? internalScrollYRef;
+  const scrollYRefRef = useRef(scrollYRef);
+  scrollYRefRef.current = scrollYRef;
   useEffect(() => {
     scrollViewRef.current?.scrollTo({ y: 0, animated: false });
+    internalScrollYRef.current = 0;
   }, [scrollResetKey]);
 
   useEffect(() => {
     const id = drawerHeight.addListener(({ value }) => {
       drawerHeightRef.current = value;
-      heightAnim?.setValue(value);
     });
     return () => drawerHeight.removeListener(id);
-  }, [drawerHeight, heightAnim]);
+  }, [drawerHeight]);
 
   useImperativeHandle(ref, () => ({
     animateTo: (h: number) => {
@@ -105,7 +150,7 @@ const SnapDrawer = forwardRef<SnapDrawerHandle, Props>(({
       isSnappedRef.current = false;
       RNAnimated.parallel([
         RNAnimated.timing(drawerHeight, { toValue: h, duration: 150, useNativeDriver: false }),
-        RNAnimated.timing(snapAnim,     { toValue: 0, duration: 150, useNativeDriver: false }),
+        snapToRef.current(0, 150),
       ]).start();
     },
     collapse: (onDone?: () => void) => {
@@ -113,7 +158,7 @@ const SnapDrawer = forwardRef<SnapDrawerHandle, Props>(({
       isCollapsedRef.current = true;
       RNAnimated.parallel([
         RNAnimated.timing(drawerHeight, { toValue: 0, duration: 180, useNativeDriver: false }),
-        RNAnimated.timing(snapAnim,     { toValue: 0, duration: 180, useNativeDriver: false }),
+        snapToRef.current(0, 180),
       ]).start();
       if (onDone) setTimeout(onDone, 260);
     },
@@ -122,15 +167,22 @@ const SnapDrawer = forwardRef<SnapDrawerHandle, Props>(({
       isCollapsedRef.current = false;
       RNAnimated.parallel([
         normalTiming(drawerHeight, naturalHRef.current),
-        normalTiming(snapAnim, 0),
+        snapToRef.current(0, 260, EASE_NORMAL),
       ]).start();
     },
-  }), [drawerHeight, snapAnim]);
+  }), [drawerHeight]);
 
   // Animate to the new natural height whenever it changes
   useEffect(() => {
     if (isCollapsedRef.current) return;
     const h = naturalHeight ?? fallbackH();
+    // While snapped to the top, remember the new resting height but stay snapped —
+    // otherwise a late content measurement yanks the drawer back down.
+    // Selecting an offer locks the drawer; that transition should still animate down.
+    if (isSnappedRef.current && !locked) {
+      naturalHRef.current = h;
+      return;
+    }
     if (Math.abs(h - naturalHRef.current) > 4) {
       const collapsing = h < naturalHRef.current;
       naturalHRef.current = h;
@@ -142,27 +194,44 @@ const SnapDrawer = forwardRef<SnapDrawerHandle, Props>(({
       } else if (collapsing) {
         RNAnimated.parallel([
           RNAnimated.timing(drawerHeight, { toValue: h, duration: 150, useNativeDriver: false }),
-          RNAnimated.timing(snapAnim,     { toValue: 0, duration: 150, useNativeDriver: false }),
+          snapToRef.current(0, 150),
         ]).start();
       } else {
         RNAnimated.parallel([
           normalTiming(drawerHeight, h),
-          normalTiming(snapAnim, 0),
+          snapToRef.current(0, 260, EASE_NORMAL),
         ]).start();
       }
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [naturalHeight, contentAreaHeight, floorplanRenderedHeight]);
+  }, [naturalHeight, contentAreaHeight, floorplanRenderedHeight, locked]);
 
   const panResponder = useRef(
     PanResponder.create({
+      // Bubble phase: touches on non-scrolling parts (drag strip, header).
       onMoveShouldSetPanResponder: (_, g) =>
         !lockedRef.current && Math.abs(g.dy) > 4 && Math.abs(g.dy) > Math.abs(g.dx),
+
+      // Capture phase: runs before the list sees the move, so a swipe on the list
+      // drives the drawer like a bottom sheet:
+      //  - not snapped + swipe up            -> expand the drawer
+      //  - snapped + swipe down + list at top -> pull the drawer down
+      //  - otherwise                          -> let the list scroll
+      onMoveShouldSetPanResponderCapture: (_, g) => {
+        if (lockedRef.current) return false;
+        if (Math.abs(g.dy) < 6 || Math.abs(g.dy) < Math.abs(g.dx)) return false;
+        if (!isSnappedRef.current) return g.dy < 0;
+        return g.dy > 0 && scrollYRefRef.current.current <= 0;
+      },
+
+      // Don't hand the gesture back to the list mid-drag.
+      onPanResponderTerminationRequest: () => false,
 
       onPanResponderGrant: () => {
         gestureStartH.current = drawerHeightRef.current;
         drawerHeight.stopAnimation();
         snapAnim.stopAnimation();
+        nativeSnapAnim?.stopAnimation();
         console.log('[SnapDrawer] grant — startH:', drawerHeightRef.current, 'naturalH:', naturalHRef.current, 'maxH:', maxDrawerH());
       },
 
@@ -172,7 +241,9 @@ const SnapDrawer = forwardRef<SnapDrawerHandle, Props>(({
         const newH = Math.min(maxH, Math.max(minH, gestureStartH.current - g.dy));
         drawerHeight.setValue(newH);
         const fraction = maxH > minH ? (newH - minH) / (maxH - minH) : 0;
-        snapAnim.setValue(Math.min(1, Math.max(0, fraction)));
+        const snapFraction = Math.min(1, Math.max(0, fraction));
+        snapAnim.setValue(snapFraction);
+        nativeSnapAnim?.setValue(snapFraction);
       },
 
       onPanResponderRelease: (_, g) => {
@@ -186,13 +257,13 @@ const SnapDrawer = forwardRef<SnapDrawerHandle, Props>(({
             isSnappedRef.current = false;
             RNAnimated.parallel([
               snapTiming(drawerHeight, naturalH),
-              snapTiming(snapAnim, 0),
+              snapToRef.current(0, 320, EASE_SNAP),
             ]).start();
           } else {
             console.log('[SnapDrawer] → stay snapped at maxH:', maxH);
             RNAnimated.parallel([
               snapTiming(drawerHeight, maxH),
-              snapTiming(snapAnim, 1),
+              snapToRef.current(1, 320, EASE_SNAP),
             ]).start();
           }
           return;
@@ -203,13 +274,13 @@ const SnapDrawer = forwardRef<SnapDrawerHandle, Props>(({
           isSnappedRef.current = true;
           RNAnimated.parallel([
             snapTiming(drawerHeight, maxH),
-            snapTiming(snapAnim, 1),
+            snapToRef.current(1, 320, EASE_SNAP),
           ]).start();
         } else {
           console.log('[SnapDrawer] → restore to naturalH:', naturalH);
           RNAnimated.parallel([
             normalTiming(drawerHeight, naturalH),
-            normalTiming(snapAnim, 0),
+            snapToRef.current(0, 260, EASE_NORMAL),
           ]).start();
         }
       },
@@ -218,33 +289,46 @@ const SnapDrawer = forwardRef<SnapDrawerHandle, Props>(({
 
   return (
     <RNAnimated.View
+      {...panResponder.panHandlers}
       style={[
         styles.drawer,
         {
           borderTopLeftRadius:  snapAnim.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }),
           borderTopRightRadius: snapAnim.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }),
           shadowOpacity:        snapAnim.interpolate({ inputRange: [0, 1], outputRange: [0.1, 0] }),
-          elevation:            snapAnim.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }),
-          borderTopWidth:       snapAnim.interpolate({ inputRange: [0, 0.8, 1], outputRange: [0, 0, 1] }),
-          borderTopColor: Theme.colors.grey[600],
+          // Stepped, not continuous: Android re-renders the shadow whenever elevation
+          // changes, so it only flips once at the very end of the snap.
+          elevation:            snapAnim.interpolate({ inputRange: [0, 0.99, 1], outputRange: [8, 8, 0] }),
+          // Width is fixed (see styles.drawer); fading the colour avoids a relayout
+          // per frame that nudged the drawer content by 1px during the snap.
+          borderTopColor:       snapAnim.interpolate({
+            inputRange: [0, 0.8, 1],
+            outputRange: ['rgba(0,0,0,0)', 'rgba(0,0,0,0)', Theme.colors.grey[600]],
+          }),
           height: drawerHeight,
         },
       ]}
     >
       {/* Invisible drag zone */}
-      <View style={styles.dragZone} {...panResponder.panHandlers} />
+      <View style={styles.dragZone} />
 
       {stickyContent}
 
-      <ScrollView
-        ref={scrollViewRef}
-        style={{ flex: 1 }}
-        bounces={false}
-        showsVerticalScrollIndicator={false}
-      >
-        {children}
-        <View style={{ height: insetBottom + 90 }} />
-      </ScrollView>
+      {scrollable ? (
+        <ScrollView
+          ref={scrollViewRef}
+          style={styles.scroll}
+          bounces={false}
+          showsVerticalScrollIndicator={false}
+          scrollEventThrottle={16}
+          onScroll={(e) => { internalScrollYRef.current = e.nativeEvent.contentOffset.y; }}
+        >
+          {children}
+          <View style={{ height: insetBottom + 90 }} />
+        </ScrollView>
+      ) : (
+        <View style={styles.scroll}>{children}</View>
+      )}
     </RNAnimated.View>
   );
 });
@@ -259,11 +343,13 @@ const styles = StyleSheet.create({
     shadowColor: Theme.colors.black,
     shadowOffset: { width: 0, height: -4 },
     shadowRadius: 8,
+    borderTopWidth: 1,
   },
   dragZone: {
     height: 24,
     width: '100%',
   },
+  scroll: { flex: 1 },
 });
 
 export default SnapDrawer;

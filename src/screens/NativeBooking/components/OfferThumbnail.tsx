@@ -22,6 +22,8 @@ const OfferThumbnail: React.FC<ThumbProps> = ({ offer, floorplan, seatOverview, 
     const { scale } = computeThumbScale(imageSize);
     const imgW = imageSize.width * scale;
     const imgH = imageSize.height * scale;
+    const active = floorplan.sections.find((s) => s.sectionCode === offer.section.sectionCode);
+    const activePoints = active?.points.map((p) => `${p.x * scale},${p.y * scale}`).join(' ') ?? null;
     return (
       <View style={styles.thumb}>
         <View style={{ width: imgW, height: imgH }}>
@@ -30,22 +32,17 @@ const OfferThumbnail: React.FC<ThumbProps> = ({ offer, floorplan, seatOverview, 
             style={{ width: imgW, height: imgH }}
             resizeMode="contain"
           />
-          <Svg width={imgW} height={imgH} style={StyleSheet.absoluteFill}>
-            {floorplan.sections.map((sec) => {
-              const isActive = sec.sectionCode === offer.section.sectionCode;
-              const points = sec.points.map((p) => `${p.x * scale},${p.y * scale}`).join(' ');
-              return (
-                <Polygon
-                  key={sec.sectionCode}
-                  points={points}
-                  fill={isActive ? offer.zone.colorHex : Theme.colors.grey[200]}
-                  fillOpacity={isActive ? 0.5 : 0.6}
-                  stroke={isActive ? '#FFFFFF' : 'transparent'}
-                  strokeWidth={0.5}
-                />
-              );
-            })}
-          </Svg>
+          {activePoints ? (
+            <Svg width={imgW} height={imgH} style={StyleSheet.absoluteFill}>
+              <Polygon
+                points={activePoints}
+                fill={offer.zone.colorHex}
+                fillOpacity={0.5}
+                stroke="#FFFFFF"
+                strokeWidth={0.5}
+              />
+            </Svg>
+          ) : null}
         </View>
       </View>
     );
@@ -124,4 +121,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default OfferThumbnail;
+export default React.memo(OfferThumbnail);

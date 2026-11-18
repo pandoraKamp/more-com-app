@@ -1,5 +1,5 @@
-import React, { useMemo, useRef } from 'react';
-import { View, Text, StyleSheet, Animated, TouchableOpacity } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import { View, Text, StyleSheet, Animated, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import dayjs from 'dayjs';
 import { useT } from '@transifex/react';
@@ -17,11 +17,21 @@ import { Theme } from '@theme';
 import type { MappedEventDate } from '../../../mappings/getEventDetails';
 
 const BONE = Theme.colors.grey[600];
+// Must match styles.header.paddingHorizontal and the Spacer before the title block.
+const HEADER_PAD_H = 12;
+const TITLE_GAP = 12;
+// At rest the header looks like a card inset from the screen edges by this much.
+const CARD_INSET = 16;
 
 type Props = {
   date: MappedEventDate;
   eventTitle: string;
   onBack: () => void;
+  /**
+   * 0 = drawer at rest (floating card header), 1 = drawer snapped (flat full-width bar).
+   * Every style driven by this is a transform or an opacity, so it can be animated
+   * with the native driver — SnapDrawer drives it via its `nativeSnapAnim` prop.
+   */
   snapAnim?: Animated.Value;
   loading?: boolean;
   onLayout?: (height: number) => void;
@@ -62,53 +72,90 @@ const NativeBookingHeader: React.FC<Props> = ({
   const title = eventTitle || date.venue.name;
   const subtitle = `${dayjs(date.date).locale(selectedLanguage).format('D MMM YYYY')}${date.time ? `, ${date.time}` : ''}`;
 
-  // ─── Header container ─────────────────────────────────────────────────────
-  // Only horizontal layout + visual properties animate — vertical position is fixed
-  const headerMarginH = anim.interpolate({ inputRange: [0, 1], outputRange: [16, 0] });
-  const headerRadius = anim.interpolate({ inputRange: [0, 1], outputRange: [24, 0] });
-  const headerShadow = anim.interpolate({ inputRange: [0, 1], outputRange: [0.15, 0] });
-  const headerElev = anim.interpolate({ inputRange: [0, 1], outputRange: [4, 0] });
+  // ─── Header morph: card -> flat bar ───────────────────────────────────────
+  // Nothing here changes layout. The bar is always full width; the "card" look is
+  // a separate rounded, shadowed layer that fades out, while a full-bleed white
+  // layer fades in. Content slides outward by CARD_INSET instead of the bar's
+  // margins animating — layout animation was what desynced from the title slide.
+  const whiteOpacity = anim;
+  const cardOpacity = useMemo(() => anim.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), [anim]);
+  const leftInsetX = useMemo(() => anim.interpolate({ inputRange: [0, 1], outputRange: [CARD_INSET, 0] }), [anim]);
+  const rightInsetX = useMemo(() => anim.interpolate({ inputRange: [0, 1], outputRange: [-CARD_INSET, 0] }), [anim]);
 
-  // ─── Title cross-fade (simultaneous so there's no empty gap) ─────────────
-  const leftTitleOpacity = anim.interpolate({ inputRange: [0, 0.45], outputRange: [1, 0], extrapolate: 'clamp' });
-  const centerTitleOpacity = anim.interpolate({ inputRange: [0.45, 0.9], outputRange: [0, 1], extrapolate: 'clamp' });
+  // ─── Title slide (left -> centre) ────────────────────────────────────────
+  // One title, no crossfade: each line glides from its resting position to the
+  // centre of the snapped bar. The bar's width never changes, so these
+  // measurements are stable for the whole snap.
+  const { width: windowW } = useWindowDimensions();
+  const titleShift = useRef(new Animated.Value(0)).current;
+  const subtitleShift = useRef(new Animated.Value(0)).current;
+  const titleRowXRef = useRef(0);
+  const titleWRef = useRef(0);
+  const subtitleWRef = useRef(0);
 
-  // ─── Pills ────────────────────────────────────────────────────────────────
-  const pillShadowOpacity = anim.interpolate({ inputRange: [0, 1], outputRange: [0.15, 0] });
-  const pillElevation = anim.interpolate({ inputRange: [0, 1], outputRange: [4, 0] });
-  const pillBorderWidth = anim.interpolate({ inputRange: [0, 0.8, 1], outputRange: [0, 0, 1] });
+  const updateTitleShift = useCallback(() => {
+    // Layout x of the lines inside the bar (the left group's inset is a transform,
+    // not layout, and reaches 0 exactly when the title reaches the centre).
+    const startX = HEADER_PAD_H + titleRowXRef.current + TITLE_GAP;
+    const shiftFor = (w: number) => (w > 0 ? Math.max(0, (windowW - w) / 2 - startX) : 0);
+    titleShift.setValue(shiftFor(titleWRef.current));
+    subtitleShift.setValue(shiftFor(subtitleWRef.current));
+  }, [windowW, titleShift, subtitleShift]);
+
+  useEffect(updateTitleShift, [updateTitleShift]);
+
+  const titleX = useMemo(() => Animated.multiply(anim, titleShift), [anim, titleShift]);
+  const subtitleX = useMemo(() => Animated.multiply(anim, subtitleShift), [anim, subtitleShift]);
+
+  // ─── Pills: shadow layer fades out, border layer fades in ────────────────
+  const pillShadowOpacity = cardOpacity;
+  const pillBorderOpacity = useMemo(
+    () => anim.interpolate({ inputRange: [0, 0.8, 1], outputRange: [0, 0, 1] }),
+    [anim],
+  );
 
   // ─── Right-side divider ───────────────────────────────────────────────────
-  const dividerOpacity = anim.interpolate({ inputRange: [0, 0.4, 1], outputRange: [1, 0, 0] });
+  const dividerOpacity = useMemo(
+    () => anim.interpolate({ inputRange: [0, 0.4, 1], outputRange: [1, 0, 0] }),
+    [anim],
+  );
+
+  const renderPill = (label: string, onPress?: () => void) => (
+    <View style={styles.pillWrap}>
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.pillBase]} />
+      {/* Container isolates the shadow's elevation: on Android, elevation only reorders
+          siblings, so nested here it can't draw over the label. */}
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <Animated.View style={[StyleSheet.absoluteFill, styles.pillShadow, { opacity: pillShadowOpacity }]} />
+      </View>
+      <TouchableOpacity style={styles.pill} onPress={onPress}>
+        <Text style={styles.pillText}>{label}</Text>
+      </TouchableOpacity>
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.pillBorder, { opacity: pillBorderOpacity }]} />
+    </View>
+  );
 
   return (
-    <Animated.View
-      style={[
-        solid ? styles.solidWrapper : styles.absoluteWrapper,
-        {
-          backgroundColor: anim.interpolate({
-            inputRange: [0, 1],
-            outputRange: ['rgba(255,255,255,0)', Theme.colors.white],
-          }),
-        },
-      ]}
+    <View
+      style={solid ? styles.solidWrapper : styles.absoluteWrapper}
       onLayout={onLayout ? (e) => onLayout(e.nativeEvent.layout.height) : undefined}
     >
+      {/* Full-bleed white behind header + pills, fades in as the drawer snaps */}
+      {!solid ? (
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.white, { opacity: whiteOpacity }]} />
+      ) : null}
+
       {/* ─── Header bar ──────────────────────────────────────────────────── */}
-      <Animated.View
-        style={[
-          styles.header,
-          {
-            marginTop: insets.top,
-            marginHorizontal: headerMarginH,
-            borderRadius: headerRadius,
-            shadowOpacity: headerShadow,
-            elevation: headerElev,
-          },
-        ]}
-      >
+      <View style={[styles.header, { marginTop: insets.top }]}>
+        {/* Floating-card look at rest; fades out as the bar goes flat */}
+        {!solid ? (
+          <View pointerEvents="none" style={styles.headerCardSlot}>
+            <Animated.View style={[styles.headerCard, { opacity: cardOpacity }]} />
+          </View>
+        ) : null}
+
         {/* Left: back chevron + title */}
-        <View style={styles.left}>
+        <Animated.View style={[styles.left, { transform: [{ translateX: leftInsetX }] }]}>
           <IconButton name={'chevron-left'} size={24} onPress={onBack} color={Theme.colors.darkBlue[900]} />
           {loading && !solid ? (
             <View style={styles.skeletonTitleBlock}>
@@ -121,59 +168,72 @@ const NativeBookingHeader: React.FC<Props> = ({
                 isLoading
                 boneColor={BONE}
                 layout={[{ key: 'ss', width: 118, height: 12, borderRadius: 4 }]}
-                containerStyle={{ marginTop: 5 }}
+                containerStyle={styles.skeletonSecondLine}
               />
             </View>
           ) : !loading ? (
-            <Animated.View style={[styles.leftTitleRow, { opacity: leftTitleOpacity }]}>
-              <Spacer spacing={12} horizontal />
+            <View
+              style={styles.leftTitleRow}
+              onLayout={(e) => {
+                titleRowXRef.current = e.nativeEvent.layout.x;
+                updateTitleShift();
+              }}
+            >
+              <Spacer spacing={TITLE_GAP} horizontal />
               <View style={styles.titleBlock}>
-                <Text style={styles.headerTitle} numberOfLines={1}>
+                <Animated.Text
+                  style={[styles.headerTitle, styles.titleLine, { transform: [{ translateX: titleX }] }]}
+                  numberOfLines={1}
+                  onLayout={(e) => {
+                    titleWRef.current = e.nativeEvent.layout.width;
+                    updateTitleShift();
+                  }}
+                >
                   {title}
-                </Text>
-                <Text style={styles.headerSubtitle} numberOfLines={1}>
+                </Animated.Text>
+                <Animated.Text
+                  style={[styles.headerSubtitle, styles.titleLine, { transform: [{ translateX: subtitleX }] }]}
+                  numberOfLines={1}
+                  onLayout={(e) => {
+                    subtitleWRef.current = e.nativeEvent.layout.width;
+                    updateTitleShift();
+                  }}
+                >
                   {subtitle}
-                </Text>
+                </Animated.Text>
               </View>
-            </Animated.View>
+            </View>
           ) : null}
-        </View>
+        </Animated.View>
 
-        {/* Centered title — skeleton for non-numbered loading, real text (fades in) when loaded */}
+        {/* Centered skeleton while a solid (non-numbered) header loads */}
         {loading && solid ? (
           <View style={styles.centeredTitle} pointerEvents="none">
             <SkeletonContent
               isLoading
               boneColor={BONE}
               layout={[{ key: 'st', width: 160, height: 14, borderRadius: 4 }]}
-              containerStyle={{ alignItems: 'center' }}
+              containerStyle={styles.centeredSkeletonLine}
             />
             <SkeletonContent
               isLoading
               boneColor={BONE}
               layout={[{ key: 'ss', width: 110, height: 12, borderRadius: 4 }]}
-              containerStyle={{ marginTop: 5, alignItems: 'center', marginBottom: 10 }}
+              containerStyle={styles.centeredSkeletonSecondLine}
             />
           </View>
-        ) : !loading ? (
-          <Animated.View style={[styles.centeredTitle, { opacity: centerTitleOpacity }]} pointerEvents="none">
-            <Text style={[styles.headerTitle, { width: '100%', textAlign: 'center' }]} numberOfLines={1}>
-              {title}
-            </Text>
-            <Text style={[styles.headerSubtitle, { width: '100%', textAlign: 'center' }]} numberOfLines={1}>
-              {subtitle}
-            </Text>
-          </Animated.View>
         ) : null}
 
         {/* Right icons */}
-        <View style={styles.actionsWrapper}>
+        <Animated.View
+          style={[styles.actionsWrapper, { transform: [{ translateX: rightInsetX }] }]}
+        >
           {loading && solid ? (
             <SkeletonContent
               isLoading
               boneColor={BONE}
               layout={[{ key: 'icon', width: 24, height: 24, borderRadius: 4 }]}
-              containerStyle={{ width: 24 }}
+              containerStyle={styles.iconSkeleton}
             />
           ) : !loading ? (
             <>
@@ -196,8 +256,8 @@ const NativeBookingHeader: React.FC<Props> = ({
               ) : null}
             </>
           ) : null}
-        </View>
-      </Animated.View>
+        </Animated.View>
+      </View>
 
       {/* Pills */}
       {!solid ? (
@@ -208,39 +268,19 @@ const NativeBookingHeader: React.FC<Props> = ({
                 isLoading
                 boneColor={BONE}
                 layout={[{ key: 'sp1', width: 110, height: 32, borderRadius: 4 }]}
-                containerStyle={{ alignSelf: 'flex-start' }}
+                containerStyle={styles.pillSkeleton}
               />
               <SkeletonContent
                 isLoading
                 boneColor={BONE}
                 layout={[{ key: 'sp2', width: 110, height: 32, borderRadius: 4 }]}
-                containerStyle={{ alignSelf: 'flex-start' }}
+                containerStyle={styles.pillSkeleton}
               />
             </>
           ) : (
             <>
-              <Animated.View
-                style={[
-                  styles.pillWrap,
-                  { shadowOpacity: pillShadowOpacity, elevation: pillElevation, borderWidth: pillBorderWidth },
-                ]}
-              >
-                <TouchableOpacity style={styles.pill}>
-                  <Text style={styles.pillText}>{t('Find my seats')}</Text>
-                </TouchableOpacity>
-              </Animated.View>
-              {showDiscountCode ? (
-                <Animated.View
-                  style={[
-                    styles.pillWrap,
-                    { shadowOpacity: pillShadowOpacity, elevation: pillElevation, borderWidth: pillBorderWidth },
-                  ]}
-                >
-                  <TouchableOpacity style={styles.pill} onPress={onDiscountCodePress}>
-                    <Text style={styles.pillText}>{t('Discount code')}</Text>
-                  </TouchableOpacity>
-                </Animated.View>
-              ) : null}
+              {renderPill(t('Find my seats'))}
+              {showDiscountCode ? renderPill(t('Discount code'), onDiscountCodePress) : null}
             </>
           )}
         </View>
@@ -253,9 +293,15 @@ const NativeBookingHeader: React.FC<Props> = ({
         selectedSeatCount={selectedSeatCount}
         onDateConfirmed={onDateConfirmed ?? (() => {})}
       />
-    </Animated.View>
+    </View>
   );
 };
+
+// Shadowed layers sit inside their own plain container (headerCardSlot, the pill
+// shadow wrapper). Android only reorders *siblings* by elevation, so that keeps the
+// shadow from drawing over the content without giving the content an elevation —
+// a transparent, rounded view with elevation renders its shadow as a grey fill.
+const CARD_ELEVATION = 4;
 
 const styles = StyleSheet.create({
   absoluteWrapper: {
@@ -270,30 +316,53 @@ const styles = StyleSheet.create({
     borderBottomColor: Theme.colors.grey[600],
     borderBottomWidth: 1,
   },
+  white: {
+    backgroundColor: Theme.colors.white,
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 12,
+    paddingHorizontal: HEADER_PAD_H,
     paddingTop: 7,
     paddingBottom: 10,
+  },
+  headerCardSlot: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: CARD_INSET,
+    right: CARD_INSET,
+  },
+  headerCard: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: 24,
     backgroundColor: Theme.colors.white,
     shadowColor: Theme.colors.black,
     shadowOffset: { height: 2, width: 0 },
     shadowRadius: 2,
+    shadowOpacity: 0.15,
+    elevation: CARD_ELEVATION,
   },
   left: {
     flexDirection: 'row',
     alignItems: 'center',
     flexShrink: 1,
+    overflow: 'visible',
   },
   leftTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     flexShrink: 1,
+    overflow: 'visible',
   },
   titleBlock: {
     flexShrink: 1,
+    overflow: 'visible',
+  },
+  // Shrink-wrap each line to its text so its measured width is the real text width.
+  titleLine: {
+    alignSelf: 'flex-start',
   },
   centeredTitle: {
     position: 'absolute',
@@ -301,6 +370,10 @@ const styles = StyleSheet.create({
     right: 88,
     alignItems: 'center',
   },
+  centeredSkeletonLine: { alignItems: 'center' },
+  centeredSkeletonSecondLine: { marginTop: 5, alignItems: 'center', marginBottom: 10 },
+  skeletonSecondLine: { marginTop: 5 },
+  iconSkeleton: { width: 24 },
   headerTitle: {
     fontSize: Theme.fonts.fontSize.caption,
     fontFamily: Theme.fonts.fontFamily.extrabold,
@@ -327,20 +400,35 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
-  // Animated outer wrapper: carries shadow + animated border
+  pillSkeleton: { alignSelf: 'flex-start' },
   pillWrap: {
     borderRadius: 24,
-    borderColor: Theme.colors.grey[600],
+  },
+  // Plain white backing, visible once the shadow layer has faded out.
+  pillBase: {
+    borderRadius: 24,
+    backgroundColor: Theme.colors.white,
+  },
+  // White + shadow; fades out as the drawer snaps.
+  pillShadow: {
+    borderRadius: 24,
+    backgroundColor: Theme.colors.white,
     shadowColor: Theme.colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowRadius: 2,
+    shadowOpacity: 0.15,
+    elevation: CARD_ELEVATION,
   },
-  // Inner touchable: always white so it's never transparent under the border
   pill: {
-    paddingHorizontal: 16,
-    paddingVertical: 6,
-    backgroundColor: Theme.colors.white,
+    paddingHorizontal: 17,
+    paddingVertical: 7,
     borderRadius: 24,
+  },
+  // 1px outline that fades in once the bar is flat.
+  pillBorder: {
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: Theme.colors.grey[600],
   },
   pillText: {
     fontSize: Theme.fonts.fontSize.caption,

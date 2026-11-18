@@ -32,6 +32,15 @@ const FloorplanThumbnail: React.FC<Props> = ({
   const scaleX = dims.scaleX * THUMB_SCALE;
   const scaleY = dims.scaleY * THUMB_SCALE;
 
+  // Only the selected section is drawn — outlining every section cost one SVG
+  // node per section for a thumbnail this small.
+  const selected = floorplan.sections.find((s) => s.sectionCode === selectedSectionCode);
+  const selectedPoints = selected?.points.map((p) => `${p.x * scaleX},${p.y * scaleY}`).join(' ') ?? null;
+  const selectedFill =
+    offers.find((o) => o.section.sectionCode === selectedSectionCode)?.zone.colorHex ??
+    selected?.primaryColorHex ??
+    Theme.colors.grey[200];
+
   return (
     <View style={[styles.container, { width: THUMB_WIDTH, height: thumbH }]}>
       <View style={{ width: thumbW, height: thumbH }}>
@@ -40,26 +49,17 @@ const FloorplanThumbnail: React.FC<Props> = ({
           style={{ width: thumbW, height: thumbH }}
           resizeMode="contain"
         />
-        <Svg style={StyleSheet.absoluteFill} width={thumbW} height={thumbH}>
-          {floorplan.sections.map((section) => {
-            const isSelected = section.sectionCode === selectedSectionCode;
-            const offer = offers.find((o) => o.section.sectionCode === section.sectionCode);
-            const fill = isSelected
-              ? (offer?.zone.colorHex ?? section.primaryColorHex)
-              : Theme.colors.grey[200];
-            const points = section.points.map((p) => `${p.x * scaleX},${p.y * scaleY}`).join(' ');
-            return (
-              <Polygon
-                key={section.sectionCode}
-                points={points}
-                fill={fill}
-                fillOpacity={isSelected ? 0.5 : 0.6}
-                stroke={isSelected ? Theme.colors.white : 'transparent'}
-                strokeWidth={1}
-              />
-            );
-          })}
-        </Svg>
+        {selectedPoints ? (
+          <Svg style={StyleSheet.absoluteFill} width={thumbW} height={thumbH}>
+            <Polygon
+              points={selectedPoints}
+              fill={selectedFill}
+              fillOpacity={0.5}
+              stroke={Theme.colors.white}
+              strokeWidth={1}
+            />
+          </Svg>
+        ) : null}
       </View>
     </View>
   );
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-    backgroundColor: 'transparent',
+    backgroundColor: Theme.colors.grey[200],
     borderWidth: 1,
     borderColor: Theme.colors.grey[600],
   },

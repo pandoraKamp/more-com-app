@@ -67,13 +67,15 @@ const TwoLevelSeatScreen: React.FC<Props> = ({ route }) => {
       )
       .catch((e) => setError(e?.message ?? 'Something went wrong'))
       .finally(() => setLoading(false));
-  }, [resolvedGuid, offer.section.sectionCode, availability?.seatSize]);
+  }, [resolvedGuid, offer.section.sectionCode, offer.section.stagePosition, availability?.seatSize]);
 
   useEffect(() => {
     load();
   }, [load]);
 
   const snapAnim = useRef(new RNAnimated.Value(0)).current;
+  // Native-driven twin of snapAnim: the header only animates transforms/opacities.
+  const headerSnapAnim = useRef(new RNAnimated.Value(0)).current;
   // Currently active offer — starts as the tapped section, may change via pricezone switch
   const currentOfferRef = useRef<SectionOffer>(offer);
   const [contentAreaHeight, setContentAreaHeight] = useState(0);
@@ -126,7 +128,7 @@ const TwoLevelSeatScreen: React.FC<Props> = ({ route }) => {
         date={date}
         eventTitle={eventTitle}
         onBack={() => navigation.goBack()}
-        snapAnim={snapAnim}
+        snapAnim={headerSnapAnim}
         onLayout={(h) => setHeaderHeight(h)}
         solid={false}
         onDiscountCodePress={firstCampaign ? () => couponSheetRef.current?.show() : undefined}
@@ -156,6 +158,7 @@ const TwoLevelSeatScreen: React.FC<Props> = ({ route }) => {
           selectedSeatIds={selectedSeatIds}
           setSelectedSeatIds={setSelectedSeatIds}
           snapAnim={snapAnim}
+          headerSnapAnim={headerSnapAnim}
           contentAreaHeight={contentAreaHeight}
           floorplanRenderedHeight={floorplanRenderedHeight}
           onFloorplanLayout={setFloorplanRenderedHeight}

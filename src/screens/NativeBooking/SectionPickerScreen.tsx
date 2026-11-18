@@ -55,6 +55,8 @@ const SectionPickerScreen: React.FC<Props> = ({ route }) => {
   } = useSectionPickerData(date, activatedCoupon ?? undefined);
 
   const snapAnim = useRef(new RNAnimated.Value(0)).current;
+  // Native-driven twin of snapAnim: the header only animates transforms/opacities.
+  const headerSnapAnim = useRef(new RNAnimated.Value(0)).current;
   const currentOfferRef = useRef<SectionOffer | null>(null);
   const [contentAreaHeight, setContentAreaHeight] = useState(0);
   const [floorplanRenderedHeight, setFloorplanRenderedHeight] = useState(0);
@@ -135,7 +137,7 @@ const SectionPickerScreen: React.FC<Props> = ({ route }) => {
         date={date}
         eventTitle={eventTitle}
         onBack={() => navigation.goBack()}
-        snapAnim={isNonNumbered || !date.hasNumberedSeats ? undefined : snapAnim}
+        snapAnim={isNonNumbered || !date.hasNumberedSeats ? undefined : headerSnapAnim}
         onLayout={(h) => setHeaderHeight(h)}
         solid={isNonNumbered || !date.hasNumberedSeats}
         onDiscountCodePress={firstCampaign ? () => couponSheetRef.current?.show() : undefined}
@@ -176,6 +178,7 @@ const SectionPickerScreen: React.FC<Props> = ({ route }) => {
           selectedSeatIds={selectedSeatIds}
           setSelectedSeatIds={setSelectedSeatIds}
           snapAnim={snapAnim}
+          headerSnapAnim={headerSnapAnim}
           contentAreaHeight={contentAreaHeight}
           floorplanRenderedHeight={floorplanRenderedHeight}
           onFloorplanLayout={setFloorplanRenderedHeight}
