@@ -17,8 +17,6 @@ const DrawerHeader: React.FC = () => {
     sortByPrice,
     toggleSort,
     minPrice,
-    cartSheetH,
-    setListCollapsedH,
     handleExpandList,
   } = useBooking();
   const t = useT();
@@ -28,7 +26,6 @@ const DrawerHeader: React.FC = () => {
       <>
         <TouchableOpacity
           style={styles.row}
-          onLayout={() => setListCollapsedH(60 + cartSheetH)}
           onPress={handleExpandList}
           activeOpacity={0.7}
         >

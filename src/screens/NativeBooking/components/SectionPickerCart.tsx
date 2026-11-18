@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useBooking, useEventData } from '../helpers/SectionPickerContext';
+import { useDelayedFlag } from '../helpers/useDelayedFlag';
 
 import CartBottomSheet from './CartBottomSheet';
 import CartSheet from './CartSheet';
@@ -13,6 +14,9 @@ import { FlyingSeatsLayer } from './FlyingSeatDot';
  * and the cart sheet it opens. Rendered in that order (bottom to top), so dots fly
  * over the bar and the open sheet covers both.
  */
+// CartSheet's close animation is 220ms.
+const CART_CLOSE_MS = 240;
+
 const SectionPickerCart: React.FC = () => {
   const insets = useSafeAreaInsets();
   const { currencySymbol, reserving, floorplan, seatOverview, floorplanOffers } = useEventData();
@@ -32,6 +36,9 @@ const SectionPickerCart: React.FC = () => {
     flyToBag,
   } = useBooking();
   const seatCount = selectedSeatIds.size;
+  // The cart sheet is only mounted while open (and while its close animation
+  // runs): closed, it re-rendered its whole seat list on every SectionPicker update.
+  const cartMounted = useDelayedFlag(isCartOpen, { offDelayMs: CART_CLOSE_MS });
 
   return (
     <>
@@ -46,14 +53,15 @@ const SectionPickerCart: React.FC = () => {
             disabled={reserving || seatCount === 0}
             insetBottom={insets.bottom}
             onPress={seatCount > 0 ? handleOpenCart : undefined}
-            pulseKey={flyToBag.bagPulseKey}
+            pulse={flyToBag.pulse}
             onBagLayout={flyToBag.handleBagLayout}
           />
         </View>
       ) : null}
 
-      <FlyingSeatsLayer flights={flyToBag.flights} onArrive={flyToBag.handleFlightArrive} />
+      <FlyingSeatsLayer flyToBag={flyToBag} />
 
+      {cartMounted ? (
       <CartSheet
         visible={isCartOpen}
         cartSheetH={cartSheetH}
@@ -66,6 +74,7 @@ const SectionPickerCart: React.FC = () => {
         discountOverrides={discountOverrides}
         onDiscountChange={handleDiscountChange}
       />
+      ) : null}
     </>
   );
 };

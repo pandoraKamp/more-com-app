@@ -123,7 +123,17 @@ const SectionPicker: React.FC<Props> = ({
       hasTwoLevelFloorplan,
       reserving,
     }),
-    [availability, floorplan, imageSize, offers, floorplanOffers, seatOverview, eligibleCodes, hasTwoLevelFloorplan, reserving],
+    [
+      availability,
+      floorplan,
+      imageSize,
+      offers,
+      floorplanOffers,
+      seatOverview,
+      eligibleCodes,
+      hasTwoLevelFloorplan,
+      reserving,
+    ],
   );
 
   const booking: BookingState = {
@@ -137,19 +147,25 @@ const SectionPicker: React.FC<Props> = ({
   };
 
   // ─── Layout ───────────────────────────────────────────────────────────────
-  const { maxFloorplanHeight, floorplanTranslateY, drawerNaturalHeight, listFooterH, handleListContentSize, handleDrawerHeaderLayout } =
-    useDrawerSizing({
-      contentAreaHeight,
-      headerHeight,
-      floorplanRenderedHeight,
-      drawerHeightAnim,
-      insetBottom: insets.bottom,
-      offerCount: offers.length,
-      isDetailMode: !!selectedOffer,
-      detailNaturalH: state.detailNaturalH,
-      isListCollapsed: state.isListCollapsed,
-      listCollapsedH: state.listCollapsedH,
-    });
+  const {
+    maxFloorplanHeight,
+    floorplanTranslateY,
+    drawerNaturalHeight,
+    listFooterH,
+    handleListContentSize,
+    handleDrawerHeaderLayout,
+  } = useDrawerSizing({
+    contentAreaHeight,
+    headerHeight,
+    floorplanRenderedHeight,
+    drawerHeightAnim,
+    insetBottom: insets.bottom,
+    offerCount: offers.length,
+    isDetailMode: !!selectedOffer,
+    detailNaturalH: state.detailNaturalH,
+    isListCollapsed: state.isListCollapsed,
+    listCollapsedH: state.collapsedListTargetH,
+  });
 
   // zIndex only orders siblings. The screen header is our sibling (zIndex 10) while
   // the cart sheet lives inside us, so its backdrop can't cover the header unless

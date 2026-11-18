@@ -1,5 +1,6 @@
-import React, { useEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Animated, Easing } from 'react-native';
+import React, { useRef } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import Animated, { interpolate, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { Theme } from '@theme';
 import { PrimaryButton } from '@components/buttons';
 import { useT } from '@transifex/react';
@@ -14,13 +15,11 @@ type Props = {
   disabled: boolean;
   insetBottom: number;
   onPress?: () => void;
-  /** Increment to play the lilac pulse around the bag (e.g. when a seat lands in it). */
-  pulseKey?: number;
+  /** 0 → 1 plays the lilac pulse around the bag (driven on the UI thread, see useFlyToBag). */
+  pulse?: SharedValue<number>;
   /** Reports the bag icon's centre in window coordinates, so seats can fly to it. */
   onBagLayout?: (centre: { x: number; y: number }) => void;
 };
-
-const PULSE_MS = 480;
 
 const PURPLE = Theme.colors.purple[500];
 const TEXT_PRIMARY = Theme.colors.darkBlue[900];
@@ -36,25 +35,18 @@ const CartBottomSheet: React.FC<Props> = ({
   disabled,
   insetBottom,
   onPress,
-  pulseKey = 0,
+  pulse,
   onBagLayout,
 }) => {
   const t = useT();
 
   // Lilac circle behind the bag: appears, expands around it, then fades out.
-  const pulse = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    if (pulseKey === 0) return;
-    pulse.setValue(0);
-    Animated.timing(pulse, {
-      toValue: 1,
-      duration: PULSE_MS,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
-    }).start();
-  }, [pulseKey, pulse]);
-  const pulseScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1.9] });
-  const pulseOpacity = pulse.interpolate({ inputRange: [0, 0.15, 0.6, 1], outputRange: [0, 1, 1, 0] });
+  const idlePulse = useSharedValue(0);
+  const pulseValue = pulse ?? idlePulse;
+  const pulseStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(pulseValue.value, [0, 0.15, 0.6, 1], [0, 1, 1, 0]),
+    transform: [{ scale: interpolate(pulseValue.value, [0, 1], [0.6, 1.9]) }],
+  }));
 
   const bagRef = useRef<View>(null);
   const measureBag = () => {
@@ -68,7 +60,7 @@ const CartBottomSheet: React.FC<Props> = ({
         <View ref={bagRef} collapsable={false} onLayout={measureBag} style={styles.cartIcon}>
           <Animated.View
             pointerEvents="none"
-            style={[styles.pulse, { opacity: pulseOpacity, transform: [{ scale: pulseScale }] }]}
+            style={[styles.pulse, pulseStyle]}
           />
           <MoreIcons name={'bag'} size={20} color={totalQty > 0 ? PURPLE : TEXT_SECONDARY} />
           {totalQty > 0 ? (

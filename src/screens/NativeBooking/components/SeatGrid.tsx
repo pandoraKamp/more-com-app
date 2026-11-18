@@ -1,15 +1,16 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { View, Text, StyleSheet, Animated } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { GestureDetector } from 'react-native-gesture-handler';
 import Reanimated from 'react-native-reanimated';
-import Svg, { Circle, Rect, Text as SvgText } from 'react-native-svg';
 
-import type { OverviewSeat, SeatOverview } from '../../../utils/tellerParser';
-import { DOT, STEP, buildZoneColorMap, computeGridLayout, computeStageLayout } from '../helpers/floorplanHelper';
+import type { SeatOverview } from '../../../utils/tellerParser';
+import type { EventAvailability } from '../../../types/ticketing';
+import { buildZoneColorMap, computeGridLayout, computeStageLayout } from '../helpers/floorplanHelper';
 import { usePinchZoom } from '../helpers/usePinchZoom';
+import { useSeatTap, type SeatAddedEvent } from '../helpers/useSeatTap';
+import { AllSeats, DimSeats, RING_PAD, SelectedSeats, type SvgFrame } from './SeatGridLayers';
 
 import { Theme } from '@theme';
-import type { EventAvailability } from '../../../types/ticketing';
 
 export type SeatGridProps = {
   seatOverview: SeatOverview;
@@ -25,27 +26,30 @@ export type SeatGridProps = {
    * screen size of one SVG unit (zoom included) and its zone colour. Used to fly a
    * copy of the dot to the cart. Must be stable (SeatGrid is memoized).
    */
-  onSeatAdded?: (p: { x: number; y: number; unit: number; color: string }) => void;
+  onSeatAdded?: (e: SeatAddedEvent) => void;
   /** Called when a tap REMOVES a seat. Must be stable (SeatGrid is memoized). */
   onSeatRemoved?: () => void;
 };
 
-// One seat in the main grid. Memoized on primitive props so toggling a seat only
-// re-renders that seat instead of every <Circle> in the section.
-const SeatDot = React.memo(
-  ({ cx, cy, fill, fillOpacity, selected }: { cx: number; cy: number; fill: string; fillOpacity: number; selected: boolean }) => (
-    <>
-      {selected ? <Circle cx={cx} cy={cy} r={DOT / 2 + 2} fill="transparent" stroke={fill} strokeWidth={1} /> : null}
-      <Circle cx={cx} cy={cy} r={DOT / 2} fill={fill} fillOpacity={fillOpacity} stroke={fill} strokeWidth={1} />
-    </>
-  ),
-);
+const STAGE_THICKNESS = 22;
 
-// One seat in the grey dim overlay (out-of-zone, unselected seats).
-const DimDot = React.memo(({ cx, cy }: { cx: number; cy: number }) => (
-  <Circle cx={cx} cy={cy} r={DOT / 2} fill={Theme.colors.grey[400]} stroke={Theme.colors.grey[600]} strokeWidth={1} />
-));
+/**
+ * Where the stage label goes: inside the grid (it has a row position), as a bar
+ * beside it, or as a bar above/below it.
+ */
+type StagePlacement = 'inGrid' | 'left' | 'right' | 'top' | 'bottom';
 
+function stagePlacement({ stageStartRow, stagePosition }: SeatOverview): StagePlacement {
+  if (stageStartRow != null) return 'inGrid';
+  if (stagePosition === 'left' || stagePosition === 'right' || stagePosition === 'top') return stagePosition;
+  return 'bottom';
+}
+
+/**
+ * Zoomable seat map of one section (or a flat venue). Tapping a free seat in the
+ * selected zone toggles it; see SeatGridLayers for how it's drawn and useSeatTap
+ * for hit-testing.
+ */
 const SeatGrid: React.FC<SeatGridProps> = ({
   seatOverview,
   availability,
@@ -58,211 +62,157 @@ const SeatGrid: React.FC<SeatGridProps> = ({
   onSeatAdded,
   onSeatRemoved,
 }) => {
+  const { seats } = seatOverview;
   const layout = useMemo(() => computeGridLayout(seatOverview, maxHeight), [seatOverview, maxHeight]);
   const stage = useMemo(() => computeStageLayout(seatOverview), [seatOverview]);
   const zoneColor = useMemo(() => buildZoneColorMap(availability), [availability]);
-  const { seats, stageStartRow, stagePosition } = seatOverview;
+  const placement = stagePlacement(seatOverview);
 
+  // ─── Geometry ─────────────────────────────────────────────────────────────
+  // SVG units → screen px. The SVG is padded by RING_PAD units top and bottom so
+  // the selection ring of the first/last rows isn't clipped.
   const gridW = layout?.gridW ?? 0;
   const gridH = layout?.gridH ?? 0;
   const svgW = layout?.svgW ?? 0;
-  const svgH = layout?.svgH ?? 0;
   const scale = gridW > 0 ? svgW / gridW : 1;
-  const ringPad = 3;
-  const paddedSvgH = svgH + 2 * ringPad * scale;
+  const svgH = (layout?.svgH ?? 0) + 2 * RING_PAD * scale;
+  const frame = useMemo<SvgFrame>(
+    () => ({ width: svgW, height: svgH, viewBox: `0 -${RING_PAD} ${gridW} ${gridH + 2 * RING_PAD}` }),
+    [svgW, svgH, gridW, gridH],
+  );
 
-  // Hooks must run before the early return below (rules of hooks).
-  const { gesture, animStyle, isZoomed, resetZoom, zoomScale } = usePinchZoom({
+  // ─── Gestures ─────────────────────────────────────────────────────────────
+  const {
+    gesture: zoomGesture,
+    animStyle: zoomStyle,
+    isZoomed,
+    resetZoom,
+    zoomScale,
+  } = usePinchZoom({
     contentW: svgW,
-    contentH: paddedSvgH,
+    contentH: svgH,
   });
-  const gridViewRef = useRef<View>(null);
-
   useEffect(() => {
     onZoomChange?.(isZoomed, resetZoom);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isZoomed]);
 
-  const seatByCell = useMemo(() => {
-    const m = new Map<string, OverviewSeat>();
-    for (const seat of seats) m.set(`${seat.rowIndex}:${seat.columnIndex}`, seat);
-    return m;
-  }, [seats]);
+  const gridViewRef = useRef<View>(null);
+  const tapGesture = useSeatTap({
+    seats,
+    scale,
+    zoomScale,
+    gridViewRef,
+    zoneColor,
+    selectedZoneId,
+    selectedSeatIds,
+    onSeatToggle,
+    onSeatAdded,
+    onSeatRemoved,
+  });
 
   if (!layout) return null;
 
-  const isSideStage = stageStartRow == null && (stagePosition === 'left' || stagePosition === 'right');
-
-  // ─── Seat taps ────────────────────────────────────────────────────────────
-  // One tap gesture for the whole grid instead of an onPress per <Circle>. The
-  // per-circle hit area was just the dot (DOT units, scaled down to fit), which is
-  // a few pixels on Android; here the tap snaps to the nearest grid cell, so each
-  // seat owns its whole STEP x STEP cell. It also drops hundreds of SVG touch
-  // responders. Tap coords are in the grid view's own space, so zoom/pan is
-  // already accounted for.
-  const handleGridTap = (x: number, y: number) => {
-    const gx = x / scale;
-    const gy = y / scale - ringPad; // viewBox starts at y = -ringPad
-    const col = Math.round((gx - DOT / 2) / STEP) + 1;
-    const row = Math.round((gy - DOT / 2) / STEP) + 1;
-    const seat = seatByCell.get(`${row}:${col}`);
-    if (!seat) return;
-    const isTappable = seat.status === 'available' && seat.seatId !== 0;
-    const isOutOfZone = selectedZoneId != null && seat.zoneId !== selectedZoneId;
-    if (!isTappable || isOutOfZone) return;
-
-    const adding = !selectedSeatIds.has(seat.seatId);
-    onSeatToggle(seat.seatId);
-    if (!adding) {
-      onSeatRemoved?.();
-      return;
-    }
-    if (!onSeatAdded) return;
-
-    // Window position of the dot's centre. measureInWindow gives the grid view's
-    // top-left after transforms (zoom/pan), but its *size* untransformed on
-    // Android, so the zoom factor comes from the pinch-zoom value instead.
-    const cx = (seat.columnIndex - 1) * STEP + DOT / 2;
-    const cy = (seat.rowIndex - 1) * STEP + DOT / 2;
-    const unit = scale * zoomScale.value;
-    const color = zoneColor[seat.zoneId] ?? '#CCCCCC';
-    gridViewRef.current?.measureInWindow((wx, wy) => {
-      onSeatAdded({ x: wx + cx * unit, y: wy + (cy + ringPad) * unit, unit, color });
-    });
-  };
-
-  // Fails as soon as the finger moves >10px, so pan/pinch on the outer detector win.
-  const tapGesture = Gesture.Tap()
-    .maxDistance(10)
-    .runOnJS(true)
-    .onEnd((e, success) => {
-      if (success) handleGridTap(e.x, e.y);
-    });
-
-  const sideStageBar =
-    isSideStage && stage ? (
-      <View style={[styles.stageBarSide, { height: paddedSvgH }]}>
-        <Text numberOfLines={1} style={[styles.stageLabel, styles.stageLabelRotated, { width: paddedSvgH }]}>
-          {stage.label}
-        </Text>
-      </View>
-    ) : null;
+  const isSideStage = placement === 'left' || placement === 'right';
 
   return (
     <View style={styles.root}>
-      <View style={[{ height: paddedSvgH }, isSideStage ? [styles.rowWrap, { width: svgW + 22 }] : { width: svgW }]}>
-        {stagePosition === 'left' ? sideStageBar : null}
-        <GestureDetector gesture={gesture}>
-          <Reanimated.View style={[styles.gestureArea, isSideStage && { width: svgW, flex: undefined }]}>
-            <Reanimated.View style={[animStyle, { alignItems: 'center' }]}>
-              {stageStartRow == null && stage && !isSideStage && stagePosition === 'top' && (
-                <View style={[styles.stageBar, { width: svgW, marginBottom: 8 }]}>
-                  <Text style={styles.stageLabel}>{stage.label}</Text>
-                </View>
-              )}
+      <View style={[{ height: svgH }, isSideStage ? [styles.row, { width: svgW + STAGE_THICKNESS }] : { width: svgW }]}>
+        {placement === 'left' && stage ? <SideStage label={stage.label} length={svgH} /> : null}
+
+        <GestureDetector gesture={zoomGesture}>
+          <Reanimated.View style={[styles.zoomArea, isSideStage && { width: svgW, flex: undefined }]}>
+            <Reanimated.View style={[styles.zoomContent, zoomStyle]}>
+              {placement === 'top' && stage ? (
+                <TopBottomStage label={stage.label} width={svgW} style={styles.stageAbove} />
+              ) : null}
+
               <GestureDetector gesture={tapGesture}>
-                <View ref={gridViewRef} collapsable={false} style={{ width: svgW, height: paddedSvgH }}>
-                  <Svg width={svgW} height={paddedSvgH} viewBox={`0 -${ringPad} ${gridW} ${gridH + 2 * ringPad}`}>
-                    {stage && stageStartRow != null && (
-                      <>
-                        <Rect
-                          x={stage.stageBarX}
-                          y={stage.stageBarY}
-                          width={stage.stageBarW}
-                          height={stage.stageBarH}
-                          rx={4}
-                          fill={Theme.colors.darkBlue[200]}
-                        />
-                        <SvgText
-                          x={gridW / 2}
-                          y={stage.stageBarY + stage.stageBarH / 2 + 4}
-                          fontSize={10}
-                          fontFamily="600"
-                          fill={Theme.colors.white}
-                          textAnchor="middle"
-                        >
-                          {stage.label}
-                        </SvgText>
-                      </>
-                    )}
-                    {seats.map((seat, i) => {
-                      const cx = (seat.columnIndex - 1) * STEP + DOT / 2;
-                      const cy = (seat.rowIndex - 1) * STEP + DOT / 2;
-                      const isSelected = selectedSeatIds.has(seat.seatId);
-                      const isTappable = seat.status === 'available' && seat.seatId !== 0;
-                      const isOutOfZone = selectedZoneId != null && seat.zoneId !== selectedZoneId;
-                      let fill: string;
-                      if (isOutOfZone && isSelected) fill = Theme.colors.grey[600];
-                      else if (seat.status === 'na') fill = '#E5E7EB';
-                      else if (seat.status === 'taken' || seat.status === 'unavailable') fill = '#CCCCCC';
-                      else fill = zoneColor[seat.zoneId] ?? '#CCCCCC';
-                      return (
-                        <SeatDot
-                          key={i}
-                          cx={cx}
-                          cy={cy}
-                          fill={fill}
-                          fillOpacity={isTappable ? (isSelected ? 1 : 0.2) : 1}
-                          selected={isSelected}
-                        />
-                      );
-                    })}
-                  </Svg>
+                <View ref={gridViewRef} collapsable={false} style={{ width: svgW, height: svgH }}>
+                  <AllSeats
+                    frame={frame}
+                    seats={seats}
+                    zoneColor={zoneColor}
+                    stage={placement === 'inGrid' ? stage : null}
+                    gridW={gridW}
+                  />
                   <Animated.View style={[StyleSheet.absoluteFill, { opacity: dimAnim }]} pointerEvents="none">
-                    <Svg width={svgW} height={paddedSvgH} viewBox={`0 -${ringPad} ${gridW} ${gridH + 2 * ringPad}`}>
-                      {seats.map((seat, i) => {
-                        if (seat.zoneId === selectedZoneId) return null;
-                        if (selectedSeatIds.has(seat.seatId)) return null;
-                        const cx = (seat.columnIndex - 1) * STEP + DOT / 2;
-                        const cy = (seat.rowIndex - 1) * STEP + DOT / 2;
-                        return <DimDot key={i} cx={cx} cy={cy} />;
-                      })}
-                    </Svg>
+                    <DimSeats frame={frame} seats={seats} selectedZoneId={selectedZoneId} />
                   </Animated.View>
+                  <SelectedSeats
+                    frame={frame}
+                    seats={seats}
+                    selectedSeatIds={selectedSeatIds}
+                    zoneColor={zoneColor}
+                    selectedZoneId={selectedZoneId}
+                  />
                 </View>
               </GestureDetector>
-              {stageStartRow == null && stage && !isSideStage && stagePosition !== 'top' && (
-                <View style={[styles.stageBar, { width: svgW, marginTop: 8 }]}>
-                  <Text style={styles.stageLabel}>{stage.label}</Text>
-                </View>
-              )}
+
+              {placement === 'bottom' && stage ? (
+                <TopBottomStage label={stage.label} width={svgW} style={styles.stageBelow} />
+              ) : null}
             </Reanimated.View>
           </Reanimated.View>
         </GestureDetector>
-        {stagePosition === 'right' ? sideStageBar : null}
+
+        {placement === 'right' && stage ? <SideStage label={stage.label} length={svgH} /> : null}
       </View>
     </View>
   );
 };
+
+// ─── Stage bars outside the grid ────────────────────────────────────────────
+
+const TopBottomStage: React.FC<{ label: string; width: number; style: object }> = ({ label, width, style }) => (
+  <View style={[styles.stageBar, styles.stageBarHorizontal, { width }, style]}>
+    <Text style={styles.stageLabel}>{label}</Text>
+  </View>
+);
+
+const SideStage: React.FC<{ label: string; length: number }> = ({ label, length }) => (
+  <View style={[styles.stageBar, styles.stageBarVertical, { height: length }]}>
+    <Text numberOfLines={1} style={[styles.stageLabel, styles.stageLabelRotated, { width: length }]}>
+      {label}
+    </Text>
+  </View>
+);
 
 const styles = StyleSheet.create({
   root: {
     width: '100%',
     alignItems: 'center',
   },
-  gestureArea: {
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  zoomArea: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  rowWrap: {
-    flexDirection: 'row',
+  zoomContent: {
     alignItems: 'center',
   },
   stageBar: {
-    height: 22,
     borderRadius: 4,
     backgroundColor: Theme.colors.darkBlue[200],
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stageBarSide: {
-    width: 22,
-    borderRadius: 4,
-    backgroundColor: Theme.colors.darkBlue[200],
-    alignItems: 'center',
-    justifyContent: 'center',
+  stageBarHorizontal: {
+    height: STAGE_THICKNESS,
+  },
+  stageBarVertical: {
+    width: STAGE_THICKNESS,
     marginHorizontal: 8,
+  },
+  stageAbove: {
+    marginBottom: 8,
+  },
+  stageBelow: {
+    marginTop: 8,
   },
   stageLabel: {
     fontSize: 10,
@@ -276,5 +226,5 @@ const styles = StyleSheet.create({
 });
 
 // Re-renders only when its inputs change (e.g. not on every drawer-height frame or
-// unrelated SectionPicker state). Requires a stable onSeatToggle from the parent.
+// unrelated SectionPicker state). Requires stable callbacks from the parent.
 export default React.memo(SeatGrid);

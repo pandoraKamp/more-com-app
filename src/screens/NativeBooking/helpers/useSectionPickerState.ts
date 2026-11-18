@@ -21,6 +21,9 @@ type Params = {
   onSelectedOfferChange?: (offer: SectionOffer | null) => void;
 };
 
+// Drag strip (24) + collapsed "Sections · From X" row + spacing.
+const COLLAPSED_LIST_ROW_H = 60;
+
 export const useSectionPickerState = ({
   offers,
   floorplanOffers,
@@ -37,7 +40,6 @@ export const useSectionPickerState = ({
   const [discountOverrides, setDiscountOverrides] = useState<Record<number, Discount>>({});
   const [selectedOffer, setSelectedOffer] = useState<SectionOffer | null>(initialSelectedOffer ?? null);
   const [detailNaturalH, setDetailNaturalH] = useState<number | undefined>(undefined);
-  const [listCollapsedH, setListCollapsedH] = useState<number | undefined>(undefined);
   const [quantity, setQuantity] = useState(2);
   const [isDetailCollapsed, setIsDetailCollapsed] = useState(false);
   const [isListCollapsed, setIsListCollapsed] = useState(false);
@@ -84,7 +86,8 @@ export const useSectionPickerState = ({
   // estimates (detail: 28 content + 16 padding + 20 extra on top of the cart bar);
   // the measured height then corrects them if they differ by >4px.
   const collapsedDetailTargetH = collapsedDetailHRef.current ?? cartSheetH + 64;
-  const collapsedListTargetH = listCollapsedH ?? 100 + cartSheetH;
+  // The collapsed list is a fixed-height row ("Sections · From X") above the cart bar.
+  const collapsedListTargetH = COLLAPSED_LIST_ROW_H + cartSheetH;
 
   // Start the animation first, then switch content — no waiting on a re-measure.
   const collapseDetail = () => {
@@ -92,12 +95,10 @@ export const useSectionPickerState = ({
     setIsDetailCollapsed(true);
   };
   const collapseList = (afterCollapse?: () => void) => {
-    const targetH = collapsedListTargetH;
-    snapDrawerRef.current?.animateTo(targetH);
+    snapDrawerRef.current?.animateTo(collapsedListTargetH);
     // Defer state updates until after the animation so the JS thread is free.
     setTimeout(() => {
       setIsListCollapsed(true);
-      setListCollapsedH((prev) => prev ?? targetH);
       afterCollapse?.();
     }, 150);
   };
@@ -134,20 +135,23 @@ export const useSectionPickerState = ({
   // re-render every seat on every SectionPicker render.
   const onSeatToggle = useStableCallback(onSeatToggleImpl);
 
-  /** Auto-selects `quantity` seats in the current zone; returns how many were added. */
-  const handleSelectSeats = (): number => {
-    if (!selectedOffer || !seatOverview) return 0;
+  /** The `quantity` seats "Select seats" would add in the current zone. No state change. */
+  const pickSeatsToAdd = (): number[] => {
+    if (!selectedOffer || !seatOverview) return [];
     const zoneId = selectedOffer.zone.id;
     const currentZoneSelected = new Set(
       seatOverview.seats.filter((s) => s.zoneId === zoneId && selectedSeatIds.has(s.seatId)).map((s) => s.seatId),
     );
-    const newIds = autoSelectSeats(seatOverview, zoneId, quantity, currentZoneSelected);
+    return autoSelectSeats(seatOverview, zoneId, quantity, currentZoneSelected);
+  };
+
+  const addSeats = (seatIds: number[]) => {
+    if (seatIds.length === 0) return;
     setSelectedSeatIds((prev) => {
       const next = new Set(prev);
-      newIds.forEach((id) => next.add(id));
+      seatIds.forEach((id) => next.add(id));
       return next;
     });
-    return newIds.length;
   };
 
   const handleClearZoneSeats = () => {
@@ -224,8 +228,6 @@ export const useSectionPickerState = ({
     collapsedListTargetH,
     handleSwipeCollapse,
     handleSwipeExpand,
-    listCollapsedH,
-    setListCollapsedH,
     quantity,
     setQuantity,
     isDetailCollapsed,
@@ -241,7 +243,8 @@ export const useSectionPickerState = ({
     cartSeats,
     // handlers
     onSeatToggle,
-    handleSelectSeats,
+    pickSeatsToAdd,
+    addSeats,
     handleClearZoneSeats,
     handleRemoveSeat,
     handleDeleteAll,
