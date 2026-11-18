@@ -176,6 +176,13 @@ const SectionPicker: React.FC<Props> = ({
   // The section list is the drawer's scroller and reports its offset here.
   const listScrollYRef = useRef(0);
 
+  // Once shown, the section list stays mounted (invisible) behind a selected
+  // section's detail: rebuilding its rows and thumbnails on "Sections" was slow on
+  // Android. Not mounted up front when the screen opens on a section (TwoLevelSeatScreen).
+  const listMountedRef = useRef(!selectedOffer);
+  if (!selectedOffer) listMountedRef.current = true;
+  const listMounted = listMountedRef.current;
+
   // In a two-level venue, once a section is chosen the floorplan gives way to its seat grid.
   const seatsOnly = hasTwoLevelFloorplan && !!selectedOffer;
   const backToMap = !!onSectionsBack || hasTwoLevelFloorplan;
@@ -219,9 +226,10 @@ const SectionPicker: React.FC<Props> = ({
           onExpandGesture={state.handleSwipeExpand}
           heightAnim={drawerHeightAnim}
           onRestingChange={resetZoom.handleDrawerResting}
-          scrollResetKey={selectedOffer?.zone.id ?? 'list'}
-          // The section list is its own (virtualized) scroller; the detail view isn't.
-          scrollable={!!selectedOffer}
+          // Always a plain container: the section list is its own (virtualized)
+          // scroller, and the detail view is exactly as tall as the drawer. A
+          // ScrollView in one mode only would remount everything on each switch.
+          scrollable={false}
           externalScrollYRef={listScrollYRef}
           stickyContent={
             <View onLayout={(e) => handleDrawerHeaderLayout(e.nativeEvent.layout.height)}>
@@ -229,15 +237,19 @@ const SectionPicker: React.FC<Props> = ({
             </View>
           }
         >
-          {selectedOffer ? (
-            <SectionDetailView />
-          ) : (
-            <SectionOfferList
-              onContentSizeChange={handleListContentSize}
-              scrollYRef={listScrollYRef}
-              footerHeight={listFooterH}
-            />
-          )}
+          {listMounted ? (
+            <View
+              style={[styles.listLayer, selectedOffer && styles.hidden]}
+              pointerEvents={selectedOffer ? 'none' : 'auto'}
+            >
+              <SectionOfferList
+                onContentSizeChange={handleListContentSize}
+                scrollYRef={listScrollYRef}
+                footerHeight={listFooterH}
+              />
+            </View>
+          ) : null}
+          {selectedOffer ? <SectionDetailView /> : null}
         </SnapDrawer>
 
         {/* Floating "Sections" / "Map" back pill */}
@@ -286,6 +298,9 @@ const styles = StyleSheet.create({
   floorplanLayer: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, overflow: 'visible' },
   // Moves with the drawer (see useDrawerSizing.floorplanTranslateY).
   floorplanTrack: { overflow: 'visible' },
+  listLayer: { ...StyleSheet.absoluteFillObject },
+  // Kept laid out and mounted (unlike display: 'none'), just not drawn or touchable.
+  hidden: { opacity: 0 },
 });
 
 export default SectionPicker;

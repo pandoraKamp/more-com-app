@@ -3,6 +3,7 @@ import { View, Image, StyleSheet } from 'react-native';
 import Svg, { Polygon, Rect } from 'react-native-svg';
 
 import { THUMB_SIZE, computeThumbScale } from '../helpers/floorplanHelper';
+import { seatStrips } from '../helpers/seatStrips';
 
 import { Theme } from '@theme';
 import type { SeatOverview } from '../../../utils/tellerParser';
@@ -49,7 +50,7 @@ const OfferThumbnail: React.FC<ThumbProps> = ({ offer, floorplan, seatOverview, 
   }
 
   if (seatOverview) {
-    const { seats, rowCount, columnCount } = seatOverview;
+    const { rowCount, columnCount } = seatOverview;
     if (rowCount === 0 || columnCount === 0)
       return <View style={[styles.thumb, { backgroundColor: offer.zone.colorHex + '22' }]} />;
     const PAD = 8,
@@ -64,22 +65,17 @@ const OfferThumbnail: React.FC<ThumbProps> = ({ offer, floorplan, seatOverview, 
       <View style={styles.thumb}>
         <Svg width={THUMB_SIZE} height={THUMB_SIZE} style={StyleSheet.absoluteFill}>
           <Rect x={stageBarX} y={stageBarY} width={20} height={STAGE_H} rx={0} fill={Theme.colors.grey[900]} />
-          {seats.map((seat, i) => {
-            if (seat.status === 'na') return null;
-            const x = PAD + (seat.columnIndex - 1) * STEP_X + (STEP_X - RW) / 2;
-            const y = PAD + (seat.rowIndex - 1) * STEP_Y + (STEP_Y - RH) / 2;
-            return (
-              <Rect
-                key={i}
-                x={x}
-                y={y}
-                width={RW}
-                height={RH}
-                rx={0.5}
-                fill={seat.zoneId === offer.zone.id ? offer.zone.colorHex : Theme.colors.grey[600]}
-              />
-            );
-          })}
+          {seatStrips(seatOverview).map((strip, i) => (
+            <Rect
+              key={i}
+              x={PAD + (strip.colStart - 1) * STEP_X + (STEP_X - RW) / 2}
+              y={PAD + (strip.row - 1) * STEP_Y + (STEP_Y - RH) / 2}
+              width={(strip.colEnd - strip.colStart) * STEP_X + RW}
+              height={RH}
+              rx={0.5}
+              fill={strip.zoneId === offer.zone.id ? offer.zone.colorHex : Theme.colors.grey[600]}
+            />
+          ))}
         </Svg>
       </View>
     );

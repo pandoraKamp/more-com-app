@@ -5,7 +5,7 @@ import SectionOfferRow from './SectionOfferRow';
 
 import type { SeatOverview } from '../../../utils/tellerParser';
 import type { SectionOffer } from '../../../types/ticketing';
-import { useBooking, useEventData } from '../helpers/SectionPickerContext';
+import { useBooking, useEventData, type EventData } from '../helpers/SectionPickerContext';
 import { useStableCallback } from '../helpers/useStableCallback';
 
 type Props = {
@@ -38,64 +38,82 @@ function limitedZoneIds(seatOverview: SeatOverview | null): Set<number> {
  * The drawer's section list. It is the drawer's scroller itself (SnapDrawer gets
  * scrollable={false}) — nested in a ScrollView it would not virtualize.
  */
-const SectionOfferList: React.FC<Props> = ({ onContentSizeChange, scrollYRef, footerHeight }) => {
-  const {
-    offers,
-    hasTwoLevelFloorplan,
-    currencySymbol,
-    reserving,
-    floorplan,
-    seatOverview,
-    imageSize,
-    floorplanImageUrl,
-  } = useEventData();
+const SectionOfferList: React.FC<Props> = (props) => {
+  const eventData = useEventData();
   const { onOfferTap, handleSelectOffer } = useBooking();
 
   // On a floorplan (or for unnumbered sections) the screen decides where a tap goes;
   // a numbered section of a flat venue opens its detail in place.
-  // Stable identity: rows are memoized.
+  // Stable identity: the list below and its rows are memoized.
   const handleRowPress = useStableCallback((o: SectionOffer) => {
-    if (floorplan || !o.zoneSection.hasNumberedSeats) onOfferTap(o);
+    if (eventData.floorplan || !o.zoneSection.hasNumberedSeats) onOfferTap(o);
     else handleSelectOffer(o);
   });
 
-  const limitedZones = useMemo(() => limitedZoneIds(seatOverview), [seatOverview]);
-
-  return (
-    <FlatList
-      data={offers}
-      keyExtractor={(o) => o.key}
-      renderItem={({ item }) => (
-        <SectionOfferRow
-          offer={item}
-          hasTwoLevelFloorplan={hasTwoLevelFloorplan}
-          currencySymbol={currencySymbol}
-          reserving={reserving}
-          floorplan={floorplan}
-          seatOverview={seatOverview}
-          imageSize={imageSize}
-          floorplanImageUrl={floorplanImageUrl}
-          isLimitedTickets={limitedZones.has(item.zone.id)}
-          onPress={handleRowPress}
-        />
-      )}
-      // Rows vary in height (badges), so no getItemLayout — the drawer's resting
-      // height tracks the real content size instead.
-      onContentSizeChange={onContentSizeChange}
-      scrollEventThrottle={16}
-      onScroll={(e) => {
-        scrollYRef.current = e.nativeEvent.contentOffset.y;
-      }}
-      ListFooterComponent={<View style={{ height: footerHeight }} />}
-      style={styles.list}
-      bounces={false}
-      showsVerticalScrollIndicator={false}
-      initialNumToRender={8}
-      maxToRenderPerBatch={8}
-      windowSize={7}
-    />
-  );
+  return <OfferFlatList {...props} eventData={eventData} onRowPress={handleRowPress} />;
 };
+
+/**
+ * The list itself. Memoized on props that don't change with the selection or the
+ * cart, so it doesn't re-render on every seat toggle — it stays mounted (hidden)
+ * behind a selected section's detail.
+ */
+const OfferFlatList = React.memo(
+  ({
+    eventData,
+    onRowPress,
+    onContentSizeChange,
+    scrollYRef,
+    footerHeight,
+  }: Props & { eventData: EventData; onRowPress: (offer: SectionOffer) => void }) => {
+    const {
+      offers,
+      hasTwoLevelFloorplan,
+      currencySymbol,
+      reserving,
+      floorplan,
+      seatOverview,
+      imageSize,
+      floorplanImageUrl,
+    } = eventData;
+    const limitedZones = useMemo(() => limitedZoneIds(seatOverview), [seatOverview]);
+
+    return (
+      <FlatList
+        data={offers}
+        keyExtractor={(o) => o.key}
+        renderItem={({ item }) => (
+          <SectionOfferRow
+            offer={item}
+            hasTwoLevelFloorplan={hasTwoLevelFloorplan}
+            currencySymbol={currencySymbol}
+            reserving={reserving}
+            floorplan={floorplan}
+            seatOverview={seatOverview}
+            imageSize={imageSize}
+            floorplanImageUrl={floorplanImageUrl}
+            isLimitedTickets={limitedZones.has(item.zone.id)}
+            onPress={onRowPress}
+          />
+        )}
+        // Rows vary in height (badges), so no getItemLayout — the drawer's resting
+        // height tracks the real content size instead.
+        onContentSizeChange={onContentSizeChange}
+        scrollEventThrottle={16}
+        onScroll={(e) => {
+          scrollYRef.current = e.nativeEvent.contentOffset.y;
+        }}
+        ListFooterComponent={<View style={{ height: footerHeight }} />}
+        style={styles.list}
+        bounces={false}
+        showsVerticalScrollIndicator={false}
+        initialNumToRender={8}
+        maxToRenderPerBatch={8}
+        windowSize={7}
+      />
+    );
+  },
+);
 
 const styles = StyleSheet.create({
   list: { flex: 1 },
