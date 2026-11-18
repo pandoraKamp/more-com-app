@@ -3,7 +3,7 @@ import React, { createContext, useContext } from 'react';
 import type { SeatOverview } from '../../../utils/tellerParser';
 import type { EventAvailability, Floorplan, SectionOffer } from '../../../types/ticketing';
 import type { useSectionPickerState } from './useSectionPickerState';
-import type { useFlyToBag } from './useFlyToBag';
+import type { FlyToBag } from './useFlyToBag';
 
 /**
  * Screen-scoped state for SectionPicker and the components it renders, so they
@@ -44,7 +44,7 @@ export type BookingState = ReturnType<typeof useSectionPickerState> & {
   /** A section was tapped (floorplan polygon or list row) — the screen decides where it goes. */
   onOfferTap: (offer: SectionOffer) => void;
   onSubmit: () => void;
-  flyToBag: ReturnType<typeof useFlyToBag>;
+  flyToBag: FlyToBag;
 };
 
 const EventDataContext = createContext<EventData | null>(null);

@@ -32,7 +32,8 @@ const SectionDetailView: React.FC = () => {
     selectedZoneSeats,
     isDetailCollapsed,
     handleExpandDetail,
-    handleSelectSeats,
+    pickSeatsToAdd,
+    addSeats,
     handleSelectOffer,
     handleCollapsedDetailLayout,
     setDetailNaturalH,
@@ -57,16 +58,22 @@ const SectionDetailView: React.FC = () => {
     else if (!isDetailCollapsed) setDetailNaturalH(h);
   };
 
-  // Auto-selects seats; if any were added, one dot in the section's colour flies
+  // Auto-selects seats; if any are added, one dot in the section's colour flies
   // from the button to the bag. Measured before switching to the summary view,
   // which unmounts the button.
+  // The flight is launched first and the selection applied a frame later: its
+  // re-render takes a few dozen ms of JS, and would otherwise hold back the
+  // flight's hand-off to the UI thread by that long.
   const handleSelectSeatsPress = () => {
     const select = (origin: { x: number; y: number } | null) => {
-      const added = handleSelectSeats();
-      if (added > 0 && origin && offer) {
+      const seatIds = pickSeatsToAdd();
+      if (seatIds.length > 0 && origin && offer) {
         flyToBag.launchFlight({ ...origin, unit: SELECT_SEATS_DOT_UNIT, color: offer.zone.colorHex });
       }
-      setShowStepper(false);
+      requestAnimationFrame(() => {
+        addSeats(seatIds);
+        setShowStepper(false);
+      });
     };
     const btn = selectSeatsBtnRef.current;
     if (!btn) {
@@ -114,10 +121,7 @@ const SectionDetailView: React.FC = () => {
 
   return (
     <>
-      <View
-        style={[styles.detailContainer, { paddingBottom: cartSheetH + 16 }]}
-        onLayout={handleLayout}
-      >
+      <View style={[styles.detailContainer, { paddingBottom: cartSheetH + 16 }]} onLayout={handleLayout}>
         {hasTwoLevelFloorplan && hasMultipleZones ? (
           <TouchableOpacity
             style={styles.pricezoneRow}
