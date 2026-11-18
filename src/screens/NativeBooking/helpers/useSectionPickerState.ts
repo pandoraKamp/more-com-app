@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useCallback, useState, useRef } from 'react';
 import { Animated as RNAnimated } from 'react-native';
 
 import type { SeatOverview } from '../../../utils/tellerParser';
@@ -69,7 +69,51 @@ export const useSectionPickerState = ({
 
   const cartSeats = seatOverview ? seatOverview.seats.filter((s) => selectedSeatIds.has(s.seatId)) : [];
 
-  const onSeatToggle = (seatId: number) => {
+  // Last measured height of the collapsed section-detail header. Lets a seat tap
+  // start the collapse animation immediately instead of waiting for the collapsed
+  // header to render and report its height (two renders + a layout pass).
+  const collapsedDetailHRef = useRef<number | undefined>(undefined);
+  const handleCollapsedDetailLayout = useCallback((h: number) => {
+    collapsedDetailHRef.current = h;
+    setDetailNaturalH(h);
+  }, []);
+
+  // ─── Collapsed states ────────────────────────────────────────────────────
+  // Heights the drawer collapses to. Before the first measurement these are
+  // estimates (detail: 28 content + 16 padding + 20 extra on top of the cart bar);
+  // the measured height then corrects them if they differ by >4px.
+  const collapsedDetailTargetH = collapsedDetailHRef.current ?? cartSheetH + 64;
+  const collapsedListTargetH = listCollapsedH ?? 100 + cartSheetH;
+
+  // Start the animation first, then switch content — no waiting on a re-measure.
+  const collapseDetail = () => {
+    snapDrawerRef.current?.animateTo(collapsedDetailTargetH);
+    setIsDetailCollapsed(true);
+  };
+  const collapseList = (afterCollapse?: () => void) => {
+    const targetH = collapsedListTargetH;
+    snapDrawerRef.current?.animateTo(targetH);
+    // Defer state updates until after the animation so the JS thread is free.
+    setTimeout(() => {
+      setIsListCollapsed(true);
+      setListCollapsedH((prev) => prev ?? targetH);
+      afterCollapse?.();
+    }, 150);
+  };
+
+  // Swipe gestures from SnapDrawer (classic bottom sheet). Expanding only flips the
+  // state: the drawer animates from wherever the finger released it to the new
+  // natural height, so there's no restore() dip back to the collapsed height first.
+  const handleSwipeCollapse = () => {
+    if (selectedOffer) collapseDetail();
+    else collapseList();
+  };
+  const handleSwipeExpand = () => {
+    if (selectedOffer) setIsDetailCollapsed(false);
+    else setIsListCollapsed(false);
+  };
+
+  const onSeatToggleImpl = (seatId: number) => {
     const updateSeatIds = () =>
       setSelectedSeatIds((prev) => {
         const next = new Set(prev);
@@ -78,19 +122,18 @@ export const useSectionPickerState = ({
       });
 
     if (selectedOffer) {
-      setIsDetailCollapsed(true);
+      if (!isDetailCollapsed) collapseDetail();
       updateSeatIds();
     } else {
-      const targetH = listCollapsedH ?? 100 + cartSheetH;
-      snapDrawerRef.current?.animateTo(targetH);
-      // Defer state updates until after animation so JS thread is free
-      setTimeout(() => {
-        setIsListCollapsed(true);
-        setListCollapsedH((prev) => prev ?? targetH);
-        updateSeatIds();
-      }, 150);
+      collapseList(updateSeatIds);
     }
   };
+
+  // Stable identity: SeatGrid is memoized, and a new function every render would
+  // re-render every seat on every SectionPicker render.
+  const onSeatToggleRef = useRef(onSeatToggleImpl);
+  onSeatToggleRef.current = onSeatToggleImpl;
+  const onSeatToggle = useCallback((seatId: number) => onSeatToggleRef.current(seatId), []);
 
   const handleSelectSeats = () => {
     if (!selectedOffer || !seatOverview) return;
@@ -175,6 +218,11 @@ export const useSectionPickerState = ({
     selectedOffer,
     detailNaturalH,
     setDetailNaturalH,
+    handleCollapsedDetailLayout,
+    collapsedDetailTargetH,
+    collapsedListTargetH,
+    handleSwipeCollapse,
+    handleSwipeExpand,
     listCollapsedH,
     setListCollapsedH,
     quantity,

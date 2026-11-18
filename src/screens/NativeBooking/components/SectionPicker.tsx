@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { View, FlatList, StyleSheet, Animated as RNAnimated } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useT } from '@transifex/react';
@@ -15,10 +15,14 @@ import SectionDetailView from './SectionDetailView';
 import DrawerHeader from './DrawerHeader';
 import SectionsBackPill from './SectionsBackPill';
 import FloorplanThumbnail from './FloorplanThumbnail';
+import FlyingSeatDot, { type SeatFlight } from './FlyingSeatDot';
 import { IconButton } from '@components/buttons';
 
 import type { EventAvailability, Floorplan, SectionOffer } from '../../../types/ticketing';
 import { Theme } from '@theme';
+
+// Must cover SnapDrawer.animateTo's duration (150ms).
+const DETAIL_COLLAPSE_MS = 170;
 
 type Props = {
   availability: EventAvailability;
@@ -88,6 +92,11 @@ const SectionPicker: React.FC<Props> = ({
     selectedOffer,
     detailNaturalH,
     setDetailNaturalH,
+    handleCollapsedDetailLayout,
+    collapsedDetailTargetH,
+    collapsedListTargetH,
+    handleSwipeCollapse,
+    handleSwipeExpand,
     listCollapsedH,
     setListCollapsedH,
     quantity,
@@ -135,6 +144,69 @@ const SectionPicker: React.FC<Props> = ({
   const liftAboveDrawer = useMemo(() => RNAnimated.multiply(drawerHeightAnim, -1), [drawerHeightAnim]);
 
   const [isGridZoomed, setIsGridZoomed] = useState(false);
+
+  // ─── Seat -> bag flight ─────────────────────────────────────────────────────
+  // SeatGrid and the cart bar report window coordinates; the overlay is positioned
+  // relative to this component's root, so subtract the root's window offset.
+  const rootRef = useRef<View>(null);
+  const rootOffsetRef = useRef<{ x: number; y: number } | null>(null);
+  const bagCentreRef = useRef<{ x: number; y: number } | null>(null);
+  const flightIdRef = useRef(0);
+  const [flights, setFlights] = useState<SeatFlight[]>([]);
+  const [bagPulseKey, setBagPulseKey] = useState(0);
+
+  const measureRoot = useCallback(() => {
+    rootRef.current?.measureInWindow((x, y) => {
+      rootOffsetRef.current = { x, y };
+    });
+  }, []);
+  const handleBagLayout = useCallback((centre: { x: number; y: number }) => {
+    bagCentreRef.current = centre;
+  }, []);
+  const handleSeatAdded = useCallback(
+    (p: { x: number; y: number; unit: number; color: string }) => {
+      const root = rootOffsetRef.current;
+      const bag = bagCentreRef.current;
+      if (!root || !bag) return;
+      flightIdRef.current += 1;
+      const flight: SeatFlight = {
+        id: flightIdRef.current,
+        fromX: p.x - root.x,
+        fromY: p.y - root.y,
+        toX: bag.x - root.x,
+        toY: bag.y - root.y,
+        unit: p.unit,
+        color: p.color,
+      };
+      setFlights((prev) => [...prev, flight]);
+    },
+    [],
+  );
+  // Removing a seat has no flight, so the bag pulses right away.
+  const handleSeatRemoved = useCallback(() => setBagPulseKey((k) => k + 1), []);
+  // Landing: drop the dot and pulse the bag.
+  const handleFlightArrive = useCallback((id: number) => {
+    setFlights((prev) => prev.filter((f) => f.id !== id));
+    setBagPulseKey((k) => k + 1);
+  }, []);
+
+  // Reset-zoom button: hidden while the drawer grows, shown again once it's back at
+  // its resting height. Opacity runs on the native driver on an inner view (the
+  // outer view's position follows the JS-driven drawer height, and the two drivers
+  // can't share one view).
+  const [resetBtnVisible, setResetBtnVisible] = useState(true);
+  const resetBtnOpacity = useRef(new RNAnimated.Value(1)).current;
+  const handleDrawerResting = useCallback(
+    (atRest: boolean) => {
+      setResetBtnVisible(atRest);
+      RNAnimated.timing(resetBtnOpacity, {
+        toValue: atRest ? 1 : 0,
+        duration: atRest ? 180 : 100,
+        useNativeDriver: true,
+      }).start();
+    },
+    [resetBtnOpacity],
+  );
   const resetGridZoomRef = useRef<(() => void) | null>(null);
   const handleZoomChange = useRef((zoomed: boolean, reset: () => void) => {
     setIsGridZoomed(zoomed);
@@ -178,6 +250,30 @@ const SectionPicker: React.FC<Props> = ({
     else handleSelectOffer(o);
   };
   const handleRowPress = useCallback((o: SectionOffer) => rowPressRef.current(o), []);
+
+  // ─── Detail collapse on seat tap ─────────────────────────────────────────
+  // The detail view stays mounted and keeps its own title, so the title never
+  // re-lays out. Its body stays visible while the drawer shrinks over it, and it
+  // switches to the compact collapsed rendering only once the collapse animation
+  // (150ms, SnapDrawer.animateTo) is done — by then only the title row is visible.
+  const [collapseAnimDone, setCollapseAnimDone] = useState(isDetailCollapsed);
+  useEffect(() => {
+    if (!isDetailCollapsed) {
+      setCollapseAnimDone(false);
+      return;
+    }
+    const id = setTimeout(() => setCollapseAnimDone(true), DETAIL_COLLAPSE_MS);
+    return () => clearTimeout(id);
+  }, [isDetailCollapsed]);
+  // Expanding is immediate: the body mounts and the drawer grows to reveal it.
+  const showCollapsedDetail = isDetailCollapsed && collapseAnimDone;
+
+  const handleDetailLayout = (h: number) => {
+    if (showCollapsedDetail) handleCollapsedDetailLayout(h);
+    // While collapsing, the still-expanded body may re-layout (e.g. the stepper turns
+    // into the "Selected seats" summary). Ignore it, or the drawer would grow back.
+    else if (!isDetailCollapsed) setDetailNaturalH(h);
+  };
 
   const allOffersForSection = selectedOffer
     ? floorplanOffers.filter((o) => o.section.sectionCode === selectedOffer.section.sectionCode)
@@ -232,7 +328,7 @@ const SectionPicker: React.FC<Props> = ({
 
 
   return (
-    <View style={styles.root}>
+    <View ref={rootRef} collapsable={false} style={styles.root} onLayout={measureRoot}>
       {/* Floorplan — full screen, behind everything */}
       <View style={styles.floorplanClip}>
         <RNAnimated.View
@@ -261,6 +357,8 @@ const SectionPicker: React.FC<Props> = ({
             eligibleCodes={eligibleCodes}
             selectedSeatIds={selectedSeatIds}
             onSeatToggle={onSeatToggle}
+            onSeatAdded={handleSeatAdded}
+            onSeatRemoved={handleSeatRemoved}
             onSectionPress={onOfferTap}
             selectedZoneId={selectedOffer?.zone.id ?? null}
             onLayout={onFloorplanLayout}
@@ -280,8 +378,16 @@ const SectionPicker: React.FC<Props> = ({
         headerHeight={headerHeight}
         insetBottom={insets.bottom}
         naturalHeight={drawerNaturalHeight}
+        // Section detail can't snap to the top, but can still swipe-collapse/expand.
         locked={!!selectedOffer}
+        collapsed={selectedOffer ? isDetailCollapsed : isListCollapsed}
+        collapsedHeight={selectedOffer ? collapsedDetailTargetH : collapsedListTargetH}
+        // The collapsed list row needs a "from" price to show; without one there's
+        // nothing to collapse to.
+        onCollapseGesture={selectedOffer || minPrice != null ? handleSwipeCollapse : undefined}
+        onExpandGesture={handleSwipeExpand}
         heightAnim={drawerHeightAnim}
+        onRestingChange={handleDrawerResting}
         scrollResetKey={selectedOffer?.zone.id ?? 'list'}
         scrollable={!!selectedOffer}
         externalScrollYRef={listScrollYRef}
@@ -289,41 +395,35 @@ const SectionPicker: React.FC<Props> = ({
           <View onLayout={(e) => setDrawerHeaderH(e.nativeEvent.layout.height)}>
             <DrawerHeader
               selectedOffer={selectedOffer}
-              isDetailCollapsed={isDetailCollapsed}
               isListCollapsed={isListCollapsed}
               sortByPrice={sortByPrice}
               minPrice={minPrice}
               currencySymbol={currencySymbol}
-              cartSheetH={cartSheetH}
               onToggleSort={() => setSortByPrice((v) => !v)}
               onExpandList={handleExpandList}
-              onExpandDetail={handleExpandDetail}
-              onDetailLayout={(h) => setDetailNaturalH(h)}
               onListCollapsedLayout={() => setListCollapsedH(60 + cartSheetH)}
             />
           </View>
         }
       >
         {selectedOffer ? (
-          isDetailCollapsed ? null : (
-            <SectionDetailView
-              offer={selectedOffer}
-              quantity={quantity}
-              maxQty={maxQty}
-              cartSheetH={cartSheetH}
-              reserving={reserving}
-              selectedZoneSeats={selectedZoneSeats}
-              collapsed={isDetailCollapsed}
-              onExpand={() => setQuantity(quantity)}
-              onQuantityChange={setQuantity}
-              onSelectSeats={handleSelectSeats}
-              onClearZoneSeats={handleClearZoneSeats}
-              onLayout={(h) => setDetailNaturalH(h)}
-              allOffersForSection={allOffersForSection}
-              onChangePricezone={handleSelectOffer}
-              hasTwoLevelFloorplan={hasTwoLevelFloorplan}
-            />
-          )
+          <SectionDetailView
+            offer={selectedOffer}
+            quantity={quantity}
+            maxQty={maxQty}
+            cartSheetH={cartSheetH}
+            reserving={reserving}
+            selectedZoneSeats={selectedZoneSeats}
+            collapsed={showCollapsedDetail}
+            onExpand={handleExpandDetail}
+            onQuantityChange={setQuantity}
+            onSelectSeats={handleSelectSeats}
+            onClearZoneSeats={handleClearZoneSeats}
+            onLayout={handleDetailLayout}
+            allOffersForSection={allOffersForSection}
+            onChangePricezone={handleSelectOffer}
+            hasTwoLevelFloorplan={hasTwoLevelFloorplan}
+          />
         ) : (
           <FlatList
             data={offers}
@@ -370,8 +470,13 @@ const SectionPicker: React.FC<Props> = ({
 
       {/* Reset zoom button — floats above CartBottomSheet when grid is zoomed */}
       {isGridZoomed ? (
-        <RNAnimated.View style={[styles.resetZoomBtn, { transform: [{ translateY: liftAboveDrawer }] }]}>
-          <IconButton name="reset" color={Theme.colors.darkBlue[900]} size={24} onPress={() => resetGridZoomRef.current?.()} />
+        <RNAnimated.View
+          style={[styles.resetZoomBtnSlot, { transform: [{ translateY: liftAboveDrawer }] }]}
+          pointerEvents={resetBtnVisible ? 'box-none' : 'none'}
+        >
+          <RNAnimated.View style={[styles.resetZoomBtn, { opacity: resetBtnOpacity }]}>
+            <IconButton name="reset" color={Theme.colors.darkBlue[900]} size={24} onPress={() => resetGridZoomRef.current?.()} />
+          </RNAnimated.View>
         </RNAnimated.View>
       ) : null}
 
@@ -400,7 +505,18 @@ const SectionPicker: React.FC<Props> = ({
             disabled={reserving || selectedSeatIds.size === 0}
             insetBottom={insets.bottom}
             onPress={selectedSeatIds.size > 0 ? handleOpenCart : undefined}
+            pulseKey={bagPulseKey}
+            onBagLayout={handleBagLayout}
           />
+        </View>
+      ) : null}
+
+      {/* Seats flying into the bag — above the cart bar, never intercepts touches */}
+      {flights.length > 0 ? (
+        <View style={StyleSheet.absoluteFill} pointerEvents="none">
+          {flights.map((f) => (
+            <FlyingSeatDot key={f.id} flight={f} onArrive={handleFlightArrive} />
+          ))}
         </View>
       ) : null}
 
@@ -432,14 +548,17 @@ const styles = StyleSheet.create({
     right: 16,
     zIndex: 10,
   },
-  resetZoomBtn: {
+  // Positions the button above the drawer (transform follows the drawer height).
+  resetZoomBtnSlot: {
     position: 'absolute',
     bottom: 16,
     left: 16,
+    zIndex: 20,
+  },
+  resetZoomBtn: {
     backgroundColor: Theme.colors.white,
     borderRadius: 24,
     padding: 8,
-    zIndex: 20,
     borderWidth: 1,
     borderColor: Theme.colors.grey[600],
   },

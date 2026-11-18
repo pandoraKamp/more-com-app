@@ -89,5 +89,5 @@ export const usePinchZoom = ({ contentW, contentH }: Options) => {
     setIsZoomed(false);
   };
 
-  return { gesture, animStyle, isZoomed, resetZoom };
+  return { gesture, animStyle, isZoomed, resetZoom, zoomScale };
 };

@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, Animated, Easing } from 'react-native';
 import { Theme } from '@theme';
 import { PrimaryButton } from '@components/buttons';
 import { useT } from '@transifex/react';
@@ -14,7 +14,13 @@ type Props = {
   disabled: boolean;
   insetBottom: number;
   onPress?: () => void;
+  /** Increment to play the lilac pulse around the bag (e.g. when a seat lands in it). */
+  pulseKey?: number;
+  /** Reports the bag icon's centre in window coordinates, so seats can fly to it. */
+  onBagLayout?: (centre: { x: number; y: number }) => void;
 };
+
+const PULSE_MS = 480;
 
 const PURPLE = Theme.colors.purple[500];
 const TEXT_PRIMARY = Theme.colors.darkBlue[900];
@@ -30,13 +36,40 @@ const CartBottomSheet: React.FC<Props> = ({
   disabled,
   insetBottom,
   onPress,
+  pulseKey = 0,
+  onBagLayout,
 }) => {
   const t = useT();
+
+  // Lilac circle behind the bag: appears, expands around it, then fades out.
+  const pulse = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (pulseKey === 0) return;
+    pulse.setValue(0);
+    Animated.timing(pulse, {
+      toValue: 1,
+      duration: PULSE_MS,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  }, [pulseKey, pulse]);
+  const pulseScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1.9] });
+  const pulseOpacity = pulse.interpolate({ inputRange: [0, 0.15, 0.6, 1], outputRange: [0, 1, 1, 0] });
+
+  const bagRef = useRef<View>(null);
+  const measureBag = () => {
+    if (!onBagLayout) return;
+    bagRef.current?.measureInWindow((x, y, w, h) => onBagLayout({ x: x + w / 2, y: y + h / 2 }));
+  };
 
   return (
     <View style={[styles.footer, { paddingBottom: 16 + insetBottom, minHeight: 58 + insetBottom }]}>
       <TouchableOpacity style={styles.summary} onPress={onPress} activeOpacity={onPress ? 0.7 : 1} disabled={!onPress}>
-        <View style={styles.cartIcon}>
+        <View ref={bagRef} collapsable={false} onLayout={measureBag} style={styles.cartIcon}>
+          <Animated.View
+            pointerEvents="none"
+            style={[styles.pulse, { opacity: pulseOpacity, transform: [{ scale: pulseScale }] }]}
+          />
           <MoreIcons name={'bag'} size={20} color={totalQty > 0 ? PURPLE : TEXT_SECONDARY} />
           {totalQty > 0 ? (
             <View style={styles.badge}>
@@ -84,6 +117,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // Same size as the icon circle, behind it; scaled up to expand around the bag.
+  pulse: {
+    position: 'absolute',
+    top: -1,
+    left: -1,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: Theme.colors.purple[50],
+  },
   summary: { flex: 1, marginRight: 16, flexDirection: 'row', alignItems: 'center', gap: 12 },
   price: {
     fontSize: Theme.fonts.fontSize.body1,
@@ -110,6 +153,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: Theme.fonts.fontSize.badge,
+    includeFontPadding: false,
     fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.white,
   },

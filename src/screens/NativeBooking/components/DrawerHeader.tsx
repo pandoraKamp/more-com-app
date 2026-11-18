@@ -8,16 +8,12 @@ import type { SectionOffer } from '../../../types/ticketing';
 
 type Props = {
   selectedOffer: SectionOffer | null;
-  isDetailCollapsed: boolean;
   isListCollapsed: boolean;
   sortByPrice: boolean;
   minPrice: number | null;
   currencySymbol: string;
-  cartSheetH: number;
   onToggleSort: () => void;
   onExpandList: () => void;
-  onExpandDetail: () => void;
-  onDetailLayout: (h: number) => void;
   onListCollapsedLayout: () => void;
 };
 
@@ -25,36 +21,15 @@ const TEXT_PRIMARY = Theme.colors.darkBlue[900];
 
 const DrawerHeader: React.FC<Props> = ({
   selectedOffer,
-  isDetailCollapsed,
   isListCollapsed,
   sortByPrice,
   minPrice,
   currencySymbol,
-  cartSheetH,
   onToggleSort,
   onExpandList,
-  onExpandDetail,
-  onDetailLayout,
   onListCollapsedLayout,
 }) => {
   const t = useT();
-
-  if (selectedOffer && isDetailCollapsed) {
-    return (
-      <TouchableOpacity
-        style={[styles.row, { paddingBottom: cartSheetH + 16 }]}
-        onPress={onExpandDetail}
-        activeOpacity={0.7}
-        onLayout={(e) => onDetailLayout(e.nativeEvent.layout.height + 20)}
-      >
-        <View style={styles.collapsedZoneRow}>
-          <View style={[styles.collapsedZoneBar, { backgroundColor: selectedOffer.zone.colorHex }]} />
-          <Text style={styles.title}>{selectedOffer.zone.name}</Text>
-        </View>
-        <Text style={styles.collapsedPrice}>{selectedOffer.zone.priceRange}</Text>
-      </TouchableOpacity>
-    );
-  }
 
   if (!selectedOffer && isListCollapsed && minPrice != null) {
     return (
@@ -115,8 +90,6 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.semibold,
     color: TEXT_PRIMARY,
   },
-  collapsedZoneRow: { flexDirection: 'row', gap: 10 },
-  collapsedZoneBar: { width: 4, height: 28, borderRadius: 3 },
   collapsedPrice: {
     fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.extrabold,

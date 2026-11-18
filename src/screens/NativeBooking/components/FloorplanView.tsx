@@ -26,6 +26,8 @@ type Props = {
   eligibleCodes: Set<number>;
   selectedSeatIds: Set<number>;
   onSeatToggle: (seatId: number) => void;
+  onSeatAdded?: (p: { x: number; y: number; unit: number; color: string }) => void;
+  onSeatRemoved?: () => void;
   onSectionPress: (offer: SectionOffer) => void;
   onLayout?: (height: number) => void;
   selectedZoneId: number | null;
@@ -51,6 +53,8 @@ const FloorplanView: React.FC<Props> = ({
   eligibleCodes,
   selectedSeatIds,
   onSeatToggle,
+  onSeatAdded,
+  onSeatRemoved,
   onSectionPress,
   onLayout,
   selectedZoneId,
@@ -213,6 +217,8 @@ const FloorplanView: React.FC<Props> = ({
           availability={availability}
           selectedSeatIds={selectedSeatIds}
           onSeatToggle={onSeatToggle}
+          onSeatAdded={onSeatAdded}
+          onSeatRemoved={onSeatRemoved}
           selectedZoneId={selectedZoneId}
           dimAnim={dimAnim}
           maxHeight={MAX_SEAT_GRID_HEIGHT}
