@@ -22,6 +22,8 @@ const HEADER_PAD_H = 12;
 const TITLE_GAP = 12;
 // At rest the header looks like a card inset from the screen edges by this much.
 const CARD_INSET = 16;
+// Minimum space kept between the centred title and the divider/icons.
+const TITLE_ICONS_GAP = 8;
 
 type Props = {
   date: MappedEventDate;
@@ -77,10 +79,15 @@ const NativeBookingHeader: React.FC<Props> = ({
   // a separate rounded, shadowed layer that fades out, while a full-bleed white
   // layer fades in. Content slides outward by CARD_INSET instead of the bar's
   // margins animating — layout animation was what desynced from the title slide.
+  //
+  // Layout is the *resting* (inset) geometry, and the snap moves content outward.
+  // That way the title's truncation width is computed for the narrowest state, so
+  // it can never run into the icons — the other way round, the 2x16px inset was a
+  // transform the truncation didn't know about.
   const whiteOpacity = anim;
   const cardOpacity = useMemo(() => anim.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), [anim]);
-  const leftInsetX = useMemo(() => anim.interpolate({ inputRange: [0, 1], outputRange: [CARD_INSET, 0] }), [anim]);
-  const rightInsetX = useMemo(() => anim.interpolate({ inputRange: [0, 1], outputRange: [-CARD_INSET, 0] }), [anim]);
+  const leftInsetX = useMemo(() => anim.interpolate({ inputRange: [0, 1], outputRange: [0, -CARD_INSET] }), [anim]);
+  const rightInsetX = useMemo(() => anim.interpolate({ inputRange: [0, 1], outputRange: [0, CARD_INSET] }), [anim]);
 
   // ─── Title slide (left -> centre) ────────────────────────────────────────
   // One title, no crossfade: each line glides from its resting position to the
@@ -92,12 +99,21 @@ const NativeBookingHeader: React.FC<Props> = ({
   const titleRowXRef = useRef(0);
   const titleWRef = useRef(0);
   const subtitleWRef = useRef(0);
+  const actionsXRef = useRef(0);
 
   const updateTitleShift = useCallback(() => {
-    // Layout x of the lines inside the bar (the left group's inset is a transform,
-    // not layout, and reaches 0 exactly when the title reaches the centre).
-    const startX = HEADER_PAD_H + titleRowXRef.current + TITLE_GAP;
-    const shiftFor = (w: number) => (w > 0 ? Math.max(0, (windowW - w) / 2 - startX) : 0);
+    // Where the lines start when snapped: the layout padding includes CARD_INSET,
+    // and the snap slides the left group back out by the same amount.
+    const snappedStartX = HEADER_PAD_H + titleRowXRef.current + TITLE_GAP;
+    // Left edge of the divider/icons when snapped (they slide outward by CARD_INSET).
+    const snappedActionsX = actionsXRef.current > 0 ? actionsXRef.current + CARD_INSET : windowW;
+    const shiftFor = (w: number) => {
+      if (w <= 0) return 0;
+      const centred = (windowW - w) / 2 - snappedStartX;
+      // Stop short of the icons: a long title centres as far as it can.
+      const maxShift = snappedActionsX - TITLE_ICONS_GAP - w - snappedStartX;
+      return Math.max(0, Math.min(centred, maxShift));
+    };
     titleShift.setValue(shiftFor(titleWRef.current));
     subtitleShift.setValue(shiftFor(subtitleWRef.current));
   }, [windowW, titleShift, subtitleShift]);
@@ -227,6 +243,10 @@ const NativeBookingHeader: React.FC<Props> = ({
         {/* Right icons */}
         <Animated.View
           style={[styles.actionsWrapper, { transform: [{ translateX: rightInsetX }] }]}
+          onLayout={(e) => {
+            actionsXRef.current = e.nativeEvent.layout.x;
+            updateTitleShift();
+          }}
         >
           {loading && solid ? (
             <SkeletonContent
@@ -323,7 +343,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: HEADER_PAD_H,
+    paddingHorizontal: HEADER_PAD_H + CARD_INSET,
     paddingTop: 7,
     paddingBottom: 10,
   },
