@@ -23,6 +23,10 @@ import { Theme } from '@theme';
 
 // Must cover SnapDrawer.animateTo's duration (150ms).
 const DETAIL_COLLAPSE_MS = 170;
+// Must cover CartSheet's close animation (220ms).
+const CART_CLOSE_MS = 240;
+// Size of the dot flown from the "Select seats" button (px per seat-SVG unit).
+const SELECT_SEATS_DOT_UNIT = 1.5;
 
 type Props = {
   availability: EventAvailability;
@@ -163,7 +167,8 @@ const SectionPicker: React.FC<Props> = ({
   const handleBagLayout = useCallback((centre: { x: number; y: number }) => {
     bagCentreRef.current = centre;
   }, []);
-  const handleSeatAdded = useCallback(
+  // `p` is in window coordinates; `unit` is screen px per seat-SVG unit.
+  const launchFlight = useCallback(
     (p: { x: number; y: number; unit: number; color: string }) => {
       const root = rootOffsetRef.current;
       const bag = bagCentreRef.current;
@@ -182,6 +187,17 @@ const SectionPicker: React.FC<Props> = ({
     },
     [],
   );
+  const handleSeatAdded = launchFlight;
+
+  // "Select seats": one dot in the section's colour flies from the button to the
+  // bag — only if the auto-selection actually added seats. There's no seat grid to
+  // take a size from, so it uses a fixed unit close to a typical on-screen seat.
+  const handleSelectSeatsPress = (origin: { x: number; y: number } | null) => {
+    const added = handleSelectSeats();
+    if (added > 0 && origin && selectedOffer) {
+      launchFlight({ ...origin, unit: SELECT_SEATS_DOT_UNIT, color: selectedOffer.zone.colorHex });
+    }
+  };
   // Removing a seat has no flight, so the bag pulses right away.
   const handleSeatRemoved = useCallback(() => setBagPulseKey((k) => k + 1), []);
   // Landing: drop the dot and pulse the bag.
@@ -417,7 +433,7 @@ const SectionPicker: React.FC<Props> = ({
             collapsed={showCollapsedDetail}
             onExpand={handleExpandDetail}
             onQuantityChange={setQuantity}
-            onSelectSeats={handleSelectSeats}
+            onSelectSeats={handleSelectSeatsPress}
             onClearZoneSeats={handleClearZoneSeats}
             onLayout={handleDetailLayout}
             allOffersForSection={allOffersForSection}

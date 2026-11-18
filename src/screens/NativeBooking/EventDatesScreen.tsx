@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, useWindowDimensions } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, useWindowDimensions, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheetModal, BottomSheetBackdrop, BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import dayjs from 'dayjs';
@@ -29,7 +29,7 @@ const EventDatesScreen: React.FC<Props> = ({ navigation }) => {
   const appliedFilters = useEventDetailsStore((s) => s.eventDatesAppliedFilters);
   const setEventDatesAppliedFilters = useEventDetailsStore((s) => s.setEventDatesAppliedFilters);
   const setEventDatesFilterPending = useEventDetailsStore((s) => s.setEventDatesFilterPending);
-
+  const headerPadding = useMemo(() => (Platform.OS === 'ios' ? insets.top : insets.top + 16), [insets.top]);
   const hasMultipleVenues = useMemo(() => {
     const ids = new Set(allDates.map((d) => d.venue.id));
     return ids.size > 1;
@@ -102,7 +102,7 @@ const EventDatesScreen: React.FC<Props> = ({ navigation }) => {
 
   return (
     <View style={[styles.root, { paddingBottom: insets.bottom }]}>
-      <View style={[styles.header, { paddingTop: insets.top }]}>
+      <View style={[styles.header, { paddingTop: insets.top + headerPadding }]}>
         <IconButton
           name={'chevron-left'}
           onPress={() => navigation.goBack()}

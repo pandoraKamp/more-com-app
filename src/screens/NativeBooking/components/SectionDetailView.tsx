@@ -25,7 +25,8 @@ type Props = {
   hasTwoLevelFloorplan: boolean;
   onExpand: () => void;
   onQuantityChange: (q: number) => void;
-  onSelectSeats: () => void;
+  /** `origin` is the button's centre in window coordinates (for the fly-to-bag dot). */
+  onSelectSeats: (origin: { x: number; y: number } | null) => void;
   /** Called when the user wants to go back to the stepper */
   onClearZoneSeats: () => void;
   onLayout: (h: number) => void;
@@ -54,6 +55,22 @@ const SectionDetailView: React.FC<Props> = ({
   const [showStepper, setShowStepper] = useState(false);
   const hasSelection = selectedZoneSeats.length > 0 && !showStepper;
   const pricezoneSheetRef = useRef<PricezoneSheetRef>(null);
+  const selectSeatsBtnRef = useRef<View>(null);
+
+  // Hands the button's centre to the parent (start of the fly-to-bag dot). Measured
+  // before switching to the summary view, which unmounts the button.
+  const handleSelectSeatsPress = () => {
+    const select = (origin: { x: number; y: number } | null) => {
+      onSelectSeats(origin);
+      setShowStepper(false);
+    };
+    const btn = selectSeatsBtnRef.current;
+    if (!btn) {
+      select(null);
+      return;
+    }
+    btn.measureInWindow((x, y, w, h) => select(w > 0 ? { x: x + w / 2, y: y + h / 2 } : null));
+  };
 
   const hasMultipleZones = allOffersForSection.length > 1;
 
@@ -139,15 +156,14 @@ const SectionDetailView: React.FC<Props> = ({
                 onIncrement={() => onQuantityChange(Math.min(maxQty, quantity + 1))}
               />
             </View>
-            <SecondaryButton
-              onPress={() => {
-                onSelectSeats();
-                setShowStepper(false);
-              }}
-              isDisabled={reserving}
-              label={t('Select seats')}
-              outline
-            />
+            <View ref={selectSeatsBtnRef} collapsable={false}>
+              <SecondaryButton
+                onPress={handleSelectSeatsPress}
+                isDisabled={reserving}
+                label={t('Select seats')}
+                outline
+              />
+            </View>
           </>
         )}
       </View>

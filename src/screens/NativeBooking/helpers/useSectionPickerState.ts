@@ -135,8 +135,9 @@ export const useSectionPickerState = ({
   onSeatToggleRef.current = onSeatToggleImpl;
   const onSeatToggle = useCallback((seatId: number) => onSeatToggleRef.current(seatId), []);
 
-  const handleSelectSeats = () => {
-    if (!selectedOffer || !seatOverview) return;
+  /** Auto-selects `quantity` seats in the current zone; returns how many were added. */
+  const handleSelectSeats = (): number => {
+    if (!selectedOffer || !seatOverview) return 0;
     const zoneId = selectedOffer.zone.id;
     const currentZoneSelected = new Set(
       seatOverview.seats.filter((s) => s.zoneId === zoneId && selectedSeatIds.has(s.seatId)).map((s) => s.seatId),
@@ -147,6 +148,7 @@ export const useSectionPickerState = ({
       newIds.forEach((id) => next.add(id));
       return next;
     });
+    return newIds.length;
   };
 
   const handleClearZoneSeats = () => {
