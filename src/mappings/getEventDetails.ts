@@ -108,7 +108,7 @@ function parseDatetime(raw: EventDate): { date: string; time: string } {
 }
 
 const getAvailabilityColor = (percentage: number, isSoldOut: boolean): string => {
-  if (isSoldOut && percentage === 0) return Theme.colors.red[500]; // red
+  if (isSoldOut) return Theme.colors.red[500]; // red
   if (percentage < 50) return Theme.colors.orange[500]; // orange
   return Theme.colors.green[500]; // green
 };
