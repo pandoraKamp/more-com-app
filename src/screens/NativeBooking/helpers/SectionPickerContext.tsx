@@ -34,6 +34,8 @@ export type EventData = {
   eligibleCodes: Set<number>;
   hasTwoLevelFloorplan: boolean;
   reserving: boolean;
+  /** "Find my seats" filters are active: `offers` holds only the matching sections. */
+  sectionsFiltered: boolean;
 };
 
 /** Selection, cart and drawer state, plus the screen's actions. */

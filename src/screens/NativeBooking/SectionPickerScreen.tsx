@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Animated as RNAnimated } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { useT } from '@transifex/react';
 
 import { useUserStore, useEventDetailsStore, useReservationStore, useSectionPickerStore } from '@store';
 import {
@@ -15,13 +16,17 @@ import { useOfferActions } from './helpers/useOfferActions';
 import { useBookingScreenLayout } from './helpers/useBookingScreenLayout';
 import { floorplanImageUrlFor } from './helpers/floorplanHelper';
 
+import { filterSectionOffers, filtersSummary, pickSeatsForFilters } from './helpers/seatFilters';
+
 import NativeBookingHeader from './components/NativeBookingHeader';
 import SectionSkeleton from './components/SectionSkeleton';
 import NonNumberedVenue from './components/NonNumberedVenue';
 import SectionPicker from './components/SectionPicker';
 import CouponSheet, { CouponSheetRef } from './components/CouponSheet';
 import NonNumberedSheet from './components/NonNumberedSheet';
+import FindSeatsSheet, { type FindSeatsSheetRef } from './components/FindSeatsSheet';
 
+import type { SeatFilters } from '../../store/useSectionPickerStore';
 import { Theme } from '@theme';
 import type { MappedEventDate } from '../../mappings/getEventDetails';
 import { NATIVE_BOOKING_ROUTES } from '../../constants/routes';
@@ -94,6 +99,25 @@ const SectionPickerScreen: React.FC<Props> = ({ route }) => {
 
   // Sync derived data into the store so useOfferActions can read it without prop drilling
   const { setSession, quantities, setQuantities } = useSectionPickerStore();
+
+  // ─── "Find my seats" ──────────────────────────────────────────────────────
+  // On a seat grid (flat venue) the filters apply here right away; on a floorplan
+  // they're saved and applied once a section is opened (TwoLevelSeatScreen).
+  // Venues with neither (static image, non-numbered) have nothing to pick from.
+  const t = useT();
+  const findSeatsRef = useRef<FindSeatsSheetRef>(null);
+  const seatFilters = useSectionPickerStore((s) => s.seatFilters);
+  const setSeatFilters = useSectionPickerStore((s) => s.setSeatFilters);
+  const findSeatsMode = seatOverview ? 'grid' : floorplan ? 'sections' : null;
+  const currencySymbol = availability?.currencySymbol ?? '€';
+  // Seat grid: the seats would be picked. Floorplan: some section still matches
+  // (seats side by side can only be checked once a section's seats are loaded).
+  const findSeatsHasResults = (f: SeatFilters) =>
+    seatOverview
+      ? pickSeatsForFilters(seatOverview, floorplanOffers, f, currentOfferRef.current).length > 0
+      : filterSectionOffers(offers, floorplanOffers, f).length > 0;
+  // This screen is the booking flow's root: its filters end with it.
+  useEffect(() => () => setSeatFilters(null), [setSeatFilters]);
   useEffect(() => {
     setSession({ resolvedGuid, availability, seatOverview, floorplanOffers, offers, floorplan, imageSize });
   }, [resolvedGuid, availability, seatOverview, floorplanOffers, offers, floorplan, imageSize]);
@@ -125,6 +149,11 @@ const SectionPickerScreen: React.FC<Props> = ({ route }) => {
         onDateConfirmed={(newDate) => navigation.replace(NATIVE_BOOKING_ROUTES.SECTION_PICKER, { date: newDate })}
         selectedSeatCount={selectedSeatIds.size}
         loading={loading || allZonesLocked}
+        onFindSeatsPress={
+          findSeatsMode && !isNonNumbered && !error ? () => findSeatsRef.current?.show(null) : undefined
+        }
+        findSeatsSummary={filtersSummary(seatFilters, t, currencySymbol)}
+        onFindSeatsClear={() => setSeatFilters(null)}
       />
       {loading || allZonesLocked ? (
         <SectionSkeleton isNonNumbered={isNonNumbered || !date.hasNumberedSeats} />
@@ -175,6 +204,18 @@ const SectionPickerScreen: React.FC<Props> = ({ route }) => {
         onConfirm={handleConfirmNonNumbered}
         onDismiss={() => setNonNumberedOffer(null)}
       />
+      {findSeatsMode ? (
+        <FindSeatsSheet
+          ref={findSeatsRef}
+          mode={findSeatsMode}
+          offers={floorplanOffers}
+          currency={currencySymbol}
+          maxQuantity={maxQuantity}
+          initial={seatFilters}
+          onApply={setSeatFilters}
+          hasResults={findSeatsHasResults}
+        />
+      ) : null}
       {firstCampaign ? (
         <CouponSheet
           ref={couponSheetRef}

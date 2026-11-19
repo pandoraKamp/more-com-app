@@ -3,6 +3,9 @@ import { Animated as RNAnimated } from 'react-native';
 
 import type { SeatOverview } from '../../../utils/tellerParser';
 import { autoSelectSeats } from './floorplanHelper';
+import { pickSeatsForFilters } from './seatFilters';
+import type { SeatFilters } from '../../../store/useSectionPickerStore';
+import type { SeatFlyRequest } from '../components/SeatGrid';
 import { useStableCallback } from './useStableCallback';
 import type { SnapDrawerHandle } from '../components/SnapDrawer';
 import type { Discount, EventAvailability, SectionOffer } from '../../../types/ticketing';
@@ -43,6 +46,8 @@ export const useSectionPickerState = ({
   const [quantity, setQuantity] = useState(2);
   const [isDetailCollapsed, setIsDetailCollapsed] = useState(false);
   const [isListCollapsed, setIsListCollapsed] = useState(false);
+  // Seats auto-picked by "Find my seats", for SeatGrid to fly to the bag.
+  const [flyRequest, setFlyRequest] = useState<SeatFlyRequest | null>(null);
 
   const drawerHeightAnim = useRef(new RNAnimated.Value(0)).current;
   const snapDrawerRef = useRef<SnapDrawerHandle>(null);
@@ -154,6 +159,32 @@ export const useSectionPickerState = ({
     });
   };
 
+  /**
+   * "Find my seats": replaces the selection with the seats picked for `filters`
+   * (see pickSeatsForFilters) and flies a dot from each to the bag.
+   * Returns false (selection untouched) when no seats match.
+   */
+  const applySeatFilters = (filters: SeatFilters): boolean => {
+    if (!seatOverview) return false;
+    const picked = pickSeatsForFilters(seatOverview, floorplanOffers, filters, selectedOffer);
+    if (picked.length === 0) return false;
+
+    setQuantity(filters.quantity);
+    if (selectedOffer) {
+      const zoneId = seatOverview.seats.find((s) => s.seatId === picked[0])?.zoneId;
+      if (zoneId != null && zoneId !== selectedOffer.zone.id) {
+        const sectionCode = selectedOffer.section.sectionCode;
+        const offer = floorplanOffers.find((o) => o.zone.id === zoneId && o.section.sectionCode === sectionCode);
+        if (offer) handleSelectOffer(offer);
+      }
+      if (!isDetailCollapsed) collapseDetail();
+    }
+    setFlyRequest({ id: Date.now(), seatIds: picked });
+    setSelectedSeatIds(new Set(picked));
+    if (!selectedOffer) collapseList();
+    return true;
+  };
+
   const handleClearZoneSeats = () => {
     if (!selectedOffer || !seatOverview) return;
     const zoneSeats = new Set(
@@ -245,6 +276,8 @@ export const useSectionPickerState = ({
     onSeatToggle,
     pickSeatsToAdd,
     addSeats,
+    applySeatFilters,
+    flyRequest,
     handleClearZoneSeats,
     handleRemoveSeat,
     handleDeleteAll,

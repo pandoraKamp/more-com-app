@@ -8,7 +8,7 @@ import type { EventAvailability } from '../../../types/ticketing';
 import { buildZoneColorMap, computeGridLayout, computeStageLayout } from '../helpers/floorplanHelper';
 import { usePinchZoom } from '../helpers/usePinchZoom';
 import { useSeatTap, type SeatAddedEvent } from '../helpers/useSeatTap';
-import { AllSeats, DimSeats, RING_PAD, SelectedSeats, type SvgFrame } from './SeatGridLayers';
+import { AllSeats, DimSeats, RING_PAD, SelectedSeats, seatCentre, seatColour, type SvgFrame } from './SeatGridLayers';
 
 import { Theme } from '@theme';
 
@@ -29,7 +29,18 @@ export type SeatGridProps = {
   onSeatAdded?: (e: SeatAddedEvent) => void;
   /** Called when a tap REMOVES a seat. Must be stable (SeatGrid is memoized). */
   onSeatRemoved?: () => void;
+  /**
+   * Seats picked for the user (e.g. "Find my seats"): each one launches a dot
+   * through `onSeatAdded`, staggered. A new `id` launches again.
+   */
+  flyRequest?: SeatFlyRequest | null;
 };
+
+export type SeatFlyRequest = { id: number; seatIds: number[] };
+
+// The fly-to-bag pool has 6 dots, each flying ~650ms: launching one every 110ms
+// never reuses a dot still in the air, however many seats were picked.
+const FLY_STAGGER_MS = 110;
 
 const STAGE_THICKNESS = 22;
 
@@ -61,6 +72,7 @@ const SeatGrid: React.FC<SeatGridProps> = ({
   onZoomChange,
   onSeatAdded,
   onSeatRemoved,
+  flyRequest,
 }) => {
   const { seats } = seatOverview;
   const layout = useMemo(() => computeGridLayout(seatOverview, maxHeight), [seatOverview, maxHeight]);
@@ -110,6 +122,39 @@ const SeatGrid: React.FC<SeatGridProps> = ({
     onSeatAdded,
     onSeatRemoved,
   });
+
+  // Fly a dot from every seat in flyRequest to the bag. Measured once, after the
+  // commit that rendered the request; same maths as a seat tap (see useSeatTap).
+  useEffect(() => {
+    const gridView = gridViewRef.current;
+    if (!flyRequest || !onSeatAdded || !gridView) return;
+    const wanted = new Set(flyRequest.seatIds);
+    const picked = seats.filter((s) => wanted.has(s.seatId));
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    let cancelled = false;
+    gridView.measureInWindow((wx, wy) => {
+      if (cancelled) return;
+      const unit = scale * zoomScale.value;
+      picked.forEach((seat, i) => {
+        const { cx, cy } = seatCentre(seat);
+        const launch = () =>
+          onSeatAdded({
+            x: wx + cx * unit,
+            y: wy + (cy + RING_PAD) * unit,
+            unit,
+            color: seatColour(seat, zoneColor),
+          });
+        if (i === 0) launch();
+        else timers.push(setTimeout(launch, i * FLY_STAGGER_MS));
+      });
+    });
+    return () => {
+      cancelled = true;
+      timers.forEach(clearTimeout);
+    };
+    // Only a new request launches; seats/scale changing mid-flight doesn't relaunch.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [flyRequest?.id]);
 
   if (!layout) return null;
 

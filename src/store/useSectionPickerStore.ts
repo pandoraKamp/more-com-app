@@ -14,8 +14,20 @@ type SessionData = {
   imageSize: { width: number; height: number } | null;
 };
 
+/** "Find my seats" filters. A null price bound means that side isn't filtered. */
+export type SeatFilters = {
+  quantity: number;
+  priceMin: number | null;
+  priceMax: number | null;
+  together: boolean;
+};
+
 type SectionPickerStore = SessionData & {
   quantities: Record<string, number>;
+  seatFilters: SeatFilters | null;
+  /** Bumped on every apply, so applying the same filters again re-runs the auto-selection. */
+  seatFiltersNonce: number;
+  setSeatFilters: (filters: SeatFilters | null) => void;
   setSession: (data: Partial<SessionData>) => void;
   setQuantities: React.Dispatch<React.SetStateAction<Record<string, number>>>;
   reset: () => void;
@@ -30,6 +42,8 @@ const initialState = {
   floorplan: null as Floorplan | null,
   imageSize: null as { width: number; height: number } | null,
   quantities: {} as Record<string, number>,
+  seatFilters: null as SeatFilters | null,
+  seatFiltersNonce: 0,
 };
 
 export const useSectionPickerStore = create<SectionPickerStore>()(
@@ -40,6 +54,8 @@ export const useSectionPickerStore = create<SectionPickerStore>()(
       setQuantities: (action) => set((state) => ({
         quantities: typeof action === 'function' ? action(state.quantities) : action,
       })),
+      setSeatFilters: (seatFilters) =>
+        set((state) => ({ seatFilters, seatFiltersNonce: state.seatFiltersNonce + 1 })),
       reset: () => set(initialState),
     }),
     'Section Picker Store',

@@ -39,7 +39,8 @@ const FloorplanView: React.FC<Props> = ({ seatsOnly, onLayout, maxHeight, onZoom
   const floorplan = seatsOnly ? null : data.floorplan;
   const imageSize = seatsOnly ? null : data.imageSize;
   const floorplanImageUrl = seatsOnly ? null : data.floorplanImageUrl;
-  const { selectedSeatIds, onSeatToggle, onOfferTap: onSectionPress, selectedOffer, flyToBag } = useBooking();
+  const { selectedSeatIds, onSeatToggle, onOfferTap: onSectionPress, selectedOffer, flyToBag, flyRequest } =
+    useBooking();
   const selectedZoneId = selectedOffer?.zone.id ?? null;
 
   const dims = imageSize ? computeFloorplanDimensions(imageSize, maxHeight) : null;
@@ -200,6 +201,7 @@ const FloorplanView: React.FC<Props> = ({ seatsOnly, onLayout, maxHeight, onZoom
           onSeatToggle={onSeatToggle}
           onSeatAdded={flyToBag.launchFlight}
           onSeatRemoved={flyToBag.pulseBag}
+          flyRequest={flyRequest}
           selectedZoneId={selectedZoneId}
           dimAnim={dimAnim}
           maxHeight={MAX_SEAT_GRID_HEIGHT}

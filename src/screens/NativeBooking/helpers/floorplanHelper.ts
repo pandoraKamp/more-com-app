@@ -114,6 +114,46 @@ export function computeThumbScale(imageSize: { width: number; height: number }) 
   };
 }
 
+type BookableSeat = OverviewSeat & { seatId: number };
+
+const isBookable = (s: OverviewSeat, excludeIds: Set<number>): s is BookableSeat =>
+  s.status === 'available' && s.seatId > 0 && !excludeIds.has(s.seatId);
+
+/** Seats grouped by row, rows front to back (ascending rowIndex = front for bottom-stage layouts), each row left to right. */
+function rowsFrontToBack(seats: BookableSeat[]): BookableSeat[][] {
+  const byRow = new Map<number, BookableSeat[]>();
+  for (const seat of seats) {
+    const row = byRow.get(seat.rowIndex);
+    if (row) row.push(seat);
+    else byRow.set(seat.rowIndex, [seat]);
+  }
+  return [...byRow.keys()]
+    .sort((a, b) => a - b)
+    .map((rowIdx) => byRow.get(rowIdx)!.sort((a, b) => a.columnIndex - b.columnIndex));
+}
+
+/**
+ * The most centred block of `quantity` side-by-side seats in the front-most row
+ * that has one, or null if no row does.
+ */
+function findTogetherBlock(rows: BookableSeat[][], quantity: number): BookableSeat[] | null {
+  for (const row of rows) {
+    const blocks: BookableSeat[][] = [];
+    for (let start = 0; start <= row.length - quantity; start++) {
+      const block = row.slice(start, start + quantity);
+      const consecutive = block.every((s, i) => i === 0 || s.columnIndex === block[i - 1].columnIndex + 1);
+      if (consecutive) blocks.push(block);
+    }
+    if (blocks.length === 0) continue;
+
+    const rowMid = (row[0].columnIndex + row[row.length - 1].columnIndex) / 2;
+    const offCentre = (block: BookableSeat[]) =>
+      Math.abs((block[0].columnIndex + block[block.length - 1].columnIndex) / 2 - rowMid);
+    return blocks.reduce((best, cur) => (offCentre(cur) < offCentre(best) ? cur : best));
+  }
+  return null;
+}
+
 /**
  * Auto-select `quantity` optimal seats for a zone.
  * Strategy: find the first row (closest to stage) that has a consecutive
@@ -127,46 +167,50 @@ export function autoSelectSeats(
   excludeIds: Set<number> = new Set(),
 ): number[] {
   const available = seatOverview.seats.filter(
-    (s): s is OverviewSeat & { seatId: number } =>
-      s.status === 'available' && s.zoneId === zoneId && s.seatId > 0 && !excludeIds.has(s.seatId),
+    (s): s is BookableSeat => s.zoneId === zoneId && isBookable(s, excludeIds),
   );
   if (available.length < quantity) return available.slice(0, quantity).map((s) => s.seatId);
 
-  // Group by row
-  const byRow = new Map<number, typeof available>();
-  for (const seat of available) {
-    if (!byRow.has(seat.rowIndex)) byRow.set(seat.rowIndex, []);
-    byRow.get(seat.rowIndex)!.push(seat);
-  }
+  const block = findTogetherBlock(rowsFrontToBack(available), quantity);
+  return (block ?? available.slice(0, quantity)).map((s) => s.seatId);
+}
 
-  // Sort rows front-to-back (ascending rowIndex = front for bottom-stage layouts)
-  const sortedRows = [...byRow.keys()].sort((a, b) => a - b);
+export type SeatFilterCriteria = {
+  /** Zones whose price is inside the requested range. */
+  zoneIds: Set<number>;
+  quantity: number;
+  /** Seats must be side by side in one row. */
+  together: boolean;
+};
 
-  for (const rowIdx of sortedRows) {
-    const row = byRow.get(rowIdx)!.sort((a, b) => a.columnIndex - b.columnIndex);
-    // Collect all consecutive blocks of exactly `quantity`
-    const blocks: (typeof available)[] = [];
-    let start = 0;
-    while (start <= row.length - quantity) {
-      const block = row.slice(start, start + quantity);
-      const consecutive = block.every(
-        (s, i) => i === 0 || s.columnIndex === block[i - 1].columnIndex + 1,
-      );
-      if (consecutive) blocks.push(block);
-      start++;
-    }
-    if (blocks.length === 0) continue;
+/**
+ * Seats for "Find my seats", across every zone in `zoneIds`.
+ *
+ * - together: the most centred block of `quantity` side-by-side seats in the
+ *   front-most row that has one, or [] when no row has one.
+ * - otherwise: a side-by-side block still wins if there is one; if not, the best
+ *   individual seats (front rows first, then closest to the row's centre).
+ *   Fewer than `quantity` only when fewer are free.
+ */
+export function autoSelectSeatsFiltered(
+  seatOverview: SeatOverview,
+  { zoneIds, quantity, together }: SeatFilterCriteria,
+  excludeIds: Set<number> = new Set(),
+): number[] {
+  if (quantity <= 0) return [];
+  const available = seatOverview.seats.filter(
+    (s): s is BookableSeat => zoneIds.has(s.zoneId) && isBookable(s, excludeIds),
+  );
+  if (available.length === 0) return [];
 
-    // Pick most centered block
-    const mid = (row[0].columnIndex + row[row.length - 1].columnIndex) / 2;
-    const best = blocks.reduce((prev, cur) => {
-      const prevMid = (cur[0].columnIndex + cur[cur.length - 1].columnIndex) / 2;
-      const curMid = (prev[0].columnIndex + prev[prev.length - 1].columnIndex) / 2;
-      return Math.abs(prevMid - mid) < Math.abs(curMid - mid) ? cur : prev;
-    });
-    return best.map((s) => s.seatId);
-  }
+  const rows = rowsFrontToBack(available);
+  const block = findTogetherBlock(rows, quantity);
+  if (block) return block.map((s) => s.seatId);
+  if (together) return [];
 
-  // Fallback
-  return available.slice(0, quantity).map((s) => s.seatId);
+  const ranked = rows.flatMap((row) => {
+    const rowMid = (row[0].columnIndex + row[row.length - 1].columnIndex) / 2;
+    return [...row].sort((a, b) => Math.abs(a.columnIndex - rowMid) - Math.abs(b.columnIndex - rowMid));
+  });
+  return ranked.slice(0, quantity).map((s) => s.seatId);
 }

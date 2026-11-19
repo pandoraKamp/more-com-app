@@ -10,7 +10,7 @@ const TEXT_PRIMARY = Theme.colors.darkBlue[900];
 
 /** The drawer's sticky header in list mode: "Sections" + sort, or the collapsed "From" row. */
 const DrawerHeader: React.FC = () => {
-  const { currencySymbol } = useEventData();
+  const { currencySymbol, sectionsFiltered, offers } = useEventData();
   const {
     selectedOffer,
     isListCollapsed,
@@ -43,7 +43,9 @@ const DrawerHeader: React.FC = () => {
   if (!selectedOffer && !isListCollapsed) {
     return (
       <View style={styles.row}>
-        <Text style={styles.title}>{t('Sections')}</Text>
+        <Text style={styles.title}>
+          {sectionsFiltered ? t('{count} sections', { count: offers.length }) : t('Sections')}
+        </Text>
         <TouchableOpacity style={styles.sortBtn} onPress={toggleSort}>
           <Text style={styles.sortText}>{sortByPrice ? t('Price high to low') : t('Price low to high')}</Text>
           <Text style={styles.sortText}>{'↓↑'}</Text>

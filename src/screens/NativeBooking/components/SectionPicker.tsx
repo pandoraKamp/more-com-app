@@ -1,7 +1,10 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { View, StyleSheet, Animated as RNAnimated } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { View, StyleSheet, Animated as RNAnimated, InteractionManager } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useT } from '@transifex/react';
+
+import { useSectionPickerStore } from '@store';
+import { filterSectionOffers, isFilterActive } from '../helpers/seatFilters';
 
 import type { SeatOverview } from '../../../utils/tellerParser';
 import { eligibleSectionCodes } from '../../../utils/tellerParser';
@@ -65,7 +68,7 @@ const SectionPicker: React.FC<Props> = ({
   floorplan,
   seatOverview,
   imageSize,
-  offers,
+  offers: allSectionOffers,
   floorplanOffers,
   hasTwoLevelFloorplan,
   selectedSeatIds,
@@ -86,6 +89,21 @@ const SectionPicker: React.FC<Props> = ({
   const { snapAnim, headerSnapAnim, contentAreaHeight, headerHeight } = layout;
   const [floorplanRenderedHeight, setFloorplanRenderedHeight] = useState(0);
 
+  // ─── "Find my seats" filters ──────────────────────────────────────────────
+  // Filters live in the store, so ones set on the floorplan still apply once a
+  // section's seat grid has loaded. While active, the list and the floorplan
+  // show only the sections that match them.
+  const seatFilters = useSectionPickerStore((s) => s.seatFilters);
+  const seatFiltersNonce = useSectionPickerStore((s) => s.seatFiltersNonce);
+  const sectionsFiltered = isFilterActive(seatFilters);
+  const offers = useMemo(
+    () =>
+      sectionsFiltered && seatFilters
+        ? filterSectionOffers(allSectionOffers, floorplanOffers, seatFilters)
+        : allSectionOffers,
+    [sectionsFiltered, seatFilters, allSectionOffers, floorplanOffers],
+  );
+
   // ─── State ────────────────────────────────────────────────────────────────
   const state = useSectionPickerState({
     availability,
@@ -102,12 +120,36 @@ const SectionPicker: React.FC<Props> = ({
   const { selectedOffer, isCartOpen, drawerHeightAnim } = state;
 
   const flyToBag = useFlyToBag();
+
+  // Auto-select with the filters once per Apply press (nonce) and seat grid:
+  // later taps by the user are never overwritten. No match selects nothing; the
+  // sheet already warns about that before the filters are applied.
+  const appliedFiltersRef = useRef<{ nonce: number; overview: SeatOverview } | null>(null);
+  useEffect(() => {
+    if (!seatOverview || !seatFilters) return;
+    const last = appliedFiltersRef.current;
+    if (last && last.nonce === seatFiltersNonce && last.overview === seatOverview) return;
+    appliedFiltersRef.current = { nonce: seatFiltersNonce, overview: seatOverview };
+    const apply = () => state.applySeatFilters(seatFilters);
+    // On a freshly opened seat grid, wait for the push transition and first layout
+    // (the fly-to-bag start and end points are measured then).
+    if (!last) {
+      const task = InteractionManager.runAfterInteractions(apply);
+      return () => task.cancel();
+    }
+    apply();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seatFiltersNonce, seatOverview, seatFilters]);
   const resetZoom = useResetZoomButton();
 
-  const eligibleCodes = useMemo(
-    () => (floorplan ? eligibleSectionCodes(availability, floorplan.sections, 1) : EMPTY_CODES),
-    [availability, floorplan],
-  );
+  const eligibleCodes = useMemo(() => {
+    if (!floorplan) return EMPTY_CODES;
+    const codes = eligibleSectionCodes(availability, floorplan.sections, 1);
+    if (!sectionsFiltered) return codes;
+    // Sections filtered out are drawn and handled like ineligible ones.
+    const matching = new Set(offers.map((o) => o.section.sectionCode));
+    return new Set([...codes].filter((code) => matching.has(code)));
+  }, [availability, floorplan, sectionsFiltered, offers]);
 
   const eventData = useMemo<EventData>(
     () => ({
@@ -122,6 +164,7 @@ const SectionPicker: React.FC<Props> = ({
       eligibleCodes,
       hasTwoLevelFloorplan,
       reserving,
+      sectionsFiltered,
     }),
     [
       availability,
@@ -133,6 +176,7 @@ const SectionPicker: React.FC<Props> = ({
       eligibleCodes,
       hasTwoLevelFloorplan,
       reserving,
+      sectionsFiltered,
     ],
   );
 

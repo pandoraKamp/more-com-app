@@ -9,6 +9,7 @@ import { useEventDetailsStore, useReservationStore, useUserStore } from '@store'
 
 import { IconButton } from '@components/buttons';
 import Spacer from '@components/Spacer';
+import { MoreIcons } from '@components/icons';
 import type { BottomSheetRef } from '@components/BottomSheet';
 import EventUsefulInfoSheet from '../../EventDetails/components/EventUsefulInfoSheet';
 import EventDateSelectionSheet from './EventDateSelectionSheet';
@@ -42,6 +43,12 @@ type Props = {
   onDiscountCodePress?: () => void;
   onDateConfirmed?: (date: MappedEventDate) => void;
   selectedSeatCount?: number;
+  /** Shows the "Find my seats" pill; omitted on venues without a seat grid. */
+  onFindSeatsPress?: () => void;
+  /** Summary of the active "Find my seats" filters, e.g. "2 together · 45–55€". Turns the pill purple. */
+  findSeatsSummary?: string | null;
+  /** Clears the "Find my seats" filters (the × on the active pill). */
+  onFindSeatsClear?: () => void;
 };
 
 // Fallback so interpolations work even without snapAnim
@@ -59,6 +66,9 @@ const NativeBookingHeader: React.FC<Props> = ({
   onDiscountCodePress,
   onDateConfirmed,
   selectedSeatCount = 0,
+  onFindSeatsPress,
+  findSeatsSummary,
+  onFindSeatsClear,
 }) => {
   const t = useT();
   const insets = useSafeAreaInsets();
@@ -135,20 +145,45 @@ const NativeBookingHeader: React.FC<Props> = ({
   // ─── Right-side divider ───────────────────────────────────────────────────
   const dividerOpacity = useMemo(() => anim.interpolate({ inputRange: [0, 0.4, 1], outputRange: [1, 0, 0] }), [anim]);
 
-  const renderPill = (label: string, onPress?: () => void) => (
+  // An active pill (filters applied) is purple with an always-visible purple outline.
+  const renderPill = (label: string, onPress?: () => void, active = false, onClear?: () => void) => (
     <View style={styles.pillWrap}>
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.pillBase]} />
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.pillBase, active && styles.pillActiveBg]} />
       {/* Container isolates the shadow's elevation: on Android, elevation only reorders
           siblings, so nested here it can't draw over the label. */}
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <Animated.View style={[StyleSheet.absoluteFill, styles.pillShadow, { opacity: pillShadowOpacity }]} />
+        <Animated.View
+          style={[
+            StyleSheet.absoluteFill,
+            styles.pillShadow,
+            active && styles.pillActiveBg,
+            { opacity: pillShadowOpacity },
+          ]}
+        />
       </View>
-      <TouchableOpacity style={styles.pill} onPress={onPress}>
-        <Text style={styles.pillText}>{label}</Text>
-      </TouchableOpacity>
+      <View style={styles.pillRow}>
+        <TouchableOpacity style={[styles.pill, active && onClear && styles.pillWithClear]} onPress={onPress}>
+          <Text style={[styles.pillText, active && styles.pillTextActive]}>{label}</Text>
+        </TouchableOpacity>
+        {active && onClear ? (
+          <TouchableOpacity
+            style={styles.pillClear}
+            onPress={onClear}
+            hitSlop={{ top: 8, bottom: 8, left: 4, right: 8 }}
+            accessibilityRole="button"
+            accessibilityLabel={t('Clear filters')}
+          >
+            <MoreIcons name="cross" size={12} color={Theme.colors.purple[500]} />
+          </TouchableOpacity>
+        ) : null}
+      </View>
       <Animated.View
         pointerEvents="none"
-        style={[StyleSheet.absoluteFill, styles.pillBorder, { opacity: pillBorderOpacity }]}
+        style={[
+          StyleSheet.absoluteFill,
+          styles.pillBorder,
+          active ? styles.pillActiveBorder : { opacity: pillBorderOpacity },
+        ]}
       />
     </View>
   );
@@ -304,7 +339,14 @@ const NativeBookingHeader: React.FC<Props> = ({
             </>
           ) : (
             <>
-              {renderPill(t('Find my seats'))}
+              {onFindSeatsPress
+                ? renderPill(
+                    findSeatsSummary || t('Find my seats'),
+                    onFindSeatsPress,
+                    !!findSeatsSummary,
+                    onFindSeatsClear,
+                  )
+                : null}
               {showDiscountCode ? renderPill(t('Discount code'), onDiscountCodePress) : null}
             </>
           )}
@@ -462,6 +504,31 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     borderWidth: 1,
     borderColor: Theme.colors.grey[600],
+  },
+  pillRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  pillWithClear: {
+    paddingRight: 8,
+  },
+  pillClear: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    marginRight: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Theme.colors.purple[100],
+  },
+  pillTextActive: {
+    color: Theme.colors.purple[500],
+  },
+  pillActiveBg: {
+    backgroundColor: Theme.colors.purple[50],
+  },
+  pillActiveBorder: {
+    borderColor: Theme.colors.purple[500],
   },
   pillText: {
     fontSize: Theme.fonts.fontSize.caption,

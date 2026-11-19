@@ -12,6 +12,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Animated as RNAnimated } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { useT } from '@transifex/react';
 
 import { useUserStore, useEventDetailsStore, useReservationStore, useSectionPickerStore } from '@store';
 import { getSectionSeatsOverview } from '../../api/teller';
@@ -23,6 +24,8 @@ import SectionSkeleton from './components/SectionSkeleton';
 import SectionPicker from './components/SectionPicker';
 import CouponSheet, { CouponSheetRef } from './components/CouponSheet';
 import NonNumberedSheet from './components/NonNumberedSheet';
+import FindSeatsSheet, { type FindSeatsSheetRef } from './components/FindSeatsSheet';
+import { filtersSummary, pickSeatsForFilters } from './helpers/seatFilters';
 
 import { Theme } from '@theme';
 import type { MappedEventDate } from '../../mappings/getEventDetails';
@@ -51,6 +54,11 @@ const TwoLevelSeatScreen: React.FC<Props> = ({ route }) => {
   const imageSize = useSectionPickerStore((s) => s.imageSize);
   const offers = useSectionPickerStore((s) => s.offers);
   const floorplanOffers = useSectionPickerStore((s) => s.floorplanOffers);
+  const seatFilters = useSectionPickerStore((s) => s.seatFilters);
+  const setSeatFilters = useSectionPickerStore((s) => s.setSeatFilters);
+  const t = useT();
+  const findSeatsRef = useRef<FindSeatsSheetRef>(null);
+  const currencySymbol = availability?.currencySymbol ?? '€';
 
   // Section seat grid
   const [seatOverview, setSeatOverview] = useState<SeatOverview | null>(null);
@@ -125,6 +133,17 @@ const TwoLevelSeatScreen: React.FC<Props> = ({ route }) => {
         onDateConfirmed={(newDate) => navigation.replace(NATIVE_BOOKING_ROUTES.SECTION_PICKER, { date: newDate })}
         selectedSeatCount={selectedSeatIds.size}
         loading={loading || allZonesLocked}
+        onFindSeatsPress={
+          !error
+            ? () =>
+                findSeatsRef.current?.show({
+                  zoneName: currentOfferRef.current.zone.name,
+                  sectionName: currentOfferRef.current.section.name,
+                })
+            : undefined
+        }
+        findSeatsSummary={filtersSummary(seatFilters, t, currencySymbol)}
+        onFindSeatsClear={() => setSeatFilters(null)}
       />
       {loading || allZonesLocked ? (
         <SectionSkeleton isNonNumbered={false} />
@@ -165,6 +184,18 @@ const TwoLevelSeatScreen: React.FC<Props> = ({ route }) => {
         currencySymbol={availability?.currencySymbol ?? '€'}
         onConfirm={handleConfirmNonNumbered}
         onDismiss={() => setNonNumberedOffer(null)}
+      />
+      <FindSeatsSheet
+        ref={findSeatsRef}
+        mode="grid"
+        offers={floorplanOffers}
+        currency={currencySymbol}
+        maxQuantity={maxQuantity}
+        initial={seatFilters}
+        onApply={setSeatFilters}
+        hasResults={(f) =>
+          !!seatOverview && pickSeatsForFilters(seatOverview, floorplanOffers, f, currentOfferRef.current).length > 0
+        }
       />
       {firstCampaign ? (
         <CouponSheet
