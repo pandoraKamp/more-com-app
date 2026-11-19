@@ -137,7 +137,11 @@ const NonNumberedVenue: React.FC<Props> = ({
     [offers, quantities],
   );
   const currencySymbol = availability.currencySymbol ?? '€';
-  const cartSheetH = 78 + insets.bottom;
+  // Distance from the bar's top edge to the root's bottom edge (bar height + root
+  // paddingBottom), measured so the cart sheet sits exactly on the bar on every device.
+  const [rootH, setRootH] = useState<number | undefined>(undefined);
+  const [barY, setBarY] = useState<number | undefined>(undefined);
+  const cartSheetH = rootH != null && barY != null ? rootH - barY : 78 + insets.bottom;
 
   const toggleMap = () => {
     setMapOpen(!mapOpen);
@@ -166,7 +170,7 @@ const NonNumberedVenue: React.FC<Props> = ({
   );
 
   return (
-    <View style={styles.root}>
+    <View style={styles.root} onLayout={(e) => setRootH(e.nativeEvent.layout.height)}>
       <Text style={styles.header}>{t('Choose tickets')}</Text>
       <Spacer spacing={16} />
       {floorplanImageUrl ? (
@@ -195,16 +199,18 @@ const NonNumberedVenue: React.FC<Props> = ({
         contentContainerStyle={styles.scrollView}
         showsVerticalScrollIndicator={false}
       />
-      <CartBottomSheet
-        totalQty={totalQty}
-        totalPrice={totalPrice}
-        currencySymbol={currencySymbol}
-        onSubmit={onSubmit}
-        reserving={reserving}
-        disabled={reserving || totalQty === 0}
-        insetBottom={insets.bottom}
-        onPress={totalQty > 0 ? () => setIsCartOpen(true) : undefined}
-      />
+      <View onLayout={(e) => setBarY(e.nativeEvent.layout.y)}>
+        <CartBottomSheet
+          totalQty={totalQty}
+          totalPrice={totalPrice}
+          currencySymbol={currencySymbol}
+          onSubmit={onSubmit}
+          reserving={reserving}
+          disabled={reserving || totalQty === 0}
+          insetBottom={insets.bottom}
+          onPress={totalQty > 0 ? () => setIsCartOpen(true) : undefined}
+        />
+      </View>
       <NonNumberedCartSheet
         visible={isCartOpen}
         cartSheetH={cartSheetH}

@@ -276,15 +276,25 @@ const SectionPicker: React.FC<Props> = ({
           scrollable={false}
           externalScrollYRef={listScrollYRef}
           stickyContent={
-            <View onLayout={(e) => handleDrawerHeaderLayout(e.nativeEvent.layout.height)}>
+            <View
+              onLayout={(e) => {
+                const h = e.nativeEvent.layout.height;
+                // The collapsed row is measured on its own: it sizes the collapsed
+                // drawer, while the expanded header sizes the list's resting height.
+                if (!selectedOffer && state.isListCollapsed) state.handleCollapsedListHeaderLayout(h);
+                else handleDrawerHeaderLayout(h);
+              }}
+            >
               <DrawerHeader />
             </View>
           }
         >
           {listMounted ? (
+            // Hidden (still mounted) behind a section's detail, and while collapsed,
+            // so no part of a row can show below the collapsed header.
             <View
-              style={[styles.listLayer, selectedOffer && styles.hidden]}
-              pointerEvents={selectedOffer ? 'none' : 'auto'}
+              style={[styles.listLayer, (selectedOffer || state.isListCollapsed) && styles.hidden]}
+              pointerEvents={selectedOffer || state.isListCollapsed ? 'none' : 'auto'}
             >
               <SectionOfferList
                 onContentSizeChange={handleListContentSize}

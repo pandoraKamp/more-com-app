@@ -2,11 +2,13 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useT } from '@transifex/react';
 
-import Spacer from '@components/Spacer';
 import { Theme } from '@theme';
 import { useBooking, useEventData } from '../helpers/SectionPickerContext';
 
 const TEXT_PRIMARY = Theme.colors.darkBlue[900];
+// The sort button has no vertical padding, so it doesn't make the header row taller
+// than its title; its touch area is extended instead.
+const SORT_HIT_SLOP = { top: 12, bottom: 12, left: 8, right: 8 };
 
 /** The drawer's sticky header in list mode: "Sections" + sort, or the collapsed "From" row. */
 const DrawerHeader: React.FC = () => {
@@ -25,7 +27,7 @@ const DrawerHeader: React.FC = () => {
     return (
       <>
         <TouchableOpacity
-          style={styles.row}
+          style={[styles.row, styles.collapsedRow]}
           onPress={handleExpandList}
           activeOpacity={0.7}
         >
@@ -35,7 +37,6 @@ const DrawerHeader: React.FC = () => {
             {currencySymbol}
           </Text>
         </TouchableOpacity>
-        <Spacer spacing={4} />
       </>
     );
   }
@@ -46,7 +47,7 @@ const DrawerHeader: React.FC = () => {
         <Text style={styles.title}>
           {sectionsFiltered ? t('{count} sections', { count: offers.length }) : t('Sections')}
         </Text>
-        <TouchableOpacity style={styles.sortBtn} onPress={toggleSort}>
+        <TouchableOpacity style={styles.sortBtn} onPress={toggleSort} hitSlop={SORT_HIT_SLOP}>
           <Text style={styles.sortText}>{sortByPrice ? t('Price high to low') : t('Price low to high')}</Text>
           <Text style={styles.sortText}>{'↓↑'}</Text>
         </TouchableOpacity>
@@ -69,12 +70,19 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.extrabold,
     color: TEXT_PRIMARY,
   },
+  // Collapsed drawer: 24px above the title comes from SnapDrawer's drag zone;
+  // 16px below it, before the cart bar. The drawer's collapsed height is measured
+  // from this row, so it follows any change here.
+  collapsedRow: {
+    paddingBottom: 16,
+  },
+  // Expanded drawer: 24px above the title is SnapDrawer's drag zone; the 16px
+  // below it is the first row's top padding (SectionOfferRow).
   sortBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     paddingHorizontal: 10,
-    paddingVertical: 5,
   },
   sortText: {
     fontSize: Theme.fonts.fontSize.caption,

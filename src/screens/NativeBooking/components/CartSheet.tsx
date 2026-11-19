@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useT } from '@transifex/react';
 
 import type { OverviewSeat } from '../../../utils/tellerParser';
@@ -45,6 +46,10 @@ const CartSheet: React.FC<Props> = ({
   const drawerTranslateY = useSharedValue(1000);
   const backdropOpacity = useSharedValue(0);
   const drawerHeightRef = useRef(0);
+  const screenHeight = useWindowDimensions().height;
+  const insets = useSafeAreaInsets();
+  // Drawer is anchored at `bottom: cartSheetH`, so subtract that offset and the top inset
+  const maxHeight = screenHeight - cartSheetH - insets.top - 64;
 
   useEffect(() => {
     if (visible) {
@@ -111,7 +116,7 @@ const CartSheet: React.FC<Props> = ({
       >
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
       </Animated.View>
-      <Animated.View style={[styles.drawer, { bottom: cartSheetH }, drawerAnimStyle]} onLayout={onDrawerLayout}>
+      <Animated.View style={[styles.drawer, { bottom: cartSheetH, maxHeight }, drawerAnimStyle]} onLayout={onDrawerLayout}>
         <GestureDetector gesture={panGesture}>
           <View style={styles.peekSection}>
             <Spacer spacing={24} />
@@ -135,7 +140,12 @@ const CartSheet: React.FC<Props> = ({
           </View>
         ) : null}
 
-        <ScrollView bounces={false} showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+        <ScrollView
+          style={styles.scroll}
+          bounces={false}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.scrollContent}
+        >
           {[...zoneGroups.entries()].map(([zoneId, zoneSeats]) => {
             const offer = offers.find((o) => o.zone.id === zoneId);
             const zoneName = offer?.zone.name ?? String(zoneId);
@@ -158,38 +168,17 @@ const CartSheet: React.FC<Props> = ({
                   const effectiveDiscount = discountOverrides[seat.seatId] ?? offer?.discount;
                   const discountName = effectiveDiscount?.name ?? '';
                   const price = effectiveDiscount?.price ?? 0;
+                  // Discount and price share the pill: "Regular 35.00€".
+                  const pillLabel = [discountName, `${price.toFixed(2)}${currencySymbol}`].filter(Boolean).join(' ');
 
                   return (
                     <View key={seat.seatId}>
                       <Spacer spacing={16} />
                       <View style={styles.seatRow}>
-                        <View style={styles.seatLeft}>
+                        <View style={styles.seatTitleRow}>
                           <Text style={styles.seatLabel}>
                             {seat.sectionName} - {seat.rowLabel}/{seat.seatLabel}
                           </Text>
-                          <Spacer spacing={6} />
-
-                          <TouchableOpacity
-                            style={styles.discountContainer}
-                            onPress={() => setDiscountSeatId(seat.seatId)}
-                            activeOpacity={0.7}
-                            disabled={!hasMultipleDiscounts}
-                          >
-                            {discountName ? <Text style={styles.discountName} numberOfLines={1}>{discountName}</Text> : null}
-                            <Spacer spacing={4} horizontal />
-                            {hasMultipleDiscounts ? (
-                              <MoreIcons name="chevron-right" size={18} color={Theme.colors.darkBlue[900]} />
-                            ) : null}
-                          </TouchableOpacity>
-
-                          <Spacer spacing={16} />
-                        </View>
-                        <View style={styles.seatRight}>
-                          <Text style={styles.seatPrice}>
-                            {price}
-                            {currencySymbol}
-                          </Text>
-                          <Spacer spacing={8} horizontal />
                           <IconButton
                             name={'x-circle'}
                             size={24}
@@ -197,8 +186,26 @@ const CartSheet: React.FC<Props> = ({
                             onPress={() => onRemoveSeat(seat.seatId)}
                           />
                         </View>
+                        <Spacer spacing={6} />
+
+                        <TouchableOpacity
+                          style={[styles.discountContainer, !hasMultipleDiscounts && styles.discountContainerStatic]}
+                          onPress={() => setDiscountSeatId(seat.seatId)}
+                          activeOpacity={0.7}
+                          disabled={!hasMultipleDiscounts}
+                        >
+                          <Text style={styles.discountName} numberOfLines={1}>{pillLabel}</Text>
+                          {hasMultipleDiscounts ? (
+                            <>
+                              <Spacer spacing={4} horizontal />
+                              <MoreIcons name="chevron-right" size={18} color={Theme.colors.darkBlue[900]} />
+                            </>
+                          ) : null}
+                        </TouchableOpacity>
+
+                        <Spacer spacing={16} />
                       </View>
-                      {index < zoneSeats.length - 1 ? <Divider fullWidth color={Theme.colors.grey[600]} /> : null}
+                      {index < zoneSeats.length - 1 ? <View style={styles.divider}><Divider color={Theme.colors.grey[600]} /></View> : null}
                     </View>
                   );
                 })}
@@ -250,12 +257,14 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    maxHeight: '80%',
     backgroundColor: Theme.colors.white,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
   },
   peekSection: {
+    paddingHorizontal: 16,
+  },
+  divider: {
     paddingHorizontal: 16,
   },
   headerRow: {
@@ -294,16 +303,16 @@ const styles = StyleSheet.create({
     color: Theme.colors.grey[600],
   },
   seatRow: {
-    flex: 1,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
     paddingHorizontal: 16,
   },
-  seatLeft: {
-    flex: 1,
-    marginRight: 12,
+  seatTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   seatLabel: {
+    flex: 1,
+    marginRight: 12,
     fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.semibold,
     color: Theme.colors.darkBlue[900],
@@ -320,23 +329,21 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     maxWidth: '100%',
   },
+  // Without the chevron, the pill is padded evenly.
+  discountContainerStatic: {
+    paddingRight: 16,
+  },
   discountName: {
     flexShrink: 1,
     fontSize: Theme.fonts.fontSize.caption,
     fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.darkBlue[900],
   },
-  seatRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  seatPrice: {
-    fontSize: Theme.fonts.fontSize.body2,
-    fontFamily: Theme.fonts.fontFamily.extrabold,
-    color: Theme.colors.darkBlue[900],
-  },
   emptyState: {
     paddingHorizontal: 16,
+  },
+  scroll: {
+    flexShrink: 1,
   },
   scrollContent: {
     paddingBottom: 16,

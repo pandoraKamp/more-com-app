@@ -162,20 +162,9 @@ const NativeBookingHeader: React.FC<Props> = ({
         />
       </View>
       <View style={styles.pillRow}>
-        <TouchableOpacity style={[styles.pill, active && onClear && styles.pillWithClear]} onPress={onPress}>
+        <TouchableOpacity style={styles.pill} onPress={active ? onClear :onPress}>
           <Text style={[styles.pillText, active && styles.pillTextActive]}>{label}</Text>
         </TouchableOpacity>
-        {active && onClear ? (
-          <TouchableOpacity
-            style={styles.pillClear}
-            onPress={onClear}
-            hitSlop={{ top: 8, bottom: 8, left: 4, right: 8 }}
-            accessibilityRole="button"
-            accessibilityLabel={t('Clear filters')}
-          >
-            <MoreIcons name="cross" size={12} color={Theme.colors.purple[500]} />
-          </TouchableOpacity>
-        ) : null}
       </View>
       <Animated.View
         pointerEvents="none"
@@ -495,8 +484,8 @@ const styles = StyleSheet.create({
     elevation: CARD_ELEVATION,
   },
   pill: {
-    paddingHorizontal: 17,
-    paddingVertical: 7,
+    paddingHorizontal: 16,
+    paddingVertical: 4,
     borderRadius: 24,
   },
   // 1px outline that fades in once the bar is flat.
@@ -508,18 +497,6 @@ const styles = StyleSheet.create({
   pillRow: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  pillWithClear: {
-    paddingRight: 8,
-  },
-  pillClear: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    marginRight: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Theme.colors.purple[100],
   },
   pillTextActive: {
     color: Theme.colors.purple[500],

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -36,6 +36,9 @@ const SectionPickerCart: React.FC = () => {
     flyToBag,
   } = useBooking();
   const seatCount = selectedSeatIds.size;
+  // Measured bar height: the real height depends on button/text size per device,
+  // so the estimated cartSheetH (78 + inset) can leave a gap above the bar.
+  const [barH, setBarH] = useState<number | undefined>(undefined);
   // The cart sheet is only mounted while open (and while its close animation
   // runs): closed, it re-rendered its whole seat list on every SectionPicker update.
   const cartMounted = useDelayedFlag(isCartOpen, { offDelayMs: CART_CLOSE_MS });
@@ -43,7 +46,11 @@ const SectionPickerCart: React.FC = () => {
   return (
     <>
       {seatOverview || floorplan ? (
-        <View style={styles.barWrap} pointerEvents="box-none">
+        <View
+          style={styles.barWrap}
+          pointerEvents="box-none"
+          onLayout={(e) => setBarH(e.nativeEvent.layout.height)}
+        >
           <CartBottomSheet
             totalQty={seatCount}
             totalPrice={totalPrice}
@@ -64,7 +71,7 @@ const SectionPickerCart: React.FC = () => {
       {cartMounted ? (
       <CartSheet
         visible={isCartOpen}
-        cartSheetH={cartSheetH}
+        cartSheetH={barH ?? cartSheetH}
         seats={cartSeats}
         offers={floorplanOffers}
         currencySymbol={currencySymbol}

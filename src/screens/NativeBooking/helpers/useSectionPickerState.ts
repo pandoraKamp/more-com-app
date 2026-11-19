@@ -24,8 +24,11 @@ type Params = {
   onSelectedOfferChange?: (offer: SectionOffer | null) => void;
 };
 
-// Drag strip (24) + collapsed "Sections · From X" row + spacing.
+// First-time estimate of the collapsed list (drag strip + "Sections · From X" row),
+// until the collapsed header has been measured once.
 const COLLAPSED_LIST_ROW_H = 60;
+// SnapDrawer chrome above the sticky header: 1px top border + 24px drag zone.
+const DRAWER_TOP_CHROME = 25;
 
 export const useSectionPickerState = ({
   offers,
@@ -46,6 +49,8 @@ export const useSectionPickerState = ({
   const [quantity, setQuantity] = useState(2);
   const [isDetailCollapsed, setIsDetailCollapsed] = useState(false);
   const [isListCollapsed, setIsListCollapsed] = useState(false);
+  // Measured height of the collapsed list header ("Sections · From X").
+  const [collapsedListHeaderH, setCollapsedListHeaderH] = useState<number | undefined>(undefined);
   // Seats auto-picked by "Find my seats", for SeatGrid to fly to the bag.
   const [flyRequest, setFlyRequest] = useState<SeatFlyRequest | null>(null);
 
@@ -91,8 +96,15 @@ export const useSectionPickerState = ({
   // estimates (detail: 28 content + 16 padding + 20 extra on top of the cart bar);
   // the measured height then corrects them if they differ by >4px.
   const collapsedDetailTargetH = collapsedDetailHRef.current ?? cartSheetH + 64;
-  // The collapsed list is a fixed-height row ("Sections · From X") above the cart bar.
-  const collapsedListTargetH = COLLAPSED_LIST_ROW_H + cartSheetH;
+  // The collapsed list is the "Sections · From X" row above the cart bar. Sized from
+  // its measured height: a fixed estimate left a strip on some devices (fonts,
+  // text size) through which the first list row showed.
+  const collapsedListTargetH =
+    (collapsedListHeaderH !== undefined ? DRAWER_TOP_CHROME + collapsedListHeaderH : COLLAPSED_LIST_ROW_H) +
+    cartSheetH;
+  const handleCollapsedListHeaderLayout = useCallback((h: number) => {
+    setCollapsedListHeaderH((prev) => (prev !== undefined && Math.abs(prev - h) < 1 ? prev : h));
+  }, []);
 
   // Start the animation first, then switch content — no waiting on a re-measure.
   const collapseDetail = () => {
@@ -257,6 +269,7 @@ export const useSectionPickerState = ({
     handleCollapsedDetailLayout,
     collapsedDetailTargetH,
     collapsedListTargetH,
+    handleCollapsedListHeaderLayout,
     handleSwipeCollapse,
     handleSwipeExpand,
     quantity,

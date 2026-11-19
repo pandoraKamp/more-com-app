@@ -21,6 +21,11 @@ import OrderListItemRow from '@screens/Orders/OrderListItemRow';
 
 import { Theme } from '@theme';
 
+// Rows that fill the sheet below the banner on a tall phone (~90px each). Only
+// these render while the sheet slides up; the rest once it has settled, so the
+// open animation doesn't compete with building ~40 rows on the JS thread.
+const ROWS_WHILE_OPENING = 8;
+
 type Props = {
   currentDate: MappedEventDate;
   selectedSeatCount: number;
@@ -39,6 +44,8 @@ const EventDateSelectionSheet = forwardRef<BottomSheetRef, Props>(
     const selectedLanguage = useUserStore((s) => s.selectedLanguage.code);
     const availableDates = allDates.filter((d) => !d.soldOut);
     const [pendingDate, setPendingDate] = useState<MappedEventDate | null>(null);
+    const [isSettled, setIsSettled] = useState(false);
+    const listData = isSettled ? availableDates : availableDates.slice(0, ROWS_WHILE_OPENING);
     const confirmSheetRef = useRef<BottomSheetRef>(null);
     const modalRef = useRef<BottomSheetModalMethods>(null);
     const isPresentedRef = useRef(false);
@@ -148,14 +155,19 @@ const EventDateSelectionSheet = forwardRef<BottomSheetRef, Props>(
           enablePanDownToClose
           backdropComponent={renderBackdrop}
           handleComponent={null}
+          onChange={(index) => {
+            if (index >= 0) setIsSettled(true);
+          }}
           onDismiss={() => {
             isPresentedRef.current = false;
+            setIsSettled(false);
           }}
         >
           <BottomSheetFlatList
             bounces={false}
             showsVerticalScrollIndicator={false}
-            data={availableDates}
+            data={listData}
+            initialNumToRender={ROWS_WHILE_OPENING}
             keyExtractor={(item) => item.eventId}
             renderItem={renderItem}
             ItemSeparatorComponent={renderSeparator}
