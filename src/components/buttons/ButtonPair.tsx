@@ -59,12 +59,12 @@ const ButtonPair = (props: Props) => {
       onPress={onPrimaryPress}
       isLoading={isLoading}
     />
-      <Spacer spacing={8} horizontal />
-      <SecondaryButton label={secondaryLabel} isDisabled={isSecondaryDisabled} onPress={onSecondaryPress} />
+      <Spacer spacing={8} />
+      <SecondaryButton label={secondaryLabel} isDisabled={isSecondaryDisabled} onPress={onSecondaryPress} outline/>
     </>
   ) : (
     <View>
-      <SecondaryButton label={secondaryLabel} isDisabled={isSecondaryDisabled} onPress={onSecondaryPress} />
+      <SecondaryButton label={secondaryLabel} isDisabled={isSecondaryDisabled} onPress={onSecondaryPress} outline/>
       <Spacer spacing={16} horizontal />
       <PrimaryButton
         primaryLabel={primaryLabel}

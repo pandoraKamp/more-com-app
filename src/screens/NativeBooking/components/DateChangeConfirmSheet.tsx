@@ -39,6 +39,8 @@ const DateChangeConfirmSheet = forwardRef<BottomSheetRef, Props>(
               secondaryLabel={t('Stay at {date}', { date: dayjs(currentDate.date).locale(selectedLanguage).format('D MMM') })}
               onPrimaryPress={onConfirm}
               onSecondaryPress={onCancel}
+              outline
+              primaryFirst
             />
           </>
         ) : null}
