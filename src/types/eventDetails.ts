@@ -65,6 +65,7 @@ export interface EventContent {
     isVisible: boolean;
     producers: any[];
   };
+  isMovie: boolean;
   artists?: EventArtist[];
   ticketsButtonText: string;
   isStreaming: boolean;
@@ -76,6 +77,7 @@ export interface EventContent {
 export interface MappedEventContent {
   title: string;
   subtitle: string;
+  isMovie: boolean;
   bannerUrl: string | null;
   description: string;
   additionalText: string;

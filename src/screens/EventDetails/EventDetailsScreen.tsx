@@ -144,7 +144,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
                 venueAddress={mappedContent?.venueAddress ?? undefined}
                 multipleVenues={mappedContent?.multipleVenues}
                 description={mappedContent?.description}
-                isMovie={mappedContent?.documentType?.toLowerCase().includes('movie')}
+                isMovie={mappedContent?.isMovie}
                 trailerUrl={
                   (media?.videos.find((v) => v.title.toLowerCase().includes('official trailer')) ?? media?.videos[0])
                     ?.url

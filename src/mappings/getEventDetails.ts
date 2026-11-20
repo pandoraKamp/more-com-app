@@ -21,16 +21,15 @@ import type {
 
 // ─── Content ─────────────────────────────────────────────────────────────────────
 
-const stripHtml = (html: string) => html.replace(/<[^>]+>/g, '').trim();
-
 export function mapEventContent(raw: EventContent): MappedEventContent {
   return {
     title: raw.header?.playTitle ?? raw.playTitle2Text ?? '',
     subtitle: raw.header?.playDate ?? '',
+    isMovie: raw?.isMovie ?? false,
     bannerUrl: (raw.banner?.facebookImage || raw.banner?.metaSEO)?.split('?')[0],
     description: raw.body?.description ?? '',
-    additionalText: raw.body?.additionalText ? stripHtml(raw.body.additionalText) : '',
-    cast: raw.cast?.contentText ? stripHtml(raw.cast.contentText) : '',
+    additionalText: raw.body?.additionalText?.trim() ?? '',
+    cast: raw.cast?.contentText?.trim() ?? '',
     fromPriceIsVisible: raw.fromPrice?.isVisible ?? false,
     fromPrice: raw.fromPrice?.isVisible ? String(raw.fromPrice.startingPrice.replace(/[^0-9.]/g, '')) || null : null,
     buyButtonLabel: raw.ticketsButtonText || 'Buy Tickets',
