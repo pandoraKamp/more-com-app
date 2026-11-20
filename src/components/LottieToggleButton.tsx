@@ -1,14 +1,14 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, StyleProp, ViewStyle } from 'react-native';
 import LottieView from 'lottie-react-native';
 import Haptics from '@mhpdev/react-native-haptics';
 
-const followAnimation = require('../../../../assets/animations/Follow.json');
-
 type Props = {
-  isFollowing: boolean;
+  /** One-way Lottie animation: first frame = inactive, last frame = active. */
+  source: React.ComponentProps<typeof LottieView>['source'];
+  isActive: boolean;
   /** False for logged-out users: the press is forwarded (e.g. to show a login prompt) without animating. */
-  canFollow: boolean;
+  canToggle: boolean;
   disabled?: boolean;
   size?: number;
   style?: StyleProp<ViewStyle>;
@@ -16,26 +16,26 @@ type Props = {
 };
 
 /**
- * Follow icon backed by the one-way Follow.json animation.
+ * Toggle icon backed by a one-way Lottie animation (e.g. Follow, Heart).
  *
- * - Not following → first frame.
- * - Following     → last frame (purple), including when the status loads already-followed.
- * - Follow press  → plays the animation once and stays on the last frame.
- * - Unfollow      → back to the first frame (there is no unfollow animation).
+ * - Inactive        → first frame.
+ * - Active          → last frame, including when the state loads already-active.
+ * - Activate press  → plays the animation once and stays on the last frame.
+ * - Deactivate      → back to the first frame (there is no reverse animation).
  */
-const ArtistFollowButton = ({ isFollowing, canFollow, disabled = false, size = 28, style, onPress }: Props) => {
+const LottieToggleButton = ({ source, isActive, canToggle, disabled = false, size = 28, style, onPress }: Props) => {
   const [isAnimating, setIsAnimating] = useState(false);
   // Remounting the LottieView gives a clean start at frame 0 on both platforms
   // (same approach as the favourite heart in GenericCard).
   const [animKey, setAnimKey] = useState(0);
 
-  // Follow failed and was rolled back → drop straight to the unfollowed frame.
+  // Activation failed and was rolled back → drop straight to the inactive frame.
   useEffect(() => {
-    if (!isFollowing) setIsAnimating(false);
-  }, [isFollowing]);
+    if (!isActive) setIsAnimating(false);
+  }, [isActive]);
 
   const handlePress = () => {
-    if (canFollow && !isFollowing) {
+    if (canToggle && !isActive) {
       Haptics.impact('heavy');
       setIsAnimating(true);
       setAnimKey((k) => k + 1);
@@ -52,11 +52,11 @@ const ArtistFollowButton = ({ isFollowing, canFollow, disabled = false, size = 2
     >
       <LottieView
         key={animKey}
-        source={followAnimation}
+        source={source}
         loop={false}
         autoPlay={isAnimating}
         // While playing, the animation drives itself; otherwise pin it to the matching end state.
-        progress={isAnimating ? undefined : isFollowing ? 1 : 0}
+        progress={isAnimating ? undefined : isActive ? 1 : 0}
         style={{ width: size, height: size }}
         onAnimationFinish={(isCancelled) => {
           if (!isCancelled) setIsAnimating(false);
@@ -66,4 +66,4 @@ const ArtistFollowButton = ({ isFollowing, canFollow, disabled = false, size = 2
   );
 };
 
-export default ArtistFollowButton;
+export default LottieToggleButton;

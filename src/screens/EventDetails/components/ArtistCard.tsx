@@ -5,7 +5,7 @@ import LinearGradient from 'react-native-linear-gradient';
 
 import { useArtistFollow } from '../../../hooks/useArtistFollow';
 
-import ArtistFollowButton from './ArtistFollowButton';
+import LottieToggleButton from '@components/LottieToggleButton';
 
 import { Theme } from '@theme';
 import { COMMON_ROUTES } from '../../../constants/routes';
@@ -13,6 +13,7 @@ import type { MappedEventArtist } from '../../../types/eventDetails';
 
 const AVATAR_SIZE = 140;
 const avatarPlaceholder = require('../../../../assets/images/placeholder.png');
+const followAnimation = require('../../../../assets/animations/Follow.json');
 
 type ArtistCardProps = {
   artist: MappedEventArtist;
@@ -53,9 +54,10 @@ const ArtistCard = ({ artist, isFirst, isLast, onAuthRequired }: ArtistCardProps
         <Text style={styles.name} numberOfLines={3}>
           {artist.name}
         </Text>
-        <ArtistFollowButton
-          isFollowing={isFollowing}
-          canFollow={isAuthenticated}
+        <LottieToggleButton
+          source={followAnimation}
+          isActive={isFollowing}
+          canToggle={isAuthenticated}
           disabled={isLoading || isToggling}
           onPress={handleFollowPress}
           style={styles.followButton}

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import CookieManager from '@react-native-cookies/cookies';
@@ -10,12 +10,15 @@ import useEventDetailsData from '../Home/hooks/useEventDetailsData';
 import useArtistDetailsData from './hooks/useArtistDetailsData';
 import { useEventDetailsScroll } from './hooks/useEventDetailsScroll';
 import { useEventDetailsBanner } from './hooks/useEventDetailsBanner';
+import { useEventFavourite } from './hooks/useEventFavourite';
 
 import EventDetailsHeader from '../Home/components/EventDetailsHeader';
 import EventDetailsInfo from './components/EventDetailsInfo';
 import ArtistDetailsInfo from './components/ArtistDetailsInfo';
 import DetailsLayout from './components/DetailsLayout';
 import EventDetailsSkeleton from './components/EventDetailsSkeleton';
+import LoginPrompt from '@screens/Home/LoginPrompt';
+import { BottomSheetRef } from '@components/BottomSheet';
 
 import { Theme } from '@theme';
 import { RESERVATION_ROUTES, NATIVE_BOOKING_ROUTES } from '../../constants/routes';
@@ -34,6 +37,16 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const artistNodeId = routeArtistNodeId ?? selectedArtistNodeId;
 
   const { loading: eventLoading, mappedContent } = useEventDetailsData({ enabled: !routeArtistNodeId });
+
+  const favouritesLoginRef = useRef<BottomSheetRef>(null);
+  const {
+    eventId,
+    isFavorite,
+    isPending: favoritePending,
+    toggleFavorite,
+  } = useEventFavourite({ onAuthRequired: () => favouritesLoginRef.current?.show() });
+  // Only events can be favourited, and only when they're in the loaded events list.
+  const canFavorite = !isArtist && eventId != null;
   const media = useEventDetailsStore((s) => s.media);
   const { loading: artistLoading, artist, eventGroups } = useArtistDetailsData(isArtist ? artistNodeId : null);
 
@@ -95,6 +108,9 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
             threshold={bannerHeight}
             title={headerTitle}
             isDarkImage={isDarkImage}
+            isFavorite={isFavorite}
+            favoriteDisabled={favoritePending}
+            onFavoritePress={canFavorite ? toggleFavorite : undefined}
           />
           <DetailsLayout
             scrollRef={scrollRef}
@@ -139,6 +155,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
           </DetailsLayout>
         </>
       )}
+      <LoginPrompt ref={favouritesLoginRef} onDismiss={() => favouritesLoginRef.current?.hide()} />
     </View>
   );
 };

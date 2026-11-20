@@ -1,12 +1,18 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useAuthStore } from '@store';
+
 import { IconButton } from '@components/buttons';
 import FavoriteButton from '@components/FavoriteButton';
+import LottieToggleButton from '@components/LottieToggleButton';
 import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
+
+const heartLightAnimation = require('../../../../assets/animations/Heart (Light).json');
+const heartDarkAnimation = require('../../../../assets/animations/Heart (Dark).json');
 
 interface EventDetailsHeaderProps {
   onBackPress: () => void;
@@ -14,6 +20,10 @@ interface EventDetailsHeaderProps {
   threshold?: number;
   title?: string;
   isDarkImage?: boolean;
+  /** The heart is only shown when this is provided. */
+  onFavoritePress?: () => void;
+  isFavorite?: boolean;
+  favoriteDisabled?: boolean;
 }
 
 const EventDetailsHeader: React.FC<EventDetailsHeaderProps> = ({
@@ -22,11 +32,25 @@ const EventDetailsHeader: React.FC<EventDetailsHeaderProps> = ({
   threshold = 300,
   title,
   isDarkImage = true,
+  onFavoritePress,
+  isFavorite = false,
+  favoriteDisabled = false,
 }) => {
   const insets = useSafeAreaInsets();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   const FADE_RANGE = 50;
   const inputRange = [threshold - FADE_RANGE, threshold];
+
+  // Both icon rows are stacked; only the visible one may receive touches,
+  // otherwise the (transparent) collapsed row swallows taps meant for the expanded one.
+  const collapseAt = threshold - FADE_RANGE / 2;
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  useEffect(() => {
+    if (!scrollY) return;
+    const id = scrollY.addListener(({ value }) => setIsCollapsed(value >= collapseAt));
+    return () => scrollY.removeListener(id);
+  }, [scrollY, collapseAt]);
 
   const bgColor = scrollY
     ? scrollY.interpolate({
@@ -67,12 +91,22 @@ const EventDetailsHeader: React.FC<EventDetailsHeaderProps> = ({
       {/* Initial icons — fades out as user scrolls, color adapts to image brightness */}
       <Animated.View
         style={[StyleSheet.absoluteFillObject, styles.iconsRow, { opacity: whiteIconOpacity }]}
-        pointerEvents="box-none"
+        pointerEvents={isCollapsed ? 'none' : 'box-none'}
       >
         <IconButton name="chevron-left" size={24} color={initialColor} onPress={onBackPress} />
         <View style={styles.row}>
-          <FavoriteButton />
-          <Spacer spacing={12} horizontal />
+          {onFavoritePress ? (
+            <>
+              <LottieToggleButton
+                source={isDarkImage ? heartLightAnimation : heartDarkAnimation}
+                isActive={isFavorite}
+                canToggle={isAuthenticated}
+                disabled={favoriteDisabled}
+                onPress={onFavoritePress}
+              />
+              <Spacer spacing={12} horizontal />
+            </>
+          ) : null}
           <IconButton name="export" size={24} color={initialColor} onPress={onBackPress} />
         </View>
       </Animated.View>
@@ -80,12 +114,16 @@ const EventDetailsHeader: React.FC<EventDetailsHeaderProps> = ({
       {/* Dark icons — fades in after scroll threshold */}
       <Animated.View
         style={[StyleSheet.absoluteFillObject, styles.iconsRow, { opacity: darkIconOpacity }]}
-        pointerEvents="box-none"
+        pointerEvents={isCollapsed ? 'box-none' : 'none'}
       >
         <IconButton name="chevron-left" size={24} color={Theme.colors.darkBlue[900]} onPress={onBackPress} />
         <View style={styles.row}>
-          <FavoriteButton />
-          <Spacer spacing={12} horizontal />
+          {onFavoritePress ? (
+            <>
+              <FavoriteButton isFavorite={isFavorite} onPress={onFavoritePress} />
+              <Spacer spacing={12} horizontal />
+            </>
+          ) : null}
           <IconButton name="export" size={24} color={Theme.colors.darkBlue[900]} onPress={onBackPress} />
         </View>
       </Animated.View>
