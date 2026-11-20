@@ -6,7 +6,7 @@ import { useUserStore, useSectionPickerStore } from '@store';
 
 import { RESERVATION_ROUTES, NATIVE_BOOKING_ROUTES } from '../../../constants/routes';
 import type { SectionOffer, Discount } from '../../../types/ticketing';
-import type { MappedEventDate } from '../../../mappings/getEventDetails';
+import type { MappedEventDate } from '../../../types/eventDetails';
 
 export function useOfferActions(date: MappedEventDate) {
   const navigation = useNavigation<any>();

@@ -28,7 +28,7 @@ import FindSeatsSheet, { type FindSeatsSheetRef } from './components/FindSeatsSh
 import { filtersSummary, pickSeatsForFilters } from './helpers/seatFilters';
 
 import { Theme } from '@theme';
-import type { MappedEventDate } from '../../mappings/getEventDetails';
+import type { MappedEventDate } from '../../types/eventDetails';
 import type { SectionOffer } from '../../types/ticketing';
 import type { SeatOverview } from '../../utils/tellerParser';
 import { NATIVE_BOOKING_ROUTES } from '../../constants/routes';

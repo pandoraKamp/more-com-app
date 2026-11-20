@@ -1,0 +1,212 @@
+/**
+ * Types for the event details APIs (api/eventDetails.ts).
+ *
+ * Raw interfaces mirror the API responses; Mapped* interfaces are the
+ * UI-ready models produced by mappings/getEventDetails.ts.
+ */
+
+// ─── Content (playdetails/getvalue) ──────────────────────────────────────────────
+
+export interface EventArtist {
+  cmsNodeId: number;
+  name: string;
+  character: string;
+  imageUrl: string;
+  profileUrl: string;
+}
+
+export interface EventContent {
+  banner: {
+    playImage: string;
+    alternateImage: string;
+    facebookImage: string;
+    metaSEO: string;
+    visible: boolean;
+    extraCssClass: string;
+    extraCssTo: string;
+  };
+  header: {
+    playTitle: string;
+    category: string;
+    playDate: string;
+    playVenue: string;
+    venueAddress: string;
+    venueCity: string;
+    venueMap: string;
+    multipleVenues: boolean;
+  };
+  body: {
+    description: string;
+    descriptionVisible: boolean;
+    additionalText: string;
+    additionalTextVisible: boolean;
+    originalContentExists: boolean;
+    contentAutoTranslated: boolean;
+  };
+  cast: {
+    contentText: string;
+    contentTabText: string;
+    containerVisible: boolean;
+    contentVisible: boolean;
+    contentTabVisible: boolean;
+    visible: boolean;
+  };
+  fromPrice: {
+    isVisible: boolean;
+    startingPrice: string;
+  };
+  cancellationPolicy: {
+    allowCancel: number;
+    allowUpdate: number;
+    cancellationsAllowed: boolean;
+    reIssueAllowed: boolean;
+  };
+  organizers: {
+    isVisible: boolean;
+    producers: any[];
+  };
+  artists?: EventArtist[];
+  ticketsButtonText: string;
+  isStreaming: boolean;
+  playTitle2Text: string;
+  documentType: string;
+  nodeAliasPath: string;
+}
+
+export interface MappedEventContent {
+  title: string;
+  subtitle: string;
+  bannerUrl: string | null;
+  description: string;
+  additionalText: string;
+  cast: string;
+  fromPriceIsVisible: boolean;
+  fromPrice: string | null;
+  buyButtonLabel: string;
+  isStreaming: boolean;
+  allowCancel: boolean;
+  allowUpdate: boolean;
+  cancellationPolicy: number;
+  nodeAliasPath: string;
+  category: string;
+  documentType: string;
+  playDate: string;
+  playVenue: string;
+  venueCity: string;
+  venueAddress: string;
+  multipleVenues: boolean;
+}
+
+export interface MappedEventArtist {
+  nodeId: number;
+  name: string;
+  character: string | null;
+  imageUrl: string | null;
+  profileUrl: string | null;
+}
+
+// ─── Dates (playdetails/getevents) ───────────────────────────────────────────────
+
+export interface EventDate {
+  eventId: string;
+  eventCode: string;
+  /** Separate date string if the API returns date and time separately. */
+  date?: string;
+  /** Separate time string if the API returns date and time separately. */
+  time?: string;
+  /** Combined ISO datetime returned by the backend (e.g. "2025-12-22T20:00:00"). */
+  eventDate?: string;
+  /** UUID/GUID used by the ticketing API (_api/events/{guid}). */
+  eventEntityId?: string;
+  venueId: string;
+  venueName: string;
+  venueCity: string;
+  soldOut: boolean;
+  hasParking: boolean;
+  hasSeats: boolean;
+  duration: number;
+  intermission: number;
+  accessibility: number;
+  accessInfo: string;
+  venueMapUrl: string;
+  isStreaming: boolean;
+  producerId: string;
+  producerName: string;
+  cancellationPolicy: number;
+  allowCancel: boolean;
+  allowUpdate: boolean;
+  /** API typo preserved — false means Teller returns seats directly at section=0 (no map image). */
+  hasNumberedSeats?: boolean;
+  hasTwoLevelFoolrplan?: boolean;
+  isBookingInactive?: boolean;
+  showAvailability?: boolean;
+  availabilityPercentage?: number;
+  lowestPrice?: number;
+}
+
+export interface MappedEventDate {
+  eventId: string;
+  eventGuid: string;
+  eventCode: string;
+  date: string;
+  time: string;
+  duration: number | null;
+  intermission: number;
+  accessibility: number;
+  accessInfo: string;
+  venueMapUrl: string;
+  isStreaming: boolean;
+  venue: {
+    id: string;
+    name: string;
+    city: string;
+  };
+  soldOut: boolean;
+  hasParking: boolean;
+  hasSeats: boolean;
+  allowCancel: boolean;
+  allowUpdate: boolean;
+  producerName: string;
+  hasNumberedSeats: boolean;
+  hasTwoLevelFloorplan: boolean;
+  isBookingInactive?: boolean;
+  showAvailability?: boolean;
+  availabilityPercentage?: number;
+  lowestPrice?: number;
+  availabilityColor?: string;
+}
+
+// ─── Media (events/media) ────────────────────────────────────────────────────────
+
+export interface EventMediaItem {
+  src: string;
+  title: string;
+  type: string;
+}
+
+export interface MappedEventMedia {
+  images: { url: string }[];
+  videos: { url: string; thumbnailUrl: string; title: string }[];
+}
+
+// ─── Organizers (playdetails/getProducers) ───────────────────────────────────────
+
+export interface EventOrganizer {
+  name: string;
+  friendlyName: string;
+  address: string;
+  city: string;
+  postalCode: string;
+  phone: string;
+  email: string;
+  fiscalCode: string;
+}
+
+export interface MappedEventOrganizer {
+  displayName: string;
+  address: string | null;
+  city: string | null;
+  postalCode: string | null;
+  phone: string | null;
+  email: string | null;
+}

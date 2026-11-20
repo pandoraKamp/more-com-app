@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useT } from '@transifex/react';
 import dayjs from 'dayjs';
 
-import type { MappedEventDate } from '../../../mappings/getEventDetails';
+import type { MappedEventDate } from '../../../types/eventDetails';
 import { Theme } from '@theme';
 
 type Props = {

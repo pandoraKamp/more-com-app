@@ -7,7 +7,7 @@ import { getEventAvailability } from '../../../api/nativeTicketing';
 import { getFloorplan, resolveEventGuid, getAllSeatsOverview } from '../../../api/teller';
 import type { EventAvailability, Floorplan } from '../../../types/ticketing';
 import type { SeatOverview } from '../../../utils/tellerParser';
-import type { MappedEventDate } from '../../../mappings/getEventDetails';
+import type { MappedEventDate } from '../../../types/eventDetails';
 
 export type SectionPickerData = {
   resolvedGuid: string;

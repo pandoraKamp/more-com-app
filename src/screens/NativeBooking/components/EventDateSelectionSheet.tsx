@@ -10,7 +10,7 @@ import type { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescrip
 import LinearGradient from 'react-native-linear-gradient';
 
 import { useEventDetailsStore, useUserStore } from '@store';
-import type { MappedEventDate } from '../../../mappings/getEventDetails';
+import type { MappedEventDate } from '../../../types/eventDetails';
 
 import { BottomSheetRef } from '@components/BottomSheet';
 import Spacer from '@components/Spacer';

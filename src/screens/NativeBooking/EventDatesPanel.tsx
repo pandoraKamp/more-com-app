@@ -11,7 +11,7 @@ import { View, StyleSheet, ActivityIndicator, FlatList } from 'react-native';
 import dayjs from 'dayjs';
 
 import { useEventDetailsStore, useEventStore, useUserStore } from '@store';
-import type { MappedEventDate } from '../../mappings/getEventDetails';
+import type { MappedEventDate } from '../../types/eventDetails';
 import Spacer from '@components/Spacer';
 import Divider from '@components/Divider';
 import EventDateRow from './components/EventDateRow';

@@ -28,7 +28,7 @@ import FindSeatsSheet, { type FindSeatsSheetRef } from './components/FindSeatsSh
 
 import type { SeatFilters } from '../../store/useSectionPickerStore';
 import { Theme } from '@theme';
-import type { MappedEventDate } from '../../mappings/getEventDetails';
+import type { MappedEventDate } from '../../types/eventDetails';
 import { NATIVE_BOOKING_ROUTES } from '../../constants/routes';
 
 type Props = {

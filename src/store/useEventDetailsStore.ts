@@ -5,7 +5,7 @@ import type {
   MappedEventDate,
   MappedEventMedia,
   MappedEventOrganizer,
-} from '../mappings/getEventDetails';
+} from '../types/eventDetails';
 import type { Campaign } from '../types/ticketing';
 
 type EventDetailsStore = {

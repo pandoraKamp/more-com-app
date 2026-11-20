@@ -15,7 +15,7 @@ import EventUsefulInfoSheet from '../../EventDetails/components/EventUsefulInfoS
 import EventDateSelectionSheet from './EventDateSelectionSheet';
 
 import { Theme } from '@theme';
-import type { MappedEventDate } from '../../../mappings/getEventDetails';
+import type { MappedEventDate } from '../../../types/eventDetails';
 
 const BONE = Theme.colors.grey[600];
 // Must match styles.header.paddingHorizontal and the Spacer before the title block.

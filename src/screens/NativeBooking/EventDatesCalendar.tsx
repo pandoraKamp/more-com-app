@@ -6,7 +6,7 @@ import dayjs from 'dayjs';
 
 import { useEventDetailsStore, useUserStore } from '@store';
 import { Theme } from '@theme';
-import type { MappedEventDate } from '../../mappings/getEventDetails';
+import type { MappedEventDate } from '../../types/eventDetails';
 
 type Props = {
   onDateSelected: (date: MappedEventDate) => void;
