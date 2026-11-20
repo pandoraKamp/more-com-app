@@ -1,20 +1,13 @@
 import { useT } from '@transifex/react';
-import Toast from 'react-native-toast-message';
-import React, { useCallback, useState } from 'react';
+import React from 'react';
 import { Text, Pressable, View, StyleSheet } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { useAuthStore } from '@store';
-import { addFavouriteArtist, deleteFavouriteArtist } from '@api';
-import { useArtistFollowStatus } from '../../hooks/useArtistFollowStatus';
+import { useArtistFollow } from '../../hooks/useArtistFollow';
 
 import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
 import { Result } from '../../types/events';
-import { HomeToastTypes } from '../../constants/toast';
-import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
 interface ArtistItemProps {
   result: Result;
@@ -24,56 +17,14 @@ interface ArtistItemProps {
 
 const ArtistItem: React.FC<ArtistItemProps> = ({ result, onPress, onAuthRequired }) => {
   const t = useT();
-  const queryClient = useQueryClient();
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-
-  const { data: followStatus, isPending: isLoadingStatus, refetch } = useArtistFollowStatus(result.resultId);
-
-  useFocusEffect(
-    useCallback(() => {
-      if (isAuthenticated) {
-        setOptimisticFollowing(null);
-        refetch();
-      }
-    }, [isAuthenticated, refetch]),
-  );
-
-  // Optimistic state: null means "use server state", boolean means "mid-mutation"
-  const [optimisticFollowing, setOptimisticFollowing] = useState<boolean | null>(null);
-
-  // Derive isFollowing directly — no useEffect needed.
-  // Optimistic value takes priority during a mutation; otherwise use server state.
-  const isFollowing = optimisticFollowing !== null ? optimisticFollowing : followStatus !== undefined;
-
-  // Only show loading if authenticated
-  const isLoading = isAuthenticated && isLoadingStatus;
-
-  const { mutate: toggleFollow, isPending: isToggling } = useMutation({
-    mutationFn: async (following: boolean) => {
-      if (following) {
-        return await deleteFavouriteArtist(result.resultId);
-      } else {
-        return await addFavouriteArtist(result.resultId);
-      }
-    },
-    onMutate: (following: boolean) => {
-      setOptimisticFollowing(!following);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['artistFollowStatus', result.resultId] });
-    },
-    onError: () => {
-      setOptimisticFollowing(null);
-      Toast.show(HomeToastTypes[TOAST_TYPES.ERROR]);
-    },
-  });
+  const { isAuthenticated, isFollowing, isLoading, isToggling, toggleFollow } = useArtistFollow(result.resultId);
 
   const handleFollowPress = () => {
     if (!isAuthenticated) {
       onAuthRequired?.();
       return;
     }
-    toggleFollow(isFollowing);
+    toggleFollow();
   };
 
   return (

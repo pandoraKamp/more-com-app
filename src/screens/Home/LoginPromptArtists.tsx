@@ -30,7 +30,13 @@ const LoginPrompt = forwardRef<BottomSheetRef, LoginPromptProps>((props, ref) =>
       <Text style={styles.title}>{t('Sign in to follow this artist')}</Text>
       <Text style={styles.subtitle}>{t('Get updates on new releases, events, and announcements.')}</Text>
       <Spacer spacing={24} />
-      <PrimaryButton primaryLabel={t('Sign up')} onPress={() => login()} />
+      <PrimaryButton
+        primaryLabel={t('Sign up')}
+        onPress={() => {
+          onDismiss();
+          login();
+        }}
+      />
     </BottomSheet>
   );
 });
