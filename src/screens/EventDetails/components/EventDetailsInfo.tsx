@@ -7,6 +7,8 @@ import { BlurView } from '@react-native-community/blur';
 import LinearGradient from 'react-native-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useEventDetailsStore } from '@store';
+
 import Spacer from '@components/Spacer';
 import OrderListItemRow from '@screens/Orders/OrderListItemRow';
 import { BottomSheetRef } from '@components/BottomSheet';
@@ -16,6 +18,7 @@ import EventDescriptionSheet from './EventDescriptionSheet';
 import EventInfoSections from './EventInfoSections';
 import MediaSection from './MediaSection';
 import YoutubeTrailerBanner from './YoutubeTrailerBanner';
+import CastSection from './CastSection';
 
 import { Theme } from '@theme';
 
@@ -64,6 +67,7 @@ const EventDetailsInfo = ({
   const eventLocation = multipleVenues
     ? t('Multiple Venues')
     : `${venue ?? ''}, ${venueAddress ? `${venueAddress}, ` : ''}${venueCity ?? ''}`;
+  const eventCast = useEventDetailsStore((state) => state.content?.cast);
 
   const showTrailer = isMovie && !!trailerUrl;
 
@@ -133,6 +137,7 @@ const EventDetailsInfo = ({
             {({ pressed }) => <Text style={pressed ? styles.pressedText : styles.pressableText}>{t('See more')}</Text>}
           </Pressable>
         ) : null}
+        {eventCast ? <CastSection /> : null}
         <ArtistSection />
         <MediaSection />
         <Spacer spacing={24} />

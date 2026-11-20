@@ -1,34 +1,16 @@
 import { useRef } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { View } from 'react-native';
 import { useT } from '@transifex/react';
 
 import Divider from '@components/Divider';
 import { BottomSheetRef } from '@components/BottomSheet';
-import { MoreIcons } from '@components/icons';
+import SectionRow from '@components/SectionRow';
 
 import EventCancellationPolicySheet from './EventCancellationPolicySheet';
 import EventUsefulInfoSheet from './EventUsefulInfoSheet';
 import EventFaqsSheet from './EventFaqsSheet';
 
 import { Theme } from '@theme';
-
-const SectionRow = ({
-  label,
-  icon,
-  onPress,
-}: {
-  label: string;
-  icon: React.ComponentProps<typeof MoreIcons>['name'];
-  onPress: () => void;
-}) => (
-  <>
-    <Divider color={Theme.colors.grey[600]} />
-    <Pressable style={styles.row} onPress={onPress}>
-      <Text style={styles.label}>{label}</Text>
-      <MoreIcons name={icon} size={24} />
-    </Pressable>
-  </>
-);
 
 const EventInfoSections = () => {
   const t = useT();
@@ -61,19 +43,5 @@ const EventInfoSections = () => {
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  row: {
-    paddingVertical: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  label: {
-    fontSize: Theme.fonts.fontSize.body2,
-    fontFamily: Theme.fonts.fontFamily.semibold,
-    color: Theme.colors.darkBlue[900],
-  },
-});
 
 export default EventInfoSections;

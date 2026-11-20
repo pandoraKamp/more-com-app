@@ -2,10 +2,7 @@ import { forwardRef } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { useT } from '@transifex/react';
 
-import { useEventDetailsStore } from '@store';
-
 import BottomSheet, { BottomSheetRef } from '@components/BottomSheet';
-import Divider from '@components/Divider';
 import HTMLText from '@components/HTMLText';
 import Spacer from '@components/Spacer';
 
@@ -17,17 +14,11 @@ type Props = {
 
 const EventDescriptionSheet = forwardRef<BottomSheetRef, Props>(({ description }, ref) => {
   const t = useT();
-  const eventCast = useEventDetailsStore((state) => state.content?.cast);
 
   return (
     <BottomSheet ref={ref} title={t('Description')} scrollable>
       <HTMLText html={description ?? ''} />
       <Spacer spacing={24} />
-      <Divider color={Theme.colors.grey[600]} />
-      <Spacer spacing={24} />
-      <Text style={styles.sectionHeaderText}>{t('Cast')}</Text>
-      <Spacer spacing={8} />
-      <HTMLText html={eventCast ?? ''} />
     </BottomSheet>
   );
 });
