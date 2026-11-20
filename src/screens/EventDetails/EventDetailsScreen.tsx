@@ -22,27 +22,33 @@ import { RESERVATION_ROUTES, NATIVE_BOOKING_ROUTES } from '../../constants/route
 
 const HEADER_HEIGHT = 60;
 
-const EventDetailsScreen = ({ navigation }: any) => {
+const EventDetailsScreen = ({ navigation, route }: any) => {
   const insets = useSafeAreaInsets();
   const { currentUrl: eventUrl } = useUserStore();
   const { selectedEntityType = 'event', selectedArtistNodeId } = useEventStore();
   const dates = useEventDetailsStore((state) => state.dates);
-  const isArtist = selectedEntityType === 'artist';
+  // An artist opened from an event's ArtistSection is passed via route params, so the
+  // shared store (still describing the event underneath) is left untouched.
+  const routeArtistNodeId: number | undefined = route?.params?.artistNodeId;
+  const isArtist = !!routeArtistNodeId || selectedEntityType === 'artist';
+  const artistNodeId = routeArtistNodeId ?? selectedArtistNodeId;
 
-  const { loading: eventLoading, mappedContent } = useEventDetailsData();
+  const { loading: eventLoading, mappedContent } = useEventDetailsData({ enabled: !routeArtistNodeId });
   const media = useEventDetailsStore((s) => s.media);
-  const { loading: artistLoading, artist, eventGroups } = useArtistDetailsData(isArtist ? selectedArtistNodeId : null);
+  const { loading: artistLoading, artist, eventGroups } = useArtistDetailsData(isArtist ? artistNodeId : null);
 
   const setActivatedCoupon = useReservationStore((s) => s.setActivatedCoupon);
   useEffect(
     () => () => {
+      // Don't clear the coupon of the event this artist screen was pushed on top of.
+      if (routeArtistNodeId) return;
       const url = Config.BASE_URL_HOME_API as string;
       setActivatedCoupon(null);
       for (const name of ['ActivatedCoupon', 'ActivatedCouponCategory', 'ActivatedMemberEmail']) {
         CookieManager.clearByName(url, name);
       }
     },
-    [],
+    [routeArtistNodeId, setActivatedCoupon],
   );
 
   const [infoContentBottom, setInfoContentBottom] = useState(0);

@@ -11,6 +11,7 @@ import Spacer from '@components/Spacer';
 import OrderListItemRow from '@screens/Orders/OrderListItemRow';
 import { BottomSheetRef } from '@components/BottomSheet';
 import HTMLText from '@components/HTMLText';
+import ArtistSection from './ArtistSection';
 import EventDescriptionSheet from './EventDescriptionSheet';
 import EventInfoSections from './EventInfoSections';
 import MediaSection from './MediaSection';
@@ -132,9 +133,10 @@ const EventDetailsInfo = ({
             {({ pressed }) => <Text style={pressed ? styles.pressedText : styles.pressableText}>{t('See more')}</Text>}
           </Pressable>
         ) : null}
+        <ArtistSection />
+        <MediaSection />
         <Spacer spacing={24} />
         <EventInfoSections />
-        <MediaSection />
       </View>
       <EventDescriptionSheet ref={descriptionSheetRef} description={description} />
     </>

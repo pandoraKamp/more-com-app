@@ -1,38 +1,25 @@
 /**
  * Mapping functions for the event details APIs.
  *
- * Raw API shapes come from eventDetails.ts.
+ * Raw API shapes and mapped models live in types/eventDetails.ts.
  * Each function transforms the raw response into a UI-ready model.
  */
 
 import { Theme } from '@theme';
-import type { EventContent, EventDate, EventMediaItem, EventOrganizer } from '../api/eventDetails';
+import type {
+  EventArtist,
+  EventContent,
+  EventDate,
+  EventMediaItem,
+  EventOrganizer,
+  MappedEventArtist,
+  MappedEventContent,
+  MappedEventDate,
+  MappedEventMedia,
+  MappedEventOrganizer,
+} from '../types/eventDetails';
 
-// ─── Content ──────────────────────────────────────────────────────────────────
-
-export interface MappedEventContent {
-  title: string;
-  subtitle: string;
-  bannerUrl: string | null;
-  description: string;
-  additionalText: string;
-  cast: string;
-  fromPriceIsVisible: boolean;
-  fromPrice: string | null;
-  buyButtonLabel: string;
-  isStreaming: boolean;
-  allowCancel: boolean;
-  allowUpdate: boolean;
-  cancellationPolicy: number;
-  nodeAliasPath: string;
-  category: string;
-  documentType: string;
-  playDate: string;
-  playVenue: string;
-  venueCity: string;
-  venueAddress: string;
-  multipleVenues: boolean;
-}
+// ─── Content ─────────────────────────────────────────────────────────────────────
 
 const stripHtml = (html: string) => html.replace(/<[^>]+>/g, '').trim();
 
@@ -62,39 +49,21 @@ export function mapEventContent(raw: EventContent): MappedEventContent {
   };
 }
 
-// ─── Dates ────────────────────────────────────────────────────────────────────
-
-export interface MappedEventDate {
-  eventId: string;
-  eventGuid: string;
-  eventCode: string;
-  date: string;
-  time: string;
-  duration: number | null;
-  intermission: number;
-  accessibility: number;
-  accessInfo: string;
-  venueMapUrl: string;
-  isStreaming: boolean;
-  venue: {
-    id: string;
-    name: string;
-    city: string;
+export function mapEventArtist(raw: EventArtist): MappedEventArtist {
+  return {
+    nodeId: raw.cmsNodeId,
+    name: raw.name?.trim() ?? '',
+    character: raw.character?.trim() || null,
+    imageUrl: raw.imageUrl || null,
+    profileUrl: raw.profileUrl || null,
   };
-  soldOut: boolean;
-  hasParking: boolean;
-  hasSeats: boolean;
-  allowCancel: boolean;
-  allowUpdate: boolean;
-  producerName: string;
-  hasNumberedSeats: boolean;
-  hasTwoLevelFloorplan: boolean;
-  isBookingInactive?: boolean;
-  showAvailability?: boolean;
-  availabilityPercentage?: number;
-  lowestPrice?: number;
-  availabilityColor?: string;
 }
+
+export function mapEventArtists(raw?: EventArtist[] | null): MappedEventArtist[] {
+  return (raw ?? []).map(mapEventArtist).filter((artist) => !!artist.name);
+}
+
+// ─── Dates ───────────────────────────────────────────────────────────────────────
 
 function parseDatetime(raw: EventDate): { date: string; time: string } {
   // Prefer separate date/time fields if present
@@ -152,12 +121,7 @@ export function mapEventDates(raw: EventDate[]): MappedEventDate[] {
   return raw.map(mapEventDate);
 }
 
-// ─── Media ────────────────────────────────────────────────────────────────────
-
-export interface MappedEventMedia {
-  images: { url: string }[];
-  videos: { url: string; thumbnailUrl: string; title: string }[];
-}
+// ─── Media ───────────────────────────────────────────────────────────────────────
 
 const IMAGE_EXTENSIONS = /\.(jpg|jpeg|png|gif)$/i;
 
@@ -181,16 +145,7 @@ export function mapEventMedia(raw: EventMediaItem[]): MappedEventMedia {
   return { images, videos };
 }
 
-// ─── Organizers ───────────────────────────────────────────────────────────────
-
-export interface MappedEventOrganizer {
-  displayName: string;
-  address: string | null;
-  city: string | null;
-  postalCode: string | null;
-  phone: string | null;
-  email: string | null;
-}
+// ─── Organizers ──────────────────────────────────────────────────────────────────
 
 export function mapEventOrganizer(raw: EventOrganizer): MappedEventOrganizer {
   return {

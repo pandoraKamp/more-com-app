@@ -3,11 +3,16 @@ import { useMutation } from '@tanstack/react-query';
 
 import { useEventStore, useEventDetailsStore } from '@store';
 import { fetchEventContent, fetchEventDates, fetchEventMedia, fetchEventProducers } from '@api';
-import { mapEventContent, mapEventDates, mapEventMedia, mapEventOrganizers } from '../../../mappings/getEventDetails';
+import { mapEventArtists, mapEventContent, mapEventDates, mapEventMedia, mapEventOrganizers } from '../../../mappings/getEventDetails';
 
-const useEventDetailsData = () => {
+type Options = {
+  /** When false, nothing is fetched (e.g. an artist pushed on top of an event). */
+  enabled?: boolean;
+};
+
+const useEventDetailsData = ({ enabled = true }: Options = {}) => {
   const { selectedEventGroupCode: eventGroupCode } = useEventStore();
-  const { setContent, setDates, setMedia, setOrganizers, content: mappedContent } = useEventDetailsStore();
+  const { setContent, setDates, setMedia, setOrganizers, setArtists, content: mappedContent } = useEventDetailsStore();
 
   const { mutate: loadMedia, isPending: mediaLoading } = useMutation({
     mutationFn: (nodeAliasPath: string) => fetchEventMedia(nodeAliasPath),
@@ -19,6 +24,7 @@ const useEventDetailsData = () => {
     onSuccess: (raw) => {
       const mapped = mapEventContent(raw);
       setContent(mapped);
+      setArtists(mapEventArtists(raw.artists));
       if (mapped.nodeAliasPath) loadMedia(mapped.nodeAliasPath);
     },
   });
@@ -34,11 +40,11 @@ const useEventDetailsData = () => {
   });
 
   useEffect(() => {
-    if (!eventGroupCode) return;
+    if (!enabled || !eventGroupCode) return;
     loadContent();
     loadDates();
     loadProducers();
-  }, [eventGroupCode]);
+  }, [eventGroupCode, enabled]);
 
   return {
     loading: contentLoading || datesLoading || mediaLoading || producersLoading,
