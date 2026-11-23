@@ -164,6 +164,7 @@ export type ReservationData = {
   ticketPersonFormFields: TicketPersonFormField[];
   customDate: string;
   customTime: string;
+  ticketPersonAfterPurchase: boolean;
 };
 
 export type ReservationResponse = {

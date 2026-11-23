@@ -149,7 +149,7 @@ const mapMerchantTerms = (raw: any[]): MerchantTerm[] => {
 
 // ─── Ticket person form fields ────────────────────────────────────────────────
 
-const mapTicketPersonFormFields = (raw: any[]): TicketPersonFormField[] => {
+export const mapTicketPersonFormFields = (raw: any[]): TicketPersonFormField[] => {
   if (!Array.isArray(raw)) return [];
   return raw.map((f) => ({
     dynamicAttributeId: f.dynamicAttributeId || '',
@@ -212,6 +212,7 @@ export const mapReservationData = (raw: any): ReservationData => ({
   ticketPersonFormFields: mapTicketPersonFormFields(raw.ticketPersonFormFields ?? raw.TicketPersonFormFields ?? []),
   customDate: raw.customDate ?? null,
   customTime: raw.customTime ?? null,
+  ticketPersonAfterPurchase: raw.ticketPersonAfterPurchase ?? raw.TicketPersonAfterPurchase ?? false,
 });
 
 // ─── Ticket person data ───────────────────────────────────────────────────────

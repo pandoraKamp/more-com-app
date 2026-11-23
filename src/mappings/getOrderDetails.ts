@@ -119,6 +119,7 @@ export const mapOrderTickets = (data: any[]): OrderTicket[] => {
     cancellationPolicy: ticket.cancellationPolicy || ticket.CancellationPolicy || 0,
     cancelUntil: ticket.cancelUntil || ticket.CancelUntil || '',
     publicCode: ticket.publicCode || ticket.PublicCode || "",
+    holderDetailsMissing: ticket.holderDetailsMissing ?? ticket.HolderDetailsMissing ?? false,
   }));
 };
 

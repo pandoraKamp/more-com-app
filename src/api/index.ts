@@ -28,6 +28,7 @@ import {
   deleteFavouriteArtist,
 } from './favourites';
 import { getReservation, finalizeReservation, getCountryCodes, getGsisCompany, deleteReservation } from './reservation';
+import { getTicketHolderForm, saveTicketHolder } from './ticketHolder';
 
 export {
   login,
@@ -72,4 +73,6 @@ export {
   getCountryCodes,
   getGsisCompany,
   deleteReservation,
+  getTicketHolderForm,
+  saveTicketHolder,
 };
