@@ -20,6 +20,7 @@ export interface MappedArtist {
 }
 
 export interface MappedArtistEventGroup {
+  code: string;
   title: string;
   dates: string;
   venue: string;
@@ -49,6 +50,7 @@ export function mapArtist(raw: ArtistResponse): MappedArtist {
 
 export function mapArtistEventGroups(raw: ArtistEventGroupResponse[]): MappedArtistEventGroup[] {
   return raw.map((item) => ({
+    code: item.eventGroupId,
     title: item.title,
     dates: item.dates,
     venue: item.venue,

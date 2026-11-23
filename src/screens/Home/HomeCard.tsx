@@ -2,7 +2,7 @@ import { StyleSheet, Text, View, Pressable } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useMemo, memo } from 'react';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
-import { useNavigation } from '@react-navigation/native';
+import { StackActions, useNavigation } from '@react-navigation/native';
 
 import { getEventDate } from '../../mappings/getEvents';
 import { useEventStore, useUserStore } from '@store';
@@ -24,6 +24,9 @@ type HomeCardProps = {
   isLoading?: boolean;
   url?: string;
   customDateLabel?: string;
+  /** Push a new details screen instead of navigating (needed when already on EVENT_DETAILS, e.g. the artist page). */
+  push?: boolean;
+  /** The heart is only shown when this is provided. */
   onPressHeart?: (id: number) => void;
   onBannerClick?: (eventTitle: string, url: string) => void;
 };
@@ -42,6 +45,7 @@ const HomeCard = (props: HomeCardProps) => {
     isLoading,
     url,
     customDateLabel,
+    push,
     onPressHeart,
     onBannerClick,
   } = props;
@@ -57,9 +61,16 @@ const HomeCard = (props: HomeCardProps) => {
     }
     setCurrentUrl(url);
     setSelectedEventGroupCode(code);
+    // setSelectedEventGroupCode('evg_qakaraiskakis_1143_38');
+    // setSelectedEventGroupCode('evg_qatestsimpleevent_1644_38');
+    // setSelectedEventGroupCode('evg_qanonnumberedeventdinocon_1209_38');
     setSelectedEntityType('event');
     setSelectedArtistNodeId(null);
-    navigation.navigate(COMMON_ROUTES.EVENT_DETAILS);
+    if (push) {
+      navigation.dispatch(StackActions.push(COMMON_ROUTES.EVENT_DETAILS));
+    } else {
+      navigation.navigate(COMMON_ROUTES.EVENT_DETAILS);
+    }
   };
 
   return isLoading ? (

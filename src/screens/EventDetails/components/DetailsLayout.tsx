@@ -29,7 +29,7 @@ const DetailsLayout: React.FC<DetailsLayoutProps> = ({
     <ScrollView
       ref={scrollRef}
       style={{ flex: 1 }}
-      contentContainerStyle={{ paddingBottom: 172 }}
+      contentContainerStyle={{ paddingBottom: buyButtonLabel ? 172 : 0 }}
       showsVerticalScrollIndicator={false}
       bounces={false}
       onScroll={handleScroll}
@@ -38,7 +38,7 @@ const DetailsLayout: React.FC<DetailsLayoutProps> = ({
       {children}
       <View style={{ height: spacerHeight }} />
     </ScrollView>
-    <EventDetailsButton label={buyButtonLabel} onPress={onButtonPress} />
+    {buyButtonLabel ? <EventDetailsButton label={buyButtonLabel} onPress={onButtonPress} /> : null}
   </>
 );
 

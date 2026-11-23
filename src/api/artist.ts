@@ -23,6 +23,7 @@ export interface ArtistResponse {
 }
 
 export interface ArtistEventGroupResponse {
+  eventGroupId: string;
   title: string;
   dates: string;
   venue: string;

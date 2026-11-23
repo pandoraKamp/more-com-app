@@ -21,13 +21,12 @@ import LoginPrompt from '@screens/Home/LoginPrompt';
 import { BottomSheetRef } from '@components/BottomSheet';
 
 import { Theme } from '@theme';
-import { RESERVATION_ROUTES, NATIVE_BOOKING_ROUTES } from '../../constants/routes';
+import { NATIVE_BOOKING_ROUTES } from '../../constants/routes';
 
 const HEADER_HEIGHT = 60;
 
 const EventDetailsScreen = ({ navigation, route }: any) => {
   const insets = useSafeAreaInsets();
-  const { currentUrl: eventUrl } = useUserStore();
   const { selectedEntityType = 'event', selectedArtistNodeId } = useEventStore();
   const dates = useEventDetailsStore((state) => state.dates);
   // An artist opened from an event's ArtistSection is passed via route params, so the
@@ -72,9 +71,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
 
   const { bannerImageUrl, bannerHeight, isDarkImage, statusBarBg } = useEventDetailsBanner(bannerSourceUrl, scrollY);
 
-  const onReservationCreated = (reservationId: string) =>
-    navigation.navigate(RESERVATION_ROUTES.RESERVATION, { reservationId, sourceStack: 'home' });
-
   const handleButtonPress = () =>
     dates.length > 1
       ? navigation.navigate(NATIVE_BOOKING_ROUTES.EVENT_DATES)
@@ -86,11 +82,8 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const headerOffset = insets.top + HEADER_HEIGHT;
 
   // Entity-specific config
-  const buyButtonLabel = isArtist
-    ? eventGroups.length > 0
-      ? 'Buy Tickets'
-      : null
-    : mappedContent?.buyButtonLabel ?? null;
+  // No sticky buy button on artist pages.
+  const buyButtonLabel = isArtist ? null : mappedContent?.buyButtonLabel ?? null;
 
   return (
     <View style={[styles.root, { paddingBottom: Platform.OS === 'android' ? 16 : insets.bottom }]}>
@@ -117,8 +110,6 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
             handleScroll={handleScroll}
             spacerHeight={spacerHeight}
             headerOffset={headerOffset}
-            eventUrl={eventUrl}
-            onReservationCreated={onReservationCreated}
             buyButtonLabel={buyButtonLabel}
             onButtonPress={handleButtonPress}
           >
@@ -129,6 +120,8 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
                   eventGroups={eventGroups}
                   bannerImageUrl={bannerImageUrl}
                   bannerHeight={bannerHeight}
+                  isDarkImage={isDarkImage}
+                  onAuthRequired={() => favouritesLoginRef.current?.show()}
                   onContentHeight={setInfoContentBottom}
                 />
               )
