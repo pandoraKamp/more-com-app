@@ -150,6 +150,8 @@ ready `9127:21667`, All tickets ready `9127:21806`.
 - **Preview build:** `.env` and `.env.staging` both name `https://*.more.com` for `BASE_URL_LOGIN`, `BASE_URL_HOME`,
   `BASE_URL_HOME_API`. `android/app/build.gradle:78-83` maps a `preview` build type to `.env.preview`, which does not
   exist; debug reads `.env`. The owner chose to edit `.env` (2026-11-23).
+- **A4 on preview:** checked by eye against the production BEFORE set (order 4846270765); no pre-change preview build
+  and no pixel diff. Owner, 2026-11-23.
 - **Web empty-drawer rule:** `ManageYourOrder.jsx:113-115`, `nothingToPrint` = a ticket pending, no dropdown option,
   no printable ticket, no product.
 
