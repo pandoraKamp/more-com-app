@@ -3,7 +3,16 @@ import { useMutation } from '@tanstack/react-query';
 
 import { useEventStore, useEventDetailsStore } from '@store';
 import { fetchEventContent, fetchEventDates, fetchEventMedia, fetchEventProducers } from '@api';
-import { mapEventArtists, mapEventContent, mapEventDates, mapEventMedia, mapEventOrganizers } from '../../../mappings/getEventDetails';
+import {
+  mapEventArtists,
+  mapEventContent,
+  mapEventCoordinates,
+  mapEventDates,
+  mapEventMedia,
+  mapEventOrganizers,
+
+} from '../../../mappings/getEventDetails';
+import { set } from 'react-hook-form';
 
 type Options = {
   /** When false, nothing is fetched (e.g. an artist pushed on top of an event). */
@@ -12,7 +21,16 @@ type Options = {
 
 const useEventDetailsData = ({ enabled = true }: Options = {}) => {
   const { selectedEventGroupCode: eventGroupCode } = useEventStore();
-  const { setContent, setDates, setMedia, setOrganizers, setArtists, content: mappedContent } = useEventDetailsStore();
+  const {
+    setContent,
+    setDates,
+    setMedia,
+    setOrganizers,
+    setArtists,
+    setVenueLongitude,
+    setVenueLatitude,
+    content: mappedContent,
+  } = useEventDetailsStore();
 
   const { mutate: loadMedia, isPending: mediaLoading } = useMutation({
     mutationFn: (nodeAliasPath: string) => fetchEventMedia(nodeAliasPath),
@@ -25,6 +43,9 @@ const useEventDetailsData = ({ enabled = true }: Options = {}) => {
       const mapped = mapEventContent(raw);
       setContent(mapped);
       setArtists(mapEventArtists(raw.artists));
+      const { latitude, longitude } = mapEventCoordinates(raw);
+      setVenueLongitude(longitude);
+      setVenueLatitude(latitude);
       if (mapped.nodeAliasPath) loadMedia(mapped.nodeAliasPath);
     },
   });

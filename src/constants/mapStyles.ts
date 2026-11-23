@@ -81,3 +81,28 @@ export type AppleMapType =
   | 'hybridFlyover';
 
 export const appleMapType: AppleMapType = 'mutedStandard'; // Or use 'standard' for default iOS look
+
+// Fully desaturated Google Maps style (Android) — used for small map previews
+// such as the event details Location section.
+export const greyscaleMapStyle = [
+  // Strip all colour from every feature
+  {
+    stylers: [{ saturation: -100 }],
+  },
+  {
+    featureType: 'poi',
+    elementType: 'all',
+    stylers: [{ visibility: 'off' }],
+  },
+  {
+    featureType: 'transit',
+    elementType: 'all',
+    stylers: [{ visibility: 'off' }],
+  },
+  // White streets (all road types, incl. highways) with a subtle grey outline
+  {
+    featureType: 'road',
+    elementType: 'geometry.fill',
+    stylers: [{ color: Theme.colors.white }],
+  },
+];

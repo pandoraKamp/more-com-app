@@ -20,6 +20,7 @@ import MediaSection from './MediaSection';
 import YoutubeTrailerBanner from './YoutubeTrailerBanner';
 import CastSection from './CastSection';
 import AdditionalInfoSection from './AdditionalInfoSection';
+import MapSection from './MapSection';
 
 import { Theme } from '@theme';
 
@@ -69,7 +70,6 @@ const EventDetailsInfo = ({
     ? t('Multiple Venues')
     : `${venue ?? ''}, ${venueAddress ? `${venueAddress}, ` : ''}${venueCity ?? ''}`;
   const eventCast = useEventDetailsStore((state) => state.content?.cast);
-
   const showTrailer = isMovie && !!trailerUrl;
 
   return (
@@ -144,6 +144,7 @@ const EventDetailsInfo = ({
         <AdditionalInfoSection />
         <Spacer spacing={24} />
         <EventInfoSections />
+        <MapSection />
       </View>
       <EventDescriptionSheet ref={descriptionSheetRef} description={description} />
     </>

@@ -54,6 +54,16 @@ export const SearchToastTypes = {
   },
 };
 
+export const EventDetailsToastTypes = {
+  [TOAST_TYPES.SUCCESS]: {
+    type: TOAST_TYPES.SUCCESS,
+    position: TOAST_POSITIONS.TOP as 'top',
+    // iOS needs to clear the status bar / Dynamic Island, otherwise the toast is hidden under it
+    topOffset: Platform.select({ ios: 78, android: 50 }),
+    visibilityTime: 3000,
+  },
+};
+
 export const OrderDetailsToastTypes = {
   [TOAST_TYPES.SUCCESS]: {
     type: TOAST_TYPES.SUCCESS,

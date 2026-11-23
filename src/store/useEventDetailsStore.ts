@@ -23,7 +23,10 @@ type EventDetailsStore = {
     dateRange: { start: string | null; end: string | null };
   };
   campaigns: Campaign[];
-
+  venueLongitude: string | null;
+  venueLatitude: string | null;
+  setVenueLongitude: (longitude: string | null) => void;
+  setVenueLatitude: (latitude: string | null) => void;
   setContent: (content: MappedEventContent) => void;
   setDates: (dates: MappedEventDate[]) => void;
   setMedia: (media: MappedEventMedia) => void;
@@ -32,12 +35,30 @@ type EventDetailsStore = {
   setIsLoading: (loading: boolean) => void;
   setError: (error: string | null) => void;
   setEventDatesFilterPending: (filter: { venueIds: string[]; cityNames: string[] }) => void;
-  setEventDatesAppliedFilters: (filters: { venueIds: string[]; cityNames: string[]; dateRange: { start: string | null; end: string | null } }) => void;
+  setEventDatesAppliedFilters: (filters: {
+    venueIds: string[];
+    cityNames: string[];
+    dateRange: { start: string | null; end: string | null };
+  }) => void;
   setCampaigns: (campaigns: Campaign[]) => void;
   reset: () => void;
 };
 
-const initialState: Pick<EventDetailsStore, 'content' | 'dates' | 'media' | 'organizers' | 'artists' | 'isLoading' | 'error' | 'eventDatesFilterPending' | 'eventDatesAppliedFilters' | 'campaigns'> = {
+const initialState: Pick<
+  EventDetailsStore,
+  | 'content'
+  | 'dates'
+  | 'media'
+  | 'organizers'
+  | 'artists'
+  | 'isLoading'
+  | 'error'
+  | 'eventDatesFilterPending'
+  | 'eventDatesAppliedFilters'
+  | 'campaigns'
+  | 'venueLongitude'
+  | 'venueLatitude'
+> = {
   content: null,
   dates: [],
   media: null,
@@ -48,10 +69,14 @@ const initialState: Pick<EventDetailsStore, 'content' | 'dates' | 'media' | 'org
   eventDatesFilterPending: { venueIds: [], cityNames: [] },
   eventDatesAppliedFilters: { venueIds: [], cityNames: [], dateRange: { start: null, end: null } },
   campaigns: [],
+  venueLongitude: null,
+  venueLatitude: null,
 };
 
 export const useEventDetailsStore = create<EventDetailsStore>((set) => ({
   ...initialState,
+  setVenueLongitude: (longitude) => set({ venueLongitude: longitude }),
+  setVenueLatitude: (latitude) => set({ venueLatitude: latitude }),
   setContent: (content) => set({ content }),
   setDates: (dates) => set({ dates }),
   setMedia: (media) => set({ media }),

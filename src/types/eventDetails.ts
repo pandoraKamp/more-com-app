@@ -34,6 +34,8 @@ export interface EventContent {
     venueCity: string;
     venueMap: string;
     multipleVenues: boolean;
+    venueLongitude: string;
+    venueLatitude: string;
   };
   body: {
     description: string;
@@ -97,6 +99,8 @@ export interface MappedEventContent {
   venueCity: string;
   venueAddress: string;
   multipleVenues: boolean;
+  venueLongitude: string;
+  venueLatitude: string;
 }
 
 export interface MappedEventArtist {
