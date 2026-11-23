@@ -392,7 +392,7 @@ const OrderDetailsScreen = ({ navigation }) => {
         {showPendingWarning ? <PendingWarning /> : null}
         {showDelayedTicketBanner ? <DelayedTicketDeliveryWarning isLoading={isLoading} /> : null}
         {showIrisPendingWarning ? <IrisWarning /> : null}
-        <TicketCarousel tickets={orderTickets || []} isLoading={isTicketsLoading} />
+        <TicketCarousel tickets={orderTickets || []} isLoading={isTicketsLoading} onHolderSaved={refetchAll} />
         <ProductCarousel
           products={isStaleData ? [] : orderProducts || []}
           isLoading={hasProducts && isTicketsLoading}

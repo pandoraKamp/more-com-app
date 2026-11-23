@@ -9,6 +9,7 @@ import Spacer from '@components/Spacer';
 import { Theme } from '@theme';
 import { OrderTicket } from '../../types/orderDetails';
 import { MoreIcons } from '@components/icons';
+import { isHolderPending } from './helpers/holderPending';
 
 const TicketDetails = ({
   ticket,
@@ -67,10 +68,10 @@ const TicketDetails = ({
           <Spacer spacing={4} />
         </>
       ) : null}
-      {ticket.nameSurname !== '' ? (
+      {ticket.nameSurname !== '' || isHolderPending(ticket) ? (
         <>
           <Text style={sectionTitleStyle}>
-            {t('Full Name')} <Text style={ticketTextStyle}>{t(ticket.nameSurname?? ticket.fullName)}</Text>
+            {t('Full Name')} <Text style={ticketTextStyle}>{isHolderPending(ticket) ? '-' : t(ticket.nameSurname?? ticket.fullName)}</Text>
           </Text>
           <Spacer spacing={4} />
         </>

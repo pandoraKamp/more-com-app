@@ -19,6 +19,7 @@ import { PrimaryButton } from '@components/buttons';
 
 import { Theme } from '@theme';
 import { OrderDetailsToastTypes } from '../../constants/toast';
+import { hasHolderPending } from './helpers/holderPending';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
 const DownloadPDF = ({
@@ -63,9 +64,10 @@ const Billing = ({ contentId, onClose }: { contentId: string; onClose: () => voi
   const t = useT();
   const orderPayment = useOrdersStore()?.orderPayment;
   const setOrderPayment = useOrdersStore((state) => state.setOrderPayment);
+  const holderPending = useOrdersStore((s) => hasHolderPending(s.orderTickets));
   const hasTicketsReceiptPdf = orderPayment?.hasTicketsReceiptPdf;
   const hasServiceFeeReceiptPdf = orderPayment?.hasServiceFeeReceiptPdf;
-  const hasDownloadablePdf = hasTicketsReceiptPdf || hasServiceFeeReceiptPdf;
+  const hasDownloadablePdf = (hasTicketsReceiptPdf && !holderPending) || hasServiceFeeReceiptPdf;
   const [showPdfOptions, setShowPdfOptions] = useState(false);
   const [loadingReceipt, setLoadingReceipt] = useState<'ticket' | 'service_fee' | 'donation' | null>(null);
 
@@ -224,7 +226,7 @@ const Billing = ({ contentId, onClose }: { contentId: string; onClose: () => voi
         </>
       ) : (
         <>
-          {orderPayment?.ticketsReceiptUrl ? (
+          {orderPayment?.ticketsReceiptUrl && !holderPending ? (
             <DownloadPDF
               label={t('Ticket payment receipt')}
               onPress={() => handleDownloadReceipt('ticket')}

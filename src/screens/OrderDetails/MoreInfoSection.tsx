@@ -16,7 +16,7 @@ import { useOrdersStore, useUserStore } from '@store';
 import Billing from './Billing';
 import Organiser from './Organiser';
 import Spacer from '@components/Spacer';
-import ManageOrder from './ManageOrder';
+import ManageOrder, { useManageOrderOptions } from './ManageOrder';
 import Divider from '@components/Divider';
 import { MoreIcons } from '@components/icons';
 import UsefulInformation from './UsefulInformation';
@@ -24,6 +24,7 @@ import CancellationPolicy from './CancellationPolicy';
 
 import { Theme } from '@theme';
 import { ORDER_STATUS } from '../../constants/orderDetails';
+import { hasHolderPending } from './helpers/holderPending';
 
 const enum MoreInfoOptions {
   Manage = 'manage',
@@ -132,6 +133,8 @@ const MoreOptionsSection = ({ isLoading, contentId }: { isLoading: boolean; cont
     actionSheetRef.current?.present();
   };
 
+  const { showShareTickets, showShareProducts, showReleaseSeat } = useManageOrderOptions();
+  const holderPending = useOrdersStore((s) => hasHolderPending(s.orderTickets));
   const onPressManageOrder = () => openDrawer(MoreInfoOptions.Manage);
   const onPressCancelOrder = () => openDrawer(MoreInfoOptions.Cancel);
   const onPressInfo = () => openDrawer(MoreInfoOptions.Info);
@@ -154,7 +157,11 @@ const MoreOptionsSection = ({ isLoading, contentId }: { isLoading: boolean; cont
 
   return (
     <View style={styles.container}>
-      {!isCancelled && !isPending && !inProgress && !hasDelayedTicketDelivery ? (
+      {!isCancelled &&
+      !isPending &&
+      !inProgress &&
+      !hasDelayedTicketDelivery &&
+      (!holderPending || showShareTickets || showShareProducts || showReleaseSeat) ? (
         <MoreOptionsPressable label={t('Manage your order')} onPress={onPressManageOrder} />
       ) : null}
       <MoreOptionsPressable label={t('Ticket cancellation and change policy')} onPress={onPressCancelOrder} />

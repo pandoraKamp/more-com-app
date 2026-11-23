@@ -13,6 +13,7 @@ import CancelTickets from './CancelTickets';
 
 import { Theme } from '@theme';
 import { ORDER_STATUS } from '../../constants/orderDetails';
+import { hasHolderPending, isHolderPending } from './helpers/holderPending';
 
 const MODES = {
   SHARE_TICKETS: 'share_tickets',
@@ -34,27 +35,54 @@ const ManageOrderOption = ({ label, icon, onPress }: { label: string; icon: stri
   );
 };
 
-const ManageOrder = ({ onClose }: { onClose: () => void }) => {
-  const t = useT();
+/** Which options the Manage your order drawer offers; also tells the row that opens it whether it would be empty. */
+export const useManageOrderOptions = (): {
+  showShareTickets: boolean;
+  showShareProducts: boolean;
+  showReleaseSeat: boolean;
+} => {
   const isCompleted = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.COMPLETED;
-  const canCancel = useOrdersStore()?.orderDetails?.allowCancel ?? false;
   const isReleaseSeatAllowed = useOrdersStore()?.orderDetails?.isReleaseSeatAllowed ?? false;
   const hasProducts = (useOrdersStore()?.orderDetails?.productsCount ?? 0) > 0;
   const hasTickets = (useOrdersStore()?.orderDetails?.ticketsCount ?? 0) > 0;
+  const hasDelayedTicketDelivery =
+    useOrdersStore((state) => state.orderTickets?.some((ticket) => !ticket.isDeliveryAllowed)) ?? false;
+  // Without a pending ticket this is always true, so every other order keeps today's behaviour.
+  const hasReadyTicket = useOrdersStore(
+    (s) =>
+      !hasHolderPending(s.orderTickets) ||
+      s.orderTickets.some((ticket) => !isHolderPending(ticket) && ticket.status !== ORDER_STATUS.CANCELLED),
+  );
+
+  return {
+    showShareTickets: isCompleted && !hasDelayedTicketDelivery && hasTickets && hasReadyTicket,
+    showShareProducts: hasProducts,
+    showReleaseSeat: isReleaseSeatAllowed,
+  };
+};
+
+const ManageOrder = ({ onClose }: { onClose: () => void }) => {
+  const t = useT();
+  const { showShareTickets, showShareProducts, showReleaseSeat } = useManageOrderOptions();
+  const canCancel = useOrdersStore()?.orderDetails?.allowCancel ?? false;
   const productsCount = useOrdersStore()?.orderDetails?.productsCount ?? 0;
   const ticketsCount = useOrdersStore()?.orderDetails?.ticketsCount ?? 0;
   const [selectedMode, setSelectedMode] = useState<string | null>(null);
-  const ticketsTitle = ticketsCount > 1 ? t('Share tickets separately') : t('Share ticket');
+  // On a pending order the title counts what Share lists: the ready, not cancelled tickets.
+  const shareableTicketsCount = useOrdersStore((s) =>
+    hasHolderPending(s.orderTickets)
+      ? s.orderTickets.filter((ticket) => !isHolderPending(ticket) && ticket.status !== ORDER_STATUS.CANCELLED).length
+      : null,
+  );
+  const ticketsTitle = (shareableTicketsCount ?? ticketsCount) > 1 ? t('Share tickets separately') : t('Share ticket');
   const productsTitle = productsCount > 1 ? t('Share products separately') : t('Share product');
-  const hasDelayedTicketDelivery =
-    useOrdersStore((state) => state.orderTickets?.some((ticket) => !ticket.isDeliveryAllowed)) ?? false;
 
   return !selectedMode ? (
     <DrawerContent title={t('Manage your order')}>
-      {isCompleted && !hasDelayedTicketDelivery && hasTickets ? (
+      {showShareTickets ? (
         <ManageOrderOption label={ticketsTitle} icon={'export'} onPress={() => setSelectedMode(MODES.SHARE_TICKETS)} />
       ) : null}
-      {hasProducts ? (
+      {showShareProducts ? (
         <ManageOrderOption
           label={productsTitle}
           icon={'export'}
@@ -68,7 +96,7 @@ const ManageOrder = ({ onClose }: { onClose: () => void }) => {
           onPress={() => setSelectedMode(MODES.CANCEL_TICKETS)}
         />
       ) : null} */}
-      {isReleaseSeatAllowed ? (
+      {showReleaseSeat ? (
         <ManageOrderOption
           label={t('Release seat')}
           icon={'release'}

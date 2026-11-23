@@ -1,5 +1,6 @@
 import { MutableRefObject, useEffect, useRef } from 'react';
 import { ORDER_STATUS } from '../../../constants/orderDetails';
+import { hasHolderPending } from '../helpers/holderPending';
 import { OrderDetails, OrderProduct, OrderStatusInfo, OrderTicket } from '../../../types/orderDetails';
 
 interface MutationState {
@@ -226,7 +227,7 @@ export const useOrderPolling = ({
   const isCompleted = orderDetails?.status === ORDER_STATUS.COMPLETED;
   const hasAllTicketsCancelled = orderTickets?.every((ticket) => ticket.status === ORDER_STATUS.CANCELLED);
   const showGovBanner = !isLoading && hasGovWallet;
-  const showStreamingBanner = !isLoading && isStreaming && !isCancelled && !isPending && !isUnpaidServiceFee;
+  const showStreamingBanner = !isLoading && isStreaming && !isCancelled && !isPending && !isUnpaidServiceFee && !hasHolderPending(orderTickets);
   const showServiceFeeWarning = !isLoading && isUnpaidServiceFee;
   const showPendingWarning = !isLoading && isPending;
   const showDelayedTicketBanner = hasDelayedTicketDelivery && !isCancelled && !isPending;

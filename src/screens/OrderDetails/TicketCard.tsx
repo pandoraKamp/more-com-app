@@ -15,6 +15,8 @@ import TicketDetails from './TicketDetails';
 import BarcodeDisplay from './BarcodeDisplay';
 import WalletButtons from './WalletButtons';
 import GovBarcode from './GovBarcode';
+import HolderLockedBox from './holder/HolderLockedBox';
+import { isHolderPending } from './helpers/holderPending';
 
 import { useCarouselSection } from './CarouselAlignmentContext';
 
@@ -36,6 +38,7 @@ const TicketCard = ({
   hasBothGovAndNoGov?: boolean;
 }) => {
   const isCancelled = ticket.status === ORDER_STATUS.CANCELLED;
+  const isHolderLocked = isHolderPending(ticket);
   const isIrisPending = useOrdersStore()?.orderDetails?.hasPendingServiceFeePayment ?? false;
   const isPending =
     ticket.status === ORDER_STATUS.PENDING || ticket.status === ORDER_STATUS.IN_PROGRESS || isIrisPending;
@@ -107,7 +110,8 @@ const TicketCard = ({
       <View onLayout={detailsSection.onLayout} style={detailsSection.minHeight ? { minHeight: detailsSection.minHeight } : undefined}>
         <TicketDetails ticket={ticket} />
       </View>
-      {isCompleted && !isGov && !isDelayed ? (
+      {isHolderLocked ? <HolderLockedBox ticket={ticket} /> : null}
+      {!isHolderLocked && isCompleted && !isGov && !isDelayed ? (
         <>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
@@ -132,7 +136,7 @@ const TicketCard = ({
           <Spacer spacing={8} />
         </>
       ) : null}
-      {isGov && !hasBothGovAndNoGov && !isCancelled && !isPending ? (
+      {!isHolderLocked && isGov && !hasBothGovAndNoGov && !isCancelled && !isPending ? (
         <>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
@@ -180,7 +184,7 @@ const TicketCard = ({
           </View>
         </View>
       ) : null}
-      {hasBothGovAndNoGov && isGov && !isCancelled ? (
+      {!isHolderLocked && hasBothGovAndNoGov && isGov && !isCancelled ? (
         <View>
           <Spacer spacing={8} />
           <Spacer spacing={8} />

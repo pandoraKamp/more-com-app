@@ -19,6 +19,7 @@ import SecondaryButton from '@components/buttons/SecondaryButton';
 
 import { Theme } from '@theme';
 import { ORDER_STATUS } from '../../constants/orderDetails';
+import { hasHolderPending, isHolderPending } from './helpers/holderPending';
 import { OrderDetailsToastTypes } from '../../constants/toast';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
@@ -43,7 +44,7 @@ const ExportTickets = ({
   const [isDownloadLoading, setIsDownloadLoading] = useState(false);
   const itemsToDisplay =
     mode === 'tickets'
-      ? tickets.filter((ticket) => ticket.status !== ORDER_STATUS.CANCELLED)
+      ? tickets.filter((ticket) => ticket.status !== ORDER_STATUS.CANCELLED && !isHolderPending(ticket))
       : products.filter((product) => product.status !== ORDER_STATUS.CANCELLED);
 
   const handleTicketPress = (ticketId: Number | 'all') => {
@@ -72,7 +73,9 @@ const ExportTickets = ({
       const contentId = mode === 'tickets' ? tickets[0]?.contentId : products[0]?.contentId;
       const baseUrl = mode === 'tickets' ? orderDetails.travelBaseUrl : orderDetails.tellerBaseUrl;
       const selectedIds = selectedTickets.join();
-      const exportAll = selectedTickets.length === itemsToDisplay.length;
+      // A pending order never requests the whole-order ticket PDF; products keep theirs.
+      const exportAll =
+        selectedTickets.length === itemsToDisplay.length && (mode !== 'tickets' || !hasHolderPending(tickets));
 
       const exportFn =
         action === 'share'
