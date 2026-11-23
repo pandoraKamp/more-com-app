@@ -76,3 +76,6 @@ No react-native-app-auth release fixes the prefetch latch (8.5.1, 9.0.0 and main
 
 ## 2026-11-13 — verification
 netinfo 12.0.1 contains the bridgeless fix and needs no JS change (the regression test passes against it), but it rebuilds native code on both platforms (→ knowledge:concerns/netinfo-bridgeless-no-initial-state.md).
+
+## 2026-11-23 — correction
+Share-tickets planning corrected five claims in place: every httpClient verb double-sends on Android, the www bearer skip is dead code, BASE_URL_LOGIN is login.more.com, and tests number nine (→ knowledge:concerns/android-post-double-send.md).
