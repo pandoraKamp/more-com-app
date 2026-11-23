@@ -16,6 +16,15 @@ export const GAP = 4;
 export const STEP = DOT + GAP;
 export const THUMB_SIZE = 44;
 
+/**
+ * True when nothing can be booked without a discount code: the pricelist is
+ * empty, or its zones are listed without any priced section (every section is
+ * hidden behind a campaign). Sold-out sections don't count as locked.
+ */
+export function isPricelistLocked(availability: EventAvailability): boolean {
+  return availability.zones.every((zone) => zone.sections.every((section) => section.discounts.length === 0));
+}
+
 /** Full URL of the venue's static floorplan image (events without section polygons), if any. */
 export function floorplanImageUrlFor(availability: EventAvailability | null): string | null {
   if (!availability?.floorplanImagePath) return null;

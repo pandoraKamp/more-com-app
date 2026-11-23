@@ -14,7 +14,7 @@ import type { SectionOffer } from '../../types/ticketing';
 import { useSectionPickerData } from './helpers/useSectionPickerData';
 import { useOfferActions } from './helpers/useOfferActions';
 import { useBookingScreenLayout } from './helpers/useBookingScreenLayout';
-import { floorplanImageUrlFor } from './helpers/floorplanHelper';
+import { floorplanImageUrlFor, isPricelistLocked } from './helpers/floorplanHelper';
 
 import { filterSectionOffers, filtersSummary, pickSeatsForFilters } from './helpers/seatFilters';
 
@@ -67,7 +67,7 @@ const SectionPickerScreen: React.FC<Props> = ({ route }) => {
   const firstCampaign = campaigns[0] ?? null;
 
   const isNonNumbered = availability != null && !availability.hasNumberedSeats && !floorplan;
-  const allZonesLocked = !loading && availability != null && availability.zones.length === 0 && !activatedCoupon;
+  const allZonesLocked = !loading && availability != null && isPricelistLocked(availability) && !activatedCoupon;
 
   useEffect(() => {
     if (allZonesLocked && firstCampaign) {

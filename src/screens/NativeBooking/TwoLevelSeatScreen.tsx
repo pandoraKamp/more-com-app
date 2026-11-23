@@ -18,6 +18,7 @@ import { useUserStore, useEventDetailsStore, useReservationStore, useSectionPick
 import { getSectionSeatsOverview } from '../../api/teller';
 import { useOfferActions } from './helpers/useOfferActions';
 import { useBookingScreenLayout } from './helpers/useBookingScreenLayout';
+import { isPricelistLocked } from './helpers/floorplanHelper';
 
 import NativeBookingHeader from './components/NativeBookingHeader';
 import SectionSkeleton from './components/SectionSkeleton';
@@ -89,7 +90,7 @@ const TwoLevelSeatScreen: React.FC<Props> = ({ route }) => {
   const couponSheetRef = useRef<CouponSheetRef>(null);
   const firstCampaign = campaigns[0] ?? null;
 
-  const allZonesLocked = !loading && availability != null && availability.zones.length === 0 && !activatedCoupon;
+  const allZonesLocked = !loading && availability != null && isPricelistLocked(availability) && !activatedCoupon;
 
   const maxQuantity = useMemo(() => {
     if (!availability) return MAX_QUANTITY_FALLBACK;
