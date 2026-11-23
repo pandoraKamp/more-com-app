@@ -76,3 +76,12 @@ No react-native-app-auth release fixes the prefetch latch (8.5.1, 9.0.0 and main
 
 ## 2026-11-13 — verification
 netinfo 12.0.1 contains the bridgeless fix and needs no JS change (the regression test passes against it), but it rebuilds native code on both platforms (→ knowledge:concerns/netinfo-bridgeless-no-initial-state.md).
+
+## 2026-11-22 — correction
+The ticket-holder Phone `_prefix` concern was stale: `7beca67c` already sends `+<prefix> <digits>` and drops `_prefix` keys; the section is marked superseded in place (→ knowledge:concerns.md).
+
+## 2026-11-22 — discovery
+App ticket PDFs call `theater-ticket.ashx` directly and skip www's download gate, so withheld tickets must be filtered on the client (→ knowledge:concerns/ticket-pdf-bypasses-www-gate.md).
+
+## 2026-11-23 — verification
+On a Galaxy A16 the Reservation's keyboard-aware scroll left the focused lowest holder field fully under the keyboard (267 px scrolled, ~510 needed) (→ knowledge:concerns/gorhom-sheet-keyboard-and-footer.md).

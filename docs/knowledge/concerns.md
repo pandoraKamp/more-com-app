@@ -148,8 +148,8 @@ The backend flag `isReleaseSeatAllowed` (plus `releaseSeatPolicy`, `releaseSeatP
 The "session expired → backend returns 200 + HTML login page → re-run `getUserCookie` → retry" recovery lives only in the global axios response interceptor (`isHtmlLoginPage` `src/api/authInterceptor.ts:110-115`, branch `:118-149`). On Android, `httpClient.get/post/put/delete` dispatches first to `NativeHttpClient` (`src/api/httpClient.ts:214-236,262-281,299-320,340-360`), whose Kotlin backend `HttpModule.kt` only raises on non-2xx status (`throwIfErrorStatus`, `android/app/src/main/java/com/more/morecom/HttpModule.kt:14-25`) and returns an HTML body to JS as ordinary `data` (`src/api/NativeHttpClient.ts:66-72,88-94,109-115,125-131`). So a cookie-consuming `www.more.com/_api/*` call on Android that hits an expired session gets HTML as its "result" with no re-fetch; axios interceptors only see Android traffic when the native call throws and the fallback runs. The only Android mitigation is the proactive re-fetch after a bearer refresh (`httpClient.ts:96-115`), which fires only when a bearer refresh actually occurs. Also asymmetric: the axios interceptor excludes `/_api/follow` from bearer injection (`authInterceptor.ts:46`) but `httpClient.ts` has no such exclusion (`:210,251,295,336`); harmless today because `favourites.ts` sets the same header itself. No test references `getUserCookie`, `authCookie`, or `CookieManager`.
 
 ## Ticket-holder Phone field: country code is never combined with the number, and the selected prefix leaks out as a synthetic `<attributeId>_prefix` attribute
-<!-- meta: status=current confidence=verified scope=reservation last-verified=2026-09-23 -->
-For a `ticketPersonMap === 'Phone'` field the number digits are stored under `field.dynamicAttributeId` and the country-code selection under a client-invented sibling key `` `${field.dynamicAttributeId}_prefix` `` in the same per-ticket map (`src/screens/Reservation/ReservationTicketInformation.tsx:226-235`, via `setTicketPersonField`, `src/store/useReservationStore.ts:139-145`); validation checks digits only (`src/screens/Reservation/ticketPersonUtils.ts:64-67`). `getTicketPersons` (`src/screens/Reservation/reservationPayloadUtils.ts:75-90`) then serialises every non-empty key of that map as `{ ticketId, attributeId, dynamicValue }` with no Phone or `_prefix` special-casing, so the finalize payload (`POST /_api/reservations/{id}/finalize`, `src/api/reservation.ts:30-40`) carries the Phone attribute as bare digits with no dial code, plus, whenever the user touched the dropdown, an extra attribute whose `attributeId` is `"<id>_prefix"` and which the server never issued. When the dropdown is left alone, `PhoneField` displays `+30` (`src/components/fields/PhoneField.tsx:59`) but no prefix key is ever written, so nothing about the country code is sent. Contrast the buyer contact phone, which is resolved into `mobile` + `mobileCountryCode` (ISO code) by `getMobileFields` (`reservationPayloadUtils.ts:23-39`), and the profile update, which stores `"30 6912345678"` (`src/screens/Reservation/ReservationPaymentMethods.tsx:104`). Whether the server expects the Phone `dynamicValue` to include the dial code is not decidable from this repo; `_prefix` has exactly two references in `src/`, both in `ReservationTicketInformation.tsx`, introduced in `474df596`.
+<!-- meta: status=superseded confidence=verified scope=reservation last-verified=2026-11-22 -->
+Resolved in `7beca67c` (2026-09-23): `getTicketPersons` (`src/screens/Reservation/reservationPayloadUtils.ts:71-117`) now drops every `<attributeId>_prefix` key (`:99`) and sends a Phone attribute as `+<prefix> <digits>`, with the prefix read from that key or defaulting to `30` when the dropdown was never touched (`:102-106`). The finalize payload therefore carries the dial code and no synthetic attribute. The UI side is unchanged: the digits live under `field.dynamicAttributeId` and the selection under `` `${field.dynamicAttributeId}_prefix` `` in the per-ticket map (`src/screens/Reservation/ReservationTicketInformation.tsx:237-242`). Whether the server wants the `+30 6912345678` form is still decided by www, not by this repo. The pre-fix description (bare digits, leaked `_prefix` attribute) was written on 2026-09-23 against `474df596` and was corrected in place on 2026-11-22.
 
 ## All three repo gates (tsc, eslint, jest) are red at HEAD 264e9d80 — scope any plan's gate to the files it writes
 <!-- meta: status=current confidence=verified scope=quality last-verified=2026-09-25 -->
@@ -256,3 +256,33 @@ Moved to → knowledge:concerns/app-auth-prefetch-offline-deadlock.md.
 On Windows, patch-package 8.0.1 matches `--include` against backslash paths (`node_modules/patch-package/dist/filterFile
 1 sections; last added 2026-11-13.
 Moved to → knowledge:concerns/patch-package-include-windows.md.
+
+## Ticket pdf bypasses www gate
+<!-- meta: status=current confidence=verified scope=ticket-pdf-bypasses-www-gate last-verified=2026-11-22 -->
+The app downloads ticket PDFs straight from the Travel site's `theater-ticket.ashx` (`getTicketPdfUrl`, `src/utils/pdfHe
+1 sections; last added 2026-11-22.
+Moved to → knowledge:concerns/ticket-pdf-bypasses-www-gate.md.
+
+## Bare jsx namespace ts2503
+<!-- meta: status=current confidence=verified scope=bare-jsx-namespace-ts2503 last-verified=2026-11-22 -->
+This repo's `@types/react` is 19.2.13 (`node_modules/@types/react/package.json:3`), which declares `JSX` only inside `na
+1 sections; last added 2026-11-22.
+Moved to → knowledge:concerns/bare-jsx-namespace-ts2503.md.
+
+## Svg css var unpainted
+<!-- meta: status=current confidence=verified scope=svg-css-var-unpainted last-verified=2026-11-22 -->
+react-native-svg 15.15.3 hands every `fill`/`stroke` string to React Native's `processColor` (`node_modules/react-native
+1 sections; last added 2026-11-22.
+Moved to → knowledge:concerns/svg-css-var-unpainted.md.
+
+## Gorhom nested modal switch
+<!-- meta: status=current confidence=verified scope=gorhom-nested-modal-switch last-verified=2026-11-22 -->
+`@gorhom/bottom-sheet` 5.2.14 defaults `stackBehavior` to `'switch'` (`node_modules/@gorhom/bottom-sheet/src/components/
+1 sections; last added 2026-11-22.
+Moved to → knowledge:concerns/gorhom-nested-modal-switch.md.
+
+## Gorhom sheet keyboard and footer
+<!-- meta: status=current confidence=verified scope=gorhom-sheet-keyboard-and-footer last-verified=2026-11-23 -->
+Gorhom ignores the keyboard for plain TextInput and Android uses adjustNothing; a sheet footer covers content without enableFooterMarginAdjustment.
+4 sections; last added 2026-11-23.
+Moved to → knowledge:concerns/gorhom-sheet-keyboard-and-footer.md.
