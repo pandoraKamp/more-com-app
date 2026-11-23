@@ -5,6 +5,7 @@ import { useT } from '@transifex/react';
 import { useController, useFormContext } from 'react-hook-form';
 
 import { validateTicketPersonField, transformTicketPersonInput, shouldEagerValidate, needsUppercaseTransform } from './ticketPersonUtils';
+import { DataTypeCode } from './dataTypeCode';
 import { useReservationStore, useUserStore } from '@store';
 
 import CustomField from '@components/fields/CustomField';
@@ -24,15 +25,6 @@ const TICKET_FIELD_AUTOCOMPLETE: Record<string, TextInputProps['autoComplete']> 
   Address: 'address-line1',
   PostalCode: 'postal-code',
 };
-
-export enum DataTypeCode {
-  text = 0,
-  checkbox = 1,
-  number = 2,
-  date = 3,
-  dropdown = 4,
-  warningMessage = 7,
-}
 
 type TicketFormFieldProps = {
   /** RHF field name: `ticketPersonData.${ticketId}.${field.dynamicAttributeId}` */

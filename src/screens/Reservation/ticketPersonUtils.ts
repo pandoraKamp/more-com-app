@@ -4,7 +4,7 @@ import {
   TicketPersonData,
   TicketPersonFormField,
 } from '../../types/reservation';
-import { DataTypeCode } from './TicketFormField';
+import { DataTypeCode } from './dataTypeCode';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MEMBER_CARD_REGEX = /^[MK]\d{8}$/i;
@@ -14,13 +14,14 @@ const SPORTS_CARD_REGEX = /^F\d{8}$/i;
 /** The TypeOfCertificate picklist value that means the holder chose AMKA. */
 export const AMKA_CERTIFICATE_VALUE = '5';
 
-type FieldErrors = {
+export type FieldErrors = {
   invalidEmail: string;
   invalidPhone: string;
   invalidAge: string;
   cardInvalid: string;
   codeInvalid: string;
   invalidCertification: string;
+  nationalityNotSelected: string;
 };
 
 /**
