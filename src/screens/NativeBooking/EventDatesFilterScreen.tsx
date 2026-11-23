@@ -19,13 +19,31 @@ import Divider from '@components/Divider';
 const CALENDAR_THEME = {
   calendarBackground: Theme.colors.white,
   textDayFontFamily: Theme.fonts.fontFamily.normal,
-  textDayFontSize: Theme.fonts.fontSize.caption,
+  textDayFontSize: Theme.fonts.fontSize.body2,
   textDayFontWeight: '400' as const,
   dayTextColor: Theme.colors.darkBlue[900],
-  textDisabledColor: Theme.colors.grey[800],
+  textDisabledColor: Theme.colors.darkBlue[100],
   todayTextColor: Theme.colors.purple[500],
-  selectedDayBackgroundColor: Theme.colors.grey[500],
-  selectedDayTextColor: Theme.colors.darkBlue[900],
+  selectedDayBackgroundColor: Theme.colors.purple[500],
+  selectedDayTextColor: Theme.colors.white,
+  'stylesheet.day.basic': {
+    today: {
+      backgroundColor: 'transparent',
+      borderWidth: 1,
+      borderColor: Theme.colors.darkBlue[900],
+      borderRadius: 16,
+    },
+  },
+  'stylesheet.dot': {
+    dot: {
+      width: 4,
+      height: 4,
+      marginTop: 10,
+      marginHorizontal: 1,
+      borderRadius: 2,
+      opacity: 0,
+    },
+  },
   'stylesheet.calendar.header': {
     header: { height: 0, overflow: 'hidden' },
     week: { height: 0, overflow: 'hidden' },

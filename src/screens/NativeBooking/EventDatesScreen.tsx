@@ -22,7 +22,6 @@ type Props = {
 
 const EventDatesScreen: React.FC<Props> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
-  const { height: screenHeight } = useWindowDimensions();
   const calendarSheetRef = useRef<BottomSheetModal>(null);
   const selectedLanguage = useUserStore((s) => s.selectedLanguage.code);
   const allDates = useEventDetailsStore((s) => s.dates);
@@ -30,12 +29,6 @@ const EventDatesScreen: React.FC<Props> = ({ navigation }) => {
   const setEventDatesAppliedFilters = useEventDetailsStore((s) => s.setEventDatesAppliedFilters);
   const setEventDatesFilterPending = useEventDetailsStore((s) => s.setEventDatesFilterPending);
   const headerPadding = useMemo(() => insets.top + 16, [insets.top]);
-  const hasMultipleVenues = useMemo(() => {
-    const ids = new Set(allDates.map((d) => d.venue.id));
-    return ids.size > 1;
-  }, [allDates]);
-
-  const icon = useMemo(() => (hasMultipleVenues ? 'filters-horizontal' : 'calendar'), [hasMultipleVenues]);
 
   const hasActiveFilters =
     appliedFilters.venueIds.length > 0 || appliedFilters.cityNames.length > 0 || appliedFilters.dateRange.start != null;
@@ -83,22 +76,12 @@ const EventDatesScreen: React.FC<Props> = ({ navigation }) => {
     return pills;
   }, [appliedFilters, allDates]);
 
-  const handleCalendarPress = () =>
-    hasMultipleVenues
-      ? navigation.navigate(NATIVE_BOOKING_ROUTES.EVENT_DATES_FILTER)
-      : calendarSheetRef.current?.present();
+  const handleCalendarPress = () => navigation.navigate(NATIVE_BOOKING_ROUTES.EVENT_DATES_FILTER);
 
   const onDateSelected = (date: MappedEventDate) => {
     calendarSheetRef.current?.dismiss();
     navigation.navigate(NATIVE_BOOKING_ROUTES.SECTION_PICKER, { date });
   };
-
-  const renderBackdrop = useCallback(
-    (props: BottomSheetBackdropProps) => (
-      <BottomSheetBackdrop {...props} disappearsOnIndex={-1} appearsOnIndex={0} pressBehavior="close" />
-    ),
-    [],
-  );
 
   return (
     <View style={[styles.root, { paddingBottom: insets.bottom }]}>
@@ -110,7 +93,7 @@ const EventDatesScreen: React.FC<Props> = ({ navigation }) => {
           color={Theme.colors.darkBlue[900]}
         />
         <View style={styles.iconWrapper}>
-          <IconButton name={icon} onPress={handleCalendarPress} size={24} color={Theme.colors.darkBlue[900]} />
+          <IconButton name={'filters-horizontal'} onPress={handleCalendarPress} size={24} color={Theme.colors.darkBlue[900]} />
           {hasActiveFilters ? <View style={styles.dot} /> : null}
         </View>
       </View>
@@ -128,19 +111,6 @@ const EventDatesScreen: React.FC<Props> = ({ navigation }) => {
       ) : null}
       <Divider color={Theme.colors.grey[600]} fullWidth />
       <EventDatesPanel onDateSelected={onDateSelected} />
-      <BottomSheetModal
-        ref={calendarSheetRef}
-        snapPoints={[screenHeight - 64]}
-        enableDynamicSizing={false}
-        backdropComponent={renderBackdrop}
-        enablePanDownToClose
-        handleComponent={null}
-      >
-        <View style={styles.sheetHeader}>
-          <Text style={styles.sheetTitle}>Select a date</Text>
-        </View>
-        <EventDatesCalendar onDateSelected={onDateSelected} />
-      </BottomSheetModal>
     </View>
   );
 };

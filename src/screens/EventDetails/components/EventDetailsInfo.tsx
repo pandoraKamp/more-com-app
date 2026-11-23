@@ -84,8 +84,8 @@ const EventDetailsInfo = ({
             resizeMode={FastImage.resizeMode.cover}
           />
           <BlurView
-            blurType={Platform.OS === 'ios' ? 'dark' : 'light'}
-            blurAmount={10}
+            blurType={'light'}
+            blurAmount={50}
             reducedTransparencyFallbackColor="white"
             style={StyleSheet.absoluteFillObject}
           />

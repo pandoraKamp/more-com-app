@@ -129,6 +129,7 @@ const CouponSheet = forwardRef<CouponSheetRef, Props>(({ allZonesLocked, eventId
         <>
           <Spacer spacing={12} />
           <SecondaryButton
+            outline
             label={t(dates.length > 1 ? 'Go back to avalilable dates' : 'Go back to event')}
             onPress={() => navigation.goBack()}
           />

@@ -40,11 +40,13 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.semibold,
     color: Theme.colors.darkBlue[900],
+    includeFontPadding: false,
   },
   content: {
     fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.darkBlue[900],
+    includeFontPadding: false,
   },
 });
 

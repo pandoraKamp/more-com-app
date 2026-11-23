@@ -1,7 +1,8 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { View, Text, Image, FlatList, StyleSheet, Animated, Easing } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { View, Text, FlatList, StyleSheet, Animated, Easing } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useT } from '@transifex/react';
+import FastImage from 'react-native-fast-image';
 
 import CartBottomSheet from './CartBottomSheet';
 import NonNumberedCartSheet from './NonNumberedCartSheet';
@@ -130,6 +131,7 @@ const NonNumberedVenue: React.FC<Props> = ({
   const insets = useSafeAreaInsets();
   const [mapOpen, setMapOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [floorplanAspectRatio, setFloorplanAspectRatio] = useState(16 / 9);
   const groups = useMemo(() => groupByZone(offers), [offers]);
   const totalQty = useMemo(() => Object.values(quantities).reduce((s, v) => s + v, 0), [quantities]);
   const totalPrice = useMemo(
@@ -186,7 +188,15 @@ const NonNumberedVenue: React.FC<Props> = ({
           </View>
           {mapOpen ? (
             <View style={styles.floorplanImageWrapper}>
-              <Image source={{ uri: floorplanImageUrl }} style={styles.floorplanImage} resizeMode="contain" />
+              <FastImage
+                source={{ uri: floorplanImageUrl }}
+                style={[styles.floorplanImage, { aspectRatio: floorplanAspectRatio }]}
+                resizeMode="contain"
+                onLoad={(e) => {
+                  const { width, height } = e.nativeEvent;
+                  if (width > 0 && height > 0) setFloorplanAspectRatio(width / height);
+                }}
+              />
             </View>
           ) : null}
           <Spacer spacing={16} />
@@ -269,7 +279,6 @@ const styles = StyleSheet.create({
   },
   floorplanImage: {
     width: '100%',
-    height: 180,
   },
   indicator: { height: 28, width: 6, borderRadius: 3 },
   zoneCard: {
