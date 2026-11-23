@@ -85,3 +85,6 @@ App ticket PDFs call `theater-ticket.ashx` directly and skip www's download gate
 
 ## 2026-11-23 — verification
 On a Galaxy A16 the Reservation's keyboard-aware scroll left the focused lowest holder field fully under the keyboard (267 px scrolled, ~510 needed) (→ knowledge:concerns/gorhom-sheet-keyboard-and-footer.md).
+
+## 2026-11-23 — decision
+Ticket holder after purchase shipped app-side: pending comes only from `holderDetailsMissing`, and PDFs, receipt and streaming code are gated on the client (→ knowledge:patterns/ticket-holder-after-purchase.md).

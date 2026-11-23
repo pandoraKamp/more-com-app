@@ -68,3 +68,9 @@ Moved to → knowledge:patterns/link-order-screen-in-search-stack.md.
 useLeaveToHomeTab + buildLeaveToHomeState close a screen and land on Home without remounting MainNavigator.
 1 sections; last added 2026-11-05.
 Moved to → knowledge:patterns/leave-to-home-tab.md.
+
+## Ticket holder after purchase
+<!-- meta: status=current confidence=verified scope=ticket-holder-after-purchase last-verified=2026-11-23 -->
+A ticket is pending only when the server sends `holderDetailsMissing === true` (`isHolderPending`, `src/screens/OrderDet
+1 sections; last added 2026-11-23.
+Moved to → knowledge:patterns/ticket-holder-after-purchase.md.

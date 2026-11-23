@@ -270,9 +270,9 @@ This repo's `@types/react` is 19.2.13 (`node_modules/@types/react/package.json:3
 Moved to → knowledge:concerns/bare-jsx-namespace-ts2503.md.
 
 ## Svg css var unpainted
-<!-- meta: status=current confidence=verified scope=svg-css-var-unpainted last-verified=2026-11-22 -->
+<!-- meta: status=current confidence=verified scope=svg-css-var-unpainted last-verified=2026-11-23 -->
 react-native-svg 15.15.3 hands every `fill`/`stroke` string to React Native's `processColor` (`node_modules/react-native
-1 sections; last added 2026-11-22.
+2 sections; last added 2026-11-23.
 Moved to → knowledge:concerns/svg-css-var-unpainted.md.
 
 ## Gorhom nested modal switch
@@ -286,3 +286,15 @@ Moved to → knowledge:concerns/gorhom-nested-modal-switch.md.
 Gorhom ignores the keyboard for plain TextInput and Android uses adjustNothing; a sheet footer covers content without enableFooterMarginAdjustment.
 4 sections; last added 2026-11-23.
 Moved to → knowledge:concerns/gorhom-sheet-keyboard-and-footer.md.
+
+## Order details size
+<!-- meta: status=current confidence=verified scope=order-details-size last-verified=2026-11-23 -->
+`src/screens/OrderDetails/OrderDetailsScreen.tsx` is 421 lines, over the 400-line file cap; the ticket-holder plan chang
+1 sections; last added 2026-11-23.
+Moved to → knowledge:concerns/order-details-size.md.
+
+## Holder sheet reservation store
+<!-- meta: status=current confidence=verified scope=holder-sheet-reservation-store last-verified=2026-11-23 -->
+The Order Details holder sheet (`src/screens/OrderDetails/holder/TicketHolderSheet.tsx`) renders the Reservation's `Tick
+1 sections; last added 2026-11-23.
+Moved to → knowledge:concerns/holder-sheet-reservation-store.md.
