@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 
 import { useEventStore, useEventDetailsStore } from '@store';
@@ -12,7 +12,6 @@ import {
   mapEventOrganizers,
 
 } from '../../../mappings/getEventDetails';
-import { set } from 'react-hook-form';
 
 type Options = {
   /** When false, nothing is fetched (e.g. an artist pushed on top of an event). */
@@ -60,15 +59,22 @@ const useEventDetailsData = ({ enabled = true }: Options = {}) => {
     onSuccess: (raw) => setOrganizers(mapEventOrganizers(raw)),
   });
 
+  // The fetch starts in an effect, so the first render after mount (or after the code
+  // changes) isn't pending yet and would show null/previous-event data. Track which code
+  // has been requested and treat anything else as loading.
+  const [requestedCode, setRequestedCode] = useState<string | null>(null);
+  const awaitingRequest = enabled && !!eventGroupCode && requestedCode !== eventGroupCode;
+
   useEffect(() => {
     if (!enabled || !eventGroupCode) return;
+    setRequestedCode(eventGroupCode);
     loadContent();
     loadDates();
     loadProducers();
   }, [eventGroupCode, enabled]);
 
   return {
-    loading: contentLoading || datesLoading || mediaLoading || producersLoading,
+    loading: awaitingRequest || contentLoading || datesLoading || mediaLoading || producersLoading,
     mappedContent,
   };
 };

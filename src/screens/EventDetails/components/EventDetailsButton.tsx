@@ -15,10 +15,20 @@ const EventDetailsButton = ({ label, onPress }: EventDetailsButtonProps) => {
   const t = useT();
   const price = useEventDetailsStore((state) => state.content?.fromPrice);
   const isVisible = useEventDetailsStore((state) => state.content?.fromPriceIsVisible);
+  const dates = useEventDetailsStore((state) => state.dates ?? []);
+  const isEventSoldOut = dates.every((date) => date.soldOut);
 
   return (
     <Animated.View style={styles.container} exiting={FadeOut.duration(250)}>
-      {isVisible ? (
+      {isEventSoldOut ? (
+        <View style={{ flex: 1 }}>
+          <Text style={styles.subtitle}>{t('No tickets available')}</Text>
+          <View style={{ flex: 1 }}>
+            <PrimaryButton primaryLabel={label} onPress={onPress} isDisabled/>
+          </View>
+        </View>
+      ) : null}
+      {isVisible && !isEventSoldOut ? (
         <>
           <View style={{ flex: 1 }}>
             <Text style={styles.price}>{`From ${Number(price)?.toFixed(2)}€`}</Text>

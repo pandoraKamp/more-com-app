@@ -60,12 +60,21 @@ const EventDatesFilterScreen: React.FC = () => {
   const appliedFilters = useEventDetailsStore((s) => s.eventDatesAppliedFilters);
   const setEventDatesFilterPending = useEventDetailsStore((s) => s.setEventDatesFilterPending);
   const setEventDatesAppliedFilters = useEventDetailsStore((s) => s.setEventDatesAppliedFilters);
-
   const [selectedDate, setSelectedDate] = useState<string | null>(appliedFilters.dateRange.start);
-  const [visibleMonth, setVisibleMonth] = useState(
-    appliedFilters.dateRange.start ? dayjs(appliedFilters.dateRange.start) : dayjs(),
-  );
+  const [visibleMonth, setVisibleMonth] = useState(() => {
+    if (appliedFilters.dateRange.start) return dayjs(appliedFilters.dateRange.start);
+    if (allDates.length === 0) return dayjs();
+    const firstEventDate = allDates.reduce(
+      (earliest, d) => (dayjs(d.date).isBefore(earliest) ? dayjs(d.date) : earliest),
+      dayjs(allDates[0].date),
+    );
+    return firstEventDate;
+  });
   const [expandedFilter, setExpandedFilter] = useState<string | null>(null);
+  const hasMultipleVenues = useMemo(() => {
+    const ids = new Set(allDates.map((d) => d.venue.id));
+    return ids.size > 1;
+  }, [allDates]);
 
   const markedDates = useMemo(() => {
     const marked: Record<string, any> = {};
@@ -130,14 +139,14 @@ const EventDatesFilterScreen: React.FC = () => {
       <Header title={t('Filters')} canGoBack={true} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <FiltersExpandable
-          label={t("When")}
+          label={t('When')}
           selectedValue={whenSelectedValue}
-          defaultValue={t("Anytime")}
+          defaultValue={t('Anytime')}
           expanded={expandedFilter === 'when'}
           onToggle={() => setExpandedFilter(expandedFilter === 'when' ? null : 'when')}
         >
           <Spacer spacing={16} />
-          <Divider color={Theme.colors.grey[500]}/>
+          <Divider color={Theme.colors.grey[500]} />
           <Spacer spacing={16} />
           <View style={styles.calendarCard}>
             <View style={styles.calendarHeader}>
@@ -160,15 +169,17 @@ const EventDatesFilterScreen: React.FC = () => {
           </View>
         </FiltersExpandable>
         <Spacer spacing={8} />
-        <FiltersExpandable
-          label={t("Where")}
-          selectedValue={whereSelectedValue}
-          defaultValue={t("Anywhere")}
-          expanded={expandedFilter === 'where'}
-          onToggle={() => setExpandedFilter(expandedFilter === 'where' ? null : 'where')}
-        >
-          <EventDatesLocationFilter navigation={navigation} />
-        </FiltersExpandable>
+        {hasMultipleVenues ? (
+          <FiltersExpandable
+            label={t('Where')}
+            selectedValue={whereSelectedValue}
+            defaultValue={t('Anywhere')}
+            expanded={expandedFilter === 'where'}
+            onToggle={() => setExpandedFilter(expandedFilter === 'where' ? null : 'where')}
+          >
+            <EventDatesLocationFilter navigation={navigation} />
+          </FiltersExpandable>
+        ) : null}
       </ScrollView>
       <View style={styles.buttons}>
         <ButtonPair
