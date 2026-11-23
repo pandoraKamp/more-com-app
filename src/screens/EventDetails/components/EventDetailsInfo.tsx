@@ -19,6 +19,7 @@ import EventInfoSections from './EventInfoSections';
 import MediaSection from './MediaSection';
 import YoutubeTrailerBanner from './YoutubeTrailerBanner';
 import CastSection from './CastSection';
+import AdditionalInfoSection from './AdditionalInfoSection';
 
 import { Theme } from '@theme';
 
@@ -140,6 +141,7 @@ const EventDetailsInfo = ({
         {eventCast ? <CastSection /> : null}
         <ArtistSection />
         <MediaSection />
+        <AdditionalInfoSection />
         <Spacer spacing={24} />
         <EventInfoSections />
       </View>
