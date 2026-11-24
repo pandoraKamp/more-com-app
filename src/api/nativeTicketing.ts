@@ -281,6 +281,32 @@ export async function reserveSeats(
   return { reservationId: id };
 }
 
+/** One seat to reserve, with its own zone / seat type (seats can come from different sections). */
+export type SeatReservation = { seatId: number; zoneId: number; seatTypeId: number; discountId: number };
+
+/** Reserves seats from any number of sections in one reservation. */
+export async function reserveSeatList(
+  eventGuid: string,
+  seatList: SeatReservation[],
+  lang: string,
+): Promise<ReservationResult> {
+  const seats: SeatToReserve[] = seatList.map((s) => ({
+    seatId: s.seatId,
+    pricelistItemId: s.zoneId,
+    seatTypeId: s.seatTypeId,
+    discountId: s.discountId,
+  }));
+
+  const response = await httpClient.post<ReservationResponseDto>(`${BASE}/_api/events/${eventGuid}/reserve`, {
+    seats,
+    culture: lang,
+  });
+
+  const id = response.data.reservationId ?? response.data.id;
+  if (!id) throw new Error('No reservationId in reserve response');
+  return { reservationId: id };
+}
+
 // ─── Reserve Best Seats (unnumbered) ─────────────────────────────────────────
 
 export async function reserveBestSeats(

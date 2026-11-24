@@ -82,7 +82,8 @@ const EventDatesScreen: React.FC<Props> = ({ navigation }) => {
 
   const onDateSelected = (date: MappedEventDate) => {
     calendarSheetRef.current?.dismiss();
-    openBooking(date.eventId, { name: NATIVE_BOOKING_ROUTES.SECTION_PICKER, params: { date } });
+    // openBooking(date.eventId, { name: NATIVE_BOOKING_ROUTES.SECTION_PICKER, params: { date } });
+    navigation.navigate(NATIVE_BOOKING_ROUTES.SECTION_PICKER, { date });
   };
 
   return (

@@ -17,6 +17,8 @@ import { useT } from '@transifex/react';
 import { useUserStore, useEventDetailsStore, useReservationStore, useSectionPickerStore } from '@store';
 import { getSectionSeatsOverview } from '../../api/teller';
 import { useOfferActions } from './helpers/useOfferActions';
+import { useSharedCart } from './helpers/useSharedCart';
+import type { CartEntry } from '../../store/useSectionPickerStore';
 import { useBookingScreenLayout } from './helpers/useBookingScreenLayout';
 import { isPricelistLocked } from './helpers/floorplanHelper';
 
@@ -65,7 +67,15 @@ const TwoLevelSeatScreen: React.FC<Props> = ({ route }) => {
 
   // Section seat grid
   const [seatOverview, setSeatOverview] = useState<SeatOverview | null>(null);
-  const [selectedSeatIds, setSelectedSeatIds] = useState<Set<number>>(new Set());
+  // The cart spans every section of the floorplan and survives going back to it
+  const {
+    sharedCart,
+    cartSeatIds: selectedSeatIds,
+    setCartSeatIds: setSelectedSeatIds,
+    cartEntries,
+    cartDiscountOverrides,
+    registerCartEntries,
+  } = useSharedCart(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -83,6 +93,22 @@ const TwoLevelSeatScreen: React.FC<Props> = ({ route }) => {
   useEffect(() => {
     load();
   }, [load]);
+
+  // Record this section's seats with their zone x section offer, so the cart can show
+  // and reserve them from any screen.
+  useEffect(() => {
+    if (!seatOverview) return;
+    const sectionCode = offer.section.sectionCode;
+    const entries: Record<number, CartEntry> = {};
+    for (const seat of seatOverview.seats) {
+      if (seat.seatId === 0) continue;
+      const seatOffer =
+        floorplanOffers.find((o) => o.zone.id === seat.zoneId && o.section.sectionCode === sectionCode) ??
+        floorplanOffers.find((o) => o.zone.id === seat.zoneId);
+      if (seatOffer) entries[seat.seatId] = { seat, offer: seatOffer };
+    }
+    registerCartEntries(entries);
+  }, [seatOverview, floorplanOffers, offer.section.sectionCode, registerCartEntries]);
 
   const { layout, rootBg, onRootLayout, onHeaderLayout } = useBookingScreenLayout();
   // Currently active offer — starts as the tapped section, may change via pricezone switch
@@ -106,7 +132,7 @@ const TwoLevelSeatScreen: React.FC<Props> = ({ route }) => {
     setNonNumberedOffer,
     handleDiscountOverridesChange,
     handleConfirmNonNumbered,
-    handleSubmitOverview,
+    handleSubmitCart,
   } = useOfferActions(date);
 
   // Tapping another section from the list (e.g. after "delete all") swaps this screen's section
@@ -134,11 +160,12 @@ const TwoLevelSeatScreen: React.FC<Props> = ({ route }) => {
         solid={false}
         onDiscountCodePress={firstCampaign ? () => couponSheetRef.current?.show() : undefined}
         onDateConfirmed={(newDate) =>
-          openBooking(
-            newDate.eventId,
-            { name: NATIVE_BOOKING_ROUTES.SECTION_PICKER, params: { date: newDate } },
-            { replace: true },
-          )
+          // openBooking(
+          //   newDate.eventId,
+          //   { name: NATIVE_BOOKING_ROUTES.SECTION_PICKER, params: { date: newDate } },
+          //   { replace: true },
+          // )
+          navigation.replace(NATIVE_BOOKING_ROUTES.SECTION_PICKER, { date: newDate })
         }
         selectedSeatCount={selectedSeatIds.size}
         loading={loading || allZonesLocked}
@@ -178,7 +205,8 @@ const TwoLevelSeatScreen: React.FC<Props> = ({ route }) => {
           setSortByPrice={setSortByPrice}
           hasTwoLevelFloorplan
           onOfferTap={handleOfferTap}
-          onSubmitOverview={() => handleSubmitOverview(selectedSeatIds, currentOfferRef.current)}
+          onSubmitOverview={() => handleSubmitCart(selectedSeatIds, cartEntries, cartDiscountOverrides)}
+          sharedCart={sharedCart}
           onDiscountOverridesChange={handleDiscountOverridesChange}
           onSelectedOfferChange={(o) => { if (o) currentOfferRef.current = o; }}
           reserving={reserving}

@@ -5,7 +5,7 @@ import type { SeatOverview } from '../../../utils/tellerParser';
 import { autoSelectSeats } from './floorplanHelper';
 import { pickSeatsForFilters } from './seatFilters';
 import { findOrphanSeats } from './orphanSeats';
-import type { SeatFilters } from '../../../store/useSectionPickerStore';
+import type { CartEntry, SeatFilters } from '../../../store/useSectionPickerStore';
 import type { SeatFlyRequest } from '../components/SeatGrid';
 import { useStableCallback } from './useStableCallback';
 import type { SnapDrawerHandle } from '../components/SnapDrawer';
@@ -23,6 +23,18 @@ type Params = {
   onDiscountOverridesChange: (overrides: Record<number, Discount>) => void;
   initialSelectedOffer?: SectionOffer;
   onSelectedOfferChange?: (offer: SectionOffer | null) => void;
+  /** Floorplan venues: a cart spanning sections (see useSectionPickerStore). */
+  sharedCart?: SharedCart;
+};
+
+/**
+ * The cart across a floorplan's sections. When given, the cart's seats, total and
+ * discount choices come from here instead of this screen's own seat map.
+ */
+export type SharedCart = {
+  entries: Record<number, CartEntry>;
+  discountOverrides: Record<number, Discount>;
+  onDiscountChange: (seatId: number, discount: Discount) => void;
 };
 
 // First-time estimate of the collapsed list (drag strip + "Sections · From X" row),
@@ -41,10 +53,12 @@ export const useSectionPickerState = ({
   onDiscountOverridesChange,
   initialSelectedOffer,
   onSelectedOfferChange,
+  sharedCart,
 }: Params) => {
   const [isCartOpen, setIsCartOpen] = useState(false);
   // seatId → Discount override chosen by user in DiscountSheet
-  const [discountOverrides, setDiscountOverrides] = useState<Record<number, Discount>>({});
+  const [localDiscountOverrides, setDiscountOverrides] = useState<Record<number, Discount>>({});
+  const discountOverrides = sharedCart?.discountOverrides ?? localDiscountOverrides;
   const [selectedOffer, setSelectedOffer] = useState<SectionOffer | null>(initialSelectedOffer ?? null);
   const [detailNaturalH, setDetailNaturalH] = useState<number | undefined>(undefined);
   const [quantity, setQuantity] = useState(2);
@@ -73,7 +87,13 @@ export const useSectionPickerState = ({
       ? seatOverview.seats.filter((s) => s.zoneId === selectedOffer.zone.id && selectedSeatIds.has(s.seatId))
       : [];
 
-  const totalPrice = seatOverview
+  const totalPrice = sharedCart
+    ? [...selectedSeatIds].reduce((sum, seatId) => {
+        const entry = sharedCart.entries[seatId];
+        if (!entry) return sum;
+        return sum + (discountOverrides[seatId] ?? entry.offer.discount).price;
+      }, 0)
+    : seatOverview
     ? seatOverview.seats
         .filter((s) => selectedSeatIds.has(s.seatId))
         .reduce((sum, s) => {
@@ -83,7 +103,11 @@ export const useSectionPickerState = ({
         }, 0)
     : 0;
 
-  const cartSeats = seatOverview ? seatOverview.seats.filter((s) => selectedSeatIds.has(s.seatId)) : [];
+  const cartSeats = sharedCart
+    ? [...selectedSeatIds].flatMap((seatId) => (sharedCart.entries[seatId] ? [sharedCart.entries[seatId].seat] : []))
+    : seatOverview
+    ? seatOverview.seats.filter((s) => selectedSeatIds.has(s.seatId))
+    : [];
 
   // Last measured height of the collapsed section-detail header. Lets a seat tap
   // start the collapse animation immediately instead of waiting for the collapsed
@@ -212,7 +236,13 @@ export const useSectionPickerState = ({
       if (!isDetailCollapsed) collapseDetail();
     }
     setFlyRequest({ id: Date.now(), seatIds: picked });
-    setSelectedSeatIds(new Set(picked));
+    if (sharedCart) {
+      // Replace only this section's seats: the shared cart may hold other sections' too
+      const here = new Set(seatOverview.seats.map((s) => s.seatId));
+      setSelectedSeatIds((prev) => new Set([...[...prev].filter((id) => !here.has(id)), ...picked]));
+    } else {
+      setSelectedSeatIds(new Set(picked));
+    }
     if (!selectedOffer) collapseList();
     return true;
   };
@@ -270,7 +300,8 @@ export const useSectionPickerState = ({
   };
 
   const handleDiscountChange = (seatId: number, discount: Discount) => {
-    setDiscountOverrides((prev) => ({ ...prev, [seatId]: discount }));
+    if (sharedCart) sharedCart.onDiscountChange(seatId, discount);
+    else setDiscountOverrides((prev) => ({ ...prev, [seatId]: discount }));
     // Notify parent outside the updater — updaters may be called multiple times in StrictMode
     onDiscountOverridesChange({ ...discountOverrides, [seatId]: discount });
   };

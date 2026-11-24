@@ -1,8 +1,8 @@
 import React from 'react';
 import { create } from 'zustand';
 import { reactotronZustand } from '../config/ReactotronZustand';
-import type { EventAvailability, Floorplan, SectionOffer } from '../types/ticketing';
-import type { SeatOverview } from '../utils/tellerParser';
+import type { Discount, EventAvailability, Floorplan, SectionOffer } from '../types/ticketing';
+import type { OverviewSeat, SeatOverview } from '../utils/tellerParser';
 
 type SessionData = {
   resolvedGuid: string;
@@ -22,7 +22,25 @@ export type SeatFilters = {
   together: boolean;
 };
 
-type SectionPickerStore = SessionData & {
+/** A seat picked in a floorplan section, with the zone x section offer it's booked under. */
+export type CartEntry = { seat: OverviewSeat; offer: SectionOffer };
+
+/**
+ * Cart shared by the floorplan (SectionPickerScreen) and every section's seat grid
+ * (TwoLevelSeatScreen): seats from several sections, kept while moving between them.
+ */
+type SharedCartState = {
+  cartSeatIds: Set<number>;
+  /** Every seat of the sections opened so far, so seats from other sections can be shown. */
+  cartEntries: Record<number, CartEntry>;
+  cartDiscountOverrides: Record<number, Discount>;
+  setCartSeatIds: React.Dispatch<React.SetStateAction<Set<number>>>;
+  registerCartEntries: (entries: Record<number, CartEntry>) => void;
+  setCartDiscountOverride: (seatId: number, discount: Discount) => void;
+  clearCart: () => void;
+};
+
+type SectionPickerStore = SessionData & SharedCartState & {
   quantities: Record<string, number>;
   seatFilters: SeatFilters | null;
   /** Bumped on every apply, so applying the same filters again re-runs the auto-selection. */
@@ -44,6 +62,9 @@ const initialState = {
   quantities: {} as Record<string, number>,
   seatFilters: null as SeatFilters | null,
   seatFiltersNonce: 0,
+  cartSeatIds: new Set<number>(),
+  cartEntries: {} as Record<number, CartEntry>,
+  cartDiscountOverrides: {} as Record<number, Discount>,
 };
 
 export const useSectionPickerStore = create<SectionPickerStore>()(
@@ -56,6 +77,12 @@ export const useSectionPickerStore = create<SectionPickerStore>()(
       })),
       setSeatFilters: (seatFilters) =>
         set((state) => ({ seatFilters, seatFiltersNonce: state.seatFiltersNonce + 1 })),
+      setCartSeatIds: (action) =>
+        set((state) => ({ cartSeatIds: typeof action === 'function' ? action(state.cartSeatIds) : action })),
+      registerCartEntries: (entries) => set((state) => ({ cartEntries: { ...state.cartEntries, ...entries } })),
+      setCartDiscountOverride: (seatId, discount) =>
+        set((state) => ({ cartDiscountOverrides: { ...state.cartDiscountOverrides, [seatId]: discount } })),
+      clearCart: () => set({ cartSeatIds: new Set(), cartEntries: {}, cartDiscountOverrides: {} }),
       reset: () => set(initialState),
     }),
     'Section Picker Store',

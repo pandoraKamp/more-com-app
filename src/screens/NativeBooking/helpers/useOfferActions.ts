@@ -1,8 +1,9 @@
 import { useCallback, useRef, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 
-import { reserveBestSeats, reserveSeats } from '../../../api/nativeTicketing';
+import { reserveBestSeats, reserveSeatList, reserveSeats } from '../../../api/nativeTicketing';
 import { useUserStore, useSectionPickerStore } from '@store';
+import type { CartEntry } from '../../../store/useSectionPickerStore';
 
 import { RESERVATION_ROUTES, NATIVE_BOOKING_ROUTES } from '../../../constants/routes';
 import type { SectionOffer, Discount } from '../../../types/ticketing';
@@ -63,6 +64,44 @@ export function useOfferActions(date: MappedEventDate) {
         });
       } catch {
         // error surfaced by parent; no local state here
+      } finally {
+        setReserving(false);
+      }
+    },
+    [reserving, resolvedGuid, lang, navigation],
+  );
+
+  /**
+   * Floorplan venues: reserves the shared cart, which can hold seats from several
+   * sections — each seat goes with its own section's zone, seat type and discount.
+   */
+  const handleSubmitCart = useCallback(
+    async (seatIds: Set<number>, entries: Record<number, CartEntry>, overrides: Record<number, Discount>) => {
+      if (reserving || seatIds.size === 0) return;
+      const seatList = [...seatIds].flatMap((seatId) => {
+        const entry = entries[seatId];
+        if (!entry) return [];
+        const discount = overrides[seatId] ?? entry.offer.discount;
+        return [
+          {
+            seatId,
+            zoneId: entry.offer.zone.id,
+            seatTypeId: entry.offer.zoneSection.seatTypeId,
+            discountId: discount.discountId,
+          },
+        ];
+      });
+      if (seatList.length === 0) return;
+
+      setReserving(true);
+      try {
+        const result = await reserveSeatList(resolvedGuid, seatList, lang);
+        navigation.navigate(RESERVATION_ROUTES.RESERVATION, {
+          reservationId: result.reservationId,
+          sourceStack: 'home',
+        });
+      } catch {
+        // handled silently, like handleSubmitOverview
       } finally {
         setReserving(false);
       }
@@ -155,6 +194,7 @@ export function useOfferActions(date: MappedEventDate) {
     handleOfferTap,
     handleConfirmNonNumbered,
     handleSubmitOverview,
+    handleSubmitCart,
     handleSubmitNonNumbered,
   };
 }

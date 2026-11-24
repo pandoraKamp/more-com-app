@@ -4,12 +4,19 @@ import { useT } from '@transifex/react';
 import BottomSheet, { BottomSheetRef } from '@components/BottomSheet';
 import UsefulInformationContent from '@components/UsefulInformationContent';
 import { useEventDetailsStore } from '@store';
+import type { MappedEventDate } from '../../../types/eventDetails';
 
 import VenueMapWebView from '../../OrderDetails/VenueMapWebView';
 
-const EventUsefulInfoSheet = forwardRef<BottomSheetRef>((_, ref) => {
+type Props = {
+  /** The date to describe (e.g. the one being booked). Defaults to the event's first date. */
+  date?: MappedEventDate;
+};
+
+const EventUsefulInfoSheet = forwardRef<BottomSheetRef, Props>(({ date }, ref) => {
   const t = useT();
-  const firstDate = useEventDetailsStore((state) => state.dates[0]);
+  const storeFirstDate = useEventDetailsStore((state) => state.dates[0]);
+  const firstDate = date ?? storeFirstDate;
 
   return (
     <BottomSheet ref={ref} title={t('Useful information')} scrollable>

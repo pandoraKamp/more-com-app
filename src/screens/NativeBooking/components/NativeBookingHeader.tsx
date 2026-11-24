@@ -341,7 +341,7 @@ const NativeBookingHeader: React.FC<Props> = ({
         </View>
       ) : null}
 
-      <EventUsefulInfoSheet ref={infoSheetRef} />
+      <EventUsefulInfoSheet ref={infoSheetRef} date={date} />
       <EventDateSelectionSheet
         ref={dateSheetRef}
         currentDate={date}

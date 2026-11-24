@@ -50,7 +50,8 @@ export const useEventPage = () => {
   const handleBuyPress = () => {
     if (dates.length > 1) navigation.navigate(NATIVE_BOOKING_ROUTES.EVENT_DATES);
     else if (dates[0]) {
-      openBooking(dates[0].eventId, { name: NATIVE_BOOKING_ROUTES.SECTION_PICKER, params: { date: dates[0] } });
+      // openBooking(dates[0].eventId, { name: NATIVE_BOOKING_ROUTES.SECTION_PICKER, params: { date: dates[0] } });
+      navigation.navigate(NATIVE_BOOKING_ROUTES.SECTION_PICKER, { date: dates[0] });
     }
   };
 

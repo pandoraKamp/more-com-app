@@ -12,7 +12,7 @@ import type { Discount, EventAvailability, Floorplan, SectionOffer } from '../..
 import { floorplanImageUrlFor } from '../helpers/floorplanHelper';
 import { SectionPickerProvider, type BookingState, type EventData } from '../helpers/SectionPickerContext';
 import type { BookingScreenLayout } from '../helpers/useBookingScreenLayout';
-import { useSectionPickerState } from '../helpers/useSectionPickerState';
+import { useSectionPickerState, type SharedCart } from '../helpers/useSectionPickerState';
 import { useDrawerSizing } from '../helpers/useDrawerSizing';
 import { useFlyToBag } from '../helpers/useFlyToBag';
 import { useResetZoomButton } from '../helpers/useResetZoomButton';
@@ -54,6 +54,8 @@ type Props = {
   onSelectedOfferChange?: (offer: SectionOffer | null) => void;
   /** When provided, overrides the back-pill press handler (label/icon still controlled by hasTwoLevelFloorplan) */
   onSectionsBack?: () => void;
+  /** Floorplan venues: the cart spans sections and outlives this screen (see SharedCart). */
+  sharedCart?: SharedCart;
 };
 
 /**
@@ -83,6 +85,7 @@ const SectionPicker: React.FC<Props> = ({
   initialSelectedOffer,
   onSelectedOfferChange,
   onSectionsBack,
+  sharedCart,
 }) => {
   const t = useT();
   const insets = useSafeAreaInsets();
@@ -116,6 +119,7 @@ const SectionPicker: React.FC<Props> = ({
     onDiscountOverridesChange,
     initialSelectedOffer,
     onSelectedOfferChange,
+    sharedCart,
   });
   const { selectedOffer, isCartOpen, drawerHeightAnim } = state;
 

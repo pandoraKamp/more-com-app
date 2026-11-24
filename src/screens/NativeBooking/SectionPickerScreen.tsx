@@ -13,6 +13,7 @@ import {
 import type { SectionOffer } from '../../types/ticketing';
 import { useSectionPickerData } from './helpers/useSectionPickerData';
 import { useOfferActions } from './helpers/useOfferActions';
+import { useSharedCart } from './helpers/useSharedCart';
 import { useBookingScreenLayout } from './helpers/useBookingScreenLayout';
 import { floorplanImageUrlFor, isPricelistLocked } from './helpers/floorplanHelper';
 
@@ -54,8 +55,8 @@ const SectionPickerScreen: React.FC<Props> = ({ route }) => {
     floorplan,
     seatOverview,
     imageSize,
-    selectedSeatIds,
-    setSelectedSeatIds,
+    selectedSeatIds: localSeatIds,
+    setSelectedSeatIds: setLocalSeatIds,
     loading,
     error,
     retry,
@@ -69,6 +70,18 @@ const SectionPickerScreen: React.FC<Props> = ({ route }) => {
   const firstCampaign = campaigns[0] ?? null;
 
   const isNonNumbered = availability != null && !availability.hasNumberedSeats && !floorplan;
+
+  // On a floorplan, seats are picked in each section's own screen (TwoLevelSeatScreen):
+  // the cart spans sections and is shared with those screens. Otherwise it's this screen's.
+  const usesSharedCart = !!floorplan;
+  const { sharedCart, cartSeatIds, setCartSeatIds, cartEntries, cartDiscountOverrides, clearCart } =
+    useSharedCart(usesSharedCart);
+  const selectedSeatIds = usesSharedCart ? cartSeatIds : localSeatIds;
+  const setSelectedSeatIds = usesSharedCart ? setCartSeatIds : setLocalSeatIds;
+  // This screen is the booking flow's root: each visit (or date) starts with an empty cart.
+  useEffect(() => {
+    clearCart();
+  }, [clearCart]);
   const allZonesLocked = !loading && availability != null && isPricelistLocked(availability) && !activatedCoupon;
 
   useEffect(() => {
@@ -101,6 +114,7 @@ const SectionPickerScreen: React.FC<Props> = ({ route }) => {
 
   // Sync derived data into the store so useOfferActions can read it without prop drilling
   const { setSession, quantities, setQuantities } = useSectionPickerStore();
+  const nonNumberedTicketCount = Object.values(quantities).reduce((sum, qty) => sum + qty, 0);
 
   // ─── "Find my seats" ──────────────────────────────────────────────────────
   // On a seat grid (flat venue) the filters apply here right away; on a floorplan
@@ -132,6 +146,7 @@ const SectionPickerScreen: React.FC<Props> = ({ route }) => {
     handleOfferTap,
     handleConfirmNonNumbered,
     handleSubmitOverview,
+    handleSubmitCart,
     handleSubmitNonNumbered,
   } = useOfferActions(date);
 
@@ -148,14 +163,19 @@ const SectionPickerScreen: React.FC<Props> = ({ route }) => {
         onLayout={onHeaderLayout}
         solid={isNonNumbered || !date.hasNumberedSeats}
         onDiscountCodePress={firstCampaign ? () => couponSheetRef.current?.show() : undefined}
-        onDateConfirmed={(newDate) =>
-          openBooking(
-            newDate.eventId,
-            { name: NATIVE_BOOKING_ROUTES.SECTION_PICKER, params: { date: newDate } },
-            { replace: true },
-          )
-        }
-        selectedSeatCount={selectedSeatIds.size}
+        onDateConfirmed={(newDate) => {
+          // openBooking(
+          //   newDate.eventId,
+          //   { name: NATIVE_BOOKING_ROUTES.SECTION_PICKER, params: { date: newDate } },
+          //   { replace: true },
+          // )
+          // The non-numbered and floorplan carts live in the store: drop them with the old date (as warned)
+          setQuantities({});
+          clearCart();
+          navigation.replace(NATIVE_BOOKING_ROUTES.SECTION_PICKER, { date: newDate });
+        }}
+        // Tickets in the cart: picked seats, or per-offer quantities in a non-numbered event
+        selectedSeatCount={isNonNumbered ? nonNumberedTicketCount : selectedSeatIds.size}
         loading={loading || allZonesLocked}
         onFindSeatsPress={
           findSeatsMode && !isNonNumbered && !error ? () => findSeatsRef.current?.show(null) : undefined
@@ -198,7 +218,12 @@ const SectionPickerScreen: React.FC<Props> = ({ route }) => {
           setSortByPrice={setSortByPrice}
           hasTwoLevelFloorplan={date.hasTwoLevelFloorplan}
           onOfferTap={handleOfferTap}
-          onSubmitOverview={() => handleSubmitOverview(selectedSeatIds, currentOfferRef.current ?? undefined)}
+          onSubmitOverview={() =>
+            usesSharedCart
+              ? handleSubmitCart(selectedSeatIds, cartEntries, cartDiscountOverrides)
+              : handleSubmitOverview(selectedSeatIds, currentOfferRef.current ?? undefined)
+          }
+          sharedCart={sharedCart}
           onDiscountOverridesChange={handleDiscountOverridesChange}
           onSelectedOfferChange={(o) => { currentOfferRef.current = o; }}
           reserving={reserving}
