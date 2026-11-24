@@ -12,7 +12,6 @@
  */
 
 import axios from 'axios';
-import Config from 'react-native-config';
 import { parseFloorplan, parseSeatMap, parseAllSeatsOverview } from '../utils/tellerParser';
 import type { Floorplan, SeatMapData } from '../types/ticketing';
 import type { SeatOverview } from '../utils/tellerParser';
@@ -20,25 +19,9 @@ import type { SeatOverview } from '../utils/tellerParser';
 const TELLER_BASE = 'https://teller.more.com/api';
 const DEFAULT_SEAT_SIZE = 10;
 
-// Teller Basic-auth credentials (move to .env as TELLER_USER / TELLER_PASS)
-const TELLER_AUTH = {
-  username: (Config as any).TELLER_USER ?? 'fpatseas@realize.gr',
-  password: (Config as any).TELLER_PASS ?? '123test!@#',
-};
-
 /** Axios instance for the Teller data.ashx endpoint (floorplans / seat maps).
  *  data.ashx is a public endpoint — no auth required. */
 const tellerClient = axios.create({ baseURL: TELLER_BASE });
-
-// ─── Event GUID resolution ────────────────────────────────────────────────────
-
-interface TellerEventDto {
-  eventEntityId: string;
-  eventId: number;
-  playTitle?: string;
-  eventDate?: string;
-  eventGroupCode?: string;
-}
 
 // ─── All-seats overview (flat theaters) ──────────────────────────────────────
 
