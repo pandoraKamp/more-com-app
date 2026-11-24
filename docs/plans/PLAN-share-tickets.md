@@ -252,7 +252,7 @@ rg -q "isShareTicketsEnabled\(\)" src/api/orders.ts
 rg -q "getSharedShareId\(" src/screens/Orders/OrderHistoryCard.tsx
 rg -q "order\.isShared \? order\.id" src/screens/Orders/OrderHistoryCard.tsx
 rg -q "addSharedPassToGooglePay\(" src/screens/OrderDetails/WalletButtons.tsx
-rg -q "getSharedTickets\(" src/screens/SharedOrder/SharedOrderScreen.tsx
+rg -q "getSharedTickets\(" src/screens/SharedOrder
 rg -q "acceptInvite\(" src/screens/ShareInvite
 rg -q "buildOpenSharedOrderState\(" src/screens/ShareInvite
 rg -q "share_tickets_enabled: true" src/hooks/useRemoteConfig.ts

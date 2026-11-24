@@ -180,9 +180,9 @@ Observed on a Samsung SM-A165F (Android 16), debug build served by Metro, 2026-1
 Moved to → knowledge:concerns/signed-in-cold-start-drops-deep-links.md.
 
 ## Web well known deeplink files
-<!-- meta: status=current confidence=verified scope=web-well-known-deeplink-files last-verified=2026-11-05 -->
+<!-- meta: status=current confidence=verified scope=web-well-known-deeplink-files last-verified=2026-11-23 -->
 iOS AASA now includes link-order (2026-11-05) but not order-details; bare more.com and preview.more.com fail verification. Web team owns both files.
-1 sections; last added 2026-11-05.
+2 sections; last added 2026-11-23.
 Moved to → knowledge:concerns/web-well-known-deeplink-files.md.
 
 ## Android push cold start link unverified
@@ -298,3 +298,39 @@ Moved to → knowledge:concerns/native-stack-freeze-on-blur-noop.md.
 Two navigation-option traps in OrdersStack, both read in the installed sources. (1) `OrderDetailsScreen`'s unmount clean
 1 sections; last added 2026-11-23.
 Moved to → knowledge:concerns/orders-stack-tab-bar-and-auth-reset.md.
+
+## Format event date time arrival time
+<!-- meta: status=current confidence=verified scope=format-event-date-time-arrival-time last-verified=2026-11-23 -->
+`formatEventDateTime` (`src/utils/orderDetailsHelpers.ts:15-35`) returns the date without the time whenever `arrivalTime
+1 sections; last added 2026-11-23.
+Moved to → knowledge:concerns/format-event-date-time-arrival-time.md.
+
+## Sign out sequence copies
+<!-- meta: status=current confidence=verified scope=sign-out-sequence-copies last-verified=2026-11-23 -->
+The sign-out sequence (delete the FCM token, `logout()`, clear cookies, `queryClient.clear()`, `resetUserStore()`, `setN
+1 sections; last added 2026-11-23.
+Moved to → knowledge:concerns/sign-out-sequence-copies.md.
+
+## Home stack sticky tab bar
+<!-- meta: status=current confidence=verified scope=home-stack-sticky-tab-bar last-verified=2026-11-23 -->
+`OrderDetailsScreen` is also registered in HomeStack (`src/navigation/HomeStack.tsx:68`), and its unmount cleanup sets a
+1 sections; last added 2026-11-23.
+Moved to → knowledge:concerns/home-stack-sticky-tab-bar.md.
+
+## Bottom sheet text input ref type
+<!-- meta: status=current confidence=verified scope=bottom-sheet-text-input-ref-type last-verified=2026-11-23 -->
+`@gorhom/bottom-sheet` 5.2.14 types `BottomSheetTextInput` as `ForwardRefExoticComponent<BottomSheetTextInputProps & Ref
+1 sections; last added 2026-11-23.
+Moved to → knowledge:concerns/bottom-sheet-text-input-ref-type.md.
+
+## Worktree Android build
+<!-- meta: status=current confidence=verified scope=worktree-missing-gradle-properties last-verified=2026-11-23 -->
+android/gradle.properties is gitignored; copy it into a new worktree before building.
+1 sections; last added 2026-11-23.
+Moved to → knowledge:concerns/worktree-missing-gradle-properties.md.
+
+## Transparent modal tap-through
+<!-- meta: status=current confidence=verified scope=transparent-modal-tap-through last-verified=2026-11-24 -->
+Android gesture handler only hit-tests ViewGroups that have a background; give transparent-modal pages an opaque root.
+1 sections; last added 2026-11-24.
+Moved to → knowledge:concerns/transparent-modal-tap-through.md.

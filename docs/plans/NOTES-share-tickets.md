@@ -322,3 +322,57 @@ Verdict: NOT READY (pressure, 2026-11-23, plan eb02be677a29)
 
 ## Contract red run
 Phase 1 step 1 appends the red block 1 output here.
+
+2026-11-23, worktree at `77a6cdb1` plus the six contract files, block 1: rc 1, `Test Suites: 6 failed, 2 passed, 8 total`,
+`Tests: 3 failed, 11 passed, 14 total`. Each red is the intended one, with no SyntaxError:
+- `ticketSharesApi`, `ticketSharesMapping`, `shareRules`, `sharedOrderState`: `Cannot find module` for
+  `src/api/ticketShares`, `src/mappings/getTicketShares`, `src/helpers/ticketShareRules` and
+  `src/navigation/sharedOrderState`.
+- `linking.test.js`: `Cannot find module '../src/helpers/shareTicketsFlag'` from the file's `jest.mock`, so the whole
+  suite is red until S0 lands; the share block itself requires the flag and the store per test, in `beforeEach`.
+- `orderHistoryShared`: 3 assertion failures (`allIds` is `["O1"]`, not `["shared:<shareId>"]`).
+- `mapOrderDetails` (3) and `leaveToHomeState` (8) pass.
+The Send tickets icon is the Figma node `9127:16899` ("paper-plane-svgrepo-com 1", Manage menu): a 14x14 path in a
+24x24 frame, written as path data in `src/components/icons/SendTicketsIcon.tsx`.
+
+## Phase 2 run (2026-11-23)
+- Blocks 1-5 re-ran green over the Phase 1 tree.
+- The first code review returned three findings and no hygiene or wiring defect:
+  - `SharedOrderScreen` was about 120 lines;
+  - `useShareInvite` was about 79 lines;
+  - the Manage menu had no "Skeleton" variant (Figma `9127:17457`).
+- Fixes:
+  - `SharedOrderScreen.tsx` load logic moved to `src/screens/SharedOrder/useSharedOrderLoad.ts`.
+  - `useShareInvite.ts` is split into `useInviteLoad`, `useInviteAccept` and `useAcceptFailure`.
+  - The store has a new `loadingContentId`, read through `useShareStatusLoading` in `useShareStatus.ts`. A failed load ends the skeleton.
+  - New `sendTickets/ManageOrderSkeleton.tsx`.
+  - `ManageOrder.tsx` is split into `useManageOrderRows`, `ManageOrderMenu` and `ManageOrder`. `ManageOrder` was 52 lines at the baseline and 69 after the skeleton; the largest piece is now 28. The commented-out "Cancel tickets" row became a one-line comment.
+  - New `__tests__/shareStatusLoading.test.ts` (3 tests), outside block 1 so that block's 60 stays exact. Red proof: removing the failure-path clear fails 2 of 3; the test was green again after the revert.
+- Criterion moved, same strength: block 5's `getSharedTickets\(` grep now searches `src/screens/SharedOrder` (the folder) instead of `SharedOrderScreen.tsx`, because the call moved into `useSharedOrderLoad.ts`, the screen's own load hook. The `ShareInvite` greps were already folder-scoped.
+- Blocks 1-5 green again after the fixes; `shareStatusLoading` passes 3/3.
+- Confirming review: `FINDINGS: none`. All three findings are resolved. It left four suggestions, which do not block:
+  - seed the store in the failure test;
+  - test the "status already held" rule;
+  - the skeleton always counts a Send tickets row;
+  - pass `clearOrderDetails` into `useLoadLifecycle`.
+- Device checks, 2026-11-24, Galaxy A16 `RFGL517Q14Y`, debug build from this worktree, signed in. App links were turned on with `pm set-app-links-user-selection`; test token is a random 64-hex value.
+  - Production does not answer 500 any more. It resets the HTTP/2 stream for `invite/current` and for `order/{contentId}` (`StreamResetException: INTERNAL_ERROR`), so `ticket_share_failed` logs `{status: null, error_code: null}`.
+  - V2 passes:
+    - Cold link: the accept screen opens over Home, shows loading, then the error state.
+    - Try again sends `invite/current` again.
+    - Back to homepage and hardware Back both land on Home, from a cold start and from a warm link.
+    - Home keeps its scroll position and carousel place (no remount) and sends no requests on return.
+    - Warm link: the accept screen opens over Home.
+    - The owner's Order Details shows no label, and Manage shows only "Share ticket".
+    - Orders loads.
+  - V3 passes: warm `https://more.com/en/share/<hex>` opens the accept screen.
+  - V1 passes. Done with a local `share_tickets_enabled: false` default, since the console key did not override it. After config loaded:
+    - the owner's Order Details plus Manage sent zero `_api/ticket-shares` requests, and Manage showed no Send tickets;
+    - a warm share link opened a Custom Tab (`CustomTabActivity`) inside the app's task, through the in-app browser's `ChromeTabsManagerActivity`.
+    - The default was reverted to `true` afterwards, and block 5 passed again.
+  - Defect found and fixed: on the error state, a tap on blank space (bottom right) went through the accept screen to Home and opened the Sports banner on top of it. `collapsable={false}` did not help. Fixed by giving `ShareInviteScreen`'s `styles.root` a white background (→ knowledge:concerns/transparent-modal-tap-through.md). After the fix, three blank-space taps stay on the page, which looks the same.
+  - Seen once, not reproduced in two repeats: one `invite/current` request fired as the Orders tab was first viewed after a warm link and Back.
+  - Press Back during the white startup screen of a cold link, and the link is dropped: the app lands on Home. With no input, the same cold start opens the accept screen.
+  - Debug-build OkHttp logging prints the `x-share-token` header. This is expected for debug builds; P11 checks a release logcat.
+- Blocks 1-5 green again after the fix; `shareStatusLoading` passes 3/3.
+- Build: a worktree has no `android/gradle.properties` (gitignored). The first `assembleDebug` failed on `hermesEnabled`. After copying the file from the main checkout, the build passed in 19 min 41 s.
