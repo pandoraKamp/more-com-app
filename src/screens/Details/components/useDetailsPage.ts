@@ -10,12 +10,16 @@ export const DETAILS_HEADER_HEIGHT = 60;
  * Scroll, banner and layout state shared by every details view (event, cinema, artist, venue).
  * Each view passes the image its blurred banner / header colour is based on.
  */
-export const useDetailsPage = (bannerSourceUrl: string | undefined) => {
+export const useDetailsPage = (bannerSourceUrl: string | undefined, options: { bannerHeight?: number } = {}) => {
   const insets = useSafeAreaInsets();
   const headerOffset = insets.top + DETAILS_HEADER_HEIGHT;
 
   const { scrollRef, scrollY, handleScroll } = useEventDetailsScroll(headerOffset);
-  const { bannerImageUrl, bannerHeight, isDarkImage, statusBarBg } = useEventDetailsBanner(bannerSourceUrl, scrollY);
+  const { bannerImageUrl, bannerHeight, isDarkImage, statusBarBg } = useEventDetailsBanner(
+    bannerSourceUrl,
+    scrollY,
+    options.bannerHeight,
+  );
 
   // Views position their content absolutely over the banner and report where it ends,
   // so the ScrollView can add enough space below the banner to scroll through it.

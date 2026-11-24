@@ -83,7 +83,7 @@ const createStyles = (mode: ColorSchemeName, isDisabled: boolean) =>
     },
     containerFitContent: {
       backgroundColor: isDisabled ? Theme.colors.darkBlue[50] : Theme.colors.purple[500],
-      paddingVertical: 8,
+      paddingVertical: 12,
       paddingHorizontal: 24,
       borderRadius: 24,
       flexDirection: 'row',

@@ -9,7 +9,6 @@ import { Theme } from '@theme';
 
 const START_SECONDS = 15;
 const PLAY_DURATION_MS = 20000; // play 0:15 → 0:35
-const POSTER_HOLD_MS = 700; // how long poster shows before fading
 const FADE_MS = 300;
 
 function getYoutubeId(url: string): string | null {
@@ -57,6 +56,13 @@ function buildYoutubeHtml(videoId: string): string {
             e.target.playVideo();
             try { e.target.unloadModule('captions'); } catch(ex) {}
             try { e.target.unloadModule('cc'); } catch(ex) {}
+          },
+          // Tell RN as soon as frames are actually playing, so the poster can fade right away
+          onStateChange: function(e) {
+            if (e.data === YT.PlayerState.PLAYING && !window.__playingSent) {
+              window.__playingSent = true;
+              window.ReactNativeWebView && window.ReactNativeWebView.postMessage('playing');
+            }
           }
         }
       });
@@ -74,48 +80,59 @@ function buildYoutubeHtml(videoId: string): string {
 }
 
 type Props = {
-  trailerUrl: string;
+  /** Without a (valid) YouTube link the banner shows the poster only. */
+  trailerUrl?: string;
   posterUrl?: string;
   height: number;
 };
 
 const YoutubeTrailerBanner: React.FC<Props> = ({ trailerUrl, posterUrl, height }) => {
-  const youtubeId = getYoutubeId(trailerUrl);
+  const youtubeId = trailerUrl ? getYoutubeId(trailerUrl) : null;
   const insets = useSafeAreaInsets();
   const posterOpacity = useRef(new Animated.Value(1)).current;
   const webViewRef = useRef<WebView>(null);
   const cycleRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => {
-    if (!youtubeId) return;
+  // Clear the "fade back in" timer on unmount
+  useEffect(
+    () => () => {
+      if (cycleRef.current) clearTimeout(cycleRef.current);
+    },
+    [],
+  );
 
-    const runOnce = () => {
-      // 1. Fade poster out → reveal video
+  // Called the moment the player reports it's playing
+  const handlePlaying = () => {
+    // 1. Fade poster out → reveal video
+    Animated.timing(posterOpacity, {
+      toValue: 0,
+      duration: FADE_MS,
+      useNativeDriver: true,
+    }).start();
+
+    // 2. After the clip has played, fade the poster back in
+    cycleRef.current = setTimeout(() => {
       Animated.timing(posterOpacity, {
-        toValue: 0,
+        toValue: 1,
         duration: FADE_MS,
         useNativeDriver: true,
       }).start();
+    }, PLAY_DURATION_MS);
+  };
 
-      // 2. After video plays, fade poster back in and stop
-      cycleRef.current = setTimeout(() => {
-        Animated.timing(posterOpacity, {
-          toValue: 1,
-          duration: FADE_MS,
-          useNativeDriver: true,
-        }).start();
-      }, PLAY_DURATION_MS);
-    };
-
-    // Wait for YT player to load before starting
-    const init = setTimeout(runOnce, POSTER_HOLD_MS + 3_000);
-    return () => {
-      clearTimeout(init);
-      if (cycleRef.current) clearTimeout(cycleRef.current);
-    };
-  }, [youtubeId]);
-
-  if (!youtubeId) return null;
+  if (!youtubeId) {
+    if (!posterUrl) return null;
+    return (
+      <View style={[styles.container, { height }]} pointerEvents="none">
+        <FastImage
+          source={{ uri: posterUrl }}
+          style={StyleSheet.absoluteFillObject}
+          resizeMode={FastImage.resizeMode.cover}
+        />
+        <LinearGradient colors={['transparent', 'black']} style={styles.gradient} />
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.container, { height }]} pointerEvents="none">
@@ -132,11 +149,14 @@ const YoutubeTrailerBanner: React.FC<Props> = ({ trailerUrl, posterUrl, height }
         mediaPlaybackRequiresUserAction={false}
         javaScriptEnabled
         originWhitelist={['*']}
+        onMessage={(e) => {
+          if (e.nativeEvent.data === 'playing') handlePlaying();
+        }}
       />
 
       {/* Poster image that fades in/out */}
       {posterUrl ? (
-        <Animated.View style={[StyleSheet.absoluteFillObject, { opacity: posterOpacity }]}>
+        <Animated.View style={[StyleSheet.absoluteFillObject, styles.poster, { opacity: posterOpacity }]}>
           <FastImage
             source={{ uri: posterUrl }}
             style={StyleSheet.absoluteFillObject}
@@ -151,8 +171,10 @@ const YoutubeTrailerBanner: React.FC<Props> = ({ trailerUrl, posterUrl, height }
 
 const styles = StyleSheet.create({
   container: { overflow: 'hidden', backgroundColor: Theme.colors.black },
-  video: { left: -600, right: -600, bottom: -100, position: 'absolute' },
-  gradient: { position: 'absolute', bottom: 0, left: 0, right: 0, height: Platform.OS === 'ios' ? 400 : 200 },
+  // Black (not the WebView's default white) so nothing light shows before/around the video
+  video: { left: -600, right: -600, bottom: -100, position: 'absolute', backgroundColor: Theme.colors.black },
+  poster: { backgroundColor: Theme.colors.black },
+  gradient: { position: 'absolute', bottom: 0, left: 0, right: 0, height: 200 },
 });
 
 export default YoutubeTrailerBanner;

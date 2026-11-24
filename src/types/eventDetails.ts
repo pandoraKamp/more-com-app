@@ -15,6 +15,19 @@ export interface EventArtist {
   profileUrl: string;
 }
 
+export interface EventMovie {
+  voteAverage: number | null;
+  director: string;
+  writer: string;
+  /** Comma-separated, e.g. "Περιπέτεια, Δράση, Φαντασίας" */
+  genres: string;
+  year: string;
+  rated: string;
+  /** Minutes as a string; may be empty */
+  duration: string;
+  posterUrl: string;
+}
+
 export interface EventContent {
   banner: {
     playImage: string;
@@ -68,6 +81,8 @@ export interface EventContent {
     producers: any[];
   };
   isMovie: boolean;
+  /** Present for movies (isMovie) */
+  movie?: EventMovie | null;
   artists?: EventArtist[];
   ticketsButtonText: string;
   isStreaming: boolean;
@@ -101,6 +116,20 @@ export interface MappedEventContent {
   multipleVenues: boolean;
   venueLongitude: string;
   venueLatitude: string;
+  /** Only for movies (isMovie) */
+  movie: MappedMovie | null;
+}
+
+export interface MappedMovie {
+  genres: string[];
+  year: string | null;
+  /** Minutes, when the movie data has it (otherwise use the dates' duration) */
+  duration: number | null;
+  /** Average vote out of 10; null when there are no votes yet */
+  rating: number | null;
+  director: string | null;
+  writer: string | null;
+  posterUrl: string | null;
 }
 
 export interface MappedEventArtist {

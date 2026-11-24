@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { useEventPage } from './components/useEventPage';
+import { useIsCinemaEvent } from './Cinema/useIsCinemaEvent';
 
 import EventView from './Event/EventView';
 import CinemaView from './Cinema/CinemaView';
@@ -14,12 +15,17 @@ export type EventDetailsParams = {
   venueCode?: string;
 };
 
-/** Movies with a trailer get the cinema layout; everything else the regular event layout. */
+/** Movies (isMovie) get the cinema layout (and skeleton); everything else the regular event layout. */
 const EventGroupView = () => {
   const event = useEventPage();
+  const isCinemaEvent = useIsCinemaEvent();
 
-  if (!event.loading && event.content?.isMovie && event.trailerUrl) {
-    return <CinemaView event={{ ...event, trailerUrl: event.trailerUrl }} />;
+  // While loading, isMovie isn't known yet: guess from the events list so cinema events get the
+  // cinema skeleton. Once loaded, isMovie decides.
+  const showCinema = event.loading ? isCinemaEvent : !!event.content?.isMovie;
+
+  if (showCinema) {
+    return <CinemaView event={event} />;
   }
   return <EventView event={event} />;
 };

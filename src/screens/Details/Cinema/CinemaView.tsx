@@ -1,27 +1,36 @@
 import React from 'react';
 
 import type { EventPage } from '../components/useEventPage';
+import Config from 'react-native-config';
+
 import { useDetailsPage } from '../components/useDetailsPage';
+import { usePosterBannerHeight } from './usePosterBannerHeight';
 
 import DetailsScaffold from '../components/DetailsScaffold';
-import EventDetailsSkeleton from '../components/EventDetailsSkeleton';
+import CinemaDetailsSkeleton from './CinemaDetailsSkeleton';
 import LoginPrompt from '@screens/Home/LoginPrompt';
 import CinemaDetailsInfo from './CinemaDetailsInfo';
 
+const toAbsolute = (url?: string | null) =>
+  url ? (url.startsWith('http') ? url : `${Config.BASE_URL_HOME}/${url.replace(/^\/+/, '')}`) : undefined;
+
 type Props = {
-  event: EventPage & { trailerUrl: string };
+  event: EventPage;
 };
 
-/** Movie with a trailer: same event data and actions as EventView, trailer-led layout. */
+/** Movie (isMovie): same event data and actions as EventView, trailer/poster-led layout. */
 const CinemaView: React.FC<Props> = ({ event }) => {
-  const page = useDetailsPage(event.content?.bannerUrl ?? undefined);
+  const posterUrl = toAbsolute(event.content?.movie?.posterUrl ?? event.content?.bannerUrl);
+  // The banner takes the poster's shape, so the whole poster shows at full width
+  const bannerHeight = usePosterBannerHeight(posterUrl);
+  const page = useDetailsPage(posterUrl, { bannerHeight });
 
   return (
     <>
       <DetailsScaffold
         page={page}
         loading={event.loading}
-        skeleton={<EventDetailsSkeleton />}
+        skeleton={<CinemaDetailsSkeleton />}
         title={event.content?.title}
         buyButtonLabel={event.buyButtonLabel}
         onButtonPress={event.handleBuyPress}
@@ -29,10 +38,13 @@ const CinemaView: React.FC<Props> = ({ event }) => {
         isFavorite={event.isFavorite}
         favoriteDisabled={event.favoritePending}
         onFavoritePress={event.toggleFavorite}
+        lightHeader
       >
         <CinemaDetailsInfo
           content={event.content}
+          posterUrl={posterUrl}
           trailerUrl={event.trailerUrl}
+          duration={event.duration}
           bannerHeight={page.bannerHeight}
           onContentHeight={page.setInfoContentBottom}
         />

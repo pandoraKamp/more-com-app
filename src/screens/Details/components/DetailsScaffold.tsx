@@ -23,6 +23,8 @@ type Props = {
   favoriteDisabled?: boolean;
   /** Omit to hide the heart. */
   onFavoritePress?: () => void;
+  /** Always use the light (white) header icons over the banner, e.g. on the dark cinema trailer. */
+  lightHeader?: boolean;
   children: React.ReactNode;
 };
 
@@ -41,6 +43,7 @@ const DetailsScaffold: React.FC<Props> = ({
   isFavorite,
   favoriteDisabled,
   onFavoritePress,
+  lightHeader = false,
   children,
 }) => {
   const navigation = useNavigation();
@@ -61,7 +64,7 @@ const DetailsScaffold: React.FC<Props> = ({
             scrollY={page.scrollY}
             threshold={page.bannerHeight}
             title={title}
-            isDarkImage={page.isDarkImage}
+            isDarkImage={lightHeader || page.isDarkImage}
             isFavorite={isFavorite}
             favoriteDisabled={favoriteDisabled}
             onFavoritePress={onFavoritePress}

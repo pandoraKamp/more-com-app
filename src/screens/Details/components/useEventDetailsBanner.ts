@@ -27,7 +27,12 @@ const getIsDarkFromColors = (result: ImageColorsResult): boolean => {
   return true;
 };
 
-export const useEventDetailsBanner = (bannerUrl: string | undefined, scrollY: Animated.Value) => {
+export const useEventDetailsBanner = (
+  bannerUrl: string | undefined,
+  scrollY: Animated.Value,
+  /** Total banner height (incl. status bar). Defaults to 400 + safe-area top. */
+  heightOverride?: number,
+) => {
   const insets = useSafeAreaInsets();
   const [isDarkImage, setIsDarkImage] = useState(true);
 
@@ -36,7 +41,7 @@ export const useEventDetailsBanner = (bannerUrl: string | undefined, scrollY: An
       ? bannerUrl
       : `${Config.BASE_URL_HOME}/${bannerUrl.replace(/^\/+/, '')}`
     : null;
-  const bannerHeight = BANNER_HEIGHT_BASE + insets.top;
+  const bannerHeight = heightOverride ?? BANNER_HEIGHT_BASE + insets.top;
 
   useEffect(() => {
     if (!bannerImageUrl) return;

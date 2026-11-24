@@ -11,15 +11,35 @@ import type {
   EventContent,
   EventDate,
   EventMediaItem,
+  EventMovie,
   EventOrganizer,
   MappedEventArtist,
   MappedEventContent,
   MappedEventDate,
   MappedEventMedia,
+  MappedMovie,
   MappedEventOrganizer,
 } from '../types/eventDetails';
 
 // ─── Content ─────────────────────────────────────────────────────────────────────
+
+const orNull = (value?: string | null) => (value && value.trim() ? value.trim() : null);
+
+export function mapMovie(raw: EventMovie): MappedMovie {
+  const duration = parseInt(raw.duration, 10);
+  return {
+    genres: (raw.genres ?? '')
+      .split(',')
+      .map((g) => g.trim())
+      .filter(Boolean),
+    year: orNull(raw.year),
+    duration: Number.isFinite(duration) && duration > 0 ? duration : null,
+    rating: raw.voteAverage && raw.voteAverage > 0 ? raw.voteAverage : null,
+    director: orNull(raw.director),
+    writer: orNull(raw.writer),
+    posterUrl: orNull(raw.posterUrl),
+  };
+}
 
 export function mapEventContent(raw: EventContent): MappedEventContent {
   return {
@@ -45,6 +65,7 @@ export function mapEventContent(raw: EventContent): MappedEventContent {
     venueAddress: raw.header?.venueAddress ?? '',
     venueCity: raw.header?.venueCity ?? '',
     multipleVenues: raw.header?.multipleVenues ?? false,
+    movie: raw.movie ? mapMovie(raw.movie) : null,
   };
 }
 
@@ -135,9 +156,9 @@ export function mapEventDates(raw: EventDate[]): MappedEventDate[] {
 
 // ─── Media ───────────────────────────────────────────────────────────────────────
 
-const IMAGE_EXTENSIONS = /\.(jpg|jpeg|png|gif)$/i;
+export const IMAGE_EXTENSIONS = /\.(jpg|jpeg|png|gif)$/i;
 
-const getYoutubeThumbnail = (url: string): string => {
+export const getYoutubeThumbnail = (url: string): string => {
   const match = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&?/]+)/);
   return match ? `https://img.youtube.com/vi/${match[1]}/hqdefault.jpg` : '';
 };

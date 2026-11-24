@@ -61,6 +61,8 @@ export const useEventPage = () => {
 
   return {
     loading: dataLoading,
+    /** Minutes — movie data first, then the first date (shown in the cinema banner). */
+    duration: mappedContent?.movie?.duration ?? dates[0]?.duration ?? null,
     content: mappedContent,
     trailerUrl,
     buyButtonLabel: mappedContent?.buyButtonLabel ?? null,
