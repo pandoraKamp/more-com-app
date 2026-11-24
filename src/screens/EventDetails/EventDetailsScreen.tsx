@@ -17,6 +17,7 @@ import EventDetailsInfo from './components/EventDetailsInfo';
 import ArtistDetailsInfo from './components/ArtistDetailsInfo';
 import DetailsLayout from './components/DetailsLayout';
 import EventDetailsSkeleton from './components/EventDetailsSkeleton';
+import ArtistDetailsSkeleton from './components/ArtistDetailsSkeleton';
 import LoginPrompt from '@screens/Home/LoginPrompt';
 import { BottomSheetRef } from '@components/BottomSheet';
 
@@ -97,7 +98,11 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         pointerEvents="none"
       />
       {loading ? (
-        <EventDetailsSkeleton />
+        isArtist ? (
+          <ArtistDetailsSkeleton />
+        ) : (
+          <EventDetailsSkeleton />
+        )
       ) : (
         <>
           <EventDetailsHeader
