@@ -10,7 +10,12 @@ import CastSheet from './CastSheet';
 import { BottomSheetRef } from '@components/BottomSheet';
 import React from 'react';
 
-const CastSection = () => {
+type Props = {
+  /** Hide the closing divider when the next block (event info rows) already starts with one. */
+  hideBottomDivider?: boolean;
+};
+
+const CastSection = ({ hideBottomDivider = false }: Props) => {
   const t = useT();
   const ref = React.useRef<BottomSheetRef>(null);
 
@@ -22,7 +27,7 @@ const CastSection = () => {
     <View>
       <Spacer spacing={24} />
       <SectionRow label={t('Cast')} icon={'movies'} onPress={handleCastPress} />
-      <Divider />
+      {hideBottomDivider ? null : <Divider />}
       <CastSheet ref={ref} />
     </View>
   );

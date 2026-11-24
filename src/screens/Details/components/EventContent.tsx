@@ -39,8 +39,14 @@ const EventContent: React.FC<Props> = ({ content, light = false, onTitleLayout }
   const descriptionSheetRef = useRef<BottomSheetRef>(null);
   const venueLatitude = useEventDetailsStore((state) => state.venueLatitude);
   const venueLongitude = useEventDetailsStore((state) => state.venueLongitude);
+  const additionalInfo = useEventDetailsStore((state) => state.content?.additionalText);
+  const artists = useEventDetailsStore((state) => state.artists);
+  const hasPhotos = useEventDetailsStore((state) => (state.media?.images?.length ?? 0) > 0);
 
   const description = content?.description ?? '';
+  // Cast sits directly above the event info rows: their top divider closes the cast row,
+  // so drop the cast's own bottom divider (two stacked 1px lines read as one dark line).
+  const castAdjoinsInfo = !!content?.cast && !additionalInfo && artists.length === 0 && !hasPhotos;
   const rowColor = light ? 'white' : undefined;
   const eventLocation = content?.multipleVenues
     ? t('Multiple Venues')
@@ -71,11 +77,11 @@ const EventContent: React.FC<Props> = ({ content, light = false, onTitleLayout }
           {({ pressed }) => <Text style={pressed ? styles.pressedText : styles.pressableText}>{t('See more')}</Text>}
         </Pressable>
       ) : null}
-      {content?.cast ? <CastSection /> : null}
+      {content?.cast ? <CastSection hideBottomDivider={castAdjoinsInfo} /> : null}
       <ArtistSection />
       <MediaSection />
       <AdditionalInfoSection />
-      <Spacer spacing={24} />
+      {castAdjoinsInfo ? null : <Spacer spacing={24} />}
       <EventInfoSections />
       <MapSection
         venueLatitude={venueLatitude}
