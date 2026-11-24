@@ -1,9 +1,10 @@
-import { useCallback, useState, useRef } from 'react';
+import { useCallback, useMemo, useState, useRef } from 'react';
 import { Animated as RNAnimated } from 'react-native';
 
 import type { SeatOverview } from '../../../utils/tellerParser';
 import { autoSelectSeats } from './floorplanHelper';
 import { pickSeatsForFilters } from './seatFilters';
+import { findOrphanSeats } from './orphanSeats';
 import type { SeatFilters } from '../../../store/useSectionPickerStore';
 import type { SeatFlyRequest } from '../components/SeatGrid';
 import { useStableCallback } from './useStableCallback';
@@ -53,6 +54,8 @@ export const useSectionPickerState = ({
   const [collapsedListHeaderH, setCollapsedListHeaderH] = useState<number | undefined>(undefined);
   // Seats auto-picked by "Find my seats", for SeatGrid to fly to the bag.
   const [flyRequest, setFlyRequest] = useState<SeatFlyRequest | null>(null);
+  // Bumped to show the "seat left empty" tooltip (for 3s, see OrphanSeatTooltip).
+  const [orphanTooltipNonce, setOrphanTooltipNonce] = useState(0);
 
   const drawerHeightAnim = useRef(new RNAnimated.Value(0)).current;
   const snapDrawerRef = useRef<SnapDrawerHandle>(null);
@@ -132,7 +135,24 @@ export const useSectionPickerState = ({
     else setIsListCollapsed(false);
   };
 
+  // ─── Seats left empty ────────────────────────────────────────────────────
+  // A single free seat the selection strands in the current zone. While any exist the
+  // seat is marked on the grid and the user can't leave the section (Map is disabled).
+  const selectedZoneId = selectedOffer?.zone.id ?? null;
+  const orphanSeatIds = useMemo(
+    () => new Set(findOrphanSeats(seatOverview, selectedSeatIds, selectedZoneId)),
+    [seatOverview, selectedSeatIds, selectedZoneId],
+  );
+  const hasOrphanSeats = orphanSeatIds.size > 0;
+  const showOrphanTooltip = useCallback(() => setOrphanTooltipNonce((n) => n + 1), []);
+
   const onSeatToggleImpl = (seatId: number) => {
+    // A manual tap that strands a new seat shows the tooltip (without saying which seat).
+    const next = new Set(selectedSeatIds);
+    next.has(seatId) ? next.delete(seatId) : next.add(seatId);
+    const createsOrphan = findOrphanSeats(seatOverview, next, selectedZoneId).some((id) => !orphanSeatIds.has(id));
+    if (createsOrphan) showOrphanTooltip();
+
     const updateSeatIds = () =>
       setSelectedSeatIds((prev) => {
         const next = new Set(prev);
@@ -291,6 +311,10 @@ export const useSectionPickerState = ({
     addSeats,
     applySeatFilters,
     flyRequest,
+    orphanSeatIds,
+    hasOrphanSeats,
+    orphanTooltipNonce,
+    showOrphanTooltip,
     handleClearZoneSeats,
     handleRemoveSeat,
     handleDeleteAll,

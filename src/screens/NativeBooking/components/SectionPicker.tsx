@@ -313,6 +313,8 @@ const SectionPicker: React.FC<Props> = ({
             onPress={onSectionsBack ?? state.handleBackToSections}
             label={backToMap ? t('Map') : undefined}
             iconName={backToMap ? 'map' : undefined}
+            // Can't leave the section while the selection leaves a seat empty
+            disabled={state.hasOrphanSeats}
           />
         ) : null}
 

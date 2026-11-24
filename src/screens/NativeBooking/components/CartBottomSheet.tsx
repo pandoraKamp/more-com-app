@@ -19,6 +19,9 @@ type Props = {
   pulse?: SharedValue<number>;
   /** Reports the bag icon's centre in window coordinates, so seats can fly to it. */
   onBagLayout?: (centre: { x: number; y: number }) => void;
+  /** Shows a red "!" next to Continue (e.g. a seat is left empty); tapping it calls onWarningPress. */
+  warning?: boolean;
+  onWarningPress?: () => void;
 };
 
 const PURPLE = Theme.colors.purple[500];
@@ -37,6 +40,8 @@ const CartBottomSheet: React.FC<Props> = ({
   onPress,
   pulse,
   onBagLayout,
+  warning = false,
+  onWarningPress,
 }) => {
   const t = useT();
 
@@ -77,7 +82,19 @@ const CartBottomSheet: React.FC<Props> = ({
           </Text>
         </View>
       </TouchableOpacity>
-      <View>
+      <View style={styles.actions}>
+        {warning ? (
+          <TouchableOpacity
+            style={styles.warning}
+            onPress={onWarningPress}
+            disabled={!onWarningPress}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={t('Seat left empty')}
+          >
+            <Text style={styles.warningText}>!</Text>
+          </TouchableOpacity>
+        ) : null}
         <PrimaryButton
           primaryLabel={t('Continue')}
           onPress={onSubmit}
@@ -118,6 +135,24 @@ const styles = StyleSheet.create({
     height: 32,
     borderRadius: 16,
     backgroundColor: Theme.colors.purple[50],
+  },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  warning: {
+    height: 24,
+    width: 24,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: Theme.colors.red[500],
+    backgroundColor: Theme.colors.red[50],
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  warningText: {
+    color: Theme.colors.red[500],
+    fontSize: Theme.fonts.fontSize.caption,
+    fontFamily: Theme.fonts.fontFamily.normal,
+    includeFontPadding: false,
   },
   summary: { flex: 1, marginRight: 16, flexDirection: 'row', alignItems: 'center', gap: 12 },
   price: {

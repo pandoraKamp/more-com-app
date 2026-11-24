@@ -8,7 +8,16 @@ import type { EventAvailability } from '../../../types/ticketing';
 import { buildZoneColorMap, computeGridLayout, computeStageLayout } from '../helpers/floorplanHelper';
 import { usePinchZoom } from '../helpers/usePinchZoom';
 import { useSeatTap, type SeatAddedEvent } from '../helpers/useSeatTap';
-import { AllSeats, DimSeats, RING_PAD, SelectedSeats, seatCentre, seatColour, type SvgFrame } from './SeatGridLayers';
+import {
+  AllSeats,
+  DimSeats,
+  OrphanSeats,
+  RING_PAD,
+  SelectedSeats,
+  seatCentre,
+  seatColour,
+  type SvgFrame,
+} from './SeatGridLayers';
 
 import { Theme } from '@theme';
 
@@ -34,7 +43,11 @@ export type SeatGridProps = {
    * through `onSeatAdded`, staggered. A new `id` launches again.
    */
   flyRequest?: SeatFlyRequest | null;
+  /** Free seats the selection leaves stranded: drawn as an error (dashed red ring + "!"). */
+  orphanSeatIds?: Set<number>;
 };
+
+const NO_ORPHANS = new Set<number>();
 
 export type SeatFlyRequest = { id: number; seatIds: number[] };
 
@@ -73,6 +86,7 @@ const SeatGrid: React.FC<SeatGridProps> = ({
   onSeatAdded,
   onSeatRemoved,
   flyRequest,
+  orphanSeatIds = NO_ORPHANS,
 }) => {
   const { seats } = seatOverview;
   const layout = useMemo(() => computeGridLayout(seatOverview, maxHeight), [seatOverview, maxHeight]);
@@ -191,6 +205,7 @@ const SeatGrid: React.FC<SeatGridProps> = ({
                     zoneColor={zoneColor}
                     selectedZoneId={selectedZoneId}
                   />
+                  <OrphanSeats frame={frame} seats={seats} orphanSeatIds={orphanSeatIds} />
                 </View>
               </GestureDetector>
 

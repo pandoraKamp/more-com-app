@@ -8,6 +8,7 @@ import { useDelayedFlag } from '../helpers/useDelayedFlag';
 import CartBottomSheet from './CartBottomSheet';
 import CartSheet from './CartSheet';
 import { FlyingSeatsLayer } from './FlyingSeatDot';
+import OrphanSeatTooltip from './OrphanSeatTooltip';
 
 /**
  * SectionPicker's cart: the bar at the bottom, the seat dots flying into its bag,
@@ -34,6 +35,9 @@ const SectionPickerCart: React.FC = () => {
     handleDiscountChange,
     onSubmit,
     flyToBag,
+    hasOrphanSeats,
+    orphanTooltipNonce,
+    showOrphanTooltip,
   } = useBooking();
   const seatCount = selectedSeatIds.size;
   // Measured bar height: the real height depends on button/text size per device,
@@ -46,18 +50,17 @@ const SectionPickerCart: React.FC = () => {
   return (
     <>
       {seatOverview || floorplan ? (
-        <View
-          style={styles.barWrap}
-          pointerEvents="box-none"
-          onLayout={(e) => setBarH(e.nativeEvent.layout.height)}
-        >
+        <View style={styles.barWrap} pointerEvents="box-none" onLayout={(e) => setBarH(e.nativeEvent.layout.height)}>
           <CartBottomSheet
             totalQty={seatCount}
             totalPrice={totalPrice}
             currencySymbol={currencySymbol}
             onSubmit={onSubmit}
             reserving={reserving}
-            disabled={reserving || seatCount === 0}
+            // A seat left empty blocks continuing until the selection is fixed
+            disabled={reserving || seatCount === 0 || hasOrphanSeats}
+            warning={hasOrphanSeats}
+            onWarningPress={showOrphanTooltip}
             insetBottom={insets.bottom}
             onPress={seatCount > 0 ? handleOpenCart : undefined}
             pulse={flyToBag.pulse}
@@ -68,19 +71,21 @@ const SectionPickerCart: React.FC = () => {
 
       <FlyingSeatsLayer flyToBag={flyToBag} />
 
+      {!isCartOpen ? <OrphanSeatTooltip nonce={orphanTooltipNonce} bottom={barH ?? cartSheetH} /> : null}
+
       {cartMounted ? (
-      <CartSheet
-        visible={isCartOpen}
-        cartSheetH={barH ?? cartSheetH}
-        seats={cartSeats}
-        offers={floorplanOffers}
-        currencySymbol={currencySymbol}
-        onClose={handleCloseCart}
-        onRemoveSeat={handleRemoveSeat}
-        onDeleteAll={handleDeleteAll}
-        discountOverrides={discountOverrides}
-        onDiscountChange={handleDiscountChange}
-      />
+        <CartSheet
+          visible={isCartOpen}
+          cartSheetH={barH ?? cartSheetH}
+          seats={cartSeats}
+          offers={floorplanOffers}
+          currencySymbol={currencySymbol}
+          onClose={handleCloseCart}
+          onRemoveSeat={handleRemoveSeat}
+          onDeleteAll={handleDeleteAll}
+          discountOverrides={discountOverrides}
+          onDiscountChange={handleDiscountChange}
+        />
       ) : null}
     </>
   );

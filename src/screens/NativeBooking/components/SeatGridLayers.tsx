@@ -15,6 +15,7 @@ import { Theme } from '@theme';
  *   1. AllSeats       every seat in its unselected look (+ a stage inside the grid)
  *   2. DimSeats       grey overlay on out-of-zone seats (SeatGrid fades it in)
  *   3. SelectedSeats  ring + solid dot per selected seat, above the dim overlay
+ *   4. OrphanSeats    red dashed ring + "!" on seats the selection leaves empty
  */
 
 /** Space above/below the grid (SVG units) so the selection ring isn't clipped. */
@@ -160,3 +161,52 @@ export const SelectedSeats = React.memo(
     );
   },
 );
+
+// ─── 4. Seats left empty ────────────────────────────────────────────────────
+
+const ORPHAN_STROKE = Theme.colors.red[500];
+const ORPHAN_FILL = Theme.colors.red[50];
+
+type OrphanSeatsProps = { frame: SvgFrame; seats: OverviewSeat[]; orphanSeatIds: Set<number> };
+
+/** A free seat the selection strands: light red dot, dashed red ring and a red "!". */
+export const OrphanSeats = React.memo(({ frame, seats, orphanSeatIds }: OrphanSeatsProps) => {
+  if (orphanSeatIds.size === 0) return null;
+  return (
+    <Svg
+      style={StyleSheet.absoluteFill}
+      pointerEvents="none"
+      width={frame.width}
+      height={frame.height}
+      viewBox={frame.viewBox}
+    >
+      {seats.map((seat) => {
+        if (!orphanSeatIds.has(seat.seatId)) return null;
+        const { cx, cy } = seatCentre(seat);
+        return (
+          <React.Fragment key={seat.seatId}>
+            <Circle
+              cx={cx}
+              cy={cy}
+              r={DOT / 2}
+              fill={ORPHAN_FILL}
+              stroke={ORPHAN_STROKE}
+              strokeWidth={0.8}
+              strokeDasharray="1.6 1.2"
+            />
+            <SvgText
+              x={cx}
+              y={cy + DOT * 0.22}
+              fontSize={DOT * 0.62}
+              fontWeight="700"
+              fill={ORPHAN_STROKE}
+              textAnchor="middle"
+            >
+              !
+            </SvgText>
+          </React.Fragment>
+        );
+      })}
+    </Svg>
+  );
+});
