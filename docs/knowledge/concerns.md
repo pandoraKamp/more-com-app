@@ -152,8 +152,10 @@ The "session expired → backend returns 200 + HTML login page → re-run `getUs
 Resolved in `7beca67c` (2026-09-23): `getTicketPersons` (`src/screens/Reservation/reservationPayloadUtils.ts:71-117`) now drops every `<attributeId>_prefix` key (`:99`) and sends a Phone attribute as `+<prefix> <digits>`, with the prefix read from that key or defaulting to `30` when the dropdown was never touched (`:102-106`). The finalize payload therefore carries the dial code and no synthetic attribute. The UI side is unchanged: the digits live under `field.dynamicAttributeId` and the selection under `` `${field.dynamicAttributeId}_prefix` `` in the per-ticket map (`src/screens/Reservation/ReservationTicketInformation.tsx:237-242`). Whether the server wants the `+30 6912345678` form is still decided by www, not by this repo. The pre-fix description (bare digits, leaked `_prefix` attribute) was written on 2026-09-23 against `474df596` and was corrected in place on 2026-11-22.
 
 ## All three repo gates (tsc, eslint, jest) are red at HEAD 264e9d80 — scope any plan's gate to the files it writes
-<!-- meta: status=current confidence=verified scope=quality last-verified=2026-09-25 -->
+<!-- meta: status=current confidence=verified scope=quality last-verified=2026-11-24 -->
 Measured on `release/1.4` at `264e9d80` on 2026-09-25, from the repo root: `node_modules/.bin/tsc --noEmit -p tsconfig.json` exits 2 with 529 `error TS` lines (there is no `typecheck` script in `package.json`; e.g. `src/utils/TikTokEventsLogger.ts:17` cannot resolve `react-native-tiktok-business`); `yarn lint` (`eslint .`) exits 1 with 2290 problems (375 errors, 1915 warnings); `yarn test` exits 1 with "Test Suites: 1 failed, 1 total / Tests: 0 total" because `__tests__/App.test.tsx` imports `App.tsx`, whose `@react-native-community/netinfo` import has no jest mock (`jest.config.js` is `preset: 'react-native'` only). Consequences: a feature plan cannot use the whole-repo gates as its acceptance criteria — it must record per-file baselines for the files it modifies (tsc/eslint error counts must not rise, new files must be clean) and run jest only on tests that do not import `App.tsx`, asserting the number of tests that ran. Repairing the 529 type errors and the missing native-module jest mocks is a separate cleanup task owned by the app team, not by any feature ticket. Per-file tsc baseline for files EVP-13207 touches: `src/screens/OrderDetails/OrderDetailsScreen.tsx` 3, `src/store/useUserStore.ts` 2, `src/helpers/deeplinkHelpers.ts` 2, `src/hooks/useRemoteConfig.ts` 0, `src/components/BottomSheet.tsx` 0, `src/screens/OrderDetails/hooks/useInAppReview.ts` 0.
+
+Corrected 2026-11-24 (measured at `fc4100b0`, `release/1.6.0`): `npx jest --ci` fails only `__tests__/App.test.tsx`, and 19 suites with 108 tests pass. The first failure is now a `SyntaxError` on `react-native-config`'s `import` (`App.tsx:4`, which loads before the netinfo import at `App.tsx:9`), an ES module the preset does not transform (→ knowledge:concerns/jest-untransformed-esm-native-modules.md). `tsc` reports 514 errors and `eslint .` 375 errors with 1923 warnings. The owner statement above covers the type errors and the jest mocks only; it names no owner for lint or Prettier problems.
 
 ## Linking js oversize
 <!-- meta: status=current confidence=verified scope=linking-js-oversize last-verified=2026-11-02 -->
@@ -388,3 +390,15 @@ Moved to → knowledge:concerns/order-details-stale-writes.md.
 After a warm share link is closed (hardware Back or "Back to homepage"), the first Orders-tab press mounts a new, hidden
 1 sections; last added 2026-11-24.
 Moved to → knowledge:concerns/orders-tab-reset-replays-share-link.md.
+
+## Search tab reset stale history
+<!-- meta: status=current confidence=verified scope=search-tab-reset-stale-history last-verified=2026-11-24 -->
+The Search tab press reset keeps the previous tab history, so Back from the Search root is not handled by the tab navigator.
+1 sections; last added 2026-11-24.
+Moved to → knowledge:concerns/search-tab-reset-stale-history.md.
+
+## Knowledge page refs and removal
+<!-- meta: status=current confidence=verified scope=knowledge-page-refs-and-removal last-verified=2026-11-24 -->
+Index entries copy page descriptions and only knowledge-add rewrites them; --remove on a page's only section strands the page.
+1 sections; last added 2026-11-24.
+Moved to → knowledge:concerns/knowledge-page-refs-and-removal.md.

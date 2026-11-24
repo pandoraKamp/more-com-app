@@ -100,3 +100,12 @@ Share tickets built: owner Send tickets flow, recipient view, accept screen and 
 
 ## 2026-11-24 — verification
 Production device re-run of the merged build: V1-V3, A4 and the Order Service `includeShared` call pass; the first Orders-tab press re-mounts a closed share accept screen (→ knowledge:concerns/orders-tab-reset-replays-share-link.md).
+
+## 2026-11-24 — correction
+Orders-tab replay mechanism read in source: the partial tab reset re-derives HomeStack params from the App route, so dropping tab params does not fix it; a full-state reset does (→ knowledge:concerns/orders-tab-reset-replays-share-link.md).
+
+## 2026-11-24 — correction
+Repo-gate baseline re-measured at `fc4100b0`: App.test.tsx now fails first on untransformed `react-native-config`, not netinfo (→ knowledge:concerns.md#all-three-repo-gates-tsc-eslint-jest-are-red-at-head-264e9d80--scope-any-plans-gate-to-the-files-it-writes).
+
+## 2026-11-24 — correction
+Orders-tab replay run in jest for a warm order-details link: today's reset re-mounts `OrderDetailsScreen` through the link's `params.state` (→ knowledge:concerns/orders-tab-reset-replays-share-link.md).
