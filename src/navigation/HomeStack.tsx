@@ -24,6 +24,7 @@ import EventDatesLocationSearchScreen from '@screens/NativeBooking/EventDatesLoc
 import EventDatesFilterScreen from '@screens/NativeBooking/EventDatesFilterScreen';
 import SectionPickerScreen from '@screens/NativeBooking/SectionPickerScreen';
 import TwoLevelSeatScreen from '@screens/NativeBooking/TwoLevelSeatScreen';
+import QueueScreen from '@screens/NativeBooking/QueueScreen';
 
 import { PROFILE_ROUTES, RESERVATION_ROUTES, HOME_ROUTES, COMMON_ROUTES, SEARCH_ROUTES, NATIVE_BOOKING_ROUTES } from '../constants/routes';
 import { SORTING_VALUES } from '../constants/search';
@@ -80,6 +81,7 @@ const HomeStack = () => {
         <Stack.Screen name={NATIVE_BOOKING_ROUTES.EVENT_DATES} component={EventDatesScreen} options={{ animation: 'none' }} />
         <Stack.Screen name={NATIVE_BOOKING_ROUTES.SECTION_PICKER} component={SectionPickerScreen} options={{ animation: 'none' }} />
         <Stack.Screen name={NATIVE_BOOKING_ROUTES.TWO_LEVEL_SEAT} component={TwoLevelSeatScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={NATIVE_BOOKING_ROUTES.QUEUE} component={QueueScreen} options={{ animation: 'none' }} />
         <Stack.Screen name={NATIVE_BOOKING_ROUTES.EVENT_DATES_VENUES} component={EventDatesVenueScreen} options={{ animation: 'none' }} />
         <Stack.Screen name={NATIVE_BOOKING_ROUTES.EVENT_DATES_CITIES} component={EventDatesCitiesScreen} options={{ animation: 'none' }} />
         <Stack.Screen name={NATIVE_BOOKING_ROUTES.EVENT_DATES_LOCATION_SEARCH} component={EventDatesLocationSearchScreen} options={{ animation: 'none' }} />

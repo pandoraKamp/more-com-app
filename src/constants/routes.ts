@@ -81,6 +81,7 @@ export const NATIVE_BOOKING_ROUTES = {
   EVENT_DATES_CITIES: 'NativeBookingEventDatesCities',
   EVENT_DATES_LOCATION_SEARCH: 'NativeBookingEventDatesLocationSearch',
   EVENT_DATES_FILTER: 'NativeBookingEventDatesFilter',
+  QUEUE: 'NativeBookingQueue',
 };
 
 export const DEEPLINKS = {

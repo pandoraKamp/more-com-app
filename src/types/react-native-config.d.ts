@@ -14,6 +14,10 @@ declare module 'react-native-config' {
     AUTH_COOKIE: string;
     AUTH_TOKEN: string;
     COOKIE_DOMAIN: string;
+    /** Queue-it waiting room API (same service as the PAO BC app), without a trailing slash. */
+    QUEUE_API_URL: string;
+    /** X-Client-Id sent to the queue API; omitted when empty. */
+    QUEUE_API_CLIENT_ID?: string;
   }
 
   export const Config: NativeConfig;

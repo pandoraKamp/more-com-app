@@ -15,6 +15,7 @@ import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
 import { NATIVE_BOOKING_ROUTES } from '../../constants/routes';
+import { useQueueGate } from '../../hooks/useQueueGate';
 
 type Props = {
   navigation: any;
@@ -29,6 +30,7 @@ const EventDatesScreen: React.FC<Props> = ({ navigation }) => {
   const setEventDatesAppliedFilters = useEventDetailsStore((s) => s.setEventDatesAppliedFilters);
   const setEventDatesFilterPending = useEventDetailsStore((s) => s.setEventDatesFilterPending);
   const headerPadding = useMemo(() => insets.top + 16, [insets.top]);
+  const { openBooking } = useQueueGate();
 
   const hasActiveFilters =
     appliedFilters.venueIds.length > 0 || appliedFilters.cityNames.length > 0 || appliedFilters.dateRange.start != null;
@@ -80,7 +82,7 @@ const EventDatesScreen: React.FC<Props> = ({ navigation }) => {
 
   const onDateSelected = (date: MappedEventDate) => {
     calendarSheetRef.current?.dismiss();
-    navigation.navigate(NATIVE_BOOKING_ROUTES.SECTION_PICKER, { date });
+    openBooking(date.eventId, { name: NATIVE_BOOKING_ROUTES.SECTION_PICKER, params: { date } });
   };
 
   return (

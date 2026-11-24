@@ -33,6 +33,7 @@ import type { MappedEventDate } from '../../types/eventDetails';
 import type { SectionOffer } from '../../types/ticketing';
 import type { SeatOverview } from '../../utils/tellerParser';
 import { NATIVE_BOOKING_ROUTES } from '../../constants/routes';
+import { useQueueGate } from '../../hooks/useQueueGate';
 
 type Props = {
   route: { params: { date: MappedEventDate; offer: SectionOffer } };
@@ -43,6 +44,7 @@ const MAX_QUANTITY_FALLBACK = 10;
 const TwoLevelSeatScreen: React.FC<Props> = ({ route }) => {
   const { date, offer } = route.params;
   const navigation = useNavigation<any>();
+  const { openBooking } = useQueueGate();
   const eventTitle = useEventDetailsStore((s) => s.content?.title ?? '');
   const lang = useUserStore((s) => s.selectedLanguage?.code ?? 'el');
 
@@ -131,7 +133,13 @@ const TwoLevelSeatScreen: React.FC<Props> = ({ route }) => {
         onLayout={onHeaderLayout}
         solid={false}
         onDiscountCodePress={firstCampaign ? () => couponSheetRef.current?.show() : undefined}
-        onDateConfirmed={(newDate) => navigation.replace(NATIVE_BOOKING_ROUTES.SECTION_PICKER, { date: newDate })}
+        onDateConfirmed={(newDate) =>
+          openBooking(
+            newDate.eventId,
+            { name: NATIVE_BOOKING_ROUTES.SECTION_PICKER, params: { date: newDate } },
+            { replace: true },
+          )
+        }
         selectedSeatCount={selectedSeatIds.size}
         loading={loading || allZonesLocked}
         onFindSeatsPress={

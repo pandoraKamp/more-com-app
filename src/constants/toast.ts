@@ -79,3 +79,13 @@ export const OrderDetailsToastTypes = {
     visibilityTime: 3000,
   },
 };
+
+export const QueueToastTypes = {
+  [TOAST_TYPES.ERROR]: {
+    type: TOAST_TYPES.ERROR,
+    text1: 'Tickets are not available right now. Please try again in a moment.',
+    position: TOAST_POSITIONS.TOP,
+    topOffset: Platform.select({ ios: 84, android: 50 }),
+    visibilityTime: 3000,
+  },
+};
