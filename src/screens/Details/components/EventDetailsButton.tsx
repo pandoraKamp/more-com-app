@@ -22,14 +22,15 @@ const EventDetailsButton = ({ label, onPress, loading = false }: EventDetailsBut
   return (
     <Animated.View style={styles.container} exiting={FadeOut.duration(250)}>
       {isEventSoldOut ? (
-        <View style={{ flex: 1 }}>
-          <Text style={styles.subtitle}>{t('No tickets available')}</Text>
+        <>
           <View style={{ flex: 1 }}>
-            <PrimaryButton primaryLabel={label} onPress={onPress} isDisabled />
+            <Text style={styles.subtitle}>{t('No tickets available')}</Text>
           </View>
-        </View>
-      ) : null}
-      {isVisible && !isEventSoldOut ? (
+          <View style={{ flex: 1 }}>
+            <PrimaryButton primaryLabel={label} onPress={onPress} isDisabled={true} fitContent />
+          </View>
+        </>
+      ) : isVisible && !isEventSoldOut ? (
         <>
           <View style={{ flex: 1 }}>
             <Text style={styles.price}>{`From ${Number(price)?.toFixed(2)}€`}</Text>
