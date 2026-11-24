@@ -1,20 +1,27 @@
-import React from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import RenderHTML from 'react-native-render-html';
+import React, { useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
 
 import Spacer from '@components/Spacer';
+import HTMLText from '@components/HTMLText';
+import { BottomSheetRef } from '@components/BottomSheet';
+import EventDescriptionSheet from './EventDescriptionSheet';
 
 import { Theme } from '@theme';
+
+// Same cut-off as the event description in EventDetailsInfo
+const DESCRIPTION_MAX_HEIGHT = 160;
+const SEE_MORE_THRESHOLD = 160;
 
 type Props = {
   description: string;
 };
 
-/** "Description" section rendering the artist's HTML bio. */
+/** "Description" section: clipped artist bio with "See more" opening the full text in a sheet. */
 const ArtistDescription: React.FC<Props> = ({ description }) => {
   const t = useT();
-  const { width } = useWindowDimensions();
+  const [descriptionHeight, setDescriptionHeight] = useState(0);
+  const descriptionSheetRef = useRef<BottomSheetRef>(null);
 
   return (
     <>
@@ -22,21 +29,18 @@ const ArtistDescription: React.FC<Props> = ({ description }) => {
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionHeaderText}>{t('Description')}</Text>
       </View>
-      <RenderHTML
-        contentWidth={width - 32}
-        enableExperimentalMarginCollapsing
-        source={{ html: description }}
-        baseStyle={styles.baseText}
-        tagsStyles={tagsStyles}
-        systemFonts={[Theme.fonts.fontFamily.normal, Theme.fonts.fontFamily.semibold]}
-      />
+      <View style={styles.descriptionClip} onLayout={(e) => setDescriptionHeight(e.nativeEvent.layout.height)}>
+        <HTMLText html={description} />
+      </View>
+      <Spacer spacing={8} />
+      {descriptionHeight >= SEE_MORE_THRESHOLD ? (
+        <Pressable onPress={() => descriptionSheetRef.current?.show()}>
+          {({ pressed }) => <Text style={pressed ? styles.pressedText : styles.pressableText}>{t('See more')}</Text>}
+        </Pressable>
+      ) : null}
+      <EventDescriptionSheet ref={descriptionSheetRef} description={description} />
     </>
   );
-};
-
-const tagsStyles = {
-  p: { marginTop: 0, marginBottom: 12 },
-  body: { margin: 0, padding: 0 },
 };
 
 const styles = StyleSheet.create({
@@ -46,10 +50,21 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.extrabold,
     color: Theme.colors.darkBlue[900],
   },
-  baseText: {
-    color: Theme.colors.darkBlue[900],
-    fontFamily: Theme.fonts.fontFamily.normal,
+  descriptionClip: {
+    maxHeight: DESCRIPTION_MAX_HEIGHT,
+    overflow: 'hidden',
+  },
+  pressableText: {
+    color: Theme.colors.purple[500],
+    fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body2,
+    lineHeight: 16,
+  },
+  pressedText: {
+    color: Theme.colors.purple[900],
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontSize: Theme.fonts.fontSize.body2,
+    lineHeight: 16,
   },
 });
 
