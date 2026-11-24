@@ -1,4 +1,5 @@
 import { MutableRefObject, useEffect, useRef } from 'react';
+import { useOrdersStore } from '@store';
 import { ORDER_STATUS } from '../../../constants/orderDetails';
 import { OrderDetails, OrderProduct, OrderStatusInfo, OrderTicket } from '../../../types/orderDetails';
 
@@ -147,6 +148,8 @@ export const useOrderPolling = ({
       if (!pollingIntervalRef.current) {
         hasStartedPollingRef.current = true;
         pollingIntervalRef.current = setInterval(() => {
+          // A blurred owner screen must not write the store while the recipient view owns it (D8)
+          if (useOrdersStore.getState().contentId !== contentId) return;
           didPollRef.current = true;
           orderStatusMutation.mutate();
           // Refetch tickets for delayed delivery orders to detect when isDeliveryAllowed becomes true
@@ -161,6 +164,8 @@ export const useOrderPolling = ({
         clearInterval(pollingIntervalRef.current);
         pollingIntervalRef.current = null;
       }
+
+      if (useOrdersStore.getState().contentId !== contentId) return;
 
       // Only refetch if we actually polled AND haven't refetched yet
       // This matches website's behavior: only refetch when didPoll is true (lines 286-326)

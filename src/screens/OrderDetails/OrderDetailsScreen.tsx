@@ -109,6 +109,7 @@ const OrderDetailsScreen = ({ navigation }) => {
   const orderDetailsMutation = useMutation({
     mutationFn: () => getOrderDetails(contentId).then(mapOrderDetails),
     onSuccess: (data) => {
+      if (useOrdersStore.getState().contentId !== contentId && !navigation.isFocused()) return;
       setIsError(false);
       setIsRefreshing(false);
       setContentId(contentId); // Track which order's data is in the store
@@ -142,6 +143,7 @@ const OrderDetailsScreen = ({ navigation }) => {
   const orderTicketsMutation = useMutation({
     mutationFn: () => getOrderTickets(contentId).then(mapOrderTickets),
     onSuccess: (data) => {
+      if (useOrdersStore.getState().contentId !== contentId && !navigation.isFocused()) return;
       if (data.length === 0 && orderStatus !== ORDER_STATUS.IN_PROGRESS) {
         orderDetailsMutation.mutate();
         return;
@@ -158,6 +160,7 @@ const OrderDetailsScreen = ({ navigation }) => {
   const orderStatusMutation = useMutation({
     mutationFn: () => getOrderStatus(contentId).then(mapOrderStatus),
     onSuccess: (data) => {
+      if (useOrdersStore.getState().contentId !== contentId && !navigation.isFocused()) return;
       setOrderStatus(data);
       handleOrderStatusChange(
         previousStatusRef.current,

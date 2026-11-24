@@ -9,6 +9,7 @@ import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
 import { ORDER_STATUS } from '../../constants/orderDetails';
+import { useSharedOrder } from './SharedOrderContext';
 
 const Tickets = ({ tickets, products }: { tickets: number; products: number }) => {
   const { fontScale } = useUserStore();
@@ -79,6 +80,21 @@ const OrderStatus = ({ status }: { status: string }) => {
   }
 };
 
+const OrderTitle = ({ orderNo }: { orderNo: string }) => {
+  const t = useT();
+  const shared = useSharedOrder();
+  return (
+    <View style={styles.titleColumn}>
+      <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
+      {shared ? (
+        <View style={[styles.pendingContainer, styles.sharedContainer]}>
+          <Text style={[styles.whiteText, styles.sharedText]}>{t('Shared by {name}', { name: shared.sharedBy })}</Text>
+        </View>
+      ) : null}
+    </View>
+  );
+};
+
 const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
   const t = useT();
   const orderDetails = useOrdersStore()?.orderDetails;
@@ -112,7 +128,7 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
         <View style={styles.orderDetailsContainer}>
           <View style={styles.column}>
             <View style={styles.row}>
-              <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
+              <OrderTitle orderNo={orderNo} />
               <Tickets tickets={tickets} products={products} />
             </View>
             <Spacer spacing={4} />
@@ -131,7 +147,7 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
         <View style={styles.orderDetailsContainer}>
           <View style={styles.column}>
             <View style={styles.row}>
-              <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
+              <OrderTitle orderNo={orderNo} />
               <Badge text={t('Pending IRIS confirmation')} style={styles.pendingContainer} />
             </View>
             <Spacer spacing={4} />
@@ -148,7 +164,7 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
         <View style={styles.orderDetailsContainer}>
           <View style={styles.column}>
             <View style={styles.row}>
-              <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
+              <OrderTitle orderNo={orderNo} />
               <Badge text={t('Pending payment')} style={styles.pendingContainer} />
             </View>
             <Spacer spacing={4} />
@@ -164,7 +180,7 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
       <View style={{ paddingHorizontal: 16 }}>
         <View style={styles.orderDetailsContainer}>
             <View style={styles.row}>
-              <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
+              <OrderTitle orderNo={orderNo} />
               <Tickets tickets={pendingTickets} products={pendingProducts} />
             </View>
               <Spacer spacing={4} />
@@ -178,7 +194,7 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
     <View style={{ paddingHorizontal: 16 }}>
       <View style={styles.orderDetailsContainer}>
         <View style={styles.row}>
-          <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
+          <OrderTitle orderNo={orderNo} />
           <OrderStatus status={status} />
         </View>
       </View>
@@ -214,6 +230,9 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
   },
+  titleColumn: { flexShrink: 1 },
+  sharedContainer: { backgroundColor: Theme.colors.oceanBlue[500], marginTop: 4 },
+  sharedText: { color: Theme.colors.darkBlue[900] },
   ticket: {
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,

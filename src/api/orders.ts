@@ -2,6 +2,7 @@ import Config from 'react-native-config';
 
 import { useAuthStore, useUserStore } from '@store';
 import { logEvent, formatApiErrorParams } from '../helpers/analyticsHelper';
+import { isShareTicketsEnabled } from '../helpers/shareTicketsFlag';
 import httpClient from './httpClient';
 
 export const linkUnregistered = async () => {
@@ -50,6 +51,7 @@ export const getOrders = async ({ isPast, page }: { isPast?: boolean; page?: num
         pageNumber: page,
         past: isPast,
         pageSize: 20,
+        ...(isShareTicketsEnabled() && { includeShared: true }),
       },
     });
     return response.data;
