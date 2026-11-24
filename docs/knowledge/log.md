@@ -97,3 +97,6 @@ Share tickets built: owner Send tickets flow, recipient view, accept screen and 
 
 ## 2026-11-24 — decision
 `feature/share_ticket` merged into `release/1.6.0` with the D16 holder seam: share label over holder tag, recipients get the lock without the sheet, locked tickets out of PDFs but sendable (→ knowledge:patterns/ticket-holder-after-purchase.md#share-tickets-merge-seam-d16).
+
+## 2026-11-24 — verification
+Production device re-run of the merged build: V1-V3, A4 and the Order Service `includeShared` call pass; the first Orders-tab press re-mounts a closed share accept screen (→ knowledge:concerns/orders-tab-reset-replays-share-link.md).

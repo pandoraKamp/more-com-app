@@ -382,3 +382,9 @@ Moved to → knowledge:concerns/transparent-modal-tap-through.md.
 In `src/screens/OrderDetails/OrderDetailsScreen.tsx`, the details, tickets, status and event-properties mutations drop a
 1 sections; last added 2026-11-24.
 Moved to → knowledge:concerns/order-details-stale-writes.md.
+
+## Orders tab reset replays share link
+<!-- meta: status=current confidence=verified scope=orders-tab-reset-replays-share-link last-verified=2026-11-24 -->
+After a warm share link is closed (hardware Back or "Back to homepage"), the first Orders-tab press mounts a new, hidden
+1 sections; last added 2026-11-24.
+Moved to → knowledge:concerns/orders-tab-reset-replays-share-link.md.
