@@ -9,9 +9,10 @@ import { useT } from '@transifex/react';
 type EventDetailsButtonProps = {
   label: string;
   onPress: () => void;
+  loading?: boolean;
 };
 
-const EventDetailsButton = ({ label, onPress }: EventDetailsButtonProps) => {
+const EventDetailsButton = ({ label, onPress, loading = false }: EventDetailsButtonProps) => {
   const t = useT();
   const price = useEventDetailsStore((state) => state.content?.fromPrice);
   const isVisible = useEventDetailsStore((state) => state.content?.fromPriceIsVisible);
@@ -24,7 +25,7 @@ const EventDetailsButton = ({ label, onPress }: EventDetailsButtonProps) => {
         <View style={{ flex: 1 }}>
           <Text style={styles.subtitle}>{t('No tickets available')}</Text>
           <View style={{ flex: 1 }}>
-            <PrimaryButton primaryLabel={label} onPress={onPress} isDisabled/>
+            <PrimaryButton primaryLabel={label} onPress={onPress} isDisabled />
           </View>
         </View>
       ) : null}
@@ -35,11 +36,11 @@ const EventDetailsButton = ({ label, onPress }: EventDetailsButtonProps) => {
             <Text style={styles.subtitle}>{t('Multiple dates available')}</Text>
           </View>
           <View style={{ flex: 1 }}>
-            <PrimaryButton primaryLabel={label} onPress={onPress} />
+            <PrimaryButton primaryLabel={label} onPress={onPress} isLoading={loading} />
           </View>
         </>
       ) : (
-        <PrimaryButton primaryLabel={label} onPress={onPress} />
+        <PrimaryButton primaryLabel={label} onPress={onPress} isLoading={loading} />
       )}
     </Animated.View>
   );

@@ -3,7 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { FormProvider, useForm } from 'react-hook-form';
 
 import HomeScreen from '../screens/Home/HomeScreen';
-import EventDetailsScreen from '../screens/EventDetails/EventDetailsScreen';
+import EventDetailsScreen from '../screens/Details/EventDetailsScreen';
 import ReservationScreen from '@screens/Reservation/ReservationScreen';
 import SmartCheckoutScreen from '@screens/SmartCheckout/SmartCheckoutScreen';
 import OrderDetailsScreen from '@screens/OrderDetails/OrderDetailsScreen';
@@ -16,7 +16,7 @@ import LocationSearchScreen from '@screens/Search/LocationSearchScreen';
 import RegionScreen from '@screens/Search/RegionScreen';
 import VenueScreen from '@screens/Search/VenueScreen';
 import SearchScreen from '@screens/Search/SearchScreen';
-import EventMediaScreen from '@screens/EventDetails/EventMediaScreen';
+import EventMediaScreen from '@screens/Details/components/EventMediaScreen';
 import EventDatesScreen from '@screens/NativeBooking/EventDatesScreen';
 import EventDatesVenueScreen from '@screens/NativeBooking/EventDatesVenueScreen';
 import EventDatesCitiesScreen from '@screens/NativeBooking/EventDatesCitiesScreen';

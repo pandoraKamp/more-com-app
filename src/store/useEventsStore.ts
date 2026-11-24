@@ -147,10 +147,6 @@ type EventStoreState = {
   setIsRefetching: (isRefetching: boolean) => void;
   selectedEventGroupCode: string | null;
   setSelectedEventGroupCode: (code: string | null) => void;
-  selectedEntityType: 'event' | 'artist';
-  setSelectedEntityType: (type: 'event' | 'artist') => void;
-  selectedArtistNodeId: number | null;
-  setSelectedArtistNodeId: (nodeId: number | null) => void;
 };
 
 const useEventStore = create(
@@ -361,10 +357,6 @@ const useEventStore = create(
       resetFavourites: () => set({ favourites: { byId: {}, ids: [] }, isFavouritesLoading: true }),
       selectedEventGroupCode: null,
       setSelectedEventGroupCode: (code: string | null) => set({ selectedEventGroupCode: code }),
-      selectedEntityType: 'event' as 'event' | 'artist',
-      setSelectedEntityType: (type: 'event' | 'artist') => set({ selectedEntityType: type }),
-      selectedArtistNodeId: null,
-      setSelectedArtistNodeId: (nodeId: number | null) => set({ selectedArtistNodeId: nodeId }),
     }),
     {
       name: 'event-store',

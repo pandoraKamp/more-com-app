@@ -9,8 +9,8 @@ import { useAuthStore } from '@store';
 
 // screens
 import OrderHistory from '@screens/Orders/OrderHistory';
-import EventDetailsScreen from '@screens/EventDetails/EventDetailsScreen';
-import EventMediaScreen from '@screens/EventDetails/EventMediaScreen';
+import EventDetailsScreen from '@screens/Details/EventDetailsScreen';
+import EventMediaScreen from '@screens/Details/components/EventMediaScreen';
 import ReservationScreen from '@screens/Reservation/ReservationScreen';
 import SmartCheckoutScreen from '@screens/SmartCheckout/SmartCheckoutScreen';
 import OrderDetailsScreen from '@screens/OrderDetails/OrderDetailsScreen';

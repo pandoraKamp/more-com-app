@@ -174,6 +174,8 @@ export type CarouselResponse = CarouselItem[];
 export type HomeVenueEntity = {
   name: string;
   redirectUrl: string;
+  /** Venue code for /_api/venues/{code} — pending on the backend. */
+  eventCode?: string;
 };
 
 export type VenueEntity = {
@@ -220,6 +222,8 @@ export type Result = {
   type: string;
   url: string;
   code: string;
+  /** Venue results: venue code for /_api/venues/{code} — pending on the backend. */
+  eventCode?: string;
 };
 
 export type SearchTile = {

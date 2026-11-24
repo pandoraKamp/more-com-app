@@ -15,10 +15,12 @@ const SEE_MORE_THRESHOLD = 160;
 
 type Props = {
   description: string;
+  /** Section heading; defaults to "Description". */
+  title?: string;
 };
 
-/** "Description" section: clipped artist bio with "See more" opening the full text in a sheet. */
-const ArtistDescription: React.FC<Props> = ({ description }) => {
+/** "Description" section: clipped HTML text with "See more" opening the full text in a sheet (artist bio, venue info). */
+const DescriptionSection: React.FC<Props> = ({ description, title }) => {
   const t = useT();
   const [descriptionHeight, setDescriptionHeight] = useState(0);
   const descriptionSheetRef = useRef<BottomSheetRef>(null);
@@ -27,7 +29,7 @@ const ArtistDescription: React.FC<Props> = ({ description }) => {
     <>
       <Spacer spacing={24} />
       <View style={styles.sectionHeader}>
-        <Text style={styles.sectionHeaderText}>{t('Description')}</Text>
+        <Text style={styles.sectionHeaderText}>{title ?? t('Description')}</Text>
       </View>
       <View style={styles.descriptionClip} onLayout={(e) => setDescriptionHeight(e.nativeEvent.layout.height)}>
         <HTMLText html={description} />
@@ -68,4 +70,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default ArtistDescription;
+export default DescriptionSection;

@@ -4,8 +4,6 @@ import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-nati
 import Clipboard from '@react-native-clipboard/clipboard';
 import Toast from 'react-native-toast-message';
 
-import { useEventDetailsStore } from '@store';
-
 import Spacer from '@components/Spacer';
 import { IconButton } from '@components/buttons';
 import VenuePin from './VenuePin';
@@ -18,14 +16,26 @@ import { EventDetailsToastTypes } from '../../../constants/toast';
 // ~450m of latitude — street-level around the venue. Lower = more zoomed in.
 const MAP_DELTA = Platform.OS === 'ios' ? 0.0015 : 0.0025;
 
-const MapSection = () => {
+type MapSectionProps = {
+  venueLatitude?: string | null;
+  venueLongitude?: string | null;
+  venueName?: string | null;
+  venueAddress?: string | null;
+  venueCity?: string | null;
+  /** Image shown inside the pin */
+  imageUrl?: string | null;
+};
+
+/** "Location" section: venue name/address (copyable) and a static map that opens the maps app. */
+const MapSection = ({
+  venueLatitude,
+  venueLongitude,
+  venueName,
+  venueAddress,
+  venueCity,
+  imageUrl,
+}: MapSectionProps) => {
   const t = useT();
-  const venueLongitude = useEventDetailsStore((state) => state.venueLongitude);
-  const venueLatitude = useEventDetailsStore((state) => state.venueLatitude);
-  const venueName = useEventDetailsStore((state) => state.content?.playVenue);
-  const venueAddress = useEventDetailsStore((state) => state.content?.venueAddress);
-  const venueCity = useEventDetailsStore((state) => state.content?.venueCity);
-  const imageUrl = useEventDetailsStore((state) => state.content?.bannerUrl);
   if (!venueLongitude || !venueLatitude) {
     return null;
   }

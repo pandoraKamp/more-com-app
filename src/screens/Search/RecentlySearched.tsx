@@ -23,6 +23,7 @@ import SecondaryButton from '@components/buttons/SecondaryButton';
 
 import { Theme } from '@theme';
 import { COMMON_ROUTES } from '../../constants/routes';
+import { TEST_VENUE_CODE } from '../../constants/search';
 
 const SWIPE_THRESHOLD = -80;
 const SCREEN_WIDTH = Dimensions.get('window').width;
@@ -125,7 +126,7 @@ const RecentlySearched = () => {
     setRecentlySearchedEvents,
     setRecentlySearchedArtists,
   } = useEventStore();
-  const { setSelectedEventGroupCode, setSelectedEntityType, setSelectedArtistNodeId } = useEventStore();
+  const { setSelectedEventGroupCode } = useEventStore();
   const { width: screenWidth } = Dimensions.get('window');
   const placeholderImage = require('../../../assets/images/placeholder.png');
   const placeholder_location_image = require('../../../assets/images/location_placeholder.png');
@@ -141,18 +142,17 @@ const RecentlySearched = () => {
     (code: string, url: string) => {
       setCurrentUrl(`${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${url}`);
       setSelectedEventGroupCode(code);
-      setSelectedEntityType('event');
-      setSelectedArtistNodeId(null);
       navigation.navigate(COMMON_ROUTES.EVENT_DETAILS);
     },
     [selectedCountry, selectedLanguage],
   );
 
-  const handleNavigateToVenueOrArtist = useCallback((code: string, url: string) => {
-    setCurrentUrl(`${Config.MINI_SITE_URL}${url}`);
-    setSelectedEventGroupCode(code);
-    setSelectedEntityType('artist');
-    navigation.navigate(COMMON_ROUTES.EVENT_DETAILS);
+  const handleNavigateToVenue = useCallback((venueCode?: string) => {
+    navigation.navigate(COMMON_ROUTES.EVENT_DETAILS, { venueCode: venueCode ?? TEST_VENUE_CODE });
+  }, []);
+
+  const handleNavigateToArtist = useCallback((artistNodeId: number) => {
+    navigation.navigate(COMMON_ROUTES.EVENT_DETAILS, { artistNodeId });
   }, []);
 
   const handleDelete = useCallback(
@@ -236,7 +236,7 @@ const RecentlySearched = () => {
           <Pressable
             style={styles.swipeableCard}
             onPress={() => {
-              handleNavigateToVenueOrArtist(venue.code, url);
+              handleNavigateToVenue((venue as { eventCode?: string } | undefined)?.eventCode);
             }}
           >
             <Image style={styles.image} source={placeholder_location_image} />
@@ -280,9 +280,7 @@ const RecentlySearched = () => {
           <Pressable
             style={styles.swipeableCard}
             onPress={() => {
-              setSelectedEntityType('artist');
-              setSelectedArtistNodeId(artist.resultId);
-              handleNavigateToVenueOrArtist(artist.code, url);
+              handleNavigateToArtist(artist.resultId);
             }}
           >
             <Image style={styles.image} source={placeholder_artist_image} />

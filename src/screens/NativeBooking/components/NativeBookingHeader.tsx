@@ -9,9 +9,8 @@ import { useEventDetailsStore, useReservationStore, useUserStore } from '@store'
 
 import { IconButton } from '@components/buttons';
 import Spacer from '@components/Spacer';
-import { MoreIcons } from '@components/icons';
 import type { BottomSheetRef } from '@components/BottomSheet';
-import EventUsefulInfoSheet from '../../EventDetails/components/EventUsefulInfoSheet';
+import EventUsefulInfoSheet from '../../Details/components/EventUsefulInfoSheet';
 import EventDateSelectionSheet from './EventDateSelectionSheet';
 
 import { Theme } from '@theme';

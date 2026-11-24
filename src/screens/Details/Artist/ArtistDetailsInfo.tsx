@@ -6,13 +6,13 @@ import type { MappedArtist, MappedArtistEventGroup } from '../../../mappings/get
 import type { MappedEventMedia } from '../../../types/eventDetails';
 
 import Spacer from '@components/Spacer';
-import ArtistBlurredBanner from './ArtistBlurredBanner';
+import BlurredBanner from '../components/BlurredBanner';
 import ArtistProfileHeader from './ArtistProfileHeader';
 import ArtistUpcomingEvents from './ArtistUpcomingEvents';
 import ArtistSpotifyEmbed from './ArtistSpotifyEmbed';
 import ArtistSocialLinks from './ArtistSocialLinks';
-import ArtistDescription from './ArtistDescription';
-import MediaSection from './MediaSection';
+import DescriptionSection from '../components/DescriptionSection';
+import MediaSection from '../components/MediaSection';
 
 import { Theme } from '@theme';
 
@@ -44,7 +44,7 @@ const ArtistDetailsInfo: React.FC<Props> = ({
 
   return (
     <>
-      {bannerImageUrl && <ArtistBlurredBanner imageUrl={bannerImageUrl} height={bannerHeight} />}
+      {bannerImageUrl && <BlurredBanner imageUrl={bannerImageUrl} height={bannerHeight} />}
 
       {/* Content — same absolute positioning offset as EventDetailsInfo */}
       <View
@@ -57,7 +57,7 @@ const ArtistDetailsInfo: React.FC<Props> = ({
         <ArtistUpcomingEvents eventGroups={eventGroups} onAuthRequired={onAuthRequired} />
         {!!artist.spotifyId && <ArtistSpotifyEmbed spotifyId={artist.spotifyId} />}
         <ArtistSocialLinks social={artist.social} />
-        {!!artist.description && <ArtistDescription description={artist.description} />}
+        {!!artist.description && <DescriptionSection description={artist.description} />}
         <MediaSection media={media} includeVideos />
       </View>
     </>

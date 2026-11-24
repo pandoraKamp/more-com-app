@@ -201,3 +201,9 @@ export const TAG_COLOR_PAIRS = [
     dark: Theme.colors.yellow[500],
   },
 ];
+
+/**
+ * TEMPORARY: venue code used while search results / landing venues don't return `eventCode` yet.
+ * Remove once the backend adds it.
+ */
+export const TEST_VENUE_CODE = 'gazarte_-_1ad33f2d-6b7f-4dda-8290-81b382c4bf5d';

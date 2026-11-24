@@ -18,7 +18,7 @@ import FilterChips from '@screens/Search/FilterChips';
 
 import { Theme } from '@theme';
 import { SearchTileEntity } from '../../types/events';
-import { CATEGORIES } from '../../constants/search';
+import { CATEGORIES, TEST_VENUE_CODE } from '../../constants/search';
 import { COMMON_ROUTES, SEARCH_ROUTES } from '../../constants/routes';
 
 const SearchLandingScreen = () => {
@@ -43,9 +43,8 @@ const SearchLandingScreen = () => {
     return filteredCategories.sort((a, b) => CATEGORIES.indexOf(a) - CATEGORIES.indexOf(b));
   }, [categories]);
 
-  const handleNavigateToVenue = useCallback((url: string) => {
-    setCurrentUrl(url);
-    navigation.navigate(COMMON_ROUTES.EVENT_DETAILS);
+  const handleNavigateToVenue = useCallback((venueCode?: string) => {
+    navigation.navigate(COMMON_ROUTES.EVENT_DETAILS, { venueCode: venueCode ?? TEST_VENUE_CODE });
   }, []);
 
   const handleNavigateToCategory = useCallback((categoryId: string) => {
@@ -135,11 +134,7 @@ const SearchLandingScreen = () => {
         <Pressable
           style={({ pressed }) => [styles.vanueTile, pressed && { opacity: 0.5 }]}
           key={venueId}
-          onPress={() =>
-            handleNavigateToVenue(
-              `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${venue.redirectUrl}`,
-            )
-          }
+          onPress={() => handleNavigateToVenue(venue.eventCode)}
         >
           <Text style={styles.venueTileTitle} numberOfLines={1}>
             {venue.name}

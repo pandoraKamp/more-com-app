@@ -4,7 +4,7 @@ import { AuthenticatedNavigator } from '@navigation/MainNavigator';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import FavouritesScreen from '@screens/Favourites/FavouritesScreen';
-import EventDetailsScreen from '@screens/EventDetails/EventDetailsScreen';
+import EventDetailsScreen from '@screens/Details/EventDetailsScreen';
 import OrderDetailsScreen from '@screens/OrderDetails/OrderDetailsScreen';
 import SmartCheckoutScreen from '@screens/SmartCheckout/SmartCheckoutScreen';
 import ReservationScreen from '@screens/Reservation/ReservationScreen';

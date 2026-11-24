@@ -25,6 +25,8 @@ import LoginPromptArtists from '@screens/Home/LoginPromptArtists';
 
 import { Theme } from '@theme';
 import { HomeToastTypes, SearchToastTypes } from '../../constants/toast';
+import { COMMON_ROUTES } from '../../constants/routes';
+import { TEST_VENUE_CODE } from '../../constants/search';
 import { Result, SearchResponse } from '../../types/events';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
@@ -39,8 +41,6 @@ const SearchScreen = () => {
     setRecentlySearchedEvents,
     setRecentlySearchedArtists,
     setSelectedEventGroupCode,
-    setSelectedEntityType,
-    setSelectedArtistNodeId,
   } = useEventStore();
   const isFocused = useIsFocused();
   const navigation = useNavigation();
@@ -121,7 +121,7 @@ const SearchScreen = () => {
     },
   });
   const handleNavigateToEventOrVenue = useCallback(() => {
-    navigation.navigate('EventDetails');
+    navigation.navigate(COMMON_ROUTES.EVENT_DETAILS);
   }, []);
 
   useEffect(() => {
@@ -191,7 +191,6 @@ const SearchScreen = () => {
                 );
                 setCurrentUrl(`${Config.MINI_SITE_URL}${result.url}`);
                 setSelectedEventGroupCode(result.code);
-                setSelectedArtistNodeId(null);
                 handleNavigateToEventOrVenue();
               }}
               onHeartPress={onHeartPress}
@@ -219,7 +218,6 @@ const SearchScreen = () => {
                 }`,
               );
               setSelectedEventGroupCode(result?.code);
-              setSelectedArtistNodeId(null);
               handleNavigateToEventOrVenue();
             }}
             onHeartPress={onHeartPress}
@@ -241,10 +239,7 @@ const SearchScreen = () => {
               setRecentlySearchedVenues((prev) =>
                 prev.some((v) => v.resultId === result?.resultId) ? prev : [result, ...prev],
               );
-              setCurrentUrl(`${Config.MINI_SITE_URL}${result.url}`);
-              setSelectedEventGroupCode(result.code);
-              setSelectedArtistNodeId(null);
-              handleNavigateToEventOrVenue();
+              navigation.navigate(COMMON_ROUTES.EVENT_DETAILS, { venueCode: result.eventCode ?? TEST_VENUE_CODE });
             }}
           >
             <Text style={styles.title}>{result?.title}</Text>
@@ -269,12 +264,10 @@ const SearchScreen = () => {
             result={result}
             onPress={() => {
               setCurrentUrl(`${Config.MINI_SITE_URL}${result.url}`);
-              setSelectedEntityType('artist');
-              setSelectedArtistNodeId(result.resultId);
               setRecentlySearchedArtists((prev) =>
                 prev.some((v) => v.resultId === result?.resultId) ? prev : [result, ...prev],
               );
-              handleNavigateToEventOrVenue();
+              navigation.navigate(COMMON_ROUTES.EVENT_DETAILS, { artistNodeId: result.resultId });
             }}
             onAuthRequired={() => artistRef.current?.show()}
           />

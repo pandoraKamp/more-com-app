@@ -22,7 +22,7 @@ const AdditionalInfoSection = () => {
       <View style={styles.container}>
         <Text style={styles.sectionHeaderText}>{t('Important Info')}</Text>
         <Spacer spacing={8} />
-        <HTMLText  html={additionalInfo} />
+        <HTMLText html={additionalInfo} />
       </View>
     </>
   );

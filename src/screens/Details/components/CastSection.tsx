@@ -16,7 +16,7 @@ const CastSection = () => {
 
   const handleCastPress = () => {
     ref.current?.show();
-  }
+  };
 
   return (
     <View>

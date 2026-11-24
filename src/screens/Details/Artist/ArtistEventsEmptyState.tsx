@@ -12,7 +12,7 @@ const ArtistEventsEmptyState = () => {
 
   return (
     <View style={styles.container}>
-      <Spacer spacing={8}/>
+      <Spacer spacing={8} />
       <Image source={emptyStateImage} style={styles.image} resizeMode="cover" />
       <View style={styles.overlay}>
         <Text style={styles.title}>{t('No upcoming events')}</Text>

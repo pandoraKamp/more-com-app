@@ -42,10 +42,9 @@ export const useEventDetailsBanner = (bannerUrl: string | undefined, scrollY: An
     if (!bannerImageUrl) return;
     // Analyze the full image — blur spreads color across the entire surface so
     // sampling only a top strip misses a dark center that bleeds into the header area.
-    ImageColors.getColors(bannerImageUrl, { fallback: '#000000', cache: true, key: bannerImageUrl })
-      .then(result => {
-        setIsDarkImage(getIsDarkFromColors(result));
-      });
+    ImageColors.getColors(bannerImageUrl, { fallback: '#000000', cache: true, key: bannerImageUrl }).then((result) => {
+      setIsDarkImage(getIsDarkFromColors(result));
+    });
   }, [bannerImageUrl]);
 
   const statusBarBg = scrollY.interpolate({

@@ -49,7 +49,7 @@ const HomeCard = (props: HomeCardProps) => {
     onPressHeart,
     onBannerClick,
   } = props;
-  const { venues, setSelectedEventGroupCode, setSelectedEntityType, setSelectedArtistNodeId } = useEventStore();
+  const { venues, setSelectedEventGroupCode } = useEventStore();
   const { fontScale, selectedLanguage, setCurrentUrl } = useUserStore();
   const navigation = useNavigation();
   const placeholderImage = require('../../../assets/images/placeholder.png');
@@ -64,8 +64,6 @@ const HomeCard = (props: HomeCardProps) => {
     // setSelectedEventGroupCode('evg_qakaraiskakis_1143_38');
     // setSelectedEventGroupCode('evg_qatestsimpleevent_1644_38');
     // setSelectedEventGroupCode('evg_qanonnumberedeventdinocon_1209_38');
-    setSelectedEntityType('event');
-    setSelectedArtistNodeId(null);
     if (push) {
       navigation.dispatch(StackActions.push(COMMON_ROUTES.EVENT_DETAILS));
     } else {

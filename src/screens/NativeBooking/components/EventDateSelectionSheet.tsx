@@ -1,6 +1,6 @@
 import React, { forwardRef, useCallback, useRef, useState } from 'react';
 import { View, Text, StyleSheet, useWindowDimensions, Animated, Platform } from 'react-native';
-import { useEventDetailsBanner } from '../../EventDetails/hooks/useEventDetailsBanner';
+import { useEventDetailsBanner } from '../../Details/components/useEventDetailsBanner';
 import { useT } from '@transifex/react';
 import FastImage from 'react-native-fast-image';
 import dayjs from 'dayjs';

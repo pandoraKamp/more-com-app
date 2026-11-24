@@ -1,16 +1,23 @@
 import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { BlurView } from '@react-native-community/blur';
+import { BlurView, BlurViewProps } from '@react-native-community/blur';
 import LinearGradient from 'react-native-linear-gradient';
 
 type Props = {
   imageUrl: string;
   height: number;
+  blurType?: BlurViewProps['blurType'];
+  blurAmount?: number;
 };
 
-/** Blurred background behind the artist header — same as the event case. */
-const ArtistBlurredBanner: React.FC<Props> = ({ imageUrl, height }) => (
+/** Blurred image behind the top of a details view, fading to white at the bottom. */
+const BlurredBanner: React.FC<Props> = ({
+  imageUrl,
+  height,
+  blurType = Platform.OS === 'ios' ? 'regular' : 'light',
+  blurAmount = 10,
+}) => (
   <View style={[styles.container, { height }]} pointerEvents="none">
     <FastImage
       source={{ uri: imageUrl }}
@@ -18,8 +25,8 @@ const ArtistBlurredBanner: React.FC<Props> = ({ imageUrl, height }) => (
       resizeMode={FastImage.resizeMode.cover}
     />
     <BlurView
-      blurType={Platform.OS === 'ios' ? 'regular' : 'light'}
-      blurAmount={10}
+      blurType={blurType}
+      blurAmount={blurAmount}
       reducedTransparencyFallbackColor="white"
       style={StyleSheet.absoluteFillObject}
     />
@@ -38,4 +45,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default ArtistBlurredBanner;
+export default BlurredBanner;

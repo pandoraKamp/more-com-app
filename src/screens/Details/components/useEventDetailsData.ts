@@ -10,15 +10,9 @@ import {
   mapEventDates,
   mapEventMedia,
   mapEventOrganizers,
-
 } from '../../../mappings/getEventDetails';
 
-type Options = {
-  /** When false, nothing is fetched (e.g. an artist pushed on top of an event). */
-  enabled?: boolean;
-};
-
-const useEventDetailsData = ({ enabled = true }: Options = {}) => {
+const useEventDetailsData = () => {
   const { selectedEventGroupCode: eventGroupCode } = useEventStore();
   const {
     setContent,
@@ -63,15 +57,15 @@ const useEventDetailsData = ({ enabled = true }: Options = {}) => {
   // changes) isn't pending yet and would show null/previous-event data. Track which code
   // has been requested and treat anything else as loading.
   const [requestedCode, setRequestedCode] = useState<string | null>(null);
-  const awaitingRequest = enabled && !!eventGroupCode && requestedCode !== eventGroupCode;
+  const awaitingRequest = !!eventGroupCode && requestedCode !== eventGroupCode;
 
   useEffect(() => {
-    if (!enabled || !eventGroupCode) return;
+    if (!eventGroupCode) return;
     setRequestedCode(eventGroupCode);
     loadContent();
     loadDates();
     loadProducers();
-  }, [eventGroupCode, enabled]);
+  }, [eventGroupCode]);
 
   return {
     loading: awaitingRequest || contentLoading || datesLoading || mediaLoading || producersLoading,

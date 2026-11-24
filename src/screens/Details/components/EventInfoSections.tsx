@@ -26,11 +26,7 @@ const EventInfoSections = () => {
         icon="ticket"
         onPress={() => cancellationSheetRef.current?.show()}
       />
-      <SectionRow
-        label={t('Useful information')}
-        icon="info"
-        onPress={() => usefulInfoSheetRef.current?.show()}
-      />
+      <SectionRow label={t('Useful information')} icon="info" onPress={() => usefulInfoSheetRef.current?.show()} />
       {/* <SectionRow
         label={t('Frequent questions')}
         icon="faqs"

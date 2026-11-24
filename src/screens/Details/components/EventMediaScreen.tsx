@@ -9,7 +9,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Zoomable } from '@likashefqet/react-native-image-zoom';
 
 import { useEventDetailsStore } from '@store';
-import type { MappedEventMedia } from '../../types/eventDetails';
+import type { MappedEventMedia } from '../../../types/eventDetails';
 
 import { Theme } from '@theme';
 import { MoreIcons } from '@components/icons';
