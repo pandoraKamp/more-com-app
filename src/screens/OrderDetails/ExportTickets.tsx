@@ -11,6 +11,7 @@ import {
   downloadAndSaveTickets,
   downloadAndSaveProducts,
 } from '@utils/pdfHelpers';
+import { downloadAndSaveSharedTickets, downloadAndShareSharedTickets } from '@utils/sharedTicketFiles';
 
 import Spacer from '@components/Spacer';
 import { PrimaryButton } from '@components/buttons';
@@ -23,15 +24,23 @@ import { hasHolderPending, isHolderPending } from './helpers/holderPending';
 import { OrderDetailsToastTypes } from '../../constants/toast';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
-const ExportTickets = ({
-  mode,
-  title,
-  onClose,
-}: {
+interface ExportTicketsProps {
   mode: 'tickets' | 'products';
   title: string;
   onClose: () => void;
-}) => {
+  // A recipient's shared order: tickets export through the share id (D9)
+  shareId?: string;
+}
+
+// Never reads the order's contentId or base URL: the share id alone addresses the PDF.
+const exportSharedTickets = (shareId: string, action: 'share' | 'download', selected: Number[]) => {
+  const ticketIds = selected.map(String);
+  return action === 'share'
+    ? downloadAndShareSharedTickets(shareId, ticketIds)
+    : downloadAndSaveSharedTickets(shareId, ticketIds);
+};
+
+const ExportTickets = ({ mode, title, onClose, shareId }: ExportTicketsProps) => {
   const t = useT();
   const { height: screenHeight } = useWindowDimensions();
   // Bottom sheet caps content at 90% of the screen, minus its 24px top padding
@@ -70,23 +79,29 @@ const ExportTickets = ({
     setIsDownloadLoading(action === 'download');
 
     try {
-      const contentId = mode === 'tickets' ? tickets[0]?.contentId : products[0]?.contentId;
-      const baseUrl = mode === 'tickets' ? orderDetails.travelBaseUrl : orderDetails.tellerBaseUrl;
-      const selectedIds = selectedTickets.join();
-      // A pending order never requests the whole-order ticket PDF; products keep theirs.
-      const exportAll =
-        selectedTickets.length === itemsToDisplay.length && (mode !== 'tickets' || !hasHolderPending(tickets));
+      let wasSuccessful: boolean;
+      // Both paths export only itemsToDisplay, which leaves out holder-locked tickets (D16).
+      if (shareId) {
+        wasSuccessful = await exportSharedTickets(shareId, action, selectedTickets);
+      } else {
+        const contentId = mode === 'tickets' ? tickets[0]?.contentId : products[0]?.contentId;
+        const baseUrl = mode === 'tickets' ? orderDetails.travelBaseUrl : orderDetails.tellerBaseUrl;
+        const selectedIds = selectedTickets.join();
+        // A pending order never requests the whole-order ticket PDF; products keep theirs.
+        const exportAll =
+          selectedTickets.length === itemsToDisplay.length && (mode !== 'tickets' || !hasHolderPending(tickets));
 
-      const exportFn =
-        action === 'share'
-          ? mode === 'tickets'
-            ? downloadAndShareTickets
-            : downloadAndShareProducts
-          : mode === 'tickets'
-          ? downloadAndSaveTickets
-          : downloadAndSaveProducts;
+        const exportFn =
+          action === 'share'
+            ? mode === 'tickets'
+              ? downloadAndShareTickets
+              : downloadAndShareProducts
+            : mode === 'tickets'
+            ? downloadAndSaveTickets
+            : downloadAndSaveProducts;
 
-      const wasSuccessful = await exportFn(contentId, baseUrl, selectedIds, exportAll);
+        wasSuccessful = await exportFn(contentId, baseUrl, selectedIds, exportAll);
+      }
 
       setIsShareLoading(false);
       setIsDownloadLoading(false);

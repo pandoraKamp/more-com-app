@@ -32,10 +32,12 @@ const TicketCard = ({
   ticket,
   hasBothCanceledAndActive,
   hasBothGovAndNoGov,
+  isHighlighted,
 }: {
   ticket: OrderTicket;
   hasBothCanceledAndActive?: boolean;
   hasBothGovAndNoGov?: boolean;
+  isHighlighted?: boolean;
 }) => {
   const isCancelled = ticket.status === ORDER_STATUS.CANCELLED;
   const isHolderLocked = isHolderPending(ticket);
@@ -67,6 +69,7 @@ const TicketCard = ({
       isCancelled={isCancelled}
       isPending={isPending}
       isDelayed={isDelayed}
+      isHighlighted={isHighlighted}
       minHeight={cardSection.minHeight}
       onLayout={cardSection.onLayout}
     >

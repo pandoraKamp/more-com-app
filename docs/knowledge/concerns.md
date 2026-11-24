@@ -46,8 +46,8 @@ All four build configs sign with `ios/More/More.entitlements`, which hardcodes `
 `src/utils/orderDetailsHelpers.ts:268` sets `const apiKey = 'YOUR_GOOGLE_MAPS_API_KEY'; // TODO: Add to environment config`. Whatever consumes it is broken or silently degraded in production; it should read `Config.GOOGLE_MAPS_API_KEY_IOS/ANDROID`, which already exist in `.env` (and need adding to `src/types/react-native-config.d.ts`).
 
 ## Test coverage is one smoke test and no hooks enforce lint or commit format
-<!-- meta: status=current confidence=verified scope=quality last-verified=2026-09-18 -->
-The only test is `__tests__/App.test.tsx` rendering `<App />`; `src/` has zero `*.test.*` files and `jest.config.js` declares no native-module mocks, so even the smoke test is unlikely to pass against Firebase/Intercom/MMKV imports. `lefthook.yml` is the unmodified upstream example, so the declared `commitlint` config and `yarn lint` run only by hand. No CI configuration is in the repo.
+<!-- meta: status=current confidence=verified scope=quality last-verified=2026-11-23 -->
+Tests live only in `__tests__/` (nine files at `4dd29485`: `App.test.tsx`, `InitializationWrapper.test.tsx`, `NoInternetScreen.test.tsx`, `leaveToHomeState.test.ts`, `linking.test.js`, `mapOrderDetails.test.ts`, `netinfoNativeInterface.test.ts`, `networkState.test.ts`, `useAppLifecycle.test.tsx`); `src/` has zero `*.test.*` files. `jest.config.js` is `preset: 'react-native'` with no native-module mocks, so each test mocks what it imports and `App.test.tsx` fails (→ knowledge:concerns.md#all-three-repo-gates-tsc-eslint-jest-are-red-at-head-264e9d80--scope-any-plans-gate-to-the-files-it-writes). `lefthook.yml` is the unmodified upstream example, so the declared `commitlint` config and `yarn lint` run only by hand. No CI configuration is in the repo. Corrected 2026-11-23: the earlier text called `App.test.tsx` the only test.
 
 ## Thirteen source files exceed the 400-line limit
 <!-- meta: status=current confidence=verified scope=size last-verified=2026-09-18 -->
@@ -180,9 +180,9 @@ Observed on a Samsung SM-A165F (Android 16), debug build served by Metro, 2026-1
 Moved to → knowledge:concerns/signed-in-cold-start-drops-deep-links.md.
 
 ## Web well known deeplink files
-<!-- meta: status=current confidence=verified scope=web-well-known-deeplink-files last-verified=2026-11-05 -->
+<!-- meta: status=current confidence=verified scope=web-well-known-deeplink-files last-verified=2026-11-23 -->
 iOS AASA now includes link-order (2026-11-05) but not order-details; bare more.com and preview.more.com fail verification. Web team owns both files.
-1 sections; last added 2026-11-05.
+2 sections; last added 2026-11-23.
 Moved to → knowledge:concerns/web-well-known-deeplink-files.md.
 
 ## Android push cold start link unverified
@@ -298,3 +298,81 @@ Moved to → knowledge:concerns/order-details-size.md.
 The Order Details holder sheet (`src/screens/OrderDetails/holder/TicketHolderSheet.tsx`) renders the Reservation's `Tick
 1 sections; last added 2026-11-23.
 Moved to → knowledge:concerns/holder-sheet-reservation-store.md.
+
+## Prettier crlf windows
+<!-- meta: status=current confidence=verified scope=prettier-crlf-windows last-verified=2026-11-23 -->
+core.autocrlf=true checks files out CRLF; prettier 2.8.8 defaults endOfLine lf, so gates need --end-of-line auto.
+1 sections; last added 2026-11-23.
+Moved to → knowledge:concerns/prettier-crlf-windows.md.
+
+## Portalize overlay in gorhom sheet
+<!-- meta: status=current confidence=verified scope=portalize-overlay-in-gorhom-sheet last-verified=2026-11-23 -->
+portalize Portal content inside a gorhom BottomSheetModal has no Host and throws.
+1 sections; last added 2026-11-23.
+Moved to → knowledge:concerns/portalize-overlay-in-gorhom-sheet.md.
+
+## React query v5 usequery callbacks
+<!-- meta: status=current confidence=verified scope=react-query-v5-usequery-callbacks last-verified=2026-11-23 -->
+react-query 5 ignores useQuery onSuccess; UsefulInformation renders only what OrderDetailsScreen stores.
+1 sections; last added 2026-11-23.
+Moved to → knowledge:concerns/react-query-v5-usequery-callbacks.md.
+
+## Jest untransformed esm native modules
+<!-- meta: status=current confidence=verified scope=jest-untransformed-esm-native-modules last-verified=2026-11-23 -->
+The RN jest preset leaves ESM native packages untransformed; the @store barrel chain reaches them.
+1 sections; last added 2026-11-23.
+Moved to → knowledge:concerns/jest-untransformed-esm-native-modules.md.
+
+## Remote config cold start defaults
+<!-- meta: status=current confidence=verified scope=remote-config-cold-start-defaults last-verified=2026-11-23 -->
+`@react-native-firebase/remote-config` 23.8.8 starts every JS runtime with `this._values = {}` (`node_modules/@react-nat
+1 sections; last added 2026-11-23.
+Moved to → knowledge:concerns/remote-config-cold-start-defaults.md.
+
+## Native stack freeze on blur noop
+<!-- meta: status=current confidence=verified scope=native-stack-freeze-on-blur-noop last-verified=2026-11-23 -->
+`freezeOnBlur: true` on the native stacks (`src/navigation/MainNavigator.tsx:67`, `src/navigation/OrdersStack.tsx:34,42,
+1 sections; last added 2026-11-23.
+Moved to → knowledge:concerns/native-stack-freeze-on-blur-noop.md.
+
+## Orders stack tab bar and auth reset
+<!-- meta: status=current confidence=verified scope=orders-stack-tab-bar-and-auth-reset last-verified=2026-11-23 -->
+Two navigation-option traps in OrdersStack, both read in the installed sources. (1) `OrderDetailsScreen`'s unmount clean
+1 sections; last added 2026-11-23.
+Moved to → knowledge:concerns/orders-stack-tab-bar-and-auth-reset.md.
+
+## Format event date time arrival time
+<!-- meta: status=current confidence=verified scope=format-event-date-time-arrival-time last-verified=2026-11-23 -->
+`formatEventDateTime` (`src/utils/orderDetailsHelpers.ts:15-35`) returns the date without the time whenever `arrivalTime
+1 sections; last added 2026-11-23.
+Moved to → knowledge:concerns/format-event-date-time-arrival-time.md.
+
+## Sign out sequence copies
+<!-- meta: status=current confidence=verified scope=sign-out-sequence-copies last-verified=2026-11-23 -->
+The sign-out sequence (delete the FCM token, `logout()`, clear cookies, `queryClient.clear()`, `resetUserStore()`, `setN
+1 sections; last added 2026-11-23.
+Moved to → knowledge:concerns/sign-out-sequence-copies.md.
+
+## Home stack sticky tab bar
+<!-- meta: status=current confidence=verified scope=home-stack-sticky-tab-bar last-verified=2026-11-23 -->
+`OrderDetailsScreen` is also registered in HomeStack (`src/navigation/HomeStack.tsx:68`), and its unmount cleanup sets a
+1 sections; last added 2026-11-23.
+Moved to → knowledge:concerns/home-stack-sticky-tab-bar.md.
+
+## Bottom sheet text input ref type
+<!-- meta: status=current confidence=verified scope=bottom-sheet-text-input-ref-type last-verified=2026-11-23 -->
+`@gorhom/bottom-sheet` 5.2.14 types `BottomSheetTextInput` as `ForwardRefExoticComponent<BottomSheetTextInputProps & Ref
+1 sections; last added 2026-11-23.
+Moved to → knowledge:concerns/bottom-sheet-text-input-ref-type.md.
+
+## Worktree Android build
+<!-- meta: status=current confidence=verified scope=worktree-missing-gradle-properties last-verified=2026-11-23 -->
+android/gradle.properties is gitignored; copy it into a new worktree before building.
+1 sections; last added 2026-11-23.
+Moved to → knowledge:concerns/worktree-missing-gradle-properties.md.
+
+## Transparent modal tap-through
+<!-- meta: status=current confidence=verified scope=transparent-modal-tap-through last-verified=2026-11-24 -->
+Android gesture handler only hit-tests ViewGroups that have a background; give transparent-modal pages an opaque root.
+1 sections; last added 2026-11-24.
+Moved to → knowledge:concerns/transparent-modal-tap-through.md.

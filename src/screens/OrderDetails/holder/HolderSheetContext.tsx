@@ -6,10 +6,7 @@ export type HolderSheetContextValue = {
 
 export const HolderSheetContext = createContext<HolderSheetContextValue | null>(null);
 
-export function useHolderSheet(): HolderSheetContextValue {
-  const value = useContext(HolderSheetContext);
-  if (!value) {
-    throw new Error('useHolderSheet must be used inside HolderSheetProvider');
-  }
-  return value;
+/** Null where no HolderSheetProvider is mounted: a recipient's shared order (D16). */
+export function useHolderSheet(): HolderSheetContextValue | null {
+  return useContext(HolderSheetContext);
 }

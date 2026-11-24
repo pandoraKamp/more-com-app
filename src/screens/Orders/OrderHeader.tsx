@@ -11,7 +11,33 @@ import Divider from '@components/Divider';
 import { Theme } from '@theme';
 import { ORDER_STATUS } from '../../constants/orders';
 
-const OrderHeader = ({ id, status, tickets, icon, hasExtraIcon, extraInfo, extraIcon }) => {
+type OrderHeaderProps = {
+  id: string;
+  status?: string;
+  tickets?: number;
+  icon?: string;
+  hasExtraIcon?: boolean;
+  extraInfo?: number;
+  extraIcon?: string;
+  sharedBy?: string;
+};
+
+const SharedByPill = ({ name }: { name?: string }) => {
+  const t = useT();
+  if (name === undefined) return null;
+  return (
+    <>
+      <Spacer spacing={4} />
+      <View style={styles.sharedPill}>
+        <Text style={styles.sharedText} numberOfLines={1}>
+          {t('Shared by {name}', { name })}
+        </Text>
+      </View>
+    </>
+  );
+};
+
+const OrderHeader = ({ id, status, tickets, icon, hasExtraIcon, extraInfo, extraIcon, sharedBy }: OrderHeaderProps) => {
   const t = useT();
   const { fontScale } = useUserStore();
 
@@ -48,6 +74,7 @@ const OrderHeader = ({ id, status, tickets, icon, hasExtraIcon, extraInfo, extra
           <OrderStatus status={status} />
         )}
       </View>
+      <SharedByPill name={sharedBy} />
       {status === ORDER_STATUS.PENDING ? (
         <>
           <Spacer spacing={4} />
@@ -82,6 +109,21 @@ const styles = StyleSheet.create({
   label: {
     color: Theme.colors.purple[500],
     flexShrink: 0,
+  },
+  sharedPill: {
+    borderRadius: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    alignSelf: 'flex-start',
+    flexShrink: 1,
+    maxWidth: '100%',
+    backgroundColor: Theme.colors.oceanBlue[500],
+  },
+  sharedText: {
+    color: Theme.colors.darkBlue[900],
+    fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.caption,
+    flexShrink: 1,
   },
 });
 

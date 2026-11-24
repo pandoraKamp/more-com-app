@@ -13,10 +13,11 @@ import EventDetailsScreen from '@screens/Home/EventDetailsScreen';
 import ReservationScreen from '@screens/Reservation/ReservationScreen';
 import SmartCheckoutScreen from '@screens/SmartCheckout/SmartCheckoutScreen';
 import OrderDetailsScreen from '@screens/OrderDetails/OrderDetailsScreen';
+import SharedOrderScreen from '@screens/SharedOrder/SharedOrderScreen';
 
 //theme
 import { Theme } from '@theme';
-import { RESERVATION_ROUTES, ORDERS_ROUTES, COMMON_ROUTES } from '../constants/routes';
+import { RESERVATION_ROUTES, ORDERS_ROUTES, COMMON_ROUTES, SHARE_ROUTES } from '../constants/routes';
 
 const Stack = createNativeStackNavigator();
 
@@ -65,6 +66,11 @@ export default function OrdersStack() {
           animation: 'none',
           headerShown: false,
         }}
+      />
+      <Stack.Screen
+        name={SHARE_ROUTES.SHARED_ORDER}
+        component={SharedOrderScreen}
+        options={{ animation: 'none', headerShown: false }}
       />
     </AuthenticatedNavigator>
   );

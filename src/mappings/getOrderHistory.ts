@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 import { ORDER_STATUS, ORDER_TYPE } from '../constants/orders';
 import { EntertainmentOrder, EntertainmentOrderDTO, Entity, FerryOrder, FerryOrderDTO } from '../types/orders';
+import { getSharedShareId } from '../helpers/ticketShareRules';
 import { sortOrdersByEventDate } from '../utils/orderSortingHelpers';
 import { useUserStore } from '@store';
 
@@ -102,12 +103,14 @@ export const mapEntertainmentOrders = (
       if (!includeSeason && order.isSeasonTicket) return;
     }
 
-    // Create unique ID by prefixing with type to avoid conflicts
+    // A shared row is keyed by its shareId: the owner's row may carry the same orderId (D11)
+    const shareId = order.isShared === true ? getSharedShareId(order.orderDetailsPath) : null;
+    const key = shareId ? `shared:${shareId}` : order.orderId;
 
     finalOrders.byId = {
       ...finalOrders.byId,
 
-      [order.orderId]: {
+      [key]: {
         id: order.orderId,
         type: ORDER_TYPE.ENTERTAINMENT,
         status: getOrderStatus({
@@ -126,10 +129,12 @@ export const mapEntertainmentOrders = (
         eventDate: order.eventDate,
         venue: order.venue,
         isSeasonTicket: order.isSeasonTicket,
+        isShared: order.isShared === true,
+        sharedBy: order.sharedBy ?? '',
         orderHistoryPath: order.orderDetailsPath,
       },
     };
-    finalOrders.allIds = [...finalOrders.allIds, order.orderId];
+    finalOrders.allIds = [...finalOrders.allIds, key];
   });
   return finalOrders;
 };

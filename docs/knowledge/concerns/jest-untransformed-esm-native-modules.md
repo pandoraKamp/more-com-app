@@ -1,0 +1,6 @@
+# Jest untransformed esm native modules
+> The RN jest preset leaves ESM native packages untransformed; the @store barrel chain reaches them.
+
+## Jest does not transform react-native-config, Firebase or inappbrowser; mock them by specifier
+<!-- meta: status=current confidence=verified scope=testing last-verified=2026-11-23 -->
+`jest.config.js` is `preset: 'react-native'` only, and the preset's `transformIgnorePatterns` (`node_modules/react-native/jest-preset.js:25-27`) transforms only `react-native`, `jest-react-native`, `@react-native` and `@react-native-community` packages. `react-native-config` (`index.js` uses `import`), `@react-native-firebase/*` (`analytics` main is `dist/module/index.js`, `remote-config` `lib/index.js` uses `export default`) and `react-native-inappbrowser-reborn` ship ESM, so a test whose import chain reaches any of them dies with a SyntaxError. The usual chains: the `@store` barrel (`useAuthStore` → `@api` → `orders.ts` → `react-native-config`), and `src/helpers/analyticsHelper.ts:1`. Mock them by the specifier the source uses (`jest.mock('../src/store', …)`, as `__tests__/useAppLifecycle.test.tsx:20` does), and require Remote Config lazily with `.default()`.

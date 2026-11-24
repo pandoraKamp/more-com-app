@@ -12,9 +12,11 @@ import CarouselSkeleton from './CarouselSkeleton';
 import HolderSheetProvider from './holder/HolderSheetProvider';
 import { hasHolderPending } from './helpers/holderPending';
 import { CarouselIndexProvider, useCarouselAlignmentProvider } from './CarouselAlignmentContext';
+import { useShareStatusValue } from './sendTickets/useShareStatus';
 
 import { OrderTicket } from '../../types/orderDetails';
 import { ORDER_STATUS } from '../../constants/orderDetails';
+import { getOwnerLabel } from '../../helpers/ticketShareRules';
 
 const TicketCarousel = ({
   tickets,
@@ -23,17 +25,19 @@ const TicketCarousel = ({
 }: {
   tickets: OrderTicket[];
   isLoading: boolean;
-  onHolderSaved: () => void;
+  // Left out on a recipient's shared order: no holder sheet, so the lock shows without "Fill in details" (D16)
+  onHolderSaved?: () => void;
 }) => {
   const t = useT();
   const [currentTicket, setCurrentTicket] = React.useState(1);
   const isGov = useOrdersStore()?.orderDetails?.isGovWalletEnabled;
   const isIrisPending = useOrdersStore()?.orderDetails?.hasPendingServiceFeePayment;
   const barcodeType = useOrdersStore()?.orderDetails?.barcodeType;
+  const shareStatus = useShareStatusValue();
   // Everything TicketCard's layout depends on; when it changes, heights are re-measured from scratch
   const layoutKey = React.useMemo(
-    () => JSON.stringify([tickets, isGov, isIrisPending, barcodeType]),
-    [tickets, isGov, isIrisPending, barcodeType],
+    () => JSON.stringify([tickets, isGov, isIrisPending, barcodeType, shareStatus]),
+    [tickets, isGov, isIrisPending, barcodeType, shareStatus],
   );
   const { value, Provider } = useCarouselAlignmentProvider(layoutKey);
 
@@ -52,38 +56,42 @@ const TicketCarousel = ({
           ticket={ticket}
           hasBothCanceledAndActive={hasBothCanceledAndActive}
           hasBothGovAndNoGov={hasBothGovAndNoGov}
+          isHighlighted={getOwnerLabel(ticket, shareStatus)?.kind === 'accepted'}
         />
       </CarouselIndexProvider>
     );
   };
 
   // Not gated on isLoading: a refetch keeps the stored tickets, so the banner stays while a save refetches.
-  const banner = hasHolderPending(tickets) ? (
-    <View style={{ paddingHorizontal: 16, paddingBottom: 16 }}>
-      <WarningBanner
-        title={t('Your tickets are almost ready')}
-        text={t('Fill in the holder details and your tickets will be ready right away.')}
-      />
-    </View>
-  ) : null;
+  const banner =
+    onHolderSaved && hasHolderPending(tickets) ? (
+      <View style={{ paddingHorizontal: 16, paddingBottom: 16 }}>
+        <WarningBanner
+          title={t('Your tickets are almost ready')}
+          text={t('Fill in the holder details and your tickets will be ready right away.')}
+        />
+      </View>
+    ) : null;
+  const withHolderSheet = (children: React.ReactNode) =>
+    onHolderSaved ? <HolderSheetProvider onSaved={onHolderSaved}>{children}</HolderSheetProvider> : <>{children}</>;
 
   if (isLoading) {
-    return (
-      <HolderSheetProvider onSaved={onHolderSaved}>
+    return withHolderSheet(
+      <>
         {banner}
         <CarouselSkeleton />
-      </HolderSheetProvider>
+      </>,
     );
   }
 
   if (!tickets || tickets.length === 0) {
-    return <HolderSheetProvider onSaved={onHolderSaved}>{null}</HolderSheetProvider>;
+    return withHolderSheet(null);
   }
 
   const HeaderComponent = <TicketTitle totalTickets={tickets.length} currentTicket={currentTicket} />;
 
-  return (
-    <HolderSheetProvider onSaved={onHolderSaved}>
+  return withHolderSheet(
+    <>
       {banner}
       <Provider value={value}>
         <ItemCarousel
@@ -95,7 +103,7 @@ const TicketCarousel = ({
           onIndexChange={(index) => setCurrentTicket(index + 1)}
         />
       </Provider>
-    </HolderSheetProvider>
+    </>,
   );
 };
 

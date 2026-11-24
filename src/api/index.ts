@@ -29,6 +29,20 @@ import {
 } from './favourites';
 import { getReservation, finalizeReservation, getCountryCodes, getGsisCompany, deleteReservation } from './reservation';
 import { getTicketHolderForm, saveTicketHolder } from './ticketHolder';
+import {
+  ShareApiError,
+  getShareStatus,
+  createEmailShare,
+  createLinkShare,
+  cancelTicketShare,
+  getInvite,
+  acceptInvite,
+  getSharedOrder,
+  getSharedTickets,
+  getSharedGoogleWalletUrl,
+  getShareFileRequest,
+  forceShareTokenRefresh,
+} from './ticketShares';
 
 export {
   login,
@@ -75,4 +89,16 @@ export {
   deleteReservation,
   getTicketHolderForm,
   saveTicketHolder,
+  ShareApiError,
+  getShareStatus,
+  createEmailShare,
+  createLinkShare,
+  cancelTicketShare,
+  getInvite,
+  acceptInvite,
+  getSharedOrder,
+  getSharedTickets,
+  getSharedGoogleWalletUrl,
+  getShareFileRequest,
+  forceShareTokenRefresh,
 };

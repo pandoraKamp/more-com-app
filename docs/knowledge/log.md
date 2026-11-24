@@ -88,3 +88,9 @@ On a Galaxy A16 the Reservation's keyboard-aware scroll left the focused lowest 
 
 ## 2026-11-23 — decision
 Ticket holder after purchase shipped app-side: pending comes only from `holderDetailsMissing`, and PDFs, receipt and streaming code are gated on the client (→ knowledge:patterns/ticket-holder-after-purchase.md).
+
+## 2026-11-23 — correction
+Share-tickets planning corrected five claims in place: every httpClient verb double-sends on Android, the www bearer skip is dead code, BASE_URL_LOGIN is login.more.com, and tests number nine (→ knowledge:concerns/android-post-double-send.md).
+
+## 2026-11-23 — feature
+Share tickets built: owner Send tickets flow, recipient view, accept screen and `/share/<token>` links behind `share_tickets_enabled`; links stay blocked until bare more.com serves its association files (→ knowledge:patterns/share-tickets-client.md).

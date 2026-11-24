@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { ReactElement, useState } from 'react';
 import { useT } from '@transifex/react';
 import { StyleSheet, Text, Pressable } from 'react-native';
 
@@ -7,26 +7,40 @@ import { useOrdersStore } from '@store';
 import Spacer from '@components/Spacer';
 import ExportTickets from './ExportTickets';
 import { MoreIcons } from '@components/icons';
+import SendTicketsIcon from '@components/icons/SendTicketsIcon';
 import DrawerContent from './DrawerContent';
 import ReleaseSeat from './ReleaseSeat';
 import CancelTickets from './CancelTickets';
+import SendTicketsFlow from './sendTickets/SendTicketsFlow';
+import ManageOrderSkeleton from './sendTickets/ManageOrderSkeleton';
+import { useShareStatusLoading, useShareStatusValue } from './sendTickets/useShareStatus';
 
 import { Theme } from '@theme';
 import { ORDER_STATUS } from '../../constants/orderDetails';
 import { hasHolderPending, isHolderPending } from './helpers/holderPending';
+import { isShareTicketsEnabled } from '../../helpers/shareTicketsFlag';
+import { canOfferSendTickets } from '../../helpers/ticketShareRules';
 
 const MODES = {
   SHARE_TICKETS: 'share_tickets',
   SHARE_PRODUCTS: 'share_products',
+  SEND_TICKETS: 'send_tickets',
   CANCEL_TICKETS: 'cancel_tickets',
   RELEASE_SEAT: 'release_seat',
 } as const;
 
-const ManageOrderOption = ({ label, icon, onPress }: { label: string; icon: string; onPress: () => void }) => {
+interface ManageOrderOptionProps {
+  label: string;
+  // A MoreIcons glyph name, or an icon element the font lacks
+  icon: string | ReactElement;
+  onPress: () => void;
+}
+
+const ManageOrderOption = ({ label, icon, onPress }: ManageOrderOptionProps) => {
   return (
     <>
       <Pressable style={({ pressed }) => [styles.simpleRow, pressed && styles.pressed]} onPress={onPress}>
-        <MoreIcons name={icon} color={Theme.colors.darkBlue[900]} size={24} />
+        {typeof icon === 'string' ? <MoreIcons name={icon} color={Theme.colors.darkBlue[900]} size={24} /> : icon}
         <Spacer spacing={4} horizontal />
         <Text style={styles.normalText}>{label}</Text>
       </Pressable>
@@ -35,15 +49,37 @@ const ManageOrderOption = ({ label, icon, onPress }: { label: string; icon: stri
   );
 };
 
-/** Which options the Manage your order drawer offers; also tells the row that opens it whether it would be empty. */
-export const useManageOrderOptions = (): {
-  showShareTickets: boolean;
-  showShareProducts: boolean;
-  showReleaseSeat: boolean;
-} => {
+/** Send tickets is on offer while the flag is on and the share status allows it, guests included (D6). */
+const useCanSendTickets = (): boolean => {
+  const status = useShareStatusValue();
+  return isShareTicketsEnabled() && canOfferSendTickets(status);
+};
+
+const SendTicketsOption = ({ onSelect }: { onSelect: (mode: string) => void }) => {
+  const t = useT();
+  return (
+    <ManageOrderOption
+      label={t('Send tickets')}
+      icon={<SendTicketsIcon color={Theme.colors.darkBlue[900]} />}
+      onPress={() => onSelect(MODES.SEND_TICKETS)}
+    />
+  );
+};
+
+interface ManageOrderProps {
+  onClose: () => void;
+  // The owner row shows for Send tickets alone (D6)
+  shareOnly?: boolean;
+  // A recipient's shared order: the tickets PDF alone (D9)
+  shareId?: string;
+}
+
+/**
+ * Which owner rows the full menu offers, read from the order on screen; the Manage your order row also reads it, so
+ * it never opens an empty menu.
+ */
+export const useManageOrderRows = () => {
   const isCompleted = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.COMPLETED;
-  const isReleaseSeatAllowed = useOrdersStore()?.orderDetails?.isReleaseSeatAllowed ?? false;
-  const hasProducts = (useOrdersStore()?.orderDetails?.productsCount ?? 0) > 0;
   const hasTickets = (useOrdersStore()?.orderDetails?.ticketsCount ?? 0) > 0;
   const hasDelayedTicketDelivery =
     useOrdersStore((state) => state.orderTickets?.some((ticket) => !ticket.isDeliveryAllowed)) ?? false;
@@ -53,18 +89,54 @@ export const useManageOrderOptions = (): {
       !hasHolderPending(s.orderTickets) ||
       s.orderTickets.some((ticket) => !isHolderPending(ticket) && ticket.status !== ORDER_STATUS.CANCELLED),
   );
-
   return {
-    showShareTickets: isCompleted && !hasDelayedTicketDelivery && hasTickets && hasReadyTicket,
-    showShareProducts: hasProducts,
-    showReleaseSeat: isReleaseSeatAllowed,
+    hasReadyTicket,
+    showsShareTickets: isCompleted && !hasDelayedTicketDelivery && hasTickets && hasReadyTicket,
+    hasProducts: (useOrdersStore()?.orderDetails?.productsCount ?? 0) > 0,
+    isReleaseSeatAllowed: useOrdersStore()?.orderDetails?.isReleaseSeatAllowed ?? false,
+    canSendTickets: useCanSendTickets(),
   };
 };
 
-const ManageOrder = ({ onClose }: { onClose: () => void }) => {
+interface ManageOrderMenuProps {
+  shareOnly: boolean;
+  shareId?: string;
+  ticketsTitle: string;
+  productsTitle: string;
+  onSelect: (mode: string) => void;
+}
+
+const ManageOrderMenu = ({ shareOnly, shareId, ticketsTitle, productsTitle, onSelect }: ManageOrderMenuProps) => {
   const t = useT();
-  const { showShareTickets, showShareProducts, showReleaseSeat } = useManageOrderOptions();
-  const canCancel = useOrdersStore()?.orderDetails?.allowCancel ?? false;
+  const { showsShareTickets, hasProducts, isReleaseSeatAllowed, canSendTickets } = useManageOrderRows();
+  const isStatusLoading = useShareStatusLoading();
+  const isFullMenu = !shareOnly && !shareId;
+
+  if (isFullMenu && isStatusLoading) {
+    // The rows the menu shows once loaded, plus Send tickets
+    return (
+      <ManageOrderSkeleton rows={[showsShareTickets, hasProducts, isReleaseSeatAllowed].filter(Boolean).length + 1} />
+    );
+  }
+  return (
+    <DrawerContent title={t('Manage your order')}>
+      {shareId || (isFullMenu && showsShareTickets) ? (
+        <ManageOrderOption label={ticketsTitle} icon={'export'} onPress={() => onSelect(MODES.SHARE_TICKETS)} />
+      ) : null}
+      {shareOnly || (isFullMenu && canSendTickets) ? <SendTicketsOption onSelect={onSelect} /> : null}
+      {isFullMenu && hasProducts ? (
+        <ManageOrderOption label={productsTitle} icon={'export'} onPress={() => onSelect(MODES.SHARE_PRODUCTS)} />
+      ) : null}
+      {/* A "Cancel tickets" row (MODES.CANCEL_TICKETS, icon 'x-circle', when orderDetails.allowCancel) is switched off. */}
+      {isFullMenu && isReleaseSeatAllowed ? (
+        <ManageOrderOption label={t('Release seat')} icon={'release'} onPress={() => onSelect(MODES.RELEASE_SEAT)} />
+      ) : null}
+    </DrawerContent>
+  );
+};
+
+const ManageOrder = ({ onClose, shareOnly = false, shareId }: ManageOrderProps) => {
+  const t = useT();
   const productsCount = useOrdersStore()?.orderDetails?.productsCount ?? 0;
   const ticketsCount = useOrdersStore()?.orderDetails?.ticketsCount ?? 0;
   const [selectedMode, setSelectedMode] = useState<string | null>(null);
@@ -78,40 +150,23 @@ const ManageOrder = ({ onClose }: { onClose: () => void }) => {
   const productsTitle = productsCount > 1 ? t('Share products separately') : t('Share product');
 
   return !selectedMode ? (
-    <DrawerContent title={t('Manage your order')}>
-      {showShareTickets ? (
-        <ManageOrderOption label={ticketsTitle} icon={'export'} onPress={() => setSelectedMode(MODES.SHARE_TICKETS)} />
-      ) : null}
-      {showShareProducts ? (
-        <ManageOrderOption
-          label={productsTitle}
-          icon={'export'}
-          onPress={() => setSelectedMode(MODES.SHARE_PRODUCTS)}
-        />
-      ) : null}
-      {/* {canCancel ? (
-        <ManageOrderOption
-          label={t('Cancel tickets')}
-          icon={'x-circle'}
-          onPress={() => setSelectedMode(MODES.CANCEL_TICKETS)}
-        />
-      ) : null} */}
-      {showReleaseSeat ? (
-        <ManageOrderOption
-          label={t('Release seat')}
-          icon={'release'}
-          onPress={() => setSelectedMode(MODES.RELEASE_SEAT)}
-        />
-      ) : null}
-    </DrawerContent>
+    <ManageOrderMenu
+      shareOnly={shareOnly}
+      shareId={shareId}
+      ticketsTitle={ticketsTitle}
+      productsTitle={productsTitle}
+      onSelect={setSelectedMode}
+    />
   ) : selectedMode === MODES.SHARE_TICKETS ? (
-    <ExportTickets mode={'tickets'} title={ticketsTitle} onClose={onClose} />
+    <ExportTickets mode={'tickets'} title={ticketsTitle} onClose={onClose} shareId={shareId} />
   ) : selectedMode === MODES.SHARE_PRODUCTS ? (
     <ExportTickets mode={'products'} title={productsTitle} onClose={onClose} />
+  ) : selectedMode === MODES.SEND_TICKETS ? (
+    <SendTicketsFlow onClose={onClose} />
   ) : selectedMode === MODES.CANCEL_TICKETS ? (
-    <CancelTickets onClose={onClose}/>
+    <CancelTickets onClose={onClose} />
   ) : selectedMode === MODES.RELEASE_SEAT ? (
-    <ReleaseSeat onClose={onClose}/>
+    <ReleaseSeat onClose={onClose} />
   ) : null;
 };
 

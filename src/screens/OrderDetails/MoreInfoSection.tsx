@@ -16,11 +16,12 @@ import { useOrdersStore, useUserStore } from '@store';
 import Billing from './Billing';
 import Organiser from './Organiser';
 import Spacer from '@components/Spacer';
-import ManageOrder, { useManageOrderOptions } from './ManageOrder';
+import ManageOrder, { useManageOrderRows } from './ManageOrder';
 import Divider from '@components/Divider';
 import { MoreIcons } from '@components/icons';
 import UsefulInformation from './UsefulInformation';
 import CancellationPolicy from './CancellationPolicy';
+import { useShareStatus } from './sendTickets/useShareStatus';
 
 import { Theme } from '@theme';
 import { ORDER_STATUS } from '../../constants/orderDetails';
@@ -94,7 +95,32 @@ const ReservationDateTime = ({ isLoading }: { isLoading: boolean }) => {
   );
 };
 
-const MoreOptionsSection = ({ isLoading, contentId }: { isLoading: boolean; contentId: string }) => {
+interface MoreOptionsSectionProps {
+  isLoading: boolean;
+  contentId?: string;
+  // Set on a recipient's shared order: no Billing, Organiser or share status (D8, D9)
+  shareId?: string;
+}
+
+/**
+ * The owner row shows under the order conditions, or for Send tickets alone (shareOnly, D6). The recipient row needs
+ * at least one ticket, every one deliverable (D9). While a holder is pending, neither row opens an empty menu: the
+ * owner needs one row still on offer, the recipient one ready ticket for the PDF (D16).
+ */
+const useManageRow = (shareId: string | undefined): { showManage: boolean; shareOnly: boolean } => {
+  const { hasReadyTicket, showsShareTickets, hasProducts, isReleaseSeatAllowed, canSendTickets } = useManageOrderRows();
+  const status = useOrdersStore((state) => state.orderDetails?.status);
+  const tickets = useOrdersStore((state) => state.orderTickets) ?? [];
+  const allDeliverable = tickets.every((ticket) => ticket.isDeliveryAllowed);
+  if (shareId) return { showManage: tickets.length > 0 && allDeliverable && hasReadyTicket, shareOnly: false };
+  const isOrderOpen =
+    status !== ORDER_STATUS.CANCELLED && status !== ORDER_STATUS.PENDING && status !== ORDER_STATUS.IN_PROGRESS;
+  const hasOwnerOption = !hasHolderPending(tickets) || showsShareTickets || hasProducts || isReleaseSeatAllowed;
+  const ownerRow = isOrderOpen && allDeliverable && hasOwnerOption;
+  return { showManage: ownerRow || canSendTickets, shareOnly: !ownerRow && canSendTickets };
+};
+
+const MoreOptionsSection = ({ isLoading, contentId, shareId }: MoreOptionsSectionProps) => {
   const t = useT();
   const isPending = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.PENDING;
   const inProgress = useOrdersStore()?.orderDetails?.status === ORDER_STATUS.IN_PROGRESS;
@@ -102,8 +128,8 @@ const MoreOptionsSection = ({ isLoading, contentId }: { isLoading: boolean; cont
   const hasCancelledTickets = useOrdersStore((state) =>
     state.orderTickets?.every((ticket) => ticket.status === ORDER_STATUS.CANCELLED),
   );
-  const hasDelayedTicketDelivery =
-    useOrdersStore((state) => state.orderTickets?.some((ticket) => !ticket.isDeliveryAllowed)) ?? false;
+  const { showManage, shareOnly } = useManageRow(shareId);
+  useShareStatus(contentId, !shareId && !isLoading);
   const { height: screenHeight } = useWindowDimensions();
   const actionSheetRef = useRef<BottomSheetModalMethods>(null);
   const [currentSelected, setCurrentSelected] = useState<MoreInfoOptions | null>(null);
@@ -133,8 +159,6 @@ const MoreOptionsSection = ({ isLoading, contentId }: { isLoading: boolean; cont
     actionSheetRef.current?.present();
   };
 
-  const { showShareTickets, showShareProducts, showReleaseSeat } = useManageOrderOptions();
-  const holderPending = useOrdersStore((s) => hasHolderPending(s.orderTickets));
   const onPressManageOrder = () => openDrawer(MoreInfoOptions.Manage);
   const onPressCancelOrder = () => openDrawer(MoreInfoOptions.Cancel);
   const onPressInfo = () => openDrawer(MoreInfoOptions.Info);
@@ -157,19 +181,15 @@ const MoreOptionsSection = ({ isLoading, contentId }: { isLoading: boolean; cont
 
   return (
     <View style={styles.container}>
-      {!isCancelled &&
-      !isPending &&
-      !inProgress &&
-      !hasDelayedTicketDelivery &&
-      (!holderPending || showShareTickets || showShareProducts || showReleaseSeat) ? (
+      {showManage ? (
         <MoreOptionsPressable label={t('Manage your order')} onPress={onPressManageOrder} />
       ) : null}
       <MoreOptionsPressable label={t('Ticket cancellation and change policy')} onPress={onPressCancelOrder} />
       <MoreOptionsPressable label={t('Useful information')} onPress={onPressInfo} />
-      {!isPending && !inProgress && !isCancelled && !hasCancelledTickets ? (
+      {!shareId && !isPending && !inProgress && !isCancelled && !hasCancelledTickets ? (
         <MoreOptionsPressable label={t('Billing')} onPress={onPressBilling} />
       ) : null}
-      <MoreOptionsPressable label={t('Organiser')} onPress={onPressOrganiser} />
+      {!shareId ? <MoreOptionsPressable label={t('Organiser')} onPress={onPressOrganiser} /> : null}
       <Spacer spacing={12} />
       <ReservationDateTime isLoading={isLoading} />
       <BottomSheetModal
@@ -193,11 +213,13 @@ const MoreOptionsSection = ({ isLoading, contentId }: { isLoading: boolean; cont
           onContentSizeChange={(_w, h) => setScrollEnabled(h > screenHeight)}
           contentContainerStyle={styles.actionSheetContainer}
         >
-          {currentSelected === MoreInfoOptions.Manage ? <ManageOrder onClose={handleCloseDrawer} /> : null}
+          {currentSelected === MoreInfoOptions.Manage ? (
+            <ManageOrder onClose={handleCloseDrawer} shareOnly={shareOnly} shareId={shareId} />
+          ) : null}
           {currentSelected === MoreInfoOptions.Cancel ? <CancellationPolicy /> : null}
           {currentSelected === MoreInfoOptions.Info ? <UsefulInformation onClose={handleCloseDrawer} /> : null}
           {currentSelected === MoreInfoOptions.Billing ? (
-            <Billing contentId={contentId} onClose={handleCloseDrawer} />
+            <Billing contentId={contentId ?? ''} onClose={handleCloseDrawer} />
           ) : null}
           {currentSelected === MoreInfoOptions.Organiser ? <Organiser onClose={handleCloseDrawer} /> : null}
         </BottomSheetScrollView>

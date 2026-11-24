@@ -10,10 +10,13 @@ import { useHolderSheet } from './HolderSheetContext';
 import { Theme } from '@theme';
 import { OrderTicket } from '../../../types/orderDetails';
 
-/** Replaces the barcode area of a ticket whose holder details are still missing (Figma I9127:21374;3643:1284). */
+/**
+ * Replaces the barcode area of a ticket whose holder details are still missing (Figma I9127:21374;3643:1284). A
+ * recipient's shared order mounts no holder sheet, so it shows the lock without "Fill in details" (D16).
+ */
 const HolderLockedBox = ({ ticket }: { ticket: OrderTicket }) => {
   const t = useT();
-  const { openHolderSheet } = useHolderSheet();
+  const holderSheet = useHolderSheet();
 
   return (
     <View>
@@ -29,15 +32,19 @@ const HolderLockedBox = ({ ticket }: { ticket: OrderTicket }) => {
         <Spacer spacing={8} />
         <Text style={styles.text}>{t('Available once the holder details are filled in.')}</Text>
       </View>
-      <Spacer spacing={8} />
-      <Spacer spacing={1} />
-      <View style={styles.buttonContainer}>
-        <PrimaryButton
-          primaryLabel={t('Fill in details')}
-          onPress={() => openHolderSheet(ticket.contentId, ticket.id)}
-          containerStyle={styles.button}
-        />
-      </View>
+      {holderSheet ? (
+        <>
+          <Spacer spacing={8} />
+          <Spacer spacing={1} />
+          <View style={styles.buttonContainer}>
+            <PrimaryButton
+              primaryLabel={t('Fill in details')}
+              onPress={() => holderSheet.openHolderSheet(ticket.contentId, ticket.id)}
+              containerStyle={styles.button}
+            />
+          </View>
+        </>
+      ) : null}
     </View>
   );
 };
