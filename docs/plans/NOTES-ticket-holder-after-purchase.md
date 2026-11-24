@@ -217,3 +217,29 @@ Verdict: NOT READY (pressure, 2026-11-23, plan bb77a09b1385)
   and S1 brief still carry the wrapper; they change only after the owner answers the new Decide item.
 - **Deferral folded (2026-11-23):** the owner deferred the Android fix; page Risks line rewritten (still two lines), A3
   and S1 Constraints adjusted, Out of scope gained a line. Metro stopped and the device's port forward removed.
+
+## Production re-run on the merged build (2026-11-24)
+These are not step 7 results: step 7 still waits for www with holder support. This run checks the merged
+`release/1.6.0` (`7f14b02d`, share tickets included) on production, where www is not deployed.
+- **Setup:** Galaxy A16 `RFGL517Q14Y`, debug APK `d16f46fc` (native code identical to `7f14b02d`), with Metro JS.
+  Account A.
+- **A4 PASS on the merged build:**
+  - Order 4846270765 tickets view matches `before-order-1-tickets.png` pixel for pixel. `imgdiff.py`: 0.0489%, only
+    the translucent system nav bar at y 2249-2295.
+  - Its Manage sheet shows "Share ticket" only.
+  - Order 5360064751 (2 tickets, holders saved on dev): both cards show the holder name, QR and both wallet buttons.
+    No holder tag, lock, banner or share label. Manage: "Share tickets separately". Billing: "Download receipts".
+- **Reservation on production (Kiosk Test, 1 ticket, reservation `06ab634a-…`, left to expire unpaid):**
+  - Play 131952 carries `ticket-person-after-purchase=true` in the production DB since the dev run. Production www does
+    not read it yet.
+  - So the app shows the holder fields (Όνομα, Επίθετο, a checkbox, required Email) and no "Pay now, add details
+    later" box. This is the A1 "non-flagged holder play still asks for holders" path.
+  - Pay now with an empty Email shows "This field is required." and the Terms error, and sends no request.
+  - With the Email filled, `POST _api/reservations/{id}/finalize` → 200, and the Viva payment page (€1,00) opens.
+    Payment was not made.
+  - The existing checkout step also sent `PUT login.more.com/api/Users`. It rewrites the profile with its stored values
+    (`ReservationPaymentMethods.tsx:122-149`, `shouldUpdateMobile`). This is pre-existing, not this feature.
+- **Observation for the owner:** the play's checkbox holder field shows the label `?????` in the app. Likely a
+  non-Unicode label on the attribute (set up on dev). The JSON body was not logged, so the label source is unverified.
+- **Not runnable until www is deployed:** A1 box, A2, A3, the merge-seam checks (recipient lock, share label over the
+  holder tag), and the PDF filename check.

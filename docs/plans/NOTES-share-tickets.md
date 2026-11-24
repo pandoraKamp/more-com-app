@@ -376,3 +376,30 @@ The Send tickets icon is the Figma node `9127:16899` ("paper-plane-svgrepo-com 1
   - Debug-build OkHttp logging prints the `x-share-token` header. This is expected for debug builds; P11 checks a release logcat.
 - Blocks 1-5 green again after the fix; `shareStatusLoading` passes 3/3.
 - Build: a worktree has no `android/gradle.properties` (gitignored). The first `assembleDebug` failed on `hermesEnabled`. After copying the file from the main checkout, the build passed in 19 min 41 s.
+
+## Production re-run on the merged build (2026-11-24)
+- **Setup:**
+  - Galaxy A16 `RFGL517Q14Y`, the installed `d16f46fc` debug APK. Its native code equals `release/1.6.0` (`git diff d16f46fc 7f14b02d -- android ios package.json yarn.lock patches` is empty), so Metro served `7f14b02d` JS.
+  - Production. Order Service with `includeShared` and the CRM are deployed there; www is not.
+  - Accounts: the owner's test accounts A (owns the Kiosk Test orders), B (the dev run's share recipient) and C.
+    Random 64-hex token.
+- **Order list (Order Service, newly live):**
+  - A: `GET login.more.com/api/Orders/Orders/v2/page?…&includeShared=true` → 200 for Active (5707 B, ~1.2 s) and Past (8456 B, ~0.5 s). Same owned rows, no "Shared by" row.
+  - B: 200, two owned orders, no "Shared by" row. Expected: the dev run's two email shares to B (order 5360064751) were never accepted, so no row is due yet.
+  - C: no mobile number, so the list shows "Mobile number missing" and makes no call (the known limit in Out of scope).
+  - The shared-row display and the recipient view still wait for an accepted share, which needs www.
+- **Owner Order Details (A, 5360064751 and 4846270765):** production www now answers `GET _api/ticket-shares/order/{contentId}` with **500, empty body** (yesterday it reset the stream). `ticket_share_failed {status: 500, error_code: null}` is logged. No share labels. Manage shows only "Share tickets separately" / "Share ticket". Billing shows the receipt download.
+- **V2 PASS:**
+  - Cold link: the accept screen opens over Home, then shows the error state (`invite/current` → 500). Try again sends one more `invite/current`.
+  - Back to homepage lands on Home with no API request.
+  - Warm link: the error state again. Three taps on blank space stay on the page (the tap-through fix holds).
+  - Hardware Back: Home keeps its scroll position, with no API request. The only request is the Discover video reloading from Metro, a debug-only local asset.
+- **V3 PASS:** warm `https://more.com/en/share/<hex>` gives a screen pixel-identical to V2's error state.
+- **V1 PASS** (local `share_tickets_enabled: false` default, reverted, tree clean after):
+  - Both `v2/page` calls omit `includeShared`.
+  - Order Details plus Manage make zero `ticket-shares` calls, and Manage has no Send tickets.
+  - A warm link opens `CustomTabActivity` in the app's task via `ChromeTabsManagerActivity`, with no `invite/current` call.
+- **Defect, reproduced 4/4 and diagnosed:**
+  - The stray `invite/current` "seen once" in the Phase 2 run is deterministic. After a warm link and hardware Back, the first Orders-tab press re-mounts a hidden accept screen in HomeStack, which re-sends the stale token.
+  - Hardware Back from Orders then shows the accept screen again.
+  - → knowledge:concerns/orders-tab-reset-replays-share-link.md (cause, evidence, fix candidates). Not fixed; the owner decides.
