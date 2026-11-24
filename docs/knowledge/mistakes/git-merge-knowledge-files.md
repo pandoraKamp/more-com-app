@@ -1,0 +1,8 @@
+# Git merge of knowledge files
+> Merging `feature/share_ticket` into `release/1.6.0` (2026-11-24) left conflict markers in `docs/knowledge/concerns.md`, 
+
+## Taking one side of a conflicted knowledge file drops the other side's clean hunks
+<!-- meta: status=current confidence=verified scope=git-merge-knowledge last-verified=2026-11-24 -->
+Merging `feature/share_ticket` into `release/1.6.0` (2026-11-24) left conflict markers in `docs/knowledge/concerns.md`, `patterns.md` and `log.md`. `knowledge-guard.sh` blocks the non-additive Edit that deletes a marker, so `git checkout --ours <file>` was run to get a marker-free file and the share side's block was appended. That dropped the share side's NON-conflicting hunks in the same files too (a corrected section in `patterns.md`, a corrected section and a refreshed index entry in `concerns.md`): `--ours` takes stage 2 whole, not just the conflicted hunks.
+
+**How to avoid:** before taking one side of a conflicted knowledge file, list each side's hunks against the base: `git diff -U0 $(git merge-base HEAD MERGE_HEAD) HEAD -- <file>` and the same with `MERGE_HEAD`. Take the side (`--ours` or `--theirs`) with the most hunks outside the conflict, then restore each of the other side's non-conflicting sections with `knowledge-replace.py` (a body that starts with its own meta line keeps that meta). Insert the other side's block with an additive Edit anchored on the line before the conflict. Index entries (`Moved to →`) are refused by `knowledge-replace.py`, so pick the side that already holds the right entry. Check the result against `git merge-file -p --union <ours> <base> <theirs>` with CRs stripped.

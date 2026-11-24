@@ -70,9 +70,9 @@ useLeaveToHomeTab + buildLeaveToHomeState close a screen and land on Home withou
 Moved to → knowledge:patterns/leave-to-home-tab.md.
 
 ## Ticket holder after purchase
-<!-- meta: status=current confidence=verified scope=ticket-holder-after-purchase last-verified=2026-11-23 -->
+<!-- meta: status=current confidence=verified scope=ticket-holder-after-purchase last-verified=2026-11-24 -->
 A ticket is pending only when the server sends `holderDetailsMissing === true` (`isHolderPending`, `src/screens/OrderDet
-1 sections; last added 2026-11-23.
+2 sections; last added 2026-11-24.
 Moved to → knowledge:patterns/ticket-holder-after-purchase.md.
 
 ## Share tickets client and token

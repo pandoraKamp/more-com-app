@@ -288,9 +288,9 @@ Gorhom ignores the keyboard for plain TextInput and Android uses adjustNothing; 
 Moved to → knowledge:concerns/gorhom-sheet-keyboard-and-footer.md.
 
 ## Order details size
-<!-- meta: status=current confidence=verified scope=order-details-size last-verified=2026-11-23 -->
-`src/screens/OrderDetails/OrderDetailsScreen.tsx` is 421 lines, over the 400-line file cap; the ticket-holder plan chang
-1 sections; last added 2026-11-23.
+<!-- meta: status=current confidence=verified scope=order-details-size last-verified=2026-11-24 -->
+`src/screens/OrderDetails/OrderDetailsScreen.tsx` is 428 lines, over the 400-line file cap; TicketCard (183) and TicketCarousel (88) are over the 50-line function cap.
+1 sections; last added 2026-11-24.
 Moved to → knowledge:concerns/order-details-size.md.
 
 ## Holder sheet reservation store
@@ -376,3 +376,9 @@ Moved to → knowledge:concerns/worktree-missing-gradle-properties.md.
 Android gesture handler only hit-tests ViewGroups that have a background; give transparent-modal pages an opaque root.
 1 sections; last added 2026-11-24.
 Moved to → knowledge:concerns/transparent-modal-tap-through.md.
+
+## Order details stale writes
+<!-- meta: status=current confidence=verified scope=order-details-stale-writes last-verified=2026-11-24 -->
+In `src/screens/OrderDetails/OrderDetailsScreen.tsx`, the details, tickets, status and event-properties mutations drop a
+1 sections; last added 2026-11-24.
+Moved to → knowledge:concerns/order-details-stale-writes.md.

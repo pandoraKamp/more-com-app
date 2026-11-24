@@ -94,3 +94,6 @@ Share-tickets planning corrected five claims in place: every httpClient verb dou
 
 ## 2026-11-23 — feature
 Share tickets built: owner Send tickets flow, recipient view, accept screen and `/share/<token>` links behind `share_tickets_enabled`; links stay blocked until bare more.com serves its association files (→ knowledge:patterns/share-tickets-client.md).
+
+## 2026-11-24 — decision
+`feature/share_ticket` merged into `release/1.6.0` with the D16 holder seam: share label over holder tag, recipients get the lock without the sheet, locked tickets out of PDFs but sendable (→ knowledge:patterns/ticket-holder-after-purchase.md#share-tickets-merge-seam-d16).

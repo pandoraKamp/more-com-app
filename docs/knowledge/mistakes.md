@@ -34,3 +34,9 @@ Moved to → knowledge:mistakes/tab-press-resets-confound-probes.md.
 **What happened.** `docs/plans/PLAN-fix-offline-cold-start.md` blamed Android's offline white screen only on the Lottie 
 1 sections; last added 2026-11-13.
 Moved to → knowledge:mistakes/white-screen-diagnosis.md.
+
+## Git merge of knowledge files
+<!-- meta: status=current confidence=verified scope=git-merge-knowledge-files last-verified=2026-11-24 -->
+Merging `feature/share_ticket` into `release/1.6.0` (2026-11-24) left conflict markers in `docs/knowledge/concerns.md`, 
+1 sections; last added 2026-11-24.
+Moved to → knowledge:mistakes/git-merge-knowledge-files.md.
