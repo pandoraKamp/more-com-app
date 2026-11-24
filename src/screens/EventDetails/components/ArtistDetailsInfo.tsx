@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { MappedArtist, MappedArtistEventGroup } from '../../../mappings/getArtistDetails';
+import type { MappedEventMedia } from '../../../types/eventDetails';
 
 import Spacer from '@components/Spacer';
 import ArtistBlurredBanner from './ArtistBlurredBanner';
@@ -11,12 +12,14 @@ import ArtistUpcomingEvents from './ArtistUpcomingEvents';
 import ArtistSpotifyEmbed from './ArtistSpotifyEmbed';
 import ArtistSocialLinks from './ArtistSocialLinks';
 import ArtistDescription from './ArtistDescription';
+import MediaSection from './MediaSection';
 
 import { Theme } from '@theme';
 
 type Props = {
   artist: MappedArtist;
   eventGroups: MappedArtistEventGroup[];
+  media: MappedEventMedia | null;
   bannerImageUrl: string | null;
   bannerHeight: number;
   isDarkImage: boolean;
@@ -27,6 +30,7 @@ type Props = {
 const ArtistDetailsInfo: React.FC<Props> = ({
   artist,
   eventGroups,
+  media,
   bannerImageUrl,
   bannerHeight,
   isDarkImage,
@@ -54,6 +58,7 @@ const ArtistDetailsInfo: React.FC<Props> = ({
         {!!artist.spotifyId && <ArtistSpotifyEmbed spotifyId={artist.spotifyId} />}
         <ArtistSocialLinks social={artist.social} />
         {!!artist.description && <ArtistDescription description={artist.description} />}
+        <MediaSection media={media} includeVideos />
       </View>
     </>
   );

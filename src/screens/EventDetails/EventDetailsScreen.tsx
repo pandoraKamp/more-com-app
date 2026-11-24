@@ -47,7 +47,12 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   // Only events can be favourited, and only when they're in the loaded events list.
   const canFavorite = !isArtist && eventId != null;
   const media = useEventDetailsStore((s) => s.media);
-  const { loading: artistLoading, artist, eventGroups } = useArtistDetailsData(isArtist ? artistNodeId : null);
+  const {
+    loading: artistLoading,
+    artist,
+    eventGroups,
+    media: artistMedia,
+  } = useArtistDetailsData(isArtist ? artistNodeId : null);
 
   const setActivatedCoupon = useReservationStore((s) => s.setActivatedCoupon);
   useEffect(
@@ -118,6 +123,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
                 <ArtistDetailsInfo
                   artist={artist}
                   eventGroups={eventGroups}
+                  media={artistMedia}
                   bannerImageUrl={bannerImageUrl}
                   bannerHeight={bannerHeight}
                   isDarkImage={isDarkImage}

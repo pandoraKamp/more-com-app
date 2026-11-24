@@ -15,18 +15,34 @@ import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
 import { COMMON_ROUTES } from '../../../constants/routes';
+import type { MappedEventMedia } from '../../../types/eventDetails';
+import MediaTile, { MediaTileItem } from './MediaTile';
 
-const imageUrl = (url: string) => `${Config.BASE_URL_HOME}${url}`;
+const imageUrl = (url: string) => (/^https?:\/\//.test(url) ? url : `${Config.BASE_URL_HOME}${url}`);
 
-const MediaSection = () => {
+type MediaSectionProps = {
+  /** Media to show instead of the current event's (e.g. on the artist page). */
+  media?: MappedEventMedia | null;
+  /** Also show YouTube thumbnails (first in the collage); tapping one opens the video. */
+  includeVideos?: boolean;
+};
+
+const MediaSection = ({ media: mediaProp, includeVideos = false }: MediaSectionProps) => {
   const t = useT();
   const navigation = useNavigation<any>();
   const { top } = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const media = useEventDetailsStore((state) => state.media);
+  const eventMedia = useEventDetailsStore((state) => state.media);
+  const media = mediaProp !== undefined ? mediaProp : eventMedia;
   const [galleryIndex, setGalleryIndex] = useState<number | null>(null);
 
-  if (!media || media.images.length === 0) {
+  const videoTiles: MediaTileItem[] = includeVideos
+    ? (media?.videos ?? []).filter((v) => !!v.thumbnailUrl).map((v) => ({ uri: v.thumbnailUrl, videoUrl: v.url }))
+    : [];
+  const imageTiles: MediaTileItem[] = (media?.images ?? []).map((img) => ({ uri: imageUrl(img.url) }));
+  const tiles = [...videoTiles, ...imageTiles];
+
+  if (!media || tiles.length === 0) {
     return null;
   }
 
@@ -36,7 +52,8 @@ const MediaSection = () => {
     if (isSingleImage) {
       setGalleryIndex(0);
     } else {
-      navigation.navigate(COMMON_ROUTES.EVENT_MEDIA);
+      // Pass explicit media along so the gallery doesn't fall back to the event's
+      navigation.navigate(COMMON_ROUTES.EVENT_MEDIA, mediaProp !== undefined ? { media: mediaProp } : undefined);
     }
   };
 
@@ -44,28 +61,31 @@ const MediaSection = () => {
     <View>
       <Spacer spacing={24} />
       <Text style={styles.title} numberOfLines={3}>
-        {t('Photos')}
+        {videoTiles.length > 0 ? t('Media') : t('Photos')}
       </Text>
       <Spacer spacing={12} />
-      {media.images.length === 1 ? (
-        <FastImage source={{ uri: imageUrl(media.images[0].url) }} style={styles.image} />
-      ) : media.images.length === 2 ? (
+      {tiles.length === 1 ? (
+        <MediaTile item={tiles[0]} style={styles.image} />
+      ) : tiles.length === 2 ? (
         <View style={styles.imageContainer}>
-          <FastImage source={{ uri: imageUrl(media.images[0].url) }} style={styles.halfImage} />
-          <FastImage source={{ uri: imageUrl(media.images[1].url) }} style={styles.halfImage} />
+          <MediaTile item={tiles[0]} style={styles.halfImage} />
+          <MediaTile item={tiles[1]} style={styles.halfImage} />
         </View>
       ) : (
         <View style={styles.imageContainer}>
-          <FastImage source={{ uri: imageUrl(media.images[0].url) }} style={styles.mainImage} />
+          <MediaTile item={tiles[0]} style={styles.mainImage} />
           <View style={styles.quarterImageContainer}>
-            <FastImage source={{ uri: imageUrl(media.images[1].url) }} style={styles.quarterImage} />
-            <FastImage source={{ uri: imageUrl(media.images[2].url) }} style={styles.quarterImage} />
+            <MediaTile item={tiles[1]} style={styles.quarterImage} />
+            <MediaTile item={tiles[2]} style={styles.quarterImage} />
           </View>
         </View>
       )}
-      <Pressable style={styles.pressable} onPress={handleShowImages}>
-        <MoreIcons name={'show_images'} size={17} />
-      </Pressable>
+      {/* The gallery only lists photos */}
+      {media.images.length > 0 ? (
+        <Pressable style={styles.pressable} onPress={handleShowImages}>
+          <MoreIcons name={'show_images'} size={17} />
+        </Pressable>
+      ) : null}
     </View>
   );
 };

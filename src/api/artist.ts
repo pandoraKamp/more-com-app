@@ -36,10 +36,13 @@ export const fetchArtistDetails = async (nodeId: number, culture: string): Promi
   return response.data;
 };
 
-export const fetchArtistEventGroups = async (
-  nodeId: number,
-  culture: string,
-): Promise<ArtistEventGroupResponse[]> => {
+/** Mixed list of YouTube URLs and relative image paths (e.g. "/getattachment/.../image.jpg"). */
+export const fetchArtistMedia = async (nodeId: number, culture: string): Promise<string[]> => {
+  const response = await httpClient.get(`${BASE}/_api/artists/${nodeId}/media`, { params: { culture } });
+  return response.data;
+};
+
+export const fetchArtistEventGroups = async (nodeId: number, culture: string): Promise<ArtistEventGroupResponse[]> => {
   const response = await httpClient.get(`${BASE}/_api/artists/${nodeId}/eventgroups`, { params: { culture } });
   return response.data;
 };

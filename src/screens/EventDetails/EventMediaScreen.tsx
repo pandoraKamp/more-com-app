@@ -9,6 +9,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Zoomable } from '@likashefqet/react-native-image-zoom';
 
 import { useEventDetailsStore } from '@store';
+import type { MappedEventMedia } from '../../types/eventDetails';
 
 import { Theme } from '@theme';
 import { MoreIcons } from '@components/icons';
@@ -59,12 +60,14 @@ const buildRows = (images: { url: string }[], onPress: (index: number) => void) 
   return rows;
 };
 
-const EventMediaScreen = () => {
+const EventMediaScreen = ({ route }: any) => {
   const t = useT();
   const navigation = useNavigation<any>();
   const { top } = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const media = useEventDetailsStore((state) => state.media);
+  const eventMedia = useEventDetailsStore((state) => state.media);
+  // Artist page passes its own media; otherwise show the current event's
+  const media: MappedEventMedia | null = route?.params?.media ?? eventMedia;
   const [galleryIndex, setGalleryIndex] = useState<number | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [containerHeight, setContainerHeight] = useState(0);
@@ -111,12 +114,13 @@ const EventMediaScreen = () => {
               pagingEnabled
               showsHorizontalScrollIndicator={false}
               style={{ flex: 1 }}
-              onMomentumScrollEnd={(e) =>
-                setCurrentPage(Math.round(e.nativeEvent.contentOffset.x / width))
-              }
+              onMomentumScrollEnd={(e) => setCurrentPage(Math.round(e.nativeEvent.contentOffset.x / width))}
             >
               {media.images.map((img, idx) => (
-                <View key={idx} style={{ width, height: containerHeight, justifyContent: 'center', alignItems: 'center' }}>
+                <View
+                  key={idx}
+                  style={{ width, height: containerHeight, justifyContent: 'center', alignItems: 'center' }}
+                >
                   <Zoomable isDoubleTapEnabled style={{ flex: 0, width: width - 32, height: width - 32 }}>
                     <FastImage
                       source={{ uri: imageUrl(img.url) }}

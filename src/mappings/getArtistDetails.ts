@@ -1,5 +1,7 @@
 import Config from 'react-native-config';
 import type { ArtistResponse, ArtistEventGroupResponse } from '../api/artist';
+import type { MappedEventMedia } from '../types/eventDetails';
+import { IMAGE_EXTENSIONS, getYoutubeThumbnail } from './getEventDetails';
 
 export interface MappedArtist {
   nodeId: number;
@@ -54,7 +56,24 @@ export function mapArtistEventGroups(raw: ArtistEventGroupResponse[]): MappedArt
     title: item.title,
     dates: item.dates,
     venue: item.venue,
-    imageUrl: item.image ? `${Config.BASE_URL_HOME}${item.image}`: null,
+    imageUrl: item.image ? `${Config.BASE_URL_HOME}${item.image}` : null,
     url: item.url,
   }));
+}
+
+/** Artist media comes as plain URLs — split into the same shape MediaSection uses for events. */
+export function mapArtistMedia(raw: string[]): MappedEventMedia {
+  const images: MappedEventMedia['images'] = [];
+  const videos: MappedEventMedia['videos'] = [];
+
+  for (const url of raw ?? []) {
+    if (!url) continue;
+    if (/youtube\.com|youtu\.be/i.test(url)) {
+      videos.push({ url, thumbnailUrl: getYoutubeThumbnail(url), title: '' });
+    } else if (IMAGE_EXTENSIONS.test(url.split('?')[0])) {
+      images.push({ url });
+    }
+  }
+
+  return { images, videos };
 }
