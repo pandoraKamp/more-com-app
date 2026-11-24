@@ -5,10 +5,38 @@ import { useOrdersStore } from '@store';
 
 import { MoreIcons } from '@components/icons';
 import Spacer from '@components/Spacer';
+import ShareLabel from './sendTickets/ShareLabel';
+import { useOwnerLabel } from './sendTickets/useShareStatus';
 
 import { Theme } from '@theme';
 import { ORDER_STATUS } from '../../constants/orderDetails';
 import { OrderTicket } from '../../types/orderDetails';
+
+const CancelledBadge = ({ count }: { count: number }) => {
+  const t = useT();
+  return (
+    <View style={styles.cancelledContainer}>
+      <Text style={styles.cancelledText}>
+        {count === 1 ? `${count} ${t('cancelled ticket')}` : `${count} ${t('cancelled tickets')}`}
+      </Text>
+    </View>
+  );
+};
+
+const PendingGovNote = ({ pending, total }: { pending: number; total: number }) => {
+  const t = useT();
+  return (
+    <View style={styles.simpleRow}>
+      <MoreIcons name={'clock'} size={24} color={Theme.colors.orange[500]} />
+      <Spacer spacing={4} horizontal />
+      <Text style={styles.pendingGovText}>
+        {pending === 1
+          ? `${pending}/${total} ${t('requires verification')}`
+          : `${pending}/${total} ${t('require verification')}`}
+      </Text>
+    </View>
+  );
+};
 
 const TicketTitle = ({ totalTickets, currentTicket }: { totalTickets: number; currentTicket: number }) => {
   const t = useT();
@@ -27,10 +55,17 @@ const TicketTitle = ({ totalTickets, currentTicket }: { totalTickets: number; cu
   const hasCancelledTickets = !isCancelled && cancelledTicketsCount > 0;
   const showPendingGovInfo = isGovWalletEnabled && pendingGovTickets > 0 && !isCancelled;
   const totalActiveTickets = activeTickets.length;
+  const label = useOwnerLabel(tickets[currentTicket - 1]);
+  // The first item takes the first row's right slot; a share label pushes the badge and the note to row 2 (D7).
+  const [rightSlot, ...secondRow] = [
+    label ? <ShareLabel key="share" {...label} /> : null,
+    hasCancelledTickets ? <CancelledBadge key="cancelled" count={cancelledTicketsCount} /> : null,
+    showPendingGovInfo ? <PendingGovNote key="gov" pending={pendingGovTickets} total={totalActiveTickets} /> : null,
+  ].filter(Boolean);
 
   return (
-    <View style={{ paddingHorizontal: 16 }}>
-      <View style={[styles.simpleRow, { justifyContent: 'space-between' }]}>
+    <View style={styles.wrapper}>
+      <View style={[styles.simpleRow, styles.firstRow]}>
         <View style={styles.simpleRow}>
           <MoreIcons name={'profile-ticket'} size={24} color={Theme.colors.darkBlue[900]} />
           <Spacer spacing={4} horizontal />
@@ -38,38 +73,9 @@ const TicketTitle = ({ totalTickets, currentTicket }: { totalTickets: number; cu
             {t('Tickets')} ({currentTicket}/{totalTickets})
           </Text>
         </View>
-        {hasCancelledTickets ? (
-          <View style={styles.cancelledContainer}>
-            <Text style={styles.cancelledText}>
-              {cancelledTicketsCount === 1
-                ? `${cancelledTicketsCount} ${t('cancelled ticket')}`
-                : `${cancelledTicketsCount} ${t('cancelled tickets')}`}
-            </Text>
-          </View>
-        ) : null}
-        {!hasCancelledTickets && showPendingGovInfo ? (
-          <View style={styles.simpleRow}>
-            <MoreIcons name={'clock'} size={24} color={Theme.colors.orange[500]} />
-            <Spacer spacing={4} horizontal />
-            <Text style={styles.pendingGovText}>
-              {pendingGovTickets === 1
-                ? `${pendingGovTickets}/${totalActiveTickets} ${t('requires verification')}`
-                : `${pendingGovTickets}/${totalActiveTickets} ${t('require verification')}`}
-            </Text>
-          </View>
-        ) : null}
+        {rightSlot}
       </View>
-      {hasCancelledTickets && showPendingGovInfo ? (
-        <View style={[styles.simpleRow, { marginTop: 2 }]}>
-          <MoreIcons name={'clock'} size={24} color={Theme.colors.orange[500]} />
-          <Spacer spacing={4} horizontal />
-          <Text style={styles.pendingGovText}>
-            {pendingGovTickets === 1
-              ? `${pendingGovTickets}/${totalActiveTickets} ${t('requires verification')}`
-              : `${pendingGovTickets}/${totalActiveTickets} ${t('require verification')}`}
-          </Text>
-        </View>
-      ) : null}
+      {secondRow.length > 0 ? <View style={styles.secondRow}>{secondRow}</View> : null}
     </View>
   );
 };
@@ -88,6 +94,20 @@ const styles = StyleSheet.create({
   simpleRow: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  wrapper: {
+    paddingHorizontal: 16,
+  },
+  firstRow: {
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  secondRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 2,
   },
   ticketTitle: {
     flex: 1,

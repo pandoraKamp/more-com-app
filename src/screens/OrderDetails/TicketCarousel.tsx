@@ -7,19 +7,22 @@ import TicketTitle from './TicketTitle';
 import TicketCard from './TicketCard';
 import CarouselSkeleton from './CarouselSkeleton';
 import { CarouselIndexProvider, useCarouselAlignmentProvider } from './CarouselAlignmentContext';
+import { useShareStatusValue } from './sendTickets/useShareStatus';
 
 import { OrderTicket } from '../../types/orderDetails';
 import { ORDER_STATUS } from '../../constants/orderDetails';
+import { getOwnerLabel } from '../../helpers/ticketShareRules';
 
 const TicketCarousel = ({ tickets, isLoading }: { tickets: OrderTicket[]; isLoading: boolean }) => {
   const [currentTicket, setCurrentTicket] = React.useState(1);
   const isGov = useOrdersStore()?.orderDetails?.isGovWalletEnabled;
   const isIrisPending = useOrdersStore()?.orderDetails?.hasPendingServiceFeePayment;
   const barcodeType = useOrdersStore()?.orderDetails?.barcodeType;
+  const shareStatus = useShareStatusValue();
   // Everything TicketCard's layout depends on; when it changes, heights are re-measured from scratch
   const layoutKey = React.useMemo(
-    () => JSON.stringify([tickets, isGov, isIrisPending, barcodeType]),
-    [tickets, isGov, isIrisPending, barcodeType],
+    () => JSON.stringify([tickets, isGov, isIrisPending, barcodeType, shareStatus]),
+    [tickets, isGov, isIrisPending, barcodeType, shareStatus],
   );
   const { value, Provider } = useCarouselAlignmentProvider(layoutKey);
 
@@ -37,6 +40,7 @@ const TicketCarousel = ({ tickets, isLoading }: { tickets: OrderTicket[]; isLoad
           ticket={ticket}
           hasBothCanceledAndActive={hasBothCanceledAndActive}
           hasBothGovAndNoGov={hasBothGovAndNoGov}
+          isHighlighted={getOwnerLabel(ticket, shareStatus)?.kind === 'accepted'}
         />
       </CarouselIndexProvider>
     );

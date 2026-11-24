@@ -7,6 +7,7 @@ interface ItemCardProps {
   isCancelled: boolean;
   isPending: boolean;
   isDelayed?: boolean;
+  isHighlighted?: boolean;
   minHeight?: number;
   onLayout?: (e: LayoutChangeEvent) => void;
   children: ReactNode;
@@ -16,7 +17,15 @@ interface ItemCardProps {
  * Shared card container component for tickets and products
  * Provides consistent styling across all item types
  */
-const ItemCard = ({ children, isCancelled, isPending, isDelayed, minHeight, onLayout }: ItemCardProps) => {
+const ItemCard = ({
+  children,
+  isCancelled,
+  isPending,
+  isDelayed,
+  isHighlighted,
+  minHeight,
+  onLayout,
+}: ItemCardProps) => {
   return (
     <View
       onLayout={onLayout}
@@ -25,6 +34,7 @@ const ItemCard = ({ children, isCancelled, isPending, isDelayed, minHeight, onLa
         isCancelled && styles.cancelledContainer,
         isPending && styles.pendingContainer,
         isDelayed && !isPending && !isCancelled && styles.delayedContainer,
+        isHighlighted && styles.highlightedContainer,
         minHeight != null ? { minHeight } : undefined,
       ]}
     >
@@ -49,6 +59,10 @@ const styles = StyleSheet.create({
   },
   delayedContainer: {
     borderColor: Theme.colors.purple[700],
+    borderWidth: 1,
+  },
+  highlightedContainer: {
+    borderColor: Theme.colors.oceanBlue[500],
     borderWidth: 1,
   },
 });
