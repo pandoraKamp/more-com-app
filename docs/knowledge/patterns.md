@@ -80,3 +80,9 @@ Moved to → knowledge:patterns/ticket-holder-after-purchase.md.
 The share client calls axios directly (no httpClient) and the invite token lives in memory only.
 2 sections; last added 2026-11-23.
 Moved to → knowledge:patterns/share-tickets-client.md.
+
+## Tab-level reset
+<!-- meta: status=current confidence=verified scope=tab-level-reset last-verified=2026-11-24 -->
+resetOrdersTab: navigate to the tab, then reset with the spread tab state (stale: false), so warm deep links do not replay.
+1 sections; last added 2026-11-24.
+Moved to → knowledge:patterns/tab-level-reset.md.

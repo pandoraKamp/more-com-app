@@ -24,9 +24,9 @@ state: undefined on a deep-link-mounted stack re-initialises to params.screen.
 Moved to → knowledge:mistakes/nested-navigator-undefined-state.md.
 
 ## Tab press resets confound probes
-<!-- meta: status=current confidence=verified scope=tab-press-resets-confound-probes last-verified=2026-11-05 -->
+<!-- meta: status=current confidence=verified scope=tab-press-resets-confound-probes last-verified=2026-11-24 -->
 Profile, Orders and Search tabPress listeners reset their stacks; probe history through Favourites or JS logs.
-1 sections; last added 2026-11-05.
+2 sections; last added 2026-11-24.
 Moved to → knowledge:mistakes/tab-press-resets-confound-probes.md.
 
 ## White screen diagnosis

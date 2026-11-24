@@ -137,3 +137,42 @@ Verdict: NEEDS REVISION (plan-review, 2026-11-24, plan 3cdc3a410153)
   making the device absence check self-failing.
 - **Lint after the last fold:** `VERDICT: PASS`. The page changed in both rounds, so no earlier page-reading result
   applies.
+
+## 2026-11-24 — Phase 1 red and green proof
+
+`npx jest --ci __tests__/ordersTabReset.test.tsx`, Git Bash, Windows.
+
+- **Red** (step 1's extracted helper, today's partial reset `{ index, routes }`): `Tests: 3 failed, 2 passed, 5 total`.
+  - (a) `expect(mounts.share).toBe(1)` — `Expected: 1 Received: 2`.
+  - (b) `expect(currentRouteName()).toBe(HOME_ROUTES.HOME)` — `Expected: "Home" Received: "ShareInviteScreen"`.
+  - (e) `expect(ordersStackRouteNames()).toEqual([ORDERS_ROUTES.ORDERS])` — received `["Orders", "OrderDetailsScreen"]`.
+  - (c) and (d) passed.
+- **Green** (step 3, navigate then reset with the spread tab state): `Tests: 5 passed, 5 total`.
+- **Acceptance blocks 1-8:** all exit 0. Block 2: 20 suites, 113 tests. Blocks 4 and 5: still 5 each, the baseline
+  problems moved down one line by the new import (eslint 131, 189, 200, 293, 294; tsc 44 ×3, 200 ×2).
+- **Review:** one `code-reviewer` pass, one minor finding (the doc comment said Back lands on "the previous tab"; with
+  the default `backBehavior: 'firstRoute'` it lands on Home), fixed; the confirming review found nothing blocking.
+  Blocks 1-8 re-run on the final tree: all exit 0.
+
+## 2026-11-24 — Phase 2 device runs
+
+Galaxy A16 `RFGL517Q14Y`, production, the installed `d16f46fc` debug APK (`lastUpdateTime=2026-11-24 00:00:23`; the
+native diff since `d16f46fc` is empty), Metro on the working tree, app links `Enabled: www.more.com more.com`.
+Signed in. Each run: force-stop, launch, `logcat -c`, the share link with a 64-hex token, wait for the accept screen's
+error state (www does not serve the share API yet), exit, `logcat -c`, Orders tap, dumps checked with `rg`.
+
+| Run | Exit | Link control `_api/ticket-shares` | Tap control `Orders/v2/page` | `_api/ticket-shares` after the tap | Back from Orders |
+| --- | --- | --- | --- | --- | --- |
+| 1 | hardware Back | match | match | none (rg rc=1) | Home |
+| 2 | hardware Back | match | match | none | Home |
+| 3 | hardware Back | match | match | none | Home |
+| step 2 | "Back to homepage" | match | match | none | Home |
+
+- **Discarded runs (proved nothing):** two first attempts at run 1 tapped Orders under a debug LogBox toast, so the
+  tap control did not match and Back left the app from Home
+  (→ knowledge:mistakes/tab-press-resets-confound-probes.md); a first run 3 pressed Back while the accept screen was
+  still loading (its link request was already logged), redone with a longer wait; a first run 2 was stopped after the
+  driver script was edited while it ran.
+- **Step 3 regressions:** an order opened from the Orders list, Home reached through `morecom://home` (the tab bar is
+  hidden on Order Details), then an Orders tap: the Orders list showed. Back from Orders: Home. Signed out, force-stop,
+  relaunch, first Orders tap: the sign-in prompt showed. The device stays signed out.

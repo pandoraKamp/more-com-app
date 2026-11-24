@@ -50,8 +50,8 @@ All four build configs sign with `ios/More/More.entitlements`, which hardcodes `
 Tests live only in `__tests__/` (nine files at `4dd29485`: `App.test.tsx`, `InitializationWrapper.test.tsx`, `NoInternetScreen.test.tsx`, `leaveToHomeState.test.ts`, `linking.test.js`, `mapOrderDetails.test.ts`, `netinfoNativeInterface.test.ts`, `networkState.test.ts`, `useAppLifecycle.test.tsx`); `src/` has zero `*.test.*` files. `jest.config.js` is `preset: 'react-native'` with no native-module mocks, so each test mocks what it imports and `App.test.tsx` fails (→ knowledge:concerns.md#all-three-repo-gates-tsc-eslint-jest-are-red-at-head-264e9d80--scope-any-plans-gate-to-the-files-it-writes). `lefthook.yml` is the unmodified upstream example, so the declared `commitlint` config and `yarn lint` run only by hand. No CI configuration is in the repo. Corrected 2026-11-23: the earlier text called `App.test.tsx` the only test.
 
 ## Thirteen source files exceed the 400-line limit
-<!-- meta: status=current confidence=verified scope=size last-verified=2026-09-18 -->
-`src/screens/Profile/MyProfile/components/CountriesList/countriesData.ts` 1450 (data), `src/screens/Home/EventDetailsScreen.tsx` 1398, `src/api/mockData.ts` 1344, `src/screens/Search/ExploreScreen.tsx` 741, `src/hooks/useInitialize.ts` 695, `src/mappings/getEvents.ts` 567, `src/utils/pdfHelpers.ts` 500, `src/screens/Search/hooks/useVisibleEvents.ts` 500, `src/navigation/MainNavigator.tsx` 455, `src/screens/Search/RecentlySearched.tsx` 431, `src/screens/Orders/OrderHistory.tsx` 424, `src/helpers/performanceMonitoring.ts` 422, `src/screens/Home/HomeScreen.tsx` 403. `EventDetailsScreen.tsx` and `useInitialize.ts` are the riskiest to touch — logic-dense, not data.
+<!-- meta: status=current confidence=verified scope=size last-verified=2026-11-24 -->
+`src/screens/Profile/MyProfile/components/CountriesList/countriesData.ts` 1450 (data), `src/screens/Home/EventDetailsScreen.tsx` 1398, `src/api/mockData.ts` 1344, `src/screens/Search/ExploreScreen.tsx` 741, `src/hooks/useInitialize.ts` 695, `src/mappings/getEvents.ts` 567, `src/utils/pdfHelpers.ts` 500, `src/screens/Search/hooks/useVisibleEvents.ts` 500, `src/navigation/MainNavigator.tsx` 437, `src/screens/Search/RecentlySearched.tsx` 431, `src/screens/Orders/OrderHistory.tsx` 424, `src/helpers/performanceMonitoring.ts` 422, `src/screens/Home/HomeScreen.tsx` 403. `EventDetailsScreen.tsx` and `useInitialize.ts` are the riskiest to touch — logic-dense, not data.
 
 ## Suspicious or stale dependency declarations
 <!-- meta: status=current confidence=inferred scope=deps last-verified=2026-09-18 -->
@@ -387,8 +387,8 @@ Moved to → knowledge:concerns/order-details-stale-writes.md.
 
 ## Orders tab reset replays share link
 <!-- meta: status=current confidence=verified scope=orders-tab-reset-replays-share-link last-verified=2026-11-24 -->
-After a warm share link is closed (hardware Back or "Back to homepage"), the first Orders-tab press mounts a new, hidden
-1 sections; last added 2026-11-24.
+Fixed 2026-11-24 by resetOrdersTab: the Orders tab press resets with the full tab state, so a closed deep link no longer replays.
+2 sections; last added 2026-11-24.
 Moved to → knowledge:concerns/orders-tab-reset-replays-share-link.md.
 
 ## Search tab reset stale history

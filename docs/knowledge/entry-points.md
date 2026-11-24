@@ -14,7 +14,7 @@ Write one self-contained `##` section per finding, naming concrete symbols and p
 `yarn start` (Metro), `yarn android` / `yarn ios` (build + run via RN CLI), `yarn lint` (`eslint .`), `yarn test` (jest), `yarn pod-install` (`RCT_NEW_ARCH_ENABLED=1 bundle exec pod install`; run `bundle install` once first), `yarn config-clear` (purge react-native-config's cached `GeneratedDotEnv.m` after editing `.env`), `yarn tx-push` (Transifex push, needs `TX_TOKEN_MORE`/`TX_SECRET_MORE`). `.env.staging` sits alongside `.env`: Android picks it automatically when the Gradle task name contains `staging` (`android/app/build.gradle:78-84`), while iOS has no Xcode-side hook and needs `ENVFILE=.env.staging` in the invoking shell — see → knowledge:stack.md#env-file-selection-android-switches-on-gradle-task-name-ios-has-no-equivalent-mechanism-at-all.
 
 ## Route-to-screen map across the six navigators reachable from App/Onboarding
-<!-- meta: status=current confidence=verified scope=navigation last-verified=2026-09-18 -->
+<!-- meta: status=current confidence=verified scope=navigation last-verified=2026-11-24 -->
 Every screen name is a constant from `src/constants/routes.ts`; four "detail" routes (EventDetails, ReservationScreen, SmartCheckoutScreen, OrderDetailsScreen) are duplicated verbatim into HomeStack, SearchStack, OrdersStack and FavouritesStack so each tab keeps its own back-stack.
 
 | Route | Component | Navigator(s) |
@@ -23,13 +23,13 @@ Every screen name is a constant from `src/constants/routes.ts`; four "detail" ro
 | EventDetails | `screens/Home/EventDetailsScreen` | Home/Search/Orders/Favourites stacks |
 | ReservationScreen | `screens/Reservation/ReservationScreen` | Home/Search/Orders/Favourites stacks |
 | SmartCheckoutScreen | `screens/SmartCheckout/SmartCheckoutScreen` | Home/Search/Orders/Favourites stacks |
-| OrderDetailsScreen | `screens/OrderDetails/OrderDetailsScreen` | Home/Search/Orders/Favourites stacks + `AuthenticatedNavigator` unauth branch (`src/navigation/MainNavigator.tsx:101`) |
+| OrderDetailsScreen | `screens/OrderDetails/OrderDetailsScreen` | Home/Search/Orders/Favourites stacks + `AuthenticatedNavigator` unauth branch (`src/navigation/MainNavigator.tsx:102`) |
 | ExploreScreen, MapScreen, FiltersScreen, LocationSearchScreen, RegionScreen, VenueScreen | `screens/Search/*` | HomeStack (`src/navigation/HomeStack.tsx:64-70`) and SearchStack (`src/navigation/SearchStack.tsx:100-153`) |
 | Search / SearchScreen | `SearchScreenHOC` / `SearchScreen` | SearchStack only (`src/navigation/SearchStack.tsx:87-99`); SearchScreen is also in HomeStack (`HomeStack.tsx:70`) |
 | Orders | `screens/Orders/OrderHistory` | OrdersStack, wrapped in `AuthenticatedNavigator` (`src/navigation/OrdersStack.tsx:23-30`) |
 | Favourites | `screens/Favourites/FavouritesScreen` | FavouritesStack (`src/navigation/FavouritesStack.tsx:20-27`) |
 | Profile, LoginErrorScreen, MyProfile, AccountSettings→`SettingsLandingScreen`, ChangePassword, OTP→`OTPScreen`, DeleteScreen, CountriesListScreen, CitiesListScreen | `screens/Profile/*` | ProfileStack (`src/navigation/ProfileStack.tsx:45-93`) |
-| Login→`LoginPromptScreen`, SelectLanguage, SelectCountry, NotificationSettings, Notifications, NotificationDetailsScreen, HelpCenter | shared screens | rendered by `AuthenticatedNavigator` for the unauthenticated branch of Orders/Favourites/Profile tabs, and duplicated into ProfileStack/HomeStack for the authenticated branch (`src/navigation/MainNavigator.tsx:74-101`) |
+| Login→`LoginPromptScreen`, SelectLanguage, SelectCountry, NotificationSettings, Notifications, NotificationDetailsScreen, HelpCenter | shared screens | rendered by `AuthenticatedNavigator` for the unauthenticated branch of Orders/Favourites/Profile tabs, and duplicated into ProfileStack/HomeStack for the authenticated branch (`src/navigation/MainNavigator.tsx:75-102`) |
 | OnboardingScreen, LoginScreen→`SignIn` | `screens/Onboarding/*` | OnboardingStack (`src/navigation/OnboardingStack.tsx:18-31`), reached when `useUserStore().hasCompletedOnboarding` is false (`src/navigation/RootNavigation.tsx:97-101`) |
 
 ## Deep links resolve through a fully custom getStateFromPath, not the static config.screens tree
@@ -74,13 +74,13 @@ All six use MMKV-backed `persist`; three share the physical MMKV instance id `'t
 - `useNotificationsStore` (`useNotificationsStore.ts:26-42`): `fcmToken`, `notificationId`, `visitorNotificationId`, `unreadNotifications`, `notifications`, `selectedNotification`. Persists only the three ID/token fields (`:69-73`).
 
 ## Hooks catalogue (src/hooks/*)
-<!-- meta: status=current confidence=verified scope=hooks last-verified=2026-09-18 -->
+<!-- meta: status=current confidence=verified scope=hooks last-verified=2026-11-24 -->
 Three hooks (`useBannerTracking`, `useRefreshOnFocus` in `useRefreshnFocus.ts`, `useFocusNotifyOnChangeProps`) have zero importers anywhere under `src/` — dead/unused code, verified via repo-wide grep.
 
 | Hook | Purpose | Main consumer |
 |---|---|---|
 | useInitialize | Kicks off/dedupes all home-data + favourites + FCM-token + auth-cookie fetches on app start (`src/hooks/useInitialize.ts:58-693`) | `InitializationWrapper.tsx` |
-| useRemoteConfig | Firebase Remote Config fetch/activate + update-prompt + review-flag helpers | `MainNavigator.tsx:129` |
+| useRemoteConfig | Firebase Remote Config fetch/activate + update-prompt + review-flag helpers | `MainNavigator.tsx:130` |
 | useGetNotificationCount | `useMutation` wrapper around `getCount` → `useNotificationsStore.setUnreadNotifications` | `useInitialize.ts:371` |
 | useInitializeMap | Map screen lifecycle: geolocation, FastImage memory clear on background, animate-to-user | `screens/Search/MapScreen.tsx` |
 | useNearbyEvents | Haversine-distance nearby-event search with incremental radius widening | `screens/Home/NearbyEventsWrapper.tsx`, `Search/ExploreScreen.tsx`, `Search/MapScreen.tsx` |
@@ -122,10 +122,10 @@ Only three native surfaces are called from JS, all Android-only or platform-guar
 - `MarkerImageView` — `src/components/MarkerImage.tsx:2,9` via `requireNativeComponent<MarkerImageProps>('MarkerImageView')`, the Glide-backed Android map-marker renderer (iOS path uses FastImage instead, per `useInitializeMap.ts:92-97`).
 
 ## Remote-config keys read in useRemoteConfig
-<!-- meta: status=current confidence=verified scope=remote-config last-verified=2026-09-18 -->
+<!-- meta: status=current confidence=verified scope=remote-config last-verified=2026-11-24 -->
 Defaults are seeded in `src/hooks/useRemoteConfig.ts:7-12`; two keys (`update_mandatory`, `minimum_required_version`) have no local default and rely entirely on the Firebase console.
 - `in_app_review_enabled` (default `false`) gates `in_app_review_enabled_ios`/`in_app_review_enabled_android` (`ios` default `true`, `android` default `true`) — consumed via `isInAppReviewEnabled()` (`:54-66`).
-- `update_mandatory` (boolean, no default) + `minimum_required_version` (string, no default) drive `shouldPromptUpdate()` (`:71-86`), compared against `react-native-device-info`'s `getVersion()`; consumed by `MainNavigator.tsx:129-130,432` to show `screens/Home/UpdateModal`. The comparison is a plain string compare (→ knowledge:concerns.md#localization-gaps-a-missing-keyextractor-and-a-lexicographic-version-compare-bug).
+- `update_mandatory` (boolean, no default) + `minimum_required_version` (string, no default) drive `shouldPromptUpdate()` (`:71-86`), compared against `react-native-device-info`'s `getVersion()`; consumed by `MainNavigator.tsx:130-131,414` to show `screens/Home/UpdateModal`. The comparison is a plain string compare (→ knowledge:concerns.md#localization-gaps-a-missing-keyextractor-and-a-lexicographic-version-compare-bug).
 
 ## Push notifications end to end
 <!-- meta: status=current confidence=verified scope=notifications last-verified=2026-09-18 -->
