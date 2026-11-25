@@ -208,6 +208,8 @@
                 <data android:scheme="https" android:host="more.com" android:pathPattern="/../share/.*" />
                 <data android:scheme="https" android:host="www.more.com" android:pathPattern="/share/.*" />
                 <data android:scheme="https" android:host="www.more.com" android:pathPattern="/../share/.*" />
+                <data android:scheme="https" android:host="preview.more.com" android:pathPattern="/share/.*" />
+                <data android:scheme="https" android:host="preview.more.com" android:pathPattern="/../share/.*" />
             </intent-filter>
 
             <!-- Universal links for user account page -->
