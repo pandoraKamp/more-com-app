@@ -118,3 +118,12 @@ Preview device run of share tickets and ticket holder on the Samsung: flows work
 
 ## 2026-11-25 — correction
 Owner: link-share re-accept and the "?????" holder label are by design, not server defects (→ knowledge:mistakes/server-behaviour-graded-as-defect.md).
+
+## 2026-11-25 — decision
+Owner ruled prototype vs Figma/plans: pills and colour borders for all ticket labels, prototype lock box and banner colours at body2 text; "ready" wording, recipient lock and recipient Manage row stay (→ knowledge:patterns/design-source-precedence.md).
+
+## 2026-11-25 — decision
+Owner put Back-on-sheet (X2) out of scope and kept the app's Manage menu items over the prototype's placeholders (S13) (→ knowledge:patterns/design-source-precedence.md).
+
+## 2026-11-25 — decision
+Owner set the preview-run fix scope: I1 in the main manifest, H4 wording only, H10 start on the saved ticket, O1 in, X3 check first; R1, S12, O2 out (→ knowledge:patterns/design-source-precedence.md).

@@ -1,0 +1,27 @@
+# Design source precedence: prototype vs Figma and plans
+> Owner rulings on where the HTML prototype overrides Figma or plan decisions for share tickets and ticket holder UI.
+
+## Ticket labels are all pills and every labelled card gets a border in the label colour (prototype over D7)
+<!-- meta: status=current confidence=verified scope=design-source-precedence last-verified=2026-11-25 -->
+Owner decision 2026-11-25: the HTML prototype (`docs/design/prototype.html`) wins over plan decision D7 (`docs/plans/DESIGN-share-tickets.md`) and Figma for ticket labels and card borders. Every ticket label is a pill: accepted share cyan, pending share `#e6fdff` background with `#00616b` text (today plain teal semibold text, `src/screens/OrderDetails/ShareLabel.tsx`), holder missing `#fee7c4` / `#6a4a1b` with padding 4/8 on one line ending in an ellipsis. Every labelled card gets a 1px border in its label's colour (`#01e6ff`, `#e6fdff`, `#fee7c4`); today only accepted shares get one, through the boolean `ItemCard isHighlighted` (`src/screens/OrderDetails/TicketCarousel.tsx`). Rejected: keeping D7's text-only pending label and accepted-only border. Issues S4, S5, H7 and H8 of the 2026-11-25 preview run (→ knowledge:concerns/preview-device-run-2026-11-25.md).
+
+## Holder lock box and banner take the prototype box and theme colours but keep body2 text
+<!-- meta: status=current confidence=verified scope=design-source-precedence last-verified=2026-11-25 -->
+Owner decision 2026-11-25 (issues H5, H6): `HolderLockedBox` takes the prototype's bordered box (`#edf1f6` border, radius 8, padding 24/16/16) with "Fill in details" inside it, and `WarningBanner` takes the prototype's colours and spacing (background `#fff7ec` = theme orange 50, border `#fcb041` = theme orange 500, padding 16, gap 8, title `#0d0c1c`). Both keep the app's body text size (`Theme.fonts.fontSize.body2`), not the prototype's 14/20, because the prototype draws all App-frame text at 14px including the ticket detail rows the app draws at `body2` (`src/screens/OrderDetails/TicketDetails.tsx`). Rejected: the Figma values the app ships today (banner `#fff4e5` / `#f5c26b`, padding 12/16, gap 4; lock with no box and the button outside).
+
+## Holder sheet wording, recipient holder lock and recipient Manage row stay as the plans chose
+<!-- meta: status=current confidence=verified scope=design-source-precedence last-verified=2026-11-25 -->
+Owner decision 2026-11-25, three places where the prototype loses: (H3) the holder sheet intro keeps "Your ticket will be ready as soon as you save" (brief, 22 Nov) over the prototype's "issued" (copy deck of 16 Nov); (H9) share recipients keep the lock with no banner and no "Fill in details" for now, because the holder route needs the owner's contentId that the recipient view never gets (D14) and the owner has a separate handoff for a later phase; (R2) the recipient keeps the one-entry "Manage your order" row (D9) for the in-app PDF, although the prototype's App frame has none.
+
+## Back on Order Details sheets is out of scope and the Manage menu keeps the app items
+<!-- meta: status=current confidence=verified scope=design-source-precedence last-verified=2026-11-25 -->
+Owner decision 2026-11-25, two items that predate these features: (X2) hardware Back on an Order Details sheet closing the sheet and also popping Order Details is out of scope for the share and holder fixes; the sheets have no `hardwareBackPress` listener (`src/components/BottomSheet.tsx`, `src/screens/OrderDetails/holder/TicketHolderSheet.tsx`, `src/screens/OrderDetails/MoreInfoSection.tsx`). (S13) The owner's "Manage your order" menu stays as the app has it (`ManageOrderMenu`, `src/screens/OrderDetails/ManageOrder.tsx`): Share ticket(s) PDF, Send tickets, Share product(s), "Release seat", Cancel tickets left switched off. Rejected: the prototype's list (Share order, Cancel tickets, Release your seat, Change tickets), which `docs/design/prototype.html:1137-1141` marks as inert placeholders for existing flows, not as design.
+
+## Scope of the preview-run fixes: preview share links in the main manifest, holder email wording, carousel keeps the saved ticket
+<!-- meta: status=current confidence=verified scope=design-source-precedence last-verified=2026-11-25 -->
+Owner scope rulings 2026-11-25 for fixing the preview-run issues (→ knowledge:concerns/preview-device-run-2026-11-25.md):
+- **I1:** add `preview.more.com` (`/share/.*` and `/../share/.*`) to the share intent filter in the main `android/app/src/main/AndroidManifest.xml`, as every other link filter there already lists it; not a debug-only manifest.
+- **H4:** the holder sheet's invalid-email message becomes "Enter a valid email address." (the string `src/screens/OrderDetails/sendTickets/ShareStep.tsx:117` already uses); the re-check on every keystroke after a failed Save stays; the Reservation's `TicketFormField` keeps "Invalid email address".
+- **H10:** after a holder save, the rebuilt ticket carousel starts on the saved ticket, through a start-position option on the shared `src/components/ItemCarousel.tsx` (also used by `ProductCarousel.tsx`).
+- **O1:** fix the "Full Name" row label to "Full name". **X3:** check a long Greek snackbar first, fix only if it is cut off.
+- **Left out:** R1 (no mobile number gates Orders, a product rule), S12 (Manage row spacing stays, as the menu does), O2 (debug-only "Response too large" error).

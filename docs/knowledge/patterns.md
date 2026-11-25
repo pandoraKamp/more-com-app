@@ -86,3 +86,9 @@ Moved to → knowledge:patterns/share-tickets-client.md.
 resetOrdersTab: navigate to the tab, then reset with the spread tab state (stale: false), so warm deep links do not replay.
 1 sections; last added 2026-11-24.
 Moved to → knowledge:patterns/tab-level-reset.md.
+
+## Design source precedence: prototype vs Figma and plans
+<!-- meta: status=current confidence=verified scope=design-source-precedence last-verified=2026-11-25 -->
+Owner rulings on where the HTML prototype overrides Figma or plan decisions for share tickets and ticket holder UI.
+5 sections; last added 2026-11-25.
+Moved to → knowledge:patterns/design-source-precedence.md.
