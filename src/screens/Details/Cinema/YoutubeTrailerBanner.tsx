@@ -1,83 +1,29 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, Platform, StyleSheet, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, InteractionManager, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import WebView from 'react-native-webview';
+import WebView, { WebViewMessageEvent } from 'react-native-webview';
 import FastImage from 'react-native-fast-image';
 import LinearGradient from 'react-native-linear-gradient';
 
 import { Theme } from '@theme';
 
-const START_SECONDS = 15;
+import {
+  buildEmbedSource,
+  buildInjectedJs,
+  CROP_BOTTOM,
+  CROP_TOP,
+  DESKTOP_USER_AGENT,
+  getAndroidVideoFrame,
+  getYoutubeId,
+  IS_ANDROID,
+  TRAILER_MESSAGE,
+} from './youtubeTrailerHelpers';
+
 const PLAY_DURATION_MS = 20000; // play 0:15 → 0:35
 const FADE_MS = 300;
-
-function getYoutubeId(url: string): string | null {
-  const m = url.match(/(?:embed\/|watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
-  return m ? m[1] : null;
-}
-
-function buildYoutubeHtml(videoId: string): string {
-  return `<!DOCTYPE html>
-<html>
-<head>
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <style>
-    * { margin: 0; padding: 0; overflow: hidden; }
-    body { background: #000; width: 100vw; height: 100vh; }
-    #player { width: 100%; height: 100%; }
-  </style>
-</head>
-<body>
-  <div id="player"></div>
-  <script>
-    var player;
-    var tag = document.createElement('script');
-    tag.src = "https://www.youtube.com/iframe_api";
-    document.head.appendChild(tag);
-    function onYouTubeIframeAPIReady() {
-      player = new YT.Player('player', {
-        videoId: '${videoId}',
-        playerVars: {
-          autoplay: 1,
-          mute: 1,
-          controls: 0,
-          playsinline: 1,
-          loop: 1,
-          playlist: '${videoId}',
-          rel: 0,
-          modestbranding: 1,
-          showinfo: 0,
-          start: ${START_SECONDS},
-          cc_load_policy: 0,
-          iv_load_policy: 3,
-        },
-        events: {
-          onReady: function(e) {
-            e.target.playVideo();
-            try { e.target.unloadModule('captions'); } catch(ex) {}
-            try { e.target.unloadModule('cc'); } catch(ex) {}
-          },
-          // Tell RN as soon as frames are actually playing, so the poster can fade right away
-          onStateChange: function(e) {
-            if (e.data === YT.PlayerState.PLAYING && !window.__playingSent) {
-              window.__playingSent = true;
-              window.ReactNativeWebView && window.ReactNativeWebView.postMessage('playing');
-            }
-          }
-        }
-      });
-    }
-    // Exposed so RN can seek back to start
-    function seekToStart() {
-      if (player && player.seekTo) {
-        player.seekTo(${START_SECONDS}, true);
-        player.playVideo();
-      }
-    }
-  </script>
-</body>
-</html>`;
-}
+// Android: if the player never comes up, remount the WebView (limited retries)
+const ANDROID_RETRY_MS = 5000;
+const ANDROID_MAX_RETRIES = 3;
 
 type Props = {
   /** Without a (valid) YouTube link the banner shows the poster only. */
@@ -89,9 +35,37 @@ type Props = {
 const YoutubeTrailerBanner: React.FC<Props> = ({ trailerUrl, posterUrl, height }) => {
   const youtubeId = trailerUrl ? getYoutubeId(trailerUrl) : null;
   const insets = useSafeAreaInsets();
+  const { width: screenWidth } = useWindowDimensions();
   const posterOpacity = useRef(new Animated.Value(1)).current;
-  const webViewRef = useRef<WebView>(null);
   const cycleRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const playingRef = useRef(false);
+  const playerAliveRef = useRef(false);
+  // Android won't autoplay a video that loads during the screen transition,
+  // so the player is mounted only once the transition is done.
+  const [playerReady, setPlayerReady] = useState(!IS_ANDROID);
+  // Bumping this remounts the WebView (Android retry)
+  const [attempt, setAttempt] = useState(0);
+
+  // Stable references so parent re-renders never reload the player
+  const source = useMemo(() => (youtubeId ? buildEmbedSource(youtubeId) : null), [youtubeId]);
+  const injectedJs = useMemo(() => (youtubeId ? buildInjectedJs(youtubeId) : ''), [youtubeId]);
+
+  useEffect(() => {
+    if (playerReady || !youtubeId) return;
+    const task = InteractionManager.runAfterInteractions(() => setPlayerReady(true));
+    return () => task.cancel();
+  }, [playerReady, youtubeId]);
+
+  // Android safety net: remount only if YouTube's player never came up — once it reports
+  // ready, slow buffering is left alone (remounting would restart a video about to play).
+  useEffect(() => {
+    if (!IS_ANDROID || !playerReady || !youtubeId || attempt >= ANDROID_MAX_RETRIES) return;
+    playerAliveRef.current = false;
+    const t = setTimeout(() => {
+      if (!playingRef.current && !playerAliveRef.current) setAttempt((a) => a + 1);
+    }, ANDROID_RETRY_MS);
+    return () => clearTimeout(t);
+  }, [playerReady, youtubeId, attempt]);
 
   // Clear the "fade back in" timer on unmount
   useEffect(
@@ -101,26 +75,25 @@ const YoutubeTrailerBanner: React.FC<Props> = ({ trailerUrl, posterUrl, height }
     [],
   );
 
-  // Called the moment the player reports it's playing
-  const handlePlaying = () => {
-    // 1. Fade poster out → reveal video
-    Animated.timing(posterOpacity, {
-      toValue: 0,
-      duration: FADE_MS,
-      useNativeDriver: true,
-    }).start();
+  const fadePoster = (toValue: number) =>
+    Animated.timing(posterOpacity, { toValue, duration: FADE_MS, useNativeDriver: true }).start();
 
-    // 2. After the clip has played, fade the poster back in
-    cycleRef.current = setTimeout(() => {
-      Animated.timing(posterOpacity, {
-        toValue: 1,
-        duration: FADE_MS,
-        useNativeDriver: true,
-      }).start();
-    }, PLAY_DURATION_MS);
+  // Called the moment the video reports it's playing
+  const handlePlaying = () => {
+    if (playingRef.current) return;
+    playingRef.current = true;
+    // Reveal the video, then bring the poster back once the clip has played
+    fadePoster(0);
+    cycleRef.current = setTimeout(() => fadePoster(1), PLAY_DURATION_MS);
   };
 
-  if (!youtubeId) {
+  const handleMessage = (e: WebViewMessageEvent) => {
+    const { data } = e.nativeEvent;
+    if (data === TRAILER_MESSAGE.READY) playerAliveRef.current = true;
+    else if (data === TRAILER_MESSAGE.PLAYING) handlePlaying();
+  };
+
+  if (!youtubeId || !source) {
     if (!posterUrl) return null;
     return (
       <View style={[styles.container, { height }]} pointerEvents="none">
@@ -134,25 +107,30 @@ const YoutubeTrailerBanner: React.FC<Props> = ({ trailerUrl, posterUrl, height }
     );
   }
 
+  const videoStyle = IS_ANDROID
+    ? [styles.videoBackground, getAndroidVideoFrame(height, screenWidth, insets.top)]
+    : [StyleSheet.absoluteFillObject, styles.videoIos, styles.videoBackground, { top: -insets.top - CROP_TOP }];
+
   return (
     <View style={[styles.container, { height }]} pointerEvents="none">
       {/* YouTube player — always mounted and playing */}
-      <WebView
-        ref={webViewRef}
-        source={{
-          html: buildYoutubeHtml(youtubeId),
-          baseUrl: 'https://lonelycpp.github.io/react-native-youtube-iframe/iframe_v2.html',
-        }}
-        style={[StyleSheet.absoluteFillObject, { top: -insets.top - 60 }, styles.video]}
-        scrollEnabled={false}
-        allowsInlineMediaPlayback
-        mediaPlaybackRequiresUserAction={false}
-        javaScriptEnabled
-        originWhitelist={['*']}
-        onMessage={(e) => {
-          if (e.nativeEvent.data === 'playing') handlePlaying();
-        }}
-      />
+      {playerReady ? (
+        <WebView
+          key={attempt}
+          source={source}
+          style={videoStyle}
+          scrollEnabled={false}
+          userAgent={DESKTOP_USER_AGENT}
+          allowsInlineMediaPlayback
+          mediaPlaybackRequiresUserAction={false}
+          javaScriptEnabled
+          domStorageEnabled
+          originWhitelist={['*']}
+          injectedJavaScriptBeforeContentLoaded={injectedJs}
+          injectedJavaScript={injectedJs}
+          onMessage={handleMessage}
+        />
+      ) : null}
 
       {/* Poster image that fades in/out */}
       {posterUrl ? (
@@ -172,7 +150,9 @@ const YoutubeTrailerBanner: React.FC<Props> = ({ trailerUrl, posterUrl, height }
 const styles = StyleSheet.create({
   container: { overflow: 'hidden', backgroundColor: Theme.colors.black },
   // Black (not the WebView's default white) so nothing light shows before/around the video
-  video: { left: -600, right: -600, bottom: -100, position: 'absolute', backgroundColor: Theme.colors.black },
+  videoBackground: { backgroundColor: Theme.colors.black },
+  // iOS: wide WebView so the 16:9 player fills the banner height; the banner clips the sides
+  videoIos: { position: 'absolute', left: -600, right: -600, bottom: -CROP_BOTTOM },
   poster: { backgroundColor: Theme.colors.black },
   gradient: { position: 'absolute', bottom: 0, left: 0, right: 0, height: 200 },
 });

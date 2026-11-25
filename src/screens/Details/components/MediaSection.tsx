@@ -30,8 +30,6 @@ type MediaSectionProps = {
 const MediaSection = ({ media: mediaProp, includeVideos = false }: MediaSectionProps) => {
   const t = useT();
   const navigation = useNavigation<any>();
-  const { top } = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   const eventMedia = useEventDetailsStore((state) => state.media);
   const media = mediaProp !== undefined ? mediaProp : eventMedia;
   const [galleryIndex, setGalleryIndex] = useState<number | null>(null);
@@ -132,33 +130,6 @@ const styles = StyleSheet.create({
     backgroundColor: Theme.colors.white,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  galleryRoot: {
-    flex: 1,
-    backgroundColor: Theme.colors.white,
-  },
-  galleryHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 16,
-    paddingBottom: 8,
-  },
-  galleryCounter: {
-    flex: 1,
-    textAlign: 'center',
-    fontSize: Theme.fonts.fontSize.h7,
-    fontFamily: Theme.fonts.fontFamily.semibold,
-    color: Theme.colors.black,
-  },
-  galleryCloseButton: {
-    position: 'absolute',
-    right: 16,
-  },
-  galleryZoomable: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
 });
 

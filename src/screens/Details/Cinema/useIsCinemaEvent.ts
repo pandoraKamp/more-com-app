@@ -11,9 +11,7 @@ export const useIsCinemaEvent = () => {
   const code = useEventStore((state) => state.selectedEventGroupCode);
   const events = useEventStore((state) => state.events);
 
-  console.log({code});
   if (!code) return false;
   const id = events.ids.find((eventId: string | number) => events.byId[eventId as number]?.code === code);
-  console.log({id}, events.byId[id as number]?.categoryId);
   return id != null && events.byId[id as number]?.categoryId === CINEMA_CATEGORY_ID;
 };

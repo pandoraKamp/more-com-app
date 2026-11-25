@@ -15,9 +15,11 @@ type HTMLTextProps = {
   html: string;
   baseStyle?: RenderHTMLProps['baseStyle'];
   tagsStyles?: RenderHTMLProps['tagsStyles'];
+  /** Hooks to adjust the parsed DOM before rendering. */
+  domVisitors?: RenderHTMLProps['domVisitors'];
 };
 
-const HTMLText = ({ html, baseStyle, tagsStyles }: HTMLTextProps) => {
+const HTMLText = ({ html, baseStyle, tagsStyles, domVisitors }: HTMLTextProps) => {
   const { width } = useWindowDimensions();
 
   return (
@@ -25,6 +27,7 @@ const HTMLText = ({ html, baseStyle, tagsStyles }: HTMLTextProps) => {
       contentWidth={width - 32}
       enableExperimentalMarginCollapsing
       source={{ html }}
+      domVisitors={domVisitors}
       customHTMLElementModels={customHTMLElementModels}
       baseStyle={{
         color: Theme.colors.darkBlue[900],

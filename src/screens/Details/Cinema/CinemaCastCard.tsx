@@ -21,7 +21,7 @@ const CinemaCastCard: React.FC<Props> = ({ artist }) => (
       style={styles.image}
       resizeMode={FastImage.resizeMode.cover}
     />
-    <Text style={styles.name} numberOfLines={2}>
+    <Text style={styles.name} numberOfLines={1}>
       {artist.name}
     </Text>
     {artist.character ? (
