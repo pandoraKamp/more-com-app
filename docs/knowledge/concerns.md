@@ -402,3 +402,9 @@ Moved to → knowledge:concerns/search-tab-reset-stale-history.md.
 Index entries copy page descriptions and only knowledge-add rewrites them; --remove on a page's only section strands the page.
 1 sections; last added 2026-11-24.
 Moved to → knowledge:concerns/knowledge-page-refs-and-removal.md.
+
+## Preview device run 2026 11 25
+<!-- meta: status=current confidence=verified scope=preview-device-run-2026-11-25 last-verified=2026-11-25 -->
+Seen on the Samsung `RFGL517Q14Y`, preview debug build of `c5a7c8d1`, 2026-11-25:
+2 sections; last added 2026-11-25.
+Moved to → knowledge:concerns/preview-device-run-2026-11-25.md.

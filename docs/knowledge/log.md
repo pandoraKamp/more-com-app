@@ -112,3 +112,6 @@ Orders-tab replay run in jest for a warm order-details link: today's reset re-mo
 
 ## 2026-11-24 — fix
 Orders-tab replay fixed by `resetOrdersTab` (device-checked; → knowledge:patterns/tab-level-reset.md), `MainNavigator.tsx` refs re-anchored; the `concerns.md` index entry "Native stack freeze on blur noop" still cites the stale `MainNavigator.tsx:67` (now `:68`) until its page gets an append.
+
+## 2026-11-25 — verification
+Preview device run of share tickets and ticket holder on the Samsung: flows work; Android sheet inset, Back, stuck-sheet and preview-link gaps recorded (→ knowledge:concerns/preview-device-run-2026-11-25.md).
