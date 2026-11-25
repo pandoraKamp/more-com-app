@@ -127,3 +127,6 @@ Owner put Back-on-sheet (X2) out of scope and kept the app's Manage menu items o
 
 ## 2026-11-25 — decision
 Owner set the preview-run fix scope: I1 in the main manifest, H4 wording only, H10 start on the saved ticket, O1 in, X3 check first; R1, S12, O2 out (→ knowledge:patterns/design-source-precedence.md).
+
+## 2026-11-25 — verification
+Device disproved the Profile-toast-host cause of H1 (frozen tabs drop their hosts; a real holder save showed its snackbar) and measured X3's clipping at 360dp (→ knowledge:concerns/preview-device-run-2026-11-25.md).

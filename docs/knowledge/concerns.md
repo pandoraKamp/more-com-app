@@ -406,5 +406,5 @@ Moved to → knowledge:concerns/knowledge-page-refs-and-removal.md.
 ## Preview device run 2026 11 25
 <!-- meta: status=current confidence=verified scope=preview-device-run-2026-11-25 last-verified=2026-11-25 -->
 Seen on the Samsung `RFGL517Q14Y`, preview debug build of `c5a7c8d1`, 2026-11-25:
-3 sections; last added 2026-11-25.
+4 sections; last added 2026-11-25.
 Moved to → knowledge:concerns/preview-device-run-2026-11-25.md.
