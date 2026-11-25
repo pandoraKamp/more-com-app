@@ -1,4 +1,12 @@
-import type { EventQueueDto, MappedEventQueue } from '../types/queue';
+import Config from 'react-native-config';
+
+import type {
+  MappedEventQueue,
+  QueueItClientConfig,
+  QueueItIntegration,
+  QueueItTrigger,
+  QueueItTriggerPart,
+} from '../types/queue';
 
 const QUEUE_IT_TOKEN_PARAM = 'queueittoken';
 
@@ -27,46 +35,99 @@ function parseUrl(raw?: string | null): ParsedUrl | null {
   return { host: host.toLowerCase(), path, queryKeys };
 }
 
-/** The waiting room URL when the API sends only its parts. */
-function buildWaitingRoomUrl(dto: EventQueueDto): string | null {
-  const { customerId, queueId, queueDomain, returnUrl } = dto;
-  if (!customerId || !queueId) return null;
-  const query = [`c=${encodeURIComponent(customerId)}`, `e=${encodeURIComponent(queueId)}`];
-  if (returnUrl) query.push(`t=${encodeURIComponent(returnUrl)}`);
-  return `https://${queueDomain || `${customerId}.queue-it.net`}/?${query.join('&')}`;
+// ─── Matching an event against the integration config ──────────────────────────
+// Same rules as Queue-it's JS client, restricted to what the app knows: the
+// event id the web exposes as the JS variable `eventId`.
+
+const EVENT_ID_VARIABLE = 'eventid';
+
+function evaluatePart(part: QueueItTriggerPart, eventId: string): boolean {
+  if (part.validatorType !== 'JSVariableValidator' || part.variableName?.toLowerCase() !== EVENT_ID_VARIABLE) {
+    // A validator the app can't evaluate (URL, cookie, user agent…) never matches.
+    return false;
+  }
+  const norm = (v: string) => (part.isIgnoreCase ? v.toLowerCase() : v);
+  const value = norm(eventId);
+  const single = norm(part.valueToCompare ?? '');
+  const many = (part.valuesToCompare ?? []).map(norm);
+  let result: boolean;
+  switch (part.operator) {
+    case 'Equals':
+      result = value === single;
+      break;
+    case 'Contains':
+      result = single !== '' && value.includes(single);
+      break;
+    case 'EqualsAny':
+      result = many.includes(value);
+      break;
+    case 'ContainsAny':
+      result = many.some((m) => m !== '' && value.includes(m));
+      break;
+    default:
+      return false;
+  }
+  return part.isNegative ? !result : result;
+}
+
+function evaluateTrigger(trigger: QueueItTrigger, eventId: string): boolean {
+  const results = trigger.triggerParts.map((part) => evaluatePart(part, eventId));
+  return trigger.logicalOperator === 'And' ? results.every(Boolean) : results.some(Boolean);
+}
+
+/** The first integration whose triggers match the event (any trigger matching is enough). */
+function matchIntegration(config: QueueItClientConfig, eventId: string): QueueItIntegration | null {
+  return (
+    config.integrations.find((integration) => integration.triggers.some((t) => evaluateTrigger(t, eventId))) ?? null
+  );
 }
 
 /**
- * The API's answer for one event, or null when it says the event is queued but
- * gives no usable waiting room (treated as "unavailable").
+ * Where Queue-it sends the user when it's their turn. The app intercepts it in
+ * the WebView, so it never loads; a dedicated path so no link on the waiting
+ * room page is mistaken for it.
  */
-export function mapEventQueue(dto: EventQueueDto): MappedEventQueue | null {
-  if (!dto.queue) return { eventId: dto.eventId, isQueued: false };
-  const waitingRoomUrl = (parseUrl(dto.queueUrl) && dto.queueUrl) || buildWaitingRoomUrl(dto);
-  if (!waitingRoomUrl) {
-    console.warn(`queue for event ${dto.eventId} has no usable waiting room url`);
-    return null;
-  }
-  const validity = dto.validityMinutes;
+function returnUrlFor(eventId: string): string {
+  return `${Config.BASE_URL_HOME}/app-queue-return?eventId=${encodeURIComponent(eventId)}`;
+}
+
+/**
+ * Whether booking `eventId` (our date's numeric id) goes through a waiting room,
+ * per Queue-it's integration config. Only actionType "Queue" queues; a first
+ * match with "Ignore"/"Cancel" lets the user through.
+ */
+export function mapEventQueue(config: QueueItClientConfig, eventId: string): MappedEventQueue {
+  const integration = matchIntegration(config, eventId);
+  if (!integration || integration.actionType !== 'Queue') return { eventId, isQueued: false };
+  const returnUrl = returnUrlFor(eventId);
+  const query = [
+    `c=${encodeURIComponent(config.customerId)}`,
+    `e=${encodeURIComponent(integration.eventId)}`,
+    `t=${encodeURIComponent(returnUrl)}`,
+  ];
+  const domain = integration.queueDomain || `${config.customerId}.queue-it.net`;
   return {
-    eventId: dto.eventId,
+    eventId,
     isQueued: true,
-    waitingRoomUrl,
-    returnUrl: (parseUrl(dto.returnUrl) && dto.returnUrl) || null,
-    validityMinutes: validity != null && validity > 0 ? validity : null,
+    waitingRoomUrl: `https://${domain}/?${query.join('&')}`,
+    returnUrl,
+    validityMinutes: integration.validity > 0 ? integration.validity : null,
   };
 }
+
+// ─── Leaving the waiting room ───────────────────────────────────────────────────
 
 const trimSlash = (path: string) => (path.endsWith('/') ? path.slice(0, -1) : path);
 
 /**
  * True once the waiting room hands the user back: it navigated off the waiting
- * room's host to the return URL, or to any URL carrying a queueittoken.
+ * room's host to the return URL, or to any URL carrying a queueittoken (also
+ * prefixed, e.g. with the integration's queryStringPrefix).
  */
 export function isQueueExitUrl(waitingRoomUrl: string, returnUrl: string | null, rawUrl: string): boolean {
   const url = parseUrl(rawUrl);
   if (!url || url.host === parseUrl(waitingRoomUrl)?.host) return false;
   const target = parseUrl(returnUrl);
   if (target && url.host === target.host && trimSlash(url.path) === trimSlash(target.path)) return true;
-  return url.queryKeys.some((key) => key.toLowerCase() === QUEUE_IT_TOKEN_PARAM);
+  return url.queryKeys.some((key) => key.toLowerCase().endsWith(QUEUE_IT_TOKEN_PARAM));
 }

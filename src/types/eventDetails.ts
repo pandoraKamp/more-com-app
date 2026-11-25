@@ -151,6 +151,7 @@ export interface EventDate {
   time?: string;
   /** Combined ISO datetime returned by the backend (e.g. "2025-12-22T20:00:00"). */
   eventDate?: string;
+  eventEndDate?: string;
   /** UUID/GUID used by the ticketing API (_api/events/{guid}). */
   eventEntityId?: string;
   venueId: string;
@@ -165,6 +166,15 @@ export interface EventDate {
   accessInfo: string;
   venueMapUrl: string;
   isStreaming: boolean;
+  /**
+   * Streaming page URL, when the backend provides it (mirrors web's `PlayEvent.GetStreamingPageURL`:
+   * the play's `streaming-url` for external streams, otherwise `{host}/streaming/{eventId}/`).
+   */
+  streamingPageURL?: string | null;
+  /** Season tickets: renewal is open for this event (web: PlayEvent.IsRenewEnabled / "/Site/Settings/RenewOrder"). */
+  isRenewEnabled?: boolean;
+  /** Season tickets: while renewal is open, hide the normal booking button (web: "/Site/Settings/HideBookButtonWhileRenewEnabled"). */
+  forbidNewBookingsWhileRenewEnabled?: boolean;
   producerId: string;
   producerName: string;
   cancellationPolicy: number;
@@ -184,6 +194,7 @@ export interface MappedEventDate {
   eventGuid: string;
   eventCode: string;
   date: string;
+  endDate: string;
   time: string;
   duration: number | null;
   intermission: number;
@@ -191,6 +202,12 @@ export interface MappedEventDate {
   accessInfo: string;
   venueMapUrl: string;
   isStreaming: boolean;
+  /** URL opened by the "Watch Online" button; null when the date is not a streaming event. */
+  streamingPageUrl: string | null;
+  /** Season tickets: show the "Renew" button (needs the event GUID for the find-reservation URL). */
+  isRenewEnabled: boolean;
+  /** Season tickets: hide the booking button while renewal is open. */
+  forbidNewBookingsWhileRenewEnabled: boolean;
   venue: {
     id: string;
     name: string;

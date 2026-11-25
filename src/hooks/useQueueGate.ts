@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
 
-import { fetchEventQueues } from '../api/queue';
+import { fetchQueueItConfig } from '../api/queue';
 import { mapEventQueue } from '../mappings/getEventQueue';
 import { hasPassedQueue } from '../helpers/queueClearance';
 import { QueueToastTypes } from '../constants/toast';
@@ -18,13 +18,14 @@ type OpenOptions = {
 };
 
 /**
- * Queue-it gate in front of booking an event date (same flow as the PAO BC app).
+ * Queue-it gate in front of booking an event date.
  *
- * `openBooking(eventId, next)` asks the queue API about the date and then:
+ * `openBooking(eventId, next)` matches the date's event id against Queue-it's
+ * integration config (the one the web's JS client runs) and then:
  * - not queued, or passed recently: continues to `next`;
  * - queued: opens the waiting room (QueueScreen), which continues to `next` when
  *   it's the user's turn;
- * - no usable answer: stays and shows "tickets not available".
+ * - config unreachable: stays and shows "tickets not available".
  */
 export function useQueueGate() {
   const navigation = useNavigation<any>();
@@ -43,11 +44,8 @@ export function useQueueGate() {
 
     checkingRef.current = true;
     setChecking(true);
-    const queue = await fetchEventQueues([eventId])
-      .then((items) => {
-        const item = items.find((i) => i.eventId === eventId);
-        return item ? mapEventQueue(item) : null;
-      })
+    const queue = await fetchQueueItConfig()
+      .then((config) => mapEventQueue(config, eventId))
       .catch(() => null);
     checkingRef.current = false;
     setChecking(false);

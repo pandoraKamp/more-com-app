@@ -1,44 +1,61 @@
 /**
- * Types for the Queue-it waiting room API (api/queue.ts), the same contract the
- * PAO BC app uses: GET {QUEUE_API_URL}/queues?eventId=1,2,3.
+ * Types for Queue-it's client-side integration config (api/queue.ts):
+ * https://assets.queue-it.net/more/integrationconfig/javascript/queueclientConfig.js
  *
- * Raw interfaces mirror the API response; MappedEventQueue is produced by
- * mappings/getEventQueue.ts.
+ * The same config the web's Queue-it JS client runs; mappings/getEventQueue.ts
+ * matches an event against it.
  */
 
-export interface EventQueueDto {
-  /** The event's numeric id, as a string (MappedEventDate.eventId). */
-  eventId: string;
-  /** True when the event is behind a waiting room. */
-  queue: boolean;
-  action?: string | null;
-  /** Queue-it event ID or alias. */
-  queueId?: string | null;
-  customerId?: string | null;
-  /** Custom waiting room domain; defaults to {customerId}.queue-it.net. */
-  queueDomain?: string | null;
-  /** Full waiting room URL; when missing it's built from customerId/queueId/queueDomain. */
-  queueUrl?: string | null;
-  name?: string | null;
-  /** How long a pass is valid; no value = for the rest of the session. */
-  validityMinutes?: number | null;
-  /** Where Queue-it sends the user when it's their turn. */
-  returnUrl?: string | null;
+export interface QueueItTriggerPart {
+  /** Equals, Contains, EqualsAny, ContainsAny. */
+  operator: string;
+  valueToCompare?: string | null;
+  /** For the *Any operators. */
+  valuesToCompare?: string[] | null;
+  /** The app evaluates JSVariableValidator on `eventId` only; other validators never match. */
+  validatorType: string;
+  variableName?: string | null;
+  isNegative: boolean;
+  isIgnoreCase: boolean;
 }
 
-export interface EventQueuesResponse {
-  data: {
-    items: EventQueueDto[];
-    updatedAt?: string | null;
-  };
+export interface QueueItTrigger {
+  triggerParts: QueueItTriggerPart[];
+  logicalOperator: 'And' | 'Or' | string;
+}
+
+export interface QueueItIntegration {
+  name: string;
+  /** Queue sends matching events to the waiting room; Ignore/Cancel don't. */
+  actionType: 'Queue' | 'Ignore' | 'Cancel' | string;
+  /** Queue-it waiting room (event) ID. */
+  eventId: string;
+  queueDomain: string;
+  /** Minutes a pass is valid. */
+  validity: number;
+  extendValidity: boolean;
+  redirectLogic: string;
+  /** Prefix of the Queue-it query parameters on the return URL (e.g. "qit"). */
+  queryStringPrefix?: string | null;
+  removeTokenFromUrl?: boolean;
+  cookieDomain?: string;
+  isCookieSecure?: boolean;
+  triggers: QueueItTrigger[];
+}
+
+export interface QueueItClientConfig {
+  customerId: string;
+  integrations: QueueItIntegration[];
 }
 
 export type MappedEventQueue =
   | { eventId: string; isQueued: false }
   | {
+      /** Our event (date) id, not Queue-it's. */
       eventId: string;
       isQueued: true;
       waitingRoomUrl: string;
-      returnUrl: string | null;
+      /** Where Queue-it sends the user when it's their turn (the app intercepts it). */
+      returnUrl: string;
       validityMinutes: number | null;
     };
