@@ -5,6 +5,7 @@
  * Each function transforms the raw response into a UI-ready model.
  */
 
+import Config from 'react-native-config';
 import { Theme } from '@theme';
 import type {
   EventArtist,
@@ -41,6 +42,21 @@ export function mapMovie(raw: EventMovie): MappedMovie {
   };
 }
 
+/**
+ * Parses a localized price string ("7,00 €", "€7.00", "1.234,50 €") into a plain decimal string ("7.00", "1234.50").
+ * The last '.' or ',' is the decimal separator; any earlier ones are thousands separators.
+ */
+const parseLocalizedPrice = (value?: string | null): string | null => {
+  const cleaned = (value ?? '').replace(/[^0-9.,]/g, '');
+  if (!cleaned) return null;
+  const lastSep = Math.max(cleaned.lastIndexOf('.'), cleaned.lastIndexOf(','));
+  const hasDecimals = lastSep > -1 && cleaned.length - lastSep - 1 !== 3; // "1.234" → thousands, not decimals
+  const normalized = hasDecimals
+    ? `${cleaned.slice(0, lastSep).replace(/[.,]/g, '')}.${cleaned.slice(lastSep + 1)}`
+    : cleaned.replace(/[.,]/g, '');
+  return Number.isFinite(Number(normalized)) ? normalized : null;
+};
+
 export function mapEventContent(raw: EventContent): MappedEventContent {
   return {
     title: raw.header?.playTitle ?? raw.playTitle2Text ?? '',
@@ -51,7 +67,7 @@ export function mapEventContent(raw: EventContent): MappedEventContent {
     additionalText: raw.body?.additionalText?.trim() ?? '',
     cast: raw.cast?.contentText?.trim() ?? '',
     fromPriceIsVisible: raw.fromPrice?.isVisible ?? false,
-    fromPrice: raw.fromPrice?.isVisible ? String(raw.fromPrice.startingPrice.replace(/[^0-9.]/g, '')) || null : null,
+    fromPrice: raw.fromPrice?.isVisible ? parseLocalizedPrice(raw.fromPrice.startingPrice) : null,
     buyButtonLabel: raw.ticketsButtonText || 'Buy Tickets',
     isStreaming: raw.isStreaming ?? false,
     allowCancel: raw.cancellationPolicy?.cancellationsAllowed ?? false,
@@ -115,6 +131,29 @@ const getAvailabilityColor = (percentage: number, isSoldOut: boolean): string =>
   return Theme.colors.green[500]; // green
 };
 
+/**
+ * Same rules as the web event page (PlayEvent.GetStreamingPageURL + ticketsV3.js):
+ * only streaming events get a URL; prefer the one the backend sends (covers external streams),
+ * otherwise fall back to the internal streaming page `{host}/streaming/{eventId}/`.
+ */
+const getStreamingPageUrl = (raw: EventDate): string | null => {
+  if (!raw.isStreaming) return null;
+  const apiUrl = raw.streamingPageURL?.trim();
+  if (apiUrl) return apiUrl.startsWith('http') ? apiUrl : `${Config.BASE_URL_HOME}/${apiUrl.replace(/^\//, '')}`;
+  if (!raw.eventId) return null;
+  return `${Config.BASE_URL_HOME}/streaming/${raw.eventId}/`;
+};
+
+/**
+ * Season-ticket renewal page, same as web (ScheduleDisplayV3.ascx.vb):
+ * `{host}/tickets/{lang/}find-reservation/{eventGuid}` — no language segment for Greek.
+ */
+export const getFindReservationUrl = (eventGuid: string, languageCode?: string): string => {
+  const lang = (languageCode ?? '').split(/[-_]/)[0].toLowerCase();
+  const langSegment = lang && lang !== 'el' ? `${lang}/` : '';
+  return `${Config.BASE_URL_HOME}/tickets/${langSegment}find-reservation/${eventGuid}`;
+};
+
 export function mapEventDate(raw: EventDate): MappedEventDate {
   const { date, time } = parseDatetime(raw);
   return {
@@ -122,6 +161,7 @@ export function mapEventDate(raw: EventDate): MappedEventDate {
     eventGuid: raw.eventEntityId ?? raw.eventId,
     eventCode: raw.eventCode,
     date,
+    endDate: raw.eventEndDate ?? '',
     time,
     duration: raw.duration || null,
     intermission: raw.intermission ?? 0,
@@ -129,6 +169,10 @@ export function mapEventDate(raw: EventDate): MappedEventDate {
     accessInfo: raw.accessInfo ?? '',
     venueMapUrl: raw.venueMapUrl ?? '',
     isStreaming: raw.isStreaming ?? false,
+    streamingPageUrl: getStreamingPageUrl(raw),
+    // find-reservation needs the event GUID, so renew is only possible when the API sends it
+    isRenewEnabled: !!raw.isRenewEnabled && !!raw.eventEntityId,
+    forbidNewBookingsWhileRenewEnabled: !!raw.forbidNewBookingsWhileRenewEnabled,
     venue: {
       id: raw.venueId,
       name: raw.venueName,

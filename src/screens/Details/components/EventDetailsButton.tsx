@@ -1,10 +1,16 @@
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeOut } from 'react-native-reanimated';
+import { Linking, Platform, StyleSheet, Text, View } from 'react-native';
+import { useT } from '@transifex/react';
+
+import { useEventDetailsStore, useUserStore } from '@store';
+import { formatEventDateTime } from '@utils/orderDetailsHelpers';
+import { getFindReservationUrl } from '../../../mappings/getEventDetails';
+
 import { PrimaryButton } from '@components/buttons';
-import { useEventDetailsStore } from '@store';
+import SecondaryButton from '@components/buttons/SecondaryButton';
+import ButtonPair from '@components/buttons/ButtonPair';
+import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
-import { useT } from '@transifex/react';
 
 type EventDetailsButtonProps = {
   label: string;
@@ -14,36 +20,111 @@ type EventDetailsButtonProps = {
 
 const EventDetailsButton = ({ label, onPress, loading = false }: EventDetailsButtonProps) => {
   const t = useT();
-  const price = useEventDetailsStore((state) => state.content?.fromPrice);
-  const isVisible = useEventDetailsStore((state) => state.content?.fromPriceIsVisible);
   const dates = useEventDetailsStore((state) => state.dates ?? []);
-  const isEventSoldOut = dates.every((date) => date.soldOut);
+  const sortedDates = [...dates].sort((a, b) => a.lowestPrice - b.lowestPrice);
+  const isStreaming = useEventDetailsStore((state) => state.content?.isStreaming ?? false);
+  const isSingleDate = sortedDates.length === 1 || sortedDates.every((date) => date.date === sortedDates[0].date);
+  const hasSinglePrice = sortedDates.every((date) => date.lowestPrice === sortedDates[0].lowestPrice);
+  const visiblePrice = hasSinglePrice
+    ? `${Number(sortedDates[0]?.lowestPrice)?.toFixed(2)}€`
+    : `From ${Number(sortedDates[0]?.lowestPrice)?.toFixed(2)}€`;
+  const isEventSoldOut = sortedDates.every((date) => date.soldOut);
+  const isBookingInactive = sortedDates.every((date) => date.isBookingInactive);
+  const isEventCompleted = sortedDates.every((date) => date.endDate < new Date().toISOString());
+  const streamingPageUrl = sortedDates.find((date) => date.streamingPageUrl)?.streamingPageUrl ?? null;
+  const languageCode = useUserStore((state) => state.selectedLanguage?.code);
+  const nowIso = new Date().toISOString();
+  const renewDate = sortedDates.find((date) => date.isRenewEnabled && date.date >= nowIso) ?? null;
+  const selectedLanguage = useUserStore((state) => state.selectedLanguage.code);
+  const isMultipleVenues = sortedDates.some((date) => date.venue.id !== sortedDates[0].venue.id);
+  const showStreamingInfo = isStreaming && streamingPageUrl;
+  const subtitle = isEventSoldOut
+    ? t('No tickets available')
+    : showStreamingInfo
+    ? t('Online')
+    : isSingleDate
+    ? formatEventDateTime({ eventDateTime: dates[0]?.date, language: selectedLanguage })
+    : isMultipleVenues
+    ? t('Multiple venues')
+    : t('Multiple dates available');
+
+  if (isEventCompleted) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.subtitle}>{t('The event has been completed')}</Text>
+      </View>
+    );
+  }
+
+  if (isBookingInactive) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.subtitle}>{t(`The event's presale has ended`)}</Text>
+      </View>
+    );
+  }
+
+  if (renewDate) {
+    const onRenewPress = () => Linking.openURL(getFindReservationUrl(renewDate.eventGuid, languageCode));
+
+    return (
+      <View style={styles.container}>
+        <View style={{ flex: 1 }}>
+          {renewDate.forbidNewBookingsWhileRenewEnabled ? (
+            <SecondaryButton label={t('Renew')} onPress={onRenewPress} />
+          ) : (
+            <ButtonPair
+              primaryLabel={label}
+              secondaryLabel={t('Renew')}
+              onSecondaryPress={onRenewPress}
+              onPrimaryPress={onPress}
+              isPrimaryDisabled={isEventSoldOut}
+              isLoading={loading}
+              horizontal
+            />
+          )}
+        </View>
+      </View>
+    );
+  }
+
+  if (isEventSoldOut) {
+    return (
+      <View style={styles.container}>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.subtitle}>{subtitle}</Text>
+        </View>
+        <PrimaryButton primaryLabel={label} onPress={onPress} isDisabled={true} fitContent />
+      </View>
+    );
+  }
+
+  if (showStreamingInfo) {
+    return (
+      <View style={styles.simpleContainer}>
+        <Text style={styles.price}>{visiblePrice}</Text>
+        <Text style={styles.subtitle}>{subtitle}</Text>
+        <Spacer spacing={16} />
+        <ButtonPair
+          primaryLabel={t('Tickets')}
+          secondaryLabel={t('Watch Online')}
+          onSecondaryPress={() => Linking.openURL(streamingPageUrl)}
+          onPrimaryPress={onPress}
+          isPrimaryDisabled={isEventSoldOut}
+          horizontal
+        />
+      </View>
+    );
+  }
 
   return (
-    <Animated.View style={styles.container} exiting={FadeOut.duration(250)}>
-      {isEventSoldOut ? (
-        <>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.subtitle}>{t('No tickets available')}</Text>
-          </View>
-          <View style={{ flex: 1 }}>
-            <PrimaryButton primaryLabel={label} onPress={onPress} isDisabled={true} fitContent />
-          </View>
-        </>
-      ) : isVisible && !isEventSoldOut ? (
-        <>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.price}>{`From ${Number(price)?.toFixed(2)}€`}</Text>
-            <Text style={styles.subtitle}>{t('Multiple dates available')}</Text>
-          </View>
-          <View style={{ flex: 1 }}>
-            <PrimaryButton primaryLabel={label} onPress={onPress} isLoading={loading} />
-          </View>
-        </>
-      ) : (
-        <PrimaryButton primaryLabel={label} onPress={onPress} isLoading={loading} />
-      )}
-    </Animated.View>
+    <View style={styles.container}>
+      <View style={{ flex: 1 }}>
+        <Text style={styles.price}>{visiblePrice}</Text>
+        <Text style={styles.subtitle}>{subtitle}</Text>
+      </View>
+      <PrimaryButton primaryLabel={label} onPress={onPress} isLoading={loading} fitContent />
+    </View>
   );
 };
 
@@ -63,15 +144,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
+  simpleContainer: {
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 16,
+    borderTopWidth: 1,
+    borderTopColor: Theme.colors.grey[600],
+  },
   price: {
     color: Theme.colors.darkBlue[900],
     fontFamily: Theme.fonts.fontFamily.extrabold,
     fontSize: Theme.fonts.fontSize.body2,
+    includeFontPadding: false,
   },
   subtitle: {
     color: Theme.colors.darkBlue[900],
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
+    includeFontPadding: false,
   },
 });
 
