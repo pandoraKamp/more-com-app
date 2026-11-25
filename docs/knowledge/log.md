@@ -130,3 +130,6 @@ Owner set the preview-run fix scope: I1 in the main manifest, H4 wording only, H
 
 ## 2026-11-25 — verification
 Device disproved the Profile-toast-host cause of H1 (frozen tabs drop their hosts; a real holder save showed its snackbar) and measured X3's clipping at 360dp (→ knowledge:concerns/preview-device-run-2026-11-25.md).
+
+## 2026-11-25 — verification
+Batch 1 of the preview-run fixes device-checked on the Samsung: I1 preview share links open the app, X3 snackbars grow to two lines, S14 shows only the system "Copied."; H11 and S15 graded by grep only (→ knowledge:concerns/preview-device-run-2026-11-25.md).

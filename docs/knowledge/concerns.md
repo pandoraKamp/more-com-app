@@ -408,3 +408,27 @@ Moved to → knowledge:concerns/knowledge-page-refs-and-removal.md.
 Seen on the Samsung `RFGL517Q14Y`, preview debug build of `c5a7c8d1`, 2026-11-25:
 4 sections; last added 2026-11-25.
 Moved to → knowledge:concerns/preview-device-run-2026-11-25.md.
+
+## toastConfig gate debt
+<!-- meta: status=current confidence=verified scope=toast-config-gate-debt last-verified=2026-11-25 -->
+Pre-existing eslint and tsc failures in src/components/toasts/toastConfig.tsx that plans writing it must fix or hold
+1 sections; last added 2026-11-25.
+Moved to → knowledge:concerns/toast-config-gate-debt.md.
+
+## Copy confirmations on Android 13+
+<!-- meta: status=current confidence=verified scope=copy-confirmation-android13 last-verified=2026-11-25 -->
+App copy snackbars that duplicate the system clipboard confirmation on API 33+; systemConfirmsCopy is the guard
+1 sections; last added 2026-11-25.
+Moved to → knowledge:concerns/copy-confirmation-android13.md.
+
+## Preview share link fallback goes to production
+<!-- meta: status=current confidence=verified scope=preview-share-link-flag-off-fallback last-verified=2026-11-25 -->
+shareInviteDeepLink kill-switch fallback hard-codes www.more.com, so preview links that now enter the app lose their host
+1 sections; last added 2026-11-25.
+Moved to → knowledge:concerns/preview-share-link-flag-off-fallback.md.
+
+## Language choice lost on restart
+<!-- meta: status=current confidence=verified scope=language-choice-lost-on-restart last-verified=2026-11-25 -->
+Profile → Language choice came back as English after activity recreation and force-stop; cause not found
+1 sections; last added 2026-11-25.
+Moved to → knowledge:concerns/language-choice-lost-on-restart.md.

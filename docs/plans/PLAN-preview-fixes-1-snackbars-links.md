@@ -1,6 +1,6 @@
 # Fix: preview-run batch 1, snackbars and preview share links (H1, H11, S14, S15, X3, I1)
 
-> status: approved
+> status: implemented 2026-11-25 (Phase 2 results in `docs/plans/NOTES-preview-fixes-1-snackbars-links.md`)
 > scope: confirmed 2026-11-25 — "Fix batch 1 of the preview-run issues (H1, H11, S14, S15, X3, I1) on release/1.6.0"
 > (owner's decisions in `docs/handoffs/2026-11-25-preview-run-fixes.md`, batch 1)
 

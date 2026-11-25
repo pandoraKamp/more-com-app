@@ -1,0 +1,6 @@
+# toastConfig gate debt
+> Pre-existing eslint and tsc failures in src/components/toasts/toastConfig.tsx that plans writing it must fix or hold
+
+## toastConfig.tsx keeps three unused imports, an inline style and an untyped t (pre-existing gate failures)
+<!-- meta: status=current confidence=verified scope=toast-config-gate-debt last-verified=2026-11-25 -->
+`src/components/toasts/toastConfig.tsx` carries five gate failures that predate `PLAN-preview-fixes-1-snackbars-links` (which changed only its styles and kept these counts on purpose, Rule C). eslint: unused imports `MoreIcons` (`:1`), `Spacer` (`:2`) and `IconButton` (`:6`), all errors (`@typescript-eslint/no-unused-vars`), and an inline style `{ padding: 16 }` on the unused `info` renderer (`:37`, warning, `react-native/no-inline-styles`). tsc: `toastConfig.tsx(8,32)` TS7006, the `t` parameter is untyped. Any plan that writes this file must either fix them or hold the count (that plan's Acceptance blocks 4-5 hold 4 eslint lines and 1 tsc line). Owners: the type error falls under the app team's repo-wide tsc debt (the "All three repo gates" section of `concerns.md`); the lint errors have no recorded owner. Checked with `npx eslint -f compact` and `npx tsc --noEmit -p .` on 2026-11-25.
