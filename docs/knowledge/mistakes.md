@@ -40,3 +40,9 @@ Moved to → knowledge:mistakes/white-screen-diagnosis.md.
 Merging `feature/share_ticket` into `release/1.6.0` (2026-11-24) left conflict markers in `docs/knowledge/concerns.md`, 
 1 sections; last added 2026-11-24.
 Moved to → knowledge:mistakes/git-merge-knowledge-files.md.
+
+## Server behaviour graded as defect
+<!-- meta: status=current confidence=verified scope=server-behaviour-graded-as-defect last-verified=2026-11-25 -->
+On the 2026-11-25 preview device run the main agent reported two server behaviours as defects: the idempotent re-accept 
+1 sections; last added 2026-11-25.
+Moved to → knowledge:mistakes/server-behaviour-graded-as-defect.md.

@@ -115,3 +115,6 @@ Orders-tab replay fixed by `resetOrdersTab` (device-checked; → knowledge:patte
 
 ## 2026-11-25 — verification
 Preview device run of share tickets and ticket holder on the Samsung: flows work; Android sheet inset, Back, stuck-sheet and preview-link gaps recorded (→ knowledge:concerns/preview-device-run-2026-11-25.md).
+
+## 2026-11-25 — correction
+Owner: link-share re-accept and the "?????" holder label are by design, not server defects (→ knowledge:mistakes/server-behaviour-graded-as-defect.md).
