@@ -246,7 +246,11 @@ function useHolderSave({ form, contentId, ticketId, data, fields, hasPattern, on
       handleSaveError(error, messages);
       return;
     }
-    Toast.show({ ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS], text1: t('Details saved. Your ticket is ready.') });
+    Toast.show({
+      ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS],
+      text1: t('Details saved. Your ticket is ready.'),
+      visibilityTime: 3200,
+    });
     onDoneRef.current();
   };
 

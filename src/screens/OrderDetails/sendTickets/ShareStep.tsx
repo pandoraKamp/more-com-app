@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
 import Clipboard from '@react-native-clipboard/clipboard';
@@ -15,7 +15,7 @@ import { refreshShareStatus } from './useShareStatus';
 import { Theme } from '@theme';
 import { OrderDetailsToastTypes } from '../../../constants/toast';
 import { createEmailShare, createLinkShare, ShareApiError } from '../../../api/ticketShares';
-import { checkShareEmail, emailErrorFor } from '../../../helpers/ticketShareRules';
+import { checkShareEmail, emailErrorFor, systemConfirmsCopy } from '../../../helpers/ticketShareRules';
 
 type BusyKind = 'email' | 'link';
 type FieldError = 'empty' | 'invalid' | 'own';
@@ -104,7 +104,9 @@ const useLinkShare = ({ contentId, ticketIds, onClose }: ShareStepProps, lock: B
       return;
     }
     Clipboard.setString(url);
-    Toast.show({ ...SUCCESS_TOAST, text1: t('Link copied.') });
+    if (!systemConfirmsCopy(Platform.OS, Platform.Version)) {
+      Toast.show({ ...SUCCESS_TOAST, text1: t('Link copied.') });
+    }
     onClose();
   };
 

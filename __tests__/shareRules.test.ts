@@ -8,6 +8,7 @@ import {
   getOwnerLabel,
   getSharedShareId,
   getStepCounter,
+  systemConfirmsCopy,
 } from '../src/helpers/ticketShareRules';
 import { isShareTicketsEnabled } from '../src/helpers/shareTicketsFlag';
 import type { OrderTicket, TicketStatus } from '../src/types/orderDetails';
@@ -153,5 +154,17 @@ describe('ticket share rules', () => {
 
     mockGetValue.mockReturnValue(value('default', true));
     expect(isShareTicketsEnabled()).toBe(true);
+  });
+});
+
+describe('systemConfirmsCopy', () => {
+  it('is true on Android 13 (API 33) and later', () => {
+    expect(systemConfirmsCopy('android', 33)).toBe(true);
+    expect(systemConfirmsCopy('android', 37)).toBe(true);
+  });
+
+  it('is false before Android 13 and on iOS', () => {
+    expect(systemConfirmsCopy('android', 32)).toBe(false);
+    expect(systemConfirmsCopy('ios', '33.0')).toBe(false);
   });
 });

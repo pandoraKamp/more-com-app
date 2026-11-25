@@ -53,11 +53,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    height: 32,
+    minHeight: 32,
   },
   title: {
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.caption,
     color: Theme.colors.white,
+    textAlign: 'center',
   },
 });

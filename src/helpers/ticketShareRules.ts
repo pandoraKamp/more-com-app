@@ -82,3 +82,7 @@ export const getOwnerLabel = (ticket: OrderTicket | undefined, status: ShareStat
 export const getSharedShareId = (path: string | undefined): string | null => path?.match(SHARED_PATH)?.[1] ?? null;
 
 export const toShareLang = (code: string | undefined): 'el' | 'en' => (code === 'el' ? 'el' : 'en');
+
+/** Android 13 (API 33) and later confirm every copy themselves, so the app adds no snackbar of its own (S14). */
+export const systemConfirmsCopy = (os: string, version: number | string): boolean =>
+  os === 'android' && Number(version) >= 33;
