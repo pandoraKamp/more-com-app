@@ -1,5 +1,11 @@
-import React, { useCallback, useMemo, useRef } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, useWindowDimensions, Platform } from 'react-native';
+import React, { useMemo, useRef } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  Pressable,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheetModal, BottomSheetBackdrop, BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import dayjs from 'dayjs';
@@ -96,7 +102,12 @@ const EventDatesScreen: React.FC<Props> = ({ navigation }) => {
           color={Theme.colors.darkBlue[900]}
         />
         <View style={styles.iconWrapper}>
-          <IconButton name={'filters-horizontal'} onPress={handleCalendarPress} size={24} color={Theme.colors.darkBlue[900]} />
+          <IconButton
+            name={'filters-horizontal'}
+            onPress={handleCalendarPress}
+            size={24}
+            color={Theme.colors.darkBlue[900]}
+          />
           {hasActiveFilters ? <View style={styles.dot} /> : null}
         </View>
       </View>
@@ -104,10 +115,9 @@ const EventDatesScreen: React.FC<Props> = ({ navigation }) => {
         <View style={styles.pillsRow}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pillsContainer}>
             {filterPills.map((pill) => (
-              <TouchableOpacity key={pill.key} style={styles.pill} onPress={pill.onRemove} activeOpacity={0.7}>
+              <Pressable style={styles.pill} onPress={pill.onRemove} key={pill.key}>
                 <Text style={styles.pillText}>{pill.label}</Text>
-                <MoreIcons name={'cross'} size={18} />
-              </TouchableOpacity>
+              </Pressable>
             ))}
           </ScrollView>
         </View>
@@ -167,26 +177,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   pill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: Theme.colors.darkBlue[900],
-    borderRadius: 4,
-    paddingLeft: 12,
-    paddingRight: 8,
-    paddingVertical: 6,
+    borderColor: Theme.colors.purple[500],
     backgroundColor: Theme.colors.purple[50],
-    gap: 2,
+    borderWidth: 1,
+    borderRadius: 24,
+    paddingVertical: 4,
+    paddingHorizontal: 16,
+    marginRight: 8,
   },
   pillText: {
     fontSize: Theme.fonts.fontSize.caption,
     fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.darkBlue[900],
-  },
-  pillRemove: {
-    fontSize: 16,
-    color: Theme.colors.darkBlue[500],
-    lineHeight: 18,
+    includeFontPadding: false
   },
 });
 

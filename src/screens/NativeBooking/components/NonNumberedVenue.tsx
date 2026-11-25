@@ -105,7 +105,7 @@ const ZoneOfferRow: React.FC<OfferRowProps> = ({ offer, qty, atMax, currencySymb
       <View style={styles.offerInfo}>
         <Text style={styles.offerName}>{offer.zoneSection.name}</Text>
         <Text style={styles.offerPrice}>
-          {offer.price > 0 ? `${offer.price.toFixed(0)}${currencySymbol}` : 'Δωρεάν'}
+          {offer.price > 0 ? `${offer.price}${currencySymbol}` : 'Δωρεάν'}
         </Text>
       </View>
       {!isSoldOut ? (

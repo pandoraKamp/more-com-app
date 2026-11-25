@@ -1,6 +1,7 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useDetailsPage } from '../components/useDetailsPage';
+import { DETAILS_HEADER_HEIGHT, useDetailsPage } from '../components/useDetailsPage';
 import useArtistDetailsData from './useArtistDetailsData';
 
 import { BottomSheetRef } from '@components/BottomSheet';
@@ -9,6 +10,8 @@ import LoginPrompt from '@screens/Home/LoginPrompt';
 import ArtistDetailsSkeleton from './ArtistDetailsSkeleton';
 import ArtistDetailsInfo from './ArtistDetailsInfo';
 
+const BANNER_BELOW_FOLLOW_BUTTON = 50;
+
 type Props = {
   artistNodeId: number;
 };
@@ -16,7 +19,14 @@ type Props = {
 /** Artist profile: avatar over the blurred profile image, upcoming events, Spotify, socials, bio, media. */
 const ArtistView: React.FC<Props> = ({ artistNodeId }) => {
   const { loading, artist, eventGroups, media } = useArtistDetailsData(artistNodeId);
-  const page = useDetailsPage(artist?.profileImg ?? undefined);
+  const { top } = useSafeAreaInsets();
+  const [profileHeaderHeight, setProfileHeaderHeight] = useState<number | null>(null);
+  // Banner (and its white fade) ends 50px below the follow button. Content starts at top + header (60).
+  const bannerHeight =
+    profileHeaderHeight != null
+      ? top + DETAILS_HEADER_HEIGHT + profileHeaderHeight + BANNER_BELOW_FOLLOW_BUTTON
+      : undefined;
+  const page = useDetailsPage(artist?.profileImg ?? undefined, { bannerHeight });
   const loginRef = useRef<BottomSheetRef>(null);
 
   return (
@@ -33,6 +43,7 @@ const ArtistView: React.FC<Props> = ({ artistNodeId }) => {
             isDarkImage={page.isDarkImage}
             onAuthRequired={() => loginRef.current?.show()}
             onContentHeight={page.setInfoContentBottom}
+            onProfileHeaderHeight={setProfileHeaderHeight}
           />
         ) : null}
       </DetailsScaffold>

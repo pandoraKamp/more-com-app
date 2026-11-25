@@ -65,7 +65,7 @@ const SectionOfferRow: React.FC<OfferRowProps> = ({
         </View>
         <View style={styles.priceColumn}>
           <Text style={[styles.offerPrice, isSoldOut && styles.textMuted]}>
-            {offer.zone.priceRange || (offer.price > 0 ? `${offer.price.toFixed(0)}${currencySymbol}` : t('Free'))}
+            {offer.zone.priceRange || (offer.price > 0 ? `${offer.price.toFixed(2)}${currencySymbol}` : t('Free'))}
           </Text>
           {isCouponZone && activatedCoupon ? (
             <Text style={styles.couponBadge} numberOfLines={1}>

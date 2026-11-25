@@ -55,8 +55,9 @@ export function useSeatTap({
 
   /** The seat whose cell contains view point (x, y), if any. */
   const seatAt = (x: number, y: number) => {
-    const gx = x / scale;
-    const gy = y / scale - RING_PAD; // the viewBox starts at y = -RING_PAD
+    // The viewBox starts at (-RING_PAD, -RING_PAD): padding on every side
+    const gx = x / scale - RING_PAD;
+    const gy = y / scale - RING_PAD;
     const col = Math.round((gx - DOT / 2) / STEP) + 1;
     const row = Math.round((gy - DOT / 2) / STEP) + 1;
     return seatByCell.get(`${row}:${col}`);
@@ -90,7 +91,7 @@ export function useSeatTap({
     gridView.measureInWindow((wx, wy) => {
       pendingAddsRef.current.delete(seatId);
       onSeatToggle(seatId);
-      onSeatAdded({ x: wx + cx * unit, y: wy + (cy + RING_PAD) * unit, unit, color });
+      onSeatAdded({ x: wx + (cx + RING_PAD) * unit, y: wy + (cy + RING_PAD) * unit, unit, color });
     });
   };
 

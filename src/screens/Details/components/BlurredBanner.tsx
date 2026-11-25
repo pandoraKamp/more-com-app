@@ -16,7 +16,7 @@ const BlurredBanner: React.FC<Props> = ({
   imageUrl,
   height,
   blurType = Platform.OS === 'ios' ? 'regular' : 'light',
-  blurAmount = 10,
+  blurAmount = 25,
 }) => (
   <View style={[styles.container, { height }]} pointerEvents="none">
     <FastImage

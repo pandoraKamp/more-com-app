@@ -45,7 +45,7 @@ const EventDateRow: React.FC<Props> = ({ date, title, selectedLanguage, isCurren
           {date.venue.city ? `, ${date.venue.city}` : `, ${date.venue.name}`}
         </Text>
         <Text style={styles.price} numberOfLines={1}>
-          {t('From')} {date.lowestPrice?.toFixed(2)} {date.c}
+          {t('From')} {date.lowestPrice?.toFixed(2)}€
         </Text>
       </View>
 

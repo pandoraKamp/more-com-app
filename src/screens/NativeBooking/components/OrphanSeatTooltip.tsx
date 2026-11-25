@@ -22,9 +22,13 @@ const OrphanSeatTooltip: React.FC<Props> = ({ nonce, bottom }) => {
   const t = useT();
   const opacity = useRef(new Animated.Value(0)).current;
   const [visible, setVisible] = useState(false);
+  // The nonce at mount was already shown (or never meant to be): SectionPickerCart
+  // unmounts this while the cart is open, and closing the cart must not replay it.
+  const shownNonce = useRef(nonce);
 
   useEffect(() => {
-    if (nonce === 0) return;
+    if (nonce === shownNonce.current) return;
+    shownNonce.current = nonce;
     setVisible(true);
     Animated.timing(opacity, { toValue: 1, duration: FADE_MS, useNativeDriver: true }).start();
     const hide = setTimeout(() => {

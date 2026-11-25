@@ -25,6 +25,8 @@ type Props = {
   isDarkImage: boolean;
   onAuthRequired: () => void;
   onContentHeight: (height: number) => void;
+  /** Height of the avatar → follow button block; the banner ends 50px below it. */
+  onProfileHeaderHeight: (height: number) => void;
 };
 
 const ArtistDetailsInfo: React.FC<Props> = ({
@@ -36,6 +38,7 @@ const ArtistDetailsInfo: React.FC<Props> = ({
   isDarkImage,
   onAuthRequired,
   onContentHeight,
+  onProfileHeaderHeight,
 }) => {
   const { top } = useSafeAreaInsets();
 
@@ -44,14 +47,16 @@ const ArtistDetailsInfo: React.FC<Props> = ({
 
   return (
     <>
-      {bannerImageUrl && <BlurredBanner imageUrl={bannerImageUrl} height={bannerHeight} />}
+      {bannerImageUrl && <BlurredBanner imageUrl={bannerImageUrl} height={bannerHeight} blurType="light" />}
 
       {/* Content — same absolute positioning offset as EventDetailsInfo */}
       <View
         style={{ paddingHorizontal: 16, position: 'absolute', top: top + 60, left: 0, right: 0 }}
         onLayout={(e) => onContentHeight(top + 60 + e.nativeEvent.layout.height)}
       >
-        <ArtistProfileHeader artist={artist} contentColor={headerContentColor} onAuthRequired={onAuthRequired} />
+        <View onLayout={(e) => onProfileHeaderHeight(e.nativeEvent.layout.height)}>
+          <ArtistProfileHeader artist={artist} contentColor={headerContentColor} onAuthRequired={onAuthRequired} />
+        </View>
         <Spacer spacing={50} />
         <Spacer spacing={24} />
         <ArtistUpcomingEvents eventGroups={eventGroups} onAuthRequired={onAuthRequired} />

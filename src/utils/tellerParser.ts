@@ -477,62 +477,6 @@ function cellFor(
   }
 }
 
-// ─── Seat pre-selection ───────────────────────────────────────────────────────
-
-/**
- * Pre-selects `count` available seats that belong to `zoneId`, favouring
- * grouped consecutive runs so seats are physically together.
- */
-export function preselectSeats(
-  grid: SeatGrid,
-  zoneId: number,
-  count: number,
-): TicketSeat[] {
-  if (count <= 0) return [];
-
-  // Collect runs of consecutive available seats in the same zone per line
-  const runs: TicketSeat[][] = [];
-  for (const line of grid.lines) {
-    const positions = [...line.byPosition.keys()].sort((a, b) => a - b);
-    let run: TicketSeat[] = [];
-    for (const pos of positions) {
-      const seat = line.byPosition.get(pos)!;
-      if (seat.zoneId === zoneId && seat.status === 'available') {
-        if (run.length > 0) {
-          const prevPos = [...line.byPosition.keys()]
-            .filter((p) => p < pos)
-            .sort((a, b) => b - a)[0];
-          if (prevPos !== undefined && pos - prevPos === 1) {
-            run.push(seat);
-          } else {
-            runs.push(run);
-            run = [seat];
-          }
-        } else {
-          run = [seat];
-        }
-      } else {
-        if (run.length > 0) runs.push(run);
-        run = [];
-      }
-    }
-    if (run.length > 0) runs.push(run);
-  }
-
-  // Sort runs by length descending, prefer longer runs
-  runs.sort((a, b) => b.length - a.length);
-
-  const selected: TicketSeat[] = [];
-  for (const run of runs) {
-    if (selected.length >= count) break;
-    const needed = count - selected.length;
-    // Take a middle slice of the run
-    const start = Math.max(0, Math.floor((run.length - needed) / 2));
-    selected.push(...run.slice(start, start + needed));
-  }
-
-  return selected.slice(0, count);
-}
 
 // ─── Section catalog helpers ──────────────────────────────────────────────────
 

@@ -33,7 +33,6 @@ const ArtistUpcomingEvents: React.FC<Props> = ({ eventGroups, onAuthRequired }) 
 
   return (
     <>
-      <Spacer spacing={24} />
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionHeaderText}>{t('Upcoming Events')}</Text>
       </View>

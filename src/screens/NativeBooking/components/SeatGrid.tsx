@@ -95,16 +95,22 @@ const SeatGrid: React.FC<SeatGridProps> = ({
   const placement = stagePlacement(seatOverview);
 
   // ─── Geometry ─────────────────────────────────────────────────────────────
-  // SVG units → screen px. The SVG is padded by RING_PAD units top and bottom so
-  // the selection ring of the first/last rows isn't clipped.
+  // SVG units → screen px. The SVG is padded by RING_PAD units on every side so
+  // the selection ring of the first/last rows and columns isn't clipped.
   const gridW = layout?.gridW ?? 0;
   const gridH = layout?.gridH ?? 0;
   const svgW = layout?.svgW ?? 0;
   const scale = gridW > 0 ? svgW / gridW : 1;
   const svgH = (layout?.svgH ?? 0) + 2 * RING_PAD * scale;
+  // Padded on the sides too, so the selection ring of the first/last columns isn't clipped.
+  const paddedW = svgW + 2 * RING_PAD * scale;
   const frame = useMemo<SvgFrame>(
-    () => ({ width: svgW, height: svgH, viewBox: `0 -${RING_PAD} ${gridW} ${gridH + 2 * RING_PAD}` }),
-    [svgW, svgH, gridW, gridH],
+    () => ({
+      width: paddedW,
+      height: svgH,
+      viewBox: `-${RING_PAD} -${RING_PAD} ${gridW + 2 * RING_PAD} ${gridH + 2 * RING_PAD}`,
+    }),
+    [paddedW, svgH, gridW, gridH],
   );
 
   // ─── Gestures ─────────────────────────────────────────────────────────────
@@ -115,7 +121,7 @@ const SeatGrid: React.FC<SeatGridProps> = ({
     resetZoom,
     zoomScale,
   } = usePinchZoom({
-    contentW: svgW,
+    contentW: paddedW,
     contentH: svgH,
   });
   useEffect(() => {
@@ -153,7 +159,7 @@ const SeatGrid: React.FC<SeatGridProps> = ({
         const { cx, cy } = seatCentre(seat);
         const launch = () =>
           onSeatAdded({
-            x: wx + cx * unit,
+            x: wx + (cx + RING_PAD) * unit,
             y: wy + (cy + RING_PAD) * unit,
             unit,
             color: seatColour(seat, zoneColor),
@@ -176,18 +182,18 @@ const SeatGrid: React.FC<SeatGridProps> = ({
 
   return (
     <View style={styles.root}>
-      <View style={[{ height: svgH }, isSideStage ? [styles.row, { width: svgW + STAGE_THICKNESS }] : { width: svgW }]}>
+      <View style={[{ height: svgH }, isSideStage ? [styles.row, { width: paddedW + STAGE_THICKNESS }] : { width: paddedW }]}>
         {placement === 'left' && stage ? <SideStage label={stage.label} length={svgH} /> : null}
 
         <GestureDetector gesture={zoomGesture}>
-          <Reanimated.View style={[styles.zoomArea, isSideStage && { width: svgW, flex: undefined }]}>
+          <Reanimated.View style={[styles.zoomArea, isSideStage && { width: paddedW, flex: undefined }]}>
             <Reanimated.View style={[styles.zoomContent, zoomStyle]}>
               {placement === 'top' && stage ? (
                 <TopBottomStage label={stage.label} width={svgW} style={styles.stageAbove} />
               ) : null}
 
               <GestureDetector gesture={tapGesture}>
-                <View ref={gridViewRef} collapsable={false} style={{ width: svgW, height: svgH }}>
+                <View ref={gridViewRef} collapsable={false} style={{ width: paddedW, height: svgH }}>
                   <AllSeats
                     frame={frame}
                     seats={seats}
