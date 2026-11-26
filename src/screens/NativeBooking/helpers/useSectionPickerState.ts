@@ -81,6 +81,9 @@ export const useSectionPickerState = ({
     offers.length > 0 ? Math.min(...offers.flatMap((o) => o.zoneSection.discounts.map((d) => d.price))) : null;
 
   const maxQty = selectedOffer?.zoneSection.availableSeats ?? 10;
+  // The chosen quantity is kept as a preference, but never shown or used above
+  // what the selected section has left (e.g. 1 seat left → stepper shows 1, not 2).
+  const clampedQuantity = Math.max(1, Math.min(quantity, maxQty));
 
   const selectedZoneSeats =
     selectedOffer && seatOverview
@@ -203,7 +206,7 @@ export const useSectionPickerState = ({
     const currentZoneSelected = new Set(
       seatOverview.seats.filter((s) => s.zoneId === zoneId && selectedSeatIds.has(s.seatId)).map((s) => s.seatId),
     );
-    return autoSelectSeats(seatOverview, zoneId, quantity, currentZoneSelected);
+    return autoSelectSeats(seatOverview, zoneId, clampedQuantity, currentZoneSelected);
   };
 
   const addSeats = (seatIds: number[]) => {
@@ -323,7 +326,7 @@ export const useSectionPickerState = ({
     handleCollapsedListHeaderLayout,
     handleSwipeCollapse,
     handleSwipeExpand,
-    quantity,
+    quantity: clampedQuantity,
     setQuantity,
     isDetailCollapsed,
     isListCollapsed,
