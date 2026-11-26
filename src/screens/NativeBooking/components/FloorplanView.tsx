@@ -53,6 +53,18 @@ const FloorplanView: React.FC<Props> = ({ seatsOnly, onLayout, maxHeight, onZoom
     return m;
   }, [offers]);
 
+  // sectionCode -> zones bookable there. The floorplan's zoneColors also lists zones
+  // that can't be booked (hidden behind a discount code, sold out); the split circle
+  // shows only these.
+  const bookableZonesBySection = useMemo(() => {
+    const m = new Map<number, Set<number>>();
+    for (const o of offers) {
+      if (!m.has(o.section.sectionCode)) m.set(o.section.sectionCode, new Set());
+      m.get(o.section.sectionCode)!.add(o.zone.id);
+    }
+    return m;
+  }, [offers]);
+
   const dimAnim = useRef(new Animated.Value(0)).current;
   const prevZoneId = useRef<number | null>(null);
 
@@ -138,7 +150,10 @@ const FloorplanView: React.FC<Props> = ({ seatsOnly, onLayout, maxHeight, onZoom
                     ? (offer?.zone.colorHex ?? section.primaryColorHex)
                     : 'transparent';
                   const points = section.points.map((p) => `${p.x * dims.scaleX},${p.y * dims.scaleY}`).join(' ');
-                  const zoneIds = Object.keys(section.zoneColors).map(Number);
+                  const bookableZones = bookableZonesBySection.get(section.sectionCode);
+                  const zoneIds = Object.keys(section.zoneColors)
+                    .map(Number)
+                    .filter((id) => bookableZones?.has(id));
                   const isMultiZone = zoneIds.length > 1;
                   const centroid = isMultiZone ? polygonCentroid(section.points) : null;
 
