@@ -269,7 +269,13 @@ export const useSectionPickerState = ({
   const handleDeleteAll = () => {
     setSelectedSeatIds(new Set());
     setIsCartOpen(false);
-    setSelectedOffer(null);
+    // With a section open (e.g. its seat grid), stay on its detail view: only the
+    // seats are cleared, not the navigation.
+    if (selectedOffer) {
+      setIsDetailCollapsed(false);
+      snapDrawerRef.current?.restore();
+      return;
+    }
     setDetailNaturalH(undefined);
     setIsListCollapsed(false);
     setIsDetailCollapsed(false);
