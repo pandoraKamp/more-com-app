@@ -12,6 +12,7 @@ import { MoreIcons } from '@components/icons';
 import Spacer from '@components/Spacer';
 import { IconButton } from '@components/buttons';
 import DiscountSheet from './DiscountSheet';
+import UnnumberedCartRow from './UnnumberedCartRow';
 
 import { Theme } from '@theme';
 import type { Discount, SectionOffer } from '../../../types/ticketing';
@@ -27,6 +28,8 @@ type Props = {
   onRemoveSeat: (seatId: number) => void;
   onDeleteAll: () => void;
   onDiscountChange: (seatId: number, discount: Discount) => void;
+  /** Seats of unnumbered sections: listed by section and discount, without row/seat. */
+  unnumberedSeatIds?: Set<number>;
 };
 
 const CartSheet: React.FC<Props> = ({
@@ -40,6 +43,7 @@ const CartSheet: React.FC<Props> = ({
   onRemoveSeat,
   onDeleteAll,
   onDiscountChange,
+  unnumberedSeatIds,
 }) => {
   const t = useT();
   const [discountSeatId, setDiscountSeatId] = useState<number | null>(null);
@@ -116,7 +120,10 @@ const CartSheet: React.FC<Props> = ({
       >
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
       </Animated.View>
-      <Animated.View style={[styles.drawer, { bottom: cartSheetH, maxHeight }, drawerAnimStyle]} onLayout={onDrawerLayout}>
+      <Animated.View
+        style={[styles.drawer, { bottom: cartSheetH, maxHeight }, drawerAnimStyle]}
+        onLayout={onDrawerLayout}
+      >
         <GestureDetector gesture={panGesture}>
           <View style={styles.peekSection}>
             <Spacer spacing={24} />
@@ -146,12 +153,26 @@ const CartSheet: React.FC<Props> = ({
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >
-          {[...zoneGroups.entries()].map(([zoneId, zoneSeats]) => {
+          {[...zoneGroups.entries()].map(([zoneId, zoneSeats], zonePos, zones) => {
             const offer = offers.find((o) => o.zone.id === zoneId);
             const zoneName = offer?.zone.name ?? String(zoneId);
             const colorHex = offer?.zone.colorHex ?? Theme.colors.grey[600];
             const availableDiscounts = offer?.zoneSection.discounts ?? [];
             const hasMultipleDiscounts = availableDiscounts.length > 1;
+            const numberedSeats = zoneSeats.filter((s) => !unnumberedSeatIds?.has(s.seatId));
+            const unnumberedSeats = zoneSeats.filter((s) => unnumberedSeatIds?.has(s.seatId));
+            const isLastZone = zonePos === zones.length - 1;
+            // Same as NonNumberedCartSheet: a divider after every row but the cart's very
+            // last, and extra space after each zone's last row (but the cart's last).
+            const rowEnd = (isZoneLastRow: boolean) =>
+              isZoneLastRow && isLastZone ? null : (
+                <>
+                  <View style={styles.divider}>
+                    <Divider color={Theme.colors.grey[600]} />
+                  </View>
+                  {isZoneLastRow ? <Spacer spacing={16} /> : null}
+                </>
+              );
 
             return (
               <View key={zoneId}>
@@ -164,7 +185,23 @@ const CartSheet: React.FC<Props> = ({
                     {` (${zoneSeats.length})`}
                   </Text>
                 </View>
-                {zoneSeats.map((seat, index) => {
+                {unnumberedSeats.map((seat, index) => {
+                  const price = (discountOverrides[seat.seatId] ?? offer?.discount)?.price ?? offer?.price ?? 0;
+                  return (
+                    <View key={seat.seatId}>
+                      <Spacer spacing={16} />
+                      <UnnumberedCartRow
+                        zoneName={zoneName}
+                        title={offer?.zoneSection.name ?? seat.sectionName}
+                        price={`${price.toFixed(2)}${currencySymbol}`}
+                        onRemove={() => onRemoveSeat(seat.seatId)}
+                      />
+                      <Spacer spacing={16} />
+                      {rowEnd(index === unnumberedSeats.length - 1 && numberedSeats.length === 0)}
+                    </View>
+                  );
+                })}
+                {numberedSeats.map((seat, index) => {
                   const effectiveDiscount = discountOverrides[seat.seatId] ?? offer?.discount;
                   const discountName = effectiveDiscount?.name ?? '';
                   const price = effectiveDiscount?.price ?? 0;
@@ -194,7 +231,9 @@ const CartSheet: React.FC<Props> = ({
                           activeOpacity={0.7}
                           disabled={!hasMultipleDiscounts}
                         >
-                          <Text style={styles.discountName} numberOfLines={1}>{pillLabel}</Text>
+                          <Text style={styles.discountName} numberOfLines={1}>
+                            {pillLabel}
+                          </Text>
                           {hasMultipleDiscounts ? (
                             <>
                               <Spacer spacing={4} horizontal />
@@ -205,7 +244,7 @@ const CartSheet: React.FC<Props> = ({
 
                         <Spacer spacing={16} />
                       </View>
-                      {index < zoneSeats.length - 1 ? <View style={styles.divider}><Divider color={Theme.colors.grey[600]} /></View> : null}
+                      {rowEnd(index === numberedSeats.length - 1)}
                     </View>
                   );
                 })}
@@ -346,7 +385,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   scrollContent: {
-    paddingBottom: 16,
+    paddingBottom: 12,
   },
   emptyText: {
     fontSize: Theme.fonts.fontSize.caption,

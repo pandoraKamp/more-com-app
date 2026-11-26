@@ -1,6 +1,7 @@
 import { Dimensions } from 'react-native';
 import Config from 'react-native-config';
-import type { EventAvailability } from '../../../types/ticketing';
+import type { EventAvailability, SectionOffer } from '../../../types/ticketing';
+import type { CartEntry } from '../../../store/useSectionPickerStore';
 import type { OverviewSeat, SeatOverview } from '../../../utils/tellerParser';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
@@ -222,4 +223,41 @@ export function autoSelectSeatsFiltered(
     return [...row].sort((a, b) => Math.abs(a.columnIndex - rowMid) - Math.abs(b.columnIndex - rowMid));
   });
   return ranked.slice(0, quantity).map((s) => s.seatId);
+}
+
+/**
+ * Every seat of a section's overview with the zone x section offer it's booked
+ * under, for the shared cart (so it can show and reserve them from any screen).
+ */
+export function cartEntriesForSection(
+  seatOverview: SeatOverview,
+  floorplanOffers: SectionOffer[],
+  sectionCode: number,
+): Record<number, CartEntry> {
+  const entries: Record<number, CartEntry> = {};
+  for (const seat of seatOverview.seats) {
+    if (seat.seatId === 0) continue;
+    const seatOffer =
+      floorplanOffers.find((o) => o.zone.id === seat.zoneId && o.section.sectionCode === sectionCode) ??
+      floorplanOffers.find((o) => o.zone.id === seat.zoneId);
+    if (seatOffer) entries[seat.seatId] = { seat, offer: seatOffer };
+  }
+  return entries;
+}
+
+/** An offer whose section has no numbered seats: its tickets are booked by quantity. */
+export function isUnnumberedOffer(offer: SectionOffer, availability: EventAvailability | null | undefined): boolean {
+  return !offer.zoneSection.hasNumberedSeats || !!availability?.unnumberedSectionCodes.has(offer.section.sectionCode);
+}
+
+/** The cart seats booked under `offer`'s section and zone (those NonNumberedSheet added). */
+export function cartSeatIdsForOffer(
+  offer: SectionOffer,
+  cartSeatIds: Set<number>,
+  cartEntries: Record<number, CartEntry>,
+): number[] {
+  return [...cartSeatIds].filter((seatId) => {
+    const entry = cartEntries[seatId];
+    return entry?.seat.zoneId === offer.zone.id && entry.offer.section.sectionCode === offer.section.sectionCode;
+  });
 }

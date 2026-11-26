@@ -2,18 +2,33 @@ import { useCallback, useRef, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 
 import { reserveBestSeats, reserveSeatList, reserveSeats } from '../../../api/nativeTicketing';
+import { getSectionSeatsOverview } from '../../../api/teller';
 import { useUserStore, useSectionPickerStore } from '@store';
 import type { CartEntry } from '../../../store/useSectionPickerStore';
+import { autoSelectSeats, cartEntriesForSection, cartSeatIdsForOffer, isUnnumberedOffer } from './floorplanHelper';
 
 import { RESERVATION_ROUTES, NATIVE_BOOKING_ROUTES } from '../../../constants/routes';
 import type { SectionOffer, Discount } from '../../../types/ticketing';
 import type { MappedEventDate } from '../../../types/eventDetails';
 
+/** Tickets of one discount chosen in NonNumberedSheet. */
+export type NonNumberedPick = { discount: Discount; quantity: number };
+
 export function useOfferActions(date: MappedEventDate) {
   const navigation = useNavigation<any>();
   const lang = useUserStore((s) => s.selectedLanguage?.code ?? 'el');
-  const { resolvedGuid, availability, seatOverview, floorplanOffers, offers, quantities } =
-    useSectionPickerStore();
+  const {
+    resolvedGuid,
+    availability,
+    seatOverview,
+    floorplan,
+    floorplanOffers,
+    offers,
+    quantities,
+    setCartSeatIds,
+    registerCartEntries,
+    setCartDiscountOverride,
+  } = useSectionPickerStore();
 
   const [reserving, setReserving] = useState(false);
   const [nonNumberedOffer, setNonNumberedOffer] = useState<SectionOffer | null>(null);
@@ -26,11 +41,7 @@ export function useOfferActions(date: MappedEventDate) {
   const handleOfferTap = useCallback(
     (offer: SectionOffer) => {
       if (reserving) return;
-      const isNumbered =
-        offer.zoneSection.hasNumberedSeats &&
-        !availability?.unnumberedSectionCodes.has(offer.section.sectionCode);
-
-      if (isNumbered) {
+      if (!isUnnumberedOffer(offer, availability)) {
         // Any numbered section on a polygon floorplan needs its own seat grid,
         // whether or not the venue is flagged as two-level.
         navigation.navigate(NATIVE_BOOKING_ROUTES.TWO_LEVEL_SEAT, { date, offer });
@@ -43,17 +54,70 @@ export function useOfferActions(date: MappedEventDate) {
   );
 
   const handleConfirmNonNumbered = useCallback(
-    async (offer: SectionOffer, quantity: number) => {
-      if (reserving) return;
+    async (offer: SectionOffer, picks: NonNumberedPick[]) => {
+      /**
+       * Floorplan venues, like the web seat map: the section's best seats are picked
+       * for each discount and added to the shared cart, to be reserved with the rest
+       * of it in one /reserve. Replaces what the cart held for this section and zone,
+       * so the sheet can edit it (nothing chosen = removed). 'unlisted' when the
+       * section's seats aren't listed for this zone (nothing to pick from), 'short'
+       * when too few are free (the cart is then left as it was).
+       */
+      const addNonNumberedToCart = async (chosen: NonNumberedPick[]): Promise<'added' | 'short' | 'unlisted'> => {
+        const { cartSeatIds, cartEntries } = useSectionPickerStore.getState();
+        const previous = cartSeatIdsForOffer(offer, cartSeatIds, cartEntries);
+        const replace = (added: number[]) =>
+          setCartSeatIds((prev) => {
+            const next = new Set(prev);
+            previous.forEach((id) => next.delete(id));
+            added.forEach((id) => next.add(id));
+            return next;
+          });
+        if (chosen.length === 0) {
+          replace([]);
+          return 'added';
+        }
+
+        const sectionCode = offer.section.sectionCode;
+        const overview = await getSectionSeatsOverview(resolvedGuid, sectionCode, availability?.seatSize ?? 10);
+        if (!overview.seats.some((s) => s.zoneId === offer.zone.id && s.seatId !== 0)) return 'unlisted';
+        // This section's previous picks are free to be picked again
+        const taken = new Set([...cartSeatIds].filter((id) => !previous.includes(id)));
+        const picked: { seatId: number; discount: Discount }[] = [];
+        for (const { discount, quantity } of chosen) {
+          const ids = autoSelectSeats(overview, offer.zone.id, quantity, taken);
+          if (ids.length < quantity) return 'short';
+          ids.forEach((seatId) => {
+            taken.add(seatId);
+            picked.push({ seatId, discount });
+          });
+        }
+        registerCartEntries(cartEntriesForSection(overview, floorplanOffers, sectionCode));
+        picked.forEach(({ seatId, discount }) => setCartDiscountOverride(seatId, discount));
+        replace(picked.map((p) => p.seatId));
+        return 'added';
+      };
+
+      const selected = picks.filter((p) => p.quantity > 0);
+      // On a floorplan an empty choice is an edit that empties the section's cart lines
+      if (reserving || (selected.length === 0 && !floorplan)) return;
       setReserving(true);
       try {
+        if (floorplan) {
+          const outcome = await addNonNumberedToCart(selected);
+          if (outcome === 'added') setNonNumberedOffer(null);
+          if (outcome !== 'unlisted') return;
+        }
+        // No seats to pick from (no floorplan, or the section's seats aren't listed):
+        // the tickets can only be reserved directly.
         const result = await reserveBestSeats(
           {
             eventGuid: resolvedGuid,
             zoneId: offer.zone.id,
             seatTypeId: offer.zoneSection.seatTypeId,
             discountId: offer.discount.id,
-            quantity,
+            quantity: 0,
+            discounts: selected.map((p) => ({ discountId: p.discount.id, quantity: p.quantity })),
           },
           lang,
         );
@@ -68,7 +132,18 @@ export function useOfferActions(date: MappedEventDate) {
         setReserving(false);
       }
     },
-    [reserving, resolvedGuid, lang, navigation],
+    [
+      reserving,
+      floorplan,
+      resolvedGuid,
+      availability,
+      floorplanOffers,
+      lang,
+      navigation,
+      setCartSeatIds,
+      registerCartEntries,
+      setCartDiscountOverride,
+    ],
   );
 
   /**

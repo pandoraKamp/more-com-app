@@ -2,6 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useT } from '@transifex/react';
 
+import { useSectionPickerStore } from '@store';
+import { cartSeatIdsForOffer } from '../helpers/floorplanHelper';
+
 import BottomSheet, { type BottomSheetRef } from '@components/BottomSheet';
 import Stepper from '@components/Stepper';
 import Spacer from '@components/Spacer';
@@ -10,28 +13,51 @@ import Divider from '@components/Divider';
 
 import { Theme } from '@theme';
 import type { SectionOffer } from '../../../types/ticketing';
+import type { NonNumberedPick } from '../helpers/useOfferActions';
 
 type Props = {
   offer: SectionOffer | null;
   maxQuantity: number;
   currencySymbol: string;
   reserving: boolean;
-  onConfirm: (offer: SectionOffer, quantity: number) => void;
+  onConfirm: (offer: SectionOffer, picks: NonNumberedPick[]) => void;
   onDismiss: () => void;
 };
 
 const TEXT_PRIMARY = Theme.colors.darkBlue[900];
 
+/** One stepper row per discount of each of the zone's seat types. */
+const rowsFor = (offer: SectionOffer) =>
+  offer.zone.sections.flatMap((section) =>
+    section.discounts.map((discount) => ({ key: `${section.seatTypeId}-${discount.discountId}`, discount })),
+  );
+
+/** What the cart already holds for this section and zone, per row: the sheet's starting point. */
+const quantitiesInCart = (offer: SectionOffer): Record<string, number> => {
+  const { cartSeatIds, cartEntries, cartDiscountOverrides } = useSectionPickerStore.getState();
+  const rows = rowsFor(offer);
+  const result: Record<string, number> = {};
+  for (const seatId of cartSeatIdsForOffer(offer, cartSeatIds, cartEntries)) {
+    const discount = cartDiscountOverrides[seatId] ?? cartEntries[seatId].offer.discount;
+    const row = rows.find((r) => r.discount.id === discount.id);
+    if (row) result[row.key] = (result[row.key] ?? 0) + 1;
+  }
+  return result;
+};
+
 const NonNumberedSheet: React.FC<Props> = ({ offer, maxQuantity, reserving, currencySymbol, onConfirm, onDismiss }) => {
   const t = useT();
   const sheetRef = useRef<BottomSheetRef>(null);
-  const [quantity, setQuantity] = useState(0);
-  const [totalPrice, setTotalPrice] = useState(0);
+  // Quantity per discount row, keyed by rowKey
+  const [quantities, setQuantities] = useState<Record<string, number>>({});
+  // Tickets of this section already in the cart: the sheet then edits them
+  const [inCart, setInCart] = useState(false);
 
   useEffect(() => {
     if (offer) {
-      setQuantity(0);
-      setTotalPrice(0);
+      const initial = quantitiesInCart(offer);
+      setQuantities(initial);
+      setInCart(Object.keys(initial).length > 0);
       sheetRef.current?.show();
     } else {
       sheetRef.current?.hide();
@@ -40,13 +66,20 @@ const NonNumberedSheet: React.FC<Props> = ({ offer, maxQuantity, reserving, curr
 
   if (!offer) return null;
 
-  const handleIncrement = (price: number) => {
-    setQuantity((q) => Math.min(maxQuantity, q + 1));
-    setTotalPrice(totalPrice + price);
-  };
-  const handleDecrement = (price: number) => {
-    setQuantity((q) => Math.max(0, q - 1));
-    setTotalPrice(totalPrice - price);
+  const rows = rowsFor(offer);
+  const qtyOf = (key: string) => quantities[key] ?? 0;
+  const totalQuantity = rows.reduce((sum, r) => sum + qtyOf(r.key), 0);
+  const totalPrice = rows.reduce((sum, r) => sum + qtyOf(r.key) * r.discount.price, 0);
+
+  // maxQuantity caps the tickets across all discounts, not each one
+  const changeQty = (key: string, delta: number) =>
+    setQuantities((prev) => ({ ...prev, [key]: Math.max(0, (prev[key] ?? 0) + delta) }));
+
+  const handleConfirm = () => {
+    const picks: NonNumberedPick[] = rows
+      .filter((r) => qtyOf(r.key) > 0)
+      .map((r) => ({ discount: r.discount, quantity: qtyOf(r.key) }));
+    onConfirm(offer, picks);
   };
 
   return (
@@ -59,30 +92,28 @@ const NonNumberedSheet: React.FC<Props> = ({ offer, maxQuantity, reserving, curr
       </View>
       <Spacer spacing={16} />
       <Divider />
-      {offer.zone.sections.map((section) =>
-        section.discounts.map((discount) => (
-          <React.Fragment key={`${section.seatTypeId}-${discount.discountId}`}>
-            <View style={styles.stepperRow}>
-              <Text style={styles.zoneName}>
-                {offer.zone.name} - <Text style={styles.discountName}>{discount.name}</Text>
-              </Text>
-              <Stepper
-                value={quantity}
-                min={0}
-                max={maxQuantity}
-                onDecrement={() => handleDecrement(discount.price)}
-                onIncrement={() => handleIncrement(discount.price)}
-              />
-            </View>
-            <Divider />
-          </React.Fragment>
-        )),
-      )}
+      {rows.map(({ key, discount }) => (
+        <React.Fragment key={key}>
+          <View style={styles.stepperRow}>
+            <Text style={styles.zoneName}>
+              {offer.zone.name} - <Text style={styles.discountName}>{discount.name}</Text>
+            </Text>
+            <Stepper
+              value={qtyOf(key)}
+              min={0}
+              max={qtyOf(key) + Math.max(0, maxQuantity - totalQuantity)}
+              onDecrement={() => changeQty(key, -1)}
+              onIncrement={() => changeQty(key, 1)}
+            />
+          </View>
+          <Divider />
+        </React.Fragment>
+      ))}
       <Spacer spacing={20} />
       <PrimaryButton
-        primaryLabel={`${t('Add to cart')} · ${totalPrice.toFixed(2)}${currencySymbol}`}
-        onPress={() => onConfirm(offer, quantity)}
-        isDisabled={quantity === 0}
+        primaryLabel={`${inCart ? t('Update cart') : t('Add to cart')} · ${totalPrice.toFixed(2)}${currencySymbol}`}
+        onPress={handleConfirm}
+        isDisabled={totalQuantity === 0 && !inCart}
         isLoading={reserving}
       />
     </BottomSheet>

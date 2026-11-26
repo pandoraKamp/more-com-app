@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useSectionPickerStore } from '@store';
 import { useBooking, useEventData } from '../helpers/SectionPickerContext';
 import { useDelayedFlag } from '../helpers/useDelayedFlag';
+import { isUnnumberedOffer } from '../helpers/floorplanHelper';
 
 import CartBottomSheet from './CartBottomSheet';
 import CartSheet from './CartSheet';
@@ -20,7 +22,9 @@ const CART_CLOSE_MS = 240;
 
 const SectionPickerCart: React.FC = () => {
   const insets = useSafeAreaInsets();
-  const { currencySymbol, reserving, floorplan, seatOverview, floorplanOffers } = useEventData();
+  const { currencySymbol, reserving, floorplan, seatOverview, floorplanOffers, availability } = useEventData();
+  // The floorplan's shared cart: every seat with the offer it's booked under
+  const cartEntries = useSectionPickerStore((s) => s.cartEntries);
   const {
     selectedSeatIds,
     totalPrice,
@@ -40,6 +44,16 @@ const SectionPickerCart: React.FC = () => {
     showOrphanTooltip,
   } = useBooking();
   const seatCount = selectedSeatIds.size;
+  // Cart seats added by quantity from an unnumbered section (NonNumberedSheet)
+  const unnumberedSeatIds = useMemo(() => {
+    const ids = new Set<number>();
+    if (!floorplan) return ids;
+    for (const seatId of selectedSeatIds) {
+      const entry = cartEntries[seatId];
+      if (entry && isUnnumberedOffer(entry.offer, availability)) ids.add(seatId);
+    }
+    return ids;
+  }, [selectedSeatIds, floorplan, cartEntries, availability]);
   // Measured bar height: the real height depends on button/text size per device,
   // so the estimated cartSheetH (78 + inset) can leave a gap above the bar.
   const [barH, setBarH] = useState<number | undefined>(undefined);
@@ -85,6 +99,7 @@ const SectionPickerCart: React.FC = () => {
           onDeleteAll={handleDeleteAll}
           discountOverrides={discountOverrides}
           onDiscountChange={handleDiscountChange}
+          unnumberedSeatIds={unnumberedSeatIds}
         />
       ) : null}
     </>

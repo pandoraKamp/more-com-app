@@ -18,9 +18,8 @@ import { useUserStore, useEventDetailsStore, useReservationStore, useSectionPick
 import { getSectionSeatsOverview } from '../../api/teller';
 import { useOfferActions } from './helpers/useOfferActions';
 import { useSharedCart } from './helpers/useSharedCart';
-import type { CartEntry } from '../../store/useSectionPickerStore';
 import { useBookingScreenLayout } from './helpers/useBookingScreenLayout';
-import { isPricelistLocked } from './helpers/floorplanHelper';
+import { cartEntriesForSection, isPricelistLocked, isUnnumberedOffer } from './helpers/floorplanHelper';
 
 import NativeBookingHeader from './components/NativeBookingHeader';
 import SectionSkeleton from './components/SectionSkeleton';
@@ -98,16 +97,7 @@ const TwoLevelSeatScreen: React.FC<Props> = ({ route }) => {
   // and reserve them from any screen.
   useEffect(() => {
     if (!seatOverview) return;
-    const sectionCode = offer.section.sectionCode;
-    const entries: Record<number, CartEntry> = {};
-    for (const seat of seatOverview.seats) {
-      if (seat.seatId === 0) continue;
-      const seatOffer =
-        floorplanOffers.find((o) => o.zone.id === seat.zoneId && o.section.sectionCode === sectionCode) ??
-        floorplanOffers.find((o) => o.zone.id === seat.zoneId);
-      if (seatOffer) entries[seat.seatId] = { seat, offer: seatOffer };
-    }
-    registerCartEntries(entries);
+    registerCartEntries(cartEntriesForSection(seatOverview, floorplanOffers, offer.section.sectionCode));
   }, [seatOverview, floorplanOffers, offer.section.sectionCode, registerCartEntries]);
 
   const { layout, rootBg, onRootLayout, onHeaderLayout } = useBookingScreenLayout();
@@ -138,9 +128,7 @@ const TwoLevelSeatScreen: React.FC<Props> = ({ route }) => {
   // Tapping another section from the list (e.g. after "delete all") swaps this screen's section
   const handleOfferTap = useCallback(
     (o: SectionOffer) => {
-      const isNumbered =
-        o.zoneSection.hasNumberedSeats && !availability?.unnumberedSectionCodes.has(o.section.sectionCode);
-      if (isNumbered) navigation.replace(NATIVE_BOOKING_ROUTES.TWO_LEVEL_SEAT, { date, offer: o });
+      if (!isUnnumberedOffer(o, availability)) navigation.replace(NATIVE_BOOKING_ROUTES.TWO_LEVEL_SEAT, { date, offer: o });
       else setNonNumberedOffer(o);
     },
     [availability, date, navigation, setNonNumberedOffer],

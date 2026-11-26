@@ -6,7 +6,7 @@ import { useT } from '@transifex/react';
 
 import Divider from '@components/Divider';
 import Spacer from '@components/Spacer';
-import { IconButton } from '@components/buttons';
+import UnnumberedCartRow from './UnnumberedCartRow';
 
 import { Theme } from '@theme';
 import type { SectionOffer } from '../../../types/ticketing';
@@ -120,7 +120,7 @@ const NonNumberedCartSheet: React.FC<Props> = ({
         ) : null}
 
         <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
-          {[...byZone.entries()].map(([zoneId, zoneOffers]) => {
+          {[...byZone.entries()].map(([zoneId, zoneOffers], zonePos, zones) => {
             const zone = zoneOffers[0].zone;
             const zoneQty = zoneOffers.reduce((sum, o) => sum + (quantities[o.key] ?? 0), 0);
             return (
@@ -133,36 +133,30 @@ const NonNumberedCartSheet: React.FC<Props> = ({
                     {zone.name} ({zoneQty})
                   </Text>
                 </View>
-                {zoneOffers.map((offer, index) => (
-                  <View key={offer.key}>
-                    <Spacer spacing={16} />
-                    <View style={styles.offerRow}>
-                      <View style={styles.offerLeft}>
-                        <Text style={styles.offerName}>{offer.zoneSection.name}</Text>
-                        <Spacer spacing={4} />
-                        <Text style={styles.offerPrice}>
-                          {offer.price.toFixed(2)}
-                          {currencySymbol}
-                        </Text>
-                      </View>
-                      <View style={styles.offerRight}>
-                        <IconButton
-                          name="x-circle"
-                          size={24}
-                          color={Theme.colors.darkBlue[900]}
-                          onPress={() => onQuantityChange(offer.key, 0)}
+                {zoneOffers.flatMap((offer, offerIndex) => {
+                  const qty = quantities[offer.key] ?? 0;
+                  // One row per ticket; removing one lowers the offer's quantity by one
+                  return Array.from({ length: qty }, (_, i) => {
+                    // The cart's very last ticket (last zone, last offer): no divider or spacing after it
+                    const isLast =
+                      zonePos === zones.length - 1 && offerIndex === zoneOffers.length - 1 && i === qty - 1;
+                    return (
+                      <View key={`${offer.key}-${i}`}>
+                        <Spacer spacing={16} />
+                        <UnnumberedCartRow
+                          zoneName={zone.name}
+                          title={offer.zoneSection.name}
+                          price={`${offer.price.toFixed(2)}${currencySymbol}`}
+                          onRemove={() => onQuantityChange(offer.key, qty - 1)}
+                          style={styles.ticketRow}
                         />
+                        <Spacer spacing={16} />
+                        {!isLast ? <Divider color={Theme.colors.grey[600]} /> : null}
+                        {i === qty - 1 && !isLast ? <Spacer spacing={8} /> : null}
                       </View>
-                    </View>
-                    {index <= zoneOffers.length - 1 ? (
-                      <>
-                        <Spacer spacing={16} />
-                        <Divider color={Theme.colors.grey[600]} />
-                        <Spacer spacing={16} />
-                      </>
-                    ) : null}
-                  </View>
-                ))}
+                    );
+                  });
+                })}
               </View>
             );
           })}
@@ -191,6 +185,7 @@ const styles = StyleSheet.create({
   },
   drawer: {
     paddingHorizontal: 16,
+    paddingBottom: 12, 
     position: 'absolute',
     left: 0,
     right: 0,
@@ -224,23 +219,8 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.extrabold,
     color: Theme.colors.darkBlue[900],
   },
-  offerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  offerLeft: { flex: 1, marginRight: 12 },
-  offerName: {
-    fontSize: Theme.fonts.fontSize.body2,
-    fontFamily: Theme.fonts.fontFamily.semibold,
-    color: Theme.colors.darkBlue[900],
-  },
-  offerPrice: {
-    fontSize: Theme.fonts.fontSize.caption,
-    fontFamily: Theme.fonts.fontFamily.normal,
-    color: Theme.colors.darkBlue[900],
-  },
-  offerRight: { flexDirection: 'row', alignItems: 'center' },
+  // The drawer is already padded
+  ticketRow: { paddingHorizontal: 0 },
   emptyText: {
     fontSize: Theme.fonts.fontSize.caption,
     fontFamily: Theme.fonts.fontFamily.normal,

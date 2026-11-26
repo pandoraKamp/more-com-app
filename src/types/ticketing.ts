@@ -154,6 +154,8 @@ export interface ReserveBestSeatsRequest {
   seatTypeId: number;
   discountId: string;
   quantity: number;
+  /** Several discounts of the zone at once; when set, replaces discountId/quantity. */
+  discounts?: { discountId: string; quantity: number }[];
 }
 
 export interface ReservationResult {

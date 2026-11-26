@@ -318,12 +318,7 @@ export async function reserveBestSeats(
       {
         zoneId: request.zoneId,
         sectionId: request.seatTypeId,
-        discounts: [
-          {
-            discountId: request.discountId,
-            quantity: request.quantity,
-          },
-        ],
+        discounts: request.discounts ?? [{ discountId: request.discountId, quantity: request.quantity }],
       },
     ],
     culture: lang,
