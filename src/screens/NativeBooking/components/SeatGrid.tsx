@@ -266,6 +266,7 @@ const styles = StyleSheet.create({
     backgroundColor: Theme.colors.darkBlue[200],
     alignItems: 'center',
     justifyContent: 'center',
+    minWidth: 40
   },
   stageBarHorizontal: {
     height: STAGE_THICKNESS,
