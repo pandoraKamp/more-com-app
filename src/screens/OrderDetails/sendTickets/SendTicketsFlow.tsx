@@ -5,6 +5,7 @@ import { useT } from '@transifex/react';
 import { useAuthStore, useOrdersStore } from '@store';
 
 import Spacer from '@components/Spacer';
+import { useSheetBottomInset } from '@components/BottomSheet';
 import { PrimaryButton } from '@components/buttons';
 import MethodStep from './MethodStep';
 import SelectStep, { SelectStepSkeleton } from './SelectStep';
@@ -200,8 +201,10 @@ const FlowBody = (props: StepProps & { onSignIn: () => Promise<boolean> }) => {
 const SendTicketsFlow = ({ onClose }: { onClose: () => void }) => {
   const t = useT();
   const { height: screenHeight } = useWindowDimensions();
-  // The sheet caps content at 90% of the screen, minus its 24px top padding, and scrolls only above 100%
-  const maxContainerHeight = screenHeight * 0.9 - 24;
+  const bottomInset = useSheetBottomInset();
+  // The sheet caps content at 90% of the screen, minus its 24px top padding and the navigation bar inset under it,
+  // and scrolls only above 100%
+  const maxContainerHeight = screenHeight * 0.9 - 24 - bottomInset;
   const orderTickets = useOrdersStore((state) => state.orderTickets);
   const { session, flow, setFlow, signIn } = useFlowSession(onClose);
   const rows = useMemo(

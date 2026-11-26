@@ -10,8 +10,10 @@ import {
 import type { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useOrdersStore, useUserStore } from '@store';
+import { useSheetBottomInset } from '@components/BottomSheet';
 
 import Billing from './Billing';
 import Organiser from './Organiser';
@@ -22,6 +24,7 @@ import { MoreIcons } from '@components/icons';
 import UsefulInformation from './UsefulInformation';
 import CancellationPolicy from './CancellationPolicy';
 import { useShareStatus } from './sendTickets/useShareStatus';
+import { useDismissOnBlur } from './hooks/useDismissOnBlur';
 
 import { Theme } from '@theme';
 import { ORDER_STATUS } from '../../constants/orderDetails';
@@ -55,7 +58,9 @@ const MoreOptionsPressable = ({ label, onPress }: { label: string; onPress: () =
   return (
     <>
       <Pressable onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-        <Text style={styles.normalText} numberOfLines={1}>{label}</Text>
+        <Text style={styles.normalText} numberOfLines={1}>
+          {label}
+        </Text>
         <MoreIcons name={'chevron-bold'} size={24} />
       </Pressable>
       <Spacer spacing={10} />
@@ -134,7 +139,10 @@ const MoreOptionsSection = ({ isLoading, contentId, shareId }: MoreOptionsSectio
   const actionSheetRef = useRef<BottomSheetModalMethods>(null);
   const [currentSelected, setCurrentSelected] = useState<MoreInfoOptions | null>(null);
   const [scrollEnabled, setScrollEnabled] = useState(false);
-  const isSwitchingDrawer = useRef(false);
+  const isPresentedRef = useRef(false);
+  const { top } = useSafeAreaInsets();
+  const bottomInset = useSheetBottomInset();
+  useDismissOnBlur(actionSheetRef, currentSelected !== null);
   const renderBackdrop = useCallback(
     (backdropProps: BottomSheetBackdropProps) => (
       <BottomSheetBackdrop {...backdropProps} disappearsOnIndex={-1} appearsOnIndex={0} />
@@ -142,8 +150,9 @@ const MoreOptionsSection = ({ isLoading, contentId, shareId }: MoreOptionsSectio
     [],
   );
 
+  // A child's onClose can arrive after the sheet closed; dismissing a closed sheet blocks its next present.
   const onDismiss = () => {
-    actionSheetRef.current?.dismiss();
+    if (isPresentedRef.current) actionSheetRef.current?.dismiss();
     setCurrentSelected(null);
   };
 
@@ -152,9 +161,7 @@ const MoreOptionsSection = ({ isLoading, contentId, shareId }: MoreOptionsSectio
   };
 
   const openDrawer = (option: MoreInfoOptions) => {
-    if (currentSelected !== null) {
-      isSwitchingDrawer.current = true;
-    }
+    isPresentedRef.current = true;
     setCurrentSelected(option);
     actionSheetRef.current?.present();
   };
@@ -181,9 +188,7 @@ const MoreOptionsSection = ({ isLoading, contentId, shareId }: MoreOptionsSectio
 
   return (
     <View style={styles.container}>
-      {showManage ? (
-        <MoreOptionsPressable label={t('Manage your order')} onPress={onPressManageOrder} />
-      ) : null}
+      {showManage ? <MoreOptionsPressable label={t('Manage your order')} onPress={onPressManageOrder} /> : null}
       <MoreOptionsPressable label={t('Ticket cancellation and change policy')} onPress={onPressCancelOrder} />
       <MoreOptionsPressable label={t('Useful information')} onPress={onPressInfo} />
       {!shareId && !isPending && !inProgress && !isCancelled && !hasCancelledTickets ? (
@@ -197,13 +202,12 @@ const MoreOptionsSection = ({ isLoading, contentId, shareId }: MoreOptionsSectio
         enableDynamicSizing
         maxDynamicContentSize={screenHeight * 0.9}
         enableOverDrag={false}
+        topInset={top}
+        keyboardBlurBehavior="restore"
         handleComponent={null}
         backdropComponent={renderBackdrop}
         onDismiss={() => {
-          if (isSwitchingDrawer.current) {
-            isSwitchingDrawer.current = false;
-            return;
-          }
+          isPresentedRef.current = false;
           setCurrentSelected(null);
           setScrollEnabled(false);
         }}
@@ -211,7 +215,8 @@ const MoreOptionsSection = ({ isLoading, contentId, shareId }: MoreOptionsSectio
         <BottomSheetScrollView
           scrollEnabled={scrollEnabled}
           onContentSizeChange={(_w, h) => setScrollEnabled(h > screenHeight)}
-          contentContainerStyle={styles.actionSheetContainer}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={[styles.actionSheetContainer, { paddingBottom: bottomInset }]}
         >
           {currentSelected === MoreInfoOptions.Manage ? (
             <ManageOrder onClose={handleCloseDrawer} shareOnly={shareOnly} shareId={shareId} />

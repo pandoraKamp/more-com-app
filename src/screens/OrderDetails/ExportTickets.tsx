@@ -14,6 +14,7 @@ import {
 import { downloadAndSaveSharedTickets, downloadAndShareSharedTickets } from '@utils/sharedTicketFiles';
 
 import Spacer from '@components/Spacer';
+import { useSheetBottomInset } from '@components/BottomSheet';
 import { PrimaryButton } from '@components/buttons';
 import ShareTicketCard from './ShareTicketCard';
 import SecondaryButton from '@components/buttons/SecondaryButton';
@@ -43,8 +44,9 @@ const exportSharedTickets = (shareId: string, action: 'share' | 'download', sele
 const ExportTickets = ({ mode, title, onClose, shareId }: ExportTicketsProps) => {
   const t = useT();
   const { height: screenHeight } = useWindowDimensions();
-  // Bottom sheet caps content at 90% of the screen, minus its 24px top padding
-  const maxContainerHeight = screenHeight * 0.9 - 24;
+  const bottomInset = useSheetBottomInset();
+  // Bottom sheet caps content at 90% of the screen, minus its 24px top padding and the navigation bar inset under it
+  const maxContainerHeight = screenHeight * 0.9 - 24 - bottomInset;
   const tickets = useOrdersStore()?.orderTickets ?? [];
   const products = useOrdersStore()?.orderProducts ?? [];
   const orderDetails = useOrdersStore()?.orderDetails;

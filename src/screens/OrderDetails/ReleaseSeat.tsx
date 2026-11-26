@@ -9,6 +9,7 @@ import { useOrdersStore } from '@store';
 import { getSeasonTicketEvents, releaseSeats } from '@api';
 
 import Spacer from '@components/Spacer';
+import { useSheetBottomInset } from '@components/BottomSheet';
 import { PrimaryButton } from '@components/buttons';
 import { mapSeasonEvents } from '../../mappings/getOrderDetails';
 import ReleaseSeatTicketStep from './ReleaseSeatTicketStep';
@@ -27,8 +28,9 @@ interface ReleaseSeatProps {
 const ReleaseSeat = ({ onClose }: ReleaseSeatProps) => {
   const t = useT();
   const { height: screenHeight } = useWindowDimensions();
-  // Fixed height = max sheet size minus actionSheetContainer paddingTop (24)
-  const containerHeight = screenHeight * 0.9 - 24;
+  const bottomInset = useSheetBottomInset();
+  // Fixed height = max sheet size minus actionSheetContainer paddingTop (24) and the navigation bar inset under it
+  const containerHeight = screenHeight * 0.9 - 24 - bottomInset;
 
   const tickets = (useOrdersStore()?.orderTickets ?? []).filter((t) => t.status !== ORDER_STATUS.CANCELLED);
   const seasonEvents = useOrdersStore()?.seasonEvents ?? [];

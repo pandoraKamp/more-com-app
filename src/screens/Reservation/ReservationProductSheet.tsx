@@ -23,7 +23,7 @@ import { TagBadge, PriceRow, productPartStyles } from './ReservationProductParts
 import ReservationImageView from './ReservationImageView';
 import ReservationAgeVerificationSheet from './ReservationAgeVerificationSheet';
 import IconButton from '@components/buttons/IconButton.tsx';
-import { BottomSheetRef } from '@components/BottomSheet';
+import { BottomSheetRef, useSheetBottomInset } from '@components/BottomSheet';
 
 import { Theme } from '@theme';
 import type { ProductOption, StoreProduct } from '../../types/reservation';
@@ -57,6 +57,7 @@ const ReservationProductSheet = forwardRef<BottomSheetRef, ReservationProductShe
     const orderedTicketIds = React.useMemo(() => (tickets ?? []).map((t) => String(t.id)), [tickets]);
 
     const modalRef = useRef<BottomSheetModalMethods>(null);
+    const bottomInset = useSheetBottomInset();
     const isPresentedRef = useRef(false);
 
     const getScopedQty = (optionId: number): number => {
@@ -196,7 +197,7 @@ const ReservationProductSheet = forwardRef<BottomSheetRef, ReservationProductShe
           isPresentedRef.current = false;
         }}
       >
-        <BottomSheetView>
+        <BottomSheetView style={{ paddingBottom: bottomInset }}>
           {showAgeVerification ? (
             <ReservationAgeVerificationSheet onConfirm={handleAgeConfirmed} onDecline={handleAgeDeclined} />
           ) : (

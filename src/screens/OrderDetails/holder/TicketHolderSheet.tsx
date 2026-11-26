@@ -14,6 +14,7 @@ import { FormProvider, useFormContext, useWatch } from 'react-hook-form';
 import { useT } from '@transifex/react';
 
 import Spacer from '@components/Spacer';
+import { useSheetBottomInset } from '@components/BottomSheet';
 import { PrimaryButton } from '@components/buttons';
 import AnimatedSpinner from '@components/spinners/AnimatedSpinner';
 import TicketFormField from '../../Reservation/TicketFormField';
@@ -21,6 +22,7 @@ import { CERT_NUMBER_MAP } from '../../Reservation/nationalityCertOrder';
 import type { TicketPersonFormField } from '../../../types/reservation';
 import type { HolderValues } from './holderValidation';
 import { useTicketHolderForm } from './useTicketHolderForm';
+import { useDismissOnBlur } from '../hooks/useDismissOnBlur';
 
 import { Theme } from '@theme';
 
@@ -28,6 +30,7 @@ import { Theme } from '@theme';
 const KeyboardAwareSheetScrollView = listenToKeyboardEvents(BottomSheetScrollView);
 
 const SHEET_TOP_GAP = 64;
+const FOOTER_BOTTOM_PADDING = Platform.OS === 'ios' ? 32 : 16;
 
 type OnFieldChange = (field: TicketPersonFormField, value: string | boolean) => void;
 
@@ -145,10 +148,11 @@ type FooterState = Pick<HolderFormState, 'loading' | 'loadFailed' | 'saving' | '
 /** The sheet's footer render: Save stays disabled while loading, after a failed load and while sending. */
 const useHolderSheetFooter = ({ loading, loadFailed, saving, save }: FooterState) => {
   const t = useT();
+  const bottomInset = useSheetBottomInset();
   return useCallback(
     (footerProps: BottomSheetFooterProps) => (
       <BottomSheetFooter {...footerProps}>
-        <View style={styles.footer}>
+        <View style={[styles.footer, { paddingBottom: FOOTER_BOTTOM_PADDING + bottomInset }]}>
           <PrimaryButton
             primaryLabel={t('Save and get ticket')}
             isDisabled={loading || saving || loadFailed}
@@ -158,7 +162,7 @@ const useHolderSheetFooter = ({ loading, loadFailed, saving, save }: FooterState
         </View>
       </BottomSheetFooter>
     ),
-    [t, loading, saving, loadFailed, save],
+    [t, loading, saving, loadFailed, save, bottomInset],
   );
 };
 
@@ -174,6 +178,7 @@ type TicketHolderSheetProps = {
 /** "Ticket information" sheet: loads, validates and saves the holder details of one pending ticket. */
 const TicketHolderSheet = ({ contentId, ticketId, onDone, onDismiss }: TicketHolderSheetProps) => {
   const modalRef = useRef<BottomSheetModalMethods>(null);
+  useDismissOnBlur(modalRef, true);
   const { height: screenHeight } = useWindowDimensions();
   const snapPoints = useMemo(() => [screenHeight - SHEET_TOP_GAP], [screenHeight]);
 
@@ -245,7 +250,6 @@ const styles = StyleSheet.create({
   footer: {
     paddingHorizontal: 16,
     paddingTop: 12,
-    paddingBottom: Platform.OS === 'ios' ? 32 : 16,
     backgroundColor: Theme.colors.white,
   },
 });
