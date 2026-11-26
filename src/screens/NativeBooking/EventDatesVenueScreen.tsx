@@ -51,15 +51,6 @@ const EventDatesVenueScreen = () => {
   return (
     <Container containerStyle={{ flex: 1, backgroundColor: Theme.colors.white }}>
       <BottomSheetHeader title="Choose venue" hasBackButton={true} onClose={onDismiss} onDone={onDone} />
-      <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
-        <TextInput
-          value={search}
-          onChangeText={setSearch}
-          placeholder="Search venues"
-          style={styles.searchInput}
-          placeholderTextColor={Theme.colors.grey[700]}
-        />
-      </View>
       <SectionList
         sections={sections}
         keyExtractor={(item) => item.id}
@@ -82,23 +73,12 @@ const EventDatesVenueScreen = () => {
         showsVerticalScrollIndicator={false}
         removeClippedSubviews={false}
         ListFooterComponent={<Spacer spacing={32} />}
-        contentContainerStyle={{ paddingHorizontal: 16 }}
       />
     </Container>
   );
 };
 
 const styles = StyleSheet.create({
-  searchInput: {
-    borderWidth: 1,
-    borderColor: Theme.colors.grey[500],
-    borderRadius: 24,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body2,
-    color: Theme.colors.darkBlue[900],
-  },
   sectionLabel: {
     color: Theme.colors.darkBlue[900],
     fontFamily: Theme.fonts.fontFamily.normal,

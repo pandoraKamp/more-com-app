@@ -8,6 +8,17 @@ import type {
 } from '../types/eventDetails';
 import type { Campaign } from '../types/ticketing';
 
+export type EventDatesLocationFilterState = {
+  venueIds: string[];
+  cityNames: string[];
+  /** "Near me" selected — venues come from useNearbyEvents. */
+  nearMe: boolean;
+};
+
+export type EventDatesAppliedFilters = EventDatesLocationFilterState & {
+  dateRange: { start: string | null; end: string | null };
+};
+
 type EventDetailsStore = {
   content: MappedEventContent | null;
   dates: MappedEventDate[];
@@ -16,12 +27,8 @@ type EventDetailsStore = {
   artists: MappedEventArtist[];
   isLoading: boolean;
   error: string | null;
-  eventDatesFilterPending: { venueIds: string[]; cityNames: string[] };
-  eventDatesAppliedFilters: {
-    venueIds: string[];
-    cityNames: string[];
-    dateRange: { start: string | null; end: string | null };
-  };
+  eventDatesFilterPending: EventDatesLocationFilterState;
+  eventDatesAppliedFilters: EventDatesAppliedFilters;
   campaigns: Campaign[];
   venueLongitude: string | null;
   venueLatitude: string | null;
@@ -34,12 +41,8 @@ type EventDetailsStore = {
   setArtists: (artists: MappedEventArtist[]) => void;
   setIsLoading: (loading: boolean) => void;
   setError: (error: string | null) => void;
-  setEventDatesFilterPending: (filter: { venueIds: string[]; cityNames: string[] }) => void;
-  setEventDatesAppliedFilters: (filters: {
-    venueIds: string[];
-    cityNames: string[];
-    dateRange: { start: string | null; end: string | null };
-  }) => void;
+  setEventDatesFilterPending: (filter: EventDatesLocationFilterState) => void;
+  setEventDatesAppliedFilters: (filters: EventDatesAppliedFilters) => void;
   setCampaigns: (campaigns: Campaign[]) => void;
   reset: () => void;
 };
@@ -66,8 +69,8 @@ const initialState: Pick<
   artists: [],
   isLoading: false,
   error: null,
-  eventDatesFilterPending: { venueIds: [], cityNames: [] },
-  eventDatesAppliedFilters: { venueIds: [], cityNames: [], dateRange: { start: null, end: null } },
+  eventDatesFilterPending: { venueIds: [], cityNames: [], nearMe: false },
+  eventDatesAppliedFilters: { venueIds: [], cityNames: [], nearMe: false, dateRange: { start: null, end: null } },
   campaigns: [],
   venueLongitude: null,
   venueLatitude: null,

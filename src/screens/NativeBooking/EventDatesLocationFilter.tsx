@@ -21,6 +21,7 @@ const EventDatesLocationFilter: React.FC<Props> = ({ navigation }) => {
 
   const selectedVenueIds = pending.venueIds;
   const selectedCityNames = pending.cityNames;
+  const hasNearMe = pending.nearMe;
 
   const PressableSection = ({
     title,
@@ -80,10 +81,18 @@ const EventDatesLocationFilter: React.FC<Props> = ({ navigation }) => {
           }
           onPress={() => navigation.navigate(NATIVE_BOOKING_ROUTES.EVENT_DATES_VENUES)}
         />
-        {selectedCityNames.length > 0 || selectedVenueIds.length > 0 ? (
+        {hasNearMe || selectedCityNames.length > 0 || selectedVenueIds.length > 0 ? (
           <View>
             <Spacer spacing={16} />
             <View style={styles.chipsContainer}>
+              {hasNearMe ? (
+                <Pressable
+                  style={styles.filterChip}
+                  onPress={() => setEventDatesFilterPending({ ...pending, nearMe: false })}
+                >
+                  <Text style={styles.label}>{t('Near me')}</Text>
+                </Pressable>
+              ) : null}
               {selectedCityNames.map((city) => (
                 <Pressable
                   key={city}

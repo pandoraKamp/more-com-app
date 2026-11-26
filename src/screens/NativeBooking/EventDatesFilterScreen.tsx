@@ -108,7 +108,7 @@ const EventDatesFilterScreen: React.FC = () => {
 
   const whenSelectedValue = selectedDate ? dayjs(selectedDate).format('D MMM') : null;
 
-  const whereSelectedCount = pending.venueIds.length + pending.cityNames.length;
+  const whereSelectedCount = pending.venueIds.length + pending.cityNames.length + (pending.nearMe ? 1 : 0);
   const whereSelectedValue =
     whereSelectedCount > 0
       ? whereSelectedCount === 1
@@ -116,20 +116,22 @@ const EventDatesFilterScreen: React.FC = () => {
         : t('{selected} selected_multiple', { selected: whereSelectedCount })
       : null;
 
-  const hasActiveFilters = pending.venueIds.length > 0 || pending.cityNames.length > 0 || selectedDate != null;
+  const hasActiveFilters =
+    pending.venueIds.length > 0 || pending.cityNames.length > 0 || pending.nearMe || selectedDate != null;
 
   const onApply = () => {
     setEventDatesAppliedFilters({
       venueIds: pending.venueIds,
       cityNames: pending.cityNames,
+      nearMe: pending.nearMe,
       dateRange: { start: selectedDate, end: selectedDate },
     });
     navigation.goBack();
   };
 
   const onClearAll = () => {
-    setEventDatesFilterPending({ venueIds: [], cityNames: [] });
-    setEventDatesAppliedFilters({ venueIds: [], cityNames: [], dateRange: { start: null, end: null } });
+    setEventDatesFilterPending({ venueIds: [], cityNames: [], nearMe: false });
+    setEventDatesAppliedFilters({ venueIds: [], cityNames: [], nearMe: false, dateRange: { start: null, end: null } });
     setSelectedDate(null);
     navigation.goBack();
   };

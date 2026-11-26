@@ -7,6 +7,7 @@ import {
   Pressable,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useT } from '@transifex/react';
 import { BottomSheetModal, BottomSheetBackdrop, BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import dayjs from 'dayjs';
 
@@ -29,6 +30,7 @@ type Props = {
 
 const EventDatesScreen: React.FC<Props> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
+  const t = useT();
   const calendarSheetRef = useRef<BottomSheetModal>(null);
   const selectedLanguage = useUserStore((s) => s.selectedLanguage.code);
   const allDates = useEventDetailsStore((s) => s.dates);
@@ -39,7 +41,10 @@ const EventDatesScreen: React.FC<Props> = ({ navigation }) => {
   const { openBooking } = useQueueGate();
 
   const hasActiveFilters =
-    appliedFilters.venueIds.length > 0 || appliedFilters.cityNames.length > 0 || appliedFilters.dateRange.start != null;
+    appliedFilters.venueIds.length > 0 ||
+    appliedFilters.cityNames.length > 0 ||
+    appliedFilters.nearMe ||
+    appliedFilters.dateRange.start != null;
 
   const filterPills = useMemo(() => {
     const pills: { key: string; label: string; onRemove: () => void }[] = [];
@@ -51,7 +56,26 @@ const EventDatesScreen: React.FC<Props> = ({ navigation }) => {
         label,
         onRemove: () => {
           setEventDatesAppliedFilters({ ...appliedFilters, dateRange: { start: null, end: null } });
-          setEventDatesFilterPending({ venueIds: appliedFilters.venueIds, cityNames: appliedFilters.cityNames });
+          setEventDatesFilterPending({
+            venueIds: appliedFilters.venueIds,
+            cityNames: appliedFilters.cityNames,
+            nearMe: appliedFilters.nearMe,
+          });
+        },
+      });
+    }
+
+    if (appliedFilters.nearMe) {
+      pills.push({
+        key: 'near-me',
+        label: t('Near me'),
+        onRemove: () => {
+          setEventDatesAppliedFilters({ ...appliedFilters, nearMe: false });
+          setEventDatesFilterPending({
+            venueIds: appliedFilters.venueIds,
+            cityNames: appliedFilters.cityNames,
+            nearMe: false,
+          });
         },
       });
     }
@@ -63,7 +87,11 @@ const EventDatesScreen: React.FC<Props> = ({ navigation }) => {
         onRemove: () => {
           const nextCities = appliedFilters.cityNames.filter((c) => c !== city);
           setEventDatesAppliedFilters({ ...appliedFilters, cityNames: nextCities });
-          setEventDatesFilterPending({ venueIds: appliedFilters.venueIds, cityNames: nextCities });
+          setEventDatesFilterPending({
+            venueIds: appliedFilters.venueIds,
+            cityNames: nextCities,
+            nearMe: appliedFilters.nearMe,
+          });
         },
       });
     });
@@ -76,13 +104,17 @@ const EventDatesScreen: React.FC<Props> = ({ navigation }) => {
         onRemove: () => {
           const next = appliedFilters.venueIds.filter((v) => v !== id);
           setEventDatesAppliedFilters({ ...appliedFilters, venueIds: next });
-          setEventDatesFilterPending({ venueIds: next, cityNames: appliedFilters.cityNames });
+          setEventDatesFilterPending({
+            venueIds: next,
+            cityNames: appliedFilters.cityNames,
+            nearMe: appliedFilters.nearMe,
+          });
         },
       });
     });
 
     return pills;
-  }, [appliedFilters, allDates]);
+  }, [appliedFilters, allDates, t]);
 
   const handleCalendarPress = () => navigation.navigate(NATIVE_BOOKING_ROUTES.EVENT_DATES_FILTER);
 

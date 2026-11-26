@@ -11,12 +11,14 @@ import { View, StyleSheet, ActivityIndicator, FlatList } from 'react-native';
 import dayjs from 'dayjs';
 
 import { useEventDetailsStore, useEventStore, useUserStore } from '@store';
-import type { MappedEventDate } from '../../types/eventDetails';
+import { useNearbyEvents } from '../../hooks/useNearbyEvents';
+
 import Spacer from '@components/Spacer';
 import Divider from '@components/Divider';
 import EventDateRow from './components/EventDateRow';
 
 import { Theme } from '@theme';
+import type { MappedEventDate } from '../../types/eventDetails';
 
 type Props = {
   onDateSelected: (date: MappedEventDate) => void;
@@ -27,6 +29,11 @@ const EventDatesPanel: React.FC<Props> = ({ onDateSelected, filterDate }) => {
   const allDates = useEventDetailsStore((s) => s.dates);
   const appliedFilters = useEventDetailsStore((s) => s.eventDatesAppliedFilters);
   const venues = useEventStore((s) => s.venues);
+  const { nearbyEvents } = useNearbyEvents();
+  const nearbyVenueIds = useMemo(
+    () => (appliedFilters.nearMe ? new Set(nearbyEvents.map((e) => String(e.venueId))) : null),
+    [appliedFilters.nearMe, nearbyEvents],
+  );
   let dates = filterDate ? allDates.filter((d) => dayjs(d.date).format('YYYY-MM-DD') === filterDate) : allDates;
   if (appliedFilters.venueIds.length > 0) {
     dates = dates.filter((d) => appliedFilters.venueIds.includes(d.venue.id));
@@ -37,6 +44,9 @@ const EventDatesPanel: React.FC<Props> = ({ onDateSelected, filterDate }) => {
       return appliedFilters.cityNames.includes(city);
     });
   }
+  if (nearbyVenueIds) {
+    dates = dates.filter((d) => nearbyVenueIds.has(String(parseInt(d.venue.id))));
+  }
   if (appliedFilters.dateRange.start) {
     dates = dates.filter((d) => d.date >= appliedFilters.dateRange.start!);
   }
@@ -45,7 +55,7 @@ const EventDatesPanel: React.FC<Props> = ({ onDateSelected, filterDate }) => {
   }
   const content = useEventDetailsStore((s) => s.content);
   const selectedLanguage = useUserStore((s) => s.selectedLanguage.code);
-
+console.log({nearbyVenueIds})
   const renderDate = useCallback(
     ({ item }: { item: MappedEventDate }) => (
       <EventDateRow
