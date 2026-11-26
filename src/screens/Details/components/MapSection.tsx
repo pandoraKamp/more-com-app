@@ -36,7 +36,8 @@ const MapSection = ({
   imageUrl,
 }: MapSectionProps) => {
   const t = useT();
-  if (!venueLongitude || !venueLatitude) {
+
+  if (!venueLongitude || !venueLatitude || venueLongitude === '0' || venueLatitude === '0') {
     return null;
   }
 
