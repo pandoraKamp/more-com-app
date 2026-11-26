@@ -284,9 +284,9 @@ Moved to → knowledge:concerns/svg-css-var-unpainted.md.
 Moved to → knowledge:concerns/gorhom-nested-modal-switch.md.
 
 ## Gorhom sheet keyboard and footer
-<!-- meta: status=current confidence=verified scope=gorhom-sheet-keyboard-and-footer last-verified=2026-11-23 -->
+<!-- meta: status=current confidence=verified scope=gorhom-sheet-keyboard-and-footer last-verified=2026-11-26 -->
 Gorhom ignores the keyboard for plain TextInput and Android uses adjustNothing; a sheet footer covers content without enableFooterMarginAdjustment.
-4 sections; last added 2026-11-23.
+6 sections; last added 2026-11-26.
 Moved to → knowledge:concerns/gorhom-sheet-keyboard-and-footer.md.
 
 ## Order details size
@@ -432,3 +432,9 @@ Moved to → knowledge:concerns/preview-share-link-flag-off-fallback.md.
 Profile → Language choice came back as English after activity recreation and force-stop; cause not found
 1 sections; last added 2026-11-25.
 Moved to → knowledge:concerns/language-choice-lost-on-restart.md.
+
+## Manage sheet late close trap
+<!-- meta: status=current confidence=verified scope=manage-sheet-late-close-trap last-verified=2026-11-26 -->
+MoreOptionsSection dismisses without a presented check; a child onClose after an await can trap gorhom in DISMISSING
+1 sections; last added 2026-11-26.
+Moved to → knowledge:concerns/manage-sheet-late-close-trap.md.

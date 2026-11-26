@@ -133,3 +133,6 @@ Device disproved the Profile-toast-host cause of H1 (frozen tabs drop their host
 
 ## 2026-11-25 — verification
 Batch 1 of the preview-run fixes device-checked on the Samsung: I1 preview share links open the app, X3 snackbars grow to two lines, S14 shows only the system "Copied."; H11 and S15 graded by grep only (→ knowledge:concerns/preview-device-run-2026-11-25.md).
+
+## 2026-11-26 — decision
+Owner approved batch 2 (sheets, `docs/plans/PLAN-preview-fixes-2-sheets.md`): H2 is decided by a device trial before implementation, and the Manage sheet gets an open guard (→ knowledge:concerns/manage-sheet-late-close-trap.md).
