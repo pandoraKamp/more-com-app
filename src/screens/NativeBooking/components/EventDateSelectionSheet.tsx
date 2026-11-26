@@ -155,6 +155,8 @@ const EventDateSelectionSheet = forwardRef<BottomSheetRef, Props>(
           enablePanDownToClose
           backdropComponent={renderBackdrop}
           handleComponent={null}
+          style={styles.container}
+          backgroundStyle={styles.background}
           onChange={(index) => {
             if (index >= 0) setIsSettled(true);
           }}
@@ -192,6 +194,10 @@ const EventDateSelectionSheet = forwardRef<BottomSheetRef, Props>(
 );
 
 const styles = StyleSheet.create({
+  // Clip the scrolling content to the rounded top: the banner's own radius
+  // scrolls away with it, leaving the rows' square corners exposed.
+  container: { borderTopLeftRadius: 16, borderTopRightRadius: 16, overflow: 'hidden' },
+  background: { borderTopLeftRadius: 16, borderTopRightRadius: 16 },
   listContent: {
     paddingBottom: Platform.OS === 'ios' ? 48 : 32,
   },
