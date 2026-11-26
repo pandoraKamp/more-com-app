@@ -6,7 +6,7 @@ import { useEventDetailsStore } from '@store';
 import type { MappedEventContent } from '../../../types/eventDetails';
 
 import Spacer from '@components/Spacer';
-import HTMLText from '@components/HTMLText';
+import ClampedHTMLText from '@components/ClampedHTMLText';
 import { BottomSheetRef } from '@components/BottomSheet';
 import OrderListItemRow from '@screens/Orders/OrderListItemRow';
 import EventDescriptionSheet from './EventDescriptionSheet';
@@ -20,7 +20,6 @@ import MapSection from './MapSection';
 import { Theme } from '@theme';
 
 const DESCRIPTION_MAX_HEIGHT = 396;
-const SEE_MORE_THRESHOLD = 390;
 
 type Props = {
   content: MappedEventContent | null;
@@ -35,7 +34,7 @@ type Props = {
  */
 const EventContent: React.FC<Props> = ({ content, light = false, onTitleLayout }) => {
   const t = useT();
-  const [descriptionHeight, setDescriptionHeight] = useState(0);
+  const [isDescriptionOverflowing, setIsDescriptionOverflowing] = useState(false);
   const descriptionSheetRef = useRef<BottomSheetRef>(null);
   const venueLatitude = useEventDetailsStore((state) => state.venueLatitude);
   const venueLongitude = useEventDetailsStore((state) => state.venueLongitude);
@@ -68,11 +67,13 @@ const EventContent: React.FC<Props> = ({ content, light = false, onTitleLayout }
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionHeaderText}>{t('Description')}</Text>
       </View>
-      <View style={styles.descriptionClip} onLayout={(e) => setDescriptionHeight(e.nativeEvent.layout.height)}>
-        <HTMLText html={description} />
-      </View>
+      <ClampedHTMLText
+        html={description}
+        maxHeight={DESCRIPTION_MAX_HEIGHT}
+        onOverflowChange={setIsDescriptionOverflowing}
+      />
       <Spacer spacing={8} />
-      {descriptionHeight >= SEE_MORE_THRESHOLD ? (
+      {isDescriptionOverflowing ? (
         <Pressable onPress={() => descriptionSheetRef.current?.show()}>
           {({ pressed }) => <Text style={pressed ? styles.pressedText : styles.pressableText}>{t('See more')}</Text>}
         </Pressable>
@@ -110,10 +111,6 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body1,
     fontFamily: Theme.fonts.fontFamily.extrabold,
     color: Theme.colors.darkBlue[900],
-  },
-  descriptionClip: {
-    maxHeight: DESCRIPTION_MAX_HEIGHT,
-    overflow: 'hidden',
   },
   pressableText: {
     color: Theme.colors.purple[500],
