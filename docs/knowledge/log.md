@@ -136,3 +136,6 @@ Batch 1 of the preview-run fixes device-checked on the Samsung: I1 preview share
 
 ## 2026-11-26 — decision
 Owner approved batch 2 (sheets, `docs/plans/PLAN-preview-fixes-2-sheets.md`): H2 is decided by a device trial before implementation, and the Manage sheet gets an open guard (→ knowledge:concerns/manage-sheet-late-close-trap.md).
+
+## 2026-11-26 — verification
+Batch 2 device-checked on the Samsung: X1 (every sheet's last control up 135px, above the bar), S1, S2, S3 and the late-close trap fixed; the H2 trial put the focused holder field under the keyboard, so H2 moved out (→ knowledge:concerns/preview-device-run-2026-11-25.md).

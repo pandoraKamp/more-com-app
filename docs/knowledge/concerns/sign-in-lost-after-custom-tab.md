@@ -1,0 +1,6 @@
+# Sign-in lost after custom tab
+> Seen once on a debug build: the custom-tab sign-in returned to a new task, signed out; a retry worked
+
+## A sign-in from the share-invite sheet once came back to a fresh app and was lost
+<!-- meta: status=current confidence=inferred scope=auth last-verified=2026-11-26 -->
+Seen once on the Samsung `RFGL517Q14Y` (preview debug build, Metro-attached), 2026-11-26 09:29-09:31: signed out, a share link's "Sign in to accept" sheet → "Sign in" → Chrome custom tab (`preview-login.more.com`) → email and password submitted. The app came back as a new task (`dumpsys activity`: `MainActivity t210`) showing LogBox toasts of a fresh JS start, and `useAuthStore.getState().isAuthenticated` was false, so the sign-in was lost. A second attempt (`login()` through the debugger, same credentials) kept the app process (pid 18442 before and after) and signed in. Not investigated: the first attempt's pid was not recorded, so whether the process died while the custom tab was in front (memory pressure on a debug build) or the redirect started a second activity is unknown. Related: → knowledge:concerns/android-new-intent-dropped-after-process-death.md. Re-check on a release build before treating it as a user-facing bug.

@@ -1,6 +1,6 @@
 # Fix: preview-run batch 2, sheet behaviour (X1, S1, S2, S3, H2)
 
-> status: approved
+> status: implemented 2026-11-26 (H2 moved out; Phase 2 results in `docs/plans/NOTES-preview-fixes-2-sheets.md`)
 > scope: confirmed 2026-11-25 — "Fix batch 2 of the preview-run issues (X1, S1, S2, S3, H2) on release/1.6.0"
 > (owner's decisions in `docs/handoffs/2026-11-25-preview-run-fixes.md`, batch 2)
 
@@ -52,10 +52,10 @@ Handoff seams corrected: S2 and S3 live in `MoreInfoSection.tsx`; the holder she
   status bar, and back down when the keyboard closes. Copy link stays under an open keyboard, as today.
 - **S3:** its scroll view gets `keyboardShouldPersistTaps="handled"`: buttons work on the first tap with the keyboard
   up; a tap on empty space still closes it.
-- **H2:** the holder sheet sizes to its content, capped 64dp from the top as today; it opens at the spinner's height
-  and grows when the fields load. First a trial on the phone (the sizing change alone, then undone): if the lowest
-  field then ends lower against the keyboard than at HEAD, or typed text misses it, H2 moves to the deferred keyboard
-  work (your answer 1).
+- **H2: moved out (trial, 2026-11-26).** Sized to its content, the holder sheet's focused Email field ended 649px
+  lower, under the keyboard (−228 → +421 against the keyboard top), so per your answer 1 the sizing change moved to
+  the deferred keyboard work and the sheet keeps its fixed height. The holder sheet still gets X1's footer inset and
+  S1's dismiss on blur. Numbers: `## Amendments`.
 - No new strings; iOS paddings unchanged; JavaScript only; Prettier formats `BottomSheet.tsx`, `MoreInfoSection.tsx`.
 - Phase 1 buys 4 Kiosk Test tickets as account A (your CVV), saving no holder details. Afterwards knowledge marks X1,
   S1-S3 and the late-close trap fixed and adds the gorhom traps, the inset rule, two concerns; handoff: batch 2 done.
@@ -148,6 +148,23 @@ test "$(rg -c 'StyleSheet\.flatten\(\[' src/components/BottomSheet.tsx)" = 2
 - Probes, device facts, baselines and dry runs: `docs/plans/NOTES-preview-fixes-2-sheets.md`.
 
 <!-- approver-page-end -->
+
+## Amendments
+
+- **2026-11-26, H2 moved out (Phase 1 step 1 trial, owner's answer 1 (a)).** HEAD: Email field bottom 1104, keyboard
+  top 1332 (IME frame; `visibleTopInsets=1232`), −228. Trial (`enableDynamicSizing`, `maxDynamicContentSize`): sheet
+  top 1133 closed, 829 focused; Email field bottom 1753, +421: 649px lower, under the keyboard. `input text zz` landed.
+  Notes: `## Phase 1 BEFORE`. Per step 1's rule: brief step 4 skips its sizing bullet; block 8 is
+  `test "$(rg -c 'useDismissOnBlur\(modalRef, true\)|paddingBottom: FOOTER_BOTTOM_PADDING \+ bottomInset' src/screens/OrderDetails/holder/TicketHolderSheet.tsx)" = 2`;
+  block 9 is
+  `rc=0; rg -q 'contentContainerStyle=|maxDynamicContentSize' src/screens/OrderDetails/holder/TicketHolderSheet.tsx || rc=$?; test "$rc" -eq 1`;
+  the Goal's H2 line, its Coverage row and Phase 2 step 3 no longer apply; the handoff keeps H2 open with the deferred
+  keyboard work.
+- **2026-11-26, block 4 baseline corrected: 11, not 12.** HEAD's own text linted in place
+  (`git show HEAD:<f> | npx eslint --stdin --stdin-filename <f> -f compact`) gives `MoreInfoSection.tsx` 4,
+  `ReleaseSeat.tsx` 1, `ReservationProductSheet.tsx` 6 (2 errors, 4 warnings; the baseline's 7 was a miscount). The
+  tree after Subagent 1 gives the same 4 / 1 / 6, finding for finding. Block 4 is
+  `test "$(npx eslint -f compact src/screens/OrderDetails/MoreInfoSection.tsx src/screens/OrderDetails/ReleaseSeat.tsx src/screens/Reservation/ReservationProductSheet.tsx | rg -c ', (Error|Warning) - ')" = 11`.
 
 ## Phase 1 — Implementation
 ### Baseline (observed at be19a84e)

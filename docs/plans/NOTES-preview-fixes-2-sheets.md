@@ -209,3 +209,97 @@ Verdict: NOT READY (pressure, 2026-11-26, plan c9fd7eaf61e7)
   the "at least 102px" fit rule is 101.25px, on the rounding edge.
 - **Page changed:** yes (S1 wording, Wiring, Proof block 15, six directories, Data line password, sibling note); any
   earlier page-sufficiency reading is out of date.
+
+## Phase 1 BEFORE (HEAD `bae7636b`, Samsung `RFGL517Q14Y`, 2026-11-26 08:27-08:58)
+
+Screenshots in the git-ignored `build/preview-b2/`. y in px; the navigation bar starts at 2205.
+
+- **Purchase.** Account A, Kiosk Test, 4 tickets, order **7687682710** (Viva, owner's CVV); each ticket shows
+  "Holder details needed". No after-checkout feedback sheet appeared within ~20 s.
+- **Reservation leave prompt** (back chevron, timer 09:08): uiautomator could not dump (animated timer); measured from
+  `before-leave-prompt.png` by pixel colour at x 800: "No" spans y 2115-2249. "No" tapped.
+- **Holder sheet** (7687682710, ticket 1): sheet top 180; form's last element, the Email field, [82,973][1000,1104];
+  "Save and get ticket" [45,2160][1035,2295]. The fields fit (2160 − 1104 = 1056 ≥ 102). Email focused: field
+  unchanged at y 973-1104, sheet top 180, `visibleTopInsets=1232`, IME inset frame `[0,1332][1080,2340]` (the
+  keyboard's top on screen is 1332). Field bottom − keyboard top = 1104 − 1332 = −228.
+- **Manage sheet** (7687682710): top 1941; last row "Send tickets" [45,2127][1035,2239]. On 5305818380: top 1817, last
+  row "Send tickets" [45,2127][1035,2240].
+- **Send tickets** (7687682710): step 1 top 1289, last card "Transfer" [45,1944][1035,2250]; step 2 top 234,
+  "Continue" [45,2116][1035,2251]; step 3 top 818, title "Share tickets" [45,886][1035,959], "Copy link"
+  [45,2116][1035,2250].
+- **S2.** Email field focused: sheet top 0, title [45,68][1035,141] (under the status bar, which ends at 100).
+- **S3.** `input text abc`, one tap on Share: the keyboard closed (`mInputShown=false`), no error line; the title stayed
+  at y 68 (S2's sheet left at the top).
+- **PDF sheet** (5305818380, "Share tickets separately"): top 234, "Download" [45,2115][1035,2250].
+- **Late close.** Ticket 1 selected, Download, backdrop tap 0.4 s later: the PDF saved
+  (`/sdcard/Download/ticket_fde93a72-….pdf`, 08:46); 10 s later "Manage your order" opened nothing (trap reproduced).
+  Recovered through the Orders list.
+- **Cancel confirm** (5305818380, ticket 2 "Shared with George2 M." → "Cancel share"): top 1686, "No"
+  [45,2116][518,2251], "Yes, cancel" [563,2116][1035,2251]. "No" tapped.
+- **Copy link** on 5305818380 ticket 1 (08:48): `https://preview.more.com/en/share/dee74fcc…a05a8`.
+- **S1.** Step 3 open, the link opened with `am start`: the Send tickets sheet stays over the share-invite screen
+  (`before-s1.png`); one dump: `text="Share tickets"` count 1, `text="This link is for someone else"` count 1. Cleared
+  by `/reload`.
+- **Owner notice** (link again): top 1617, "Go to my orders" [45,2115][1035,2250].
+- **Profile sign-out sheet:** top 1774, "Cancel" [45,2115][518,2250], "Yes" [563,2115][1035,2250].
+- **H2 trial** (`snapPoints`/`enableDynamicSizing={false}` → `enableDynamicSizing` +
+  `maxDynamicContentSize={screenHeight - SHEET_TOP_GAP}`, reloaded): sheet top 1133 with the keyboard closed (fits its
+  content); Email field [82,1926][1000,2057]. Email focused: sheet top 829, Email field [82,1622][1000,1753], IME
+  frame top 1332 (`visibleTopInsets=1232`). Field bottom − keyboard top = 1753 − 1332 = +421, against −228 at HEAD:
+  the field ends 649px lower, under the keyboard (`h2trial-holder-focus.png`). `input text zz` landed in the field
+  (read back "zz", then cleared). Verdict: H2 leaves the batch (owner's answer 1 (a)). Undone;
+  `git diff --quiet -- src/screens/OrderDetails/holder/TicketHolderSheet.tsx` rc 0; reloaded.
+- **Contract test red** (`npx jest --ci __tests__/dismissOnBlur.test.tsx`): `Cannot find module
+  '../src/screens/OrderDetails/hooks/useDismissOnBlur'`, `Test Suites: 1 failed, 1 total`, `Tests: 0 total`.
+
+## Phase 1 gates (2026-11-26)
+
+- Subagent 1's Done-when: `Tests: 4 passed, 4 total`; Red proof: no `dismiss()` → cases 1, 3 red; no guard → 2, 4;
+  deps `[ref]` → 3, 4; deps `[ref, isOpen]` → 4.
+- Blocks: 1 `4/4`; 2 `true`, 119/119 tests, 21 suites; 3 rc 0; 4 = 11 (amended: HEAD's own text linted in place gives
+  4 / 1 / 6, the baseline's "7" for `ReservationProductSheet.tsx` was a miscount; same findings after); 5 = 3; 6 rc 0;
+  7-15 (H2-out 8 and 9) all pass.
+- `code-reviewer`: no findings; five suggestions (clipping wording for the Manage sheet threshold, other functions over
+  the cap, keyboard-up spacing to eyeball, a late `onClose` closing a reopened sheet, hook location). Recorded in
+  knowledge where the plan asks; the spacing check: `after-s2-keyboard.png` shows no gap (Copy link sits under the
+  keyboard).
+
+## Phase 2 AFTER (Samsung `RFGL517Q14Y`, 2026-11-26 09:15-09:33)
+
+Blocks 7-15 ran on the tree Metro served; JS reloaded. Each AFTER is the BEFORE minus 135 (one 48dp inset):
+
+| Sheet | BEFORE last control bottom | AFTER |
+| --- | --- | --- |
+| Holder sheet Save (limit 2160) | 2295 | 2160 |
+| Manage menu, 7687682710 / 5305818380 | 2239 / 2240 | 2104 / 2105 |
+| Send tickets step 1 (Transfer card) | 2250 | 2115 |
+| Send tickets step 2 (Continue) | 2251 | 2116 |
+| Send tickets step 3 (Copy link) | 2250 | 2115 |
+| PDF sheet (Download) | 2250 | 2115 |
+| Cancel confirm (No / Yes, cancel) | 2251 | 2116 |
+| Owner notice (Go to my orders, pixels) | 2249 | 2114 |
+| Profile sign-out (Cancel / Yes) | 2250 | 2115 |
+| Reservation leave prompt (No, pixels) | 2249 | 2114 |
+| Signed-out "Sign in to accept" sheet (Sign in) | not captured | 2115 |
+
+- Leave prompt (new 1-ticket Kiosk Test reservation, timer 09:30): top 1528, nothing clipped; "Yes" released it
+  (`reservationId` null afterwards).
+- **S2.** Step 3 title before the keyboard [45,751][1035,824]; Email focused: sheet top 100, title [45,168][1035,241]
+  (≥ 100); keyboard closed by tapping "Send by email": title back at y 751 (0px off).
+- **S3.** `abc`, one tap on Share: "Enter a valid email address." [45,960][755,1009], `mInputShown=true`.
+- **S1.** Step 3 open, link opened: one dump, `text="Share tickets"` count empty, `text="This link is for someone
+  else"` 1 (`after-s1.png`). Notice backdrop → Home; `navigationRef.navigate('OrdersStack')`: Order Details of
+  7687682710 (store `orderDetails.id`), no sheet, "Manage your order" opened. Closed-sheet round trip
+  (`navigate('FavouritesStack')`, current route "Favourites", back to `OrdersStack`): "Manage your order" opened.
+- **Cancelled sign-in.** Step 1 open, `useAuthStore.getState().login()`: Chrome custom tab; Back: the sheet still on
+  "Step 1 of 3", `isAuthenticated` true.
+- **Guard.** Normal Download (5305818380, ticket 1): the sheet closed and "Tickets saved successfully" showed
+  (`after-download-normal.png`). Late close (Download, backdrop tap 0.4 s later, file saved 09:25, wait 10 s):
+  "Manage your order" opened (`after-late-close-reopen.png`).
+- **H2:** skipped (moved out, `## Amendments`).
+- **Sign-in after the signed-out check.** First attempt ("Sign in to accept" → custom tab → email, password): the app
+  came back as a new task (`t210`) with `isAuthenticated` false and LogBox toasts of a fresh start. Second attempt
+  (`login()` from the debugger), app pid 18442 before and after: signed in as A. Not investigated (no auth code
+  changed in this batch); recorded in `concerns.md`.
+- Data: 4 tickets (order 7687682710), no holder saved; one released reservation; one Copy link on 5305818380 ticket 1
+  (08:48); three PDF downloads of 5305818380 ticket 1; one sign-out and sign-in of A.

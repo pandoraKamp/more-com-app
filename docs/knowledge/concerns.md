@@ -286,13 +286,13 @@ Moved to → knowledge:concerns/gorhom-nested-modal-switch.md.
 ## Gorhom sheet keyboard and footer
 <!-- meta: status=current confidence=verified scope=gorhom-sheet-keyboard-and-footer last-verified=2026-11-26 -->
 Gorhom ignores the keyboard for plain TextInput and Android uses adjustNothing; a sheet footer covers content without enableFooterMarginAdjustment.
-6 sections; last added 2026-11-26.
+7 sections; last added 2026-11-26.
 Moved to → knowledge:concerns/gorhom-sheet-keyboard-and-footer.md.
 
 ## Order details size
-<!-- meta: status=current confidence=verified scope=order-details-size last-verified=2026-11-24 -->
+<!-- meta: status=current confidence=verified scope=order-details-size last-verified=2026-11-26 -->
 `src/screens/OrderDetails/OrderDetailsScreen.tsx` is 428 lines, over the 400-line file cap; TicketCard (183) and TicketCarousel (88) are over the 50-line function cap.
-1 sections; last added 2026-11-24.
+2 sections; last added 2026-11-26.
 Moved to → knowledge:concerns/order-details-size.md.
 
 ## Holder sheet reservation store
@@ -438,3 +438,21 @@ Moved to → knowledge:concerns/language-choice-lost-on-restart.md.
 MoreOptionsSection dismisses without a presented check; a child onClose after an await can trap gorhom in DISMISSING
 1 sections; last added 2026-11-26.
 Moved to → knowledge:concerns/manage-sheet-late-close-trap.md.
+
+## Gorhom modal dismiss on blur
+<!-- meta: status=current confidence=verified scope=gorhom-modal-dismiss-on-blur last-verified=2026-11-26 -->
+Gorhom sheets stay over the next screen; dismiss on blur only while open, and before the tab freezes
+1 sections; last added 2026-11-26.
+Moved to → knowledge:concerns/gorhom-modal-dismiss-on-blur.md.
+
+## Manage sheet scroll threshold
+<!-- meta: status=current confidence=verified scope=manage-sheet-scroll-threshold last-verified=2026-11-26 -->
+MoreOptionsSection enables scrolling at h > screenHeight with a 0.9 cap; the inset can clip up to 48dp of uncapped children
+1 sections; last added 2026-11-26.
+Moved to → knowledge:concerns/manage-sheet-scroll-threshold.md.
+
+## Sign-in lost after custom tab
+<!-- meta: status=current confidence=verified scope=sign-in-lost-after-custom-tab last-verified=2026-11-26 -->
+Seen once on a debug build: the custom-tab sign-in returned to a new task, signed out; a retry worked
+1 sections; last added 2026-11-26.
+Moved to → knowledge:concerns/sign-in-lost-after-custom-tab.md.

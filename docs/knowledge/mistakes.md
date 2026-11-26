@@ -46,3 +46,9 @@ Moved to → knowledge:mistakes/git-merge-knowledge-files.md.
 On the 2026-11-25 preview device run the main agent reported two server behaviours as defects: the idempotent re-accept 
 1 sections; last added 2026-11-25.
 Moved to → knowledge:mistakes/server-behaviour-graded-as-defect.md.
+
+## Plan baseline miscount
+<!-- meta: status=current confidence=verified scope=plan-baseline-miscount last-verified=2026-11-26 -->
+Record lint baselines as one command over HEAD text at the real path, with the findings listed
+1 sections; last added 2026-11-26.
+Moved to → knowledge:mistakes/plan-baseline-miscount.md.

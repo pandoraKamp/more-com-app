@@ -92,3 +92,9 @@ Moved to → knowledge:patterns/tab-level-reset.md.
 Owner rulings on where the HTML prototype overrides Figma or plan decisions for share tickets and ticket holder UI.
 5 sections; last added 2026-11-25.
 Moved to → knowledge:patterns/design-source-precedence.md.
+
+## Sheet bottom inset
+<!-- meta: status=current confidence=verified scope=sheet-bottom-inset last-verified=2026-11-26 -->
+useSheetBottomInset: designed padding plus the Android inset under every sheet; caps subtract it
+1 sections; last added 2026-11-26.
+Moved to → knowledge:patterns/sheet-bottom-inset.md.
