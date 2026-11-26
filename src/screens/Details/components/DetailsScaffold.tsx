@@ -50,7 +50,7 @@ const DetailsScaffold: React.FC<Props> = ({
   const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.root, { paddingBottom: Platform.OS === 'android' ? 16 : insets.bottom }]}>
+    <View style={styles.root}>
       <Animated.View
         style={[styles.statusBar, { height: insets.top, backgroundColor: page.statusBarBg }]}
         pointerEvents="none"

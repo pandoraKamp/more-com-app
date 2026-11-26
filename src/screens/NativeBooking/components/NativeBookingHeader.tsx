@@ -484,7 +484,7 @@ const styles = StyleSheet.create({
   },
   pill: {
     paddingHorizontal: 16,
-    paddingVertical: 4,
+    paddingVertical: 8,
     borderRadius: 24,
   },
   // 1px outline that fades in once the bar is flat.

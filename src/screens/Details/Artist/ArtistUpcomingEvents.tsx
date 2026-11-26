@@ -7,7 +7,6 @@ import { useEventStore } from '@store';
 import { useHeartToggle } from '../../../hooks/useHeartToggle';
 import type { MappedArtistEventGroup } from '../../../mappings/getArtistDetails';
 
-import Spacer from '@components/Spacer';
 import HomeCard from '@screens/Home/HomeCard';
 import ArtistEventsEmptyState from './ArtistEventsEmptyState';
 
@@ -37,7 +36,12 @@ const ArtistUpcomingEvents: React.FC<Props> = ({ eventGroups, onAuthRequired }) 
         <Text style={styles.sectionHeaderText}>{t('Upcoming Events')}</Text>
       </View>
       {eventGroups.length > 0 ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.eventsRow}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.eventsScroll}
+          contentContainerStyle={styles.eventsRow}
+        >
           {eventGroups.map((eg) => {
             const isFavourite = favouriteIds.some((id) => Number(id) === Number(eg.code));
             return (
@@ -71,7 +75,10 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.extrabold,
     color: Theme.colors.darkBlue[900],
   },
-  eventsRow: { gap: 8, paddingVertical: 8, paddingHorizontal: 4 },
+  // Bleed out of the parent's 16px padding to the screen edges, so cards scroll
+  // edge to edge; the content keeps the 16px so the first card stays aligned.
+  eventsScroll: { marginHorizontal: -16 },
+  eventsRow: { gap: 8, paddingVertical: 8, paddingHorizontal: 16 },
 });
 
 export default ArtistUpcomingEvents;

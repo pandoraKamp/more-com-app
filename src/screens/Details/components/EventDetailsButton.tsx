@@ -24,10 +24,8 @@ const EventDetailsButton = ({ label, onPress, loading = false }: EventDetailsBut
   const sortedDates = [...dates].sort((a, b) => a.lowestPrice - b.lowestPrice);
   const isStreaming = useEventDetailsStore((state) => state.content?.isStreaming ?? false);
   const isSingleDate = sortedDates.length === 1 || sortedDates.every((date) => date.date === sortedDates[0].date);
-  const hasSinglePrice = sortedDates.every((date) => date.lowestPrice === sortedDates[0].lowestPrice);
-  const visiblePrice = hasSinglePrice
-    ? `${Number(sortedDates[0]?.lowestPrice)?.toFixed(2)}€`
-    : `From ${Number(sortedDates[0]?.lowestPrice)?.toFixed(2)}€`;
+  // const hasSinglePrice = sortedDates.every((date) => date.lowestPrice === sortedDates[0].lowestPrice);
+  const visiblePrice = `From ${Number(sortedDates[0]?.lowestPrice)?.toFixed(2)}€`;
   const isEventSoldOut = sortedDates.every((date) => date.soldOut);
   const isBookingInactive = sortedDates.every((date) => date.isBookingInactive);
   const isEventCompleted = sortedDates.every((date) => date.endDate < new Date().toISOString());

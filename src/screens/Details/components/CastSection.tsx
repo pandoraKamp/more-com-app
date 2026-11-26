@@ -33,12 +33,4 @@ const CastSection = ({ hideBottomDivider = false }: Props) => {
   );
 };
 
-const styles = StyleSheet.create({
-  sectionHeaderText: {
-    fontSize: Theme.fonts.fontSize.body1,
-    fontFamily: Theme.fonts.fontFamily.extrabold,
-    color: Theme.colors.darkBlue[900],
-  },
-});
-
 export default CastSection;
