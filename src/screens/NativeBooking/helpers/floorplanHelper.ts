@@ -143,23 +143,46 @@ function rowsFrontToBack(seats: BookableSeat[]): BookableSeat[][] {
 }
 
 /**
- * The most centred block of `quantity` side-by-side seats in the front-most row
- * that has one, or null if no row does.
+ * The free seats directly next to row[from] going `step` (-1 left, +1 right), side by side
+ * with no gap. 0 when that neighbour is taken, an aisle or the row's end.
+ */
+function freeRunLength(row: BookableSeat[], from: number, step: -1 | 1): number {
+  let n = 0;
+  for (let i = from + step; i >= 0 && i < row.length; i += step) {
+    if (Math.abs(row[i].columnIndex - row[i - step].columnIndex) !== 1) break;
+    n++;
+  }
+  return n;
+}
+
+/**
+ * The best block of `quantity` side-by-side seats in the front-most row that has one,
+ * or null if no row does.
+ *
+ * Within the row, blocks that leave a single free seat stranded next to them are
+ * avoided whenever another block doesn't: those seats are what the orphan-seat
+ * check (orphanSeats.ts) flags, and an auto-pick must never trip it. Among the
+ * rest, the most centred block wins.
  */
 function findTogetherBlock(rows: BookableSeat[][], quantity: number): BookableSeat[] | null {
   for (const row of rows) {
-    const blocks: BookableSeat[][] = [];
+    const blocks: { seats: BookableSeat[]; strandsSeat: boolean }[] = [];
     for (let start = 0; start <= row.length - quantity; start++) {
-      const block = row.slice(start, start + quantity);
-      const consecutive = block.every((s, i) => i === 0 || s.columnIndex === block[i - 1].columnIndex + 1);
-      if (consecutive) blocks.push(block);
+      const seats = row.slice(start, start + quantity);
+      const consecutive = seats.every((s, i) => i === 0 || s.columnIndex === seats[i - 1].columnIndex + 1);
+      if (!consecutive) continue;
+      const strandsSeat =
+        freeRunLength(row, start, -1) === 1 || freeRunLength(row, start + quantity - 1, 1) === 1;
+      blocks.push({ seats, strandsSeat });
     }
     if (blocks.length === 0) continue;
 
     const rowMid = (row[0].columnIndex + row[row.length - 1].columnIndex) / 2;
-    const offCentre = (block: BookableSeat[]) =>
-      Math.abs((block[0].columnIndex + block[block.length - 1].columnIndex) / 2 - rowMid);
-    return blocks.reduce((best, cur) => (offCentre(cur) < offCentre(best) ? cur : best));
+    const offCentre = ({ seats }: { seats: BookableSeat[] }) =>
+      Math.abs((seats[0].columnIndex + seats[seats.length - 1].columnIndex) / 2 - rowMid);
+    const clean = blocks.filter((b) => !b.strandsSeat);
+    const candidates = clean.length > 0 ? clean : blocks;
+    return candidates.reduce((best, cur) => (offCentre(cur) < offCentre(best) ? cur : best)).seats;
   }
   return null;
 }
@@ -218,11 +241,55 @@ export function autoSelectSeatsFiltered(
   if (block) return block.map((s) => s.seatId);
   if (together) return [];
 
-  const ranked = rows.flatMap((row) => {
+  return fillRunsWithoutStrandedSeats(rows, quantity).map((s) => s.seatId);
+}
+
+/**
+ * Splits a row into runs: seats side by side in the same zone (a gap, a taken seat or
+ * another zone ends one). The same blocks the orphan-seat check works on.
+ */
+function runsOf(row: BookableSeat[]): BookableSeat[][] {
+  const runs: BookableSeat[][] = [];
+  for (const seat of row) {
+    const run = runs[runs.length - 1];
+    const prev = run?.[run.length - 1];
+    if (prev && seat.columnIndex === prev.columnIndex + 1 && seat.zoneId === prev.zoneId) run.push(seat);
+    else runs.push([seat]);
+  }
+  return runs;
+}
+
+/**
+ * "Find my seats" without "together" when no row has `quantity` seats side by side:
+ * fills whole runs of free seats, front rows first and the most central run of a row first,
+ * one side-by-side group per run.
+ *
+ * Each group goes where it leaves no single seat on either side within its run. That's the
+ * orphan-seat rule (orphanSeats.ts: a seat is only flagged when such a placement existed),
+ * so the picked seats never trip the check. If no such placement exists the group is
+ * centred instead — the check doesn't flag that.
+ */
+function fillRunsWithoutStrandedSeats(rows: BookableSeat[][], quantity: number): BookableSeat[] {
+  const picked: BookableSeat[] = [];
+  for (const row of rows) {
     const rowMid = (row[0].columnIndex + row[row.length - 1].columnIndex) / 2;
-    return [...row].sort((a, b) => Math.abs(a.columnIndex - rowMid) - Math.abs(b.columnIndex - rowMid));
-  });
-  return ranked.slice(0, quantity).map((s) => s.seatId);
+    const midOf = (seats: BookableSeat[]) => (seats[0].columnIndex + seats[seats.length - 1].columnIndex) / 2;
+    const runs = runsOf(row).sort((a, b) => Math.abs(midOf(a) - rowMid) - Math.abs(midOf(b) - rowMid));
+
+    for (const run of runs) {
+      const take = Math.min(quantity - picked.length, run.length);
+      if (take <= 0) return picked;
+      // Offsets s leave s seats on the left and run.length - s - take on the right
+      const offsets = Array.from({ length: run.length - take + 1 }, (_, s) => s);
+      const clean = offsets.filter((s) => s !== 1 && run.length - s - take !== 1);
+      const best = (clean.length > 0 ? clean : offsets).reduce((a, b) =>
+        Math.abs(midOf(run.slice(b, b + take)) - rowMid) < Math.abs(midOf(run.slice(a, a + take)) - rowMid) ? b : a,
+      );
+      picked.push(...run.slice(best, best + take));
+    }
+    if (picked.length >= quantity) break;
+  }
+  return picked;
 }
 
 /**

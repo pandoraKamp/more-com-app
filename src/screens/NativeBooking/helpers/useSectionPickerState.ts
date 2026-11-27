@@ -236,9 +236,14 @@ export const useSectionPickerState = ({
     // Picked seats replace this section's: only other sections' seats count against the cap
     const here = new Set(seatOverview.seats.map((s) => s.seatId));
     const elsewhere = sharedCart ? [...selectedSeatIds].filter((id) => !here.has(id)).length : 0;
-    const picked = pickSeatsForFilters(seatOverview, floorplanOffers, filters, selectedOffer).slice(
-      0,
-      Math.max(0, maxQuantity - elsewhere),
+    // Capped by asking for fewer seats, not by trimming the result: a trimmed block
+    // could leave a single seat stranded, which the orphan-seat check then flags.
+    const allowed = Math.max(0, maxQuantity - elsewhere);
+    const picked = pickSeatsForFilters(
+      seatOverview,
+      floorplanOffers,
+      { ...filters, quantity: Math.min(filters.quantity, allowed) },
+      selectedOffer,
     );
     if (picked.length === 0) return false;
 

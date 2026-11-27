@@ -1,4 +1,5 @@
 import { autoSelectSeats, autoSelectSeatsFiltered } from '../floorplanHelper';
+import { findOrphanSeats } from '../orphanSeats';
 import type { OverviewSeat, SeatOverview } from '../../../../utils/tellerParser';
 
 jest.mock('react-native-config', () => ({}));
@@ -38,9 +39,30 @@ const cells = (o: SeatOverview, ids: number[]) =>
 
 describe('autoSelectSeatsFiltered', () => {
   it('picks the most centred side-by-side block in the front-most row that has one', () => {
-    const o = overview(['1x1x1', '11111']);
+    const o = overview(['1x1x1', '1111111']);
     const ids = autoSelectSeatsFiltered(o, { zoneIds: new Set([1]), quantity: 3, together: true });
-    expect(cells(o, ids)).toEqual(['2:2', '2:3', '2:4']);
+    expect(cells(o, ids)).toEqual(['2:3', '2:4', '2:5']);
+  });
+
+  it('never leaves a single seat stranded when another block avoids it (orphan-seat check)', () => {
+    // Centred would be 2-4, leaving seats 1 and 5 alone
+    const o = overview(['11111']);
+    const ids = autoSelectSeatsFiltered(o, { zoneIds: new Set([1]), quantity: 3, together: true });
+    expect(cells(o, ids)).toEqual(['1:1', '1:2', '1:3']);
+    expect(findOrphanSeats(o, new Set(ids), 1)).toEqual([]);
+  });
+
+  it('treats a taken seat as a wall when checking for stranded seats', () => {
+    // Free run 2-6: centred 3-5 strands 2 and 6; 2-4 leaves 5-6 (two seats) free
+    const o = overview(['x11111x']);
+    const ids = autoSelectSeatsFiltered(o, { zoneIds: new Set([1]), quantity: 3, together: true });
+    expect(findOrphanSeats(o, new Set(ids), 1)).toEqual([]);
+  });
+
+  it('still picks a block when every block strands a seat (no clean choice exists)', () => {
+    const o = overview(['111']);
+    const ids = autoSelectSeatsFiltered(o, { zoneIds: new Set([1]), quantity: 2, together: true });
+    expect(ids).toHaveLength(2);
   });
 
   it('returns nothing with "together" when no row has a block', () => {
@@ -54,6 +76,21 @@ describe('autoSelectSeatsFiltered', () => {
     expect(ids).toHaveLength(2);
     // Front row, centre seat first.
     expect(cells(o, ids)[0]).toBe('1:3');
+  });
+
+  it('without "together", never strands a single seat when filling several runs', () => {
+    // No row has 10 side by side, so seats are spread over runs (the max-quantity case)
+    const o = overview(['1111x1111', '11111x111', '111x11111', '1111x1111']);
+    const ids = autoSelectSeatsFiltered(o, { zoneIds: new Set([1]), quantity: 10, together: false });
+    expect(ids).toHaveLength(10);
+    expect(findOrphanSeats(o, new Set(ids), 1)).toEqual([]);
+  });
+
+  it('without "together", fills runs whole rather than scattering single seats', () => {
+    const o = overview(['111x111']);
+    const ids = autoSelectSeatsFiltered(o, { zoneIds: new Set([1]), quantity: 4, together: false });
+    expect(ids).toHaveLength(4);
+    expect(findOrphanSeats(o, new Set(ids), 1)).toEqual([]);
   });
 
   it('only uses zones inside the price range', () => {
