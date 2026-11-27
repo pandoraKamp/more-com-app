@@ -62,9 +62,9 @@ const holderMessages = (t: Translate): HolderMessages => ({
   required: t('This field is required'),
   invalidCertification: t('Please enter a valid number.'),
   generic: t('Something went wrong. Please try again.'),
-  // Identical to TicketFormField's own format messages.
+  // TicketFormField's own format messages, except the email message the sheet also gives the field (H4).
   fieldErrors: {
-    invalidEmail: t('Invalid email address'),
+    invalidEmail: t('Enter a valid email address.'),
     invalidPhone: t('Invalid phone number'),
     invalidAge: t('Age must be between 1 and 100'),
     cardInvalid: t('Invalid card number'),

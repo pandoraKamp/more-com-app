@@ -7,7 +7,8 @@ interface ItemCardProps {
   isCancelled: boolean;
   isPending: boolean;
   isDelayed?: boolean;
-  isHighlighted?: boolean;
+  /** A 1px border in this colour over the status borders: a ticket label's colour (owner, 2026-11-25). */
+  labelColor?: string;
   minHeight?: number;
   onLayout?: (e: LayoutChangeEvent) => void;
   children: ReactNode;
@@ -17,15 +18,7 @@ interface ItemCardProps {
  * Shared card container component for tickets and products
  * Provides consistent styling across all item types
  */
-const ItemCard = ({
-  children,
-  isCancelled,
-  isPending,
-  isDelayed,
-  isHighlighted,
-  minHeight,
-  onLayout,
-}: ItemCardProps) => {
+const ItemCard = ({ children, isCancelled, isPending, isDelayed, labelColor, minHeight, onLayout }: ItemCardProps) => {
   return (
     <View
       onLayout={onLayout}
@@ -34,7 +27,7 @@ const ItemCard = ({
         isCancelled && styles.cancelledContainer,
         isPending && styles.pendingContainer,
         isDelayed && !isPending && !isCancelled && styles.delayedContainer,
-        isHighlighted && styles.highlightedContainer,
+        labelColor ? [styles.labelledContainer, { borderColor: labelColor }] : undefined,
         minHeight != null ? { minHeight } : undefined,
       ]}
     >
@@ -61,10 +54,7 @@ const styles = StyleSheet.create({
     borderColor: Theme.colors.purple[700],
     borderWidth: 1,
   },
-  highlightedContainer: {
-    borderColor: Theme.colors.oceanBlue[500],
-    borderWidth: 1,
-  },
+  labelledContainer: { borderWidth: 1 },
 });
 
 export default ItemCard;

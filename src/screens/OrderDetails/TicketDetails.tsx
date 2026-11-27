@@ -71,7 +71,10 @@ const TicketDetails = ({
       {ticket.nameSurname !== '' || isHolderPending(ticket) ? (
         <>
           <Text style={sectionTitleStyle}>
-            {t('Full Name')} <Text style={ticketTextStyle}>{isHolderPending(ticket) ? '-' : t(ticket.nameSurname?? ticket.fullName)}</Text>
+            {t('Full name')}{' '}
+            <Text style={ticketTextStyle}>
+              {isHolderPending(ticket) ? '-' : t(ticket.nameSurname ?? ticket.fullName)}
+            </Text>
           </Text>
           <Spacer spacing={4} />
         </>

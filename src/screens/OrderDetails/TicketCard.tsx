@@ -32,12 +32,12 @@ const TicketCard = ({
   ticket,
   hasBothCanceledAndActive,
   hasBothGovAndNoGov,
-  isHighlighted,
+  labelColor,
 }: {
   ticket: OrderTicket;
   hasBothCanceledAndActive?: boolean;
   hasBothGovAndNoGov?: boolean;
-  isHighlighted?: boolean;
+  labelColor?: string;
 }) => {
   const isCancelled = ticket.status === ORDER_STATUS.CANCELLED;
   const isHolderLocked = isHolderPending(ticket);
@@ -69,7 +69,7 @@ const TicketCard = ({
       isCancelled={isCancelled}
       isPending={isPending}
       isDelayed={isDelayed}
-      isHighlighted={isHighlighted}
+      labelColor={labelColor}
       minHeight={cardSection.minHeight}
       onLayout={cardSection.onLayout}
     >
@@ -110,7 +110,10 @@ const TicketCard = ({
         <OrderListItemRow title={ticket.location} icon={'location-marker'} />
       </ItemHeader>
       <Spacer spacing={16} />
-      <View onLayout={detailsSection.onLayout} style={detailsSection.minHeight ? { minHeight: detailsSection.minHeight } : undefined}>
+      <View
+        onLayout={detailsSection.onLayout}
+        style={detailsSection.minHeight ? { minHeight: detailsSection.minHeight } : undefined}
+      >
         <TicketDetails ticket={ticket} />
       </View>
       {isHolderLocked ? <HolderLockedBox ticket={ticket} /> : null}

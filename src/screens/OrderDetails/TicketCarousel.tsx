@@ -5,18 +5,31 @@ import { useOrdersStore } from '@store';
 import ItemCarousel from '@components/ItemCarousel';
 import WarningBanner from '@components/WarningBanner';
 import { useT } from '@transifex/react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import TicketTitle from './TicketTitle';
 import TicketCard from './TicketCard';
 import CarouselSkeleton from './CarouselSkeleton';
 import HolderSheetProvider from './holder/HolderSheetProvider';
 import { hasHolderPending } from './helpers/holderPending';
+import { getTicketLabel, labelBorderColor } from './helpers/ticketLabel';
+import { useCurrentTicket } from './hooks/useCurrentTicket';
 import { CarouselIndexProvider, useCarouselAlignmentProvider } from './CarouselAlignmentContext';
 import { useShareStatusValue } from './sendTickets/useShareStatus';
 
 import { OrderTicket } from '../../types/orderDetails';
 import { ORDER_STATUS } from '../../constants/orderDetails';
-import { getOwnerLabel } from '../../helpers/ticketShareRules';
+
+const HolderBanner = () => {
+  const t = useT();
+  return (
+    <View style={styles.banner}>
+      <WarningBanner
+        title={t('Your tickets are almost ready')}
+        text={t('Fill in the holder details and your tickets will be ready right away.')}
+      />
+    </View>
+  );
+};
 
 const TicketCarousel = ({
   tickets,
@@ -28,8 +41,7 @@ const TicketCarousel = ({
   // Left out on a recipient's shared order: no holder sheet, so the lock shows without "Fill in details" (D16)
   onHolderSaved?: () => void;
 }) => {
-  const t = useT();
-  const [currentTicket, setCurrentTicket] = React.useState(1);
+  const [currentTicket, setCurrentTicket] = useCurrentTicket(tickets[0]?.id);
   const isGov = useOrdersStore()?.orderDetails?.isGovWalletEnabled;
   const isIrisPending = useOrdersStore()?.orderDetails?.hasPendingServiceFeePayment;
   const barcodeType = useOrdersStore()?.orderDetails?.barcodeType;
@@ -56,22 +68,14 @@ const TicketCarousel = ({
           ticket={ticket}
           hasBothCanceledAndActive={hasBothCanceledAndActive}
           hasBothGovAndNoGov={hasBothGovAndNoGov}
-          isHighlighted={getOwnerLabel(ticket, shareStatus)?.kind === 'accepted'}
+          labelColor={labelBorderColor(getTicketLabel(ticket, shareStatus))}
         />
       </CarouselIndexProvider>
     );
   };
 
   // Not gated on isLoading: a refetch keeps the stored tickets, so the banner stays while a save refetches.
-  const banner =
-    onHolderSaved && hasHolderPending(tickets) ? (
-      <View style={{ paddingHorizontal: 16, paddingBottom: 16 }}>
-        <WarningBanner
-          title={t('Your tickets are almost ready')}
-          text={t('Fill in the holder details and your tickets will be ready right away.')}
-        />
-      </View>
-    ) : null;
+  const banner = onHolderSaved && hasHolderPending(tickets) ? <HolderBanner /> : null;
   const withHolderSheet = (children: React.ReactNode) =>
     onHolderSaved ? <HolderSheetProvider onSaved={onHolderSaved}>{children}</HolderSheetProvider> : <>{children}</>;
 
@@ -89,6 +93,9 @@ const TicketCarousel = ({
   }
 
   const HeaderComponent = <TicketTitle totalTickets={tickets.length} currentTicket={currentTicket} />;
+  // A rebuild (holder save, pull-to-refresh, return to the screen) reopens on the ticket that was on screen, which
+  // after a save is usually the saved one (H10, owner 2026-11-27). Clamped if the order now has fewer tickets.
+  const startIndex = Math.min(currentTicket, tickets.length) - 1;
 
   return withHolderSheet(
     <>
@@ -100,11 +107,16 @@ const TicketCarousel = ({
           keyExtractor={keyExtractor}
           HeaderComponent={HeaderComponent}
           showDots={tickets.length > 1}
+          initialIndex={startIndex}
           onIndexChange={(index) => setCurrentTicket(index + 1)}
         />
       </Provider>
     </>,
   );
 };
+
+const styles = StyleSheet.create({
+  banner: { paddingHorizontal: 16, paddingBottom: 16 },
+});
 
 export default TicketCarousel;

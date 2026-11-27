@@ -11,7 +11,8 @@ import { Theme } from '@theme';
 import { OrderTicket } from '../../../types/orderDetails';
 
 /**
- * Replaces the barcode area of a ticket whose holder details are still missing (Figma I9127:21374;3643:1284). A
+ * Replaces the barcode area of a ticket whose holder details are still missing: the prototype's bordered lock box with
+ * "Fill in details" inside (owner, 2026-11-25). A
  * recipient's shared order mounts no holder sheet, so it shows the lock without "Fill in details" (D16).
  */
 const HolderLockedBox = ({ ticket }: { ticket: OrderTicket }) => {
@@ -27,24 +28,21 @@ const HolderLockedBox = ({ ticket }: { ticket: OrderTicket }) => {
       </View>
       <Spacer spacing={8} />
       <Spacer spacing={8} />
-      <View style={styles.lockedArea}>
+      <View style={styles.lockBox}>
         <HolderLock width={32} height={32} />
         <Spacer spacing={8} />
         <Text style={styles.text}>{t('Available once the holder details are filled in.')}</Text>
-      </View>
-      {holderSheet ? (
-        <>
-          <Spacer spacing={8} />
-          <Spacer spacing={1} />
-          <View style={styles.buttonContainer}>
+        {holderSheet ? (
+          <>
+            <Spacer spacing={16} />
             <PrimaryButton
               primaryLabel={t('Fill in details')}
               onPress={() => holderSheet.openHolderSheet(ticket.contentId, ticket.id)}
               containerStyle={styles.button}
             />
-          </View>
-        </>
-      ) : null}
+          </>
+        ) : null}
+      </View>
     </View>
   );
 };
@@ -56,20 +54,21 @@ const styles = StyleSheet.create({
   button: {
     height: 40,
   },
-  lockedArea: {
-    minHeight: 105,
+  // Prototype `.a-tk .tk-lock`: grey 500 border, radius 8, padding 24/16/16; the text keeps body2 (owner, 2026-11-25)
+  lockBox: {
+    borderWidth: 1,
+    borderColor: Theme.colors.grey[500],
+    borderRadius: 8,
+    paddingTop: 24,
+    paddingHorizontal: 16,
+    paddingBottom: 16,
     alignItems: 'center',
-    justifyContent: 'center',
   },
   text: {
-    width: 249,
     textAlign: 'center',
     color: Theme.colors.darkBlue[300],
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
-  },
-  buttonContainer: {
-    paddingHorizontal: 4,
   },
 });
 

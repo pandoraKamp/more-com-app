@@ -5,9 +5,7 @@ import { create } from 'zustand';
 import { useAuthStore, useOrdersStore } from '@store';
 import { getShareStatus } from '../../../api/ticketShares';
 import { isShareTicketsEnabled } from '../../../helpers/shareTicketsFlag';
-import { getOwnerLabel, OwnerLabel } from '../../../helpers/ticketShareRules';
 import { ORDER_STATUS } from '../../../constants/orderDetails';
-import { OrderTicket } from '../../../types/orderDetails';
 import { ShareStatus } from '../../../types/ticketShares';
 
 interface ShareStatusState {
@@ -79,6 +77,3 @@ export const useShareStatusLoading = (): boolean => {
   );
   return isLoading && isShareTicketsEnabled();
 };
-
-export const useOwnerLabel = (ticket: OrderTicket | undefined): OwnerLabel =>
-  getOwnerLabel(ticket, useShareStatusValue());

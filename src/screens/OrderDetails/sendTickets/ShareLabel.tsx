@@ -2,50 +2,29 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
 
 import { Theme } from '@theme';
+import { TICKET_LABEL_COLORS } from '../helpers/ticketLabel';
 
 interface ShareLabelProps {
   kind: 'pending' | 'accepted';
   name?: string | null;
 }
 
-/** D7: a cyan pill once the recipient accepted, teal text while the share waits. */
+/** Both share labels are pills (owner, 2026-11-25, over D7): cyan once accepted, light cyan while the share waits. */
 const ShareLabel = ({ kind, name }: ShareLabelProps) => {
   const t = useT();
-  if (kind === 'accepted') {
-    return (
-      <View style={styles.pill}>
-        <Text style={styles.pillText} numberOfLines={1}>
-          {t('Shared with {name}', { name: name ?? '' })}
-        </Text>
-      </View>
-    );
-  }
+  const colors = TICKET_LABEL_COLORS[kind];
   return (
-    <Text style={styles.pendingText} numberOfLines={1}>
-      {t('Shared, not accepted yet')}
-    </Text>
+    <View style={[styles.pill, { backgroundColor: colors.background }]}>
+      <Text style={[styles.pillText, { color: colors.text }]} numberOfLines={1}>
+        {kind === 'accepted' ? t('Shared with {name}', { name: name ?? '' }) : t('Shared, not accepted yet')}
+      </Text>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  pill: {
-    flexShrink: 1,
-    backgroundColor: Theme.colors.oceanBlue[500],
-    borderRadius: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-  },
-  pillText: {
-    fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.caption,
-    color: Theme.colors.darkBlue[900],
-  },
-  pendingText: {
-    flexShrink: 1,
-    fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.caption,
-    color: Theme.colors.oceanBlue[700],
-  },
+  pill: { flexShrink: 1, borderRadius: 4, paddingHorizontal: 8, paddingVertical: 4 },
+  pillText: { fontFamily: Theme.fonts.fontFamily.normal, fontSize: Theme.fonts.fontSize.caption },
 });
 
 export default ShareLabel;

@@ -2,10 +2,6 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Theme } from '@theme';
 
-// Figma banner 9127:21363; no Theme token matches these two colours.
-const BANNER_BACKGROUND = '#fff4e5';
-const BANNER_BORDER = '#f5c26b';
-
 const WarningBanner = ({ title, text }: { title: string; text: string }) => (
   <View style={styles.container}>
     <Text style={styles.title}>{title}</Text>
@@ -13,23 +9,23 @@ const WarningBanner = ({ title, text }: { title: string; text: string }) => (
   </View>
 );
 
+// Prototype `.banner` (owner, 2026-11-25): theme orange 50 and 500, padding 16, gap 8, ink 900 text; body2 stays
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: BANNER_BACKGROUND,
+    backgroundColor: Theme.colors.orange[50],
     borderWidth: 1,
-    borderColor: BANNER_BORDER,
+    borderColor: Theme.colors.orange[500],
     borderRadius: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    gap: 4,
+    padding: 16,
+    gap: 8,
   },
   title: {
-    color: Theme.colors.darkBlue[500],
+    color: Theme.colors.darkBlue[900],
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body2,
   },
   text: {
-    color: Theme.colors.darkBlue[500],
+    color: Theme.colors.darkBlue[900],
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
   },

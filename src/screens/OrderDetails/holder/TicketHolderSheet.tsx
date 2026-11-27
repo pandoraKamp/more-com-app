@@ -59,9 +59,11 @@ const HolderPhoneField = ({ field, onFieldChange }: Omit<HolderFieldProps, 'cert
 };
 
 const HolderField = ({ field, certificateType, onFieldChange }: HolderFieldProps) => {
+  const t = useT();
   if (field.ticketPersonMap === 'Phone') {
     return <HolderPhoneField field={field} onFieldChange={onFieldChange} />;
   }
+  // The same email message as Save gives (useTicketHolderForm), for the re-check while typing (H4)
   return (
     <TicketFormField
       name={`values.${field.dynamicAttributeId}`}
@@ -69,6 +71,7 @@ const HolderField = ({ field, certificateType, onFieldChange }: HolderFieldProps
       value=""
       onChange={(value) => onFieldChange(field, value)}
       certificateType={field.ticketPersonMap === CERT_NUMBER_MAP ? certificateType : undefined}
+      invalidEmailMessage={t('Enter a valid email address.')}
     />
   );
 };
