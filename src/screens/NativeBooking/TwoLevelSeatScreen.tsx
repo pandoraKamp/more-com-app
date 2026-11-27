@@ -168,6 +168,7 @@ const TwoLevelSeatScreen: React.FC<Props> = ({ route }) => {
         }
         findSeatsSummary={filtersSummary(seatFilters, t, currencySymbol)}
         onFindSeatsClear={() => setSeatFilters(null)}
+        findSeatsDisabled={selectedSeatIds.size >= maxQuantity}
       />
       {loading || allZonesLocked ? (
         <SectionSkeleton isNonNumbered={false} />
@@ -181,6 +182,7 @@ const TwoLevelSeatScreen: React.FC<Props> = ({ route }) => {
       ) : availability ? (
         <SectionPicker
           availability={availability}
+          maxQuantity={maxQuantity}
           floorplan={floorplan}
           seatOverview={seatOverview}
           imageSize={imageSize}

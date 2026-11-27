@@ -19,6 +19,8 @@ type Params = {
   zoneColor: Record<number, string>;
   selectedZoneId: number | null;
   selectedSeatIds: Set<number>;
+  /** False once the order's ticket limit is reached: taps can then only remove seats. */
+  canAddSeats: boolean;
   onSeatToggle: (seatId: number) => void;
   onSeatAdded?: (e: SeatAddedEvent) => void;
   onSeatRemoved?: () => void;
@@ -40,6 +42,7 @@ export function useSeatTap({
   zoneColor,
   selectedZoneId,
   selectedSeatIds,
+  canAddSeats,
   onSeatToggle,
   onSeatAdded,
   onSeatRemoved,
@@ -72,6 +75,7 @@ export function useSeatTap({
     if (pendingAddsRef.current.has(seatId)) return;
 
     const adding = !selectedSeatIds.has(seatId);
+    if (adding && !canAddSeats) return;
     const gridView = gridViewRef.current;
     if (!adding || !onSeatAdded || !gridView) {
       onSeatToggle(seatId);

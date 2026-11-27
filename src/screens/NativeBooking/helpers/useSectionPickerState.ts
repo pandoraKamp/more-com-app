@@ -25,6 +25,8 @@ type Params = {
   onSelectedOfferChange?: (offer: SectionOffer | null) => void;
   /** Floorplan venues: a cart spanning sections (see useSectionPickerStore). */
   sharedCart?: SharedCart;
+  /** Most tickets one order may hold (availability.maxTicketsPerOrder), across every section. */
+  maxQuantity: number;
 };
 
 /**
@@ -54,6 +56,7 @@ export const useSectionPickerState = ({
   initialSelectedOffer,
   onSelectedOfferChange,
   sharedCart,
+  maxQuantity,
 }: Params) => {
   const [isCartOpen, setIsCartOpen] = useState(false);
   // seatId → Discount override chosen by user in DiscountSheet
@@ -80,7 +83,11 @@ export const useSectionPickerState = ({
   const minPrice =
     offers.length > 0 ? Math.min(...offers.flatMap((o) => o.zoneSection.discounts.map((d) => d.price))) : null;
 
-  const maxQty = selectedOffer?.zoneSection.availableSeats ?? 10;
+  // The order cap counts the whole cart (with a shared cart, other sections' seats too).
+  // Once it's reached, no seat can be added — only removed.
+  const remainingQty = Math.max(0, maxQuantity - selectedSeatIds.size);
+  const isAtMaxQuantity = remainingQty === 0;
+  const maxQty = Math.max(1, Math.min(selectedOffer?.zoneSection.availableSeats ?? 10, remainingQty));
   // The chosen quantity is kept as a preference, but never shown or used above
   // what the selected section has left (e.g. 1 seat left → stepper shows 1, not 2).
   const clampedQuantity = Math.max(1, Math.min(quantity, maxQty));
@@ -174,6 +181,7 @@ export const useSectionPickerState = ({
   const showOrphanTooltip = useCallback(() => setOrphanTooltipNonce((n) => n + 1), []);
 
   const onSeatToggleImpl = (seatId: number) => {
+    if (isAtMaxQuantity && !selectedSeatIds.has(seatId)) return;
     // A manual tap that strands a new seat shows the tooltip (without saying which seat).
     const next = new Set(selectedSeatIds);
     next.has(seatId) ? next.delete(seatId) : next.add(seatId);
@@ -201,7 +209,7 @@ export const useSectionPickerState = ({
 
   /** The `quantity` seats "Select seats" would add in the current zone. No state change. */
   const pickSeatsToAdd = (): number[] => {
-    if (!selectedOffer || !seatOverview) return [];
+    if (!selectedOffer || !seatOverview || isAtMaxQuantity) return [];
     const zoneId = selectedOffer.zone.id;
     const currentZoneSelected = new Set(
       seatOverview.seats.filter((s) => s.zoneId === zoneId && selectedSeatIds.has(s.seatId)).map((s) => s.seatId),
@@ -225,7 +233,13 @@ export const useSectionPickerState = ({
    */
   const applySeatFilters = (filters: SeatFilters): boolean => {
     if (!seatOverview) return false;
-    const picked = pickSeatsForFilters(seatOverview, floorplanOffers, filters, selectedOffer);
+    // Picked seats replace this section's: only other sections' seats count against the cap
+    const here = new Set(seatOverview.seats.map((s) => s.seatId));
+    const elsewhere = sharedCart ? [...selectedSeatIds].filter((id) => !here.has(id)).length : 0;
+    const picked = pickSeatsForFilters(seatOverview, floorplanOffers, filters, selectedOffer).slice(
+      0,
+      Math.max(0, maxQuantity - elsewhere),
+    );
     if (picked.length === 0) return false;
 
     setQuantity(filters.quantity);
@@ -241,7 +255,6 @@ export const useSectionPickerState = ({
     setFlyRequest({ id: Date.now(), seatIds: picked });
     if (sharedCart) {
       // Replace only this section's seats: the shared cart may hold other sections' too
-      const here = new Set(seatOverview.seats.map((s) => s.seatId));
       setSelectedSeatIds((prev) => new Set([...[...prev].filter((id) => !here.has(id)), ...picked]));
     } else {
       setSelectedSeatIds(new Set(picked));
@@ -342,6 +355,8 @@ export const useSectionPickerState = ({
     cartSheetH,
     minPrice,
     maxQty,
+    maxQuantity,
+    isAtMaxQuantity,
     selectedZoneSeats,
     totalPrice,
     cartSeats,

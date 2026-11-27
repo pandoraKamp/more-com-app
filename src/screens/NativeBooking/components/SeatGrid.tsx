@@ -45,6 +45,8 @@ export type SeatGridProps = {
   flyRequest?: SeatFlyRequest | null;
   /** Free seats the selection leaves stranded: drawn as an error (dashed red ring + "!"). */
   orphanSeatIds?: Set<number>;
+  /** False once the order's ticket limit is reached: taps can then only remove seats. */
+  canAddSeats?: boolean;
 };
 
 const NO_ORPHANS = new Set<number>();
@@ -87,6 +89,7 @@ const SeatGrid: React.FC<SeatGridProps> = ({
   onSeatRemoved,
   flyRequest,
   orphanSeatIds = NO_ORPHANS,
+  canAddSeats = true,
 }) => {
   const { seats } = seatOverview;
   const layout = useMemo(() => computeGridLayout(seatOverview, maxHeight), [seatOverview, maxHeight]);
@@ -138,6 +141,7 @@ const SeatGrid: React.FC<SeatGridProps> = ({
     zoneColor,
     selectedZoneId,
     selectedSeatIds,
+    canAddSeats,
     onSeatToggle,
     onSeatAdded,
     onSeatRemoved,

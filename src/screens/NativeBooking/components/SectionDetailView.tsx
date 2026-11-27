@@ -28,6 +28,8 @@ const SectionDetailView: React.FC = () => {
     quantity,
     setQuantity,
     maxQty,
+    maxQuantity,
+    isAtMaxQuantity,
     cartSheetH,
     selectedZoneSeats,
     isDetailCollapsed,
@@ -155,27 +157,39 @@ const SectionDetailView: React.FC = () => {
               <Text style={styles.summaryLabel}>{t('Selected seats')}</Text>
               <Text style={styles.summarySeats}>{selectedSeats}</Text>
             </View>
-            <TouchableOpacity onPress={() => setShowStepper(true)} disabled={reserving} activeOpacity={0.7}>
-              <Text style={styles.addSeatsBtnText}>{t('Select seats')}</Text>
+            <TouchableOpacity
+              onPress={() => setShowStepper(true)}
+              disabled={reserving || isAtMaxQuantity}
+              activeOpacity={0.7}
+            >
+              <Text style={[styles.addSeatsBtnText, isAtMaxQuantity && styles.addSeatsBtnTextDisabled]}>
+                {t('Select seats')}
+              </Text>
             </TouchableOpacity>
           </View>
         ) : (
           /* ── Stepper view ── */
           <>
-            <View style={styles.stepperRow}>
-              <Text style={styles.stepperLabel}>{t('How many seats?')}</Text>
-              <Stepper
-                value={quantity}
-                min={1}
-                max={maxQty}
-                onDecrement={() => setQuantity(Math.max(1, quantity - 1))}
-                onIncrement={() => setQuantity(Math.min(maxQty, quantity + 1))}
-              />
-            </View>
+            {isAtMaxQuantity ? (
+              <Text style={styles.maxReachedText}>
+                {t('You have reached the maximum of {count} tickets per order', { count: maxQuantity })}
+              </Text>
+            ) : (
+              <View style={styles.stepperRow}>
+                <Text style={styles.stepperLabel}>{t('How many seats?')}</Text>
+                <Stepper
+                  value={quantity}
+                  min={1}
+                  max={maxQty}
+                  onDecrement={() => setQuantity(Math.max(1, quantity - 1))}
+                  onIncrement={() => setQuantity(Math.min(maxQty, quantity + 1))}
+                />
+              </View>
+            )}
             <View ref={selectSeatsBtnRef} collapsable={false}>
               <SecondaryButton
                 onPress={handleSelectSeatsPress}
-                isDisabled={reserving}
+                isDisabled={reserving || isAtMaxQuantity}
                 label={t('Select seats')}
                 outline
               />
@@ -255,6 +269,13 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.semibold,
     color: PURPLE,
+  },
+  addSeatsBtnTextDisabled: { color: Theme.colors.grey[600] },
+  maxReachedText: {
+    fontSize: Theme.fonts.fontSize.body2,
+    fontFamily: Theme.fonts.fontFamily.normal,
+    color: TEXT_PRIMARY,
+    paddingVertical: 16,
   },
 
   // ── Stepper row ───────────────────────────────────────────────────────────────

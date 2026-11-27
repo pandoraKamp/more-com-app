@@ -48,6 +48,11 @@ type Props = {
   findSeatsSummary?: string | null;
   /** Clears the "Find my seats" filters (the × on the active pill). */
   onFindSeatsClear?: () => void;
+  /**
+   * The cart holds the most tickets one order allows: the pill can't open the sheet
+   * (it would add seats). An active pill can still be tapped to clear its filters.
+   */
+  findSeatsDisabled?: boolean;
 };
 
 // Fallback so interpolations work even without snapAnim
@@ -68,6 +73,7 @@ const NativeBookingHeader: React.FC<Props> = ({
   onFindSeatsPress,
   findSeatsSummary,
   onFindSeatsClear,
+  findSeatsDisabled = false,
 }) => {
   const t = useT();
   const insets = useSafeAreaInsets();
@@ -145,7 +151,7 @@ const NativeBookingHeader: React.FC<Props> = ({
   const dividerOpacity = useMemo(() => anim.interpolate({ inputRange: [0, 0.4, 1], outputRange: [1, 0, 0] }), [anim]);
 
   // An active pill (filters applied) is purple with an always-visible purple outline.
-  const renderPill = (label: string, onPress?: () => void, active = false, onClear?: () => void) => (
+  const renderPill = (label: string, onPress?: () => void, active = false, onClear?: () => void, disabled = false) => (
     <View style={styles.pillWrap}>
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.pillBase, active && styles.pillActiveBg]} />
       {/* Container isolates the shadow's elevation: on Android, elevation only reorders
@@ -161,8 +167,10 @@ const NativeBookingHeader: React.FC<Props> = ({
         />
       </View>
       <View style={styles.pillRow}>
-        <TouchableOpacity style={styles.pill} onPress={active ? onClear :onPress}>
-          <Text style={[styles.pillText, active && styles.pillTextActive]}>{label}</Text>
+        <TouchableOpacity style={styles.pill} onPress={active ? onClear : onPress} disabled={disabled && !active}>
+          <Text style={[styles.pillText, active && styles.pillTextActive, disabled && !active && styles.pillTextDisabled]}>
+            {label}
+          </Text>
         </TouchableOpacity>
       </View>
       <Animated.View
@@ -333,6 +341,7 @@ const NativeBookingHeader: React.FC<Props> = ({
                     onFindSeatsPress,
                     !!findSeatsSummary,
                     onFindSeatsClear,
+                    findSeatsDisabled,
                   )
                 : null}
               {showDiscountCode ? renderPill(t('Discount code'), onDiscountCodePress) : null}
@@ -500,6 +509,7 @@ const styles = StyleSheet.create({
   pillTextActive: {
     color: Theme.colors.purple[500],
   },
+  pillTextDisabled: { color: Theme.colors.grey[600] },
   pillActiveBg: {
     backgroundColor: Theme.colors.purple[50],
   },

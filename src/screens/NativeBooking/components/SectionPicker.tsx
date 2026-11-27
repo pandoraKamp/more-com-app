@@ -56,6 +56,8 @@ type Props = {
   onSectionsBack?: () => void;
   /** Floorplan venues: the cart spans sections and outlives this screen (see SharedCart). */
   sharedCart?: SharedCart;
+  /** Most tickets one order may hold; once the cart has them, no more seats can be added. */
+  maxQuantity: number;
 };
 
 /**
@@ -86,6 +88,7 @@ const SectionPicker: React.FC<Props> = ({
   onSelectedOfferChange,
   onSectionsBack,
   sharedCart,
+  maxQuantity,
 }) => {
   const t = useT();
   const insets = useSafeAreaInsets();
@@ -120,6 +123,7 @@ const SectionPicker: React.FC<Props> = ({
     initialSelectedOffer,
     onSelectedOfferChange,
     sharedCart,
+    maxQuantity,
   });
   const { selectedOffer, isCartOpen, drawerHeightAnim } = state;
 
