@@ -200,9 +200,9 @@ The react-native jest preset Linking methods are shared jest.fns: spyOn returns 
 Moved to → knowledge:concerns/jest-preset-linking-mocks.md.
 
 ## yarn tx-push needs a secret that is in no file, and may not expand on Windows
-<!-- meta: status=current confidence=inferred scope=transifex-push-credentials last-verified=2026-11-02 -->
-The tx-push script needs TX_SECRET_MORE, which no file or env holds; on Windows yarn 1 runs scripts in cmd.exe, so call txjs-cli directly.
-1 sections; last added 2026-11-02.
+<!-- meta: status=current confidence=verified scope=transifex-push-credentials last-verified=2026-11-26 -->
+`package.json:12` runs `txjs-cli push src/ --token=$TX_TOKEN_MORE --secret=$TX_SECRET_MORE`. Neither variable is in `.en
+2 sections; last added 2026-11-26.
 Moved to → knowledge:concerns/transifex-push-credentials.md.
 
 ## Debug builds never verify Android App Links
@@ -456,3 +456,21 @@ Moved to → knowledge:concerns/manage-sheet-scroll-threshold.md.
 Seen once on a debug build: the custom-tab sign-in returned to a new task, signed out; a retry worked
 1 sections; last added 2026-11-26.
 Moved to → knowledge:concerns/sign-in-lost-after-custom-tab.md.
+
+## TicketDetails JSX space
+<!-- meta: status=current confidence=verified scope=ticket-details-jsx-space last-verified=2026-11-26 -->
+TicketDetails rows need the JSX space between label and value; Prettier keeps it as {" "}, an edit can drop it.
+1 sections; last added 2026-11-26.
+Moved to → knowledge:concerns/ticket-details-jsx-space.md.
+
+## tsc includes build
+<!-- meta: status=current confidence=verified scope=tsc-includes-build last-verified=2026-11-26 -->
+tsconfig has no include: tsc reads build/ copies; anchor per-file tsc filters at ^src/.
+1 sections; last added 2026-11-26.
+Moved to → knowledge:concerns/tsc-includes-build.md.
+
+## Ticket carousel remount and start
+<!-- meta: status=current confidence=verified scope=ticket-carousel-remount last-verified=2026-11-26 -->
+When the ticket carousel remounts on a refetch, and why a start index must be read once at mount
+2 sections; last added 2026-11-26.
+Moved to → knowledge:concerns/ticket-carousel-remount.md.

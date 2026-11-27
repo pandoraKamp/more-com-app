@@ -139,3 +139,9 @@ Owner approved batch 2 (sheets, `docs/plans/PLAN-preview-fixes-2-sheets.md`): H2
 
 ## 2026-11-26 — verification
 Batch 2 device-checked on the Samsung: X1 (every sheet's last control up 135px, above the bar), S1, S2, S3 and the late-close trap fixed; the H2 trial put the focused holder field under the keyboard, so H2 moved out (→ knowledge:concerns/preview-device-run-2026-11-25.md).
+
+## 2026-11-26 — discovery
+Planning batch 3 found the share and holder strings never pushed to Transifex, tsc reading `build/`, the TicketDetails JSX space trap and the carousel's `initialScrollIndex` re-read; two stale refs in design-source-precedence corrected (→ knowledge:concerns/transifex-push-credentials.md).
+
+## 2026-11-27 — decision
+Owner answered batch 3's four questions (both banners, O1 and H4 now, the carousel reopens on the ticket on screen, one holder save only); the remount page's pull-to-refresh claim corrected (→ knowledge:patterns/design-source-precedence.md).
