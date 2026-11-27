@@ -145,3 +145,6 @@ Planning batch 3 found the share and holder strings never pushed to Transifex, t
 
 ## 2026-11-27 — decision
 Owner answered batch 3's four questions (both banners, O1 and H4 now, the carousel reopens on the ticket on screen, one holder save only); the remount page's pull-to-refresh claim corrected (→ knowledge:patterns/design-source-precedence.md).
+
+## 2026-11-27 — verification
+Batch 3 shipped and device-checked (labels, borders, lock box, banners, H4, O1, carousel reopen); recorded the Kiosk Test data fill, preview Teller's 500 holder tab, the CustomField reversed-cursor bug and a one-frame blank on reopen (→ knowledge:patterns/ticket-card-label-and-carousel-start.md).

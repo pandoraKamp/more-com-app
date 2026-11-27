@@ -99,6 +99,7 @@ NO FILE OVERLAP between subagents confirmed.
   refetches. No change to `httpClient.ts`.
 - **Carousel resets after a save.** The refetch shows the skeleton, so the carousel remounts at ticket 1
   (`TicketCarousel.tsx:45-47`, `ItemCarousel.tsx:28`). Accepted; report it if the device check finds it confusing.
+  Superseded: a rebuilt carousel reopens on the ticket that was on screen (PLAN-preview-fixes-3-ticket-card).
 - **Reservation regression.** Five Reservation files change. If `__tests__/reservationPayload.test.ts` (green
   at HEAD) turns red, stop: the extraction changed the finalize payload.
 - **Contract drift.** If any live response differs from the brief's contract (field names, codes, the `id` used by the
@@ -320,7 +321,7 @@ repo's `@types/react` 19 has no global `JSX` namespace, and a bare `JSX.Element`
    ```sh
    [ "$(rg -c '!isHolderLocked &&' src/screens/OrderDetails/TicketCard.tsx)" -ge 3 ]
    rg -q "isHolderPending\(" src/screens/OrderDetails/TicketDetails.tsx
-   rg -q "isHolderPending\(" src/screens/OrderDetails/TicketTitle.tsx
+   # superseded by PLAN-preview-fixes-3-ticket-card: rg -q "isHolderPending\(" src/screens/OrderDetails/TicketTitle.tsx
    rg -q "isHolderPending\(" src/screens/OrderDetails/ManageOrder.tsx
    rg -U -q 'validateHolder\([\s\S]*saveTicketHolder\(' src/screens/OrderDetails/holder/useTicketHolderForm.ts
    rg -q "<TicketHolderSheet" src/screens/OrderDetails/holder/HolderSheetProvider.tsx

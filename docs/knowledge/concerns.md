@@ -404,9 +404,9 @@ Index entries copy page descriptions and only knowledge-add rewrites them; --rem
 Moved to → knowledge:concerns/knowledge-page-refs-and-removal.md.
 
 ## Preview device run 2026 11 25
-<!-- meta: status=current confidence=verified scope=preview-device-run-2026-11-25 last-verified=2026-11-25 -->
+<!-- meta: status=current confidence=verified scope=preview-device-run-2026-11-25 last-verified=2026-11-27 -->
 Seen on the Samsung `RFGL517Q14Y`, preview debug build of `c5a7c8d1`, 2026-11-25:
-4 sections; last added 2026-11-25.
+6 sections; last added 2026-11-27.
 Moved to → knowledge:concerns/preview-device-run-2026-11-25.md.
 
 ## toastConfig gate debt
@@ -470,7 +470,19 @@ tsconfig has no include: tsc reads build/ copies; anchor per-file tsc filters at
 Moved to → knowledge:concerns/tsc-includes-build.md.
 
 ## Ticket carousel remount and start
-<!-- meta: status=current confidence=verified scope=ticket-carousel-remount last-verified=2026-11-26 -->
+<!-- meta: status=current confidence=verified scope=ticket-carousel-remount last-verified=2026-11-27 -->
 When the ticket carousel remounts on a refetch, and why a start index must be read once at mount
-2 sections; last added 2026-11-26.
+4 sections; last added 2026-11-27.
 Moved to → knowledge:concerns/ticket-carousel-remount.md.
+
+## Kiosk Test data
+<!-- meta: status=current confidence=verified scope=kiosk-test-data last-verified=2026-11-27 -->
+Where Kiosk Test holder rows live, how to find pending tickets, and preview Teller holder-tab failures.
+2 sections; last added 2026-11-27.
+Moved to → knowledge:concerns/kiosk-test-data.md.
+
+## CustomField Android cursor
+<!-- meta: status=current confidence=verified scope=custom-field-android-cursor last-verified=2026-11-27 -->
+CustomField resets the Android selection to 0 after keyboardDidHide; re-tapping a still-focused field types in reverse.
+1 sections; last added 2026-11-27.
+Moved to → knowledge:concerns/custom-field-android-cursor.md.

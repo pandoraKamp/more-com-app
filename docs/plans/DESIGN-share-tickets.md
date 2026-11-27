@@ -130,6 +130,12 @@ card's style array (`src/components/ItemCard.tsx:23-29`), so it wins over the pe
 `TicketCarousel` computes it per ticket and `TicketCard` passes it on (`TicketCard.tsx:63-69`). The other consumer,
 `ProductCard` (`src/screens/OrderDetails/ProductCard.tsx:38`), passes nothing and keeps its look.
 
+> **Superseded in part (owner ruling 2026-11-25, shipped 2026-11-27 by `PLAN-preview-fixes-3-ticket-card`):** the
+> prototype wins over this decision. The pending label is a pill (`#e6fdff` / `#00616b`), not teal text, and every
+> labelled card gets a 1 px border in its label's colour (accepted, pending share, holder missing), not only accepted
+> ones. `isHighlighted` became `ItemCard`'s `labelColor?: string`, fed by `getTicketLabel` and `labelBorderColor`
+> (`src/screens/OrderDetails/helpers/ticketLabel.ts`). See `docs/knowledge/patterns/design-source-precedence.md`.
+
 ## D8 — Recipient view reuses the Order Details components through the store
 `SharedOrderScreen` (OrdersStack, params `{ shareId: string; justAccepted?: boolean }`) loads `GET {shareId}/order` and
 `POST {shareId}/tickets`.

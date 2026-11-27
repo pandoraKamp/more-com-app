@@ -269,8 +269,8 @@ rg -q "useSharedOrder\(" src/screens/OrderDetails/OrderDetails.tsx
 rg -U -q 'getOrderTickets\(contentId\)\.then\(mapOrderTickets\),\s*onSuccess: \(data\) => \{\s*if \(useOrdersStore\.getState\(\)\.contentId !== contentId && !navigation\.isFocused\(\)\) return;' src/screens/OrderDetails/OrderDetailsScreen.tsx
 rg -U -q 'getOrderStatus\(contentId\)\.then\(mapOrderStatus\),\s*onSuccess: \(data\) => \{\s*if \(useOrdersStore\.getState\(\)\.contentId !== contentId && !navigation\.isFocused\(\)\) return;' src/screens/OrderDetails/OrderDetailsScreen.tsx
 rg -U -q 'getOrderDetails\(contentId\)\.then\(mapOrderDetails\),\s*onSuccess: \(data\) => \{\s*if \(useOrdersStore\.getState\(\)\.contentId !== contentId && !navigation\.isFocused\(\)\) return;' src/screens/OrderDetails/OrderDetailsScreen.tsx
-rg -q "isHighlighted=\{" src/screens/OrderDetails/TicketCarousel.tsx
-rg -q "isHighlighted=\{isHighlighted\}" src/screens/OrderDetails/TicketCard.tsx
+# superseded by PLAN-preview-fixes-3-ticket-card: rg -q "isHighlighted=\{" src/screens/OrderDetails/TicketCarousel.tsx
+# superseded by PLAN-preview-fixes-3-ticket-card: rg -q "isHighlighted=\{isHighlighted\}" src/screens/OrderDetails/TicketCard.tsx
 rg -q "SendTicketsIcon" src/screens/OrderDetails/ManageOrder.tsx
 rg -q "downloadAndShareSharedTickets\(" src/screens/OrderDetails/ExportTickets.tsx
 rg -q "downloadAndSaveSharedTickets\(" src/screens/OrderDetails/ExportTickets.tsx
@@ -285,7 +285,7 @@ rg -q "useShareInvite\(" src/screens/ShareInvite/ShareInviteScreen.tsx
 rg -q "<ShareInviteNotice" src/screens/ShareInvite/ShareInviteScreen.tsx
 rg -q "<ShareInviteCard" src/screens/ShareInvite/ShareInviteScreen.tsx
 rg -q "<ShareLabel" src/screens/OrderDetails/TicketTitle.tsx
-rg -q "useOwnerLabel\(" src/screens/OrderDetails/TicketTitle.tsx
+# superseded by PLAN-preview-fixes-3-ticket-card: rg -q "useOwnerLabel\(" src/screens/OrderDetails/TicketTitle.tsx
 rg -q "useShareInviteStore" src/store/index.ts
 rg -q "ShareApiError" src/api/index.ts
 rc=0; rg -q "@react-navigation" src/screens/ShareInvite/ShareInviteNotice.tsx || rc=$?; test "$rc" -eq 1

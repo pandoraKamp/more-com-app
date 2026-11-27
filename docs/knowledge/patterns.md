@@ -98,3 +98,9 @@ Moved to → knowledge:patterns/design-source-precedence.md.
 useSheetBottomInset: designed padding plus the Android inset under every sheet; caps subtract it
 1 sections; last added 2026-11-26.
 Moved to → knowledge:patterns/sheet-bottom-inset.md.
+
+## Ticket card label and carousel start
+<!-- meta: status=current confidence=verified scope=ticket-card-label-and-carousel-start last-verified=2026-11-27 -->
+getTicketLabel and TICKET_LABEL_COLORS drive pill and border; ItemCarousel opens on a start index read once, one page per cell.
+2 sections; last added 2026-11-27.
+Moved to → knowledge:patterns/ticket-card-label-and-carousel-start.md.
