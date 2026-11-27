@@ -3,7 +3,7 @@ import { WebView } from 'react-native-webview';
 import CookieManager from '@react-native-cookies/cookies';
 import Config from 'react-native-config';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, AppState, AppStateStatus, BackHandler, Platform, StyleSheet, View } from 'react-native';
+import { Animated, AppState, AppStateStatus, BackHandler, Linking, Platform, StyleSheet, View } from 'react-native';
 import { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMutation } from '@tanstack/react-query';
@@ -806,7 +806,10 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
                         state: {
                           routes: [
                             { name: ORDERS_ROUTES.ORDERS },
-                            { name: COMMON_ROUTES.ORDER_DETAILS, params: { contentId, isFromCheckout: comingFromCheckout } },
+                            {
+                              name: COMMON_ROUTES.ORDER_DETAILS,
+                              params: { contentId, isFromCheckout: comingFromCheckout },
+                            },
                           ],
                           index: 1,
                         },
@@ -1019,6 +1022,11 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
           onNavigationStateChange={async (e) => {
             console.log(e.url);
 
+            if (e.url.includes('morecom:')) {
+              Linking.openURL(e.url);
+              // return;
+            }
+
             // Track checkout URLs BEFORE any early returns (so we capture viva/payment URLs even if skipped)
             const isCheckoutRelatedUrl =
               e.url.includes('payment') ||
@@ -1150,14 +1158,12 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
 
             if (e.url.includes('logout')) {
               if (isTokenExpired(tokens.accessTokenExpirationDate)) {
-
                 // Stop the WebView from proceeding with logout
                 webViewRef.current?.stopLoading();
 
                 setRefreshing(true);
                 const refreshOperation = refresh()
                   .then(async () => {
-
                     // Setup new auth cookies in WebView
                     await setupCookiesWithCache(false);
 

@@ -1,5 +1,7 @@
 import { Country } from '@types';
 
+export const VODAFONE_URL = '/tickets/vodafone-1-plus-1/';
+
 // For cases where only countryCode is needed (no translation required)
 export const countries = [
   {
