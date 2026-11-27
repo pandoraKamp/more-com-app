@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
+import Toast, { type ToastShowParams } from 'react-native-toast-message';
 
 import { reserveBestSeats, reserveSeatList, reserveSeats } from '../../../api/nativeTicketing';
 import { getSectionSeatsOverview } from '../../../api/teller';
@@ -10,6 +11,20 @@ import { autoSelectSeats, cartEntriesForSection, cartSeatIdsForOffer, isUnnumber
 import { RESERVATION_ROUTES, NATIVE_BOOKING_ROUTES } from '../../../constants/routes';
 import type { SectionOffer, Discount } from '../../../types/ticketing';
 import type { MappedEventDate } from '../../../types/eventDetails';
+import { HomeToastTypes } from '../../../constants/toast';
+import { TOAST_TYPES } from '@components/toasts/toastTypes';
+
+/**
+ * Shows the reserve failure as a toast. Toast.show needs a config object (a plain string shows nothing).
+ * Uses the backend's message (HttpError body: { Message }) when there is one, not axios's
+ * "Request failed with status code …".
+ */
+const showReserveError = (e: any) => {
+  const data = e?.response?.data;
+  const apiMessage = typeof data === 'object' ? data?.Message ?? data?.message : undefined;
+  const fallback = HomeToastTypes[TOAST_TYPES.ERROR];
+  Toast.show({ ...fallback, text1: apiMessage || fallback.text1 } as ToastShowParams);
+};
 
 /** Tickets of one discount chosen in NonNumberedSheet. */
 export type NonNumberedPick = { discount: Discount; quantity: number };
@@ -126,8 +141,9 @@ export function useOfferActions(date: MappedEventDate) {
           reservationId: result.reservationId,
           sourceStack: 'home',
         });
-      } catch {
-        // error surfaced by parent; no local state here
+      } catch (e) {
+        console.log({ e });
+        showReserveError(e);
       } finally {
         setReserving(false);
       }
@@ -175,8 +191,9 @@ export function useOfferActions(date: MappedEventDate) {
           reservationId: result.reservationId,
           sourceStack: 'home',
         });
-      } catch {
-        // handled silently, like handleSubmitOverview
+      } catch (e) {
+        console.log({ e });
+        showReserveError(e);
       } finally {
         setReserving(false);
       }
@@ -219,8 +236,9 @@ export function useOfferActions(date: MappedEventDate) {
           reservationId: result.reservationId,
           sourceStack: 'home',
         });
-      } catch {
-        // handled silently; could add toast
+      } catch (e) {
+        console.log({ e });
+        showReserveError(e);
       } finally {
         setReserving(false);
       }
@@ -254,8 +272,9 @@ export function useOfferActions(date: MappedEventDate) {
           sourceStack: 'home',
         });
       }
-    } catch {
-      // handled silently
+    } catch (e) {
+      console.log({ e });
+      showReserveError(e);
     } finally {
       setReserving(false);
     }
