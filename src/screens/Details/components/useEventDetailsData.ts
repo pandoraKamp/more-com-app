@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
+import { useIsFocused } from '@react-navigation/native';
 
 import { useEventStore, useEventDetailsStore } from '@store';
 import { fetchEventContent, fetchEventDates, fetchEventMedia, fetchEventProducers } from '@api';
@@ -11,9 +12,13 @@ import {
   mapEventMedia,
   mapEventOrganizers,
 } from '../../../mappings/getEventDetails';
+import { useOwnEventGroupCode } from './useOwnEventGroupCode';
 
 const useEventDetailsData = () => {
   const { selectedEventGroupCode: eventGroupCode } = useEventStore();
+  // Restores this screen's event group when it regains focus (e.g. back from another pushed event)
+  useOwnEventGroupCode();
+  const isFocused = useIsFocused();
   const {
     setContent,
     setDates,
@@ -61,11 +66,18 @@ const useEventDetailsData = () => {
 
   useEffect(() => {
     if (!eventGroupCode) return;
+    if (!isFocused) {
+      // Another details screen pushed on top selected a different event group: the shared store
+      // now holds its data, so refetch ours once we're back in front.
+      if (requestedCode && requestedCode !== eventGroupCode) setRequestedCode(null);
+      return;
+    }
+    if (requestedCode === eventGroupCode) return;
     setRequestedCode(eventGroupCode);
     loadContent();
     loadDates();
     loadProducers();
-  }, [eventGroupCode]);
+  }, [eventGroupCode, isFocused, requestedCode, loadContent, loadDates, loadProducers]);
 
   return {
     loading: awaitingRequest || contentLoading || datesLoading || mediaLoading || producersLoading,
