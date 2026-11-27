@@ -148,3 +148,6 @@ Owner answered batch 3's four questions (both banners, O1 and H4 now, the carous
 
 ## 2026-11-27 — verification
 Batch 3 shipped and device-checked (labels, borders, lock box, banners, H4, O1, carousel reopen); recorded the Kiosk Test data fill, preview Teller's 500 holder tab, the CustomField reversed-cursor bug and a one-frame blank on reopen (→ knowledge:patterns/ticket-card-label-and-carousel-start.md).
+
+## 2026-11-27 — decision
+Batch 4 planned; owner chose the prototype's sign-in image (`login_3d.png`) and five more prototype values, test order 3565554037; recorded how to read the prototype's sheets and the probe-copy alias trap (→ knowledge:patterns/design-source-precedence.md).

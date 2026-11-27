@@ -486,3 +486,15 @@ Moved to → knowledge:concerns/kiosk-test-data.md.
 CustomField resets the Android selection to 0 after keyboardDidHide; re-tapping a still-focused field types in reverse.
 1 sections; last added 2026-11-27.
 Moved to → knowledge:concerns/custom-field-android-cursor.md.
+
+## Prototype reading
+<!-- meta: status=current confidence=verified scope=prototype-reading last-verified=2026-11-27 -->
+How to read docs/design/prototype.html: sheet type scale, device-frame rules, and its sign-in image
+2 sections; last added 2026-11-27.
+Moved to → knowledge:concerns/prototype-reading.md.
+
+## Probe copy alias resolution
+<!-- meta: status=current confidence=verified scope=probe-copy-alias-resolution last-verified=2026-11-27 -->
+Planning dry runs on a src copy: @-aliases resolve to the repo, relative paths to the copy; mock by alias
+1 sections; last added 2026-11-27.
+Moved to → knowledge:concerns/probe-copy-alias-resolution.md.
