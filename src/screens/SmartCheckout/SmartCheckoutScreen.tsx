@@ -8,6 +8,7 @@ import { getCrashlytics, recordError } from '@react-native-firebase/crashlytics'
 import { useAuthStore, useReservationStore } from '@store';
 
 import { generateCookieInjectionScript } from '@screens/Home/helpers';
+import { isExternalAppUrl, openExternalAppUrl } from '../../helpers/externalAppLinks';
 import LoaderOverlay from '@components/LoaderOverlay';
 import SmartCheckoutHeader from './SmartCheckoutHeader';
 
@@ -99,6 +100,13 @@ const SmartCheckoutScreen = ({ navigation, route }: any) => {
   // Primary intercept — fires for most navigations including cross-origin redirects
   const onShouldStartLoadWithRequest = (request: any): boolean => {
     const { url: loadUrl } = request;
+
+    // Wallet / bank-app redirects (e.g. samsungpay://, intent://) can't be loaded by the WebView
+    if (isExternalAppUrl(loadUrl)) {
+      openExternalAppUrl(loadUrl);
+      return false;
+    }
+
     const contentId = extractOrderContentId(loadUrl);
 
     if (contentId && lastInterceptedOrderId.current !== contentId) {
