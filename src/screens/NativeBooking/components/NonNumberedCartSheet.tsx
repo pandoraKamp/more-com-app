@@ -145,7 +145,7 @@ const NonNumberedCartSheet: React.FC<Props> = ({
                         <Spacer spacing={16} />
                         <UnnumberedCartRow
                           zoneName={zone.name}
-                          title={offer.zoneSection.name}
+                          title={offer.discount.name || offer.zoneSection.name}
                           price={`${offer.price.toFixed(2)}${currencySymbol}`}
                           onRemove={() => onQuantityChange(offer.key, qty - 1)}
                           style={styles.ticketRow}

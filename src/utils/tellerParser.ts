@@ -783,6 +783,43 @@ export function offersPerZoneFlat(
   return offers;
 }
 
+/**
+ * Non-numbered events (no floorplan, no seat grid): one offer per discount, like the
+ * web seat selector (seat-selectorV2.js `_bindPricelist`), which lists every discount of
+ * every zone — e.g. Κανονικό 8€, Παιδικό 6€, Φοιτητικό 6€. Sold-out discounts are kept
+ * (shown disabled). Zones and discounts keep the API's order.
+ */
+export function offersPerDiscountFlat(availability: EventAvailability): SectionOffer[] {
+  const offers: SectionOffer[] = [];
+  for (const zone of availability.zones) {
+    const seen = new Set<string>();
+    for (const zoneSection of zone.sections) {
+      const section: FloorplanSection = {
+        sectionCode: zoneSection.seatTypeId,
+        seatTypeId: zoneSection.seatTypeId,
+        name: zoneSection.name,
+        stagePosition: 'bottom',
+        points: [],
+        zoneColors: {},
+        primaryColorHex: '',
+      };
+      for (const discount of zoneSection.discounts) {
+        if (seen.has(discount.id)) continue;
+        seen.add(discount.id);
+        offers.push({
+          section,
+          zone,
+          zoneSection,
+          discount,
+          key: `${zoneSection.seatTypeId}-${zone.id}-${discount.id}`,
+          price: discount.price,
+        });
+      }
+    }
+  }
+  return offers;
+}
+
 export function eligibleSectionCodes(
   availability: EventAvailability,
   floorplanSections: FloorplanSection[],

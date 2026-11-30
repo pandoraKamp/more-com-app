@@ -2,7 +2,13 @@ import { useCallback, useRef, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import Toast, { type ToastShowParams } from 'react-native-toast-message';
 
-import { reserveBestSeats, reserveSeatList, reserveSeats } from '../../../api/nativeTicketing';
+import {
+  reserveBestSeats,
+  reserveBestSeatsGroups,
+  reserveSeatList,
+  reserveSeats,
+  type BestSeatsGroup,
+} from '../../../api/nativeTicketing';
 import { getSectionSeatsOverview } from '../../../api/teller';
 import { useUserStore, useSectionPickerStore } from '@store';
 import type { CartEntry } from '../../../store/useSectionPickerStore';
@@ -248,30 +254,27 @@ export function useOfferActions(date: MappedEventDate) {
 
   const handleSubmitNonNumbered = useCallback(async () => {
     if (reserving) return;
+    // One reservation for everything: tickets grouped by zone x section, each group with its
+    // discounts (several discounts of one zone are separate rows, see offersPerDiscountFlat).
+    // Reserving row by row made one reservation per row and only opened the first.
+    const groups = new Map<string, BestSeatsGroup>();
+    for (const offer of offers) {
+      const qty = quantities[offer.key] ?? 0;
+      if (qty === 0) continue;
+      const key = `${offer.zone.id}-${offer.zoneSection.seatTypeId}`;
+      const group = groups.get(key) ?? { zoneId: offer.zone.id, seatTypeId: offer.zoneSection.seatTypeId, discounts: [] };
+      group.discounts.push({ discountId: offer.discount.id, quantity: qty });
+      groups.set(key, group);
+    }
+    if (groups.size === 0) return;
+
     setReserving(true);
     try {
-      let firstId: string | null = null;
-      for (const offer of offers) {
-        const qty = quantities[offer.key] ?? 0;
-        if (qty === 0) continue;
-        const result = await reserveBestSeats(
-          {
-            eventGuid: resolvedGuid,
-            zoneId: offer.zone.id,
-            seatTypeId: offer.zoneSection.seatTypeId,
-            discountId: offer.discount.id,
-            quantity: qty,
-          },
-          lang,
-        );
-        if (!firstId) firstId = result.reservationId;
-      }
-      if (firstId) {
-        navigation.navigate(RESERVATION_ROUTES.RESERVATION, {
-          reservationId: firstId,
-          sourceStack: 'home',
-        });
-      }
+      const result = await reserveBestSeatsGroups(resolvedGuid, [...groups.values()], lang);
+      navigation.navigate(RESERVATION_ROUTES.RESERVATION, {
+        reservationId: result.reservationId,
+        sourceStack: 'home',
+      });
     } catch (e) {
       console.log({ e });
       showReserveError(e);

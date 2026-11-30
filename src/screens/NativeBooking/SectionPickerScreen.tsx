@@ -9,6 +9,7 @@ import {
   offersForFlatTheater,
   offersPerSection,
   offersPerZoneFlat,
+  offersPerDiscountFlat,
 } from '../../utils/tellerParser';
 import type { SectionOffer } from '../../types/ticketing';
 import { useSectionPickerData } from './helpers/useSectionPickerData';
@@ -92,10 +93,12 @@ const SectionPickerScreen: React.FC<Props> = ({ route }) => {
 
   const offers = useMemo(() => {
     if (!availability) return [];
+    // Non-numbered: every discount is its own option (see offersPerDiscountFlat)
+    if (isNonNumbered) return offersPerDiscountFlat(availability);
     return floorplan
       ? offersPerSection(availability, floorplan.sections, 1, sortByPrice)
       : offersPerZoneFlat(availability, 1, sortByPrice);
-  }, [availability, floorplan, sortByPrice]);
+  }, [availability, floorplan, sortByPrice, isNonNumbered]);
 
   const floorplanOffers = useMemo(() => {
     if (!availability) return [];

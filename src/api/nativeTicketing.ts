@@ -309,6 +309,32 @@ export async function reserveSeatList(
 
 // ─── Reserve Best Seats (unnumbered) ─────────────────────────────────────────
 
+/** One zone x section of a non-numbered reservation, with how many tickets of each discount. */
+export type BestSeatsGroup = {
+  zoneId: number;
+  seatTypeId: number;
+  discounts: { discountId: string; quantity: number }[];
+};
+
+/**
+ * Reserves tickets of several zones / discounts in ONE reservation (best-seats takes a
+ * list of groups, as the web seat selector sends it).
+ */
+export async function reserveBestSeatsGroups(
+  eventGuid: string,
+  groups: BestSeatsGroup[],
+  lang: string,
+): Promise<ReservationResult> {
+  const body = {
+    seats: groups.map((g) => ({ zoneId: g.zoneId, sectionId: g.seatTypeId, discounts: g.discounts })),
+    culture: lang,
+  };
+  const response = await httpClient.post<ReservationResponseDto>(`${BASE}/_api/events/${eventGuid}/reserve/best-seats`, body);
+  const id = response.data.reservationId ?? response.data.id;
+  if (!id) throw new Error('No reservationId in best-seats response');
+  return { reservationId: id };
+}
+
 export async function reserveBestSeats(
   request: ReserveBestSeatsRequest,
   lang: string,

@@ -64,6 +64,24 @@ function groupByZone(offers: SectionOffer[]): ZoneGroup[] {
   return [...map.values()];
 }
 
+const SoldOutBadge = () => {
+  const t = useT();
+  return (
+    <View style={styles.soldOutBadge}>
+      <Text style={styles.badgeText}>{t('Sold out')}</Text>
+    </View>
+  );
+};
+
+const FewSeatsBadge = () => {
+  const t = useT();
+  return (
+    <View style={styles.fewSeatsBadge}>
+      <Text style={styles.badgeText}>{t('Few tickets left')}</Text>
+    </View>
+  );
+};
+
 // ─── Zone header ─────────────────────────────────────────────────────────────
 
 type ZoneHeaderProps = { group: ZoneGroup };
@@ -74,16 +92,8 @@ const ZoneHeader: React.FC<ZoneHeaderProps> = ({ group }) => (
     />
     <Spacer spacing={12} horizontal />
     <Text style={[styles.zoneName, group.isSoldOut && styles.offerRowDisabled]}>{group.zoneName}</Text>
-    {group.isSoldOut && (
-      <View style={styles.soldOutBadge}>
-        <Text style={styles.badgeText}>Sold out</Text>
-      </View>
-    )}
-    {!group.isSoldOut && group.hasFewSeats && (
-      <View style={styles.fewSeatsBadge}>
-        <Text style={styles.badgeText}>Λίγα εισιτήρια</Text>
-      </View>
-    )}
+    {group.isSoldOut ? <SoldOutBadge /> : null}
+    {!group.isSoldOut && group.hasFewSeats ? <FewSeatsBadge /> : null}
   </View>
 );
 
@@ -93,23 +103,51 @@ type OfferRowProps = {
   offer: SectionOffer;
   qty: number;
   atMax: boolean;
+  isLast: boolean;
   currencySymbol: string;
   onDecrement: () => void;
   onIncrement: () => void;
 };
-const ZoneOfferRow: React.FC<OfferRowProps> = ({ offer, qty, atMax, currencySymbol, onDecrement, onIncrement }) => {
+const ZoneOfferRow: React.FC<OfferRowProps> = ({
+  offer,
+  qty,
+  atMax,
+  isLast,
+  currencySymbol,
+  onDecrement,
+  onIncrement,
+}) => {
   // const isSoldOut = true;
   const isSoldOut = offer.discount.isSoldOut;
   return (
-    <View style={[styles.offerRow, isSoldOut && styles.offerRowDisabled]}>
-      <View style={styles.offerInfo}>
-        <Text style={styles.offerName}>{offer.zoneSection.name}</Text>
-        <Text style={styles.offerPrice}>
-          {offer.price > 0 ? `${offer.price}${currencySymbol}` : 'Δωρεάν'}
-        </Text>
+    // The next row's paddingTop is the space below the divider
+    <View style={styles.offerRowContainer}>
+      <View style={styles.offerRow}>
+        <View style={[styles.offerInfo, isSoldOut && styles.offerRowDisabled]}>
+          <Text style={styles.offerName}>
+            {offer?.section?.name} -
+            <Text style={styles.discountName}> {offer.discount.name || offer.zoneSection.name}</Text>
+          </Text>
+          <Text style={styles.offerPrice}>{offer.price > 0 ? `${offer.price}${currencySymbol}` : 'Δωρεάν'}</Text>
+        </View>
+        {!isSoldOut ? (
+          <Stepper
+            value={qty}
+            min={0}
+            // Order cap across all rows, and this discount's own cap (0 = none)
+            max={atMax ? qty : offer.discount.maxQuantity > 0 ? offer.discount.maxQuantity : Infinity}
+            onDecrement={onDecrement}
+            onIncrement={onIncrement}
+          />
+        ) : (
+          <SoldOutBadge />
+        )}
       </View>
-      {!isSoldOut ? (
-        <Stepper value={qty} min={0} max={atMax ? qty : Infinity} onDecrement={onDecrement} onIncrement={onIncrement} />
+      {!isLast ? (
+        <>
+          <Spacer spacing={16} />
+          <Divider color={Theme.colors.grey[600]} />
+        </>
       ) : null}
     </View>
   );
@@ -155,12 +193,13 @@ const NonNumberedVenue: React.FC<Props> = ({
     <View style={styles.zoneCard}>
       <ZoneHeader group={group} />
       <Divider color={BORDER} />
-      {group.offers.map((offer) => (
+      {group.offers.map((offer, index) => (
         <ZoneOfferRow
           key={offer.key}
           offer={offer}
           qty={quantities[offer.key] ?? 0}
           atMax={totalQty >= maxQuantity}
+          isLast={index === group.offers.length - 1}
           currencySymbol={currencySymbol}
           onDecrement={() =>
             setQuantities((prev) => ({ ...prev, [offer.key]: Math.max(0, (prev[offer.key] ?? 0) - 1) }))
@@ -316,15 +355,26 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.semibold,
     color: Theme.colors.darkBlue[900],
   },
+  offerRowContainer: {
+    paddingTop: 16,
+  },
   offerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: 16,
-    borderTopColor: BORDER,
   },
   offerRowDisabled: { opacity: 0.4 },
   offerInfo: { flex: 1 },
-  offerName: { fontSize: Theme.fonts.fontSize.body2, color: TEXT_PRIMARY, fontFamily: Theme.fonts.fontFamily.normal },
+  offerName: {
+    fontSize: Theme.fonts.fontSize.body2,
+    color: TEXT_PRIMARY,
+    fontFamily: Theme.fonts.fontFamily.normal,
+  },
+  discountName: {
+    fontSize: Theme.fonts.fontSize.body2,
+    color: TEXT_PRIMARY,
+    fontFamily: Theme.fonts.fontFamily.italic,
+    fontStyle: 'italic',
+  },
   offerPrice: {
     fontSize: Theme.fonts.fontSize.body2,
     fontFamily: Theme.fonts.fontFamily.extrabold,
