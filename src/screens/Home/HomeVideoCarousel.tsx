@@ -11,6 +11,7 @@ import { useEventStore, useUserStore } from '@store';
 import Spacer from '@components/Spacer';
 import CarouselDots from '@components/CarouselDots';
 import VideoSlide from './VideoSlide';
+import useRemoteConfig from '../../hooks/useRemoteConfig';
 
 import { COMMON_ROUTES, SEARCH_ROUTES } from '../../constants/routes';
 import { VODAFONE_URL } from '../../constants/home';
@@ -26,6 +27,18 @@ const HomeCarousel = (props) => {
   const setCurrentUrl = useUserStore((state) => state.setCurrentUrl);
   const selectedCountry = useUserStore((state) => state.selectedCountry.toLowerCase());
   const selectedLanguage = useUserStore((state) => state.selectedLanguage?.code.toLowerCase());
+  const {
+    isInitialized: isRemoteConfigReady,
+    configVersion,
+    isVodafoneBannerEnabled,
+  } = useRemoteConfig();
+  // Re-read after the first fetch and after every real-time update, so the banner can be
+  // switched off from the console while the app is open
+  const showVodafoneBanner = useMemo(
+    () => isVodafoneBannerEnabled(),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isRemoteConfigReady, configVersion, isVodafoneBannerEnabled],
+  );
 
   const handleNavigateToCategory = useCallback((categoryId: string) => {
     navigation.navigate(SEARCH_ROUTES.EXPLORE_SCREEN, { redirectUrl: SEARCH_ROUTES.SEARCH });
@@ -39,8 +52,13 @@ const HomeCarousel = (props) => {
 
   const video_data = useMemo(
     () =>
-      selectedLanguage === 'el'
+      (selectedLanguage === 'el'
         ? [
+            {
+              id: 'vodafone_el',
+              videoUrl: require('../../../assets/videos/vodafone-1plus1-gr.mp4'),
+              onPress: handleVodafonePress,
+            },
             {
               id: 'sports_el',
               videoUrl: require('../../../assets/videos/sports_el.mp4'),
@@ -51,13 +69,13 @@ const HomeCarousel = (props) => {
               videoUrl: require('../../../assets/videos/map_el.mp4'),
               onPress: () => navigation.navigate(SEARCH_ROUTES.MAP_SCREEN),
             },
-            {
-              id: 'vodafone_el',
-              videoUrl: require('../../../assets/videos/vodafone-1plus1-gr.mp4'),
-              onPress: handleVodafonePress,
-            },
           ]
         : [
+            {
+              id: 'vodafone_en',
+              videoUrl: require('../../../assets/videos/vodafone-1plus1-en.mp4'),
+              onPress: handleVodafonePress,
+            },
             {
               id: 'sports_en',
               videoUrl: require('../../../assets/videos/sports_en.mp4'),
@@ -68,19 +86,29 @@ const HomeCarousel = (props) => {
               videoUrl: require('../../../assets/videos/map_en.mp4'),
               onPress: () => navigation.navigate(SEARCH_ROUTES.MAP_SCREEN),
             },
-            {
-              id: 'vodafone_en',
-              videoUrl: require('../../../assets/videos/vodafone-1plus1-en.mp4'),
-              onPress: handleVodafonePress,
-            },
-          ],
-    [selectedLanguage],
+          ]
+      ).filter((video) => showVodafoneBanner || !video.id.startsWith('vodafone')),
+    [selectedLanguage, showVodafoneBanner],
   );
 
   const video_ids = useMemo(() => video_data.map((video) => video.id), [video_data]);
+  const carouselKey = video_ids.join('|');
 
   const currentIndexRef = useRef(0);
   const isTransitioning = useRef(false);
+
+  // The slide list changed while mounted (e.g. a slide switched off from Remote Config):
+  // the carousel is remounted via its key, so restart from the first slide
+  const isFirstSlideList = useRef(true);
+  useEffect(() => {
+    if (isFirstSlideList.current) {
+      isFirstSlideList.current = false;
+      return;
+    }
+    currentIndexRef.current = 0;
+    isTransitioning.current = false;
+    setCurrentIndex(0);
+  }, [carouselKey]);
 
   const handleCarouselPress = useCallback(() => {
     if (isTransitioning.current) return;
@@ -133,7 +161,7 @@ const HomeCarousel = (props) => {
         />
       );
     },
-    [currentIndex, isFocused],
+    [currentIndex, isFocused, video_data],
   );
 
   if (isLoading) return null;
@@ -143,6 +171,7 @@ const HomeCarousel = (props) => {
       <GestureDetector gesture={Platform.OS === 'android' ? tapGesture : Gesture.Tap()}>
         <View collapsable={false}>
           <Carousel
+            key={carouselKey}
             ref={carouselRef}
             data={video_ids}
             renderItem={renderItem}

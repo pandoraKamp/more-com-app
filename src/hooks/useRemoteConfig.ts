@@ -11,6 +11,8 @@ const REMOTE_CONFIG_DEFAULTS = {
   in_app_review_enabled_android: true,
   in_app_review_delay_ms: 4000,
   in_app_review_comment_enabled: false,
+  // Vodafone 1+1 banner on the home video carousel
+  vodafone_banner_enabled: true,
 };
 
 export type RemoteConfigKeys = keyof typeof REMOTE_CONFIG_DEFAULTS;
@@ -107,12 +109,17 @@ const useRemoteConfig = () => {
     return remoteConfig().getBoolean('in_app_review_comment_enabled');
   }, []);
 
+  const isVodafoneBannerEnabled = useCallback((): boolean => {
+    return remoteConfig().getBoolean('vodafone_banner_enabled');
+  }, []);
+
   return {
     isLoading,
     isInitialized,
     isInAppReviewEnabled,
     getInAppReviewDelayMs,
     isInAppReviewCommentEnabled,
+    isVodafoneBannerEnabled,
     refresh,
     shouldPromptUpdate,
   };
