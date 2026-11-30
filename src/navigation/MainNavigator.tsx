@@ -126,8 +126,12 @@ export default function MainNavigator() {
   const insets = useSafeAreaInsets();
   const { isAuthenticated } = useAuthStore();
   const prevAuthRef = React.useRef(isAuthenticated);
-  const { shouldPromptUpdate, isInitialized: isRemoteConfigInitialized } = useRemoteConfig();
-  const { shouldPrompt } = useMemo(() => shouldPromptUpdate(), [shouldPromptUpdate, isRemoteConfigInitialized]);
+  const { shouldPromptUpdate, isInitialized: isRemoteConfigInitialized, configVersion } = useRemoteConfig();
+  const { shouldPrompt } = useMemo(
+    () => shouldPromptUpdate(),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [shouldPromptUpdate, isRemoteConfigInitialized, configVersion],
+  );
 
   // Reset OrdersStack navigation when auth state changes
   // This clears stale OrderDetailsScreen from guest session after login
