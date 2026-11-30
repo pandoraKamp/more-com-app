@@ -154,3 +154,6 @@ Batch 4 planned; owner chose the prototype's sign-in image (`login_3d.png`) and 
 
 ## 2026-11-30 — verification
 Batch 4 shipped and device-checked (S6-S11, E1-E5, step 2 draws `HolderTag`); recorded the 48-hour email-share expiry and the guest sign-in that lands on Orders with no continuation (→ knowledge:concerns/preview-device-run-2026-11-25.md).
+
+## 2026-11-30 — decision
+Batch 5 planned and approved; owner chose bottom alignment for shared orders' Order Details header only (R3); recorded that `orders_3d.png` is the prototype's tickets picture, account B's accepted shares of 5305818380 and the detached-worktree dry run (→ knowledge:patterns/design-source-precedence.md).

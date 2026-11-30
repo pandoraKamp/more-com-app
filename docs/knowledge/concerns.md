@@ -478,7 +478,7 @@ Moved to → knowledge:concerns/ticket-carousel-remount.md.
 ## Kiosk Test data
 <!-- meta: status=current confidence=verified scope=kiosk-test-data last-verified=2026-11-30 -->
 Where Kiosk Test holder rows live, how to find pending tickets, and preview Teller holder-tab failures.
-3 sections; last added 2026-11-30.
+4 sections; last added 2026-11-30.
 Moved to → knowledge:concerns/kiosk-test-data.md.
 
 ## CustomField Android cursor
@@ -488,13 +488,13 @@ CustomField resets the Android selection to 0 after keyboardDidHide; re-tapping 
 Moved to → knowledge:concerns/custom-field-android-cursor.md.
 
 ## Prototype reading
-<!-- meta: status=current confidence=verified scope=prototype-reading last-verified=2026-11-27 -->
+<!-- meta: status=current confidence=verified scope=prototype-reading last-verified=2026-11-30 -->
 How to read docs/design/prototype.html: sheet type scale, device-frame rules, and its sign-in image
-2 sections; last added 2026-11-27.
+3 sections; last added 2026-11-30.
 Moved to → knowledge:concerns/prototype-reading.md.
 
 ## Probe copy alias resolution
-<!-- meta: status=current confidence=verified scope=probe-copy-alias-resolution last-verified=2026-11-27 -->
+<!-- meta: status=current confidence=verified scope=probe-copy-alias-resolution last-verified=2026-11-30 -->
 Planning dry runs on a src copy: @-aliases resolve to the repo, relative paths to the copy; mock by alias
-1 sections; last added 2026-11-27.
+2 sections; last added 2026-11-30.
 Moved to → knowledge:concerns/probe-copy-alias-resolution.md.
