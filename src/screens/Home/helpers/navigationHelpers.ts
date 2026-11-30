@@ -14,6 +14,7 @@ export const isPhoneOrEmailLink = (url: string): boolean => {
  */
 export const isAppDeepLink = (url: string): boolean => {
   return (
+    url.startsWith('morecom://') || // Own app deep links — let React Navigation linking handle them
     url.startsWith('fb://') ||
     url.startsWith('fb-messenger://') ||
     url.startsWith('whatsapp://') ||
@@ -128,7 +129,7 @@ export const handleExternalLink = (
     return false;
   }
 
-  if (url.includes('terms') && !url.includes('terms=olympiacos')) {
+  if (url.toLowerCase().includes('terms') && !url.includes('terms=olympiacos')) {
     Linking.openURL(url);
     return false;
   }

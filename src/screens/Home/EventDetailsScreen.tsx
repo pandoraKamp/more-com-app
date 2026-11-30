@@ -3,7 +3,7 @@ import { WebView } from 'react-native-webview';
 import CookieManager from '@react-native-cookies/cookies';
 import Config from 'react-native-config';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, AppState, AppStateStatus, BackHandler, Linking, Platform, StyleSheet, View } from 'react-native';
+import { Animated, AppState, AppStateStatus, BackHandler, Platform, StyleSheet, View } from 'react-native';
 import { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMutation } from '@tanstack/react-query';
@@ -1022,9 +1022,10 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
           onNavigationStateChange={async (e) => {
             console.log(e.url);
 
-            if (e.url.includes('morecom:')) {
-              Linking.openURL(e.url);
-              // return;
+            // morecom:// deep links are intercepted in onShouldStartLoadWithRequest
+            // (handleExternalLink → isAppDeepLink) so they never reach the WebView.
+            if (e.url.startsWith('morecom:')) {
+              return;
             }
 
             // Track checkout URLs BEFORE any early returns (so we capture viva/payment URLs even if skipped)
