@@ -80,8 +80,12 @@ const ClampedHTMLTextInner: React.FC<Props> = ({ html, maxHeight, domVisitors, o
   // Stable object so RenderHTML doesn't re-render on every clip update
   const defaultTextProps = useMemo<TextProps>(() => ({ onTextLayout }), [onTextLayout]);
 
-  // Either signal is enough: hidden text lines, or (non-text) content taller than the clip
-  const isOverflowing = Math.max(textBottom, layoutHeight) > clipHeight + EPSILON;
+  // Content that fits within maxHeight never overflows. The snapped clipHeight can sit a few px
+  // above the container's bottom (trailing margins/padding below the last line), so the
+  // container height must be compared against maxHeight, not the snapped clip.
+  const fitsEntirely = layoutHeight > 0 && layoutHeight <= maxHeight + EPSILON;
+  // Either signal is enough: hidden text lines, or (non-text) content taller than maxHeight
+  const isOverflowing = !fitsEntirely && (textBottom > clipHeight + EPSILON || layoutHeight > maxHeight + EPSILON);
   useEffect(() => {
     onOverflowChange?.(isOverflowing);
   }, [isOverflowing, onOverflowChange]);
@@ -91,7 +95,7 @@ const ClampedHTMLTextInner: React.FC<Props> = ({ html, maxHeight, domVisitors, o
   // then only lay out (and report) the lines that fit, hiding the overflow.
   return (
     <ScrollView
-      style={{ maxHeight: clipHeight }}
+      style={{ maxHeight: fitsEntirely ? maxHeight : clipHeight }}
       scrollEnabled={false}
       showsVerticalScrollIndicator={false}
     >
