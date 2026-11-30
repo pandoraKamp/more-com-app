@@ -151,3 +151,6 @@ Batch 3 shipped and device-checked (labels, borders, lock box, banners, H4, O1, 
 
 ## 2026-11-27 — decision
 Batch 4 planned; owner chose the prototype's sign-in image (`login_3d.png`) and five more prototype values, test order 3565554037; recorded how to read the prototype's sheets and the probe-copy alias trap (→ knowledge:patterns/design-source-precedence.md).
+
+## 2026-11-30 — verification
+Batch 4 shipped and device-checked (S6-S11, E1-E5, step 2 draws `HolderTag`); recorded the 48-hour email-share expiry and the guest sign-in that lands on Orders with no continuation (→ knowledge:concerns/preview-device-run-2026-11-25.md).
