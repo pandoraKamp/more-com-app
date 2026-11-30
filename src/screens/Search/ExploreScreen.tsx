@@ -47,7 +47,12 @@ const EmptyState = () => {
 const ExploreScreen = ({ route, navigation }: any) => {
   const previousCategory = route?.params?.previousCategory;
   const categoryIdFromRoute = route?.params?.categoryId;
-  const selectedTagFromRoute = route?.params?.selectedTag;
+  // selectedTag may be a single tag, a comma-joined list ("a,b") or an array of tags.
+  // Normalize to a comma-joined string so change detection stays a cheap string compare.
+  const rawSelectedTag = route?.params?.selectedTag;
+  const selectedTagFromRoute: string | undefined = Array.isArray(rawSelectedTag)
+    ? rawSelectedTag.filter(Boolean).join(',') || undefined
+    : rawSelectedTag;
   const selectedCityFromRoute = route?.params?.selectedCity;
   const selectedKeyWordFromRoute = route?.params?.selectedKeyWord;
   const subCategoryIdsFromRoute = route?.params?.subCategoryIds;
@@ -325,7 +330,12 @@ const ExploreScreen = ({ route, navigation }: any) => {
 
     // Apply filter params to store when screen is focused
     if (selectedTagFromRoute !== undefined) {
-      setSelectedTags([selectedTagFromRoute]);
+      setSelectedTags(
+        selectedTagFromRoute
+          .split(',')
+          .map((tag) => tag.trim())
+          .filter(Boolean),
+      );
     }
     if (selectedCityFromRoute !== undefined) {
       setSelectedCities([Number(selectedCityFromRoute)]);
