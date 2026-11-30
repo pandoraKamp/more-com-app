@@ -211,7 +211,7 @@ const EmailBlock = ({ lock, ...props }: BlockProps) => {
             onSubmit={emailShare.submit}
           />
         </View>
-        <Spacer spacing={8} horizontal />
+        <Spacer spacing={24} horizontal />
         <PrimaryButton
           primaryLabel={t('Share')}
           onPress={emailShare.submit}
@@ -259,7 +259,7 @@ const ShareStep = (props: ShareStepProps) => {
   return (
     <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={styles.scrollView}>
       <ShareIntro count={props.ticketIds.length} />
-      <Spacer spacing={24} />
+      <Spacer spacing={16} />
       <EmailBlock {...props} lock={lock} />
       <OrDivider />
       <LinkBlock {...props} lock={lock} />
@@ -283,17 +283,16 @@ const styles = StyleSheet.create({
   blockTitle: {
     color: Theme.colors.darkBlue[900],
     fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.body1,
+    fontSize: Theme.fonts.fontSize.body2,
   },
   blockText: {
-    color: Theme.colors.darkBlue[300],
+    color: Theme.colors.darkBlue[900],
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
   },
   emailRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    paddingTop: 8,
   },
   fieldColumn: {
     flex: 1,
@@ -337,7 +336,7 @@ const styles = StyleSheet.create({
     color: Theme.colors.red[500],
   },
   fieldError: {
-    marginTop: 4,
+    marginTop: 8,
     color: Theme.colors.red[500],
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.overline,
@@ -355,7 +354,7 @@ const styles = StyleSheet.create({
   orRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginVertical: 24,
+    marginVertical: 16,
   },
   orLine: {
     flex: 1,
@@ -364,7 +363,7 @@ const styles = StyleSheet.create({
   },
   orText: {
     marginHorizontal: 16,
-    color: Theme.colors.darkBlue[300],
+    color: Theme.colors.grey[700],
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
   },

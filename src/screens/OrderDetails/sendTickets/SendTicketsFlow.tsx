@@ -1,5 +1,5 @@
 import { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Image, Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useT } from '@transifex/react';
 
 import { useAuthStore, useOrdersStore } from '@store';
@@ -39,6 +39,8 @@ interface Session {
 
 type Start = { kind: 'close' } | { kind: 'error' } | { kind: 'ready'; session: Session; flow: FlowState };
 type SetFlow = Dispatch<SetStateAction<FlowState>>;
+
+const signInImage = require('../../../../assets/images/login_3d.png');
 
 const INITIAL_FLOW: FlowState = { step: 'method', selected: [], skipSelect: false, cancelTicketId: null };
 
@@ -130,8 +132,10 @@ const GuestStep = ({ onSignIn }: { onSignIn: () => Promise<boolean> }) => {
   };
   return (
     <View>
-      <Text style={styles.text}>{t('Sign in or create an account to send tickets.')}</Text>
-      <Spacer spacing={24} />
+      <Image source={signInImage} resizeMode="contain" style={styles.guestImage} />
+      <Spacer spacing={16} />
+      <Text style={styles.guestTitle}>{t('Sign in or create an account to send tickets.')}</Text>
+      <Spacer spacing={16} />
       <PrimaryButton primaryLabel={t('Sign in')} onPress={signIn} isLoading={isLoading} isDisabled={isLoading} />
     </View>
   );
@@ -235,10 +239,16 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.caption,
   },
-  text: {
+  guestImage: {
+    width: 96,
+    height: 96,
+    alignSelf: 'center',
+  },
+  guestTitle: {
     color: Theme.colors.darkBlue[900],
-    fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body2,
+    fontFamily: Theme.fonts.fontFamily.extrabold,
+    fontSize: Theme.fonts.fontSize.body1,
+    textAlign: 'center',
   },
   error: {
     color: Theme.colors.red[500],

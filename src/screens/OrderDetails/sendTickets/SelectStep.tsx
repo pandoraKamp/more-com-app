@@ -33,12 +33,13 @@ const SelectStep = ({ rows, selected, onToggle, onToggleAll, onContinue, onCance
             </Text>
           )}
         </Pressable>
-        <Spacer spacing={24} />
-        {rows.map((row) => (
+        <Spacer spacing={16} />
+        {rows.map((row, index) => (
           <SelectTicketRow
             key={row.ticket.id}
             row={row}
             isSelected={selected.includes(String(row.ticket.id))}
+            isLast={index === rows.length - 1}
             onToggle={onToggle}
             onCancelShare={onCancelShare}
           />
@@ -56,7 +57,7 @@ const skeletonRow = (key: string) => ({
   flexDirection: 'row' as const,
   marginBottom: 24,
   children: [
-    { key: `${key}-check`, width: 20, height: 20, marginRight: 8 },
+    { key: `${key}-check`, width: 24, height: 24, marginRight: 8 },
     { key: `${key}-image`, width: 64, height: 64, borderRadius: 8, marginRight: 16 },
     { key: `${key}-text`, width: 160, height: 64 },
   ],
@@ -99,7 +100,11 @@ const styles = StyleSheet.create({
     color: Theme.colors.darkBlue[200],
   },
   footer: {
+    marginHorizontal: -16,
+    paddingHorizontal: 16,
     paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: Theme.colors.grey[500],
   },
   skeleton: {
     alignItems: 'flex-start',

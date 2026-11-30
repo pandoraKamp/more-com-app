@@ -18,7 +18,7 @@ const MethodStep = ({ onPickShare }: { onPickShare: () => void }) => {
       >
         <View style={styles.textColumn}>
           <Text style={styles.title}>{t('Share')}</Text>
-          <Spacer spacing={4} />
+          <Spacer spacing={8} />
           <Text style={styles.description}>
             {t('Send the ticket by email or link. It can be used as normal, but you keep managing it.')}
           </Text>
@@ -36,10 +36,14 @@ const MethodStep = ({ onPickShare }: { onPickShare: () => void }) => {
               <Text style={styles.soonText}>{t('Coming soon')}</Text>
             </View>
           </View>
-          <Spacer spacing={4} />
+          <Spacer spacing={8} />
           <Text style={[styles.description, styles.muted]}>
             {t('Transfer the ticket to someone else. Once they accept, it’s theirs to use and manage.')}
           </Text>
+        </View>
+        <Spacer spacing={16} horizontal />
+        <View style={styles.muted}>
+          <MoreIcons name={'chevron-bold'} size={24} color={Theme.colors.darkBlue[900]} />
         </View>
       </View>
     </View>
@@ -69,10 +73,10 @@ const styles = StyleSheet.create({
   title: {
     color: Theme.colors.darkBlue[900],
     fontFamily: Theme.fonts.fontFamily.semibold,
-    fontSize: Theme.fonts.fontSize.body1,
+    fontSize: Theme.fonts.fontSize.body2,
   },
   description: {
-    color: Theme.colors.darkBlue[300],
+    color: Theme.colors.darkBlue[900],
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
   },

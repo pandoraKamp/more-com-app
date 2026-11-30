@@ -4,7 +4,8 @@ import Toast from 'react-native-toast-message';
 import { useT } from '@transifex/react';
 
 import Spacer from '@components/Spacer';
-import ButtonPair from '@components/buttons/ButtonPair';
+import { PrimaryButton } from '@components/buttons';
+import SecondaryButton from '@components/buttons/SecondaryButton';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 import { refreshShareStatus } from './useShareStatus';
 
@@ -54,17 +55,11 @@ const CancelShareConfirm = ({ contentId, ticketId, onNo, onClose }: CancelShareC
           'Are you sure you want to cancel this share? The person you shared it with will no longer have access to the ticket.',
         )}
       </Text>
-      <Spacer spacing={24} />
-      <ButtonPair
-        horizontal
-        secondaryLabel={t('No')}
-        primaryLabel={t('Yes, cancel')}
-        onSecondaryPress={onNo}
-        onPrimaryPress={confirm}
-        isLoading={busy}
-        isPrimaryDisabled={busy}
-        isSecondaryDisabled={busy}
-      />
+      <Spacer spacing={16} />
+      {/* The app stacks the pair: "Yes, cancel" on top, full width, gap 8 (prototype `.dev.app .m-btns`) */}
+      <PrimaryButton primaryLabel={t('Yes, cancel')} onPress={confirm} isLoading={busy} isDisabled={busy} />
+      <Spacer spacing={8} />
+      <SecondaryButton label={t('No')} onPress={onNo} isDisabled={busy} outline />
       {failed ? <Text style={styles.error}>{t('Something went wrong. Please try again.')}</Text> : null}
     </View>
   );

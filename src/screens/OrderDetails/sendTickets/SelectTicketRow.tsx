@@ -6,7 +6,9 @@ import Spacer from '@components/Spacer';
 import Divider from '@components/Divider';
 import { MoreIcons } from '@components/icons';
 import TicketDetails from '../TicketDetails';
+import { HolderTag } from '../TicketTitle';
 import ShareLabel from './ShareLabel';
+import { isHolderPending } from '../helpers/holderPending';
 
 import { Theme } from '@theme';
 import { ShareRow } from '../../../helpers/ticketShareRules';
@@ -14,6 +16,7 @@ import { ShareRow } from '../../../helpers/ticketShareRules';
 interface SelectTicketRowProps {
   row: ShareRow;
   isSelected: boolean;
+  isLast: boolean;
   onToggle: (ticketId: string) => void;
   onCancelShare: (ticketId: string) => void;
 }
@@ -23,11 +26,18 @@ const checkboxColor = (isSelected: boolean, isAvailable: boolean): string => {
   return isAvailable ? Theme.colors.grey[600] : Theme.colors.grey[400];
 };
 
+/** A share label wins over the holder pill, as on the ticket card (prototype `ticketLabel`). */
+const rowLabel = (row: ShareRow) => {
+  if (row.state !== 'available') return <ShareLabel kind={row.state} name={row.recipientName} />;
+  return isHolderPending(row.ticket) ? <HolderTag /> : null;
+};
+
 /** One ticket of step 2: only an available ticket toggles; a shared one shows its label and "Cancel share". */
-const SelectTicketRow = ({ row, isSelected, onToggle, onCancelShare }: SelectTicketRowProps) => {
+const SelectTicketRow = ({ row, isSelected, isLast, onToggle, onCancelShare }: SelectTicketRowProps) => {
   const t = useT();
   const ticketId = String(row.ticket.id);
   const isAvailable = row.state === 'available';
+  const label = rowLabel(row);
   return (
     <>
       <Pressable
@@ -40,17 +50,15 @@ const SelectTicketRow = ({ row, isSelected, onToggle, onCancelShare }: SelectTic
         <MoreIcons
           name={isSelected ? 'checkbox-true' : 'checkbox-false'}
           color={checkboxColor(isSelected, isAvailable)}
-          size={20}
+          size={24}
         />
         <Spacer spacing={8} horizontal />
         <FastImage source={{ uri: row.ticket.imageUrl }} style={styles.image} />
         <Spacer spacing={16} horizontal />
         <View style={styles.details}>
-          {row.state !== 'available' ? (
+          {label ? (
             <>
-              <View style={styles.labelRow}>
-                <ShareLabel kind={row.state} name={row.recipientName} />
-              </View>
+              <View style={styles.labelRow}>{label}</View>
               <Spacer spacing={8} />
             </>
           ) : null}
@@ -65,8 +73,12 @@ const SelectTicketRow = ({ row, isSelected, onToggle, onCancelShare }: SelectTic
         </View>
       </Pressable>
       <Spacer spacing={16} />
-      <Divider />
-      <Spacer spacing={16} />
+      {isLast ? null : (
+        <>
+          <Divider color={Theme.colors.grey[600]} />
+          <Spacer spacing={16} />
+        </>
+      )}
     </>
   );
 };

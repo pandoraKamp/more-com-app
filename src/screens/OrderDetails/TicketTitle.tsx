@@ -39,7 +39,8 @@ const PendingGovNote = ({ pending, total }: { pending: number; total: number }) 
   );
 };
 
-const HolderTag = () => {
+/** The holder pill: the ticket header and Send tickets step 2 (S6). */
+export const HolderTag = () => {
   const t = useT();
   return (
     <View style={styles.holderTag}>
