@@ -157,6 +157,7 @@ export const getFindReservationUrl = (eventGuid: string, languageCode?: string):
 export function mapEventDate(raw: EventDate): MappedEventDate {
   const { date, time } = parseDatetime(raw);
   return {
+    playTitle: raw.playTitle ?? "",
     eventId: raw.eventId,
     eventGuid: raw.eventEntityId ?? raw.eventId,
     eventCode: raw.eventCode,

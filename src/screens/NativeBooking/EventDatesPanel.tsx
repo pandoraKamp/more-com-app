@@ -55,12 +55,12 @@ const EventDatesPanel: React.FC<Props> = ({ onDateSelected, filterDate }) => {
   }
   const content = useEventDetailsStore((s) => s.content);
   const selectedLanguage = useUserStore((s) => s.selectedLanguage.code);
-console.log({nearbyVenueIds})
+
   const renderDate = useCallback(
     ({ item }: { item: MappedEventDate }) => (
       <EventDateRow
         date={item}
-        title={content?.title}
+        title={item?.playTitle}
         selectedLanguage={selectedLanguage}
         onPress={onDateSelected}
       />

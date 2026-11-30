@@ -143,6 +143,7 @@ export interface MappedEventArtist {
 // ─── Dates (playdetails/getevents) ───────────────────────────────────────────────
 
 export interface EventDate {
+  playTitle: string;
   eventId: string;
   eventCode: string;
   /** Separate date string if the API returns date and time separately. */
@@ -190,6 +191,7 @@ export interface EventDate {
 }
 
 export interface MappedEventDate {
+  playTitle: string;
   eventId: string;
   eventGuid: string;
   eventCode: string;
