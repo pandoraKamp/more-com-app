@@ -27,7 +27,7 @@ const SharedByPill = ({ name }: { name?: string }) => {
   if (name === undefined) return null;
   return (
     <>
-      <Spacer spacing={4} />
+      <Spacer spacing={6} />
       <View style={styles.sharedPill}>
         <Text style={styles.sharedText} numberOfLines={1}>
           {t('Shared by {name}', { name })}
@@ -122,7 +122,8 @@ const styles = StyleSheet.create({
   sharedText: {
     color: Theme.colors.darkBlue[900],
     fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.caption,
+    fontSize: Theme.fonts.fontSize.overline,
+    lineHeight: 15,
     flexShrink: 1,
   },
 });

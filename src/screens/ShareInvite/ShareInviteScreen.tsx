@@ -1,5 +1,5 @@
 import React, { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { Host } from 'react-native-portalize';
 import { CommonActions, useNavigation } from '@react-navigation/native';
@@ -26,8 +26,12 @@ import { ORDERS_ROUTES, TAB_ROUTES } from '../../constants/routes';
 import { Theme } from '@theme';
 import type { InviteState, ShareInvite } from '../../types/ticketShares';
 
-const profileImage = require('../../../assets/images/profile_3d.png');
+const signInImage = require('../../../assets/images/login_3d.png');
+const ticketsImage = require('../../../assets/images/orders_3d.png');
 const loaderAnimation = require('../../../assets/animations/loader.json');
+
+// The prototype's accept page starts 153 below the status bar (`.a-accept` padding-top).
+const PAGE_TOP = 153;
 
 type ScreenView = InviteState | 'loading' | 'error';
 type PageView = 'loading' | 'canAccept' | 'guest' | 'otherAccount';
@@ -39,9 +43,11 @@ const isPageView = (view: ScreenView): view is PageView => view !== 'error' && !
 const SignInSheet = forwardRef<BottomSheetRef, { onSignIn: () => void }>(({ onSignIn }, ref) => {
   const t = useT();
   return (
-    <BottomSheet ref={ref} titleAlign="center" image={profileImage} enableDynamicSizing>
-      <Text style={styles.sheetText}>{t('Sign in or create an account to accept the tickets.')}</Text>
-      <Spacer spacing={24} />
+    <BottomSheet ref={ref} titleAlign="center" enableDynamicSizing>
+      <Image source={signInImage} resizeMode="contain" style={styles.signInImage} />
+      <Spacer spacing={16} />
+      <Text style={styles.signInTitle}>{t('Sign in or create an account to accept the tickets.')}</Text>
+      <Spacer spacing={16} />
       <PrimaryButton primaryLabel={t('Sign in')} onPress={onSignIn} />
     </BottomSheet>
   );
@@ -56,12 +62,13 @@ const AlmostThereSheet = forwardRef<BottomSheetRef, AlmostThereProps>(({ invite,
     { me: invite?.me ?? '', name: invite?.senderName ?? '', masked: invite?.maskedEmail ?? '' },
   );
   return (
-    <BottomSheet ref={ref} title={t('Almost there')} titleAlign="center" enableDynamicSizing>
-      <Spacer spacing={8} />
-      <Text style={styles.sheetText}>{text}</Text>
-      <Spacer spacing={24} />
-      <PrimaryButton primaryLabel={t('Sign out')} onPress={onSignOut} />
-    </BottomSheet>
+    <ShareInviteNotice
+      ref={ref}
+      title={t('Almost there')}
+      text={text}
+      buttonLabel={t('Sign out')}
+      onPress={onSignOut}
+    />
   );
 });
 
@@ -83,14 +90,14 @@ const InvitePage = ({ view, invite, accepting, acceptError, onPrimary, onHome }:
   return (
     <View style={styles.root}>
       <LinkOrderBackground />
-      <View style={[styles.page, { paddingTop: top, paddingBottom: bottom }]}>
+      <View style={[styles.page, { paddingTop: top + PAGE_TOP, paddingBottom: bottom }]}>
         {view === 'loading' || !invite ? (
           <LottieView source={loaderAnimation} autoPlay loop style={styles.lottie} />
         ) : (
           <>
-            <Text style={styles.title}>
-              {view === 'otherAccount' ? t('Tickets waiting for you') : t('Tickets shared with you')}
-            </Text>
+            <Image source={ticketsImage} resizeMode="contain" style={styles.ticketsImage} />
+            <Spacer spacing={8} />
+            <Text style={styles.title}>{t('Tickets shared with you')}</Text>
             <Spacer spacing={8} />
             <Text style={styles.subtitle}>
               {view === 'guest'
@@ -343,9 +350,9 @@ const styles = StyleSheet.create({
   page: {
     flex: 1,
     alignItems: 'center',
-    justifyContent: 'center',
     paddingHorizontal: 16,
   },
+  ticketsImage: { width: 84, height: 84 },
   lottie: {
     width: 40,
     height: 40,
@@ -369,9 +376,11 @@ const styles = StyleSheet.create({
     color: Theme.colors.red[500],
     textAlign: 'center',
   },
-  sheetText: {
-    fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body2,
+  signInImage: { width: 96, height: 96 },
+  signInTitle: {
+    fontFamily: Theme.fonts.fontFamily.extrabold,
+    fontSize: Theme.fonts.fontSize.body1,
+    lineHeight: 22,
     color: Theme.colors.darkBlue[900],
     textAlign: 'center',
   },

@@ -88,7 +88,9 @@ const OrderTitle = ({ orderNo }: { orderNo: string }) => {
       <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
       {shared ? (
         <View style={[styles.pendingContainer, styles.sharedContainer]}>
-          <Text style={[styles.whiteText, styles.sharedText]}>{t('Shared by {name}', { name: shared.sharedBy })}</Text>
+          <Text style={[styles.whiteText, styles.sharedText]} numberOfLines={1}>
+            {t('Shared by {name}', { name: shared.sharedBy })}
+          </Text>
         </View>
       ) : null}
     </View>
@@ -108,6 +110,8 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
   const hasUnpaidServiceFee = useOrdersStore()?.orderDetails?.isUnpaidServiceFee || false;
   const hasDelayedTicketDelivery =
     useOrdersStore((state) => state.orderTickets?.some((ticket) => !ticket.isDeliveryAllowed)) ?? false;
+  // A shared order bottom-aligns its row: the count sits level with the "Shared by" pill.
+  const rowStyle = useSharedOrder() ? [styles.row, styles.rowShared] : styles.row;
 
   if (isLoading || !orderDetails) {
     return (
@@ -127,7 +131,7 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
       <View style={{ paddingHorizontal: 16 }}>
         <View style={styles.orderDetailsContainer}>
           <View style={styles.column}>
-            <View style={styles.row}>
+            <View style={rowStyle}>
               <OrderTitle orderNo={orderNo} />
               <Tickets tickets={tickets} products={products} />
             </View>
@@ -146,7 +150,7 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
       <View style={{ paddingHorizontal: 16 }}>
         <View style={styles.orderDetailsContainer}>
           <View style={styles.column}>
-            <View style={styles.row}>
+            <View style={rowStyle}>
               <OrderTitle orderNo={orderNo} />
               <Badge text={t('Pending IRIS confirmation')} style={styles.pendingContainer} />
             </View>
@@ -163,7 +167,7 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
       <View style={{ paddingHorizontal: 16 }}>
         <View style={styles.orderDetailsContainer}>
           <View style={styles.column}>
-            <View style={styles.row}>
+            <View style={rowStyle}>
               <OrderTitle orderNo={orderNo} />
               <Badge text={t('Pending payment')} style={styles.pendingContainer} />
             </View>
@@ -179,7 +183,7 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
     return (
       <View style={{ paddingHorizontal: 16 }}>
         <View style={styles.orderDetailsContainer}>
-            <View style={styles.row}>
+            <View style={rowStyle}>
               <OrderTitle orderNo={orderNo} />
               <Tickets tickets={pendingTickets} products={pendingProducts} />
             </View>
@@ -193,7 +197,7 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
   return (
     <View style={{ paddingHorizontal: 16 }}>
       <View style={styles.orderDetailsContainer}>
-        <View style={styles.row}>
+        <View style={rowStyle}>
           <OrderTitle orderNo={orderNo} />
           <OrderStatus status={status} />
         </View>
@@ -213,6 +217,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
+  rowShared: { alignItems: 'flex-end', gap: 8 },
   simpleRow: {
     flexDirection: 'row',
     alignItems: 'center',

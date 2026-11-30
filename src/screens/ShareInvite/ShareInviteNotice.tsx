@@ -4,7 +4,7 @@ import { StyleSheet, Text } from 'react-native';
 import BottomSheet, { BottomSheetRef } from '@components/BottomSheet';
 import Spacer from '@components/Spacer';
 import { PrimaryButton } from '@components/buttons';
-import { MoreIcons } from '@components/icons';
+import WarningOutlineIcon from '@components/icons/WarningOutlineIcon';
 
 import { Theme } from '@theme';
 
@@ -13,10 +13,10 @@ type ShareInviteNoticeProps = {
   text: string;
   buttonLabel: string;
   onPress: () => void;
-  onClose: () => void;
+  onClose?: () => void;
 };
 
-/** A warning notice over Home. It takes callbacks only: the screen that hosts it owns all navigation. */
+/** A warning notice sheet. It takes callbacks only: the screen that hosts it owns all navigation. */
 const ShareInviteNotice = forwardRef<BottomSheetRef, ShareInviteNoticeProps>((props, ref) => {
   const { title, text, buttonLabel, onPress, onClose } = props;
 
@@ -25,7 +25,7 @@ const ShareInviteNotice = forwardRef<BottomSheetRef, ShareInviteNoticeProps>((pr
       ref={ref}
       title={title}
       titleAlign="center"
-      icon={<MoreIcons name="warning-sign" size={48} color={Theme.colors.orange[500]} />}
+      icon={<WarningOutlineIcon />}
       enableDynamicSizing
       onClose={onClose}
     >
