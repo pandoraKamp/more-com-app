@@ -4,6 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useT } from '@transifex/react';
 import FastImage from 'react-native-fast-image';
 
+import { hasFewSeatsLeft } from '../helpers/lowAvailability';
+
 import CartBottomSheet from './CartBottomSheet';
 import NonNumberedCartSheet from './NonNumberedCartSheet';
 import Spacer from '@components/Spacer';
@@ -34,7 +36,8 @@ type ZoneGroup = {
   offers: SectionOffer[];
 };
 
-const FEW_SEATS_THRESHOLD = 10;
+/** Discount rows of one zone share its section's seats: key for that shared pool. */
+const seatPoolKey = (offer: SectionOffer) => `${offer.zone.id}-${offer.zoneSection.seatTypeId}`;
 
 function groupByZone(offers: SectionOffer[]): ZoneGroup[] {
   const map = new Map<number, ZoneGroup>();
@@ -51,15 +54,14 @@ function groupByZone(offers: SectionOffer[]): ZoneGroup[] {
     }
     const group = map.get(offer.zone.id)!;
     group.offers.push(offer);
-    if (!offer.discount.isSoldOut) {
-      if (offer.zoneSection.availableSeats > 0 && offer.zoneSection.availableSeats <= FEW_SEATS_THRESHOLD) {
-        group.hasFewSeats = true;
-      }
-    }
   }
-  // Mark zone as sold out only if every offer is sold out
   for (const group of map.values()) {
+    // Mark zone as sold out only if every offer is sold out
     group.isSoldOut = group.offers.every((o) => o.discount.isSoldOut);
+    // Seats left in the zone: its discount rows share a section's seats, so count each pool once
+    const seatsByPool = new Map(group.offers.map((o) => [seatPoolKey(o), o.zoneSection.availableSeats]));
+    const seatsLeft = [...seatsByPool.values()].reduce((sum, n) => sum + Math.max(0, n), 0);
+    group.hasFewSeats = !group.isSoldOut && hasFewSeatsLeft(seatsLeft);
   }
   return [...map.values()];
 }
@@ -102,7 +104,8 @@ const ZoneHeader: React.FC<ZoneHeaderProps> = ({ group }) => (
 type OfferRowProps = {
   offer: SectionOffer;
   qty: number;
-  atMax: boolean;
+  /** Highest quantity this row may reach (order, discount and seats-left caps). */
+  max: number;
   isLast: boolean;
   currencySymbol: string;
   onDecrement: () => void;
@@ -111,7 +114,7 @@ type OfferRowProps = {
 const ZoneOfferRow: React.FC<OfferRowProps> = ({
   offer,
   qty,
-  atMax,
+  max,
   isLast,
   currencySymbol,
   onDecrement,
@@ -134,8 +137,7 @@ const ZoneOfferRow: React.FC<OfferRowProps> = ({
           <Stepper
             value={qty}
             min={0}
-            // Order cap across all rows, and this discount's own cap (0 = none)
-            max={atMax ? qty : offer.discount.maxQuantity > 0 ? offer.discount.maxQuantity : Infinity}
+            max={max}
             onDecrement={onDecrement}
             onIncrement={onIncrement}
           />
@@ -172,6 +174,25 @@ const NonNumberedVenue: React.FC<Props> = ({
   const [floorplanAspectRatio, setFloorplanAspectRatio] = useState(16 / 9);
   const groups = useMemo(() => groupByZone(offers), [offers]);
   const totalQty = useMemo(() => Object.values(quantities).reduce((s, v) => s + v, 0), [quantities]);
+  // Tickets picked per seat pool: all discount rows of a zone draw from the same seats
+  const usedByPool = useMemo(() => {
+    const used: Record<string, number> = {};
+    for (const o of offers) used[seatPoolKey(o)] = (used[seatPoolKey(o)] ?? 0) + (quantities[o.key] ?? 0);
+    return used;
+  }, [offers, quantities]);
+
+  /**
+   * Like Ticketing.Web's _getEffectiveMaxForZone: the smallest of what's left of the
+   * order, the seats left in the zone (shared by its discounts) and the discount's own
+   * cap (0 = none). availableSeats 0 means "not reported"; sold out comes from the flag.
+   */
+  const rowMax = (offer: SectionOffer, qty: number) => {
+    const orderLeft = maxQuantity - totalQty;
+    const { availableSeats } = offer.zoneSection;
+    const seatsLeft = availableSeats > 0 ? availableSeats - (usedByPool[seatPoolKey(offer)] ?? 0) : Infinity;
+    const discountCap = offer.discount.maxQuantity > 0 ? offer.discount.maxQuantity : Infinity;
+    return Math.min(discountCap, qty + Math.max(0, Math.min(orderLeft, seatsLeft)));
+  };
   const totalPrice = useMemo(
     () => offers.reduce((sum, o) => sum + (quantities[o.key] ?? 0) * o.price, 0),
     [offers, quantities],
@@ -198,7 +219,7 @@ const NonNumberedVenue: React.FC<Props> = ({
           key={offer.key}
           offer={offer}
           qty={quantities[offer.key] ?? 0}
-          atMax={totalQty >= maxQuantity}
+          max={rowMax(offer, quantities[offer.key] ?? 0)}
           isLast={index === group.offers.length - 1}
           currencySymbol={currencySymbol}
           onDecrement={() =>

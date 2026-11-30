@@ -7,6 +7,7 @@ import type { SeatOverview } from '../../../utils/tellerParser';
 import type { SectionOffer } from '../../../types/ticketing';
 import { useBooking, useEventData, type EventData } from '../helpers/SectionPickerContext';
 import { useStableCallback } from '../helpers/useStableCallback';
+import { hasFewSeatsLeft, isLowAvailabilityRatio, sectionSeatsLeft } from '../helpers/lowAvailability';
 
 type Props = {
   /** Content height (including the footer), for the drawer's resting height. */
@@ -17,7 +18,10 @@ type Props = {
   footerHeight: number;
 };
 
-/** Zones with fewer than half their seats left. One pass over all seats. */
+/**
+ * Zones nearly sold out (same threshold as the event-level check, see
+ * helpers/lowAvailability), when the seat map is loaded. One pass over all seats.
+ */
 function limitedZoneIds(seatOverview: SeatOverview | null): Set<number> {
   const limited = new Set<number>();
   if (!seatOverview) return limited;
@@ -29,7 +33,7 @@ function limitedZoneIds(seatOverview: SeatOverview | null): Set<number> {
     if (s.status === 'available') free.set(s.zoneId, (free.get(s.zoneId) ?? 0) + 1);
   }
   for (const [zoneId, n] of total) {
-    if (n > 0 && (free.get(zoneId) ?? 0) / n < 0.5) limited.add(zoneId);
+    if (isLowAvailabilityRatio(free.get(zoneId) ?? 0, n)) limited.add(zoneId);
   }
   return limited;
 }
@@ -67,6 +71,7 @@ const OfferFlatList = React.memo(
     footerHeight,
   }: Props & { eventData: EventData; onRowPress: (offer: SectionOffer) => void }) => {
     const {
+      availability,
       offers,
       hasTwoLevelFloorplan,
       currencySymbol,
@@ -77,6 +82,16 @@ const OfferFlatList = React.memo(
       floorplanImageUrl,
     } = eventData;
     const limitedZones = useMemo(() => limitedZoneIds(seatOverview), [seatOverview]);
+
+    /**
+     * Per row: a floorplan section by its seats left across its zones; a flat venue's
+     * zone by its share of free seats when the seat map is loaded, else its seats left.
+     */
+    const isRowLimited = (offer: SectionOffer) => {
+      if (floorplan) return hasFewSeatsLeft(sectionSeatsLeft(availability, offer.section.seatTypeId));
+      if (seatOverview) return limitedZones.has(offer.zone.id);
+      return hasFewSeatsLeft(offer.zoneSection.availableSeats);
+    };
 
     return (
       <FlatList
@@ -92,7 +107,7 @@ const OfferFlatList = React.memo(
             seatOverview={seatOverview}
             imageSize={imageSize}
             floorplanImageUrl={floorplanImageUrl}
-            isLimitedTickets={limitedZones.has(item.zone.id)}
+            isLimitedTickets={isRowLimited(item)}
             onPress={onRowPress}
           />
         )}
