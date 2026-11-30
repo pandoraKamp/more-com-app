@@ -150,6 +150,63 @@ Verdict: NEEDS REVISION (plan-review, 2026-11-30, plan 8baa71ddb656)
 - Probe for the fix-check's citation point, 2026-11-30: `PLAN-share-tickets.md:297` and `:298` run as written at HEAD
   both exit 0 (pass); `:298` covers `src/screens/ShareInvite`. The batch adds no marker (block 4), so they stay green.
 
+## Phase 1 BEFORE (Samsung RFGL517Q14Y, HEAD 61e5e411, 2026-11-30)
+
+Screenshots under `build/preview-b5/` (git-ignored). Bounds in px from `uiautomator dump`, density 450 unless noted.
+- **Share made (data):** as A, 3565554037 → Manage your order → Send tickets → Share → ticket 2 (TestB Probe) →
+  B's email → Share: snackbar "Tickets shared. We've let them know." Row (node 04, read-only, 12:32): `96977106…`,
+  E, P, created 2026-11-30 10:32:29 UTC, expires 2026-12-02 10:32:29, ticket 226299308. The owner sent its link
+  (`ff14031f…`) and the cancelled `a3571160…` share's link (`f1dbbfff…`).
+- **A's own header (3565554037):** order number text `[68,338][533,403]`, count "4" `[908,338][933,403]`, icon
+  `[938,333][1012,408]`.
+- **Owner notice (A, new link):** filled triangle `[472,1549][607,1685]` (135 = 48dp), title "This link is for someone
+  else" `[213,1696][867,1769]` (`04-owner-notice-before.png`).
+- **Inactive notice (A, cancelled link):** icon `[472,1493][607,1629]`, title "This link is no longer active"
+  `[220,1640][859,1713]` (`05-inactive-notice-before.png`).
+- **Guest (I2, I4):** page centred: title `[262,610][817,683]`, no picture, Sign in to accept `[45,1379][1035,1514]`,
+  Back to homepage `[45,1559][1035,1694]`. Sheet: `profile_3d` `[422,1545][658,1781]` (84dp), 11px (4dp) to the
+  regular two-line text `[45,1792][1035,1912]`, Sign in `[45,1980][1035,2115]` (`06-guest-before.png`).
+- **C (I3, I5):** sign-in from the sheet kept the process (pid 15010). Title "Tickets waiting for you"
+  `[273,610][807,683]`; "Almost there" sheet from y 1517, title `[388,1584][692,1657]`, no icon
+  (`08-c-page-before.png`). Sign out returned the page to guest.
+- **B (I2):** canAccept page, title "Tickets shared with you" `[262,610][817,683]`, centred (`10-b-page-before.png`).
+  Not accepted.
+- **R4 (B's Orders row of 5305818380):** order number `[68,937][533,993]`, pill `[68,1014][500,1093]` (21px under the
+  order number's bottom, not the plan's assumed 11.25: the text box carries extra line space), pill text
+  `[90,1025][477,1082]` (57px tall) (`11-b-orders-row-before.png`).
+- **R3 (B's Order Details of 5305818380):** pill one line: text `[90,418][477,468]`; count `[910,373][933,438]`,
+  centred on the two-line block (`12-b-details-before.png`). At `wm density 600` (force-stop and relaunch): still one
+  line, text `[120,524][633,590]`, count `[854,463][885,549]` (bottom 41px above the text's), row pill text
+  `[120,1331][633,1407]` (`14-…`, `15-…-d600-before.png`). **The wrap does not reproduce:** "Shared by George M." is
+  short; the line limit is grep-only. The count's misalignment does reproduce.
+
+## Phase 1 gates and review (2026-11-30)
+
+- Contract test written from the brief (byte-identical, `diff` clean): `Tests: 3 failed, 3 total` before Subagent 1;
+  `3 passed` after. Subagent 1's red proofs: title ternary (I2/I3), `lineHeight: 22` removed (I4), `icon={undefined}`
+  (I5), each `1 failed, 2 passed`, restored `3 passed`.
+- Blocks 1-4 (33 lines, `sh -e`): exit 0, and again after the comment fix below. `PLAN-share-tickets.md` lines 256-257,
+  259-260, 267, 284-286, 291, 297-298: all rc 0.
+- `code-reviewer`: no findings. Taken: `ShareInviteNotice`'s doc comment "A warning notice over Home" became "A warning
+  notice sheet" ("Almost there" now uses it over the accept page). Checked: HEAD's `AlmostThereSheet` (`BottomSheet`
+  `titleAlign="center" enableDynamicSizing`, Spacer 8, `sheetText` = normal `body2` `darkBlue[900]` centred, Spacer
+  24, `PrimaryButton`) equals `ShareInviteNotice` apart from the icon. Open, reported to the owner: the accept page
+  has no scroll; on a 360×640dp screen or a large font scale the buttons may leave the screen (not checked).
+
+## Phase 2 AFTER (Samsung RFGL517Q14Y, density 450, 2026-11-30)
+
+| Check | AFTER | Against BEFORE / target |
+| --- | --- | --- |
+| R4 (B's row) | pill `[68,1020][446,1085]`, text `[90,1031][423,1074]` (43px tall) | pill top +6 (2dp = 5.6); text 57 → 43 (15dp line), narrower |
+| R3 (B's Order Details) | pill `[68,407][500,479]`, one line; count `[910,410][933,475]`, icon `[938,405][1012,480]` | icon bottom 480 level with pill bottom 479 (BEFORE count centred, icon bottom 443) |
+| I2 (B) | picture `[422,530][658,767]`, title top 789 | 236×237 at 530/422; title 22 under; Back to homepage ends 1873 (nav bar 2205) |
+| I2, I4 (guest) | page as B; sheet picture `[405,1496][675,1766]`, heading `[45,1810][1035,1934]` extrabold, Sign in top 1980 | 270 at 405; gaps 44 and 46 (45 ±3) |
+| I3, I5 (C) | title "Tickets shared with you"; "Almost there" sheet from 1394 (BEFORE 1517); orange `#fcb041` ±16 outline x 503-576, y 1483-1552; inside white | triangle fits the 40dp box centred at 540; title 1585 |
+| I5 (A) | owner notice outline x 503-576, y 1595-1664, inside white (1182 orange px; BEFORE filled, 3986); inactive notice the same, y 1539-1608 | both via the owner's links |
+| R3 (A's 3565554037) | order number `[68,338][533,403]`, count `[908,338][933,403]` | identical to BEFORE |
+
+Not on the device: R3's "…" (no shared order with a name long enough, even at density 600: grep and jest only); iOS.
+
 ## Device facts used
 
 - Samsung `RFGL517Q14Y`: 1080px wide, 2.8125 px per dp; the status bar ends at y 100

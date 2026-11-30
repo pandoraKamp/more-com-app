@@ -157,3 +157,6 @@ Batch 4 shipped and device-checked (S6-S11, E1-E5, step 2 draws `HolderTag`); re
 
 ## 2026-11-30 — decision
 Batch 5 planned and approved; owner chose bottom alignment for shared orders' Order Details header only (R3); recorded that `orders_3d.png` is the prototype's tickets picture, account B's accepted shares of 5305818380 and the detached-worktree dry run (→ knowledge:patterns/design-source-precedence.md).
+
+## 2026-11-30 — verification
+Batch 5 shipped and device-checked (I2-I5, R3 count alignment, R4; R3's "…" not reproducible with "George M."); recorded the accept page's unchecked no-scroll risk on short screens (→ knowledge:concerns/share-invite-page-no-scroll.md).

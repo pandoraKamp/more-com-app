@@ -406,7 +406,7 @@ Moved to → knowledge:concerns/knowledge-page-refs-and-removal.md.
 ## Preview device run 2026 11 25
 <!-- meta: status=current confidence=verified scope=preview-device-run-2026-11-25 last-verified=2026-11-30 -->
 Seen on the Samsung `RFGL517Q14Y`, preview debug build of `c5a7c8d1`, 2026-11-25:
-8 sections; last added 2026-11-30.
+9 sections; last added 2026-11-30.
 Moved to → knowledge:concerns/preview-device-run-2026-11-25.md.
 
 ## toastConfig gate debt
@@ -498,3 +498,9 @@ Moved to → knowledge:concerns/prototype-reading.md.
 Planning dry runs on a src copy: @-aliases resolve to the repo, relative paths to the copy; mock by alias
 2 sections; last added 2026-11-30.
 Moved to → knowledge:concerns/probe-copy-alias-resolution.md.
+
+## Share invite page no scroll
+<!-- meta: status=current confidence=verified scope=share-invite-page-no-scroll last-verified=2026-11-30 -->
+Since batch 5 (`docs/plans/PLAN-preview-fixes-5-accept-screen.md`, I2) the share-invite accept page (`InvitePage`, `src/
+1 sections; last added 2026-11-30.
+Moved to → knowledge:concerns/share-invite-page-no-scroll.md.

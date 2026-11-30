@@ -1,6 +1,6 @@
 # Fix: preview-run batch 5, accept screen and Orders list (I2, I3, I4, I5, R3, R4)
 
-> status: approved 2026-11-30 — earlier review verdicts out of date; the folds' fix-checks of 2026-11-30 replaced a re-review
+> status: implemented 2026-11-30 — Phase 1 and Phase 2 done (results in `docs/plans/NOTES-preview-fixes-5-accept-screen.md`)
 > scope: confirmed 2026-11-30 — "Fix batch 5 of the preview-run issues (I2, I3, I4, I5, R3, R4) on release/1.6.0"
 > (owner's decisions in `docs/handoffs/2026-11-25-preview-run-fixes.md`, batch 5, and
 > `docs/knowledge/patterns/design-source-precedence.md`)
