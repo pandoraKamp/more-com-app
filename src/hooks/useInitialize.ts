@@ -2,7 +2,7 @@ import { useEffect, useCallback, useRef, useMemo, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import { checkNotifications } from 'react-native-permissions';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { getMessaging, getToken, onMessage } from '@react-native-firebase/messaging';
+import { getMessaging, getToken, onMessage, onTokenRefresh } from '@react-native-firebase/messaging';
 
 import { fetchCities, fetchUser, getFavourites, getUserCookie } from '@api';
 import { useAuthStore, useEventStore, useUserStore, useNotificationsStore } from '@store';
@@ -435,6 +435,57 @@ const useInitialize = () => {
     }
   }, [isAuthenticated, appUser?.id, visitorNotificationId, selectedCountry, guestLastMenuOpenedAt]);
 
+  // Ask FCM for the current token and replace the stored one if it rotated
+  // (reinstall/restore/OS update). The effect below re-registers it whenever fcmToken changes.
+  const syncFcmToken = useCallback(
+    async (refreshedToken?: string) => {
+      try {
+        const token = refreshedToken ?? (await getToken(getMessaging()));
+        const { fcmToken: storedToken, notificationId: currentNotificationId } = useNotificationsStore.getState();
+        if (!token || token === storedToken) {
+          return;
+        }
+        if (storedToken && currentNotificationId) {
+          deleteNotificationToken({ userId: currentNotificationId, fcmToken: storedToken });
+        }
+        setFcmToken(token);
+      } catch (error) {
+        // Firebase messaging may be unavailable (e.g. HMS-only devices)
+        console.warn('[FCM] Failed to sync token:', error);
+      }
+    },
+    [deleteNotificationToken, setFcmToken],
+  );
+
+  // Verify the token on cold start and listen for FCM rotations while the app is running
+  useEffect(() => {
+    if (!hasAcceptedNotifications) {
+      return;
+    }
+    let isMounted = true;
+    checkNotifications()
+      .then(({ status }) => {
+        if (isMounted && status === 'granted') {
+          syncFcmToken();
+        }
+      })
+      .catch(() => {});
+
+    let unsubscribe: (() => void) | undefined;
+    try {
+      unsubscribe = onTokenRefresh(getMessaging(), (token) => {
+        syncFcmToken(token);
+      });
+    } catch (error) {
+      console.warn('[FCM] Failed to subscribe to token refresh:', error);
+    }
+
+    return () => {
+      isMounted = false;
+      unsubscribe?.();
+    };
+  }, [hasAcceptedNotifications, syncFcmToken]);
+
   // Send FCM token to backend when available
   useEffect(() => {
     if (isAuthenticated && appUser?.id && fcmToken && selectedCountry && selectedLanguage) {
@@ -466,11 +517,10 @@ const useInitialize = () => {
       }
 
       // Only set up FCM token if user has accepted notifications in app AND system permission is granted
-      if (hasAcceptedNotifications && status === 'granted' && !fcmToken) {
-        // User returned from settings!
-        // Set up their fcm token
-        const token = await getToken(getMessaging());
-        setFcmToken(token);
+      if (hasAcceptedNotifications && status === 'granted') {
+        // User returned from settings, or the token may have rotated while backgrounded.
+        // Always ask FCM and replace the stored token if it changed
+        await syncFcmToken();
         return;
       }
 
@@ -492,7 +542,7 @@ const useInitialize = () => {
     return () => {
       subscription.remove();
     };
-  }, [hasAcceptedNotifications, fcmToken, notificationId]);
+  }, [hasAcceptedNotifications, fcmToken, notificationId, syncFcmToken]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', async (nextAppState) => {
