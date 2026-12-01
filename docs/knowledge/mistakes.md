@@ -52,3 +52,9 @@ Moved to → knowledge:mistakes/server-behaviour-graded-as-defect.md.
 Record lint baselines as one command over HEAD text at the real path, with the findings listed
 1 sections; last added 2026-11-26.
 Moved to → knowledge:mistakes/plan-baseline-miscount.md.
+
+## Sibling plan acceptance
+<!-- meta: status=current confidence=verified scope=sibling-plan-acceptance last-verified=2026-11-30 -->
+A new plan must grep sibling plans acceptance lines over every file it writes.
+1 sections; last added 2026-11-30.
+Moved to → knowledge:mistakes/sibling-plan-acceptance.md.

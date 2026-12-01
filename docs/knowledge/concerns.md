@@ -380,9 +380,9 @@ Android gesture handler only hit-tests ViewGroups that have a background; give t
 Moved to → knowledge:concerns/transparent-modal-tap-through.md.
 
 ## Order details stale writes
-<!-- meta: status=current confidence=verified scope=order-details-stale-writes last-verified=2026-11-24 -->
+<!-- meta: status=current confidence=verified scope=order-details-stale-writes last-verified=2026-11-30 -->
 In `src/screens/OrderDetails/OrderDetailsScreen.tsx`, the details, tickets, status and event-properties mutations drop a
-1 sections; last added 2026-11-24.
+2 sections; last added 2026-11-30.
 Moved to → knowledge:concerns/order-details-stale-writes.md.
 
 ## Orders tab reset replays share link
@@ -504,3 +504,9 @@ Moved to → knowledge:concerns/probe-copy-alias-resolution.md.
 Since batch 5 (`docs/plans/PLAN-preview-fixes-5-accept-screen.md`, I2) the share-invite accept page (`InvitePage`, `src/
 1 sections; last added 2026-11-30.
 Moved to → knowledge:concerns/share-invite-page-no-scroll.md.
+
+## Stale plan acceptance lines
+<!-- meta: status=current confidence=verified scope=stale-plan-acceptance-lines last-verified=2026-12-01 -->
+Acceptance lines of retired changes that were never marked superseded.
+6 sections; last added 2026-12-01.
+Moved to → knowledge:concerns/stale-plan-acceptance-lines.md.

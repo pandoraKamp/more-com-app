@@ -160,3 +160,12 @@ Batch 5 planned and approved; owner chose bottom alignment for shared orders' Or
 
 ## 2026-11-30 — verification
 Batch 5 shipped and device-checked (I2-I5, R3 count alignment, R4; R3's "…" not reproducible with "George M."); recorded the accept page's unchecked no-scroll risk on short screens (→ knowledge:concerns/share-invite-page-no-scroll.md).
+
+## 2026-11-30 — decision
+Owner superseded H9: recipients fill holder details through the share routes, the shared order reloads whole after a save, device data 3565554037 tickets 1, 3, 4 (→ knowledge:patterns/design-source-precedence.md#recipients-fill-holder-details-through-the-share-routes-h9-superseded).
+
+## 2026-11-30 — verification
+Pressure on PLAN-recipient-holder-details (two rounds, 25 folds, fix-check passed) recorded five sibling acceptance reds and the shared order's clear-before-guard store wipe, and corrected the batch 2 `:122` concern (→ knowledge:concerns/stale-plan-acceptance-lines.md).
+
+## 2026-12-01 — decision
+Owner approved PLAN-recipient-holder-details after its 2026-12-01 fold gave Subagent 1 `src/api/index.ts` to delete the dead `getTicketHolderForm`/`saveTicketHolder` re-exports; the sibling lines that fold surfaced are recorded (→ knowledge:concerns/stale-plan-acceptance-lines.md).
