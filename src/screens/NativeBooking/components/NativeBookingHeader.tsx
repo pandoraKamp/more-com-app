@@ -53,6 +53,8 @@ type Props = {
    * (it would add seats). An active pill can still be tapped to clear its filters.
    */
   findSeatsDisabled?: boolean;
+  /** The selection strands a seat (orphan-seat check): the back button can't be used. */
+  backDisabled?: boolean;
 };
 
 // Fallback so interpolations work even without snapAnim
@@ -63,6 +65,7 @@ const NativeBookingHeader: React.FC<Props> = ({
   date,
   eventTitle,
   onBack,
+  backDisabled = false,
   snapAnim,
   loading = false,
   onLayout,
@@ -208,7 +211,13 @@ const NativeBookingHeader: React.FC<Props> = ({
 
         {/* Left: back chevron + title */}
         <Animated.View style={[styles.left, { transform: [{ translateX: leftInsetX }] }]}>
-          <IconButton name={'chevron-left'} size={24} onPress={onBack} color={Theme.colors.darkBlue[900]} />
+          <IconButton
+            name={'chevron-left'}
+            size={24}
+            onPress={onBack}
+            disabled={backDisabled}
+            color={backDisabled ? Theme.colors.grey[600] : Theme.colors.darkBlue[900]}
+          />
           {loading && !solid ? (
             <View style={styles.skeletonTitleBlock}>
               <SkeletonContent

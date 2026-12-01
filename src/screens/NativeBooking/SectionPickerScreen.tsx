@@ -66,6 +66,8 @@ const SectionPickerScreen: React.FC<Props> = ({ route }) => {
   const { layout, rootBg, onRootLayout, onHeaderLayout } = useBookingScreenLayout();
   const currentOfferRef = useRef<SectionOffer | null>(null);
   const [sortByPrice, setSortByPrice] = useState(false);
+  // Reported by SectionPicker: a stranded seat disables the header's back button
+  const [hasOrphanSeats, setHasOrphanSeats] = useState(false);
   const campaigns = useEventDetailsStore((s) => s.campaigns);
   const couponSheetRef = useRef<CouponSheetRef>(null);
   const firstCampaign = campaigns[0] ?? null;
@@ -162,6 +164,7 @@ const SectionPickerScreen: React.FC<Props> = ({ route }) => {
         date={date}
         eventTitle={eventTitle}
         onBack={() => navigation.goBack()}
+        backDisabled={hasOrphanSeats}
         snapAnim={isNonNumbered || !date.hasNumberedSeats ? undefined : layout.headerSnapAnim}
         onLayout={onHeaderLayout}
         solid={isNonNumbered || !date.hasNumberedSeats}
@@ -210,6 +213,7 @@ const SectionPickerScreen: React.FC<Props> = ({ route }) => {
       ) : availability ? (
         <SectionPicker
           availability={availability}
+          onOrphanSeatsChange={setHasOrphanSeats}
           maxQuantity={maxQuantity}
           floorplan={floorplan}
           seatOverview={seatOverview}

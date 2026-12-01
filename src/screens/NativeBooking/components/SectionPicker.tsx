@@ -17,6 +17,7 @@ import { useDrawerSizing } from '../helpers/useDrawerSizing';
 import { useFlyToBag } from '../helpers/useFlyToBag';
 import { useResetZoomButton } from '../helpers/useResetZoomButton';
 import { useDelayedFlag } from '../helpers/useDelayedFlag';
+import { useBlockLeaveWithOrphans } from '../helpers/useBlockLeaveWithOrphans';
 
 import SnapDrawer from './SnapDrawer';
 import FloorplanView from './FloorplanView';
@@ -52,6 +53,8 @@ type Props = {
   reserving: boolean;
   initialSelectedOffer?: SectionOffer;
   onSelectedOfferChange?: (offer: SectionOffer | null) => void;
+  /** The selection strands a seat: the screen disables its header back button meanwhile. */
+  onOrphanSeatsChange?: (hasOrphanSeats: boolean) => void;
   /** When provided, overrides the back-pill press handler (label/icon still controlled by hasTwoLevelFloorplan) */
   onSectionsBack?: () => void;
   /** Floorplan venues: the cart spans sections and outlives this screen (see SharedCart). */
@@ -86,6 +89,7 @@ const SectionPicker: React.FC<Props> = ({
   reserving,
   initialSelectedOffer,
   onSelectedOfferChange,
+  onOrphanSeatsChange,
   onSectionsBack,
   sharedCart,
   maxQuantity,
@@ -125,6 +129,13 @@ const SectionPicker: React.FC<Props> = ({
     sharedCart,
     maxQuantity,
   });
+
+  // Like the Map pill: the screen can't be left while a seat is stranded
+  useBlockLeaveWithOrphans(state.hasOrphanSeats, state.showOrphanTooltip);
+  useEffect(() => {
+    onOrphanSeatsChange?.(state.hasOrphanSeats);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.hasOrphanSeats]);
   const { selectedOffer, isCartOpen, drawerHeightAnim } = state;
 
   const flyToBag = useFlyToBag();
@@ -344,6 +355,7 @@ const SectionPicker: React.FC<Props> = ({
               imageUrl={floorplan.imageUrl}
               imageSize={imageSize}
               selectedSectionCode={selectedOffer.section.sectionCode}
+              selectedZoneId={selectedOffer.zone.id}
               offers={floorplanOffers}
             />
           </FloatAboveDrawer>

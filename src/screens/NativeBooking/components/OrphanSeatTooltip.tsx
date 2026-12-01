@@ -53,6 +53,8 @@ const styles = StyleSheet.create({
   tooltip: {
     position: 'absolute',
     right: 16,
+    // Above the floating controls (FloatAboveDrawer uses zIndex 10/20), e.g. the floorplan thumbnail
+    zIndex: 30,
     maxWidth: 300,
     paddingHorizontal: 16,
     paddingVertical: 12,

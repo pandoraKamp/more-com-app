@@ -40,6 +40,7 @@ const SectionDetailView: React.FC = () => {
     handleCollapsedDetailLayout,
     setDetailNaturalH,
     flyToBag,
+    hasOrphanSeats,
   } = useBooking();
 
   const [showStepper, setShowStepper] = useState(false);
@@ -126,18 +127,23 @@ const SectionDetailView: React.FC = () => {
       <View style={[styles.detailContainer, { paddingBottom: cartSheetH + 16 }]} onLayout={handleLayout}>
         {hasTwoLevelFloorplan && hasMultipleZones ? (
           <TouchableOpacity
-            style={styles.pricezoneRow}
+            style={[styles.pricezoneRow, hasOrphanSeats && styles.pricezoneRowDisabled]}
             onPress={() => pricezoneSheetRef.current?.show()}
             activeOpacity={0.7}
+            // Like the Map pill: no switching zones while the selection leaves a seat empty
+            disabled={hasOrphanSeats}
+            accessibilityState={{ disabled: hasOrphanSeats }}
           >
             <View style={[styles.row, { flex: 1 }]}>
               <View style={[styles.detailZoneBar, { backgroundColor: offer.zone.colorHex }]} />
               <Spacer spacing={10} horizontal />
-              <Text style={styles.detailZoneName}>{offer.zone.name}</Text>
+              <Text style={[styles.detailZoneName, hasOrphanSeats && styles.textDisabled]}>{offer.zone.name}</Text>
               <Spacer spacing={10} horizontal />
-              <Text style={styles.detailZonePrice}>{offer.zone.priceRange}</Text>
+              <Text style={[styles.detailZonePrice, hasOrphanSeats && styles.textDisabled]}>
+                {offer.zone.priceRange}
+              </Text>
             </View>
-            <MoreIcons name="chevron-down" size={24} color={Theme.colors.darkBlue[900]} />
+            <MoreIcons name="chevron-down" size={24} color={hasOrphanSeats ? TEXT_DISABLED : TEXT_PRIMARY} />
           </TouchableOpacity>
         ) : (
           <View style={styles.detailHeader}>
@@ -215,6 +221,7 @@ const SectionDetailView: React.FC = () => {
 
 const PURPLE = Theme.colors.purple[500];
 const TEXT_PRIMARY = Theme.colors.darkBlue[900];
+const TEXT_DISABLED = Theme.colors.grey[600];
 
 const styles = StyleSheet.create({
   detailContainer: { paddingHorizontal: 16 },
@@ -238,6 +245,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
+  // Same greyed-out look as the disabled Map pill (SectionsBackPill)
+  pricezoneRowDisabled: {
+    backgroundColor: Theme.colors.grey[300],
+    borderColor: Theme.colors.grey[300],
+  },
+  textDisabled: { color: TEXT_DISABLED },
   pricezoneRow: {
     flexDirection: 'row',
     alignItems: 'center',
