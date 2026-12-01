@@ -145,9 +145,9 @@ const styles = StyleSheet.create({
   simpleContainer: {
     paddingHorizontal: 16,
     paddingTop: 16,
-    paddingBottom: 16,
     borderTopWidth: 1,
     borderTopColor: Theme.colors.grey[600],
+    paddingBottom: Platform.OS === 'ios' ? 48 : 32,
   },
   price: {
     color: Theme.colors.darkBlue[900],

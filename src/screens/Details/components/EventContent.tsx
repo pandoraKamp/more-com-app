@@ -41,6 +41,7 @@ const EventContent: React.FC<Props> = ({ content, light = false, onTitleLayout }
   const additionalInfo = useEventDetailsStore((state) => state.content?.additionalText);
   const artists = useEventDetailsStore((state) => state.artists);
   const hasPhotos = useEventDetailsStore((state) => (state.media?.images?.length ?? 0) > 0);
+  const isStreaming = useEventDetailsStore((state) => state.content?.isStreaming);
 
   const description = content?.description ?? '';
   // Cast sits directly above the event info rows: their top divider closes the cast row,
@@ -49,6 +50,8 @@ const EventContent: React.FC<Props> = ({ content, light = false, onTitleLayout }
   const rowColor = light ? 'white' : undefined;
   const eventLocation = content?.multipleVenues
     ? t('Multiple Venues')
+    : isStreaming
+    ? `${content?.playVenue ?? 'Online'}`
     : `${content?.playVenue ?? ''}, ${content?.venueAddress ? `${content.venueAddress}, ` : ''}${
         content?.venueCity ?? ''
       }`;
