@@ -1,6 +1,6 @@
 # Feature: share recipients fill ticket holder details on a shared order
 
-> status: approved 2026-12-01 — earlier review verdicts out of date; the fix-checks of 2026-11-30 and 2026-12-01 replaced a re-review
+> status: implemented 2026-12-02 — device legs D1-D5 passed (notes, "Phase 1 and Phase 2 results")
 > scope: confirmed 2026-11-30 — "Recipients should be able to fill ticket holder details too after purchase."
 > (answers 2026-11-30, in `docs/knowledge/patterns/design-source-precedence.md`: scope as described, replacing your
 > 2026-11-25 ruling H9 that recipients keep the lock; whole-order reload; device data 3565554037 tickets 1, 3, 4)

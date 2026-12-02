@@ -304,7 +304,100 @@ test("the owner's order reads and saves through its contentId", async () => {
 
 ## Phase 1 and Phase 2 results
 
-(Filled in during implementation.)
+### Phase 1 (2026-12-02)
+
+- **Step 2, data check:** the prod-incident helper call (both queries, PowerShell) was refused by the permission
+  classifier again ("Unauthorized Access"). Per step 2, no device or Chrome step ran; the owner is asked. Owner,
+  2026-12-02: "Run any check you want against the production db". Re-run 15:03 (azvinevisql04): 226299306 1,
+  226299307 1, 226299308 0, 226299309 1 — tickets 1, 3, 4 pending, ticket 2 filled, as expected. Live shares: `195F7768`
+  E P expires 2026-12-02 07:37:43 (226299307, ticket 3) and `96977106` E P expires 10:32:29 (226299308): both still
+  `P` but past expiry.
+- **Share expiry:** ticket 3's share `195f7768…` expired 2026-12-02 07:37 UTC; at 10:10 UTC it is past, so per
+  `## Risks` A re-shares ticket 3 to B before the BEFORE step.
+- **Re-share of ticket 3** (Chrome, A, owner signed in, 15:11 local): Order Details 3565554037 → Manage your order →
+  Send tickets → Share → ticket 3/4 → email to B → "Tickets shared. We've let them know."; ticket 3 shows "Shared, not
+  accepted yet". Row: `D35E180B` E P, created 2026-12-02 13:11:58, expires 2026-12-04 13:11:58 UTC, 226299307. The
+  expired `195F7768` and `96977106` no longer read `A`/`P` (A and P only listed the new row).
+- **Step 3, BEFORE** (HEAD code: the 11 changed source files stashed, backed up and hashed first; Metro; phone signed
+  out of A, owner signed B "George2" in): the `D35E180B` link opened "Tickets shared with you", Accept → shared order
+  3565554037 "Tickets (1/1)", "Holder details needed", lock box "Available once the holder details are filled in.",
+  no "Fill in details" and no "Your tickets are almost ready" (`rg` on the dump: rc 1).
+  `build/recipient-holder/01-before-b-ticket3.{png,xml}`.
+- **Restore:** `git stash pop` brought back the right content, but `core.autocrlf=true` rewrote the 8 LF files as CRLF
+  (8 of 11 hashes failed, all `same` with CR stripped); the backed-up bytes were copied back and all 11 hashes then
+  matched.
+
+### Phase 2 (2026-12-02, Samsung `RFGL517Q14Y`, Metro, new code)
+
+- **D1 PASS** (B): Orders → 3565554037 "Shared by George M." shows "Your tickets are almost ready" and ticket 3's "Fill
+  in details"; the sheet "Ticket information" loads Όνομα, Επίθετο, a checkbox and Email*; Save empty → "This field is
+  required." under Email*; Save with `RecipientB` `Probe`, B's email, checkbox ticked → "Details saved. Your ticket is
+  ready.", the order reloads: "Full name RecipientB Probe", the ticket code 7924206617, no banner, no "Holder details
+  needed". Production 15:22: 226299307 `noHolder` 0; `D35E180B` now `A`. `build/recipient-holder/d1-*.{png,xml}`.
+- **D3 setup** (Chrome, A): A's Send tickets list showed ticket 3 "Shared with George2 M.", "RecipientB Probe";
+  ticket 4 shared by email to B → "Shared, not accepted yet"; row `6D44FD95` E P, 226299309, expires 2026-12-04
+  13:22:15 UTC.
+- **D3 PASS** (31003): B accepted the `6D44FD95` link (order now "2" tickets, banner back), swiped to "Tickets (2/2)",
+  "Fill in details", entered B's values without saving. In Chrome, A opened ticket 4's "Fill in details" drawer and
+  saved `OwnerA` `Probe`, A's account email (read from A's My Account, not B's), checkbox ticked → ticket 4 "OwnerA
+  Probe" with a QR. (`form_input` set only the first controlled input; the other two were clicked and typed.) After
+  `adb logcat -c`, B tapped Save: the sheet closed, no "Details saved" snackbar, the order reloaded: "Tickets (2/2)",
+  "Full name OwnerA Probe", code 3218258609, no banner. `ReactNativeJS`: `ticket_share_failed { status: 422,
+  error_code: null }` then `ticket_holder_save_failed { status: '422', errorCode: '31003' }`; `RecipientB` 0 lines.
+  `build/recipient-holder/d3-*`.
+- **D4 setup** (Chrome, A): ticket 1 shared by email to B → "Tickets shared. We've let them know.", "Shared, not
+  accepted yet".
+- **D4 PASS** (32001): B accepted the link (order "3" tickets, "Tickets (1/3)" ticket 1 "Holder details needed"),
+  opened ticket 1's sheet and entered the values. In Chrome, A: Send tickets → Share → ticket 1's "Cancel share" →
+  in-page "Yes, cancel" → "Share cancelled.". After `adb logcat -c`, B tapped Save: the sheet closed, no snackbar, the
+  order reloaded with "2" tickets, "Tickets (1/2)" ticket 3 "RecipientB Probe", no ticket 1, no banner.
+  `ReactNativeJS`: `ticket_share_failed { status: 403, error_code: 32001 }` then `ticket_holder_save_failed { status:
+  '403', errorCode: '32001' }`; `RecipientB` 0 lines. Production 15:35: 226299306 `noHolder` 1, 226299307/308/309 0;
+  shares `D35E180B` A (ticket 3), `6D44FD95` A (ticket 4), `9DE75AAD` C closed 13:35:08 UTC (ticket 1).
+  `build/recipient-holder/d4-*`.
+- **Account switch:** B signed out in the app; the owner signed A in. (A stray tap: the Profile tab's coordinates hit
+  the Shared Order screen's "Add event to Calendar"; the calendar permission was answered "Don't allow", nothing
+  changed. Recorded in `mistakes/device-tap-coordinates.md`.)
+- **D2 PASS** (A): Orders → 3565554037 (the `/en/order-details/…` link does not resolve to the app,
+  `concerns/web-well-known-deeplink-files.md`) → "Tickets (3/4)", "Shared with George2 M.", "Full name RecipientB
+  Probe", code 7924206617. `build/recipient-holder/d2-*`.
+- **D5 PASS** (A): the same order shows "Your tickets are almost ready" and ticket 1's "Fill in details"; after `adb
+  logcat -c`, the sheet loaded "Ticket information", Όνομα, Επίθετο, Email*; no `ticket_holder_load_failed` or
+  `ticket_share_failed`. Closed with hardware Back without saving (Back also popped Order Details: the known X2
+  behaviour, `concerns/preview-device-run-2026-11-25.md`). Production 15:43: 226299306 `noHolder` 1, the other three
+  0. `build/recipient-holder/d5-*`.
+- **Wiring re-run:** the 11 source files still match their pre-stash hashes (unchanged since the confirming review);
+  blocks 3-4 all 15 lines rc 0.
+- **Knowledge:** corrected in place: `patterns/ticket-holder-after-purchase.md` (both sections),
+  `patterns/share-tickets-client.md` "Share API client bypasses httpClient" (line refs re-read),
+  `concerns/order-details-size.md` (84 lines, and its description), `concerns/stale-plan-acceptance-lines.md` (`:137`
+  resolved). Added: `concerns/kiosk-test-data.md` (only ticket 1 pending), `concerns/git-autocrlf-stash.md`,
+  `concerns/web-well-known-deeplink-files.md` (`/en/order-details/`), `mistakes/device-tap-coordinates.md`; one
+  `log.md` verification entry. Steps 4-7 do not depend on production data and
+  ran first.
+- **Step 4, contract tests red** (HEAD code, tests added): `Tests: 8 failed, 27 passed, 35 total`, `Test Suites: 3
+  failed`, `holderRoute.test.ts` "Cannot find module '../src/screens/OrderDetails/holder/holderRoute'". Block 3 lines
+  1-9 rc 1 each; block 3 line 10 rc 0; block 4 lines 1-3 rc 1 each; block 4 line 4 rc 0; block 4 line 5 without
+  `src/mappings/getTicketHolder.ts` rc 0. All as the Baseline.
+- **Step 5, Subagent 1:** contract run `Tests: 37 passed, 37 total`; Red proof for all five mutations (each 1 failed,
+  36 passed; 37/37 after revert); `ticketShares.ts` 230 lines, `useTicketHolderForm.ts` 305.
+- **Step 6, sibling lines:** the four replacements pass (`holder-jest.txt` `Tests: 35 passed, 35 total`,
+  `share-jest.txt` `Tests: 72 passed, 72 total`, both `saveHolder\(` greps rc 0). Every "keep" check rc 0 (the
+  tsc-filter lines run after their block's `T=` and tsc lines, `PLAN-ticket-holder-after-purchase.md:284` included);
+  `PLAN-preview-fixes-2-sheets.md` amendments 158 and 160 rc 0. Red as at HEAD and expected:
+  `PLAN-share-tickets.md:231`, `PLAN-ticket-holder-after-purchase.md:122`, `PLAN-preview-fixes-2-sheets.md:110`,
+  `:119`, `:122`, `PLAN-vending-order-link.md:126` (line numbers after the inserts).
+- **Step 7, gate (first pass):** blocks 1-4, all 21 lines rc 0. Suite `true`, 28 suites, 149/149. tsc 544 `error TS`
+  lines, 509 under `src/`|`__tests__/`, none in the 16 files. Sizes: `TicketHolderSheet.tsx` 261,
+  `TicketCarousel.tsx` 124, `SharedOrderScreen.tsx` 142.
+- **Review** (`code-reviewer`): one minor finding, F1: a second comment line above `banner` in `TicketCarousel.tsx`
+  (the brief's parenthetical note copied as comment text) made the component 85 lines against the plan's 84. Fixed by
+  deleting the line: component `:34-117`, 84 lines; file 123. The review's open point, whether the owner's log
+  parameters are unchanged, settled by `git show HEAD:src/api/ticketHolder.ts`: `logHolderFailure`'s object is
+  identical to `holderFailureParams`. Two non-blocking suggestions (the `errorBody` and provider doc comments) not
+  taken: both comments are as the brief prescribed.
+- **Gate after the fix:** blocks 1-4 all 21 lines rc 0; step 6's lines as in the first pass.
+- **Confirming review** (`code-reviewer`): F1 resolved, no findings. Phase 1 code is final; nothing edited after it.
 
 ## Open review findings
 
