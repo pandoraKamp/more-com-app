@@ -169,3 +169,6 @@ Pressure on PLAN-recipient-holder-details (two rounds, 25 folds, fix-check passe
 
 ## 2026-12-01 — decision
 Owner approved PLAN-recipient-holder-details after its 2026-12-01 fold gave Subagent 1 `src/api/index.ts` to delete the dead `getTicketHolderForm`/`saveTicketHolder` re-exports; the sibling lines that fold surfaced are recorded (→ knowledge:concerns/stale-plan-acceptance-lines.md).
+
+## 2026-12-02 — verification
+PLAN-recipient-holder-details implemented and device-verified (BEFORE plus D1-D5 on the Samsung, 31003 and 32001 close-and-reload, no holder value logged); holder and share-client pages corrected (→ knowledge:patterns/ticket-holder-after-purchase.md#share-tickets-merge-seam-d16).

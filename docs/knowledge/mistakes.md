@@ -58,3 +58,9 @@ Moved to → knowledge:mistakes/plan-baseline-miscount.md.
 A new plan must grep sibling plans acceptance lines over every file it writes.
 1 sections; last added 2026-11-30.
 Moved to → knowledge:mistakes/sibling-plan-acceptance.md.
+
+## Device tap coordinates
+<!-- meta: status=current confidence=verified scope=device-tap-coordinates last-verified=2026-12-02 -->
+Reused screen coordinates on adb device runs hit the wrong control; tap only nodes from the current dump.
+1 sections; last added 2026-12-02.
+Moved to → knowledge:mistakes/device-tap-coordinates.md.

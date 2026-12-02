@@ -182,9 +182,9 @@ Observed on a Samsung SM-A165F (Android 16), debug build served by Metro, 2026-1
 Moved to → knowledge:concerns/signed-in-cold-start-drops-deep-links.md.
 
 ## Web well known deeplink files
-<!-- meta: status=current confidence=verified scope=web-well-known-deeplink-files last-verified=2026-11-23 -->
+<!-- meta: status=current confidence=verified scope=web-well-known-deeplink-files last-verified=2026-12-02 -->
 iOS AASA now includes link-order (2026-11-05) but not order-details; bare more.com and preview.more.com fail verification. Web team owns both files.
-2 sections; last added 2026-11-23.
+3 sections; last added 2026-12-02.
 Moved to → knowledge:concerns/web-well-known-deeplink-files.md.
 
 ## Android push cold start link unverified
@@ -476,9 +476,9 @@ When the ticket carousel remounts on a refetch, and why a start index must be re
 Moved to → knowledge:concerns/ticket-carousel-remount.md.
 
 ## Kiosk Test data
-<!-- meta: status=current confidence=verified scope=kiosk-test-data last-verified=2026-11-30 -->
+<!-- meta: status=current confidence=verified scope=kiosk-test-data last-verified=2026-12-02 -->
 Where Kiosk Test holder rows live, how to find pending tickets, and preview Teller holder-tab failures.
-4 sections; last added 2026-11-30.
+5 sections; last added 2026-12-02.
 Moved to → knowledge:concerns/kiosk-test-data.md.
 
 ## CustomField Android cursor
@@ -510,3 +510,9 @@ Moved to → knowledge:concerns/share-invite-page-no-scroll.md.
 Acceptance lines of retired changes that were never marked superseded.
 6 sections; last added 2026-12-01.
 Moved to → knowledge:concerns/stale-plan-acceptance-lines.md.
+
+## Git autocrlf and stash
+<!-- meta: status=current confidence=verified scope=git-autocrlf-stash last-verified=2026-12-02 -->
+core.autocrlf=true rewrites LF working files as CRLF on stash pop; hash and back up before stashing.
+1 sections; last added 2026-12-02.
+Moved to → knowledge:concerns/git-autocrlf-stash.md.
