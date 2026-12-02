@@ -9,6 +9,7 @@ import DetailsScaffold from '../components/DetailsScaffold';
 import LoginPrompt from '@screens/Home/LoginPrompt';
 import ArtistDetailsSkeleton from './ArtistDetailsSkeleton';
 import ArtistDetailsInfo from './ArtistDetailsInfo';
+import Spacer from '@components/Spacer';
 
 const BANNER_BELOW_FOLLOW_BUTTON = 50;
 
@@ -46,6 +47,7 @@ const ArtistView: React.FC<Props> = ({ artistNodeId }) => {
             onProfileHeaderHeight={setProfileHeaderHeight}
           />
         ) : null}
+        <Spacer spacing={64}/>
       </DetailsScaffold>
       <LoginPrompt ref={loginRef} onDismiss={() => loginRef.current?.hide()} />
     </>

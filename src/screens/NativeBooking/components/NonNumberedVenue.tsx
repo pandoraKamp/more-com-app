@@ -1,17 +1,16 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, FlatList, StyleSheet, Animated, Easing } from 'react-native';
+import { View, Text, FlatList, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useT } from '@transifex/react';
-import FastImage from 'react-native-fast-image';
 
 import { hasFewSeatsLeft } from '../helpers/lowAvailability';
 
 import CartBottomSheet from './CartBottomSheet';
 import NonNumberedCartSheet from './NonNumberedCartSheet';
+import FloorplanMap from './FloorplanMap';
 import Spacer from '@components/Spacer';
 import Stepper from '@components/Stepper';
 import Divider from '@components/Divider';
-import { IconButton } from '@components/buttons';
 
 import { Theme } from '@theme';
 import type { EventAvailability, SectionOffer } from '../../../types/ticketing';
@@ -169,9 +168,7 @@ const NonNumberedVenue: React.FC<Props> = ({
 }) => {
   const t = useT();
   const insets = useSafeAreaInsets();
-  const [mapOpen, setMapOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [floorplanAspectRatio, setFloorplanAspectRatio] = useState(16 / 9);
   const groups = useMemo(() => groupByZone(offers), [offers]);
   const totalQty = useMemo(() => Object.values(quantities).reduce((s, v) => s + v, 0), [quantities]);
   // Tickets picked per seat pool: all discount rows of a zone draw from the same seats
@@ -204,12 +201,6 @@ const NonNumberedVenue: React.FC<Props> = ({
   const [barY, setBarY] = useState<number | undefined>(undefined);
   const cartSheetH = rootH != null && barY != null ? rootH - barY : 78 + insets.bottom;
 
-  const toggleMap = () => {
-    setMapOpen(!mapOpen);
-  };
-
-  const headerBottomRadius = mapOpen ? 0 : 8;
-
   const renderGroup = ({ item: group }: { item: ZoneGroup }) => (
     <View style={styles.zoneCard}>
       <ZoneHeader group={group} />
@@ -235,37 +226,11 @@ const NonNumberedVenue: React.FC<Props> = ({
     <View style={styles.root} onLayout={(e) => setRootH(e.nativeEvent.layout.height)}>
       <Text style={styles.header}>{t('Choose tickets')}</Text>
       <Spacer spacing={16} />
-      {floorplanImageUrl ? (
-        <View style={styles.mapContainer}>
-          <View
-            style={[
-              styles.imageHeader,
-              { borderBottomLeftRadius: headerBottomRadius, borderBottomRightRadius: headerBottomRadius },
-            ]}
-          >
-            <Text style={styles.mapHeader}>{t('Map')}</Text>
-            <IconButton name={mapOpen ? 'eyeOff' : 'eyeOn'} size={24} onPress={toggleMap} />
-          </View>
-          {mapOpen ? (
-            <View style={styles.floorplanImageWrapper}>
-              <FastImage
-                source={{ uri: floorplanImageUrl }}
-                style={[styles.floorplanImage, { aspectRatio: floorplanAspectRatio }]}
-                resizeMode="contain"
-                onLoad={(e) => {
-                  const { width, height } = e.nativeEvent;
-                  if (width > 0 && height > 0) setFloorplanAspectRatio(width / height);
-                }}
-              />
-            </View>
-          ) : null}
-          <Spacer spacing={16} />
-        </View>
-      ) : null}
       <FlatList
         data={groups}
         keyExtractor={(g) => String(g.zoneId)}
         renderItem={renderGroup}
+        ListHeaderComponent={floorplanImageUrl ? <FloorplanMap imageUrl={floorplanImageUrl} /> : null}
         contentContainerStyle={styles.scrollView}
         showsVerticalScrollIndicator={false}
       />
@@ -313,33 +278,6 @@ const styles = StyleSheet.create({
   scrollView: {
     paddingHorizontal: 16,
   },
-  mapContainer: {
-    marginHorizontal: 20,
-  },
-  imageHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    borderColor: BORDER,
-    borderWidth: 1,
-    borderTopLeftRadius: 8,
-    borderTopRightRadius: 8,
-  },
-  floorplanImageWrapper: {
-    borderBottomLeftRadius: 8,
-    borderBottomRightRadius: 8,
-    overflow: 'hidden',
-    borderColor: BORDER,
-    borderTopWidth: 0,
-    borderBottomWidth: 1,
-    borderRightWidth: 1,
-    borderLeftWidth: 1,
-  },
-  floorplanImage: {
-    width: '100%',
-  },
   indicator: { height: 28, width: 6, borderRadius: 3 },
   zoneCard: {
     borderRadius: 12,
@@ -370,11 +308,6 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.overline,
     fontFamily: Theme.fonts.fontFamily.semibold,
     color: Theme.colors.white,
-  },
-  mapHeader: {
-    fontSize: Theme.fonts.fontSize.body2,
-    fontFamily: Theme.fonts.fontFamily.semibold,
-    color: Theme.colors.darkBlue[900],
   },
   offerRowContainer: {
     paddingTop: 16,
