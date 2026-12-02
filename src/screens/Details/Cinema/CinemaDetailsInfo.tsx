@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useT } from '@transifex/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,6 +15,13 @@ import MapSection from '../components/MapSection';
 import YoutubeTrailerBanner from './YoutubeTrailerBanner';
 import CinemaBannerInfo from './CinemaBannerInfo';
 import CinemaCastSection from './CinemaCastSection';
+
+const escapeHtml = (value: string) =>
+  value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** "<semibold label> value" as an HTML fragment for the summary (`semibold` class is defined in HTMLText). */
+const creditLine = (label: string, value: string) =>
+  `<span class="semibold">${escapeHtml(label)}</span> ${escapeHtml(value)}`;
 
 type Props = {
   content: MappedEventContent | null;
@@ -40,7 +47,19 @@ const CinemaDetailsInfo: React.FC<Props> = ({
   const { top } = useSafeAreaInsets();
   const venueLatitude = useEventDetailsStore((state) => state.venueLatitude);
   const venueLongitude = useEventDetailsStore((state) => state.venueLongitude);
+  const director = useEventDetailsStore((state) => state.content?.movie?.director);
+  const writer = useEventDetailsStore((state) => state.content?.movie?.writer);
   const contentTop = top + 60;
+
+  // Director / Writer on their own lines under the summary, with semibold labels
+  const summary = useMemo(() => {
+    if (!content?.description) return null;
+    const credits = [
+      director ? creditLine(t('Director:'), director) : null,
+      writer ? creditLine(t('Writer:'), writer) : null,
+    ].filter(Boolean);
+    return credits.length ? `${content.description}<p>${credits.join('<br/>')}</p>` : content.description;
+  }, [content?.description, director, writer, t]);
 
   return (
     <>
@@ -55,7 +74,7 @@ const CinemaDetailsInfo: React.FC<Props> = ({
           <CinemaBannerInfo content={content} duration={duration} trailerUrl={trailerUrl} />
         </View>
 
-        {content?.description ? <DescriptionSection description={content.description} title={t('Summary')} /> : null}
+        {summary ? <DescriptionSection description={summary} title={t('Summary')} /> : null}
         <CinemaCastSection />
         <MediaSection />
         <AdditionalInfoSection />

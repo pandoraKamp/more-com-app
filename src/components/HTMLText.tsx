@@ -44,6 +44,9 @@ const HTMLText = ({ html, baseStyle, tagsStyles, domVisitors, defaultTextProps }
         hr: { backgroundColor: Theme.colors.grey[600], height: 0.5, marginVertical: 24 },
         ...tagsStyles,
       }}
+      // Inline `style` attributes and <b>/<strong> defaults don't apply (React 19 drops RenderHTML's
+      // defaultProps, so CSS inline processing and user-agent styles are off) — style via classes.
+      classesStyles={{ semibold: { fontFamily: Theme.fonts.fontFamily.semibold } }}
       systemFonts={[Theme.fonts.fontFamily.normal, Theme.fonts.fontFamily.semibold]}
     />
   );
