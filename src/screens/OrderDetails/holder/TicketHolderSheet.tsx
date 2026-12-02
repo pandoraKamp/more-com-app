@@ -21,6 +21,7 @@ import TicketFormField from '../../Reservation/TicketFormField';
 import { CERT_NUMBER_MAP } from '../../Reservation/nationalityCertOrder';
 import type { TicketPersonFormField } from '../../../types/reservation';
 import type { HolderValues } from './holderValidation';
+import type { HolderRoute } from './holderRoute';
 import { useTicketHolderForm } from './useTicketHolderForm';
 import { useDismissOnBlur } from '../hooks/useDismissOnBlur';
 
@@ -170,7 +171,7 @@ const useHolderSheetFooter = ({ loading, loadFailed, saving, save }: FooterState
 };
 
 type TicketHolderSheetProps = {
-  contentId: string;
+  route: HolderRoute;
   ticketId: number;
   /** Called after a save, or when the ticket turns out to be no longer fillable; the sheet dismisses itself. */
   onDone: () => void;
@@ -179,7 +180,7 @@ type TicketHolderSheetProps = {
 };
 
 /** "Ticket information" sheet: loads, validates and saves the holder details of one pending ticket. */
-const TicketHolderSheet = ({ contentId, ticketId, onDone, onDismiss }: TicketHolderSheetProps) => {
+const TicketHolderSheet = ({ route, ticketId, onDone, onDismiss }: TicketHolderSheetProps) => {
   const modalRef = useRef<BottomSheetModalMethods>(null);
   useDismissOnBlur(modalRef, true);
   const { height: screenHeight } = useWindowDimensions();
@@ -190,7 +191,7 @@ const TicketHolderSheet = ({ contentId, ticketId, onDone, onDismiss }: TicketHol
     modalRef.current?.dismiss();
     onDone();
   }, [onDone]);
-  const { saving, save, ...holder } = useTicketHolderForm({ contentId, ticketId, onDone: handleDone });
+  const { saving, save, ...holder } = useTicketHolderForm({ route, ticketId, onDone: handleDone });
   const renderFooter = useHolderSheetFooter({ loading: holder.loading, loadFailed: holder.loadFailed, saving, save });
 
   // The provider mounts the sheet only while a ticket is targeted, so it presents itself on mount.

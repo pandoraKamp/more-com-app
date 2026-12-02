@@ -28,7 +28,6 @@ import {
   deleteFavouriteArtist,
 } from './favourites';
 import { getReservation, finalizeReservation, getCountryCodes, getGsisCompany, deleteReservation } from './reservation';
-import { getTicketHolderForm, saveTicketHolder } from './ticketHolder';
 import {
   ShareApiError,
   getShareStatus,
@@ -87,8 +86,6 @@ export {
   getCountryCodes,
   getGsisCompany,
   deleteReservation,
-  getTicketHolderForm,
-  saveTicketHolder,
   ShareApiError,
   getShareStatus,
   createEmailShare,

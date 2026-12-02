@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import { Platform, RefreshControl, ScrollView, StyleSheet } from 'react-native';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -87,6 +87,11 @@ const SharedOrderScreen = () => {
 
   useHiddenTabBar(navigation, route.key);
   const { sharedBy, isLoading, hasLoaded, failure, load } = useSharedOrderLoad(shareId, navigation);
+  // A holder save can land after this screen was left: `load` clears the order store before its own guard, so reload
+  // only while this order is focused (a later focus reloads it anyway).
+  const reloadIfFocused = useCallback(() => {
+    if (navigation.isFocused()) load();
+  }, [navigation, load]);
 
   useAcceptedToast(hasLoaded, justAccepted, navigation);
 
@@ -111,7 +116,7 @@ const SharedOrderScreen = () => {
             <OrderDetails isLoading={isLoading} />
             <Spacer spacing={24} />
             <DelayedTicketDeliveryWarning isLoading={isLoading} />
-            <TicketCarousel tickets={orderTickets || []} isLoading={isLoading} />
+            <TicketCarousel tickets={orderTickets || []} isLoading={isLoading} onHolderSaved={reloadIfFocused} />
             {showCalendarButton ? (
               <>
                 <Spacer spacing={24} />

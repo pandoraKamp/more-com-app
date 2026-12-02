@@ -12,8 +12,7 @@ import { OrderTicket } from '../../../types/orderDetails';
 
 /**
  * Replaces the barcode area of a ticket whose holder details are still missing: the prototype's bordered lock box with
- * "Fill in details" inside (owner, 2026-11-25). A
- * recipient's shared order mounts no holder sheet, so it shows the lock without "Fill in details" (D16).
+ * "Fill in details" inside (owner, 2026-11-25), for the owner and a share recipient alike (rule 18, owner 2026-11-30).
  */
 const HolderLockedBox = ({ ticket }: { ticket: OrderTicket }) => {
   const t = useT();

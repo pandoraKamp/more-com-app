@@ -113,7 +113,8 @@ one confirming review after fixes, and the device checks. No test renders a scre
 Blocks 1-4, and blocks 5 (wiring) and 6 (format) in Phase 2 step 1, pass at the end of Phase 1; A1-A4 are manual.
 ```sh
 rc=0; node_modules/.bin/jest __tests__/mapOrderDetails.test.ts __tests__/mapReservation.test.ts __tests__/holderPending.test.ts __tests__/holderValidation.test.ts __tests__/reservationPayload.test.ts __tests__/nationalityCertOrder.test.ts > "${TMPDIR:-/tmp}/holder-jest.txt" 2>&1 || rc=$?; test "$rc" -eq 0
-rg -q "Tests:\s+33 passed, 33 total" "${TMPDIR:-/tmp}/holder-jest.txt"
+# superseded by PLAN-recipient-holder-details: rg -q "Tests:\s+33 passed, 33 total" "${TMPDIR:-/tmp}/holder-jest.txt"
+rg -q "Tests:\s+35 passed, 35 total" "${TMPDIR:-/tmp}/holder-jest.txt"
 ```
 ```sh
 T=$(mktemp "${TMPDIR:-/tmp}/holder-tsc.XXXXXX") && [ -n "$T" ] || exit 1
@@ -137,7 +138,8 @@ rg -q "onHolderSaved=\{refetchAll\}" src/screens/OrderDetails/OrderDetailsScreen
 rg -q "hasHolderPending\(" src/screens/OrderDetails/ExportTickets.tsx
 rg -q "hasHolderPending\(" src/screens/OrderDetails/Billing.tsx
 rg -q "hasHolderPending\(" src/screens/OrderDetails/hooks/useOrderPolling.ts
-rg -q "saveTicketHolder\(" src/screens/OrderDetails/holder/useTicketHolderForm.ts
+# superseded by PLAN-recipient-holder-details: rg -q "saveTicketHolder\(" src/screens/OrderDetails/holder/useTicketHolderForm.ts
+rg -q "saveHolder\(" src/screens/OrderDetails/holder/useTicketHolderForm.ts
 rg -q "holderDetailsMissing:" src/mappings/getOrderDetails.ts
 rg -q "ticketPersonAfterPurchase:" src/mappings/getReservation.ts
 test -s assets/images/holder_lock.svg
@@ -323,7 +325,8 @@ repo's `@types/react` 19 has no global `JSX` namespace, and a bare `JSX.Element`
    rg -q "isHolderPending\(" src/screens/OrderDetails/TicketDetails.tsx
    # superseded by PLAN-preview-fixes-3-ticket-card: rg -q "isHolderPending\(" src/screens/OrderDetails/TicketTitle.tsx
    rg -q "isHolderPending\(" src/screens/OrderDetails/ManageOrder.tsx
-   rg -U -q 'validateHolder\([\s\S]*saveTicketHolder\(' src/screens/OrderDetails/holder/useTicketHolderForm.ts
+   # superseded by PLAN-recipient-holder-details: rg -U -q 'validateHolder\([\s\S]*saveTicketHolder\(' src/screens/OrderDetails/holder/useTicketHolderForm.ts
+   rg -U -q 'validateHolder\([\s\S]*saveHolder\(' src/screens/OrderDetails/holder/useTicketHolderForm.ts
    rg -q "<TicketHolderSheet" src/screens/OrderDetails/holder/HolderSheetProvider.tsx
    rg -q "orderNationalityCertFields\(" src/screens/Reservation/useNationalityCertPattern.ts
    rg -q "certOptionsForNationality\(" src/screens/Reservation/useNationalityCertPattern.ts

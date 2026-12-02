@@ -20,7 +20,9 @@ import {
   parseSharedTickets,
   toShareErrorCode,
 } from '../mappings/getTicketShares';
+import { holderFailureParams, parseTicketHolderForm } from '../mappings/getTicketHolder';
 import { OrderTicket } from '../types/orderDetails';
+import type { HolderAttribute, TicketHolderForm } from './ticketHolder';
 import { SHARE_ERROR, ShareErrorCode, ShareInvite, ShareStatus, SharedOrder } from '../types/ticketShares';
 
 const baseUrl = () => `${Config.BASE_URL_HOME_API}/_api/ticket-shares`;
@@ -29,12 +31,15 @@ const TOKEN_BUFFER_MS = 60 * 1000;
 export class ShareApiError extends Error {
   readonly status: number | null;
   readonly code: ShareErrorCode | null;
+  /** The refused answer's body, which the holder sheet maps (310xx); never logged. */
+  readonly data: unknown;
 
-  constructor(status: number | null, code: ShareErrorCode | null) {
+  constructor(status: number | null, code: ShareErrorCode | null, data?: unknown) {
     super(`Ticket share request failed (status ${status ?? 'none'}, code ${code ?? 'none'})`);
     this.name = 'ShareApiError';
     this.status = status;
     this.code = code;
+    this.data = data;
   }
 }
 
@@ -43,6 +48,8 @@ interface ShareRequest {
   path: string;
   data?: unknown;
   headers?: Record<string, string>;
+  /** The route answers 204 with no body on success. */
+  noContent?: boolean;
 }
 
 type ShareConfig = AxiosRequestConfig & { skipAuthInterceptor: boolean; _retry: boolean };
@@ -103,8 +110,9 @@ const send = async (req: ShareRequest): Promise<unknown> => {
     response = await axios.request(buildConfig(req));
   } catch (error) {
     const failed = axios.isAxiosError(error) ? error.response : undefined;
-    throw new ShareApiError(failed?.status ?? null, toShareErrorCode(failed?.data));
+    throw new ShareApiError(failed?.status ?? null, toShareErrorCode(failed?.data), failed?.data);
   }
+  if (req.noContent && response.status === 204) return null;
   // An HTML login page can come back as 200 data; the mappers would read it as an empty answer.
   if (response.data === null || typeof response.data !== 'object') throw new ShareApiError(response.status, null);
   return response.data;
@@ -174,6 +182,32 @@ export const getSharedOrder = async (shareId: string): Promise<SharedOrder> =>
 
 export const getSharedTickets = async (shareId: string): Promise<OrderTicket[]> =>
   parseSharedTickets(await request({ method: 'POST', path: `${shareId}/tickets` }));
+
+const holderPath = (shareId: string, ticketId: number) => `${shareId}/tickets/${ticketId}/holder`;
+
+/** The holder form of one ticket the recipient holds; the same body as the buyer's holder GET. */
+export const getSharedHolderForm = async (shareId: string, ticketId: number): Promise<TicketHolderForm> => {
+  try {
+    return parseTicketHolderForm(await request({ method: 'GET', path: holderPath(shareId, ticketId) }), ticketId);
+  } catch (error) {
+    logEvent('ticket_holder_load_failed', holderFailureParams(error));
+    throw error;
+  }
+};
+
+/** Saves the holder details of one ticket the recipient holds; the first save of either side wins (31003). */
+export const saveSharedHolder = async (
+  shareId: string,
+  ticketId: number,
+  attributes: HolderAttribute[],
+): Promise<void> => {
+  try {
+    await request({ method: 'POST', path: holderPath(shareId, ticketId), data: { attributes }, noContent: true });
+  } catch (error) {
+    logEvent('ticket_holder_save_failed', holderFailureParams(error));
+    throw error;
+  }
+};
 
 export const getSharedGoogleWalletUrl = async (shareId: string, ticketId: string): Promise<string> => {
   const body = (await request({ method: 'GET', path: `${shareId}/wallet/google/${ticketId}` })) as { url?: unknown };

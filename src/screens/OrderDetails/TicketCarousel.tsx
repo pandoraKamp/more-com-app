@@ -38,8 +38,8 @@ const TicketCarousel = ({
 }: {
   tickets: OrderTicket[];
   isLoading: boolean;
-  // Left out on a recipient's shared order: no holder sheet, so the lock shows without "Fill in details" (D16)
-  onHolderSaved?: () => void;
+  // Runs after a holder save, or when the sheet finds the ticket no longer fillable: the screen reloads the order.
+  onHolderSaved: () => void;
 }) => {
   const [currentTicket, setCurrentTicket] = useCurrentTicket(tickets[0]?.id);
   const isGov = useOrdersStore()?.orderDetails?.isGovWalletEnabled;
@@ -74,10 +74,11 @@ const TicketCarousel = ({
     );
   };
 
-  // Not gated on isLoading: a refetch keeps the stored tickets, so the banner stays while a save refetches.
-  const banner = onHolderSaved && hasHolderPending(tickets) ? <HolderBanner /> : null;
-  const withHolderSheet = (children: React.ReactNode) =>
-    onHolderSaved ? <HolderSheetProvider onSaved={onHolderSaved}>{children}</HolderSheetProvider> : <>{children}</>;
+  // Not gated on isLoading: the owner's refetch keeps the stored tickets, so the banner stays while a save refetches.
+  const banner = hasHolderPending(tickets) ? <HolderBanner /> : null;
+  const withHolderSheet = (children: React.ReactNode) => (
+    <HolderSheetProvider onSaved={onHolderSaved}>{children}</HolderSheetProvider>
+  );
 
   if (isLoading) {
     return withHolderSheet(

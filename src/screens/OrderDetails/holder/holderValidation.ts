@@ -11,6 +11,8 @@ const ERROR_INVALID_VALUE = 31001;
 const ERROR_NOT_PENDING = 31002;
 const ERROR_ALREADY_SUBMITTED = 31003;
 const ERROR_TELLER_REJECTED = 31004;
+// A recipient's holder route: the ticket is no longer shared with this account.
+const ERROR_SHARE_GONE = 32001;
 const HTTP_NOT_FOUND = 404;
 
 const AMKA_MAP = 'Amka';
@@ -139,14 +141,18 @@ const errorBody = (error: unknown): HolderErrorBody | undefined => {
   return err?.response?.data ?? err?.data;
 };
 
-/** True when the ticket can no longer be filled in: unknown (404), not pending (31002) or already submitted (31003). */
+/**
+ * True when the ticket can no longer be filled in here: unknown (404), not pending (31002), already
+ * submitted (31003), or no longer shared with the recipient (32001). The sheet then closes and the order reloads.
+ */
 export function isHolderNotFillable(error: unknown): boolean {
   const err = error as HolderRequestError | null | undefined;
   const code = errorBody(error)?.errorCode;
   return (
     (err?.response?.status ?? err?.status) === HTTP_NOT_FOUND ||
     code === ERROR_NOT_PENDING ||
-    code === ERROR_ALREADY_SUBMITTED
+    code === ERROR_ALREADY_SUBMITTED ||
+    code === ERROR_SHARE_GONE
   );
 }
 

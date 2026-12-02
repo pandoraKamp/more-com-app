@@ -8,9 +8,12 @@ import {
   getShareFileRequest,
   getShareStatus,
   getSharedGoogleWalletUrl,
+  getSharedHolderForm,
   getSharedOrder,
   getSharedTickets,
+  saveSharedHolder,
 } from '../src/api/ticketShares';
+import { logEvent } from '../src/helpers/analyticsHelper';
 
 type Cfg = {
   method?: string;
@@ -281,5 +284,79 @@ describe('ticketShares api', () => {
     expect(mockNativeRequest).not.toHaveBeenCalled();
     expect(mockHttpClient.get).not.toHaveBeenCalled();
     expect(mockHttpClient.post).not.toHaveBeenCalled();
+  });
+});
+
+describe('shared holder routes', () => {
+  const HOLDER = `${ROOT}/${SHARE_ID}/tickets/7/holder`;
+  const ATTRIBUTES = [{ attributeId: 'first', dynamicValue: 'Maria' }];
+  const noContent = () => Promise.resolve({ status: 204, data: '', headers: {} });
+
+  it('reads the holder form by shareId with the bearer, lang and no cookie', async () => {
+    const field = { dynamicAttributeId: 'first', required: true, ticketPersonMap: 'FirstName' };
+    mockRequest.mockImplementationOnce(() => ok({ ticketId: 7, ticketPrice: 12.5, fields: [field] }));
+    const form = await getSharedHolderForm(SHARE_ID, 7);
+
+    expect(form.ticketPrice).toBe(12.5);
+    expect(form.fields.map((f) => [f.dynamicAttributeId, f.required, f.ticketPersonMap])).toEqual([
+      ['first', true, 'FirstName'],
+    ]);
+    const cfg = cfgAt(0);
+    expect(String(cfg.method).toUpperCase()).toBe('GET');
+    expect(urlOf(cfg)).toBe(HOLDER);
+    expect(cfg.headers?.Authorization).toBe('Bearer tok-1');
+    expect(cfg.params).toEqual({ lang: 'en' });
+    expect(cfg.withCredentials).toBe(false);
+    expect(headerNames(cfg).some((h) => h.includes('csrf') || h === 'x-share-token')).toBe(false);
+  });
+
+  it('refuses a holder form without fields or ticketPrice', async () => {
+    mockRequest.mockImplementationOnce(() => ok({ ticketId: 7, fields: [] }));
+    await expect(getSharedHolderForm(SHARE_ID, 7)).rejects.toThrow();
+  });
+
+  it('saves the attributes by shareId and takes a 204 with no body as success', async () => {
+    mockRequest.mockImplementationOnce(noContent);
+    await expect(saveSharedHolder(SHARE_ID, 7, ATTRIBUTES)).resolves.toBeUndefined();
+
+    const cfg = cfgAt(0);
+    expect(String(cfg.method).toUpperCase()).toBe('POST');
+    expect(urlOf(cfg)).toBe(HOLDER);
+    expect(cfg.data).toEqual({ attributes: ATTRIBUTES });
+    expect(cfg.headers?.Authorization).toBe('Bearer tok-1');
+    expect(headerNames(cfg).some((h) => h.includes('csrf'))).toBe(false);
+  });
+
+  it('still refuses an HTML page answered with 200 to a save', async () => {
+    mockRequest.mockImplementationOnce(() => ok('<!DOCTYPE html><html></html>'));
+    await expect(saveSharedHolder(SHARE_ID, 7, ATTRIBUTES)).rejects.toMatchObject({ status: 200, code: null });
+  });
+
+  it('still refuses a 204 with no body on a call that expects JSON', async () => {
+    mockRequest.mockImplementationOnce(noContent);
+    await expect(getSharedHolderForm(SHARE_ID, 7)).rejects.toMatchObject({ status: 204, code: null });
+  });
+
+  it('keeps the 310xx body of a refused save and logs only its status and code', async () => {
+    // The refused body carries a holder value: no log may carry it.
+    const body = { message: 'Maria: missing', errorCode: 31000, response: { missingAttributeIds: ['first'] } };
+    mockRequest.mockImplementationOnce(() => fail(400, body));
+    await expect(saveSharedHolder(SHARE_ID, 7, ATTRIBUTES)).rejects.toMatchObject({
+      status: 400,
+      code: null,
+      data: body,
+    });
+
+    expect(logEvent).toHaveBeenCalledWith('ticket_holder_save_failed', { status: '400', errorCode: '31000' });
+    expect(JSON.stringify((logEvent as jest.Mock).mock.calls)).not.toContain('Maria');
+  });
+
+  it('refreshes the token and repeats a save refused with 32000 once', async () => {
+    mockRequest.mockImplementationOnce(() => fail(403, { errorCode: 32000 })).mockImplementationOnce(noContent);
+    await saveSharedHolder(SHARE_ID, 7, ATTRIBUTES);
+
+    expect(mockRequest).toHaveBeenCalledTimes(2);
+    expect(mockAuth.refresh).toHaveBeenCalledTimes(1);
+    expect(cfgAt(1).headers?.Authorization).toBe('Bearer tok-2');
   });
 });

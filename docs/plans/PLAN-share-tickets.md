@@ -134,7 +134,8 @@ the recipient view and the shared rows are first seen live in Phase 3's checks.
 ### Acceptance
 ```sh
 rc=0; node_modules/.bin/jest __tests__/ticketSharesApi.test.ts __tests__/ticketSharesMapping.test.ts __tests__/shareRules.test.ts __tests__/orderHistoryShared.test.ts __tests__/sharedOrderState.test.ts __tests__/linking.test.js __tests__/mapOrderDetails.test.ts __tests__/leaveToHomeState.test.ts > "${TMPDIR:-/tmp}/share-jest.txt" 2>&1 || rc=$?; test "$rc" -eq 0
-rg -q "Tests:\s+60 passed, 60 total" "${TMPDIR:-/tmp}/share-jest.txt"
+# superseded by PLAN-recipient-holder-details: rg -q "Tests:\s+60 passed, 60 total" "${TMPDIR:-/tmp}/share-jest.txt"
+rg -q "Tests:\s+72 passed, 72 total" "${TMPDIR:-/tmp}/share-jest.txt"
 ```
 Blocks 2-5 (tsc, eslint, prettier, wiring) sit in `## Acceptance detail`, below the fold, under a second
 `### Acceptance` heading that the runner also collects. They are part of this gate.

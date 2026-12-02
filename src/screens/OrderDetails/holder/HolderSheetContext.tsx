@@ -6,7 +6,7 @@ export type HolderSheetContextValue = {
 
 export const HolderSheetContext = createContext<HolderSheetContextValue | null>(null);
 
-/** Null where no HolderSheetProvider is mounted: a recipient's shared order (D16). */
+/** Null where no HolderSheetProvider is mounted (outside a TicketCarousel). */
 export function useHolderSheet(): HolderSheetContextValue | null {
   return useContext(HolderSheetContext);
 }

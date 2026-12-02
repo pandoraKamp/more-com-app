@@ -1,5 +1,6 @@
 import {
   buildHolderAttributes,
+  isHolderNotFillable,
   mapHolderSaveError,
   validateHolder,
   type HolderMessages,
@@ -240,6 +241,28 @@ describe('mapHolderSaveError', () => {
       kind: 'notFillable',
     });
     expect(mapHolderSaveError(axiosError(404, ''), 7, SAVE_MESSAGES, noTellerErrors)).toEqual({ kind: 'notFillable' });
+  });
+
+  // A share client error carries the answer as `data` beside `status` and `code` (ShareApiError).
+  it('treats a ticket no longer shared (403 32001) as not fillable, and a sign-in refusal (32000) as generic', () => {
+    const gone = { status: 403, code: 32001, data: { errorCode: 32001 } };
+    const signedOut = { status: 403, code: 32000, data: { errorCode: 32000 } };
+
+    expect(isHolderNotFillable(gone)).toBe(true);
+    expect(mapHolderSaveError(gone, 7, SAVE_MESSAGES, noTellerErrors)).toEqual({ kind: 'notFillable' });
+    expect(isHolderNotFillable(signedOut)).toBe(false);
+    expect(mapHolderSaveError(signedOut, 7, SAVE_MESSAGES, noTellerErrors)).toEqual({ kind: 'generic' });
+  });
+
+  it('maps the 310xx body a share client error carries', () => {
+    const missing = { status: 400, code: null, data: { errorCode: 31000, response: { missingAttributeIds: ['a'] } } };
+    const filled = { status: 422, code: null, data: { errorCode: 31003 } };
+
+    expect(mapHolderSaveError(missing, 7, SAVE_MESSAGES, noTellerErrors)).toEqual({
+      kind: 'fields',
+      errors: { a: 'REQUIRED' },
+    });
+    expect(mapHolderSaveError(filled, 7, SAVE_MESSAGES, noTellerErrors)).toEqual({ kind: 'notFillable' });
   });
 
   it('treats 31005 and unknown errors as generic', () => {

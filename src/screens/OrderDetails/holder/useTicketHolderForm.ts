@@ -3,7 +3,7 @@ import { useForm, useWatch, type Control, type UseFormReturn } from 'react-hook-
 import { useT } from '@transifex/react';
 import Toast from 'react-native-toast-message';
 
-import { fetchCities, getCountryCodes, getTicketHolderForm, saveTicketHolder } from '@api';
+import { fetchCities, getCountryCodes } from '@api';
 import type { TicketHolderForm } from '../../../api/ticketHolder';
 import { useReservationStore, useUserStore } from '@store';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
@@ -29,6 +29,7 @@ import {
   type HolderMessages,
   type HolderValues,
 } from './holderValidation';
+import { loadHolderForm, saveHolder, type HolderRoute } from './holderRoute';
 
 // Layout-only data types: not in DataTypeCode, never rendered, and the server rejects a value for them.
 const EMPTY_DATA_TYPE = 5;
@@ -40,7 +41,7 @@ type HolderForm = UseFormReturn<HolderFormValues>;
 type Translate = ReturnType<typeof useT>;
 
 type UseTicketHolderFormOptions = {
-  contentId: string;
+  route: HolderRoute;
   ticketId: number;
   /** Called once the ticket is saved, or turns out to be no longer fillable. */
   onDone: () => void;
@@ -75,7 +76,7 @@ const holderMessages = (t: Translate): HolderMessages => ({
 });
 
 /** Loads the holder form once per ticket; a ticket that is no longer fillable calls `onDone` instead. */
-function useHolderFormData(contentId: string, ticketId: number, onDone: () => void) {
+function useHolderFormData(route: HolderRoute, ticketId: number, onDone: () => void) {
   const [data, setData] = useState<TicketHolderForm | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const onDoneRef = useRef(onDone);
@@ -83,7 +84,7 @@ function useHolderFormData(contentId: string, ticketId: number, onDone: () => vo
 
   useEffect(() => {
     let cancelled = false;
-    getTicketHolderForm(contentId, ticketId)
+    loadHolderForm(route, ticketId)
       .then((form) => {
         if (!cancelled) setData(form);
       })
@@ -95,7 +96,7 @@ function useHolderFormData(contentId: string, ticketId: number, onDone: () => vo
     return () => {
       cancelled = true;
     };
-  }, [contentId, ticketId]);
+  }, [route, ticketId]);
 
   return { data, loadFailed, onDoneRef };
 }
@@ -167,7 +168,7 @@ function useHolderFieldChanges(form: HolderForm, fields: TicketPersonFormField[]
 
 type SaveContext = {
   form: HolderForm;
-  contentId: string;
+  route: HolderRoute;
   ticketId: number;
   data: TicketHolderForm | null;
   fields: TicketPersonFormField[];
@@ -208,7 +209,7 @@ function useMountedRef() {
 }
 
 /** Validates, saves once, and maps the outcome; a save that lands after unmount only calls `onDone`. */
-function useHolderSave({ form, contentId, ticketId, data, fields, hasPattern, onDoneRef }: SaveContext) {
+function useHolderSave({ form, route, ticketId, data, fields, hasPattern, onDoneRef }: SaveContext) {
   const t = useT();
   const [saving, setSaving] = useState(false);
   const [genericError, setGenericError] = useState(false);
@@ -241,7 +242,7 @@ function useHolderSave({ form, contentId, ticketId, data, fields, hasPattern, on
     }
     setSaving(true);
     try {
-      await saveTicketHolder(contentId, ticketId, buildHolderAttributes(fields, values, data.ticketPrice));
+      await saveHolder(route, ticketId, buildHolderAttributes(fields, values, data.ticketPrice));
     } catch (error: unknown) {
       handleSaveError(error, messages);
       return;
@@ -258,9 +259,9 @@ function useHolderSave({ form, contentId, ticketId, data, fields, hasPattern, on
 }
 
 /** Loads, validates and saves the holder details of one pending ticket. No value is ever logged or persisted. */
-export function useTicketHolderForm({ contentId, ticketId, onDone }: UseTicketHolderFormOptions) {
+export function useTicketHolderForm({ route, ticketId, onDone }: UseTicketHolderFormOptions) {
   const form = useForm<HolderFormValues>({ mode: 'onSubmit', defaultValues: { values: {} } });
-  const { data, loadFailed, onDoneRef } = useHolderFormData(contentId, ticketId, onDone);
+  const { data, loadFailed, onDoneRef } = useHolderFormData(route, ticketId, onDone);
 
   const fields = useMemo(
     () =>
@@ -282,7 +283,7 @@ export function useTicketHolderForm({ contentId, ticketId, onDone }: UseTicketHo
   const onFieldChange = useHolderFieldChanges(form, fields, hasPattern);
   const { save, saving, genericError } = useHolderSave({
     form,
-    contentId,
+    route,
     ticketId,
     data,
     fields,
