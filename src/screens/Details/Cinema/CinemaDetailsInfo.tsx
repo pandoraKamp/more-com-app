@@ -19,9 +19,8 @@ import CinemaCastSection from './CinemaCastSection';
 const escapeHtml = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/** "<semibold label> value" as an HTML fragment for the summary (`semibold` class is defined in HTMLText). */
-const creditLine = (label: string, value: string) =>
-  `<span class="semibold">${escapeHtml(label)}</span> ${escapeHtml(value)}`;
+/** "<semibold label> value" as an HTML fragment for the summary. */
+const creditLine = (label: string, value: string) => `<strong>${escapeHtml(label)}</strong> ${escapeHtml(value)}`;
 
 type Props = {
   content: MappedEventContent | null;

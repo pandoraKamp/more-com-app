@@ -20,8 +20,6 @@ const CastSheet = forwardRef<BottomSheetRef>((_, ref) => {
         html={eventCast ?? ''}
         tagsStyles={{
           p: { marginTop: 0, marginBottom: 4 },
-          strong: { fontFamily: Theme.fonts.fontFamily.semibold },
-          b: { fontFamily: Theme.fonts.fontFamily.semibold },
         }}
       />
       <Spacer spacing={24} />
