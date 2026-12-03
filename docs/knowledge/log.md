@@ -178,3 +178,6 @@ Owner chose to hide the holder banner during the owner's refetch and to give a s
 
 ## 2026-12-03 — decision
 Owner approved PLAN-holder-banner-and-shared-header-skeleton after its plan-review fixes passed their fix-checks, without a /pressure run; implementation follows in a new session (→ knowledge:patterns/design-source-precedence.md#holder-banner-hides-during-the-owner-refetch-a-shared-order-header-skeleton-gets-a-shared-by-bar).
+
+## 2026-12-03 — implementation
+PLAN-holder-banner-and-shared-header-skeleton implemented and device-checked on a production build (D1-D4 pass, D2 at 3 px of ±3); banner and skeleton rules added to patterns/ticket-holder-after-purchase.md, order-details-size corrected in place (OrderDetails 99, TicketCarousel 79), env-baked-at-build concern added.

@@ -516,3 +516,9 @@ Moved to → knowledge:concerns/stale-plan-acceptance-lines.md.
 core.autocrlf=true rewrites LF working files as CRLF on stash pop; hash and back up before stashing.
 1 sections; last added 2026-12-02.
 Moved to → knowledge:concerns/git-autocrlf-stash.md.
+
+## Env baked at build
+<!-- meta: status=current confidence=verified scope=env-baked-at-build last-verified=2026-12-03 -->
+A debug rebuild bakes whatever `.env` names at build time (`android/app/build.gradle:78-84`, react-native-config), and a
+1 sections; last added 2026-12-03.
+Moved to → knowledge:concerns/env-baked-at-build.md.
