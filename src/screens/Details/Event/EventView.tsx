@@ -29,6 +29,7 @@ const EventView: React.FC<Props> = ({ event }) => {
         isFavorite={event.isFavorite}
         favoriteDisabled={event.favoritePending}
         onFavoritePress={event.toggleFavorite}
+        onSharePress={event.share}
       >
         <EventDetailsInfo
           content={event.content}

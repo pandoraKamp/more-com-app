@@ -38,6 +38,7 @@ const CinemaView: React.FC<Props> = ({ event }) => {
         isFavorite={event.isFavorite}
         favoriteDisabled={event.favoritePending}
         onFavoritePress={event.toggleFavorite}
+        onSharePress={event.share}
         lightHeader
       >
         <CinemaDetailsInfo

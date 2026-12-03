@@ -3,6 +3,7 @@ import { useNavigation } from '@react-navigation/native';
 import FastImage from 'react-native-fast-image';
 import LinearGradient from 'react-native-linear-gradient';
 
+import { useUserStore } from '@store';
 import { useArtistFollow } from '../../../hooks/useArtistFollow';
 
 import LottieToggleButton from '@components/LottieToggleButton';
@@ -24,6 +25,7 @@ type ArtistCardProps = {
 
 const ArtistCard = ({ artist, isFirst, isLast, onAuthRequired }: ArtistCardProps) => {
   const navigation = useNavigation<any>();
+  const setCurrentUrl = useUserStore((state) => state.setCurrentUrl);
   const { isAuthenticated, isFollowing, isLoading, isToggling, toggleFollow } = useArtistFollow(artist.nodeId);
 
   const handleFollowPress = () => {
@@ -42,7 +44,11 @@ const ArtistCard = ({ artist, isFirst, isLast, onAuthRequired }: ArtistCardProps
         isFirst && styles.firstItem,
         isLast && styles.lastItem,
       ]}
-      onPress={() => navigation.push(COMMON_ROUTES.EVENT_DETAILS, { artistNodeId: artist.nodeId })}
+      onPress={() => {
+        // The artist page shares this as its link.
+        setCurrentUrl(artist.profileUrl ?? '');
+        navigation.push(COMMON_ROUTES.EVENT_DETAILS, { artistNodeId: artist.nodeId });
+      }}
     >
       <View>
         <FastImage

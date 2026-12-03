@@ -7,6 +7,7 @@ import { useEventDetailsStore, useReservationStore } from '@store';
 import { BottomSheetRef } from '@components/BottomSheet';
 import useEventDetailsData from './useEventDetailsData';
 import { useEventFavourite } from './useEventFavourite';
+import { useDetailsShare } from './useDetailsShare';
 import { useQueueGate } from '../../../hooks/useQueueGate';
 
 import { NATIVE_BOOKING_ROUTES } from '../../../constants/routes';
@@ -17,7 +18,8 @@ import { NATIVE_BOOKING_ROUTES } from '../../../constants/routes';
  */
 export const useEventPage = () => {
   const navigation = useNavigation<any>();
-  const { loading: dataLoading, error, retry, mappedContent } = useEventDetailsData();
+  const { loading: dataLoading, error, retry, eventPath, mappedContent } = useEventDetailsData();
+  const share = useDetailsShare(eventPath, mappedContent?.title);
   const dates = useEventDetailsStore((state) => state.dates);
   const media = useEventDetailsStore((state) => state.media);
 
@@ -64,6 +66,7 @@ export const useEventPage = () => {
     loading: dataLoading,
     error,
     retry,
+    share,
     /** Minutes — movie data first, then the first date (shown in the cinema banner). */
     duration: mappedContent?.movie?.duration ?? dates[0]?.duration ?? null,
     content: mappedContent,

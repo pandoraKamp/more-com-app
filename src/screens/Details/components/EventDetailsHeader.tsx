@@ -24,6 +24,8 @@ interface EventDetailsHeaderProps {
   onFavoritePress?: () => void;
   isFavorite?: boolean;
   favoriteDisabled?: boolean;
+  /** The share button is only shown when this is provided. */
+  onSharePress?: () => void;
 }
 
 const EventDetailsHeader: React.FC<EventDetailsHeaderProps> = ({
@@ -35,6 +37,7 @@ const EventDetailsHeader: React.FC<EventDetailsHeaderProps> = ({
   onFavoritePress,
   isFavorite = false,
   favoriteDisabled = false,
+  onSharePress,
 }) => {
   const insets = useSafeAreaInsets();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -107,7 +110,9 @@ const EventDetailsHeader: React.FC<EventDetailsHeaderProps> = ({
               <Spacer spacing={12} horizontal />
             </>
           ) : null}
-          <IconButton name="export" size={24} color={initialColor} onPress={onBackPress} />
+          {onSharePress ? (
+            <IconButton name="export" size={24} color={initialColor} onPress={onSharePress} />
+          ) : null}
         </View>
       </Animated.View>
 
@@ -124,7 +129,9 @@ const EventDetailsHeader: React.FC<EventDetailsHeaderProps> = ({
               <Spacer spacing={12} horizontal />
             </>
           ) : null}
-          <IconButton name="export" size={24} color={Theme.colors.darkBlue[900]} onPress={onBackPress} />
+          {onSharePress ? (
+            <IconButton name="export" size={24} color={Theme.colors.darkBlue[900]} onPress={onSharePress} />
+          ) : null}
         </View>
       </Animated.View>
 

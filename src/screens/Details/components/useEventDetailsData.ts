@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useIsFocused, useRoute, type RouteProp } from '@react-navigation/native';
 
-import { useEventStore, useEventDetailsStore, useUserStore } from '@store';
+import { useEventStore, useEventDetailsStore } from '@store';
 import { fetchEventCode, fetchEventContent, fetchEventDates, fetchEventMedia, fetchEventProducers } from '@api';
 import {
   mapEventArtists,
@@ -14,22 +14,20 @@ import {
 } from '../../../mappings/getEventDetails';
 import { useOwnEventGroupCode } from './useOwnEventGroupCode';
 import type { EventDetailsParams } from '../EventDetailsScreen';
-import { getDeeplinkEventPath, getUrlPath, stripLocale } from '../../../utils/eventUrlHelpers';
+import { getDeeplinkEventPath, stripLocale } from '../../../utils/eventUrlHelpers';
+import { useEntryUrlPath } from './useEntryUrlPath';
 
 const useEventDetailsData = () => {
   const params = useRoute<RouteProp<{ details: EventDetailsParams | undefined }, 'details'>>().params;
   const deeplinkPath = getDeeplinkEventPath(params?.category, params?.eventGroupId);
-  // Every entry point sets currentUrl (the event's redirectUrl) before navigating. Read once on
-  // mount, since screens opened later overwrite it.
-  const [entry] = useState(() => ({
-    path: getUrlPath(useUserStore.getState().currentUrl),
-    hasCode: !!useEventStore.getState().selectedEventGroupCode,
-  }));
+  // Every entry point sets currentUrl (the event's redirectUrl) before navigating.
+  const entryPath = useEntryUrlPath();
+  const [openedWithCode] = useState(() => !!useEventStore.getState().selectedEventGroupCode);
   /** This event's page path: shared as its link. */
-  const eventPath = deeplinkPath ?? entry.path;
+  const eventPath = deeplinkPath ?? entryPath;
   // getcode only when there's no selected event group: deeplinks / universal links (linking.js clears
   // the code, but they can also land on an already-open screen with new params) and URL-only entries.
-  const lookupPath = deeplinkPath ?? (entry.hasCode ? null : entry.path);
+  const lookupPath = deeplinkPath ?? (openedWithCode ? null : entryPath);
   const eventUrl = lookupPath ? stripLocale(lookupPath) : undefined;
   const { selectedEventGroupCode } = useEventStore();
   // Restores this screen's event group when it regains focus (e.g. back from another pushed event)

@@ -3,6 +3,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DETAILS_HEADER_HEIGHT, useDetailsPage } from '../components/useDetailsPage';
 import useArtistDetailsData from './useArtistDetailsData';
+import { useEntryUrlPath } from '../components/useEntryUrlPath';
+import { useDetailsShare } from '../components/useDetailsShare';
 
 import { BottomSheetRef } from '@components/BottomSheet';
 import DetailsScaffold from '../components/DetailsScaffold';
@@ -29,11 +31,18 @@ const ArtistView: React.FC<Props> = ({ artistNodeId }) => {
       : undefined;
   const page = useDetailsPage(artist?.profileImg ?? undefined, { bannerHeight });
   const loginRef = useRef<BottomSheetRef>(null);
+  const share = useDetailsShare(useEntryUrlPath(), artist?.title);
 
   return (
     <>
       {/* No sticky buy button and no heart on artist pages */}
-      <DetailsScaffold page={page} loading={loading} skeleton={<ArtistDetailsSkeleton />} title={artist?.title}>
+      <DetailsScaffold
+        page={page}
+        loading={loading}
+        skeleton={<ArtistDetailsSkeleton />}
+        title={artist?.title}
+        onSharePress={share}
+      >
         {artist ? (
           <ArtistDetailsInfo
             artist={artist}

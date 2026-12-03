@@ -239,6 +239,7 @@ const SearchScreen = () => {
               setRecentlySearchedVenues((prev) =>
                 prev.some((v) => v.resultId === result?.resultId) ? prev : [result, ...prev],
               );
+              setCurrentUrl(`${Config.MINI_SITE_URL}${result.url}`);
               navigation.navigate(COMMON_ROUTES.EVENT_DETAILS, { venueCode: result.eventCode ?? TEST_VENUE_CODE });
             }}
           >

@@ -2,8 +2,7 @@ import Config from 'react-native-config';
 
 import httpClient from './httpClient';
 
-const BASE = Config.BASE_URL_HOME;
-
+const BASE = Config.MINI_SITE_URL;
 export interface ArtistResponse {
   nodeId: number;
   title: string;

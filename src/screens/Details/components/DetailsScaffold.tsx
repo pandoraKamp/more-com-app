@@ -23,6 +23,8 @@ type Props = {
   favoriteDisabled?: boolean;
   /** Omit to hide the heart. */
   onFavoritePress?: () => void;
+  /** Omit to hide the share button. */
+  onSharePress?: () => void;
   /** Always use the light (white) header icons over the banner, e.g. on the dark cinema trailer. */
   lightHeader?: boolean;
   children: React.ReactNode;
@@ -43,6 +45,7 @@ const DetailsScaffold: React.FC<Props> = ({
   isFavorite,
   favoriteDisabled,
   onFavoritePress,
+  onSharePress,
   lightHeader = false,
   children,
 }) => {
@@ -68,6 +71,7 @@ const DetailsScaffold: React.FC<Props> = ({
             isFavorite={isFavorite}
             favoriteDisabled={favoriteDisabled}
             onFavoritePress={onFavoritePress}
+            onSharePress={onSharePress}
           />
           <DetailsLayout
             scrollRef={page.scrollRef}

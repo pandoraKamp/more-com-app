@@ -147,11 +147,14 @@ const RecentlySearched = () => {
     [selectedCountry, selectedLanguage],
   );
 
-  const handleNavigateToVenue = useCallback((venueCode?: string) => {
+  // Artist / venue pages share currentUrl as their link.
+  const handleNavigateToVenue = useCallback((venueCode?: string, url?: string) => {
+    setCurrentUrl(url ? `${Config.MINI_SITE_URL}${url}` : '');
     navigation.navigate(COMMON_ROUTES.EVENT_DETAILS, { venueCode: venueCode ?? TEST_VENUE_CODE });
   }, []);
 
-  const handleNavigateToArtist = useCallback((artistNodeId: number) => {
+  const handleNavigateToArtist = useCallback((artistNodeId: number, url?: string) => {
+    setCurrentUrl(url ? `${Config.MINI_SITE_URL}${url}` : '');
     navigation.navigate(COMMON_ROUTES.EVENT_DETAILS, { artistNodeId });
   }, []);
 
@@ -236,7 +239,8 @@ const RecentlySearched = () => {
           <Pressable
             style={styles.swipeableCard}
             onPress={() => {
-              handleNavigateToVenue((venue as { eventCode?: string } | undefined)?.eventCode);
+              const result = venue as { eventCode?: string; url?: string } | undefined;
+              handleNavigateToVenue(result?.eventCode, result?.url);
             }}
           >
             <Image style={styles.image} source={placeholder_location_image} />
@@ -280,7 +284,7 @@ const RecentlySearched = () => {
           <Pressable
             style={styles.swipeableCard}
             onPress={() => {
-              handleNavigateToArtist(artist.resultId);
+              handleNavigateToArtist(artist.resultId, url);
             }}
           >
             <Image style={styles.image} source={placeholder_artist_image} />
