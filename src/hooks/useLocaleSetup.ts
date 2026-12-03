@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { AppState } from 'react-native';
 import * as RNLocalize from 'react-native-localize';
 import { tx } from '@transifex/native';
 import NetInfo from '@react-native-community/netinfo';
@@ -51,6 +52,18 @@ export default function useLocaleSetup() {
     });
     return () => unsubscribe();
   }, [setSelectedLanguage]);
+
+  // Pick up Transifex changes while the app stays alive in the background.
+  // fetchTranslations is a no-op unless the cache is stale (see MemoryCache.isStale).
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (nextAppState) => {
+      const locale = tx.getCurrentLocale();
+      if (nextAppState === 'active' && locale) {
+        tx.fetchTranslations(locale).catch(() => { /* keep cached translations */ });
+      }
+    });
+    return () => subscription.remove();
+  }, []);
 
   // Sync locale whenever the user changes language
   useEffect(() => {
