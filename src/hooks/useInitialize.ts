@@ -44,7 +44,7 @@ import {
 } from '../types/events';
 import { requestTrackingPermission } from '@utils/trackingPermissions';
 import { mapFavourites } from '../mappings/getFavourites';
-import { logEvent, formatApiErrorParams } from '../helpers/analyticsHelper';
+import { logEvent, formatApiErrorParams, setAnalyticsUserId } from '../helpers/analyticsHelper';
 import { checkAndLogExistingLocationPermission } from '../helpers/permissions';
 
 export const shouldRetryApiMutation = (failureCount: number, error: any): boolean => {
@@ -193,6 +193,11 @@ const useInitialize = () => {
   useEffect(() => {
     setIsUserLoading(isUserLoading);
   }, [isUserLoading]);
+
+  // Tie analytics events to the signed-in user (cleared on logout) instead of sending the ID as a param
+  useEffect(() => {
+    setAnalyticsUserId(appUser?.id ? String(appUser.id) : null);
+  }, [appUser?.id]);
 
   const { data: cities } = useQuery({
     queryKey: ['cities', appUser?.locale, selectedLanguage?.code],
@@ -372,7 +377,7 @@ const useInitialize = () => {
       fetchFavourites();
     },
     onError: (error) => {
-      logEvent('auth_cookie_fetch_failed', { error: error?.message || 'unknown_error', user: appUser?.id });
+      logEvent('auth_cookie_fetch_failed', formatApiErrorParams(error));
     },
   });
   const { getNotificationsCount } = useGetNotificationCount();

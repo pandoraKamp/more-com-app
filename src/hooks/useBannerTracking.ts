@@ -4,6 +4,7 @@ import { logBannerView, logBannerClick } from '../helpers/analyticsHelper';
 
 type UseBannerTrackingOptions = {
   bannerName: string;
+  sectionName: string;
   itemVisiblePercentThreshold?: number;
 };
 
@@ -12,7 +13,7 @@ type UseBannerTrackingOptions = {
  * Used to implement EVP-10574 banner tracking requirements
  */
 export const useBannerTracking = (options: UseBannerTrackingOptions) => {
-  const { bannerName, itemVisiblePercentThreshold = 50 } = options;
+  const { bannerName, sectionName, itemVisiblePercentThreshold = 50 } = options;
   const viewedItemsRef = useRef<Set<string>>(new Set());
 
   const viewabilityConfig: ViewabilityConfig = {
@@ -27,18 +28,18 @@ export const useBannerTracking = (options: UseBannerTrackingOptions) => {
         if (!viewedItemsRef.current.has(itemKey) && item.isViewable) {
           viewedItemsRef.current.add(itemKey);
           const position = typeof item.index === 'number' ? item.index : 0;
-          logBannerView(bannerName, position);
+          logBannerView(bannerName, sectionName, position);
         }
       });
     },
-    [bannerName],
+    [bannerName, sectionName],
   );
 
   const trackBannerClick = useCallback(
     (destinationUrl: string) => {
-      logBannerClick(bannerName, destinationUrl);
+      logBannerClick(bannerName, sectionName, destinationUrl);
     },
-    [bannerName],
+    [bannerName, sectionName],
   );
 
   const resetViewedItems = useCallback(() => {

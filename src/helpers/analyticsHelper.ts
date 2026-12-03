@@ -1,4 +1,7 @@
-import { getAnalytics, logEvent as firebaseLogEvent, setConsent,
+import {
+  getAnalytics,
+  logEvent as firebaseLogEvent,
+  setConsent,
   setUserId as firebaseSetUserId,
   logScreenView as firebaseLogScreenView,
 } from '@react-native-firebase/analytics';
@@ -78,6 +81,23 @@ export const logEvent = async (eventName: string, params?: { [key: string]: any 
   } catch (error) {
     if (__DEV__) {
       console.error(`[Firebase Analytics] Error logging event ${eventName}:`, error);
+    }
+  }
+};
+
+/**
+ * Set (or clear with null) the GA4 user ID, so events are tied to the user without sending the ID as a param.
+ */
+export const setAnalyticsUserId = async (userId: string | null) => {
+  try {
+    if (__DEV__) {
+      console.log(`[Firebase Analytics] User ID set: ${userId}`);
+    } else {
+      await firebaseSetUserId(getAnalytics(), userId);
+    }
+  } catch (error) {
+    if (__DEV__) {
+      console.error('[Firebase Analytics] Error setting user ID:', error);
     }
   }
 };
