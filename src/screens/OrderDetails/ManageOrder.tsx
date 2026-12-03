@@ -121,20 +121,21 @@ const ManageOrderMenu = ({ shareOnly, shareId, ticketsTitle, productsTitle, onSe
   }
   return (
     <DrawerContent title={t('Manage your order')}>
+      {/* Send tickets always leads, Share product(s) is always second to last and Download ticket(s) always last */}
+      {shareOnly || (isFullMenu && canSendTickets) ? <SendTicketsOption onSelect={onSelect} /> : null}
+      {/* A "Cancel tickets" row (MODES.CANCEL_TICKETS, icon 'x-circle', when orderDetails.allowCancel) is switched off. */}
+      {isFullMenu && isReleaseSeatAllowed ? (
+        <ManageOrderOption label={t('Release seat')} icon={'release'} onPress={() => onSelect(MODES.RELEASE_SEAT)} />
+      ) : null}
+      {isFullMenu && hasProducts ? (
+        <ManageOrderOption label={productsTitle} icon={'export'} onPress={() => onSelect(MODES.SHARE_PRODUCTS)} />
+      ) : null}
       {shareId || (isFullMenu && showsShareTickets) ? (
         <ManageOrderOption
           label={ticketsTitle}
           icon={<DownloadTicketsIcon color={Theme.colors.darkBlue[900]} />}
           onPress={() => onSelect(MODES.SHARE_TICKETS)}
         />
-      ) : null}
-      {shareOnly || (isFullMenu && canSendTickets) ? <SendTicketsOption onSelect={onSelect} /> : null}
-      {isFullMenu && hasProducts ? (
-        <ManageOrderOption label={productsTitle} icon={'export'} onPress={() => onSelect(MODES.SHARE_PRODUCTS)} />
-      ) : null}
-      {/* A "Cancel tickets" row (MODES.CANCEL_TICKETS, icon 'x-circle', when orderDetails.allowCancel) is switched off. */}
-      {isFullMenu && isReleaseSeatAllowed ? (
-        <ManageOrderOption label={t('Release seat')} icon={'release'} onPress={() => onSelect(MODES.RELEASE_SEAT)} />
       ) : null}
     </DrawerContent>
   );
