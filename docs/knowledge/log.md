@@ -181,3 +181,9 @@ Owner approved PLAN-holder-banner-and-shared-header-skeleton after its plan-revi
 
 ## 2026-12-03 — implementation
 PLAN-holder-banner-and-shared-header-skeleton implemented and device-checked on a production build (D1-D4 pass, D2 at 3 px of ±3); banner and skeleton rules added to patterns/ticket-holder-after-purchase.md, order-details-size corrected in place (OrderDetails 99, TicketCarousel 79), env-baked-at-build concern added.
+
+## 2026-12-03 — decision
+Owner renamed the Manage menu tickets row to Download ticket(s) with the prototype download glyph, and the iOS tickets sheet button to Download (→ knowledge:patterns/design-source-precedence.md#manage-menu-tickets-row-reads-download-tickets-with-the-prototype-download-glyph).
+
+## 2026-12-03 — decision
+Owner removed the Android Share button from the tickets sheet, leaving Download as its primary and only button; tickets now always toast "saved" (→ knowledge:patterns/design-source-precedence.md#manage-menu-tickets-row-reads-download-tickets-with-the-prototype-download-glyph).
