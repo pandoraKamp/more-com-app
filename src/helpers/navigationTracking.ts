@@ -1,5 +1,6 @@
 import { createNavigationContainerRef } from '@react-navigation/native';
 import { logScreenView } from './breadcrumbs';
+import { logAnalyticsScreenView } from './analyticsHelper';
 
 /**
  * Navigation Tracking Helper
@@ -36,6 +37,10 @@ export const trackNavigationStateChange = () => {
 
     // Log screen view (metadata stays in Custom Logs, not Keys)
     logScreenView(`${currentRouteName}${paramsStr}`, params);
+
+    // GA4 screen_view (route name only, no params) — used as the impression base for
+    // Home banners and Search tiles/hashtag chips
+    logAnalyticsScreenView(currentRouteName);
 
     previousRouteName = currentRouteName;
   }

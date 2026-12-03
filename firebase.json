@@ -1,6 +1,7 @@
 {
   "react-native": {
     "analytics_auto_collection_enabled": false,
+    "google_analytics_automatic_screen_reporting_enabled": false,
     "crashlytics_debug_enabled": false,
     "crashlytics_auto_collection_enabled": true,
     "crashlytics_disable_auto_disabler": true,

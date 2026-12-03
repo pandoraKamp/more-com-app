@@ -1,4 +1,7 @@
-import { getAnalytics, logEvent as firebaseLogEvent, setConsent } from '@react-native-firebase/analytics';
+import { getAnalytics, logEvent as firebaseLogEvent, setConsent,
+  setUserId as firebaseSetUserId,
+  logScreenView as firebaseLogScreenView,
+} from '@react-native-firebase/analytics';
 
 /**
  * Update Google Analytics consent signals
@@ -78,6 +81,25 @@ export const logEvent = async (eventName: string, params?: { [key: string]: any 
     }
   }
 };
+
+/**
+ * Log a GA4 screen_view for a React Navigation route (e.g. Home, Search).
+ * screen_name / screen_class are built-in GA4 dimensions, no registration needed.
+ */
+export const logAnalyticsScreenView = async (screenName: string) => {
+  try {
+    if (__DEV__) {
+      console.log(`[Firebase Analytics] Screen view: ${screenName}`);
+    } else {
+      await firebaseLogScreenView(getAnalytics(), { screen_name: screenName, screen_class: screenName });
+    }
+  } catch (error) {
+    if (__DEV__) {
+      console.error(`[Firebase Analytics] Error logging screen view ${screenName}:`, error);
+    }
+  }
+};
+
 /**
  * Log a push notification tap. campaign_title is kept for continuity with existing reports;
  * deeplink is stable per campaign (titles can be localized or personalized).
