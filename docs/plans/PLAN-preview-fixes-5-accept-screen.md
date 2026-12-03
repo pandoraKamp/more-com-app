@@ -105,7 +105,8 @@ test "$(MSYS_NO_PATHCONV=1 npx jest --ci --json --testPathIgnorePatterns /node_m
 ```
 ```sh
 npx eslint --max-warnings 0 src/screens/ShareInvite/ShareInviteScreen.tsx src/screens/ShareInvite/ShareInviteNotice.tsx src/components/icons/WarningOutlineIcon.tsx __tests__/shareInviteLayout.test.tsx
-test "$(npx eslint -f json src/screens/OrderDetails/OrderDetails.tsx | node -p "const r=JSON.parse(require('fs').readFileSync(0,'utf8'))[0];r.errorCount+'/'+r.warningCount")" = 0/6
+# superseded by PLAN-holder-banner-and-shared-header-skeleton: test "$(npx eslint -f json src/screens/OrderDetails/OrderDetails.tsx | node -p "const r=JSON.parse(require('fs').readFileSync(0,'utf8'))[0];r.errorCount+'/'+r.warningCount")" = 0/6
+test "$(npx eslint -f json src/screens/OrderDetails/OrderDetails.tsx | node -p "const r=JSON.parse(require('fs').readFileSync(0,'utf8'))[0];r.errorCount+'/'+r.warningCount")" = 0/0
 test "$(npx eslint -f json src/screens/Orders/OrderHeader.tsx | node -p "const r=JSON.parse(require('fs').readFileSync(0,'utf8'))[0];r.errorCount+'/'+r.warningCount")" = 0/1
 rc=0; npx tsc --noEmit -p . | rg -q '^(src/screens/(ShareInvite/|OrderDetails/OrderDetails\.tsx)|src/components/icons/WarningOutlineIcon\.tsx|__tests__/shareInviteLayout\.test\.tsx)' || rc=$?; test "$rc" -eq 1
 test "$(npx tsc --noEmit -p . | rg -c '^(src|__tests__)/')" -le 509

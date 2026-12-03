@@ -74,19 +74,14 @@ const TicketCarousel = ({
     );
   };
 
-  // Not gated on isLoading: the owner's refetch keeps the stored tickets, so the banner stays while a save refetches.
+  // Shown with the tickets only: the skeleton below has no banner, so the owner's refetch hides it too.
   const banner = hasHolderPending(tickets) ? <HolderBanner /> : null;
   const withHolderSheet = (children: React.ReactNode) => (
     <HolderSheetProvider onSaved={onHolderSaved}>{children}</HolderSheetProvider>
   );
 
   if (isLoading) {
-    return withHolderSheet(
-      <>
-        {banner}
-        <CarouselSkeleton />
-      </>,
-    );
+    return withHolderSheet(<CarouselSkeleton />);
   }
 
   if (!tickets || tickets.length === 0) {
