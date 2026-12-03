@@ -133,6 +133,10 @@ export const handleExternalLink = (
     Linking.openURL(url);
     return false;
   }
+  if (url.toLowerCase().includes('www.vodafone.gr')) {
+    Linking.openURL(url);
+    return false;
+  }
 
   if (url.includes('physical-spots')) {
     Linking.openURL(url);
