@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { useIsFocused } from '@react-navigation/native';
+import { useIsFocused, useRoute, type RouteProp } from '@react-navigation/native';
 
-import { useEventStore, useEventDetailsStore } from '@store';
-import { fetchEventContent, fetchEventDates, fetchEventMedia, fetchEventProducers } from '@api';
+import { useEventStore, useEventDetailsStore, useUserStore } from '@store';
+import { fetchEventCode, fetchEventContent, fetchEventDates, fetchEventMedia, fetchEventProducers } from '@api';
 import {
   mapEventArtists,
   mapEventContent,
@@ -13,11 +13,29 @@ import {
   mapEventOrganizers,
 } from '../../../mappings/getEventDetails';
 import { useOwnEventGroupCode } from './useOwnEventGroupCode';
+import type { EventDetailsParams } from '../EventDetailsScreen';
+import { getDeeplinkEventPath, getUrlPath, stripLocale } from '../../../utils/eventUrlHelpers';
 
 const useEventDetailsData = () => {
-  const { selectedEventGroupCode: eventGroupCode } = useEventStore();
+  const params = useRoute<RouteProp<{ details: EventDetailsParams | undefined }, 'details'>>().params;
+  const deeplinkPath = getDeeplinkEventPath(params?.category, params?.eventGroupId);
+  // Every entry point sets currentUrl (the event's redirectUrl) before navigating. Read once on
+  // mount, since screens opened later overwrite it.
+  const [entry] = useState(() => ({
+    path: getUrlPath(useUserStore.getState().currentUrl),
+    hasCode: !!useEventStore.getState().selectedEventGroupCode,
+  }));
+  /** This event's page path: shared as its link. */
+  const eventPath = deeplinkPath ?? entry.path;
+  // getcode only when there's no selected event group: deeplinks / universal links (linking.js clears
+  // the code, but they can also land on an already-open screen with new params) and URL-only entries.
+  const lookupPath = deeplinkPath ?? (entry.hasCode ? null : entry.path);
+  const eventUrl = lookupPath ? stripLocale(lookupPath) : undefined;
+  const { selectedEventGroupCode } = useEventStore();
   // Restores this screen's event group when it regains focus (e.g. back from another pushed event)
-  useOwnEventGroupCode();
+  const { ownCode, claimCode } = useOwnEventGroupCode(eventUrl);
+  // Opened by URL slug: the store's code belongs to a previous screen until the slug is resolved.
+  const eventGroupCode = eventUrl && !ownCode ? null : selectedEventGroupCode;
   const isFocused = useIsFocused();
   const {
     setContent,
@@ -30,12 +48,37 @@ const useEventDetailsData = () => {
     content: mappedContent,
   } = useEventDetailsStore();
 
+  const {
+    mutate: loadCode,
+    isPending: codeLoading,
+    isError: codeError,
+  } = useMutation({
+    mutationFn: async (url: string) => {
+      const { code } = await fetchEventCode(url);
+      if (!code) throw new Error(`No event group code for ${url}`);
+      return code;
+    },
+    onSuccess: claimCode,
+  });
+
+  // No event group of our own yet (deeplink / URL-only entry): resolve it from the URL first.
+  const [requestedUrl, setRequestedUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!eventUrl || ownCode || requestedUrl === eventUrl) return;
+    setRequestedUrl(eventUrl);
+    loadCode(eventUrl);
+  }, [eventUrl, ownCode, requestedUrl, loadCode]);
+
   const { mutate: loadMedia, isPending: mediaLoading } = useMutation({
     mutationFn: (nodeAliasPath: string) => fetchEventMedia(nodeAliasPath),
     onSuccess: (raw) => setMedia(mapEventMedia(raw)),
   });
 
-  const { mutate: loadContent, isPending: contentLoading } = useMutation({
+  const {
+    mutate: loadContent,
+    isPending: contentLoading,
+    isError: contentError,
+  } = useMutation({
     mutationFn: () => fetchEventContent(eventGroupCode!),
     onSuccess: (raw) => {
       const mapped = mapEventContent(raw);
@@ -63,6 +106,8 @@ const useEventDetailsData = () => {
   // has been requested and treat anything else as loading.
   const [requestedCode, setRequestedCode] = useState<string | null>(null);
   const awaitingRequest = !!eventGroupCode && requestedCode !== eventGroupCode;
+  // Same for the code lookup: not pending yet on the render before its effect fires.
+  const awaitingCode = !!eventUrl && !ownCode && (requestedUrl !== eventUrl || codeLoading);
 
   useEffect(() => {
     if (!eventGroupCode) return;
@@ -79,8 +124,19 @@ const useEventDetailsData = () => {
     loadProducers();
   }, [eventGroupCode, isFocused, requestedCode, loadContent, loadDates, loadProducers]);
 
+  // Retrying clears the requested markers, so the effects above fire again for whatever failed.
+  const retry = useCallback(() => {
+    setRequestedUrl(null);
+    setRequestedCode(null);
+  }, []);
+
   return {
-    loading: awaitingRequest || contentLoading || datesLoading || mediaLoading || producersLoading,
+    /** This event's page path (deeplink or the caller's currentUrl), e.g. /gr-el/tickets/theater/<slug>/. */
+    eventPath,
+    /** The code lookup or the event content failed: nothing to show. */
+    error: (codeError && !ownCode) || contentError,
+    retry,
+    loading: awaitingCode || awaitingRequest || contentLoading || datesLoading || mediaLoading || producersLoading,
     mappedContent,
   };
 };

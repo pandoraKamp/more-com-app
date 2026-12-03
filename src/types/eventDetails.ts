@@ -256,6 +256,12 @@ export interface EventOrganizer {
   fiscalCode: string;
 }
 
+// ─── Code lookup (playdetails/getcode) ───────────────────────────────────────────
+
+export interface EventCode {
+  code: string;
+}
+
 export interface MappedEventOrganizer {
   displayName: string;
   address: string | null;

@@ -4,7 +4,7 @@ import { AuthenticatedNavigator } from '@navigation/MainNavigator';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import FavouritesScreen from '@screens/Favourites/FavouritesScreen';
-import EventDetailsScreen from '@screens/Details/EventDetailsScreen';
+import EventDetailsScreen, { getEventDetailsId } from '@screens/Details/EventDetailsScreen';
 import OrderDetailsScreen from '@screens/OrderDetails/OrderDetailsScreen';
 import SmartCheckoutScreen from '@screens/SmartCheckout/SmartCheckoutScreen';
 import ReservationScreen from '@screens/Reservation/ReservationScreen';
@@ -37,7 +37,12 @@ export default function FavouritesStack() {
           animation: 'none',
         }}
       />
-      <Stack.Screen name={COMMON_ROUTES.EVENT_DETAILS} component={EventDetailsScreen} options={{ animation: 'none' }} />
+      <Stack.Screen
+        name={COMMON_ROUTES.EVENT_DETAILS}
+        component={EventDetailsScreen}
+        getId={getEventDetailsId}
+        options={{ animation: 'none' }}
+      />
       <Stack.Screen
         name={RESERVATION_ROUTES.RESERVATION}
         component={ReservationScreen}

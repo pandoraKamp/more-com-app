@@ -3,7 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { FormProvider, useForm } from 'react-hook-form';
 
 import HomeScreen from '../screens/Home/HomeScreen';
-import EventDetailsScreen from '../screens/Details/EventDetailsScreen';
+import EventDetailsScreen, { getEventDetailsId } from '../screens/Details/EventDetailsScreen';
 import ReservationScreen from '@screens/Reservation/ReservationScreen';
 import SmartCheckoutScreen from '@screens/SmartCheckout/SmartCheckoutScreen';
 import OrderDetailsScreen from '@screens/OrderDetails/OrderDetailsScreen';
@@ -64,7 +64,12 @@ const HomeStack = () => {
     <FormProvider {...methods}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name={HOME_ROUTES.HOME} component={HomeScreen} options={{ animation: 'none' }} />
-        <Stack.Screen name={COMMON_ROUTES.EVENT_DETAILS} component={EventDetailsScreen} options={{ animation: 'none' }} />
+        <Stack.Screen
+          name={COMMON_ROUTES.EVENT_DETAILS}
+          component={EventDetailsScreen}
+          getId={getEventDetailsId}
+          options={{ animation: 'none' }}
+        />
         <Stack.Screen name={RESERVATION_ROUTES.RESERVATION} component={ReservationScreen} options={{ animation: 'none', gestureEnabled: false  }} />
         <Stack.Screen name={RESERVATION_ROUTES.SMART_CHECKOUT} component={SmartCheckoutScreen} options={{ animation: 'none' }} />
         <Stack.Screen name={COMMON_ROUTES.ORDER_DETAILS} component={OrderDetailsScreen} options={{ animation: 'none' }} />

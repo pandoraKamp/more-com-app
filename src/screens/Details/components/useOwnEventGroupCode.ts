@@ -8,10 +8,22 @@ import { useEventStore } from '@store';
  * so pushing another event group (e.g. event → artist → another event) overwrites it for the
  * screens underneath. Each screen keeps the code it was opened with and puts it back when it
  * regains focus, which makes the details refetch for it.
+ *
+ * When opened by URL slug (`eventUrl`), the store still holds whatever was selected before, so
+ * the screen starts without a code and claims one once the slug is resolved (`claimCode`).
  */
-export const useOwnEventGroupCode = () => {
+export const useOwnEventGroupCode = (eventUrl?: string) => {
   // Cards set the code right before navigating, so it's already this screen's on mount.
-  const [ownCode] = useState(() => useEventStore.getState().selectedEventGroupCode);
+  const [ownCode, setOwnCode] = useState<string | null>(() =>
+    eventUrl ? null : useEventStore.getState().selectedEventGroupCode,
+  );
+  // A new deeplink can land on this same screen with different params: drop the old code so the
+  // new URL gets resolved.
+  const [ownUrl, setOwnUrl] = useState(eventUrl);
+  if (ownUrl !== eventUrl) {
+    setOwnUrl(eventUrl);
+    if (eventUrl) setOwnCode(null);
+  }
 
   useFocusEffect(
     useCallback(() => {
@@ -20,5 +32,10 @@ export const useOwnEventGroupCode = () => {
     }, [ownCode]),
   );
 
-  return ownCode;
+  const claimCode = useCallback((code: string) => {
+    setOwnCode(code);
+    useEventStore.getState().setSelectedEventGroupCode(code);
+  }, []);
+
+  return { ownCode, claimCode };
 };

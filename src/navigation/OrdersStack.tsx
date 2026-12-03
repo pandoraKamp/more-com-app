@@ -9,7 +9,7 @@ import { useAuthStore } from '@store';
 
 // screens
 import OrderHistory from '@screens/Orders/OrderHistory';
-import EventDetailsScreen from '@screens/Details/EventDetailsScreen';
+import EventDetailsScreen, { getEventDetailsId } from '@screens/Details/EventDetailsScreen';
 import EventMediaScreen from '@screens/Details/components/EventMediaScreen';
 import ReservationScreen from '@screens/Reservation/ReservationScreen';
 import SmartCheckoutScreen from '@screens/SmartCheckout/SmartCheckoutScreen';
@@ -46,6 +46,7 @@ export default function OrdersStack() {
       <Stack.Screen
         name={COMMON_ROUTES.EVENT_DETAILS}
         component={EventDetailsScreen}
+        getId={getEventDetailsId}
         options={{
           animation: 'none',
           freezeOnBlur: true,

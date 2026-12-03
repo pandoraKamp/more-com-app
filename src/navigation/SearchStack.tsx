@@ -6,7 +6,7 @@ import { useNavigation } from '@react-navigation/native';
 import SearchScreen from '@screens/Search/SearchScreen';
 import ExploreScreen from '@screens/Search/ExploreScreen';
 import MapScreen from '@screens/Search/MapScreen';
-import EventDetailsScreen from '@screens/Details/EventDetailsScreen';
+import EventDetailsScreen, { getEventDetailsId } from '@screens/Details/EventDetailsScreen';
 import EventMediaScreen from '@screens/Details/components/EventMediaScreen';
 import ReservationScreen from '@screens/Reservation/ReservationScreen';
 import SmartCheckoutScreen from '@screens/SmartCheckout/SmartCheckoutScreen';
@@ -125,6 +125,7 @@ const SearchStack = () => {
         <Stack.Screen
           name={COMMON_ROUTES.EVENT_DETAILS}
           component={EventDetailsScreen}
+          getId={getEventDetailsId}
           options={{
             animation: 'none',
           }}

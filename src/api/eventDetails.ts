@@ -1,7 +1,7 @@
 import Config from 'react-native-config';
 
 import httpClient from './httpClient';
-import type { EventContent, EventDate, EventMediaItem, EventOrganizer } from '../types/eventDetails';
+import type { EventCode, EventContent, EventDate, EventMediaItem, EventOrganizer } from '../types/eventDetails';
 
 const BASE = Config.MINI_SITE_URL;
 
@@ -28,6 +28,14 @@ export const fetchEventProducers = async (eventGroupCode: string): Promise<Event
   const response = await httpClient.post(`${BASE}/_api/playdetails/getProducers`, {
     eventGroupCode,
     producerId: null,
+  });
+  return response.data;
+};
+
+/** Resolves an event's URL slug (e.g. /tickets/theater/<slug>/) to its event group code. */
+export const fetchEventCode = async (eventUrl: string): Promise<EventCode> => {
+  const response = await httpClient.get(`${BASE}/_api/playdetails/getcode`, {
+    params: { url: eventUrl },
   });
   return response.data;
 };

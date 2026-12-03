@@ -17,7 +17,7 @@ import { NATIVE_BOOKING_ROUTES } from '../../../constants/routes';
  */
 export const useEventPage = () => {
   const navigation = useNavigation<any>();
-  const { loading: dataLoading, mappedContent } = useEventDetailsData();
+  const { loading: dataLoading, error, retry, mappedContent } = useEventDetailsData();
   const dates = useEventDetailsStore((state) => state.dates);
   const media = useEventDetailsStore((state) => state.media);
 
@@ -62,6 +62,8 @@ export const useEventPage = () => {
 
   return {
     loading: dataLoading,
+    error,
+    retry,
     /** Minutes — movie data first, then the first date (shown in the cinema banner). */
     duration: mappedContent?.movie?.duration ?? dates[0]?.duration ?? null,
     content: mappedContent,
