@@ -78,6 +78,18 @@ export const logEvent = async (eventName: string, params?: { [key: string]: any 
     }
   }
 };
+/**
+ * Log a push notification tap. campaign_title is kept for continuity with existing reports;
+ * deeplink is stable per campaign (titles can be localized or personalized).
+ */
+export const logPushNotificationOpen = (remoteMessage: any) => {
+  const data = remoteMessage?.data ?? {};
+  logEvent('push_notification_open', {
+    campaign_title: remoteMessage?.notification?.title || data.title || 'unknown',
+    ...(data.campaign_id ? { campaign_id: String(data.campaign_id) } : {}),
+    ...(data.deeplink ? { deeplink: String(data.deeplink).substring(0, MAX_PARAM_VALUE_LENGTH) } : {}),
+  });
+};
 
 /**
  * Log a tap on a CMS-driven tile. One fixed event name per tile type, with the tile in params,

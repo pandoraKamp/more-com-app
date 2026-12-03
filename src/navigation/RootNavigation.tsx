@@ -7,7 +7,7 @@ import { SplashContext } from '../../InitializationWrapper';
 import { getMessaging, onNotificationOpenedApp, getInitialNotification } from '@react-native-firebase/messaging';
 
 import { handleNotificationNavigation } from '../helpers/deeplinkHelpers';
-import { logEvent } from '../helpers/analyticsHelper';
+import { logPushNotificationOpen } from '../helpers/analyticsHelper';
 import { navigationRef, trackNavigationStateChange } from '../helpers/navigationTracking';
 import { logLifecycleEvent } from '../helpers/breadcrumbs';
 
@@ -39,36 +39,29 @@ export default function RootNavigator() {
     // Handle notification tap when app is in background
     const unsubscribeOnNotificationOpenedApp = onNotificationOpenedApp(messagingInstance, (remoteMessage) => {
       console.log('Notification caused app to open from background:', remoteMessage);
-      const campaignTitle = remoteMessage?.notification?.title || remoteMessage?.data?.title || 'unknown';
-      logEvent('push_notification_open', {
-        campaign_title: campaignTitle,
-      });
+      logPushNotificationOpen(remoteMessage);
       handleNotificationNavigation(navigationRef, remoteMessage, false);
     });
 
-    // Handle notification tap when app was completely closed (killed state) — iOS only
-    // On Android, the linking config handles this via getInitialURL automatically
-    if (Platform.OS === 'ios') {
-      getInitialNotification(messagingInstance)
-        .then((remoteMessage) => {
-          if (remoteMessage) {
-            console.log('Notification caused app to open from quit state:', remoteMessage);
-            const campaignTitle = remoteMessage?.notification?.title || remoteMessage?.data?.title || 'unknown';
-            logEvent('push_notification_open', {
-              campaign_title: campaignTitle,
-            });
-            // If navigation is already ready, navigate immediately; otherwise store for onReady
-            if (navigationReadyRef.current) {
-              handleNotificationNavigation(navigationRef, remoteMessage, true);
-            } else {
-              pendingNotificationRef.current = remoteMessage;
-            }
-          }
-        })
-        .catch((error) => {
-          console.warn('Failed to get initial notification:', error);
-        });
-    }
+    // Handle notification tap when app was completely closed (killed state).
+    // Logged on both platforms; navigation is iOS only, because on Android the linking config
+    // already handles it via getInitialURL.
+    getInitialNotification(messagingInstance)
+      .then((remoteMessage) => {
+        if (!remoteMessage) return;
+        console.log('Notification caused app to open from quit state:', remoteMessage);
+        logPushNotificationOpen(remoteMessage);
+        if (Platform.OS !== 'ios') return;
+        // If navigation is already ready, navigate immediately; otherwise store for onReady
+        if (navigationReadyRef.current) {
+          handleNotificationNavigation(navigationRef, remoteMessage, true);
+        } else {
+          pendingNotificationRef.current = remoteMessage;
+        }
+      })
+      .catch((error) => {
+        console.warn('Failed to get initial notification:', error);
+      });
 
     return unsubscribeOnNotificationOpenedApp;
   }, []);
@@ -78,6 +71,8 @@ export default function RootNavigator() {
     logLifecycleEvent('active');
     navigationReadyRef.current = true;
     onNavReady();
+    // onStateChange doesn't fire for the initial route, so record the first screen here
+    trackNavigationStateChange();
 
     if (pendingNotificationRef.current) {
       handleNotificationNavigation(navigationRef, pendingNotificationRef.current, true);
