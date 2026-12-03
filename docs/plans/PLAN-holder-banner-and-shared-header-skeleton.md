@@ -1,6 +1,6 @@
 # Fix: holder banner during the owner's refetch, and a shared order's header skeleton
 
-> status: approved 2026-12-03 — "plan approved"; earlier review verdicts out of date (the plan-review findings were
+> status: implemented 2026-12-03 (approved 2026-12-03; Phase 1 gate and review green, Phase 2 D1-D4 passed on a production build) — "plan approved"; earlier review verdicts out of date (the plan-review findings were
 > fixed and fix-checked); /pressure not run
 > scope: confirmed 2026-12-03 — "Confirmed as described (Recommended)"; lint debt "Fix them in this change
 > (Recommended)" (answers in chat; the decision is in `docs/knowledge/patterns/design-source-precedence.md`)

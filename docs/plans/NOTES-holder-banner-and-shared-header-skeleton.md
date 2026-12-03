@@ -245,7 +245,57 @@ test("keeps one bar while an owner's order loads", () => {
 });
 ```
 
-## Open review findings
+## Phase 1 step 2: BEFORE (HEAD 098fa4be JS, 2026-12-03)
+
+- **Build.** The phone's debug build dated from 2026-11-25 20:49; later commits touched
+  `android/app/src/main/AndroidManifest.xml` (`a4c7bbb1`), `android/app/build.gradle` and `patches/` (merge
+  `c2c45309`). Rebuilt with `gradlew.bat app:installDebug -x lint -PreactNativeDevServerPort=8081`: BUILD SUCCESSFUL
+  in 3 min 26 s, installed 11:32. The rebuild reads `.env`, which names production (`login.more.com`,
+  `www.more.com`) since 2026-11-30; the earlier device runs used a preview build. The phone's preview sign-in then
+  got 401 (`The issuer 'https://preview-login.more.com' is invalid`). Owner's choice (2026-12-03): stay on the
+  production build and sign in on the phone. Production serves B's shares (the Orders list shows "Shared by George M."
+  on 5305818380 and 3565554037).
+- **Measuring.** `measure.js` (session scratchpad): the white box as step 2 defines it, and the count of `#fcb041` ±16
+  pixels over the frame. Frames under `build/hb/`.
+- **A, 3565554037** (account A, production): the loaded dump shows "Your tickets are almost ready" and the order number
+  at `[68,338][533,403]` (0 px from 2026-11-30). First pull, 10 frames: frames 2-5 show the skeleton (box y 306-414,
+  109 px); frames 1 and 6-10 are loaded (box y 312-427, 116 px). Every frame counts 5080 orange pixels, the skeleton
+  frames included; frame 3 shows the banner between the header skeleton and the ticket skeleton by eye.
+- **B, shared 5305818380** (account B, production): loaded, the pill View at `[68,407][500,479]` (0 px from
+  2026-11-30), its text `[90,418][477,468]`, the order number `[68,331][533,396]`, the box View `[45,308][1035,502]`.
+  First pull, 10 frames: frames 2-3 show the skeleton (box y 306-414, 109 px); the others are loaded (box y 310-499,
+  190 px). The box grows by 81 px. No orange pixel in any frame (B's tickets need no details). The loaded 190 px
+  settles the open item under "Measurements used for the bar sizes": the shared column is about 148 px, so the
+  planned skeleton (146.25 px of bars) should land about 1-2 px short.
+
+## Phase 1 steps 3-7 (2026-12-03)
+
+- Step 3: the contract test, copied from "The contract test" above, printed `2/4` (tests 1 and 3 failed).
+- Step 4: Subagent 1 applied the brief's seven steps and reported `Tests: 4 passed, 4 total`, with a red line for each
+  of the four mutations.
+- Step 6: blocks 1-4 under `sh -ex` passed (`4/4`; suite `true`; ESLint, Prettier clean; no tsc line in the three
+  files; tsc 509; the nine greps). Sibling lines, each run alone (`build/hb/sibling.sh`): all 34 per-file rows rc 0;
+  the old `0/6` line (without its `# superseded…` prefix) rc 1 and its `0/0` replacement rc 0; the repo-wide tsc rows
+  rc 0 except `PLAN-share-tickets.md:231`, `PLAN-ticket-holder-after-purchase.md:122`, `PLAN-vending-order-link.md:126`
+  and `PLAN-preview-fixes-2-sheets.md:110`, rc 1, as at HEAD.
+- Step 7: `code-reviewer`, no findings. Two suggestions, not blocking: the test mocks `HolderSheetProvider`, so the
+  sheet surviving the skeleton is checked by reading only (`TicketCarousel.tsx:84` keeps the same root); the bars are
+  fixed dp while the pill's text scales with the font, so D2 holds at the Samsung's font scale only.
+
+## Phase 2 AFTER (production build, Metro serving the change, 2026-12-03)
+
+- **D2 (B, shared 5305818380): pass, at the edge.** Two pulls, 10 frames each: skeleton frames 2-3 of each, box y
+  306-492, 187 px; loaded, box y 310-499, 190 px. Difference 3 px (limit ±3). Frame `B-after-p1-2.png` shows the two
+  bars in the white box. The box's bottom edge moves 7 px when the order lands (85 px before); 4 px of it is the
+  page header above the box (box top 306 → 310), which predates this change (A at HEAD: 306 → 312).
+- **D4 (B): pass.** Loaded pill View `[68,407][500,479]`, 0 px from 2026-11-30; order number `[68,331][533,396]`, as
+  BEFORE.
+- **D1 (A, 3565554037): pass.** Loaded: "Your tickets are almost ready" in the dump, order number `[68,338][533,403]`
+  (0 px). One pull, 10 frames: skeleton frames 2-5 count 0 orange pixels (5080 in each at BEFORE); frames 6-8 show the
+  loaded header over the ticket skeleton, no banner (frame `A-after-p1-7.png` by eye); frames 9-10 and the loaded
+  frame count 5080 again.
+- **D3 (A): pass.** Skeleton box y 306-414, 109 px, as BEFORE (0 px).
+- Wiring and retired forms: blocks 3-4 green in step 6.
 
 Verdict: NEEDS REVISION (plan-review, 2026-12-03, plan 9a8b2108aac7)
 - [closed] Sibling coverage: the notes' "Sibling plan checks" table says "every" line that reads the two files, but it
