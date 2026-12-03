@@ -187,3 +187,9 @@ Owner renamed the Manage menu tickets row to Download ticket(s) with the prototy
 
 ## 2026-12-03 — decision
 Owner removed the Android Share button from the tickets sheet, leaving Download as its primary and only button; tickets now always toast "saved" (→ knowledge:patterns/design-source-precedence.md#manage-menu-tickets-row-reads-download-tickets-with-the-prototype-download-glyph).
+
+## 2026-12-03 — decision
+Owner ordered the Manage your order menu with Send tickets always first and Download ticket(s) always last (→ knowledge:patterns/design-source-precedence.md#manage-menu-tickets-row-reads-download-tickets-with-the-prototype-download-glyph).
+
+## 2026-12-03 — decision
+Owner placed Share product(s) always second to last in the Manage your order menu, after Release seat (→ knowledge:patterns/design-source-precedence.md#manage-menu-tickets-row-reads-download-tickets-with-the-prototype-download-glyph).
