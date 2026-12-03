@@ -3,7 +3,10 @@ import { StyleSheet, View, StatusBar } from 'react-native';
 import LottieView from 'lottie-react-native';
 import { Theme } from '@theme';
 
-import splashAnimation from '../../assets/animations/splashscreen_idea_4_opt.json';
+// Christmas splash (seasonal). To restore the regular splash, switch back to
+// splashscreen_idea_4_opt.json, drop the snow layer and revert the background colors.
+import splashAnimation from '../../assets/animations/Christmas_Splash_Screen.json';
+import snowAnimation from '../../assets/animations/Snowing.json';
 const ANIMATION_DURATION_MS = Math.ceil((splashAnimation.op / splashAnimation.fr) * 1000);
 
 interface SplashScreenProps {
@@ -14,6 +17,7 @@ interface SplashScreenProps {
 const SplashScreen = React.memo(forwardRef<LottieView, SplashScreenProps>((props, ref) => {
   const { onAnimationFinish, onReady } = props;
   const lottieRef = useRef<LottieView>(null);
+  const snowRef = useRef<LottieView>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const hasFinishedRef = useRef(false);
   const hasStartedPlayingRef = useRef(false);
@@ -36,6 +40,7 @@ const SplashScreen = React.memo(forwardRef<LottieView, SplashScreenProps>((props
           hasStartedPlayingRef.current = true;
           timeoutRef.current = setTimeout(finish, ANIMATION_DURATION_MS);
           instance?.play(...args);
+          snowRef.current?.play();
         },
       },
     }) as LottieView;
@@ -59,6 +64,14 @@ const SplashScreen = React.memo(forwardRef<LottieView, SplashScreenProps>((props
         onAnimationFinish={handleFinish}
         style={styles.lottie}
       />
+      <LottieView
+        ref={snowRef}
+        source={snowAnimation}
+        autoPlay={false}
+        loop={false}
+        renderMode="SOFTWARE"
+        style={styles.lottie}
+      />
     </View>
   );
 }));
@@ -68,7 +81,7 @@ export default SplashScreen;
 const styles = StyleSheet.create({
   container: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: Theme.colors.white,
+    backgroundColor: Theme.colors.darkBlue[900],
     justifyContent: 'center',
     alignItems: 'center',
   },
