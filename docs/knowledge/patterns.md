@@ -88,9 +88,9 @@ resetOrdersTab: navigate to the tab, then reset with the spread tab state (stale
 Moved to → knowledge:patterns/tab-level-reset.md.
 
 ## Design source precedence: prototype vs Figma and plans
-<!-- meta: status=current confidence=verified scope=design-source-precedence last-verified=2026-11-30 -->
+<!-- meta: status=current confidence=verified scope=design-source-precedence last-verified=2026-12-03 -->
 Owner rulings on where the HTML prototype overrides Figma or plan decisions for share tickets and ticket holder UI.
-9 sections; last added 2026-11-30.
+10 sections; last added 2026-12-03.
 Moved to → knowledge:patterns/design-source-precedence.md.
 
 ## Sheet bottom inset

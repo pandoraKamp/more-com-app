@@ -172,3 +172,9 @@ Owner approved PLAN-recipient-holder-details after its 2026-12-01 fold gave Suba
 
 ## 2026-12-02 — verification
 PLAN-recipient-holder-details implemented and device-verified (BEFORE plus D1-D5 on the Samsung, 31003 and 32001 close-and-reload, no holder value logged); holder and share-client pages corrected (→ knowledge:patterns/ticket-holder-after-purchase.md#share-tickets-merge-seam-d16).
+
+## 2026-12-03 — decision
+Owner chose to hide the holder banner during the owner's refetch and to give a shared order's header skeleton a Shared by bar (draft PLAN-holder-banner-and-shared-header-skeleton); stale sibling line refs and the repeated sibling-sweep miss corrected (→ knowledge:concerns/stale-plan-acceptance-lines.md).
+
+## 2026-12-03 — decision
+Owner approved PLAN-holder-banner-and-shared-header-skeleton after its plan-review fixes passed their fix-checks, without a /pressure run; implementation follows in a new session (→ knowledge:patterns/design-source-precedence.md#holder-banner-hides-during-the-owner-refetch-a-shared-order-header-skeleton-gets-a-shared-by-bar).
