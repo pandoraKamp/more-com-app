@@ -8,6 +8,7 @@ import Spacer from '@components/Spacer';
 import ExportTickets from './ExportTickets';
 import { MoreIcons } from '@components/icons';
 import SendTicketsIcon from '@components/icons/SendTicketsIcon';
+import DownloadTicketsIcon from '@components/icons/DownloadTicketsIcon';
 import DrawerContent from './DrawerContent';
 import ReleaseSeat from './ReleaseSeat';
 import CancelTickets from './CancelTickets';
@@ -121,7 +122,11 @@ const ManageOrderMenu = ({ shareOnly, shareId, ticketsTitle, productsTitle, onSe
   return (
     <DrawerContent title={t('Manage your order')}>
       {shareId || (isFullMenu && showsShareTickets) ? (
-        <ManageOrderOption label={ticketsTitle} icon={'export'} onPress={() => onSelect(MODES.SHARE_TICKETS)} />
+        <ManageOrderOption
+          label={ticketsTitle}
+          icon={<DownloadTicketsIcon color={Theme.colors.darkBlue[900]} />}
+          onPress={() => onSelect(MODES.SHARE_TICKETS)}
+        />
       ) : null}
       {shareOnly || (isFullMenu && canSendTickets) ? <SendTicketsOption onSelect={onSelect} /> : null}
       {isFullMenu && hasProducts ? (
@@ -146,7 +151,7 @@ const ManageOrder = ({ onClose, shareOnly = false, shareId }: ManageOrderProps) 
       ? s.orderTickets.filter((ticket) => !isHolderPending(ticket) && ticket.status !== ORDER_STATUS.CANCELLED).length
       : null,
   );
-  const ticketsTitle = (shareableTicketsCount ?? ticketsCount) > 1 ? t('Share tickets separately') : t('Share ticket');
+  const ticketsTitle = (shareableTicketsCount ?? ticketsCount) > 1 ? t('Download tickets') : t('Download ticket');
   const productsTitle = productsCount > 1 ? t('Share products separately') : t('Share product');
 
   return !selectedMode ? (

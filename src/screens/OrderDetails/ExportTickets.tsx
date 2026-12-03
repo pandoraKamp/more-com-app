@@ -109,14 +109,13 @@ const ExportTickets = ({ mode, title, onClose, shareId }: ExportTicketsProps) =>
       setIsDownloadLoading(false);
       onClose();
       if (wasSuccessful) {
+        // Tickets offer Download alone on both platforms (iOS through the share sheet), so their toast says saved
         const toastLabel =
-          action === 'share'
-            ? mode === 'tickets'
-              ? t('Tickets shared successfully')
-              : t('Products shared successfully')
-            : mode === 'tickets'
+          mode === 'tickets'
             ? t('Tickets saved successfully')
-            : t('Products saved successfully');
+            : action === 'download'
+            ? t('Products saved successfully')
+            : t('Products shared successfully');
         Toast.show({
           ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS],
           text1: toastLabel,
@@ -166,11 +165,20 @@ const ExportTickets = ({ mode, title, onClose, shareId }: ExportTicketsProps) =>
       </ScrollView>
       <View style={styles.buttonContainer}>
         {Platform.OS === 'ios' ? (
+          // iOS saves through the share sheet, so its one button reads Download for tickets
           <PrimaryButton
-            primaryLabel={t('Share')}
+            primaryLabel={mode === 'tickets' ? t('Download') : t('Share')}
             onPress={() => handleExport('share')}
             isDisabled={selectedTickets.length === 0 || isShareLoading}
             isLoading={isShareLoading}
+          />
+        ) : mode === 'tickets' ? (
+          // Android saves tickets straight to the device: Download is their only button
+          <PrimaryButton
+            primaryLabel={t('Download')}
+            onPress={() => handleExport('download')}
+            isDisabled={selectedTickets.length === 0 || isDownloadLoading}
+            isLoading={isDownloadLoading}
           />
         ) : (
           <>
