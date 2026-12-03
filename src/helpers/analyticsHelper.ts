@@ -80,6 +80,17 @@ export const logEvent = async (eventName: string, params?: { [key: string]: any 
 };
 
 /**
+ * Log a tap on a CMS-driven tile. One fixed event name per tile type, with the tile in params,
+ * so new or renamed tiles don't create new event names.
+ * tile_title is shared by both events (GA4 custom dimension), so one filter covers both sections.
+ */
+export const logTilePress = (eventName: 'search_tile_press' | 'hashtag_tile_press', title?: string) => {
+  logEvent(eventName, {
+    tile_title: title?.substring(0, MAX_PARAM_VALUE_LENGTH) || 'unknown',
+  });
+};
+
+/**
  * Log banner view event when banner becomes visible in viewport
  * @param bannerName - The section/banner identifier (e.g., 'carousel', 'popular', 'featured')
  * @param bannerPosition - The position/index of the banner within its section

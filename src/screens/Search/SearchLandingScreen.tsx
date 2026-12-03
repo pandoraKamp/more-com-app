@@ -20,6 +20,7 @@ import { Theme } from '@theme';
 import { SearchTileEntity } from '../../types/events';
 import { CATEGORIES } from '../../constants/search';
 import { COMMON_ROUTES, SEARCH_ROUTES } from '../../constants/routes';
+import { logTilePress } from '../../helpers/analyticsHelper';
 
 const SearchLandingScreen = () => {
   const t = useT();
@@ -56,6 +57,7 @@ const SearchLandingScreen = () => {
   const handleNavigateToTile = useCallback(
     (tile: SearchTileEntity) => {
       const { tags, areaIds, categoryId, subCategoryIds } = tile.filters;
+      logTilePress('search_tile_press', tile.title);
       setSelectedKeyWord(tile?.title);
 
       if (tags.length > 0) {

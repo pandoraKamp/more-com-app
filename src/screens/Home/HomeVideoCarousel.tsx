@@ -7,6 +7,7 @@ import { useIsFocused, useNavigation } from '@react-navigation/native';
 import Config from 'react-native-config';
 
 import { useEventStore, useUserStore } from '@store';
+import { logBannerClick } from '../../helpers/analyticsHelper';
 
 import Spacer from '@components/Spacer';
 import CarouselDots from '@components/CarouselDots';
@@ -15,6 +16,8 @@ import useRemoteConfig from '../../hooks/useRemoteConfig';
 
 import { COMMON_ROUTES, SEARCH_ROUTES } from '../../constants/routes';
 import { VODAFONE_URL } from '../../constants/home';
+
+const VIDEO_CAROUSEL_SECTION_NAME = 'video_carousel';
 
 const HomeCarousel = (props) => {
   const carouselRef = useRef<ICarouselInstance>(null);
@@ -27,11 +30,7 @@ const HomeCarousel = (props) => {
   const setCurrentUrl = useUserStore((state) => state.setCurrentUrl);
   const selectedCountry = useUserStore((state) => state.selectedCountry.toLowerCase());
   const selectedLanguage = useUserStore((state) => state.selectedLanguage?.code.toLowerCase());
-  const {
-    isInitialized: isRemoteConfigReady,
-    configVersion,
-    isVodafoneBannerEnabled,
-  } = useRemoteConfig();
+  const { isInitialized: isRemoteConfigReady, configVersion, isVodafoneBannerEnabled } = useRemoteConfig();
   // Re-read after the first fetch and after every real-time update, so the banner can be
   // switched off from the console while the app is open
   const showVodafoneBanner = useMemo(
@@ -46,7 +45,9 @@ const HomeCarousel = (props) => {
   }, []);
 
   const handleVodafonePress = () => {
-    setCurrentUrl(`${Config.MINI_SITE_URL}/${selectedCountry}-${selectedLanguage}${VODAFONE_URL}`);
+    const url = `${Config.MINI_SITE_URL}/${selectedCountry}-${selectedLanguage}${VODAFONE_URL}`;
+    logBannerClick('Vodafone 1+1', VIDEO_CAROUSEL_SECTION_NAME, url);
+    setCurrentUrl(url);
     navigation.navigate(COMMON_ROUTES.EVENT_DETAILS);
   };
 
