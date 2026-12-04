@@ -1,5 +1,5 @@
 import { getCrashlytics, log, setAttribute, setUserId as setCrashlyticsUserId, setCrashlyticsCollectionEnabled } from '@react-native-firebase/crashlytics';
-import { getAnalytics, setAnalyticsCollectionEnabled, setUserId as setAnalyticsUserId } from '@react-native-firebase/analytics';
+import { getAnalytics, setAnalyticsCollectionEnabled } from '@react-native-firebase/analytics';
 import * as Clarity from '@microsoft/react-native-clarity';
 import { MMKV } from 'react-native-mmkv';
 import Config from 'react-native-config';
@@ -86,7 +86,7 @@ export const initializeCrashlytics = async (userName?: string): Promise<{ device
  * Enables analytics collection and logs initial events with campaign attribution
  * Returns a cleanup function to remove campaign subscription
  */
-export const initializeAnalytics = async (userName?: string) => {
+export const initializeAnalytics = async () => {
   try {
     const analyticsInstance = getAnalytics();
 
@@ -127,10 +127,7 @@ export const initializeAnalytics = async (userName?: string) => {
       console.log('📊 [Firebase Analytics] Event logged: app_launch (with campaign attribution)');
     }
 
-    // Set user properties for better segmentation
-    if (userName && !__DEV__) {
-      await setAnalyticsUserId(analyticsInstance, userName);
-    }
+    // GA4 user ID is set from the user's id in useInitialize (setAnalyticsUserId), not here
 
     // Return cleanup function for campaign subscription
     return () => {

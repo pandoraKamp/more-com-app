@@ -20,7 +20,7 @@ export default function useSdkInit() {
     const task = InteractionManager.runAfterInteractions(() => {
       setTimeout(async () => {
         const correlationData = await initializeCrashlytics(user?.userName);
-        initializeAnalytics(user?.userName);
+        initializeAnalytics();
         initializeClarity(correlationData, user?.userName);
       }, 500);
     });
