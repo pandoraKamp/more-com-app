@@ -1,6 +1,7 @@
 import { createNavigationContainerRef } from '@react-navigation/native';
 import { logScreenView } from './breadcrumbs';
 import { logAnalyticsScreenView } from './analyticsHelper';
+import { SEARCH_ROUTES } from '../constants/routes';
 
 /**
  * Navigation Tracking Helper
@@ -11,6 +12,9 @@ import { logAnalyticsScreenView } from './analyticsHelper';
 
 // Create a ref to access navigation from anywhere
 export const navigationRef = createNavigationContainerRef();
+
+// ExploreScreen: logged by useExploreScreenView with the header title (screen_title)
+const SCREENS_WITH_OWN_SCREEN_VIEW: string[] = [SEARCH_ROUTES.EXPLORE_SCREEN];
 
 let previousRouteName: string | undefined;
 let screenViewCounter = 0;
@@ -39,8 +43,11 @@ export const trackNavigationStateChange = () => {
     logScreenView(`${currentRouteName}${paramsStr}`, params);
 
     // GA4 screen_view (route name only, no params) — used as the impression base for
-    // Home banners and Search tiles/hashtag chips
-    logAnalyticsScreenView(currentRouteName);
+    // Home banners and Search tiles/hashtag chips.
+    // Screens in SCREENS_WITH_OWN_SCREEN_VIEW log their own screen_view with extra params.
+    if (!SCREENS_WITH_OWN_SCREEN_VIEW.includes(currentRouteName)) {
+      logAnalyticsScreenView(currentRouteName);
+    }
 
     previousRouteName = currentRouteName;
   }

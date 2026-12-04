@@ -14,6 +14,7 @@ import { useFilteredEvents } from '../../hooks/useFilterEvents';
 import { useSortEvents } from '../../hooks/useSortEvents';
 import { useNearbyEvents } from '../../hooks/useNearbyEvents';
 import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
+import useExploreScreenView from '../../hooks/useExploreScreenView';
 
 import AnimatedHeader from './AnimatedHeader';
 import Spacer from '@components/Spacer';
@@ -108,6 +109,9 @@ const ExploreScreen = ({ route, navigation }: any) => {
     },
   });
   const isAllEvents = useMemo(() => categoryId === 'all', [categoryId]);
+
+  // GA4 screen_view with the header title (screen_title), e.g. to count visits to the Vodafone page
+  useExploreScreenView(categoryId);
 
   const { getValues, formState, reset } = useFormContext();
   const [
