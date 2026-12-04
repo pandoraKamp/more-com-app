@@ -14,7 +14,7 @@ import { logLifecycleEvent } from '../helpers/breadcrumbs';
 import MainNavigator from './MainNavigator';
 import OnboardingStack from './OnboardingStack';
 
-import { linking } from './linking';
+import { linking, getLaunchURL } from './linking';
 import { Theme } from '@theme';
 
 const Stack = createNativeStackNavigator();
@@ -43,15 +43,18 @@ export default function RootNavigator() {
       handleNotificationNavigation(navigationRef, remoteMessage, false);
     });
 
-    // Handle notification tap when app was completely closed (killed state).
-    // Logged on both platforms; navigation is iOS only, because on Android the linking config
-    // already handles it via getInitialURL.
+    // Handle notification tap when app was completely closed (killed state), on both platforms.
+    // On Android an FCM notification tap starts the app with the launcher intent: the deeplink is in the
+    // notification's extras, not the intent's URL, so getInitialURL (linking config) returns null and
+    // can't navigate. Only when the launch intent itself carries a URL does the linking config handle
+    // it, and we skip here to avoid navigating twice.
     getInitialNotification(messagingInstance)
-      .then((remoteMessage) => {
+      .then(async (remoteMessage) => {
         if (!remoteMessage) return;
         console.log('Notification caused app to open from quit state:', remoteMessage);
         logPushNotificationOpen(remoteMessage);
-        if (Platform.OS !== 'ios') return;
+        // Reuses the linking config's lookup instead of calling Linking.getInitialURL() a second time
+        if (Platform.OS === 'android' && (await getLaunchURL())) return;
         // If navigation is already ready, navigate immediately; otherwise store for onReady
         if (navigationReadyRef.current) {
           handleNotificationNavigation(navigationRef, remoteMessage, true);

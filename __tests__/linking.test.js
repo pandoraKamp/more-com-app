@@ -1,5 +1,5 @@
 import { Linking } from 'react-native';
-import { linking } from '../src/navigation/linking';
+import { linking, openLinkInApp, getLaunchURL } from '../src/navigation/linking';
 
 const GUID = 'fadb1d3f-7244-420f-b551-0cc04e886ca6';
 
@@ -106,5 +106,39 @@ describe('linking launch URL', () => {
     expect(listener).toHaveBeenCalledWith(LAUNCH_URL);
     unsubscribe();
     expect(remove).toHaveBeenCalled();
+  });
+});
+
+describe('openLinkInApp', () => {
+  it('hands morecom:// links straight to the subscribed navigation listener', () => {
+    Linking.addEventListener.mockReturnValueOnce({ remove: jest.fn() });
+    const listener = jest.fn();
+    const unsubscribe = linking.subscribe(listener);
+    expect(openLinkInApp('morecom://search/event/music/costa-navarino-soundtrack/')).toBe(true);
+    expect(listener).toHaveBeenCalledWith('morecom://search/event/music/costa-navarino-soundtrack/');
+    unsubscribe();
+  });
+
+  it('leaves https links to Linking.openURL (they may belong in the browser)', () => {
+    Linking.addEventListener.mockReturnValueOnce({ remove: jest.fn() });
+    const listener = jest.fn();
+    const unsubscribe = linking.subscribe(listener);
+    expect(openLinkInApp('https://www.more.com/gr-el/tickets/music/x/')).toBe(false);
+    expect(listener).not.toHaveBeenCalled();
+    unsubscribe();
+  });
+
+  it('returns false when navigation is not subscribed', () => {
+    expect(openLinkInApp('morecom://home')).toBe(false);
+  });
+});
+
+describe('getLaunchURL', () => {
+  it("reuses the linking config's lookup instead of calling Linking.getInitialURL again", async () => {
+    Linking.getInitialURL.mockClear();
+    Linking.getInitialURL.mockImplementation(() => Promise.resolve(null));
+    await linking.getInitialURL();
+    await getLaunchURL();
+    expect(Linking.getInitialURL).toHaveBeenCalledTimes(1);
   });
 });

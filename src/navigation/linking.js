@@ -34,6 +34,26 @@ const normalizeTagsParam = (value) => {
   return tags.length > 0 ? [...new Set(tags)].join(',') : undefined;
 };
 
+// The launch-URL lookup of the current NavigationContainer, shared so callers don't repeat it
+// (a second Linking.getInitialURL() during cold start took ~1.7 s).
+let launchUrlPromise = null;
+// React Navigation's URL listener, set while the NavigationContainer is subscribed
+let urlListener = null;
+
+/** The launch URL the linking config already looked up, or a fresh lookup if it hasn't run yet. */
+export const getLaunchURL = () => launchUrlPromise ?? getInitialURLWithTimeout();
+
+/**
+ * Open an app deeplink (morecom://) directly in React Navigation, skipping the Linking.openURL round trip
+ * through the OS (an Android intent back into MainActivity), which on cold start took several seconds.
+ * Returns false when it can't (not subscribed yet, or not an app-scheme link) so the caller falls back.
+ */
+export const openLinkInApp = (url) => {
+  if (!urlListener || typeof url !== 'string' || !url.startsWith('morecom://')) return false;
+  urlListener(url);
+  return true;
+};
+
 export const linking = {
   prefixes: [
     'morecom://',
@@ -43,7 +63,10 @@ export const linking = {
     'https://preview-moreapp.more.com',
   ],
 
-  getInitialURL: () => getInitialURLWithTimeout(),
+  getInitialURL: () => {
+    launchUrlPromise = getInitialURLWithTimeout();
+    return launchUrlPromise;
+  },
 
   // Custom getStateFromPath to handle dynamic deep links with unknown number of segments
   getStateFromPath: (path, config) => {
@@ -760,9 +783,11 @@ export const linking = {
 
     // Add event listener for deep links
     const subscription = require('react-native').Linking.addEventListener('url', onReceiveURL);
+    urlListener = listener;
 
     return () => {
       subscription?.remove();
+      if (urlListener === listener) urlListener = null;
     };
   },
 };
