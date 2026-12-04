@@ -29,14 +29,18 @@ const HomeCarousel = (props: Props) => {
     carouselEvents: state.carouselEvents,
   }));
   const { width: screenWidth } = useWindowDimensions();
+  const carouselHeight = (screenWidth - 32) / (16 / 9);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loadedImages, setLoadedImages] = useState<Set<string>>(new Set());
   // Use ref to track loaded images for stable callback (prevents infinite loop in onLoadEnd)
   const loadedImagesRef = useRef<Set<string>>(new Set());
-  const skeletonItems = ['skeleton-1', 'skeleton-2', 'skeleton-3'];
   const { selectedLanguage, selectedCountry } = useUserStore();
-  const data = isLoading ? skeletonItems : campaignEvents;
+  const data = campaignEvents;
   const [isDragging, setIsDragging] = useState(false);
+  // The carousel renders no items during its first frames, so a skeleton sits behind it until the
+  // first item is laid out. It is removed afterwards, otherwise it shows in the gaps while scrolling
+  const [hasRenderedItems, setHasRenderedItems] = useState(false);
+  const handleItemLayout = useCallback(() => setHasRenderedItems(true), []);
   const isFocused = useIsFocused();
   const viewedIndicesRef = useRef<Set<number>>(new Set());
 
@@ -63,12 +67,9 @@ const HomeCarousel = (props: Props) => {
     }
   }, [currentIndex, isLoading, campaignEvents, events.byId, isFocused, isVisible, loadedImages]);
 
-  const handleBannerClick = useCallback(
-    (eventTitle: string, url: string) => {
-      logBannerClick(eventTitle, SECTION_NAME, url);
-    },
-    [],
-  );
+  const handleBannerClick = useCallback((eventTitle: string, url: string) => {
+    logBannerClick(eventTitle, SECTION_NAME, url);
+  }, []);
 
   const handleProgressChange = useCallback(
     (_offset: number, absoluteProgress: number) => {
@@ -101,52 +102,59 @@ const HomeCarousel = (props: Props) => {
       };
 
       return (
-        <CarouselItem
-          uri={uri}
-          isImageLoaded={isImageLoaded}
-          onLoad={handleImageLoad}
-          url={url}
-          eventTitle={eventTitle}
-          isCarouselDragging={isDragging}
-          onBannerClick={handleBannerClick}
-        />
+        <View style={styles.item} onLayout={handleItemLayout}>
+          <CarouselItem
+            uri={uri}
+            isImageLoaded={isImageLoaded}
+            onLoad={handleImageLoad}
+            url={url}
+            eventTitle={eventTitle}
+            isCarouselDragging={isDragging}
+            onBannerClick={handleBannerClick}
+          />
+        </View>
       );
     },
-    [events, loadedImages, selectedLanguage, selectedCountry, isDragging, handleBannerClick],
+    [events, loadedImages, selectedLanguage, selectedCountry, isDragging, handleBannerClick, handleItemLayout],
   );
 
   if (events.ids.length === 0 && !isLoading) return null;
 
   return (
     <>
-      {isLoading ? <CarouselItemSkeleton /> : null}
-      <Carousel
-        ref={carouselRef}
-        data={data}
-        renderItem={renderItem}
-        width={screenWidth}
-        height={(screenWidth - 32) / (16 / 9)}
-        loop={true}
-        enabled={data.length > 1}
-        autoPlay={isFocused && !isLoading && data.length > 1}
-        autoPlayInterval={4000}
-        onScrollStart={() => setIsDragging(true)}
-        onScrollEnd={() => setIsDragging(false)}
-        onProgressChange={handleProgressChange}
-        mode="parallax"
-        modeConfig={{
-          parallaxScrollingScale: 1,
-          parallaxScrollingOffset: 0,
-        }}
-        pagingEnabled={true}
-        withAnimation={{
-          type: 'timing',
-          config: {
-            duration: 300,
-          },
-        }}
-        onConfigurePanGesture={(g) => g.activeOffsetX([-10, 10]).failOffsetY([-5, 5])}
-      />
+      <View style={{ height: carouselHeight }}>
+        {/* Behind the carousel while loading and during its first frames, before any item is laid out */}
+        {!hasRenderedItems && <CarouselItemSkeleton />}
+        {isLoading ? null : (
+          <Carousel
+            ref={carouselRef}
+            data={data}
+            renderItem={renderItem}
+            width={screenWidth}
+            height={carouselHeight}
+            loop={true}
+            enabled={data.length > 1}
+            autoPlay={isFocused && !isLoading && data.length > 1}
+            autoPlayInterval={4000}
+            onScrollStart={() => setIsDragging(true)}
+            onScrollEnd={() => setIsDragging(false)}
+            onProgressChange={handleProgressChange}
+            mode="parallax"
+            modeConfig={{
+              parallaxScrollingScale: 1,
+              parallaxScrollingOffset: 0,
+            }}
+            pagingEnabled={true}
+            withAnimation={{
+              type: 'timing',
+              config: {
+                duration: 300,
+              },
+            }}
+            onConfigurePanGesture={(g) => g.activeOffsetX([-10, 10]).failOffsetY([-5, 5])}
+          />
+        )}
+      </View>
       <Spacer spacing={8} />
       <CarouselDots length={isLoading ? 0 : data.length} currentIndex={currentIndex} />
       <Spacer spacing={16} />
@@ -154,6 +162,8 @@ const HomeCarousel = (props: Props) => {
   );
 };
 
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  item: { flex: 1 },
+});
 
 export default HomeCarousel;

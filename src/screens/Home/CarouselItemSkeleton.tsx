@@ -10,8 +10,8 @@ const CarouselItemSkeleton = memo(() => {
     <SkeletonContent
       isLoading={true}
       boneColor={Theme.colors.grey[600]}
-      layout={[{ key: 'carousel', width: screenWidth - 32, height: 204, borderRadius: 8 }]}
-      containerStyle={[StyleSheet.absoluteFillObject, {alignItems: 'center'}]}
+      layout={[{ key: 'carousel', width: screenWidth - 32, height: (screenWidth - 32) / (16 / 9), borderRadius: 8 }]}
+      containerStyle={[StyleSheet.absoluteFillObject, { alignItems: 'center' }]}
     />
   );
 });
