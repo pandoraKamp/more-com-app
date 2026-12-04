@@ -90,10 +90,11 @@ export const initializeAnalytics = async () => {
   try {
     const analyticsInstance = getAnalytics();
 
-    // Set default consent to denied BEFORE any analytics calls
-    // This will be updated when user responds to ATT/consent dialog
-    const { updateAnalyticsConsent } = require('./analyticsHelper');
-    await updateAnalyticsConsent(false);
+    // Set consent BEFORE any analytics calls: the user's saved choice (iOS ATT status / Android prompt answer),
+    // or denied if they haven't answered yet. Previously this always reset to denied, so users who had tapped
+    // "Allow" were sent as consent-denied from their second session on (no app instance id, not in DebugView).
+    const { restoreTrackingConsent } = require('../utils/trackingPermissions');
+    await restoreTrackingConsent();
 
     // Enable Analytics collection
     await setAnalyticsCollectionEnabled(analyticsInstance, true);

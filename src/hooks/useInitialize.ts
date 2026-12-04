@@ -67,6 +67,7 @@ const useInitialize = () => {
     setHasAcceptedNotifications,
     hasRespondedToTracking,
     setHasRespondedToTracking,
+    trackingConsent,
     hasCompletedOnboarding,
     hasLoggedExistingLocationPermission,
     setHasLoggedExistingLocationPermission,
@@ -116,8 +117,11 @@ const useInitialize = () => {
   // Request App Tracking Transparency permission on iOS and Android
   // IMPORTANT: Only show AFTER onboarding is complete to avoid conflicts with onboarding action sheets
   useEffect(() => {
-    // Safety checks: only show if user has completed onboarding and hasn't responded yet
-    if (!attRequestedRef.current && !hasRespondedToTracking && hasCompletedOnboarding) {
+    // Safety checks: only show if user has completed onboarding and hasn't responded yet.
+    // Android: ask while no answer is saved — users who answered before trackingConsent was stored are
+    // asked once more, since their choice can't be recovered (iOS keeps it in the ATT status).
+    const needsTrackingPrompt = Platform.OS === 'android' ? trackingConsent === null : !hasRespondedToTracking;
+    if (!attRequestedRef.current && needsTrackingPrompt && hasCompletedOnboarding) {
       attRequestedRef.current = true;
 
       // Small delay to ensure app is fully loaded and onboarding screen is dismissed
@@ -134,7 +138,7 @@ const useInitialize = () => {
 
       return () => clearTimeout(timer);
     }
-  }, [hasRespondedToTracking, setHasRespondedToTracking, hasCompletedOnboarding]);
+  }, [hasRespondedToTracking, setHasRespondedToTracking, hasCompletedOnboarding, trackingConsent]);
 
   // Log existing location permission status for existing users (one-time)
   useEffect(() => {

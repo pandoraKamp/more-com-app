@@ -1,4 +1,5 @@
 import { Platform, Alert } from 'react-native';
+import { useUserStore } from '@store';
 import { updateAnalyticsConsent } from '../helpers/analyticsHelper';
 
 /**
@@ -38,6 +39,7 @@ const requestAndroidTrackingPermission = async (onResponse?: () => void): Promis
           text: 'Ask App Not to Track',
           onPress: async () => {
             console.log('📊 [Android Tracking] User denied tracking permission');
+            useUserStore.getState().setTrackingConsent('denied');
             await updateAnalyticsConsent(false);
             onResponse?.();
             resolve('denied');
@@ -48,6 +50,7 @@ const requestAndroidTrackingPermission = async (onResponse?: () => void): Promis
           text: 'Allow',
           onPress: async () => {
             console.log('📊 [Android Tracking] User authorized tracking permission');
+            useUserStore.getState().setTrackingConsent('granted');
             await updateAnalyticsConsent(true);
             await enableFacebookTracking();
             onResponse?.();
@@ -157,6 +160,29 @@ export const requestTrackingPermission = async (onResponse?: () => void): Promis
   }
 
   return 'unavailable';
+};
+
+/**
+ * Re-apply the user's tracking choice as Google Analytics consent. Call on every app start.
+ * Consent signals don't survive a restart reliably and the app used to reset them to denied on each launch,
+ * so users who tapped "Allow" were sent as consent-denied from their second session on.
+ * - iOS: the ATT status is the source of truth (it also reflects changes made later in iOS Settings).
+ * - Android: the answer saved from the in-app prompt.
+ * Anything else (not answered yet, restricted, unavailable) stays denied.
+ */
+export const restoreTrackingConsent = async (): Promise<boolean> => {
+  let granted = false;
+  if (Platform.OS === 'ios') {
+    granted = (await getTrackingStatus()) === 'authorized';
+  } else {
+    granted = useUserStore.getState().trackingConsent === 'granted';
+  }
+
+  await updateAnalyticsConsent(granted);
+  if (granted) {
+    await enableFacebookTracking();
+  }
+  return granted;
 };
 
 /**

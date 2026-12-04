@@ -71,6 +71,10 @@ type UserStore = {
   setQuickPin: (pin: string) => void;
   hasRespondedToTracking: boolean;
   setHasRespondedToTracking: (responded: boolean) => void;
+  // Android: the user's answer to the in-app tracking prompt, re-applied as GA consent on every start.
+  // null = never answered (or answered before this was stored). iOS reads the ATT status instead.
+  trackingConsent: 'granted' | 'denied' | null;
+  setTrackingConsent: (consent: 'granted' | 'denied') => void;
   hasLoggedExistingLocationPermission: boolean;
   setHasLoggedExistingLocationPermission: (logged: boolean) => void;
   showInAppReview: boolean;
@@ -135,6 +139,8 @@ export const useUserStore = create<UserStore>()(
         setQuickPin: (pin) => set({ quickPin: pin }),
         hasRespondedToTracking: false,
         setHasRespondedToTracking: (responded) => set({ hasRespondedToTracking: responded }),
+        trackingConsent: null,
+        setTrackingConsent: (consent) => set({ trackingConsent: consent }),
         hasLoggedExistingLocationPermission: false,
         setHasLoggedExistingLocationPermission: (logged) => set({ hasLoggedExistingLocationPermission: logged }),
         showInAppReview: false,
@@ -186,6 +192,7 @@ export const useUserStore = create<UserStore>()(
         hasAcceptedNotifications,
         quickPin,
         hasRespondedToTracking,
+        trackingConsent,
         hasLoggedExistingLocationPermission,
         hasRequestedAppReview,
         appReviewSkipCount,
@@ -205,6 +212,7 @@ export const useUserStore = create<UserStore>()(
         hasAcceptedNotifications,
         quickPin,
         hasRespondedToTracking,
+        trackingConsent,
         hasLoggedExistingLocationPermission,
         hasRequestedAppReview,
         appReviewSkipCount,
