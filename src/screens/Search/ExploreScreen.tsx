@@ -524,7 +524,8 @@ const ExploreScreen = ({ route, navigation }: any) => {
     hasSelectedParking,
     hasSelectedSeats,
     eventSettings,
-    tags: [...selectedTags, ...tags],
+    tags: tags ?? [],
+    scopeTags: selectedTags,
   });
   const sortedEvents = useSortEvents({
     sorting,
