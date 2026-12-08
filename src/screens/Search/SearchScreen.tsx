@@ -7,7 +7,7 @@ import Toast from 'react-native-toast-message';
 import { BottomSheetRef } from '@components/BottomSheet';
 import { useMutation } from '@tanstack/react-query';
 
-import { useAuthStore, useUserStore } from '@store';
+import { useAuthStore, useEventDetailsStore, useUserStore } from '@store';
 import useEventStore from '../../store/useEventsStore';
 import { useHeartToggle } from '../../hooks/useHeartToggle';
 import { logEvent } from '../../helpers/analyticsHelper';
@@ -26,7 +26,6 @@ import LoginPromptArtists from '@screens/Home/LoginPromptArtists';
 import { Theme } from '@theme';
 import { HomeToastTypes, SearchToastTypes } from '../../constants/toast';
 import { COMMON_ROUTES } from '../../constants/routes';
-import { TEST_VENUE_CODE } from '../../constants/search';
 import { Result, SearchResponse } from '../../types/events';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
@@ -44,6 +43,7 @@ const SearchScreen = () => {
   } = useEventStore();
   const isFocused = useIsFocused();
   const navigation = useNavigation();
+  const setSelectedVenueCode = useEventDetailsStore((state) => state.setSelectedVenueCode);
   const inputRef = useRef<TextInput>(null);
   const favsRef = useRef<BottomSheetRef>(null);
   const artistRef = useRef<BottomSheetRef>(null);
@@ -240,7 +240,9 @@ const SearchScreen = () => {
                 prev.some((v) => v.resultId === result?.resultId) ? prev : [result, ...prev],
               );
               setCurrentUrl(`${Config.MINI_SITE_URL}${result.url}`);
-              navigation.navigate(COMMON_ROUTES.EVENT_DETAILS, { venueCode: result.eventCode ?? TEST_VENUE_CODE });
+              console.log(result.code)
+              setSelectedVenueCode(result.code);
+              navigation.navigate(COMMON_ROUTES.EVENT_DETAILS, { isVenue: true });
             }}
           >
             <Text style={styles.title}>{result?.title}</Text>

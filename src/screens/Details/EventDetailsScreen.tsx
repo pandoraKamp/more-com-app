@@ -12,8 +12,8 @@ import EventDetailsError from './components/EventDetailsError';
 export type EventDetailsParams = {
   /** Opens the artist view. Without it, the selected event group (store) is shown. */
   artistNodeId?: number;
-  /** Opens the venue view (code for /_api/venues/{code}). */
-  venueCode?: string;
+  /** Opens the venue view for `selectedVenueCode` (useEventDetailsStore). */
+  isVenue?: boolean;
   /**
    * Set by deeplinks / universal links (navigation/linking.js): /tickets/{category}/{eventGroupId}/
    * is resolved to its event group code via /_api/playdetails/getcode.
@@ -54,13 +54,13 @@ const EventGroupView = () => {
  */
 const EventDetailsScreen = ({ route }: { route: { params?: EventDetailsParams } }) => {
   const artistNodeId = route?.params?.artistNodeId;
-  const venueCode = route?.params?.venueCode;
+  const isVenue = route?.params?.isVenue;
 
   if (artistNodeId) {
     return <ArtistView artistNodeId={artistNodeId} />;
   }
-  if (venueCode) {
-    return <VenueView venueCode={venueCode} />;
+  if (isVenue) {
+    return <VenueView />;
   }
   return <EventGroupView />;
 };

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useIsFocused, useRoute, type RouteProp } from '@react-navigation/native';
 
@@ -14,6 +14,7 @@ import {
 } from '../../../mappings/getEventDetails';
 import { useOwnEventGroupCode } from './useOwnEventGroupCode';
 import type { EventDetailsParams } from '../EventDetailsScreen';
+import type { MappedEventContent } from '../../../types/eventDetails';
 import { getDeeplinkEventPath, stripLocale } from '../../../utils/eventUrlHelpers';
 import { useEntryUrlPath } from './useEntryUrlPath';
 
@@ -35,6 +36,8 @@ const useEventDetailsData = () => {
   // Opened by URL slug: the store's code belongs to a previous screen until the slug is resolved.
   const eventGroupCode = eventUrl && !ownCode ? null : selectedEventGroupCode;
   const isFocused = useIsFocused();
+  /** The content this screen last loaded, to notice when the shared store holds someone else's. */
+  const ownContent = useRef<MappedEventContent | null>(null);
   const {
     setContent,
     setDates,
@@ -80,6 +83,7 @@ const useEventDetailsData = () => {
     mutationFn: () => fetchEventContent(eventGroupCode!),
     onSuccess: (raw) => {
       const mapped = mapEventContent(raw);
+      ownContent.current = mapped;
       setContent(mapped);
       setArtists(mapEventArtists(raw.artists));
       const { latitude, longitude } = mapEventCoordinates(raw);
@@ -121,6 +125,13 @@ const useEventDetailsData = () => {
     loadDates();
     loadProducers();
   }, [eventGroupCode, isFocused, requestedCode, loadContent, loadDates, loadProducers]);
+
+  // Something else replaced the shared store's data while we were covered without changing the
+  // event group code (e.g. a venue page's tickets button put its own dates there): reload ours.
+  useEffect(() => {
+    if (!isFocused || !ownContent.current) return;
+    if (useEventDetailsStore.getState().content !== ownContent.current) setRequestedCode(null);
+  }, [isFocused]);
 
   // Retrying clears the requested markers, so the effects above fire again for whatever failed.
   const retry = useCallback(() => {

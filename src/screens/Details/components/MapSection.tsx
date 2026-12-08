@@ -24,6 +24,8 @@ type MapSectionProps = {
   venueCity?: string | null;
   /** Image shown inside the pin */
   imageUrl?: string | null;
+  /** The pin image is a logo: fitted on white instead of cropped to fill the circle. */
+  isLogo?: boolean;
 };
 
 /** "Location" section: venue name/address (copyable) and a static map that opens the maps app. */
@@ -34,6 +36,7 @@ const MapSection = ({
   venueAddress,
   venueCity,
   imageUrl,
+  isLogo = false,
 }: MapSectionProps) => {
   const t = useT();
 
@@ -78,8 +81,11 @@ const MapSection = ({
         <View>
           <Text style={styles.venueName}>{venueName}</Text>
           <Text style={styles.venueAddress}>
-            {venueAddress}
-            {venueCity ? `, ${venueCity}` : ''}
+            {venueAddress && venueCity
+              ? `${venueAddress}, ${venueCity}`
+              : venueAddress && !venueCity
+              ? venueAddress
+              : venueCity}
           </Text>
         </View>
         <IconButton name={'copy'} onPress={copyToClipboard} size={28} />
@@ -96,7 +102,9 @@ const MapSection = ({
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
           <MapView
             style={StyleSheet.absoluteFill}
-            initialRegion={{ latitude, longitude, latitudeDelta: MAP_DELTA, longitudeDelta: MAP_DELTA }}
+            // `region` (not initialRegion, which is read only on mount) so new coordinates re-centre it.
+            // The map ignores touches, so a controlled region can't fight user panning.
+            region={{ latitude, longitude, latitudeDelta: MAP_DELTA, longitudeDelta: MAP_DELTA }}
             customMapStyle={isIOS ? [] : greyscaleMapStyle}
             // 'standard' (not the shared 'mutedStandard') so street names show — colour is removed by the overlay
             mapType="standard"
@@ -111,7 +119,7 @@ const MapSection = ({
             top (both platforms) instead of a map Marker, which on Android snapshots the image to a
             bitmap and often freezes it blank before the image has loaded */}
         <View pointerEvents="none" style={styles.centerPin}>
-          <VenuePin imageUrl={imageUrl} />
+          <VenuePin imageUrl={imageUrl} isLogo={isLogo} />
         </View>
       </Pressable>
     </>

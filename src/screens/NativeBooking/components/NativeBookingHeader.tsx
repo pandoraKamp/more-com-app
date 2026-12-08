@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { View, Text, StyleSheet, Animated, TouchableOpacity, useWindowDimensions, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import dayjs from 'dayjs';
 import { useT } from '@transifex/react';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
 
@@ -15,6 +14,7 @@ import EventDateSelectionSheet from './EventDateSelectionSheet';
 
 import { Theme } from '@theme';
 import type { MappedEventDate } from '../../../types/eventDetails';
+import { formatDateTimeLabel } from '../helpers/dateLabels';
 
 const BONE = Theme.colors.grey[600];
 // Must match styles.header.paddingHorizontal and the Spacer before the title block.
@@ -90,9 +90,7 @@ const NativeBookingHeader: React.FC<Props> = ({
   const showCalendar = useMemo(() => dates.length > 1, [dates]);
   const anim = solid ? ONE : snapAnim ?? ZERO;
   const title = eventTitle || date.venue.name;
-  const subtitle = `${dayjs(date.date).locale(selectedLanguage).format('D MMM YYYY')}${
-    date.time ? `, ${date.time}` : ''
-  }`;
+  const subtitle = formatDateTimeLabel(date, selectedLanguage, 'D MMM YYYY');
 
   // ─── Header morph: card -> flat bar ───────────────────────────────────────
   // Nothing here changes layout. The bar is always full width; the "card" look is

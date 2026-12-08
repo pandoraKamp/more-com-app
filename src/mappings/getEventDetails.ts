@@ -87,7 +87,7 @@ export function mapEventContent(raw: EventContent): MappedEventContent {
 
 // The API returns coordinates with a locale decimal comma (e.g. "38,0002866"),
 // which parseFloat would truncate at the comma — normalise to a dot first.
-const parseCoordinate = (value?: string | null): string | null => {
+export const parseCoordinate = (value?: string | null): string | null => {
   if (!value) return null;
   const parsed = parseFloat(String(value).trim().replace(',', '.'));
   return Number.isFinite(parsed) ? parsed.toString() : null;

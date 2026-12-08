@@ -1,28 +1,19 @@
-import React, { useMemo, useRef } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-  Pressable,
-} from 'react-native';
+import React, { useMemo } from 'react';
+import { View, Text, ScrollView, StyleSheet, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useT } from '@transifex/react';
-import { BottomSheetModal, BottomSheetBackdrop, BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import dayjs from 'dayjs';
 
-import type { MappedEventDate } from '../../types/eventDetails';
+import { useQueueGate } from '../../hooks/useQueueGate';
 import { useEventDetailsStore, useUserStore } from '@store';
 
 import EventDatesPanel from './EventDatesPanel';
-import EventDatesCalendar from './EventDatesCalendar';
 import { IconButton } from '@components/buttons';
 import Divider from '@components/Divider';
-import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
 import { NATIVE_BOOKING_ROUTES } from '../../constants/routes';
-import { useQueueGate } from '../../hooks/useQueueGate';
+import type { MappedEventDate } from '../../types/eventDetails';
 
 type Props = {
   navigation: any;
@@ -31,7 +22,6 @@ type Props = {
 const EventDatesScreen: React.FC<Props> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
   const t = useT();
-  const calendarSheetRef = useRef<BottomSheetModal>(null);
   const selectedLanguage = useUserStore((s) => s.selectedLanguage.code);
   const allDates = useEventDetailsStore((s) => s.dates);
   const appliedFilters = useEventDetailsStore((s) => s.eventDatesAppliedFilters);
@@ -119,7 +109,6 @@ const EventDatesScreen: React.FC<Props> = ({ navigation }) => {
   const handleCalendarPress = () => navigation.navigate(NATIVE_BOOKING_ROUTES.EVENT_DATES_FILTER);
 
   const onDateSelected = (date: MappedEventDate) => {
-    calendarSheetRef.current?.dismiss();
     // openBooking(date.eventId, { name: NATIVE_BOOKING_ROUTES.SECTION_PICKER, params: { date } });
     navigation.navigate(NATIVE_BOOKING_ROUTES.SECTION_PICKER, { date });
   };
@@ -205,7 +194,7 @@ const styles = StyleSheet.create({
   pillsContainer: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    gap: 16,
+    gap: 8,
     alignItems: 'center',
   },
   pill: {
@@ -215,13 +204,12 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     paddingVertical: 4,
     paddingHorizontal: 16,
-    marginRight: 8,
   },
   pillText: {
     fontSize: Theme.fonts.fontSize.caption,
     fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.darkBlue[900],
-    includeFontPadding: false
+    includeFontPadding: false,
   },
 });
 

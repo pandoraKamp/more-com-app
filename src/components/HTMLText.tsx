@@ -48,9 +48,39 @@ const normalizeTableElement = (element: Element) => {
 
 const tableBorder = { borderColor: Theme.colors.grey[600], borderStyle: 'solid' } as const;
 
+// RenderHTML rebuilds its render engine (and renderer registry) whenever any of these change by
+// reference, so they're module constants / memoized below instead of inline objects.
+// Inline font-weight would bypass the Semibold mapping (see `semibold`)
+const IGNORED_STYLES: RenderHTMLProps['ignoredStyles'] = ['fontWeight'];
+const SYSTEM_FONTS = [Theme.fonts.fontFamily.normal, Theme.fonts.fontFamily.semibold];
+const BASE_STYLE: MixedStyleDeclaration = {
+  color: Theme.colors.darkBlue[900],
+  fontFamily: Theme.fonts.fontFamily.normal,
+  fontSize: Theme.fonts.fontSize.body2,
+};
+const TAGS_STYLES: NonNullable<RenderHTMLProps['tagsStyles']> = {
+  p: { marginTop: 0, marginBottom: 12 },
+  body: { margin: 0, padding: 0 },
+  hr: { backgroundColor: Theme.colors.grey[600], height: 0.5, marginVertical: 24 },
+  b: semibold,
+  strong: semibold,
+  h1: semibold,
+  h2: semibold,
+  h3: semibold,
+  h4: semibold,
+  h5: semibold,
+  h6: semibold,
+  // Outer top/left edges here + right/bottom on every cell = one hairline grid
+  table: { ...tableBorder, borderTopWidth: 1, borderLeftWidth: 1, marginBottom: 12 },
+  td: { ...tableBorder, borderRightWidth: 1, borderBottomWidth: 1, padding: 8 },
+  th: { ...tableBorder, ...semibold, borderRightWidth: 1, borderBottomWidth: 1, padding: 8 },
+};
+
 type HTMLTextProps = {
   html: string;
+  /** Pass a stable object (module constant / useMemo): a new one each render rebuilds the engine. */
   baseStyle?: RenderHTMLProps['baseStyle'];
+  /** Pass a stable object (module constant / useMemo): a new one each render rebuilds the engine. */
   tagsStyles?: RenderHTMLProps['tagsStyles'];
   /** Hooks to adjust the parsed DOM before rendering. */
   domVisitors?: RenderHTMLProps['domVisitors'];
@@ -70,6 +100,8 @@ const HTMLText = ({ html, baseStyle, tagsStyles, domVisitors, defaultTextProps }
     }),
     [domVisitors],
   );
+  const mergedBaseStyle = useMemo(() => (baseStyle ? { ...BASE_STYLE, ...baseStyle } : BASE_STYLE), [baseStyle]);
+  const mergedTagsStyles = useMemo(() => (tagsStyles ? { ...TAGS_STYLES, ...tagsStyles } : TAGS_STYLES), [tagsStyles]);
   // Real available width, so images scale down to fit the container (e.g. a padded/bordered box).
   // Until the first layout: screen width minus the page gutters.
   const [measuredWidth, setMeasuredWidth] = useState<number | null>(null);
@@ -91,33 +123,10 @@ const HTMLText = ({ html, baseStyle, tagsStyles, domVisitors, defaultTextProps }
         // them inline `style` attributes (e.g. font-size) and tag defaults (h1-h6 sizes, bold) are dropped.
         enableCSSInlineProcessing
         enableUserAgentStyles
-        // Inline font-weight would bypass the Semibold mapping below (see `semibold`)
-        ignoredStyles={['fontWeight']}
-        baseStyle={{
-          color: Theme.colors.darkBlue[900],
-          fontFamily: Theme.fonts.fontFamily.normal,
-          fontSize: Theme.fonts.fontSize.body2,
-          ...baseStyle,
-        }}
-        tagsStyles={{
-          p: { marginTop: 0, marginBottom: 12 },
-          body: { margin: 0, padding: 0 },
-          hr: { backgroundColor: Theme.colors.grey[600], height: 0.5, marginVertical: 24 },
-          b: semibold,
-          strong: semibold,
-          h1: semibold,
-          h2: semibold,
-          h3: semibold,
-          h4: semibold,
-          h5: semibold,
-          h6: semibold,
-          // Outer top/left edges here + right/bottom on every cell = one hairline grid
-          table: { ...tableBorder, borderTopWidth: 1, borderLeftWidth: 1, marginBottom: 12 },
-          td: { ...tableBorder, borderRightWidth: 1, borderBottomWidth: 1, padding: 8 },
-          th: { ...tableBorder, ...semibold, borderRightWidth: 1, borderBottomWidth: 1, padding: 8 },
-          ...tagsStyles,
-        }}
-        systemFonts={[Theme.fonts.fontFamily.normal, Theme.fonts.fontFamily.semibold]}
+        ignoredStyles={IGNORED_STYLES}
+        baseStyle={mergedBaseStyle}
+        tagsStyles={mergedTagsStyles}
+        systemFonts={SYSTEM_FONTS}
       />
     </View>
   );

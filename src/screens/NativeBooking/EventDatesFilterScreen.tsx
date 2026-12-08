@@ -3,18 +3,20 @@ import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { Calendar } from 'react-native-calendars';
 import dayjs from 'dayjs';
 import { useNavigation } from '@react-navigation/native';
+import { useT } from '@transifex/react';
 
 import { useEventDetailsStore } from '@store';
+
 import FiltersExpandable from '../../screens/Search/FiltersExpandable';
 import CustomCalendarHeader from '../../screens/Search/CustomCalendarHeader';
 import ButtonPair from '@components/buttons/ButtonPair';
 import Spacer from '@components/Spacer';
 import Header from '@screens/Profile/Header';
-import { Theme } from '@theme';
 import EventDatesLocationFilter from './EventDatesLocationFilter';
-import { useT } from '@transifex/react';
 import Container from '@components/Container';
 import Divider from '@components/Divider';
+
+import { Theme } from '@theme';
 
 const CALENDAR_THEME = {
   calendarBackground: Theme.colors.white,
@@ -179,7 +181,7 @@ const EventDatesFilterScreen: React.FC = () => {
             expanded={expandedFilter === 'where'}
             onToggle={() => setExpandedFilter(expandedFilter === 'where' ? null : 'where')}
           >
-            <EventDatesLocationFilter navigation={navigation} />
+            <EventDatesLocationFilter />
           </FiltersExpandable>
         ) : null}
       </ScrollView>

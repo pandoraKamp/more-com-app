@@ -228,6 +228,10 @@ export interface MappedEventDate {
   availabilityPercentage?: number;
   lowestPrice?: number;
   availabilityColor?: string;
+  /** Free-text date shown instead of the formatted one (e.g. "Κάθε Σάββατο"); venue dates only for now. */
+  customDate?: string | null;
+  /** Free-text time shown instead of `time` (e.g. "Προσεχώς"); venue dates only for now. */
+  customTime?: string | null;
 }
 
 // ─── Media (events/media) ────────────────────────────────────────────────────────

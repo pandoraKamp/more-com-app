@@ -2,6 +2,7 @@ import React from 'react';
 import { ScrollView, View } from 'react-native';
 
 import EventDetailsButton from './EventDetailsButton';
+import type { MappedEventDate } from '../../../types/eventDetails';
 
 export type DetailsLayoutProps = {
   scrollRef: React.RefObject<ScrollView | null>;
@@ -11,6 +12,8 @@ export type DetailsLayoutProps = {
   buyButtonLabel: string | null;
   onButtonPress: () => void;
   buyLoading?: boolean;
+  /** Dates for the buy button; omit to use the event group's dates from the store. */
+  buyDates?: MappedEventDate[];
   children: React.ReactNode;
 };
 
@@ -21,6 +24,7 @@ const DetailsLayout: React.FC<DetailsLayoutProps> = ({
   buyButtonLabel,
   onButtonPress,
   buyLoading,
+  buyDates,
   children,
 }) => (
   <>
@@ -36,7 +40,7 @@ const DetailsLayout: React.FC<DetailsLayoutProps> = ({
       {children}
       <View style={{ height: spacerHeight }} />
     </ScrollView>
-    {buyButtonLabel ? <EventDetailsButton label={buyButtonLabel} onPress={onButtonPress} loading={buyLoading} /> : null}
+    {buyButtonLabel ? <EventDetailsButton label={buyButtonLabel} onPress={onButtonPress} loading={buyLoading} dates={buyDates} /> : null}
   </>
 );
 

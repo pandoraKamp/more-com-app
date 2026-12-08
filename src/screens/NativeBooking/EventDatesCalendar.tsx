@@ -7,6 +7,7 @@ import dayjs from 'dayjs';
 import { useEventDetailsStore, useUserStore } from '@store';
 import { Theme } from '@theme';
 import type { MappedEventDate } from '../../types/eventDetails';
+import { formatDateRowTime } from './helpers/dateLabels';
 
 type Props = {
   onDateSelected: (date: MappedEventDate) => void;
@@ -184,10 +185,10 @@ const EventDatesCalendar = ({ onDateSelected }: Props) => {
             <Text style={styles.dateMonth}>{dayjs(date.date).locale(selectedLanguage).format('ddd')}</Text>
           </View>
           <View style={styles.info}>
-            <Text style={styles.venueName} numberOfLines={2}>{content?.title || date.venue.name}</Text>
+            <Text style={styles.venueName} numberOfLines={2}>{content?.title || date.playTitle || date.venue.name}</Text>
             <Text style={styles.venueCity} numberOfLines={1}>{date.venue.name}</Text>
             <Text style={styles.venueCity} numberOfLines={1}>
-              {date.time}{content?.venueAddress ? ` · ${content.venueAddress}` : date.venue.city ? `, ${date.venue.city}` : ''}
+              {formatDateRowTime(date)}{content?.venueAddress ? ` · ${content.venueAddress}` : date.venue.city ? `, ${date.venue.city}` : ''}
             </Text>
           </View>
           {isSoldOut && (

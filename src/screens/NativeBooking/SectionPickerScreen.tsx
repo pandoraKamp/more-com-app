@@ -44,7 +44,8 @@ const SectionPickerScreen: React.FC<Props> = ({ route }) => {
   const { date } = route.params;
   const navigation = useNavigation<any>();
   const { openBooking } = useQueueGate();
-  const eventTitle = useEventDetailsStore((s) => s.content?.title ?? '');
+  // No event group content for venue dates: title by the date's own play
+  const eventTitle = useEventDetailsStore((s) => s.content?.title) ?? date.playTitle ?? '';
   const lang = useUserStore((s) => s.selectedLanguage?.code ?? 'el');
 
   const activatedCoupon = useReservationStore((s) => s.activatedCoupon);

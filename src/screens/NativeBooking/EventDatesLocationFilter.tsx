@@ -10,11 +10,13 @@ import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
 import { NATIVE_BOOKING_ROUTES } from '../../constants/routes';
+import { useNavigation } from '@react-navigation/native';
+import { useEventDatesCities } from './helpers/useEventDatesCities';
 
-type Props = { navigation: any };
 
-const EventDatesLocationFilter: React.FC<Props> = ({ navigation }) => {
+const EventDatesLocationFilter: React.FC = () => {
   const t = useT();
+  const navigation = useNavigation();
   const allDates = useEventDetailsStore((s) => s.dates);
   const pending = useEventDetailsStore((s) => s.eventDatesFilterPending);
   const setEventDatesFilterPending = useEventDetailsStore((s) => s.setEventDatesFilterPending);
@@ -22,6 +24,8 @@ const EventDatesLocationFilter: React.FC<Props> = ({ navigation }) => {
   const selectedVenueIds = pending.venueIds;
   const selectedCityNames = pending.cityNames;
   const hasNearMe = pending.nearMe;
+  // No region to pick (e.g. venue-page dates): hide the Regions entry instead of an empty list
+  const hasCities = useEventDatesCities().length > 0;
 
   const PressableSection = ({
     title,
@@ -57,19 +61,23 @@ const EventDatesLocationFilter: React.FC<Props> = ({ navigation }) => {
           <Spacer spacing={4} horizontal />
           <Text style={styles.input}>{t('Search location')}</Text>
         </Pressable>
-        <PressableSection
-          title={t("Regions")}
-          selectedValue={
-            selectedCityNames.length > 0
-              ? selectedCityNames.length === 1
-                ? t('{selected} selected_single', { selected: selectedCityNames.length })
-                : t('{selected} selected_multiple', { selected: selectedCityNames.length })
-              : null
-          }
-          onPress={() => navigation.navigate(NATIVE_BOOKING_ROUTES.EVENT_DATES_CITIES)}
-        />
-        <Spacer spacing={16} />
-        <Divider />
+        {hasCities ? (
+          <>
+            <PressableSection
+              title={t("Regions")}
+              selectedValue={
+                selectedCityNames.length > 0
+                  ? selectedCityNames.length === 1
+                    ? t('{selected} selected_single', { selected: selectedCityNames.length })
+                    : t('{selected} selected_multiple', { selected: selectedCityNames.length })
+                  : null
+              }
+              onPress={() => navigation.navigate(NATIVE_BOOKING_ROUTES.EVENT_DATES_CITIES)}
+            />
+            <Spacer spacing={16} />
+            <Divider />
+          </>
+        ) : null}
         <PressableSection
           title={t("Venues")}
           selectedValue={
@@ -116,7 +124,6 @@ const EventDatesLocationFilter: React.FC<Props> = ({ navigation }) => {
                     }
                   >
                     <Text style={styles.label}>{venueName}</Text>
-                    <MoreIcons name="cross" size={16} />
                   </Pressable>
                 );
               })}

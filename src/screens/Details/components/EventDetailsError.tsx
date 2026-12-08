@@ -12,7 +12,7 @@ type Props = {
   onRetry: () => void;
 };
 
-/** Event details couldn't be loaded (code lookup or content failed): error + back button. */
+/** A details page (event or venue) couldn't be loaded: error + back button. */
 const EventDetailsError: React.FC<Props> = ({ onRetry }) => {
   const t = useT();
   const navigation = useNavigation<any>();

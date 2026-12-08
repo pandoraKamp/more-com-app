@@ -4,7 +4,8 @@ import { useNavigation } from '@react-navigation/native';
 import { useT } from '@transifex/react';
 
 import { groupByFirstLetter } from '../../helpers/locationUtils';
-import { useEventDetailsStore, useEventStore } from '@store';
+import { useEventDetailsStore } from '@store';
+import { useEventDatesCities } from './helpers/useEventDatesCities';
 
 import BottomSheetHeader from '@screens/Profile/MyProfile/components/BottomSheetHeader';
 import Container from '@components/Container';
@@ -16,21 +17,12 @@ import { Theme } from '@theme';
 const EventDatesCitiesScreen = () => {
   const t = useT();
   const navigation = useNavigation();
-  const allDates = useEventDetailsStore((s) => s.dates);
-  const venues = useEventStore((s) => s.venues);
   const pending = useEventDetailsStore((s) => s.eventDatesFilterPending);
   const setEventDatesFilterPending = useEventDetailsStore((s) => s.setEventDatesFilterPending);
 
   const [selectedNames, setSelectedNames] = useState<string[]>(pending.cityNames);
 
-  const cities = useMemo(() => {
-    const seen = new Set<string>();
-    return allDates.reduce<string[]>((acc, d) => {
-      const city = venues.byId[parseInt(d.venue.id)]?.city;
-      if (city && !seen.has(city)) { seen.add(city); acc.push(city); }
-      return acc;
-    }, []);
-  }, [allDates, venues]);
+  const cities = useEventDatesCities();
 
   const sections = useMemo(() => groupByFirstLetter(cities.map(c => ({ id: c, name: c }))), [cities]);
 

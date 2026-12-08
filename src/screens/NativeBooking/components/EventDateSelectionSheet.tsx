@@ -3,7 +3,6 @@ import { View, Text, StyleSheet, useWindowDimensions, Animated, Platform } from 
 import { useEventDetailsBanner } from '../../Details/components/useEventDetailsBanner';
 import { useT } from '@transifex/react';
 import FastImage from 'react-native-fast-image';
-import dayjs from 'dayjs';
 import { BottomSheetFlatList, BottomSheetModal, BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 import type { BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import type { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
@@ -20,6 +19,7 @@ import DateChangeConfirmSheet from './DateChangeConfirmSheet';
 import OrderListItemRow from '@screens/Orders/OrderListItemRow';
 
 import { Theme } from '@theme';
+import { formatDateTimeLabel } from '../helpers/dateLabels';
 
 // Rows that fill the sheet below the banner on a tall phone (~90px each). Only
 // these render while the sheet slides up; the rest once it has settled, so the
@@ -39,7 +39,8 @@ const EventDateSelectionSheet = forwardRef<BottomSheetRef, Props>(
     const rawBannerUrl = useEventDetailsStore((s) => s.content?.bannerUrl);
     const { bannerImageUrl } = useEventDetailsBanner(rawBannerUrl ?? undefined, new Animated.Value(0));
     const content = useEventDetailsStore((s) => s.content);
-    const title = useEventDetailsStore((s) => s.content?.title);
+    // No event group content for venue dates: title by the date's own play
+    const title = useEventDetailsStore((s) => s.content?.title) ?? currentDate?.playTitle;
     const allDates = useEventDetailsStore((s) => s.dates);
     const selectedLanguage = useUserStore((s) => s.selectedLanguage.code);
     const availableDates = allDates.filter((d) => !d.soldOut);
@@ -49,9 +50,7 @@ const EventDateSelectionSheet = forwardRef<BottomSheetRef, Props>(
     const confirmSheetRef = useRef<BottomSheetRef>(null);
     const modalRef = useRef<BottomSheetModalMethods>(null);
     const isPresentedRef = useRef(false);
-    const displayDate = `${dayjs(currentDate?.date).locale(selectedLanguage).format('DD MMM YYYY')}, ${
-      currentDate?.time
-    }`;
+    const displayDate = currentDate ? formatDateTimeLabel(currentDate, selectedLanguage, 'DD MMM YYYY') : '';
     const eventLocation = currentDate?.venue?.name;
 
     // Expose show/hide via forwardRef
@@ -98,7 +97,7 @@ const EventDateSelectionSheet = forwardRef<BottomSheetRef, Props>(
       ({ item }: { item: MappedEventDate }) => (
         <EventDateRow
           date={item}
-          title={content?.title}
+          title={content?.title ?? item.playTitle}
           selectedLanguage={selectedLanguage}
           isCurrentDate={item.eventId === currentDate.eventId}
           onPress={handleRowPress}

@@ -14,6 +14,7 @@ import { MoreIcons } from '@components/icons';
 import SearchBox from '@screens/Search/SearchBox';
 
 import { Theme } from '@theme';
+import { useNearMeAvailable } from './helpers/useNearMeAvailable';
 
 const EventDatesLocationSearchScreen = () => {
   const navigation = useNavigation<any>();
@@ -22,6 +23,7 @@ const EventDatesLocationSearchScreen = () => {
   const setEventDatesFilterPending = useEventDetailsStore((s) => s.setEventDatesFilterPending);
   const inputRef = useRef<TextInput>(null);
   const [search, setSearch] = useState('');
+  const nearMeAvailable = useNearMeAvailable();
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -90,13 +92,15 @@ const EventDatesLocationSearchScreen = () => {
       <Spacer spacing={24} />
       <SearchBox searchPhrase={search} setSearchPhrase={setSearch} hasBackButton={false} />
       <Spacer spacing={16} />
-      <Pressable
-        onPress={() => requestLocationPermission(onSelectNearMe, undefined, true)}
-        style={({ pressed }) => [styles.locationContainer, pressed && { opacity: 0.6 }]}
-      >
-        <MoreIcons name="gps-1" size={24} color={Theme.colors.darkBlue[900]} />
-        <Text style={styles.title}>{t('Your current location')}</Text>
-      </Pressable>
+      {nearMeAvailable ? (
+        <Pressable
+          onPress={() => requestLocationPermission(onSelectNearMe, undefined, true)}
+          style={({ pressed }) => [styles.locationContainer, pressed && { opacity: 0.6 }]}
+        >
+          <MoreIcons name="gps-1" size={24} color={Theme.colors.darkBlue[900]} />
+          <Text style={styles.title}>{t('Your current location')}</Text>
+        </Pressable>
+      ) : null}
       <SectionList
         sections={sections}
         keyExtractor={(item) => `${item.type}-${item.id}`}

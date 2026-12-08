@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Config from 'react-native-config';
 
 import useEventStore from '../../store/useEventsStore';
-import { useUserStore } from '@store';
+import { useEventDetailsStore, useUserStore } from '@store';
 import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
 
 import Spacer from '@components/Spacer';
@@ -18,12 +18,13 @@ import FilterChips from '@screens/Search/FilterChips';
 
 import { Theme } from '@theme';
 import { SearchTileEntity } from '../../types/events';
-import { CATEGORIES, TEST_VENUE_CODE } from '../../constants/search';
+import { CATEGORIES } from '../../constants/search';
 import { COMMON_ROUTES, SEARCH_ROUTES } from '../../constants/routes';
 
 const SearchLandingScreen = () => {
   const t = useT();
   const navigation = useNavigation();
+  const setSelectedVenueCode = useEventDetailsStore((state) => state.setSelectedVenueCode);
   const venues = useEventStore()?.homeVenues;
   const setSelectedCategory = useEventStore()?.setSelectedCategory;
   const searchTiles = useEventStore()?.searchTiles;
@@ -44,7 +45,8 @@ const SearchLandingScreen = () => {
   }, [categories]);
 
   const handleNavigateToVenue = useCallback((venueCode?: string) => {
-    navigation.navigate(COMMON_ROUTES.EVENT_DETAILS, { venueCode: venueCode ?? TEST_VENUE_CODE });
+    setSelectedVenueCode(venueCode);
+    navigation.navigate(COMMON_ROUTES.EVENT_DETAILS, { isVenue: true });
   }, []);
 
   const handleNavigateToCategory = useCallback((categoryId: string) => {
@@ -134,7 +136,7 @@ const SearchLandingScreen = () => {
         <Pressable
           style={({ pressed }) => [styles.vanueTile, pressed && { opacity: 0.5 }]}
           key={venueId}
-          onPress={() => handleNavigateToVenue(venue.eventCode)}
+          onPress={() => handleNavigateToVenue(venue.code)}
         >
           <Text style={styles.venueTileTitle} numberOfLines={1}>
             {venue.name}

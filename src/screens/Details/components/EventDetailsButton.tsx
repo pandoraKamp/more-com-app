@@ -11,16 +11,23 @@ import ButtonPair from '@components/buttons/ButtonPair';
 import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
+import type { MappedEventDate } from '../../../types/eventDetails';
 
 type EventDetailsButtonProps = {
   label: string;
   onPress: () => void;
   loading?: boolean;
+  /**
+   * The dates this button is for. Defaults to the event group's dates in the shared store; pages
+   * with their own dates (venue) must pass them, since the store may still hold another event's.
+   */
+  dates?: MappedEventDate[];
 };
 
-const EventDetailsButton = ({ label, onPress, loading = false }: EventDetailsButtonProps) => {
+const EventDetailsButton = ({ label, onPress, loading = false, dates: ownDates }: EventDetailsButtonProps) => {
   const t = useT();
-  const dates = useEventDetailsStore((state) => state.dates ?? []);
+  const storeDates = useEventDetailsStore((state) => state.dates ?? []);
+  const dates = ownDates ?? storeDates;
   const sortedDates = [...dates].sort((a, b) => a.lowestPrice - b.lowestPrice);
   const isStreaming = useEventDetailsStore((state) => state.content?.isStreaming ?? false);
   const isSingleDate = sortedDates.length === 1 || sortedDates.every((date) => date.date === sortedDates[0].date);

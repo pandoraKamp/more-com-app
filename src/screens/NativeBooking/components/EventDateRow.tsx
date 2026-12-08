@@ -5,6 +5,7 @@ import dayjs from 'dayjs';
 
 import type { MappedEventDate } from '../../../types/eventDetails';
 import { Theme } from '@theme';
+import { formatDateRowTime } from '../helpers/dateLabels';
 
 type Props = {
   date: MappedEventDate;
@@ -41,7 +42,7 @@ const EventDateRow: React.FC<Props> = ({ date, title, selectedLanguage, isCurren
           {title}
         </Text>
         <Text style={styles.venueCity} numberOfLines={1}>
-          {date.time}
+          {formatDateRowTime(date)}
           {date.venue.city ? `, ${date.venue.city}` : `, ${date.venue.name}`}
         </Text>
         <Text style={styles.price} numberOfLines={1}>

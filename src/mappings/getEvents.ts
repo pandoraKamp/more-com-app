@@ -263,10 +263,10 @@ export const mapVenueData = (
   const areaCitySets = new Map<string, Set<string>>();
 
   for (let i = 0; i < venues.length; i++) {
-    const { id, name, latitude, longitude, city, area, venueUrl, areaId } = venues[i];
+    const { id, name, latitude, longitude, city, area, venueUrl, areaId, code } = venues[i];
 
     if (!venueEntities.byId[id]) {
-      venueEntities.byId[id] = { id, name, latitude, longitude, city, area, venueUrl, areaId };
+      venueEntities.byId[id] = { id, name, latitude, longitude, city, area, venueUrl, areaId, code };
       venueEntities.ids.push(id);
 
       if (city && city !== '' && city !== '-' && !city.includes('[OLD]')) {

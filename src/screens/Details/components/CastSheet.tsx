@@ -10,6 +10,9 @@ import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
 
+// Stable reference: an inline object would rebuild RenderHTML's engine on every render
+const CAST_TAGS_STYLES = { p: { marginTop: 0, marginBottom: 4 } };
+
 const CastSheet = forwardRef<BottomSheetRef>((_, ref) => {
   const t = useT();
   const eventCast = useEventDetailsStore((state) => state.content?.cast);
@@ -18,9 +21,7 @@ const CastSheet = forwardRef<BottomSheetRef>((_, ref) => {
     <BottomSheet ref={ref} title={t('Cast')} scrollable>
       <HTMLText
         html={eventCast ?? ''}
-        tagsStyles={{
-          p: { marginTop: 0, marginBottom: 4 },
-        }}
+        tagsStyles={CAST_TAGS_STYLES}
       />
       <Spacer spacing={24} />
     </BottomSheet>

@@ -32,9 +32,13 @@ type EventDetailsStore = {
   campaigns: Campaign[];
   venueLongitude: string | null;
   venueLatitude: string | null;
+  /** Venue for the venue view (/_api/venues/{code}): set right before navigating to it. */
+  selectedVenueCode: string | null;
+  setSelectedVenueCode: (code: string | null) => void;
   setVenueLongitude: (longitude: string | null) => void;
   setVenueLatitude: (latitude: string | null) => void;
-  setContent: (content: MappedEventContent) => void;
+  /** null when the dates aren't an event group's (venue dates): booking screens then title by date.playTitle */
+  setContent: (content: MappedEventContent | null) => void;
   setDates: (dates: MappedEventDate[]) => void;
   setMedia: (media: MappedEventMedia) => void;
   setOrganizers: (organizers: MappedEventOrganizer[]) => void;
@@ -61,6 +65,7 @@ const initialState: Pick<
   | 'campaigns'
   | 'venueLongitude'
   | 'venueLatitude'
+  | 'selectedVenueCode'
 > = {
   content: null,
   dates: [],
@@ -74,10 +79,12 @@ const initialState: Pick<
   campaigns: [],
   venueLongitude: null,
   venueLatitude: null,
+  selectedVenueCode: null,
 };
 
 export const useEventDetailsStore = create<EventDetailsStore>((set) => ({
   ...initialState,
+  setSelectedVenueCode: (selectedVenueCode) => set({ selectedVenueCode }),
   setVenueLongitude: (longitude) => set({ venueLongitude: longitude }),
   setVenueLatitude: (latitude) => set({ venueLatitude: latitude }),
   setContent: (content) => set({ content }),
