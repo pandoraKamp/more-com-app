@@ -44,6 +44,7 @@ export interface VenueEventResponse {
   isBookingActive: boolean;
   isSoldout: boolean;
   hasOffer: boolean;
+  hasNumberedSeats: boolean;
   lowestPrice: number | null;
   currencyCode: string;
   showAvailability: boolean;

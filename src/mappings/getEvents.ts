@@ -320,6 +320,8 @@ export const mapHomeVenueData = (homeVenues: HomeVenueResponse): Entity<HomeVenu
     finalVenues.byId[venueName] = {
       name: venueName,
       redirectUrl,
+      venueCode: homeVenues[i].venueCode,
+      isVenue: !homeVenues[i].venueCode.startsWith('evg'),
     };
 
     finalVenues.ids.push(venueName);
