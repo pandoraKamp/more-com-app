@@ -5,6 +5,7 @@ import {
   setUserId as firebaseSetUserId,
   logScreenView as firebaseLogScreenView,
 } from '@react-native-firebase/analytics';
+import { shouldLogBannerView } from './bannerViewDedupe';
 
 /**
  * Update Google Analytics consent signals
@@ -106,12 +107,17 @@ export const setAnalyticsUserId = async (userId: string | null) => {
  * Log a GA4 screen_view for a React Navigation route (e.g. Home, Search).
  * screen_name / screen_class are built-in GA4 dimensions, no registration needed.
  */
-export const logAnalyticsScreenView = async (screenName: string) => {
+export const logAnalyticsScreenView = async (screenName: string, extraParams?: { [key: string]: string }) => {
   try {
+    // Extra params (e.g. screen_title on ExploreScreen) need a GA4 custom dimension to be usable in reports
+    const params: { [key: string]: string } = {};
+    Object.entries(extraParams ?? {}).forEach(([key, value]) => {
+      params[key] = truncate(value);
+    });
     if (__DEV__) {
-      console.log(`[Firebase Analytics] Screen view: ${screenName}`);
+      console.log(`[Firebase Analytics] Screen view: ${screenName}`, params);
     } else {
-      await firebaseLogScreenView(getAnalytics(), { screen_name: screenName, screen_class: screenName });
+      await firebaseLogScreenView(getAnalytics(), { screen_name: screenName, screen_class: screenName, ...params });
     }
   } catch (error) {
     if (__DEV__) {
@@ -150,6 +156,8 @@ export const logTilePress = (eventName: 'search_tile_press' | 'hashtag_tile_pres
  * @param bannerPosition - The position/index of the banner within its section
  */
 export const logBannerView = async (bannerName: string, sectionName: string, bannerPosition: number) => {
+  // Once per banner per section per session (see bannerViewDedupe)
+  if (!shouldLogBannerView(sectionName, bannerName)) return;
   await logEvent('banner_view', {
     banner_name: bannerName,
     section_name: sectionName,
