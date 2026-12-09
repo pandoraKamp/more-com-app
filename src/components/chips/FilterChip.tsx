@@ -1,10 +1,12 @@
 import React from 'react';
 import { StyleSheet, Text, Pressable } from 'react-native';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
+import { useNavigation } from '@react-navigation/native';
+
+import { useEventStore, useUserStore } from '@store';
+import { logTilePress } from '../../helpers/analyticsHelper';
 
 import { Theme } from '@theme';
-import { useNavigation } from '@react-navigation/native';
-import { useEventStore, useUserStore } from '@store';
 import { COMMON_ROUTES, SEARCH_ROUTES } from '../../constants/routes';
 
 type Props = {
@@ -31,6 +33,8 @@ const FilterChip = (props: Props) => {
 
   const handlePress = () => {
     const { categoryId, subCategoryIds, tags, areaId } = filters || {};
+    logTilePress('hashtag_tile_press', title);
+
     if (type === 'event' || type === 'link') {
       navigation.navigate(COMMON_ROUTES.EVENT_DETAILS);
       setCurrentUrl(url);
@@ -69,7 +73,9 @@ const FilterChip = (props: Props) => {
     />
   ) : (
     <Pressable style={styles.container} onPress={handlePress}>
-      <Text style={styles.title} textBreakStrategy="simple">{title}</Text>
+      <Text style={styles.title} textBreakStrategy="simple">
+        {title}
+      </Text>
     </Pressable>
   );
 };

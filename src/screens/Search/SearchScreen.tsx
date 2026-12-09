@@ -10,7 +10,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useAuthStore, useUserStore } from '@store';
 import useEventStore from '../../store/useEventsStore';
 import { useHeartToggle } from '../../hooks/useHeartToggle';
-import { logEvent } from '../../helpers/analyticsHelper';
+import useSearchAnalytics from '../../hooks/useSearchAnalytics';
 import { fetchSearchResults } from '@api';
 
 import Spacer from '@components/Spacer';
@@ -51,6 +51,7 @@ const SearchScreen = () => {
   const [filteredArtists, setFilteredArtists] = useState<Result[]>([]);
   const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const { trackSearchResults, flushSearch, cancelPendingSearch } = useSearchAnalytics();
 
   const {
     mutate: search,
@@ -58,17 +59,17 @@ const SearchScreen = () => {
     isIdle,
   } = useMutation({
     mutationFn: fetchSearchResults,
-    onSuccess: (result: SearchResponse) => {
+    onSuccess: (result: SearchResponse, searchedPhrase: string) => {
       setFilteredEvents(result.results?.events ?? []);
       setFilteredVenues(result.results?.venues ?? []);
       setFilteredArtists(result.results?.artists ?? []);
-      logEvent('search_event', {
-        query: searchPhrase,
-        results_count:
-          (result.results?.events?.length ?? 0) +
+      // Logged once the search settles (or a result is tapped), not on every typing pause
+      trackSearchResults(
+        searchedPhrase,
+        (result.results?.events?.length ?? 0) +
           (result.results?.venues?.length ?? 0) +
           (result.results?.artists?.length ?? 0),
-      });
+      );
     },
     onError: (error) => {
       Toast.show(SearchToastTypes[TOAST_TYPES.ERROR]);
@@ -88,6 +89,7 @@ const SearchScreen = () => {
         clearTimeout(debounceRef.current);
         debounceRef.current = null;
       }
+      cancelPendingSearch();
       setFilteredEvents([]);
       setFilteredVenues([]);
       setFilteredArtists([]);
@@ -110,7 +112,7 @@ const SearchScreen = () => {
         debounceRef.current = null;
       }
     };
-  }, [searchPhrase, search]);
+  }, [searchPhrase, search, cancelPendingSearch]);
 
   const { onHeartPress } = useHeartToggle({
     onAuthRequired: () => favsRef.current?.show(),
@@ -119,8 +121,10 @@ const SearchScreen = () => {
     },
   });
   const handleNavigateToEventOrVenue = useCallback(() => {
+    // A tapped result means the search is done: log it now rather than waiting for it to settle
+    flushSearch();
     navigation.navigate('EventDetails');
-  }, []);
+  }, [flushSearch]);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -132,6 +136,11 @@ const SearchScreen = () => {
       return () => clearTimeout(timeout);
     }
   }, [isAuthenticated]);
+
+  // Leaving the screen (tab switch, back) ends the search: log it now
+  useEffect(() => {
+    if (!isFocused) flushSearch();
+  }, [isFocused, flushSearch]);
 
   useEffect(() => {
     if (isFocused) {

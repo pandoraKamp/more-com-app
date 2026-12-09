@@ -104,7 +104,8 @@ const MapScreen = ({ navigation }: any) => {
     hasSelectedParking,
     hasSelectedSeats,
     eventSettings,
-    tags: [...selectedTags, ...tags],
+    tags: tags ?? [],
+    scopeTags: selectedTags,
     // eventIds intentionally omitted — using all events so the map marker set is stable
   });
 

@@ -1,13 +1,14 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import { StyleSheet, Text, FlatList, Pressable, View, ScrollView } from 'react-native';
 import { useT } from '@transifex/react';
-import { useNavigation } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Config from 'react-native-config';
 
 import useEventStore from '../../store/useEventsStore';
 import { useUserStore } from '@store';
 import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
+import useViewportImpressions from '../../hooks/useViewportImpressions';
 
 import Spacer from '@components/Spacer';
 import SearchHeader from './SearchHeader';
@@ -20,6 +21,9 @@ import { Theme } from '@theme';
 import { SearchTileEntity } from '../../types/events';
 import { CATEGORIES } from '../../constants/search';
 import { COMMON_ROUTES, SEARCH_ROUTES } from '../../constants/routes';
+import { logTilePress } from '../../helpers/analyticsHelper';
+
+const SEARCH_TILES_SECTION_NAME = 'search_tiles';
 
 const SearchLandingScreen = () => {
   const t = useT();
@@ -36,6 +40,18 @@ const SearchLandingScreen = () => {
   const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
   const tabBarHeight = useBottomTabBarHeight();
   const insets = useSafeAreaInsets();
+  const isFocused = useIsFocused();
+
+  // banner_view for the "Special categories" tiles, once each when at least half of the tile is on screen
+  const { registerItem: registerTile, checkVisibility: checkTilesVisibility } = useViewportImpressions({
+    sectionName: SEARCH_TILES_SECTION_NAME,
+    enabled: isFocused,
+    bottomInset: tabBarHeight,
+  });
+
+  useEffect(() => {
+    if (isFocused) checkTilesVisibility();
+  }, [isFocused, checkTilesVisibility]);
 
   const menuItems = useMemo(() => {
     const filteredCategories = categories.filter((categoryId: string) => CATEGORIES.includes(categoryId));
@@ -56,6 +72,7 @@ const SearchLandingScreen = () => {
   const handleNavigateToTile = useCallback(
     (tile: SearchTileEntity) => {
       const { tags, areaIds, categoryId, subCategoryIds } = tile.filters;
+      logTilePress('search_tile_press', tile.title);
       setSelectedKeyWord(tile?.title);
 
       if (tags.length > 0) {
@@ -159,10 +176,14 @@ const SearchLandingScreen = () => {
               <Spacer spacing={16} />
               <Text style={styles.title}>{t('Special categories')}</Text>
               <Spacer spacing={12} />
-              <View style={styles.tilesGrid}>
-                {searchTiles.ids.map((tileId) => {
+              <View style={styles.tilesGrid} onLayout={checkTilesVisibility}>
+                {searchTiles.ids.map((tileId, index) => {
                   const tile = searchTiles.byId[tileId];
-                  return <SearchTile key={tileId} tile={tile} onPress={() => handleNavigateToTile(tile)} />;
+                  return (
+                    <View key={tileId} ref={registerTile(String(tileId), tile?.title || 'unknown', index)} collapsable={false}>
+                      <SearchTile tile={tile} onPress={() => handleNavigateToTile(tile)} />
+                    </View>
+                  );
                 })}
               </View>
             </>
@@ -187,7 +208,17 @@ const SearchLandingScreen = () => {
         </>
       ) : null;
     },
-    [venueRows, renderVenue, searchTiles, handleNavigateToTile, t, tabBarHeight, selectedCountry],
+    [
+      venueRows,
+      renderVenue,
+      searchTiles,
+      handleNavigateToTile,
+      t,
+      tabBarHeight,
+      selectedCountry,
+      registerTile,
+      checkTilesVisibility,
+    ],
   );
 
   return (
@@ -200,6 +231,9 @@ const SearchLandingScreen = () => {
         ListHeaderComponent={Header}
         ListFooterComponent={Footer}
         showsVerticalScrollIndicator={false}
+        // Count tiles where the list comes to rest, not ones flicked past
+        onScrollEndDrag={checkTilesVisibility}
+        onMomentumScrollEnd={checkTilesVisibility}
         columnWrapperStyle={{ justifyContent: 'space-between', paddingHorizontal: 16 }}
       />
       <MapButton />

@@ -14,6 +14,7 @@ import { useFilteredEvents } from '../../hooks/useFilterEvents';
 import { useSortEvents } from '../../hooks/useSortEvents';
 import { useNearbyEvents } from '../../hooks/useNearbyEvents';
 import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
+import useExploreScreenView from '../../hooks/useExploreScreenView';
 
 import AnimatedHeader from './AnimatedHeader';
 import Spacer from '@components/Spacer';
@@ -44,10 +45,18 @@ const EmptyState = () => {
   );
 };
 
+// Number of currently mounted ExploreScreen instances (see unmount cleanup below)
+let mountedExploreScreens = 0;
+
 const ExploreScreen = ({ route, navigation }: any) => {
   const previousCategory = route?.params?.previousCategory;
   const categoryIdFromRoute = route?.params?.categoryId;
-  const selectedTagFromRoute = route?.params?.selectedTag;
+  // selectedTag may be a single tag, a comma-joined list ("a,b") or an array of tags.
+  // Normalize to a comma-joined string so change detection stays a cheap string compare.
+  const rawSelectedTag = route?.params?.selectedTag;
+  const selectedTagFromRoute: string | undefined = Array.isArray(rawSelectedTag)
+    ? rawSelectedTag.filter(Boolean).join(',') || undefined
+    : rawSelectedTag;
   const selectedCityFromRoute = route?.params?.selectedCity;
   const selectedKeyWordFromRoute = route?.params?.selectedKeyWord;
   const subCategoryIdsFromRoute = route?.params?.subCategoryIds;
@@ -100,6 +109,9 @@ const ExploreScreen = ({ route, navigation }: any) => {
     },
   });
   const isAllEvents = useMemo(() => categoryId === 'all', [categoryId]);
+
+  // GA4 screen_view with the header title (screen_title), e.g. to count visits to the Vodafone page
+  useExploreScreenView(categoryId);
 
   const { getValues, formState, reset } = useFormContext();
   const [
@@ -325,7 +337,12 @@ const ExploreScreen = ({ route, navigation }: any) => {
 
     // Apply filter params to store when screen is focused
     if (selectedTagFromRoute !== undefined) {
-      setSelectedTags([selectedTagFromRoute]);
+      setSelectedTags(
+        selectedTagFromRoute
+          .split(',')
+          .map((tag) => tag.trim())
+          .filter(Boolean),
+      );
     }
     if (selectedCityFromRoute !== undefined) {
       setSelectedCities([Number(selectedCityFromRoute)]);
@@ -378,10 +395,17 @@ const ExploreScreen = ({ route, navigation }: any) => {
 
   //clear screen filters on unmount
   useEffect(() => {
-    // Clean up filters when component unmounts
+    mountedExploreScreens += 1;
+    // Clean up filters when component unmounts — but only when no other ExploreScreen is mounted.
+    // ExploreScreen lives in both HomeStack and SearchStack; when a deep link opens a new instance,
+    // the old one can unmount AFTER the new one applied its params (e.g. selectedKeyWord), and a
+    // blind resetFilters() here would wipe them from the shared store.
     return () => {
-      reset();
-      resetFilters();
+      mountedExploreScreens -= 1;
+      if (mountedExploreScreens === 0) {
+        reset();
+        resetFilters();
+      }
     };
   }, [reset, resetFilters]);
 
@@ -500,7 +524,8 @@ const ExploreScreen = ({ route, navigation }: any) => {
     hasSelectedParking,
     hasSelectedSeats,
     eventSettings,
-    tags: [...selectedTags, ...tags],
+    tags: tags ?? [],
+    scopeTags: selectedTags,
   });
   const sortedEvents = useSortEvents({
     sorting,

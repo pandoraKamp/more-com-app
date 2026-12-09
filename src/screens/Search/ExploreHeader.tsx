@@ -1,15 +1,13 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { useT } from '@transifex/react';
 
-import { useEventStore } from '@store';
+import useExploreTitle from '../../hooks/useExploreTitle';
 
 import Spacer from '@components/Spacer';
 import CategoryChips from './CategoryChips';
 import FiltersButton from './FiltersButton';
 
 import { Theme } from '@theme';
-import { CATEGORY_TILE_TITLES, KEYWORD_TITLES } from '../../constants/search';
 
 type ExploreHeaderProps = {
   categoryId: string;
@@ -17,18 +15,14 @@ type ExploreHeaderProps = {
   onPressFilters: () => void;
 };
 const ExploreHeader = React.memo((props: ExploreHeaderProps) => {
-  const t = useT();
   const { categoryId, isAllEvents, onPressFilters } = props;
-  const { selectedKeyWord, categories } = useEventStore();
-  const categoryName = categories.byId[categoryId]?.name;
+  const title = useExploreTitle(categoryId);
 
   return (
     <View key={categoryId}>
       <View style={styles.titleContainer}>
         <Text style={styles.title} numberOfLines={1}>
-          {selectedKeyWord
-            ? t(KEYWORD_TITLES[selectedKeyWord]) || t(selectedKeyWord)
-            : t(CATEGORY_TILE_TITLES[categoryId]) || t(categoryName)}
+          {title}
         </Text>
         <FiltersButton onPress={onPressFilters} style={styles.row} dotStyle={styles.dotMarker} />
       </View>

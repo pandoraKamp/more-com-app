@@ -10,6 +10,51 @@ const { getLinkOrderState } = require('./linkOrderDeepLink');
 const { getShareInviteState } = require('./shareInviteDeepLink');
 const { getInitialURLWithTimeout } = require('./initialUrl');
 
+/**
+ * Normalizes a tag deeplink param into a comma-joined string.
+ * Accepts a string ("a,b"), URL-encoded string ("a%2Cb") or array (repeated query params).
+ * Returns undefined when no tags are present.
+ */
+const normalizeTagsParam = (value) => {
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  const values = Array.isArray(value) ? value : [value];
+  const tags = values
+    .flatMap((v) => {
+      let decoded = String(v);
+      try {
+        decoded = decodeURIComponent(decoded);
+      } catch {
+        // keep raw value if it isn't valid URI encoding
+      }
+      return decoded.split(',');
+    })
+    .map((tag) => tag.trim())
+    .filter(Boolean);
+  return tags.length > 0 ? [...new Set(tags)].join(',') : undefined;
+};
+
+// The launch-URL lookup of the current NavigationContainer, shared so callers don't repeat it
+// (a second Linking.getInitialURL() during cold start took ~1.7 s).
+let launchUrlPromise = null;
+// React Navigation's URL listener, set while the NavigationContainer is subscribed
+let urlListener = null;
+
+/** The launch URL the linking config already looked up, or a fresh lookup if it hasn't run yet. */
+export const getLaunchURL = () => launchUrlPromise ?? getInitialURLWithTimeout();
+
+/**
+ * Open an app deeplink (morecom://) directly in React Navigation, skipping the Linking.openURL round trip
+ * through the OS (an Android intent back into MainActivity), which on cold start took several seconds.
+ * Returns false when it can't (not subscribed yet, or not an app-scheme link) so the caller falls back.
+ */
+export const openLinkInApp = (url) => {
+  if (!urlListener || typeof url !== 'string' || !url.startsWith('morecom://')) return false;
+  urlListener(url);
+  return true;
+};
+
 export const linking = {
   prefixes: [
     'morecom://',
@@ -19,7 +64,10 @@ export const linking = {
     'https://preview-moreapp.more.com',
   ],
 
-  getInitialURL: () => getInitialURLWithTimeout(),
+  getInitialURL: () => {
+    launchUrlPromise = getInitialURLWithTimeout();
+    return launchUrlPromise;
+  },
 
   // Custom getStateFromPath to handle dynamic deep links with unknown number of segments
   getStateFromPath: (path, config) => {
@@ -312,12 +360,12 @@ export const linking = {
     // Handle tags URLs: /{locale}/tickets/?tags={tagName} OR /tickets/?tags={tagName}
     // Example: /gr-el/tickets/?tags=valentinesday or /tickets/?tags=valentinesday
     // Maps to ExploreScreen with selectedTag and selectedKeyWord
-    const localizedTagsMatch = path.match(/^\/?[a-z]{2}-[a-z]{2}\/tickets\/?\?.*tags=([^&]+)/i);
-    const nonLocalizedTagsMatch = path.match(/^\/?tickets\/?\?.*tags=([^&]+)/i);
-    const tagsMatch = localizedTagsMatch || nonLocalizedTagsMatch;
+    // Multiple tags are supported: ?tags=a,b or ?tags=a&tags=b
+    const isTagsUrl = /^\/?(?:[a-z]{2}-[a-z]{2}\/)?tickets\/?\?(?:.*&)?tags=[^&]+/i.test(path);
 
-    if (tagsMatch) {
-      const tagName = tagsMatch[1];
+    if (isTagsUrl) {
+      const tagValues = [...path.matchAll(/[?&]tags=([^&#]+)/gi)].map((m) => m[1]);
+      const tagName = normalizeTagsParam(tagValues);
 
       return {
         routes: [
@@ -334,7 +382,8 @@ export const linking = {
                         params: {
                           categoryId: 'all',
                           selectedTag: tagName,
-                          selectedKeyWord: tagName,
+                          // Keyword can only hold one value — use the first tag
+                          selectedKeyWord: tagName?.split(',')[0],
                         },
                       },
                     ],
@@ -664,7 +713,9 @@ export const linking = {
                 path: 'explore/:categoryId?',
                 parse: {
                   categoryId: (categoryId) => categoryId || 'all',
-                  selectedTag: (selectedTag) => selectedTag,
+                  // Supports multiple tags: ?selectedTag=a,b or ?selectedTag=a&selectedTag=b
+                  // Normalized to a comma-joined string; ExploreScreen splits it into selectedTags
+                  selectedTag: (selectedTag) => normalizeTagsParam(selectedTag),
                   selectedCity: (selectedCity) => selectedCity,
                   selectedKeyWord: (selectedKeyWord) => {
                     // Decode URL-encoded characters (e.g., %23 -> #)
@@ -738,9 +789,11 @@ export const linking = {
 
     // Add event listener for deep links
     const subscription = require('react-native').Linking.addEventListener('url', onReceiveURL);
+    urlListener = listener;
 
     return () => {
       subscription?.remove();
+      if (urlListener === listener) urlListener = null;
     };
   },
 };

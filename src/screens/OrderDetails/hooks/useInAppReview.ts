@@ -26,7 +26,7 @@ export const useInAppReview = () => {
   const setShowInAppReview = useUserStore((state) => state.setShowInAppReview);
   const appReviewSkipCount = useUserStore((state) => state.appReviewSkipCount);
   const setAppReviewSkipCount = useUserStore((state) => state.setAppReviewSkipCount);
-  const { isInAppReviewEnabled, getInAppReviewDelayMs, isLoading } = useRemoteConfig();
+  const { isInAppReviewEnabled, getInAppReviewDelayMs, isLoading, configVersion } = useRemoteConfig();
 
   const hasTriggeredRef = useRef(false);
   const [showFeedbackSheet, setShowFeedbackSheet] = useState(false);
@@ -52,7 +52,7 @@ export const useInAppReview = () => {
 
       return () => clearTimeout(timer);
     }
-  }, [orderDetails, hasRequestedAppReview, appReviewSkipCount, showInAppReview, isInAppReviewEnabled, getInAppReviewDelayMs, isLoading]);
+  }, [orderDetails, hasRequestedAppReview, appReviewSkipCount, showInAppReview, isInAppReviewEnabled, getInAppReviewDelayMs, isLoading, configVersion]);
 
   const onFeedbackDone = () => {
     setShowFeedbackSheet(false);

@@ -1,6 +1,7 @@
 import { useUserStore } from '@store';
 import { Ref } from 'react';
 import { Linking } from 'react-native';
+import { openLinkInApp } from '../navigation/linking';
 
 // Function to handle navigation based on notification data
 export const handleNotificationNavigation = (
@@ -18,6 +19,9 @@ export const handleNotificationNavigation = (
       if (deeplink) {
         // Use setTimeout with 0 to ensure navigation happens after the current call stack
         setTimeout(() => {
+          // App deeplinks (morecom://) go straight to React Navigation, skipping the slow round trip
+          // through the OS; other URLs (https) still go through Linking so browser links open in the browser
+          if (openLinkInApp(deeplink)) return;
           Linking.openURL(deeplink);
         }, 0);
         return;

@@ -2,7 +2,7 @@ import { useEffect, useCallback, useRef, useMemo, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import { checkNotifications } from 'react-native-permissions';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { getMessaging, getToken, onMessage } from '@react-native-firebase/messaging';
+import { getMessaging, getToken, onMessage, onTokenRefresh } from '@react-native-firebase/messaging';
 
 import { fetchCities, fetchUser, getFavourites, getUserCookie } from '@api';
 import { useAuthStore, useEventStore, useUserStore, useNotificationsStore } from '@store';
@@ -44,7 +44,7 @@ import {
 } from '../types/events';
 import { requestTrackingPermission } from '@utils/trackingPermissions';
 import { mapFavourites } from '../mappings/getFavourites';
-import { logEvent, formatApiErrorParams } from '../helpers/analyticsHelper';
+import { logEvent, formatApiErrorParams, setAnalyticsUserId } from '../helpers/analyticsHelper';
 import { checkAndLogExistingLocationPermission } from '../helpers/permissions';
 
 export const shouldRetryApiMutation = (failureCount: number, error: any): boolean => {
@@ -67,6 +67,7 @@ const useInitialize = () => {
     setHasAcceptedNotifications,
     hasRespondedToTracking,
     setHasRespondedToTracking,
+    trackingConsent,
     hasCompletedOnboarding,
     hasLoggedExistingLocationPermission,
     setHasLoggedExistingLocationPermission,
@@ -116,8 +117,11 @@ const useInitialize = () => {
   // Request App Tracking Transparency permission on iOS and Android
   // IMPORTANT: Only show AFTER onboarding is complete to avoid conflicts with onboarding action sheets
   useEffect(() => {
-    // Safety checks: only show if user has completed onboarding and hasn't responded yet
-    if (!attRequestedRef.current && !hasRespondedToTracking && hasCompletedOnboarding) {
+    // Safety checks: only show if user has completed onboarding and hasn't responded yet.
+    // Android: ask while no answer is saved — users who answered before trackingConsent was stored are
+    // asked once more, since their choice can't be recovered (iOS keeps it in the ATT status).
+    const needsTrackingPrompt = Platform.OS === 'android' ? trackingConsent === null : !hasRespondedToTracking;
+    if (!attRequestedRef.current && needsTrackingPrompt && hasCompletedOnboarding) {
       attRequestedRef.current = true;
 
       // Small delay to ensure app is fully loaded and onboarding screen is dismissed
@@ -134,7 +138,7 @@ const useInitialize = () => {
 
       return () => clearTimeout(timer);
     }
-  }, [hasRespondedToTracking, setHasRespondedToTracking, hasCompletedOnboarding]);
+  }, [hasRespondedToTracking, setHasRespondedToTracking, hasCompletedOnboarding, trackingConsent]);
 
   // Log existing location permission status for existing users (one-time)
   useEffect(() => {
@@ -193,6 +197,11 @@ const useInitialize = () => {
   useEffect(() => {
     setIsUserLoading(isUserLoading);
   }, [isUserLoading]);
+
+  // Tie analytics events to the signed-in user (cleared on logout) instead of sending the ID as a param
+  useEffect(() => {
+    setAnalyticsUserId(appUser?.id ? String(appUser.id) : null);
+  }, [appUser?.id]);
 
   const { data: cities } = useQuery({
     queryKey: ['cities', appUser?.locale, selectedLanguage?.code],
@@ -372,7 +381,7 @@ const useInitialize = () => {
       fetchFavourites();
     },
     onError: (error) => {
-      logEvent('auth_cookie_fetch_failed', { error: error?.message || 'unknown_error', user: appUser?.id });
+      logEvent('auth_cookie_fetch_failed', formatApiErrorParams(error));
     },
   });
   const { getNotificationsCount } = useGetNotificationCount();
@@ -435,6 +444,57 @@ const useInitialize = () => {
     }
   }, [isAuthenticated, appUser?.id, visitorNotificationId, selectedCountry, guestLastMenuOpenedAt]);
 
+  // Ask FCM for the current token and replace the stored one if it rotated
+  // (reinstall/restore/OS update). The effect below re-registers it whenever fcmToken changes.
+  const syncFcmToken = useCallback(
+    async (refreshedToken?: string) => {
+      try {
+        const token = refreshedToken ?? (await getToken(getMessaging()));
+        const { fcmToken: storedToken, notificationId: currentNotificationId } = useNotificationsStore.getState();
+        if (!token || token === storedToken) {
+          return;
+        }
+        if (storedToken && currentNotificationId) {
+          deleteNotificationToken({ userId: currentNotificationId, fcmToken: storedToken });
+        }
+        setFcmToken(token);
+      } catch (error) {
+        // Firebase messaging may be unavailable (e.g. HMS-only devices)
+        console.warn('[FCM] Failed to sync token:', error);
+      }
+    },
+    [deleteNotificationToken, setFcmToken],
+  );
+
+  // Verify the token on cold start and listen for FCM rotations while the app is running
+  useEffect(() => {
+    if (!hasAcceptedNotifications) {
+      return;
+    }
+    let isMounted = true;
+    checkNotifications()
+      .then(({ status }) => {
+        if (isMounted && status === 'granted') {
+          syncFcmToken();
+        }
+      })
+      .catch(() => {});
+
+    let unsubscribe: (() => void) | undefined;
+    try {
+      unsubscribe = onTokenRefresh(getMessaging(), (token) => {
+        syncFcmToken(token);
+      });
+    } catch (error) {
+      console.warn('[FCM] Failed to subscribe to token refresh:', error);
+    }
+
+    return () => {
+      isMounted = false;
+      unsubscribe?.();
+    };
+  }, [hasAcceptedNotifications, syncFcmToken]);
+
   // Send FCM token to backend when available
   useEffect(() => {
     if (isAuthenticated && appUser?.id && fcmToken && selectedCountry && selectedLanguage) {
@@ -466,11 +526,10 @@ const useInitialize = () => {
       }
 
       // Only set up FCM token if user has accepted notifications in app AND system permission is granted
-      if (hasAcceptedNotifications && status === 'granted' && !fcmToken) {
-        // User returned from settings!
-        // Set up their fcm token
-        const token = await getToken(getMessaging());
-        setFcmToken(token);
+      if (hasAcceptedNotifications && status === 'granted') {
+        // User returned from settings, or the token may have rotated while backgrounded.
+        // Always ask FCM and replace the stored token if it changed
+        await syncFcmToken();
         return;
       }
 
@@ -492,7 +551,7 @@ const useInitialize = () => {
     return () => {
       subscription.remove();
     };
-  }, [hasAcceptedNotifications, fcmToken, notificationId]);
+  }, [hasAcceptedNotifications, fcmToken, notificationId, syncFcmToken]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', async (nextAppState) => {

@@ -41,10 +41,13 @@ type UseFilteredEventsParams = {
   selectedAccessibility: AccessibilityFilters;
   hasSelectedParking: boolean | null;
   hasSelectedSeats: boolean;
-  tags: string[];
+  tags: string[]; // Tags selected manually in FiltersScreen. Events must have ALL of them
+  scopeTags?: string[]; // Tags applied from route/deeplink (e.g. selectedTag). Events must have ALL of them too
   eventSettings: { byId: Record<number, any>; ids: number[] };
   eventIds?: number[]; // Optional subset of IDs to filter (e.g., visible map events)
 };
+
+const EMPTY_TAGS: string[] = [];
 
 export function useFilteredEvents({
   shouldFilter,
@@ -62,6 +65,7 @@ export function useFilteredEvents({
   hasSelectedParking,
   hasSelectedSeats,
   tags,
+  scopeTags = EMPTY_TAGS,
   eventSettings,
   eventIds,
 }: UseFilteredEventsParams): number[] {
@@ -74,6 +78,7 @@ export function useFilteredEvents({
   const selectedAreaSet = useMemo(() => new Set(selectedAreas), [selectedAreas]);
   const selectedSubCategorySet = useMemo(() => new Set(selectedSubCategoryIds), [selectedSubCategoryIds]);
   const tagsSet = useMemo(() => new Set(tags), [tags]);
+  const scopeTagsSet = useMemo(() => new Set(scopeTags), [scopeTags]);
 
   return useMemo(() => {
     // Use eventIds if provided (e.g., for MapScreen), otherwise use all events
@@ -89,6 +94,7 @@ export function useFilteredEvents({
     const hasSubCategoryFilter = selectedSubCategoryIds.length > 0;
     const hasAccessibilityFilter = Object.values(selectedAccessibility).some((val) => val === true);
     const hasTagsFilter = tags.length > 0;
+    const hasScopeTagsFilter = scopeTags.length > 0;
 
     const filteredIds = idsToFilter.filter((id) => {
       const event = events.byId[id];
@@ -188,11 +194,11 @@ export function useFilteredEvents({
       // 8. Filter by seat availability
       if (hasSelectedSeats && !event.hasAvailableSeats) return false;
 
-      // 10. Filter by selected tags (optimized with Set lookup)
-      if (hasTagsFilter) {
-        const eventTags = event.tags || [];
-        const hasMatch = eventTags.some((tag: string) => tagsSet.has(tag));
-        if (!hasMatch) return false;
+      // 10. Filter by tags: event must have ALL selected tags (deeplink/route tags + manually selected tags)
+      if (hasScopeTagsFilter || hasTagsFilter) {
+        const eventTagSet = new Set<string>(event.tags || []);
+        for (const tag of scopeTagsSet) if (!eventTagSet.has(tag)) return false;
+        for (const tag of tagsSet) if (!eventTagSet.has(tag)) return false;
       }
 
       return true;
@@ -221,6 +227,8 @@ export function useFilteredEvents({
     hasSelectedSeats,
     tags,
     tagsSet,
+    scopeTags,
+    scopeTagsSet,
     eventSettings,
   ]);
 }

@@ -1,4 +1,10 @@
-import { getAnalytics, logEvent as firebaseLogEvent, setConsent } from '@react-native-firebase/analytics';
+import {
+  getAnalytics,
+  logEvent as firebaseLogEvent,
+  setConsent,
+  setUserId as firebaseSetUserId,
+  logScreenView as firebaseLogScreenView,
+} from '@react-native-firebase/analytics';
 
 /**
  * Update Google Analytics consent signals
@@ -77,6 +83,65 @@ export const logEvent = async (eventName: string, params?: { [key: string]: any 
       console.error(`[Firebase Analytics] Error logging event ${eventName}:`, error);
     }
   }
+};
+
+/**
+ * Set (or clear with null) the GA4 user ID, so events are tied to the user without sending the ID as a param.
+ */
+export const setAnalyticsUserId = async (userId: string | null) => {
+  try {
+    if (__DEV__) {
+      console.log(`[Firebase Analytics] User ID set: ${userId}`);
+    } else {
+      await firebaseSetUserId(getAnalytics(), userId);
+    }
+  } catch (error) {
+    if (__DEV__) {
+      console.error('[Firebase Analytics] Error setting user ID:', error);
+    }
+  }
+};
+
+/**
+ * Log a GA4 screen_view for a React Navigation route (e.g. Home, Search).
+ * screen_name / screen_class are built-in GA4 dimensions, no registration needed.
+ */
+export const logAnalyticsScreenView = async (screenName: string) => {
+  try {
+    if (__DEV__) {
+      console.log(`[Firebase Analytics] Screen view: ${screenName}`);
+    } else {
+      await firebaseLogScreenView(getAnalytics(), { screen_name: screenName, screen_class: screenName });
+    }
+  } catch (error) {
+    if (__DEV__) {
+      console.error(`[Firebase Analytics] Error logging screen view ${screenName}:`, error);
+    }
+  }
+};
+
+/**
+ * Log a push notification tap. campaign_title is kept for continuity with existing reports;
+ * deeplink is stable per campaign (titles can be localized or personalized).
+ */
+export const logPushNotificationOpen = (remoteMessage: any) => {
+  const data = remoteMessage?.data ?? {};
+  logEvent('push_notification_open', {
+    campaign_title: remoteMessage?.notification?.title || data.title || 'unknown',
+    ...(data.campaign_id ? { campaign_id: String(data.campaign_id) } : {}),
+    ...(data.deeplink ? { deeplink: String(data.deeplink).substring(0, MAX_PARAM_VALUE_LENGTH) } : {}),
+  });
+};
+
+/**
+ * Log a tap on a CMS-driven tile. One fixed event name per tile type, with the tile in params,
+ * so new or renamed tiles don't create new event names.
+ * tile_title is shared by both events (GA4 custom dimension), so one filter covers both sections.
+ */
+export const logTilePress = (eventName: 'search_tile_press' | 'hashtag_tile_press', title?: string) => {
+  logEvent(eventName, {
+    tile_title: title?.substring(0, MAX_PARAM_VALUE_LENGTH) || 'unknown',
+  });
 };
 
 /**

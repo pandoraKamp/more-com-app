@@ -50,6 +50,7 @@ const FiltersScreen = ({ navigation, route }: any) => {
     selectedVenues,
     hasSelectedNearMe,
     sorting,
+    selectedTags,
   ] = watch([
     FORM_FIELDS.RANGE,
     FORM_FIELDS.SELCTED_AREAS,
@@ -59,6 +60,7 @@ const FiltersScreen = ({ navigation, route }: any) => {
     FORM_FIELDS.SELECTED_VENUE_IDS,
     FORM_FIELDS.SELECTED_NEAR_ME,
     FORM_FIELDS.SORTING,
+    FORM_FIELDS.SELECTED_TAGS,
   ]);
 
   const [expandedFilter, setExpandedFilter] = useState<string | null>(null);
@@ -101,6 +103,7 @@ const FiltersScreen = ({ navigation, route }: any) => {
     const hasParkingFilter = hasSelectedParking != null;
     const hasSeatsFilter = hasSelectedSeats != null;
     const hasSortingFilter = sorting !== SORTING_VALUES.POPULARITY;
+    const hasTagsFilter = (selectedTags?.length ?? 0) > 0;
     return (
       hasDateFilter ||
       hasAreaFilter ||
@@ -108,6 +111,7 @@ const FiltersScreen = ({ navigation, route }: any) => {
       hasParkingFilter ||
       hasSeatsFilter ||
       hasSortingFilter ||
+      hasTagsFilter ||
       selectedMapCategoriesLocal.length > 0
     );
   }, [
@@ -119,6 +123,7 @@ const FiltersScreen = ({ navigation, route }: any) => {
     hasSelectedParking,
     hasSelectedSeats,
     sorting,
+    selectedTags,
     selectedMapCategoriesLocal,
   ]);
 

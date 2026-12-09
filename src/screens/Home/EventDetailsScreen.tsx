@@ -23,6 +23,7 @@ import {
   handleExternalLink,
   handleFileDownload,
   navigateToUrl,
+  openAppDeepLink,
   setupCookies,
   shouldSkipNavigationUpdate,
 } from './helpers';
@@ -46,9 +47,25 @@ const SCROLL_TRACKING_SCRIPT = `
       window.ReactNativeWebView.postMessage(currentScrollY.toString());
       lastScrollY = currentScrollY;
     }, { passive: true });
+
+    // Hand own-app deep links (morecom://) to React Native instead of letting the WebView navigate.
+    // On Android, onShouldStartLoadWithRequest only waits 250ms for JS before defaulting to "allow",
+    // which makes the WebView try to load morecom:// and show net::ERR_UNKNOWN_URL_SCHEME.
+    document.addEventListener('click', function(event) {
+      var el = event.target;
+      while (el && el.tagName !== 'A') { el = el.parentElement; }
+      if (!el) { return; }
+      var href = el.getAttribute('href') || '';
+      if (href.toLowerCase().indexOf('morecom:') !== 0) { return; }
+      event.preventDefault();
+      event.stopPropagation();
+      window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'appDeepLink', url: href }));
+    }, true);
   })();
   true;
 `;
+
+const isOwnAppDeepLink = (url?: string) => !!url && url.toLowerCase().startsWith('morecom:');
 
 const EventDetailsScreen = ({ navigation, route }: any) => {
   const insets = useSafeAreaInsets();
@@ -739,6 +756,10 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
     // This catches client-side navigations that bypass onShouldStartLoadWithRequest.
     try {
       const parsed = JSON.parse(data);
+      if (parsed?.type === 'appDeepLink' && typeof parsed.url === 'string') {
+        openAppDeepLink(parsed.url);
+        return;
+      }
       if (parsed?.type === 'activatedCoupon') {
         setActivatedCoupon(parsed.value ?? null);
         return;
@@ -806,7 +827,10 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
                         state: {
                           routes: [
                             { name: ORDERS_ROUTES.ORDERS },
-                            { name: COMMON_ROUTES.ORDER_DETAILS, params: { contentId, isFromCheckout: comingFromCheckout } },
+                            {
+                              name: COMMON_ROUTES.ORDER_DETAILS,
+                              params: { contentId, isFromCheckout: comingFromCheckout },
+                            },
                           ],
                           index: 1,
                         },
@@ -863,6 +887,16 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
     if (syntheticEvent) {
       const { nativeEvent } = syntheticEvent;
       const errorDescription = nativeEvent?.description || '';
+
+      // Own-app deep link reached the WebView (Android shouldOverrideUrlLoading timeout).
+      // The deep link is opened by onShouldStartLoadWithRequest; just leave the error page.
+      if (isOwnAppDeepLink(nativeEvent?.url)) {
+        setWebViewLoading(false);
+        if (Platform.OS === 'android' && webViewRef.current) {
+          webViewRef.current.goBack();
+        }
+        return;
+      }
 
       // Ignore internal WebView resource errors (Samsung-specific)
       if (
@@ -1003,7 +1037,13 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
           showsVerticalScrollIndicator={false}
           showsHorizontalScrollIndicator={false}
           injectedJavaScriptBeforeContentLoaded={generateCookieInjectionScript(authCookie, tokens?.accessToken)}
-          onLoadStart={() => setWebViewLoading(true)}
+          onLoadStart={(e) => {
+            // Don't show the loader for own-app deep links that slipped through to the WebView
+            if (isOwnAppDeepLink(e.nativeEvent?.url)) {
+              return;
+            }
+            setWebViewLoading(true);
+          }}
           onLoadEnd={() => {
             if (reservationReturnLoaderTimeout.current) {
               clearTimeout(reservationReturnLoaderTimeout.current);
@@ -1018,6 +1058,12 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
           containerStyle={[styles.container, { backgroundColor: backgroundColor }]}
           onNavigationStateChange={async (e) => {
             console.log(e.url);
+
+            // morecom:// deep links are intercepted by the injected click handler and
+            // onShouldStartLoadWithRequest (handleExternalLink → isAppDeepLink).
+            if (isOwnAppDeepLink(e.url)) {
+              return;
+            }
 
             // Track checkout URLs BEFORE any early returns (so we capture viva/payment URLs even if skipped)
             const isCheckoutRelatedUrl =
@@ -1150,14 +1196,12 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
 
             if (e.url.includes('logout')) {
               if (isTokenExpired(tokens.accessTokenExpirationDate)) {
-
                 // Stop the WebView from proceeding with logout
                 webViewRef.current?.stopLoading();
 
                 setRefreshing(true);
                 const refreshOperation = refresh()
                   .then(async () => {
-
                     // Setup new auth cookies in WebView
                     await setupCookiesWithCache(false);
 
