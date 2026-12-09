@@ -52,7 +52,8 @@ const EventContent: React.FC<Props> = ({ content, light = false, onTitleLayout }
     ? t('Multiple Venues')
     : isStreaming
     ? `${content?.playVenue ?? 'Online'}`
-    : `${content?.playVenue ?? ''}, ${content?.venueAddress ? `${content.venueAddress}, ` : ''}${
+    : content?.playVenue ??
+      `${content?.playVenue ?? ''}, ${content?.venueAddress ? `${content.venueAddress}, ` : ''}${
         content?.venueCity ?? ''
       }`;
 
@@ -64,7 +65,7 @@ const EventContent: React.FC<Props> = ({ content, light = false, onTitleLayout }
       <Spacer spacing={8} />
       <View>
         {content?.subtitle ? <OrderListItemRow title={content.subtitle} icon={'calendar'} color={rowColor} /> : null}
-        <OrderListItemRow title={eventLocation} icon={'location-marker'} color={rowColor} />
+        {eventLocation ? <OrderListItemRow title={eventLocation} icon={'location-marker'} color={rowColor} /> : null}
       </View>
       <Spacer spacing={24} />
       <View style={styles.sectionHeader}>
