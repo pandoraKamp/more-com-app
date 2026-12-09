@@ -258,6 +258,7 @@ export interface EventOrganizer {
   phone: string;
   email: string;
   fiscalCode: string;
+  fiscalOffice: string;
 }
 
 // ─── Code lookup (playdetails/getcode) ───────────────────────────────────────────
@@ -273,4 +274,6 @@ export interface MappedEventOrganizer {
   postalCode: string | null;
   phone: string | null;
   email: string | null;
+  fiscalCode: string | null;
+  fiscalOffice: string | null;
 }

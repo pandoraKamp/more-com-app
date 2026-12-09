@@ -223,6 +223,8 @@ export function mapEventOrganizer(raw: EventOrganizer): MappedEventOrganizer {
     postalCode: raw.postalCode || null,
     phone: raw.phone || null,
     email: raw.email || null,
+    fiscalCode: raw.fiscalCode || null,
+    fiscalOffice: raw.fiscalOffice || null,
   };
 }
 

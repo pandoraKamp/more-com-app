@@ -5,10 +5,12 @@ import { useT } from '@transifex/react';
 import Divider from '@components/Divider';
 import { BottomSheetRef } from '@components/BottomSheet';
 import SectionRow from '@components/SectionRow';
+import { useEventDetailsStore } from '@store';
 
 import EventCancellationPolicySheet from './EventCancellationPolicySheet';
 import EventUsefulInfoSheet from './EventUsefulInfoSheet';
 import EventFaqsSheet from './EventFaqsSheet';
+import EventOrganizerSheet from './EventOrganizerSheet';
 
 import { Theme } from '@theme';
 
@@ -18,6 +20,9 @@ const EventInfoSections = () => {
   const cancellationSheetRef = useRef<BottomSheetRef>(null);
   const usefulInfoSheetRef = useRef<BottomSheetRef>(null);
   const faqsSheetRef = useRef<BottomSheetRef>(null);
+  const organizerSheetRef = useRef<BottomSheetRef>(null);
+  // Nothing to show until getProducers returns someone
+  const hasOrganizers = useEventDetailsStore((state) => state.organizers.length > 0);
 
   return (
     <View>
@@ -27,6 +32,9 @@ const EventInfoSections = () => {
         onPress={() => cancellationSheetRef.current?.show()}
       />
       <SectionRow label={t('Useful information')} icon="info" onPress={() => usefulInfoSheetRef.current?.show()} />
+      {hasOrganizers ? (
+        <SectionRow label={t('Organiser')} icon="organizers" onPress={() => organizerSheetRef.current?.show()} />
+      ) : null}
       {/* <SectionRow
         label={t('Frequent questions')}
         icon="faqs"
@@ -36,6 +44,7 @@ const EventInfoSections = () => {
       <EventCancellationPolicySheet ref={cancellationSheetRef} />
       <EventUsefulInfoSheet ref={usefulInfoSheetRef} />
       <EventFaqsSheet ref={faqsSheetRef} />
+      <EventOrganizerSheet ref={organizerSheetRef} />
     </View>
   );
 };
