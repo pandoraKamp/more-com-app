@@ -87,7 +87,7 @@ export function mapVenue(raw: VenueResponse): MappedVenue {
  */
 const AVAILABILITY_BY_CLASS: Record<string, { color: string; percentage: number }> = {
   'almost-soldout': { color: Theme.colors.orange[500], percentage: 15 },
-  limited: { color: Theme.colors.yellow[500], percentage: 40 },
+  limited: { color: Theme.colors.orange[500], percentage: 40 },
 };
 const AVAILABLE = { color: Theme.colors.green[500], percentage: 100 };
 const SOLD_OUT = { color: Theme.colors.red[500], percentage: 0 };
@@ -128,7 +128,7 @@ export function mapVenueEventDate(raw: VenueEventResponse, venue: MappedVenue): 
     allowCancel: false,
     allowUpdate: false,
     producerName: '',
-    hasNumberedSeats: true,
+    hasNumberedSeats: raw.hasNumberedSeats,
     hasTwoLevelFloorplan: false,
     isBookingInactive: !raw.isBookingActive,
     showAvailability: !!raw.showAvailability,

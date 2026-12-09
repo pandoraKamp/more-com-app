@@ -114,7 +114,7 @@ const EventDatesScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   return (
-    <View style={[styles.root, { paddingBottom: insets.bottom }]}>
+    <View style={styles.root}>
       <View style={[styles.header, { paddingTop: headerPadding }]}>
         <IconButton
           name={'chevron-left'}

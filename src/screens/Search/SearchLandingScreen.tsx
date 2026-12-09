@@ -34,7 +34,8 @@ const SearchLandingScreen = () => {
   const setSelectedSubCategoryIds = useEventStore()?.setSelectedSubCategoryIds;
 
   const categories = useEventStore((state) => state.categories.ids);
-  const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
+  const { selectedLanguage, selectedCountry } = useUserStore();
+  const { setSelectedEventGroupCode } = useEventStore();
   const tabBarHeight = useBottomTabBarHeight();
   const insets = useSafeAreaInsets();
 
@@ -44,9 +45,13 @@ const SearchLandingScreen = () => {
     return filteredCategories.sort((a, b) => CATEGORIES.indexOf(a) - CATEGORIES.indexOf(b));
   }, [categories]);
 
-  const handleNavigateToVenue = useCallback((venueCode?: string) => {
-    setSelectedVenueCode(venueCode);
-    navigation.navigate(COMMON_ROUTES.EVENT_DETAILS, { isVenue: true });
+  const handleNavigateToVenue = useCallback((venueCode?: string, isVenue?: boolean) => {
+    if (isVenue) {
+      setSelectedVenueCode(venueCode);
+    } else {
+      setSelectedEventGroupCode(venueCode);
+    }
+    navigation.navigate(COMMON_ROUTES.EVENT_DETAILS, { isVenue: isVenue ?? true });
   }, []);
 
   const handleNavigateToCategory = useCallback((categoryId: string) => {
@@ -136,7 +141,7 @@ const SearchLandingScreen = () => {
         <Pressable
           style={({ pressed }) => [styles.vanueTile, pressed && { opacity: 0.5 }]}
           key={venueId}
-          onPress={() => handleNavigateToVenue(venue.code)}
+          onPress={() => handleNavigateToVenue(venue.venueCode, venue.isVenue)}
         >
           <Text style={styles.venueTileTitle} numberOfLines={1}>
             {venue.name}

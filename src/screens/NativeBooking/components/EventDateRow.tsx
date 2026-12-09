@@ -29,7 +29,7 @@ const EventDateRow: React.FC<Props> = ({ date, title, selectedLanguage, isCurren
       <View
         style={[
           styles.dateBox,
-          { borderLeftColor: date.isBookingInactive ? Theme.colors.grey[600] : date.availabilityColor },
+          { borderLeftColor: !isSoldOut && date.isBookingInactive ? Theme.colors.grey[600] : date.availabilityColor },
         ]}
       >
         <Text style={styles.dateMonth}>{dayjs(date.date).locale(selectedLanguage).format('MMM')}</Text>

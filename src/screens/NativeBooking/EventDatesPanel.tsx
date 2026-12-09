@@ -58,12 +58,7 @@ const EventDatesPanel: React.FC<Props> = ({ onDateSelected, filterDate }) => {
 
   const renderDate = useCallback(
     ({ item }: { item: MappedEventDate }) => (
-      <EventDateRow
-        date={item}
-        title={item?.playTitle}
-        selectedLanguage={selectedLanguage}
-        onPress={onDateSelected}
-      />
+      <EventDateRow date={item} title={item?.playTitle} selectedLanguage={selectedLanguage} onPress={onDateSelected} />
     ),
     [onDateSelected, content?.title, selectedLanguage],
   );
@@ -80,6 +75,7 @@ const EventDatesPanel: React.FC<Props> = ({ onDateSelected, filterDate }) => {
   );
 
   const renderHeader = useMemo(() => () => <Spacer spacing={24} />, []);
+  const renderFooter = useMemo(() => () => <Spacer spacing={42} />, []);
 
   if (dates.length === 0) {
     return (
@@ -96,6 +92,7 @@ const EventDatesPanel: React.FC<Props> = ({ onDateSelected, filterDate }) => {
       renderItem={renderDate}
       ItemSeparatorComponent={renderSeparator}
       ListHeaderComponent={renderHeader}
+      ListFooterComponent={renderFooter}
     />
   );
 };
