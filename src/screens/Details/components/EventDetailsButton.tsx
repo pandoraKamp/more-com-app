@@ -1,9 +1,10 @@
 import { Linking, Platform, StyleSheet, Text, View } from 'react-native';
 import { useT } from '@transifex/react';
+import { useNavigation } from '@react-navigation/native';
 
 import { useEventDetailsStore, useUserStore } from '@store';
 import { formatEventDateTime } from '@utils/orderDetailsHelpers';
-import { getFindReservationUrl } from '../../../mappings/getEventDetails';
+import { getFindReservationUrl } from '../../../helpers/reservationUrlUtils';
 
 import { PrimaryButton } from '@components/buttons';
 import SecondaryButton from '@components/buttons/SecondaryButton';
@@ -12,6 +13,8 @@ import Spacer from '@components/Spacer';
 
 import { Theme } from '@theme';
 import type { MappedEventDate } from '../../../types/eventDetails';
+import { NATIVE_BOOKING_ROUTES } from '../../../constants/routes';
+import type { EventDatesParams } from '../../NativeBooking/EventDatesScreen';
 
 type EventDetailsButtonProps = {
   label: string;
@@ -26,6 +29,7 @@ type EventDetailsButtonProps = {
 
 const EventDetailsButton = ({ label, onPress, loading = false, dates: ownDates }: EventDetailsButtonProps) => {
   const t = useT();
+  const navigation = useNavigation<any>();
   const storeDates = useEventDetailsStore((state) => state.dates ?? []);
   const dates = ownDates ?? storeDates;
   const sortedDates = [...dates].sort((a, b) => a.lowestPrice - b.lowestPrice);
@@ -70,7 +74,16 @@ const EventDetailsButton = ({ label, onPress, loading = false, dates: ownDates }
   }
 
   if (renewDate) {
-    const onRenewPress = () => Linking.openURL(getFindReservationUrl(renewDate.eventGuid, languageCode));
+    // One date: straight to its renewal page. Several: pick the date first (EventDatesScreen in renew
+    // mode), and the chosen row opens that date's renewal page.
+    const onRenewPress = () => {
+      if (dates.length === 1) {
+        Linking.openURL(getFindReservationUrl(dates[0].eventGuid));
+      } else {
+        const params: EventDatesParams = { mode: 'renew' };
+        navigation.navigate(NATIVE_BOOKING_ROUTES.EVENT_DATES, params);
+      }
+    };
 
     return (
       <View style={styles.container}>

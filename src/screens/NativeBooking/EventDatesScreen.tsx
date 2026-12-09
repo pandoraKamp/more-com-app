@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, Text, ScrollView, StyleSheet, Pressable } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, Pressable, Linking } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useT } from '@transifex/react';
 import dayjs from 'dayjs';
@@ -14,12 +14,23 @@ import Divider from '@components/Divider';
 import { Theme } from '@theme';
 import { NATIVE_BOOKING_ROUTES } from '../../constants/routes';
 import type { MappedEventDate } from '../../types/eventDetails';
+import { getFindReservationUrl } from '../../helpers/reservationUrlUtils';
+
+export type EventDatesParams = {
+  /**
+   * 'renew' (season tickets): same list, but a date opens its find-reservation page instead of
+   * the seat picker. Defaults to 'book'.
+   */
+  mode?: 'book' | 'renew';
+};
 
 type Props = {
   navigation: any;
+  route?: { params?: EventDatesParams };
 };
 
-const EventDatesScreen: React.FC<Props> = ({ navigation }) => {
+const EventDatesScreen: React.FC<Props> = ({ navigation, route }) => {
+  const isRenew = route?.params?.mode === 'renew';
   const insets = useSafeAreaInsets();
   const t = useT();
   const selectedLanguage = useUserStore((s) => s.selectedLanguage.code);
@@ -109,6 +120,10 @@ const EventDatesScreen: React.FC<Props> = ({ navigation }) => {
   const handleCalendarPress = () => navigation.navigate(NATIVE_BOOKING_ROUTES.EVENT_DATES_FILTER);
 
   const onDateSelected = (date: MappedEventDate) => {
+    if (isRenew) {
+      Linking.openURL(getFindReservationUrl(date.eventGuid));
+      return;
+    }
     // openBooking(date.eventId, { name: NATIVE_BOOKING_ROUTES.SECTION_PICKER, params: { date } });
     navigation.navigate(NATIVE_BOOKING_ROUTES.SECTION_PICKER, { date });
   };

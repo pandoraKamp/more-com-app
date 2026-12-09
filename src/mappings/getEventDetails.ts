@@ -144,16 +144,6 @@ const getStreamingPageUrl = (raw: EventDate): string | null => {
   return `${Config.BASE_URL_HOME}/streaming/${raw.eventId}/`;
 };
 
-/**
- * Season-ticket renewal page, same as web (ScheduleDisplayV3.ascx.vb):
- * `{host}/tickets/{lang/}find-reservation/{eventGuid}` — no language segment for Greek.
- */
-export const getFindReservationUrl = (eventGuid: string, languageCode?: string): string => {
-  const lang = (languageCode ?? '').split(/[-_]/)[0].toLowerCase();
-  const langSegment = lang && lang !== 'el' ? `${lang}/` : '';
-  return `${Config.BASE_URL_HOME}/tickets/${langSegment}find-reservation/${eventGuid}`;
-};
-
 export function mapEventDate(raw: EventDate): MappedEventDate {
   const { date, time } = parseDatetime(raw);
   return {
