@@ -65,9 +65,9 @@ export const getVisibleRatio = (y: number, height: number, screenHeight: number)
 };
 
 /**
- * Landing page URL for a feeling
+ * Landing page URL for a feeling, e.g. https://moreapp.more.com/gr-el/tickets/feel-it-all/#feel-curiosity
  */
 export const buildAllwynLandingUrl = (country: string, languageCode: string | undefined, feelingIndex: number) => {
   const locale = `${country.toLowerCase()}-${languageCode}`;
-  return `${Config.MINI_SITE_URL}/${locale}${ALLWYN_LANDING_PATH}?feeling=${ALLWYN_FEELING_KEYS[feelingIndex]}`;
+  return `${Config.MINI_SITE_URL}/${locale}${ALLWYN_LANDING_PATH}#feel-${ALLWYN_FEELING_KEYS[feelingIndex]}`;
 };

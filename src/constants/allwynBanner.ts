@@ -1,8 +1,7 @@
 import { Easing } from 'react-native';
 
-// Landing page the feelings open (one page, the feeling is passed as ?feeling=…).
-// TODO: the real landing page path will be provided later; until then it opens the more.com home page.
-export const ALLWYN_LANDING_PATH = '';
+// Landing page the feelings open: one page, each feeling has its own section (#feel-<feeling>)
+export const ALLWYN_LANDING_PATH = '/tickets/feel-it-all/';
 export const ALLWYN_FEELING_KEYS = ['curiosity', 'anticipation', 'joy', 'surprise'];
 
 // Analytics (banner_view / banner_click)
