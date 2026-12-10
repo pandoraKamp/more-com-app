@@ -57,8 +57,11 @@ export const useAllwynReel = ({ scale, enabled, onOpenFeeling, onVisible, onScro
   const pos = useRef(REEL_HOME);
   const busy = useRef(false); // spinning: touches are ignored
   const animation = useRef<Animated.CompositeAnimation | null>(null);
-  const [selectedIndex, setSelectedIndex] = useState(REEL_HOME);
-  const [tappedIndex, setTappedIndex] = useState<number | null>(null);
+  // Selection is kept per feeling (0 … REEL_FEELINGS - 1), not per reel index: the reel jumps between its
+  // copies of the feelings (normalise, drag wrap-around) and the jump is applied on the UI thread right
+  // away, while a new selected index would only render a frame later, flashing an unselected pill.
+  const [selectedFeeling, setSelectedFeeling] = useState(toFeelingIndex(REEL_HOME));
+  const [tappedFeeling, setTappedFeeling] = useState<number | null>(null);
 
   const bannerRef = useRef<View>(null);
   const windowRef = useRef<View>(null);
@@ -70,7 +73,7 @@ export const useAllwynReel = ({ scale, enabled, onOpenFeeling, onVisible, onScro
 
   const put = useCallback((value: number) => position.setValue(value), [position]);
 
-  const mark = useCallback((value: number) => setSelectedIndex(Math.round(value)), []);
+  const mark = useCallback((value: number) => setSelectedFeeling(toFeelingIndex(Math.round(value))), []);
 
   const stop = useCallback(() => {
     animation.current?.stop();
@@ -119,9 +122,9 @@ export const useAllwynReel = ({ scale, enabled, onOpenFeeling, onVisible, onScro
   // tapping the selected feeling opens its landing page
   const tap = useCallback(
     (feelingIndex: number) => {
-      setTappedIndex(Math.round(pos.current));
+      setTappedFeeling(feelingIndex);
       setTimeout(() => {
-        setTappedIndex(null);
+        setTappedFeeling(null);
         onOpenFeeling(feelingIndex);
       }, REEL_TAP_FEEDBACK_DURATION);
     },
@@ -135,7 +138,7 @@ export const useAllwynReel = ({ scale, enabled, onOpenFeeling, onVisible, onScro
     stop();
     pos.current = REEL_HOME - REEL_SPIN_TURNS * REEL_FEELINGS;
     put(pos.current);
-    setSelectedIndex(-1);
+    setSelectedFeeling(-1);
     animation.current = Animated.timing(position, {
       toValue: REEL_HOME,
       duration: REEL_SPIN_DURATION,
@@ -234,7 +237,7 @@ export const useAllwynReel = ({ scale, enabled, onOpenFeeling, onVisible, onScro
     windowRef,
     panHandlers: panResponder.panHandlers,
     translateY,
-    selectedIndex,
-    tappedIndex,
+    selectedFeeling,
+    tappedFeeling,
   };
 };
