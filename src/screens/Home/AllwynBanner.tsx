@@ -44,7 +44,7 @@ const AllwynBanner = (props: AllwynBannerProps) => {
   const scale = Dimensions.get('window').width / ALLWYN_DESIGN_WIDTH;
   const styles = useMemo(() => createStyles(scale), [scale]);
 
-  const feelings = useMemo(() => [t('περιέργεια'), t('προσμονή'), t('χαρά'), t('έκπληξη')], [t]);
+  const feelings = useMemo(() => [t('curiosity'), t('anticipation'), t('joy'), t('surprise')], [t]);
   const reelItems = useMemo(
     () => Array.from({ length: REEL_FEELINGS * REEL_COPIES }, (_, index) => feelings[index % REEL_FEELINGS]),
     [feelings],
@@ -100,13 +100,13 @@ const AllwynBanner = (props: AllwynBannerProps) => {
         <Image source={logo} style={styles.logo} resizeMode="contain" />
       </View>
       <Text style={styles.subtitle}>
-        {t('Διάλεξε συναίσθημα. Ανακάλυψε τις παραστάσεις. Ένα reserved seat σε περιμένει.')}
+        {t('Choose a feeling. Discover the shows. A reserved seat is waiting for you.')}
       </Text>
 
       <View style={styles.spinner}>
         <View style={styles.feelColumn}>
           <Text style={styles.feel} numberOfLines={1}>
-            {t('Νιώθω')}
+            {t('I feel')}
           </Text>
           <Animated.Image source={icon} style={[styles.icon, { transform: [{ translateY: bobY }] }]} />
         </View>
