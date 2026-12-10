@@ -19,6 +19,27 @@ export const handleContentProcessDidTerminate = (webViewRef: React.RefObject<Web
 };
 
 /**
+ * Exposes the user's notificationId to the web page as `window.moreAppNotificationId` (a string, or null when
+ * there is none yet), for API calls the web makes. It is the user id when logged in, the visitor id otherwise.
+ * Each time it is set, a `moreAppNotificationIdChange` event is dispatched on window with the id as `detail`,
+ * so a page that is already open can pick up a new id (log in / log out).
+ */
+export const generateNotificationIdScript = (notificationId: string | number | null | undefined): string => {
+  const value = JSON.stringify(notificationId != null && notificationId !== '' ? String(notificationId) : null);
+  return `
+    (function() {
+      try {
+        window.moreAppNotificationId = ${value};
+        window.dispatchEvent(new CustomEvent('moreAppNotificationIdChange', { detail: window.moreAppNotificationId }));
+      } catch (e) {
+        console.error('Error setting moreAppNotificationId:', e);
+      }
+    })();
+    true;
+  `;
+};
+
+/**
  * Checks if a URL should skip navigation state updates
  */
 export const shouldSkipNavigationUpdate = (url: string): boolean => {
@@ -48,7 +69,9 @@ export const injectCookies = (
         // Set cookies with max-age of 30 days (2592000 seconds)
         // This prevents iOS WKWebView from losing cookies during process cleanup
         // SameSite=None with Secure is required for cross-site cookie access on iOS
-        document.cookie = "AcceptedCookies=1; domain=${Config.COOKIE_DOMAIN}; path=/; max-age=2592000; SameSite=None; Secure";
+        document.cookie = "AcceptedCookies=1; domain=${
+          Config.COOKIE_DOMAIN
+        }; path=/; max-age=2592000; SameSite=None; Secure";
         ${
           authCookie && accessToken
             ? `

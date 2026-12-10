@@ -15,10 +15,11 @@ import { setRefreshing, setRefreshPromise } from '@api/tokenRefreshManager';
 import { logEvent } from '../../helpers/analyticsHelper';
 import { logError, logBreadcrumb } from '../../helpers/breadcrumbs';
 
-import { useAuthStore, useEventStore, useReservationStore, useUserStore } from '@store';
+import { useAuthStore, useEventStore, useNotificationsStore, useReservationStore, useUserStore } from '@store';
 import {
   clearAuthCookies,
   generateCookieInjectionScript,
+  generateNotificationIdScript,
   handleContentProcessDidTerminate,
   handleExternalLink,
   handleFileDownload,
@@ -72,6 +73,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   const { currentUrl: url, setCurrentUrl: setStoreUrl } = useUserStore();
   const { login, tokens, refresh, authCookie } = useAuthStore();
   const webViewRef = useRef<WebView>(null);
+  const notificationId = useNotificationsStore((state) => state.notificationId);
   const { selectedLanguage, selectedCountry } = useUserStore();
   const selectedCode = useMemo(() => selectedLanguage.code, [selectedLanguage]);
   const { setFavourites } = useEventStore();
@@ -175,6 +177,12 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
   // Track if WebView is ready to render (used to delay render after key change on Android)
   // This prevents DeadObjectException crashes on Samsung devices when remounting WebView
   const [webViewReady, setWebViewReady] = useState(true);
+
+  // The page gets the notificationId before it loads (injectedJavaScriptBeforeContentLoaded); if it changes
+  // while the page is open (log in / log out), hand the page the new one
+  useEffect(() => {
+    webViewRef.current?.injectJavaScript(generateNotificationIdScript(notificationId));
+  }, [notificationId]);
   // Track if we've navigated to a non-order-details page in this session
   const hasVisitedNonOrderDetails = useRef(!isOrderUrl(url));
   // Track if we're in the OrdersStack (route name is 'OrderDetails')
@@ -1036,7 +1044,10 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
           allowsBackForwardNavigationGestures={!isFromCheckout}
           showsVerticalScrollIndicator={false}
           showsHorizontalScrollIndicator={false}
-          injectedJavaScriptBeforeContentLoaded={generateCookieInjectionScript(authCookie, tokens?.accessToken)}
+          injectedJavaScriptBeforeContentLoaded={`${generateCookieInjectionScript(
+            authCookie,
+            tokens?.accessToken,
+          )}${generateNotificationIdScript(notificationId)}`}
           onLoadStart={(e) => {
             // Don't show the loader for own-app deep links that slipped through to the WebView
             if (isOwnAppDeepLink(e.nativeEvent?.url)) {
