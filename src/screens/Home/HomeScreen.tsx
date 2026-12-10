@@ -37,6 +37,7 @@ import Spacer from '@components/Spacer';
 import SafeView from '@components/SafeView';
 import HomeVideoCarousel from './HomeVideoCarousel';
 import SportsBanner from './SportsBanner';
+import AllwynBanner from './AllwynBanner';
 
 import { artSections, getCountries } from '../../constants/home';
 
@@ -211,6 +212,15 @@ const HomeScreen = () => {
   const renderBanner = () => <HomeBanner isLoading={showSkeleton} onCountryPress={openCountryModal} />;
 
   const renderSportsBanner = () => <SportsBanner isLoading={showSkeleton} />;
+
+  const renderAllwynBanner = () => (
+    <AllwynBanner
+      isLoading={showSkeleton}
+      onScrollLock={(locked) =>
+        sectionRef.current?.getScrollResponder()?.getNativeScrollRef?.()?.setNativeProps({ scrollEnabled: !locked })
+      }
+    />
+  );
 
   const renderItem = useMemo(
     () =>
