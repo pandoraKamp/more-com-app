@@ -66,7 +66,7 @@ const AllwynBanner = (props: AllwynBannerProps) => {
     if (isFocused) logBannerView(ALLWYN_BANNER_NAME, ALLWYN_SECTION_NAME, 0);
   }, [isFocused]);
 
-  const { bannerRef, windowRef, panHandlers, translateY, selectedIndex, tappedIndex } = useAllwynReel({
+  const { bannerRef, windowRef, panHandlers, translateY, selectedFeeling, tappedFeeling } = useAllwynReel({
     scale,
     enabled: !isLoading,
     onOpenFeeling: openLanding,
@@ -113,11 +113,17 @@ const AllwynBanner = (props: AllwynBannerProps) => {
         <View ref={windowRef} collapsable={false} style={styles.window} {...panHandlers}>
           <Animated.View style={[styles.reel, { transform: [{ translateY }] }]}>
             {reelItems.map((feeling, index) => {
-              const isSelected = index === selectedIndex;
+              // every copy of the selected feeling is highlighted; only the one in the middle row is visible
+              const feelingIndex = index % REEL_FEELINGS;
+              const isSelected = feelingIndex === selectedFeeling;
               return (
                 <View
                   key={index}
-                  style={[styles.pill, isSelected && styles.pillSelected, tappedIndex === index && styles.pillTapped]}
+                  style={[
+                    styles.pill,
+                    isSelected && styles.pillSelected,
+                    tappedFeeling === feelingIndex && styles.pillTapped,
+                  ]}
                 >
                   <Text style={styles.pillText} numberOfLines={1} adjustsFontSizeToFit>
                     {feeling}
@@ -171,7 +177,7 @@ const createStyles = (scale: number) => {
       color: ALLWYN_COLORS.teal,
     },
     subtitle: {
-      marginTop: s(2),
+      marginTop: s(14), // a little room under the Allwyn logo
       paddingHorizontal: s(30),
       fontFamily: Theme.fonts.fontFamily.semibold,
       fontSize: s(25),
