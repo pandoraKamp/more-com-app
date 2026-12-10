@@ -30,6 +30,7 @@ jest.mock('react-native-config', () => ({ MINI_SITE_URL: 'https://moreapp.more.c
 jest.mock('react-native-linear-gradient', () => 'LinearGradient');
 
 import AllwynBanner from '../src/screens/Home/AllwynBanner';
+import { buildAllwynLandingUrl } from '../src/screens/Home/helpers/allwynBannerHelpers';
 import {
   ALLWYN_BANNER_NAME,
   ALLWYN_DESIGN_WIDTH,
@@ -160,7 +161,7 @@ describe('AllwynBanner analytics', () => {
       root = render();
       tapRow(root, 0);
 
-      const url = 'https://moreapp.more.com/gr-el?feeling=curiosity';
+      const url = 'https://moreapp.more.com/gr-el/tickets/feel-it-all/#feel-curiosity';
       expect(mockLogBannerClick).toHaveBeenCalledTimes(1);
       expect(mockLogBannerClick).toHaveBeenCalledWith(ALLWYN_BANNER_NAME, ALLWYN_SECTION_NAME, url);
       expect(mockSetCurrentUrl).toHaveBeenCalledWith(url);
@@ -175,5 +176,16 @@ describe('AllwynBanner analytics', () => {
       expect(mockLogBannerClick).not.toHaveBeenCalled();
       expect(mockNavigate).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('AllwynBanner landing links', () => {
+  it('opens the feel-it-all section of each feeling', () => {
+    expect([0, 1, 2, 3].map((feelingIndex) => buildAllwynLandingUrl('GR', 'el', feelingIndex))).toEqual([
+      'https://moreapp.more.com/gr-el/tickets/feel-it-all/#feel-curiosity',
+      'https://moreapp.more.com/gr-el/tickets/feel-it-all/#feel-anticipation',
+      'https://moreapp.more.com/gr-el/tickets/feel-it-all/#feel-joy',
+      'https://moreapp.more.com/gr-el/tickets/feel-it-all/#feel-surprise',
+    ]);
   });
 });
