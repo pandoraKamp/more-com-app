@@ -21,6 +21,7 @@ import { mapFavourites } from '../../mappings/getFavourites';
 import { useUserStore, useEventStore, useAuthStore } from '@store';
 import { useHeartToggle } from '../../hooks/useHeartToggle';
 import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
+import useRemoteConfig from '../../hooks/useRemoteConfig';
 
 import HomeCarousel from './HomeCarousel';
 import HomeSection from './HomeSection';
@@ -57,6 +58,14 @@ const HomeScreen = () => {
   const carouselHeight = (screenWidth - 32) / (16 / 9);
   const { top: safeAreaTop } = useSafeAreaInsets();
   const countries = useMemo(() => getCountries(t), [t]);
+
+  // Allwyn banner on/off from Remote Config (allwyn_banner_enabled); re-read when new values are activated
+  const { isInitialized: isRemoteConfigReady, configVersion, isAllwynBannerEnabled } = useRemoteConfig();
+  const showAllwynBanner = useMemo(
+    () => isAllwynBannerEnabled(),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isRemoteConfigReady, configVersion, isAllwynBannerEnabled],
+  );
   const { onHeartPress } = useHeartToggle({
     onAuthRequired: () => favsRef.current?.show(),
     onError: () => {
@@ -299,6 +308,7 @@ const HomeScreen = () => {
             onScroll={handleScroll}
             sections={[
               { id: 'carousel', title: '', data: [''] },
+              ...(showAllwynBanner ? [{ id: 'allwyn_banner', title: '', data: [''], events: [] }] : []),
               { id: 'popular', title: t('Popular'), data: [''], events: popularEvents },
               { id: 'video', title: '', data: [''], events: [] },
               { id: 'nearby', title: t('Near You'), data: [''], events: [] },
@@ -318,6 +328,8 @@ const HomeScreen = () => {
                 ? renderVideoCarousel()
                 : id === 'sports_banner'
                 ? renderSportsBanner()
+                : id === 'allwyn_banner'
+                ? renderAllwynBanner()
                 : renderItem({ id, events })
             }
             renderSectionHeader={({ section: { id, title, categoryId, events } }) =>

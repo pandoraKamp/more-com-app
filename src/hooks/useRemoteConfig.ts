@@ -13,6 +13,8 @@ const REMOTE_CONFIG_DEFAULTS = {
   in_app_review_comment_enabled: false,
   // Vodafone 1+1 banner on the home video carousel
   vodafone_banner_enabled: true,
+  // Allwyn «Νιώθω» banner on Home, above Popular. Off until it is enabled in the console
+  allwyn_banner_enabled: false,
 };
 
 export type RemoteConfigKeys = keyof typeof REMOTE_CONFIG_DEFAULTS;
@@ -168,6 +170,10 @@ const useRemoteConfig = () => {
     return remoteConfig().getBoolean('vodafone_banner_enabled');
   }, []);
 
+  const isAllwynBannerEnabled = useCallback((): boolean => {
+    return remoteConfig().getBoolean('allwyn_banner_enabled');
+  }, []);
+
   return {
     isLoading,
     isInitialized,
@@ -176,6 +182,7 @@ const useRemoteConfig = () => {
     getInAppReviewDelayMs,
     isInAppReviewCommentEnabled,
     isVodafoneBannerEnabled,
+    isAllwynBannerEnabled,
     refresh,
     shouldPromptUpdate,
   };
