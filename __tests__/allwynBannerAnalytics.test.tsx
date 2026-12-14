@@ -72,8 +72,7 @@ const render = (isLoading = false) => {
 const selectedFeelingText = (root: renderer.ReactTestRenderer): string | null => {
   const pills = root.root.findAll(
     (node) =>
-      typeof node.type === 'string' &&
-      node.type === 'View' &&
+      (node.type as string) === 'View' &&
       StyleSheet.flatten(node.props.style)?.backgroundColor === ALLWYN_COLORS.teal,
   );
   return pills[0]?.findAll((node) => typeof node.props.children === 'string')[0]?.props.children ?? null;
