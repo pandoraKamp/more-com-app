@@ -20,6 +20,7 @@ import {
   REEL_SPIN_EASING,
   REEL_SPIN_TURNS,
   REEL_TAP_FEEDBACK_DURATION,
+  VISIBILITY_AWAY_POLLS,
   VISIBILITY_POLL_INTERVAL,
   VISIBILITY_SPIN_RATIO,
 } from '../../../constants/allwynBanner';
@@ -32,6 +33,21 @@ import {
   toFeelingIndex,
   toRestingIndex,
 } from '../helpers/allwynBannerHelpers';
+
+// Whether the banner has been away (fully off screen) since its last spin. Kept outside the hook so it is
+// shared by every mount of the banner: when the banner mounts again while still on screen (its section
+// re-added, Home reloading) or Home briefly goes back to loading, the reel must not spin a second time.
+let isAway = true;
+let offScreenPolls = 0;
+
+// Where the spin starts: whole turns before the first feeling, so it looks the same as the resting reel
+const SPIN_START = REEL_HOME - REEL_SPIN_TURNS * REEL_FEELINGS;
+
+// Tests only
+export const resetAllwynReelVisibility = () => {
+  isAway = true;
+  offScreenPolls = 0;
+};
 
 type UseAllwynReelParams = {
   scale: number;
@@ -53,14 +69,17 @@ type UseAllwynReelParams = {
  * The position is the reel index at the selected row; the reel rests on the copy starting at REEL_HOME.
  */
 export const useAllwynReel = ({ scale, enabled, onOpenFeeling, onVisible, onScrollLock }: UseAllwynReelParams) => {
-  const position = useRef(new Animated.Value(REEL_HOME)).current;
-  const pos = useRef(REEL_HOME);
+  // While a spin is due (the banner hasn't been seen since it was last away) the reel waits at the spin's
+  // start with no feeling selected, so it spins straight away instead of showing the first feeling first
+  const [startsWithSpin] = useState(() => isAway);
+  const position = useRef(new Animated.Value(startsWithSpin ? SPIN_START : REEL_HOME)).current;
+  const pos = useRef(startsWithSpin ? SPIN_START : REEL_HOME);
   const busy = useRef(false); // spinning: touches are ignored
   const animation = useRef<Animated.CompositeAnimation | null>(null);
   // Selection is kept per feeling (0 … REEL_FEELINGS - 1), not per reel index: the reel jumps between its
   // copies of the feelings (normalise, drag wrap-around) and the jump is applied on the UI thread right
   // away, while a new selected index would only render a frame later, flashing an unselected pill.
-  const [selectedFeeling, setSelectedFeeling] = useState(toFeelingIndex(REEL_HOME));
+  const [selectedFeeling, setSelectedFeeling] = useState(startsWithSpin ? -1 : toFeelingIndex(REEL_HOME));
   const [tappedFeeling, setTappedFeeling] = useState<number | null>(null);
 
   const bannerRef = useRef<View>(null);
@@ -131,13 +150,22 @@ export const useAllwynReel = ({ scale, enabled, onOpenFeeling, onVisible, onScro
     [onOpenFeeling],
   );
 
+  // waits at the spin's start with no feeling selected (while the banner is off screen)
+  const prime = useCallback(() => {
+    stop();
+    busy.current = false;
+    pos.current = SPIN_START;
+    put(SPIN_START);
+    setSelectedFeeling(-1);
+  }, [put, stop]);
+
   // spins the reel and lands on the first feeling
   const spin = useCallback(() => {
     if (busy.current) return;
     busy.current = true;
     stop();
-    pos.current = REEL_HOME - REEL_SPIN_TURNS * REEL_FEELINGS;
-    put(pos.current);
+    pos.current = SPIN_START;
+    put(SPIN_START);
     setSelectedFeeling(-1);
     animation.current = Animated.timing(position, {
       toValue: REEL_HOME,
@@ -145,7 +173,9 @@ export const useAllwynReel = ({ scale, enabled, onOpenFeeling, onVisible, onScro
       easing: REEL_SPIN_EASING,
       useNativeDriver: true,
     });
-    animation.current.start(() => {
+    animation.current.start(({ finished }) => {
+      // stopped half way: prime() has already put the reel back at the spin's start
+      if (!finished) return;
       animation.current = null;
       pos.current = REEL_HOME;
       put(REEL_HOME);
@@ -154,26 +184,37 @@ export const useAllwynReel = ({ scale, enabled, onOpenFeeling, onVisible, onScro
     });
   }, [mark, position, put, stop]);
 
-  // spin each time the banner comes into view, after having been fully off screen
+  // spin each time the banner comes into view, after having been off screen for a while
+  const checkVisibility = useRef<() => void>(() => {});
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      checkVisibility.current = () => {};
+      return;
+    }
     const screenHeight = Dimensions.get('window').height;
-    let away = true;
-    const interval = setInterval(() => {
+    checkVisibility.current = () =>
       bannerRef.current?.measureInWindow((_x, y, _w, h) => {
         if (!h) return;
         const ratio = getVisibleRatio(y, h, screenHeight);
-        if (ratio >= VISIBILITY_SPIN_RATIO && away) {
-          away = false;
+        if (ratio > 0) {
+          offScreenPolls = 0;
+        } else if (++offScreenPolls >= VISIBILITY_AWAY_POLLS && !isAway) {
+          isAway = true;
+          prime();
+        }
+        if (ratio >= VISIBILITY_SPIN_RATIO && isAway) {
+          isAway = false;
           spin();
           onVisibleRef.current?.();
-        } else if (ratio === 0) {
-          away = true;
         }
       });
-    }, VISIBILITY_POLL_INTERVAL);
+    checkVisibility.current();
+    const interval = setInterval(() => checkVisibility.current(), VISIBILITY_POLL_INTERVAL);
     return () => clearInterval(interval);
-  }, [enabled, spin]);
+  }, [enabled, prime, spin]);
+
+  // checks right away once the banner is laid out, so the spin starts as soon as it is on screen
+  const onBannerLayout = useCallback(() => checkVisibility.current(), []);
 
   const panResponder = useMemo(
     () =>
@@ -234,6 +275,7 @@ export const useAllwynReel = ({ scale, enabled, onOpenFeeling, onVisible, onScro
 
   return {
     bannerRef,
+    onBannerLayout,
     windowRef,
     panHandlers: panResponder.panHandlers,
     translateY,

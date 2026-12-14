@@ -1,5 +1,5 @@
 import React from 'react';
-import { Dimensions } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 import renderer, { act } from 'react-test-renderer';
 
 const mockLogBannerView = jest.fn();
@@ -30,14 +30,18 @@ jest.mock('react-native-config', () => ({ MINI_SITE_URL: 'https://moreapp.more.c
 jest.mock('react-native-linear-gradient', () => 'LinearGradient');
 
 import AllwynBanner from '../src/screens/Home/AllwynBanner';
+import { resetAllwynReelVisibility } from '../src/screens/Home/hooks/useAllwynReel';
 import { buildAllwynLandingUrl } from '../src/screens/Home/helpers/allwynBannerHelpers';
 import {
   ALLWYN_BANNER_NAME,
+  ALLWYN_COLORS,
   ALLWYN_DESIGN_WIDTH,
   ALLWYN_SECTION_NAME,
   REEL_BASE,
   REEL_ROW,
+  REEL_SPIN_DURATION,
   REEL_TAP_FEEDBACK_DURATION,
+  VISIBILITY_AWAY_POLLS,
   VISIBILITY_POLL_INTERVAL,
 } from '../src/constants/allwynBanner';
 
@@ -62,6 +66,24 @@ const render = (isLoading = false) => {
   });
   mockMeasureInWindow(root!);
   return root!;
+};
+
+// The selected feeling's pills are teal (every copy of it in the reel); null when no feeling is selected
+const selectedFeelingText = (root: renderer.ReactTestRenderer): string | null => {
+  const pills = root.root.findAll(
+    (node) =>
+      typeof node.type === 'string' &&
+      node.type === 'View' &&
+      StyleSheet.flatten(node.props.style)?.backgroundColor === ALLWYN_COLORS.teal,
+  );
+  return pills[0]?.findAll((node) => typeof node.props.children === 'string')[0]?.props.children ?? null;
+};
+const hasSelectedFeeling = (root: renderer.ReactTestRenderer) => selectedFeelingText(root) != null;
+
+// The banner reports its layout (onLayout), which checks right away whether it is on screen
+const layOut = (root: renderer.ReactTestRenderer) => {
+  const banner = root.root.find((node) => typeof node.type === 'string' && typeof node.props.onLayout === 'function');
+  act(() => banner.props.onLayout({ nativeEvent: { layout: {} } }));
 };
 
 // A touch at y px in the window, as PanResponder reads it
@@ -103,6 +125,7 @@ describe('AllwynBanner analytics', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     jest.clearAllMocks();
+    resetAllwynReelVisibility();
     mockIsFocused = true;
     mockBannerTop = 0;
   });
@@ -152,6 +175,94 @@ describe('AllwynBanner analytics', () => {
         jest.advanceTimersByTime(VISIBILITY_POLL_INTERVAL * 2);
       });
       expect(mockLogBannerView).not.toHaveBeenCalled();
+    });
+  });
+
+  // banner_view is logged together with the reel's spin, so it counts the spins
+  describe('reel spin', () => {
+    const poll = (times = 1) =>
+      act(() => {
+        jest.advanceTimersByTime(VISIBILITY_POLL_INTERVAL * times);
+      });
+
+    it('does not spin again when the banner remounts while it is on screen', () => {
+      root = render();
+      poll(2);
+      act(() => root?.unmount());
+      root = render();
+      poll(4);
+      expect(mockLogBannerView).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not spin again when Home goes back to loading for a moment', () => {
+      root = render();
+      poll(2);
+      act(() => root?.update(<AllwynBanner isLoading={true} />));
+      act(() => root?.update(<AllwynBanner isLoading={false} />));
+      mockMeasureInWindow(root!);
+      poll(4);
+      expect(mockLogBannerView).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not spin again after a single off-screen reading (layout settling)', () => {
+      root = render();
+      poll(2);
+      mockBannerTop = 5000;
+      poll(1);
+      mockBannerTop = 0;
+      poll(4);
+      expect(mockLogBannerView).toHaveBeenCalledTimes(1);
+    });
+
+    it('waits for its first spin with no feeling selected, and spins as soon as it is laid out on screen', () => {
+      root = render();
+      expect(hasSelectedFeeling(root)).toBe(false);
+
+      layOut(root);
+      expect(mockLogBannerView).toHaveBeenCalledTimes(1); // spun without waiting for the next check
+      expect(hasSelectedFeeling(root)).toBe(false); // still spinning
+
+      act(() => {
+        jest.advanceTimersByTime(REEL_SPIN_DURATION + 100);
+      });
+      expect(selectedFeelingText(root)).toBe('curiosity');
+    });
+
+    it('shows the selected feeling straight away when it remounts on screen (no spin)', () => {
+      root = render();
+      layOut(root);
+      act(() => {
+        jest.advanceTimersByTime(REEL_SPIN_DURATION + 100);
+      });
+      act(() => root?.unmount());
+
+      root = render();
+      expect(selectedFeelingText(root)).toBe('curiosity');
+      poll(4);
+      expect(mockLogBannerView).toHaveBeenCalledTimes(1);
+    });
+
+    it('gets ready for the next spin (no feeling selected) once it has been off screen', () => {
+      root = render();
+      layOut(root);
+      act(() => {
+        jest.advanceTimersByTime(REEL_SPIN_DURATION + 100);
+      });
+      expect(hasSelectedFeeling(root)).toBe(true);
+
+      mockBannerTop = 5000;
+      poll(VISIBILITY_AWAY_POLLS);
+      expect(hasSelectedFeeling(root)).toBe(false);
+    });
+
+    it('spins again when the banner is scrolled off screen and back', () => {
+      root = render();
+      poll(2);
+      mockBannerTop = 5000;
+      poll(VISIBILITY_AWAY_POLLS);
+      mockBannerTop = 0;
+      poll(2);
+      expect(mockLogBannerView).toHaveBeenCalledTimes(2);
     });
   });
 

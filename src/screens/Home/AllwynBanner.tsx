@@ -66,13 +66,14 @@ const AllwynBanner = (props: AllwynBannerProps) => {
     if (isFocused) logBannerView(ALLWYN_BANNER_NAME, ALLWYN_SECTION_NAME, 0);
   }, [isFocused]);
 
-  const { bannerRef, windowRef, panHandlers, translateY, selectedFeeling, tappedFeeling } = useAllwynReel({
-    scale,
-    enabled: !isLoading,
-    onOpenFeeling: openLanding,
-    onVisible: handleVisible,
-    onScrollLock,
-  });
+  const { bannerRef, onBannerLayout, windowRef, panHandlers, translateY, selectedFeeling, tappedFeeling } =
+    useAllwynReel({
+      scale,
+      enabled: !isLoading,
+      onOpenFeeling: openLanding,
+      onVisible: handleVisible,
+      onScrollLock,
+    });
 
   // the icon floats up and down
   const bob = useRef(new Animated.Value(0)).current;
@@ -94,7 +95,7 @@ const AllwynBanner = (props: AllwynBannerProps) => {
   const bobY = bob.interpolate({ inputRange: [0, 1], outputRange: [0, -ICON_BOB_DISTANCE * scale] });
 
   return (
-    <View ref={bannerRef} collapsable={false} style={styles.banner}>
+    <View ref={bannerRef} collapsable={false} style={styles.banner} onLayout={onBannerLayout}>
       <View style={styles.header}>
         <Text style={styles.kicker}>{t('Home of all feelings')}</Text>
         <Image source={logo} style={styles.logo} resizeMode="contain" />
