@@ -58,7 +58,7 @@ type UseAllwynReelParams = {
  * The Allwyn feelings reel: its position, animations and gestures.
  * - spins and lands on the first feeling when the banner comes into view
  * - dragging scrolls the feelings and snaps to the nearest one
- * - tapping a feeling below brings it to the selected row, tapping the selected one opens it
+ * - tapping a feeling opens its landing page; one that isn't selected scrolls to the middle first
  *
  * The position is the reel index at the selected row; the reel rests on the copy starting at REEL_HOME.
  */
@@ -98,8 +98,9 @@ export const useAllwynReel = ({ scale, enabled, onOpenFeeling, onVisible, onScro
     mark(pos.current);
   }, [mark, put]);
 
+  // onDone runs only if the animation lands (not when a touch or another animation stops it)
   const animateTo = useCallback(
-    (to: number) => {
+    (to: number, onDone?: () => void) => {
       stop();
       pos.current = to;
       mark(to);
@@ -113,6 +114,7 @@ export const useAllwynReel = ({ scale, enabled, onOpenFeeling, onVisible, onScro
         if (finished) {
           animation.current = null;
           normalise();
+          onDone?.();
         }
       });
     },
@@ -123,24 +125,35 @@ export const useAllwynReel = ({ scale, enabled, onOpenFeeling, onVisible, onScro
 
   // brings a feeling to the selected row
   const select = useCallback(
-    (feelingIndex: number) => {
+    (feelingIndex: number, onDone?: () => void) => {
       const current = Math.round(pos.current);
-      animateTo(current + stepsToFeeling(current, feelingIndex));
+      animateTo(current + stepsToFeeling(current, feelingIndex), onDone);
     },
     [animateTo],
   );
 
-  // tapping the selected feeling opens its landing page
+  // opens a feeling's landing page, after a short press feedback on its pill
+  const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tap = useCallback(
     (feelingIndex: number) => {
       setTappedFeeling(feelingIndex);
-      setTimeout(() => {
+      openTimer.current = setTimeout(() => {
+        openTimer.current = null;
         setTappedFeeling(null);
         onOpenFeeling(feelingIndex);
       }, REEL_TAP_FEEDBACK_DURATION);
     },
     [onOpenFeeling],
   );
+
+  // a new touch on the reel cancels an open that hasn't happened yet
+  const cancelOpen = useCallback(() => {
+    if (!openTimer.current) return;
+    clearTimeout(openTimer.current);
+    openTimer.current = null;
+    setTappedFeeling(null);
+  }, []);
+  useEffect(() => () => clearTimeout(openTimer.current ?? undefined), []);
 
   // waits at the spin's start with no feeling selected (while the banner is off screen)
   const prime = useCallback(() => {
@@ -221,6 +234,7 @@ export const useAllwynReel = ({ scale, enabled, onOpenFeeling, onVisible, onScro
         onScrollLock?.(true);
         drag.current = { start: pos.current, moved: false };
         if (busy.current) return;
+        cancelOpen();
         stop();
         normalise();
         drag.current.start = pos.current;
@@ -251,13 +265,13 @@ export const useAllwynReel = ({ scale, enabled, onOpenFeeling, onVisible, onScro
       .onEnd((event, success) => {
         if (!success || busy.current) return;
         const feelingIndex = feelingAtOffset(event.y, scale, pos.current);
-        // a feeling below comes to the middle; the one in the middle opens its landing page
-        if (feelingIndex !== toFeelingIndex(Math.round(pos.current))) select(feelingIndex);
+        // the tapped feeling opens its landing page; one that isn't in the middle comes there first
+        if (feelingIndex !== toFeelingIndex(Math.round(pos.current))) select(feelingIndex, () => tap(feelingIndex));
         else tap(feelingIndex);
       });
 
     return Gesture.Race(pan, press);
-  }, [mark, normalise, onScrollLock, put, scale, select, snap, stop, tap]);
+  }, [cancelOpen, mark, normalise, onScrollLock, put, scale, select, snap, stop, tap]);
 
   const translateY = useMemo(
     () => Animated.add(REEL_BASE * scale, Animated.multiply(position, -REEL_ROW * scale)),

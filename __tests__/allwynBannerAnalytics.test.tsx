@@ -42,6 +42,7 @@ import {
   ALLWYN_SECTION_NAME,
   REEL_BASE,
   REEL_ROW,
+  REEL_SNAP_DURATION,
   REEL_SPIN_DURATION,
   REEL_TAP_FEEDBACK_DURATION,
   VISIBILITY_AWAY_POLLS,
@@ -88,8 +89,8 @@ const layOut = (root: renderer.ReactTestRenderer) => {
 };
 
 // Taps a reel row: 0 is the selected feeling, 1 the one below it. The tap's y is relative to the reel window,
-// as gesture-handler reports it.
-const tapRow = (row: number) => {
+// as gesture-handler reports it. By default the press feedback runs its course (the selected feeling opens).
+const tapRow = (row: number, { wait = true } = {}) => {
   const y = (REEL_BASE + REEL_ROW * row + REEL_ROW / 2) * scale;
   act(() => {
     fireGestureHandler(getByGestureTestId('allwyn-reel-tap'), [
@@ -98,6 +99,7 @@ const tapRow = (row: number) => {
       { state: State.END, y },
     ]);
   });
+  if (!wait) return;
   act(() => {
     jest.advanceTimersByTime(REEL_TAP_FEEDBACK_DURATION);
   });
@@ -267,7 +269,7 @@ describe('AllwynBanner analytics', () => {
     it('brings the feeling above to the middle when dragged down one row', () => {
       mockBannerTop = 5000;
       root = render();
-      tapRow(1); // anticipation to the middle
+      tapRow(1); // anticipation to the middle (and opened)
       act(() => {
         jest.advanceTimersByTime(1000);
       });
@@ -316,10 +318,30 @@ describe('AllwynBanner analytics', () => {
       expect(mockNavigate).not.toHaveBeenCalled();
     });
 
-    it('is not logged when a feeling below is tapped (it only moves to the middle)', () => {
+    it('is logged when a feeling below is tapped, once it has scrolled to the middle (one tap)', () => {
       mockBannerTop = 5000;
       root = render();
       tapRow(1);
+      expect(mockNavigate).not.toHaveBeenCalled(); // still scrolling
+
+      act(() => {
+        jest.advanceTimersByTime(REEL_SNAP_DURATION + REEL_TAP_FEEDBACK_DURATION + 100);
+      });
+      const url = 'https://moreapp.more.com/gr-el/tickets/feel-it-all/#feel-anticipation';
+      expect(selectedFeelingText(root)).toBe('anticipation');
+      expect(mockLogBannerClick).toHaveBeenCalledTimes(1);
+      expect(mockLogBannerClick).toHaveBeenCalledWith(ALLWYN_BANNER_NAME, ALLWYN_SECTION_NAME, url);
+      expect(mockNavigate).toHaveBeenCalledTimes(1);
+    });
+
+    it('is not logged when the reel is touched again before the tapped feeling opens', () => {
+      mockBannerTop = 5000;
+      root = render();
+      tapRow(1, { wait: false });
+      dragRows(0); // touched again before it opens
+      act(() => {
+        jest.advanceTimersByTime(REEL_SNAP_DURATION + REEL_TAP_FEEDBACK_DURATION + 100);
+      });
 
       expect(mockLogBannerClick).not.toHaveBeenCalled();
       expect(mockNavigate).not.toHaveBeenCalled();
