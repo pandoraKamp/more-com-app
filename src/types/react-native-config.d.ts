@@ -8,6 +8,8 @@ declare module 'react-native-config' {
     TX_TOKEN: string;
     MINI_SITE_URL: string;
     BASE_URL_LOGIN: string;
+    /** Olympiacos SiteApplication id; empty skips the signed-in Olympiacos terms check */
+    OLYMPIACOS_APPLICATION_ID?: string;
     BASE_URL_HOME: string;
     BASE_URL_HOME_API: string;
     CDN_BASE_URL: string;

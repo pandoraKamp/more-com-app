@@ -174,6 +174,7 @@ export function mapEventDate(raw: EventDate): MappedEventDate {
     hasSeats: raw.hasSeats,
     allowCancel: raw.allowCancel,
     allowUpdate: raw.allowUpdate,
+    producerId: raw.producerId != null ? String(raw.producerId) : undefined,
     producerName: raw.producerName,
     hasNumberedSeats: raw.hasNumberedSeats ?? true,
     hasTwoLevelFloorplan: raw.hasTwoLevelFoolrplan ?? false,

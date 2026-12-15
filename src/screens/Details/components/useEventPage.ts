@@ -8,9 +8,10 @@ import { BottomSheetRef } from '@components/BottomSheet';
 import useEventDetailsData from './useEventDetailsData';
 import { useEventFavourite } from './useEventFavourite';
 import { useDetailsShare } from './useDetailsShare';
+import { useOlympiacosAccess } from './useOlympiacosAccess';
 import { useQueueGate } from '../../../hooks/useQueueGate';
 
-import { NATIVE_BOOKING_ROUTES } from '../../../constants/routes';
+import { NATIVE_BOOKING_ROUTES, TAB_ROUTES } from '../../../constants/routes';
 
 /**
  * Everything an event-group view needs (EventView and CinemaView): content/dates/media for the
@@ -36,6 +37,26 @@ export const useEventPage = () => {
   // Only events in the loaded events list can be favourited.
   const canFavorite = eventId != null;
 
+  // Olympiacos sports events: sign in first (prompt on open and on every buy attempt)
+  const {
+    promptRef: olympiacosPromptRef,
+    requireAccess,
+    termsUrl: olympiacosTermsUrl,
+    onTermsComplete: onOlympiacosTermsComplete,
+  } = useOlympiacosAccess({
+    content: mappedContent,
+    dates,
+    ready: !dataLoading && !error,
+    eventPath,
+  });
+
+  // Closing the Olympiacos prompt without signing in leaves the event (web: back to /tickets/).
+  // A deeplink can open this screen as the only route in its stack.
+  const leaveEvent = () => {
+    if (navigation.canGoBack()) navigation.goBack();
+    else navigation.navigate(TAB_ROUTES.HOME_STACK);
+  };
+
   const setActivatedCoupon = useReservationStore((s) => s.setActivatedCoupon);
   useEffect(
     () => () => {
@@ -50,6 +71,7 @@ export const useEventPage = () => {
 
   // Several dates: the queue is checked when one is picked (EventDatesScreen).
   const handleBuyPress = () => {
+    if (!requireAccess()) return;
     if (dates.length > 1) navigation.navigate(NATIVE_BOOKING_ROUTES.EVENT_DATES);
     else if (dates[0]) {
       // openBooking(dates[0].eventId, { name: NATIVE_BOOKING_ROUTES.SECTION_PICKER, params: { date: dates[0] } });
@@ -75,6 +97,10 @@ export const useEventPage = () => {
     handleBuyPress,
     buyLoading: queueChecking,
     loginRef,
+    olympiacosPromptRef,
+    olympiacosTermsUrl,
+    onOlympiacosTermsComplete,
+    leaveEvent,
     isFavorite,
     favoritePending,
     toggleFavorite: canFavorite ? toggleFavorite : undefined,

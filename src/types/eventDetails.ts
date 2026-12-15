@@ -220,6 +220,8 @@ export interface MappedEventDate {
   hasSeats: boolean;
   allowCancel: boolean;
   allowUpdate: boolean;
+  /** Producer id as the API sends it (e.g. "2538" = Olympiacos); absent for venue-page dates */
+  producerId?: string;
   producerName: string;
   hasNumberedSeats: boolean;
   hasTwoLevelFloorplan: boolean;

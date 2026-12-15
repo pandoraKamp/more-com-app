@@ -6,6 +6,8 @@ import { useDetailsPage } from '../components/useDetailsPage';
 import DetailsScaffold from '../components/DetailsScaffold';
 import EventDetailsSkeleton from '../components/EventDetailsSkeleton';
 import LoginPrompt from '@screens/Home/LoginPrompt';
+import OlympiacosLoginPrompt from '../components/OlympiacosLoginPrompt';
+import OlympiacosTermsModal from '@screens/Home/components/OlympiacosTermsModal';
 import EventDetailsInfo from './EventDetailsInfo';
 
 type Props = {
@@ -39,6 +41,13 @@ const EventView: React.FC<Props> = ({ event }) => {
         />
       </DetailsScaffold>
       <LoginPrompt ref={event.loginRef} onDismiss={() => event.loginRef.current?.hide()} />
+      <OlympiacosLoginPrompt ref={event.olympiacosPromptRef} onDismiss={event.leaveEvent} />
+      {/* Signed in but Olympiacos terms/country/city missing: mandatory, so closing leaves the event */}
+      <OlympiacosTermsModal
+        url={event.olympiacosTermsUrl}
+        onClose={event.leaveEvent}
+        onComplete={event.onOlympiacosTermsComplete}
+      />
     </>
   );
 };

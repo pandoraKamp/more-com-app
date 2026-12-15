@@ -102,3 +102,37 @@ export const deleteUser = async () => {
     throw error;
   }
 };
+
+/**
+ * The signed-in user as the Olympiacos site application sees it: login.more.com api/Users with
+ * ?applicationId adds the Olympiacos consent flags (web: IdentityUser.GetCurrent on the Olympiacos
+ * site). Null when no Olympiacos application id is configured or the user isn't signed in.
+ */
+export type OlympiacosUser = {
+  locale?: string | null;
+  city?: number | string | null;
+  /** Null when no consent record exists (counts as not accepted) */
+  olympiacosConsentTermsAndPrivacy?: boolean | null;
+  olympiacosConsentEntryTerms?: boolean | null;
+};
+
+export const fetchOlympiacosUser = async (): Promise<OlympiacosUser | null> => {
+  const accessToken = useAuthStore.getState().tokens?.accessToken;
+  const applicationId = Config.OLYMPIACOS_APPLICATION_ID;
+  if (!accessToken || !applicationId) return null;
+
+  const response = await httpClient.get<Record<string, unknown>>(`${Config.BASE_URL_LOGIN}/api/Users`, {
+    params: { applicationId },
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  // Read case-insensitively like the website does (PropertyNameCaseInsensitive): a casing mismatch
+  // would otherwise read as "terms not accepted" and send everyone to the terms page
+  const field = <T>(name: string) =>
+    Object.entries(response.data ?? {}).find(([key]) => key.toLowerCase() === name.toLowerCase())?.[1] as T | undefined;
+  return {
+    locale: field<string | null>('locale'),
+    city: field<number | string | null>('city'),
+    olympiacosConsentTermsAndPrivacy: field<boolean | null>('olympiacosConsentTermsAndPrivacy'),
+    olympiacosConsentEntryTerms: field<boolean | null>('olympiacosConsentEntryTerms'),
+  };
+};
