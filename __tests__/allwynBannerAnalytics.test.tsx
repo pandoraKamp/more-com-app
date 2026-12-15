@@ -1,6 +1,9 @@
+import 'react-native-gesture-handler/jestSetup';
 import React from 'react';
 import { Dimensions, StyleSheet } from 'react-native';
 import renderer, { act } from 'react-test-renderer';
+import { State } from 'react-native-gesture-handler';
+import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 
 const mockLogBannerView = jest.fn();
 const mockLogBannerClick = jest.fn();
@@ -48,20 +51,14 @@ import {
 const BANNER_HEIGHT = 300;
 const scale = Dimensions.get('window').width / ALLWYN_DESIGN_WIDTH;
 
-// The banner and the reel window are measured with measureInWindow, which the React Native jest mock
-// never answers. Every native view reports mockBannerTop instead.
-// measure reports page coordinates, like a touch's pageY. measureInWindow reports window coordinates: on Android
-// they leave out the status bar, so they are mockStatusBar higher than page coordinates.
-let mockStatusBar = 0;
+// The banner is measured with measureInWindow (is it on screen?), which the React Native jest mock never answers.
+// Every native view reports mockBannerTop instead.
 const mockMeasureInWindow = (root: renderer.ReactTestRenderer) => {
   root.root
     .findAll((node) => typeof node.instance?.measureInWindow === 'function')
     .forEach((node) => {
       node.instance.measureInWindow = (callback: (x: number, y: number, width: number, height: number) => void) =>
-        callback(0, mockBannerTop - mockStatusBar, 375, BANNER_HEIGHT);
-      node.instance.measure = (
-        callback: (x: number, y: number, width: number, height: number, pageX: number, pageY: number) => void,
-      ) => callback(0, 0, 375, BANNER_HEIGHT, 0, mockBannerTop);
+        callback(0, mockBannerTop, 375, BANNER_HEIGHT);
     });
 };
 
@@ -90,36 +87,32 @@ const layOut = (root: renderer.ReactTestRenderer) => {
   act(() => banner.props.onLayout({ nativeEvent: { layout: {} } }));
 };
 
-// A touch at y px in the window, as PanResponder reads it
-const touchAt = (y: number) => {
-  const touch = {
-    touchActive: true,
-    startPageX: 100,
-    startPageY: y,
-    startTimeStamp: 1,
-    currentPageX: 100,
-    currentPageY: y,
-    currentTimeStamp: 1,
-    previousPageX: 100,
-    previousPageY: y,
-    previousTimeStamp: 1,
-  };
-  return {
-    nativeEvent: {},
-    touchHistory: { numberActiveTouches: 1, indexOfSingleActiveTouch: 0, mostRecentTimeStamp: 1, touchBank: [touch] },
-  };
-};
-
-// Taps a reel row: 0 is the selected feeling, 1 the one below it (the reel window is measured at mockBannerTop)
-const tapRow = (root: renderer.ReactTestRenderer, row: number) => {
-  const reelWindow = root.root.find((node) => typeof node.props.onResponderRelease === 'function');
-  const event = touchAt(mockBannerTop + (REEL_BASE + REEL_ROW * row + REEL_ROW / 2) * scale);
+// Taps a reel row: 0 is the selected feeling, 1 the one below it. The tap's y is relative to the reel window,
+// as gesture-handler reports it.
+const tapRow = (row: number) => {
+  const y = (REEL_BASE + REEL_ROW * row + REEL_ROW / 2) * scale;
   act(() => {
-    reelWindow.props.onResponderGrant(event);
-    reelWindow.props.onResponderRelease(event);
+    fireGestureHandler(getByGestureTestId('allwyn-reel-tap'), [
+      { state: State.BEGAN, y },
+      { state: State.ACTIVE, y },
+      { state: State.END, y },
+    ]);
   });
   act(() => {
     jest.advanceTimersByTime(REEL_TAP_FEEDBACK_DURATION);
+  });
+};
+
+// Drags the reel by a number of rows (positive: down, so the feelings above come to the middle)
+const dragRows = (rows: number) => {
+  const translationY = rows * REEL_ROW * scale;
+  act(() => {
+    fireGestureHandler(getByGestureTestId('allwyn-reel-pan'), [
+      { state: State.BEGAN, translationY: 0 },
+      { state: State.ACTIVE, translationY: 0 },
+      { state: State.ACTIVE, translationY },
+      { state: State.END, translationY },
+    ]);
   });
 };
 
@@ -130,7 +123,6 @@ describe('AllwynBanner analytics', () => {
     jest.useFakeTimers();
     jest.clearAllMocks();
     resetAllwynReelVisibility();
-    mockStatusBar = 0;
     mockIsFocused = true;
     mockBannerTop = 0;
   });
@@ -271,11 +263,39 @@ describe('AllwynBanner analytics', () => {
     });
   });
 
+  describe('reel drag', () => {
+    it('brings the feeling above to the middle when dragged down one row', () => {
+      mockBannerTop = 5000;
+      root = render();
+      tapRow(1); // anticipation to the middle
+      act(() => {
+        jest.advanceTimersByTime(1000);
+      });
+      expect(selectedFeelingText(root)).toBe('anticipation');
+
+      dragRows(1);
+      act(() => {
+        jest.advanceTimersByTime(1000);
+      });
+      expect(selectedFeelingText(root)).toBe('curiosity');
+    });
+
+    it('locks the screen scroll while the reel is touched, and unlocks it after', () => {
+      const onScrollLock = jest.fn();
+      mockBannerTop = 5000;
+      act(() => {
+        root = renderer.create(<AllwynBanner isLoading={false} onScrollLock={onScrollLock} />);
+      });
+      dragRows(1);
+      expect(onScrollLock.mock.calls).toEqual([[true], [false]]);
+    });
+  });
+
   describe('banner_click', () => {
     it('is logged with the landing page of the selected feeling when it is tapped', () => {
       mockBannerTop = 5000; // off screen, so the reel doesn't spin during the tap
       root = render();
-      tapRow(root, 0);
+      tapRow(0);
 
       const url = 'https://moreapp.more.com/gr-el/tickets/feel-it-all/#feel-curiosity';
       expect(mockLogBannerClick).toHaveBeenCalledTimes(1);
@@ -284,20 +304,22 @@ describe('AllwynBanner analytics', () => {
       expect(mockNavigate).toHaveBeenCalledTimes(1);
     });
 
-    it('opens the tapped feeling on Android too, where window coordinates leave out the status bar', () => {
+    it('is not logged when the reel is dragged', () => {
       mockBannerTop = 5000;
-      mockStatusBar = 48; // about one row of the reel on a phone
       root = render();
-      tapRow(root, 0);
+      dragRows(1);
+      act(() => {
+        jest.advanceTimersByTime(1000);
+      });
 
-      expect(mockLogBannerClick).toHaveBeenCalledTimes(1);
-      expect(mockNavigate).toHaveBeenCalledTimes(1);
+      expect(mockLogBannerClick).not.toHaveBeenCalled();
+      expect(mockNavigate).not.toHaveBeenCalled();
     });
 
     it('is not logged when a feeling below is tapped (it only moves to the middle)', () => {
       mockBannerTop = 5000;
       root = render();
-      tapRow(root, 1);
+      tapRow(1);
 
       expect(mockLogBannerClick).not.toHaveBeenCalled();
       expect(mockNavigate).not.toHaveBeenCalled();

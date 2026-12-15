@@ -3,6 +3,7 @@ import { Animated, Dimensions, Easing, Image, StyleSheet, Text, View } from 'rea
 import { useT } from '@transifex/react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
+import { GestureDetector } from 'react-native-gesture-handler';
 
 import { useUserStore } from '@store';
 
@@ -66,14 +67,13 @@ const AllwynBanner = (props: AllwynBannerProps) => {
     if (isFocused) logBannerView(ALLWYN_BANNER_NAME, ALLWYN_SECTION_NAME, 0);
   }, [isFocused]);
 
-  const { bannerRef, onBannerLayout, windowRef, panHandlers, translateY, selectedFeeling, tappedFeeling } =
-    useAllwynReel({
-      scale,
-      enabled: !isLoading,
-      onOpenFeeling: openLanding,
-      onVisible: handleVisible,
-      onScrollLock,
-    });
+  const { bannerRef, onBannerLayout, gesture, translateY, selectedFeeling, tappedFeeling } = useAllwynReel({
+    scale,
+    enabled: !isLoading,
+    onOpenFeeling: openLanding,
+    onVisible: handleVisible,
+    onScrollLock,
+  });
 
   // the icon floats up and down
   const bob = useRef(new Animated.Value(0)).current;
@@ -111,42 +111,44 @@ const AllwynBanner = (props: AllwynBannerProps) => {
           </Text>
           <Animated.Image source={icon} style={[styles.icon, { transform: [{ translateY: bobY }] }]} />
         </View>
-        <View ref={windowRef} collapsable={false} style={styles.window} {...panHandlers}>
-          <Animated.View style={[styles.reel, { transform: [{ translateY }] }]}>
-            {reelItems.map((feeling, index) => {
-              // every copy of the selected feeling is highlighted; only the one in the middle row is visible
-              const feelingIndex = index % REEL_FEELINGS;
-              const isSelected = feelingIndex === selectedFeeling;
-              return (
-                <View
-                  key={index}
-                  style={[
-                    styles.pill,
-                    isSelected && styles.pillSelected,
-                    tappedFeeling === feelingIndex && styles.pillTapped,
-                  ]}
-                >
-                  <Text style={styles.pillText} numberOfLines={1} adjustsFontSizeToFit>
-                    {feeling}
-                  </Text>
-                </View>
-              );
-            })}
-          </Animated.View>
-          {/* the rows above come in through a short fade, the row below fades out */}
-          <LinearGradient
-            pointerEvents="none"
-            colors={[ALLWYN_COLORS.blue, ALLWYN_COLORS.blue, ALLWYN_COLORS.blueTransparent]}
-            locations={[0, 0.3, 1]}
-            style={styles.fadeTop}
-          />
-          <LinearGradient
-            pointerEvents="none"
-            colors={[ALLWYN_COLORS.blueTransparent, ALLWYN_COLORS.blue, ALLWYN_COLORS.blue]}
-            locations={[0, 0.8, 1]}
-            style={styles.fadeBottom}
-          />
-        </View>
+        <GestureDetector gesture={gesture}>
+          <View collapsable={false} style={styles.window}>
+            <Animated.View style={[styles.reel, { transform: [{ translateY }] }]}>
+              {reelItems.map((feeling, index) => {
+                // every copy of the selected feeling is highlighted; only the one in the middle row is visible
+                const feelingIndex = index % REEL_FEELINGS;
+                const isSelected = feelingIndex === selectedFeeling;
+                return (
+                  <View
+                    key={index}
+                    style={[
+                      styles.pill,
+                      isSelected && styles.pillSelected,
+                      tappedFeeling === feelingIndex && styles.pillTapped,
+                    ]}
+                  >
+                    <Text style={styles.pillText} numberOfLines={1} adjustsFontSizeToFit>
+                      {feeling}
+                    </Text>
+                  </View>
+                );
+              })}
+            </Animated.View>
+            {/* the rows above come in through a short fade, the row below fades out */}
+            <LinearGradient
+              pointerEvents="none"
+              colors={[ALLWYN_COLORS.blue, ALLWYN_COLORS.blue, ALLWYN_COLORS.blueTransparent]}
+              locations={[0, 0.3, 1]}
+              style={styles.fadeTop}
+            />
+            <LinearGradient
+              pointerEvents="none"
+              colors={[ALLWYN_COLORS.blueTransparent, ALLWYN_COLORS.blue, ALLWYN_COLORS.blue]}
+              locations={[0, 0.8, 1]}
+              style={styles.fadeBottom}
+            />
+          </View>
+        </GestureDetector>
       </View>
     </View>
   );

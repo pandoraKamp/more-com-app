@@ -1,12 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Animated,
-  Dimensions,
-  GestureResponderEvent,
-  PanResponder,
-  PanResponderGestureState,
-  View,
-} from 'react-native';
+import { Animated, Dimensions, View } from 'react-native';
+import { Gesture } from 'react-native-gesture-handler';
 
 import {
   REEL_BASE,
@@ -83,8 +77,6 @@ export const useAllwynReel = ({ scale, enabled, onOpenFeeling, onVisible, onScro
   const [tappedFeeling, setTappedFeeling] = useState<number | null>(null);
 
   const bannerRef = useRef<View>(null);
-  const windowRef = useRef<View>(null);
-  const windowTop = useRef(0);
   const drag = useRef({ start: 0, moved: false });
   // kept in a ref so a new callback doesn't restart the visibility check (and spin the reel again)
   const onVisibleRef = useRef(onVisible);
@@ -216,59 +208,56 @@ export const useAllwynReel = ({ scale, enabled, onOpenFeeling, onVisible, onScro
   // checks right away once the banner is laid out, so the spin starts as soon as it is on screen
   const onBannerLayout = useCallback(() => checkVisibility.current(), []);
 
-  const panResponder = useMemo(
-    () =>
-      PanResponder.create({
-        onStartShouldSetPanResponderCapture: () => {
-          onScrollLock?.(true);
-          return false;
-        },
-        onStartShouldSetPanResponder: () => true,
-        onMoveShouldSetPanResponder: () => true,
-        onPanResponderTerminationRequest: () => false,
-        onShouldBlockNativeResponder: () => true,
-        onPanResponderGrant: () => {
-          onScrollLock?.(true);
-          if (busy.current) return;
-          stop();
-          normalise();
-          drag.current = { start: pos.current, moved: false };
-          // measure (pageY), not measureInWindow: the touch's y0 is a pageY, and on Android measureInWindow
-          // leaves out the status bar (translucent in this app), which put taps one row too low
-          windowRef.current?.measure((_x, _y, _w, _h, _pageX, pageY) => {
-            windowTop.current = pageY;
-          });
-        },
-        onPanResponderMove: (_e: GestureResponderEvent, gesture: PanResponderGestureState) => {
-          if (busy.current) return;
-          if (Math.abs(gesture.dy) > REEL_DRAG_THRESHOLD) drag.current.moved = true;
-          if (!drag.current.moved) return;
-          const raw = drag.current.start - gesture.dy / (REEL_ROW * scale);
-          const next = keepInsideReel(raw);
-          drag.current.start += next - raw;
-          pos.current = next;
-          put(magnetToRow(next));
-          mark(next);
-        },
-        onPanResponderRelease: (_e: GestureResponderEvent, gesture: PanResponderGestureState) => {
-          onScrollLock?.(false);
-          if (busy.current) return;
-          if (drag.current.moved) {
-            snap();
-            return;
-          }
-          const feelingIndex = feelingAtOffset(gesture.y0 - windowTop.current, scale, pos.current);
-          // a feeling below comes to the middle; the one in the middle opens its landing page
-          if (feelingIndex !== toFeelingIndex(Math.round(pos.current))) select(feelingIndex);
-          else tap(feelingIndex);
-        },
-        onPanResponderTerminate: () => {
-          onScrollLock?.(false);
-          if (drag.current.moved && !busy.current) snap();
-        },
-      }),
-    [mark, normalise, onScrollLock, put, scale, select, snap, stop, tap],
-  );
+  // The reel's gestures run in react-native-gesture-handler, on the UI thread: on Android, pull-to-refresh
+  // (SwipeRefreshLayout) takes a downward drag natively after its touch slop (8dp), before anything decided in JS
+  // could stop it. The pan activates sooner (REEL_DRAG_THRESHOLD) and gesture-handler then keeps the touch.
+  const gesture = useMemo(() => {
+    const pan = Gesture.Pan()
+      .runOnJS(true)
+      .withTestId('allwyn-reel-pan')
+      .activeOffsetY([-REEL_DRAG_THRESHOLD, REEL_DRAG_THRESHOLD])
+      // finger down: the screen must not scroll while the reel is touched
+      .onBegin(() => {
+        onScrollLock?.(true);
+        drag.current = { start: pos.current, moved: false };
+        if (busy.current) return;
+        stop();
+        normalise();
+        drag.current.start = pos.current;
+      })
+      .onStart(() => {
+        if (!busy.current) drag.current.moved = true;
+      })
+      .onUpdate((event) => {
+        if (!drag.current.moved || busy.current) return;
+        const raw = drag.current.start - event.translationY / (REEL_ROW * scale);
+        const next = keepInsideReel(raw);
+        drag.current.start += next - raw;
+        pos.current = next;
+        put(magnetToRow(next));
+        mark(next);
+      })
+      // finger up, or the drag cancelled
+      .onFinalize(() => {
+        onScrollLock?.(false);
+        if (drag.current.moved && !busy.current) snap();
+        drag.current.moved = false;
+      });
+
+    // event.y is relative to the reel window, so no measuring (and no status bar offset on Android)
+    const press = Gesture.Tap()
+      .runOnJS(true)
+      .withTestId('allwyn-reel-tap')
+      .onEnd((event, success) => {
+        if (!success || busy.current) return;
+        const feelingIndex = feelingAtOffset(event.y, scale, pos.current);
+        // a feeling below comes to the middle; the one in the middle opens its landing page
+        if (feelingIndex !== toFeelingIndex(Math.round(pos.current))) select(feelingIndex);
+        else tap(feelingIndex);
+      });
+
+    return Gesture.Race(pan, press);
+  }, [mark, normalise, onScrollLock, put, scale, select, snap, stop, tap]);
 
   const translateY = useMemo(
     () => Animated.add(REEL_BASE * scale, Animated.multiply(position, -REEL_ROW * scale)),
@@ -278,8 +267,7 @@ export const useAllwynReel = ({ scale, enabled, onOpenFeeling, onVisible, onScro
   return {
     bannerRef,
     onBannerLayout,
-    windowRef,
-    panHandlers: panResponder.panHandlers,
+    gesture,
     translateY,
     selectedFeeling,
     tappedFeeling,
