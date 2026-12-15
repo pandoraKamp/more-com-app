@@ -233,8 +233,10 @@ export const useAllwynReel = ({ scale, enabled, onOpenFeeling, onVisible, onScro
           stop();
           normalise();
           drag.current = { start: pos.current, moved: false };
-          windowRef.current?.measureInWindow((_x, y) => {
-            windowTop.current = y;
+          // measure (pageY), not measureInWindow: the touch's y0 is a pageY, and on Android measureInWindow
+          // leaves out the status bar (translucent in this app), which put taps one row too low
+          windowRef.current?.measure((_x, _y, _w, _h, _pageX, pageY) => {
+            windowTop.current = pageY;
           });
         },
         onPanResponderMove: (_e: GestureResponderEvent, gesture: PanResponderGestureState) => {

@@ -50,12 +50,18 @@ const scale = Dimensions.get('window').width / ALLWYN_DESIGN_WIDTH;
 
 // The banner and the reel window are measured with measureInWindow, which the React Native jest mock
 // never answers. Every native view reports mockBannerTop instead.
+// measure reports page coordinates, like a touch's pageY. measureInWindow reports window coordinates: on Android
+// they leave out the status bar, so they are mockStatusBar higher than page coordinates.
+let mockStatusBar = 0;
 const mockMeasureInWindow = (root: renderer.ReactTestRenderer) => {
   root.root
     .findAll((node) => typeof node.instance?.measureInWindow === 'function')
     .forEach((node) => {
       node.instance.measureInWindow = (callback: (x: number, y: number, width: number, height: number) => void) =>
-        callback(0, mockBannerTop, 375, BANNER_HEIGHT);
+        callback(0, mockBannerTop - mockStatusBar, 375, BANNER_HEIGHT);
+      node.instance.measure = (
+        callback: (x: number, y: number, width: number, height: number, pageX: number, pageY: number) => void,
+      ) => callback(0, 0, 375, BANNER_HEIGHT, 0, mockBannerTop);
     });
 };
 
@@ -72,8 +78,7 @@ const render = (isLoading = false) => {
 const selectedFeelingText = (root: renderer.ReactTestRenderer): string | null => {
   const pills = root.root.findAll(
     (node) =>
-      (node.type as string) === 'View' &&
-      StyleSheet.flatten(node.props.style)?.backgroundColor === ALLWYN_COLORS.teal,
+      (node.type as string) === 'View' && StyleSheet.flatten(node.props.style)?.backgroundColor === ALLWYN_COLORS.teal,
   );
   return pills[0]?.findAll((node) => typeof node.props.children === 'string')[0]?.props.children ?? null;
 };
@@ -125,6 +130,7 @@ describe('AllwynBanner analytics', () => {
     jest.useFakeTimers();
     jest.clearAllMocks();
     resetAllwynReelVisibility();
+    mockStatusBar = 0;
     mockIsFocused = true;
     mockBannerTop = 0;
   });
@@ -275,6 +281,16 @@ describe('AllwynBanner analytics', () => {
       expect(mockLogBannerClick).toHaveBeenCalledTimes(1);
       expect(mockLogBannerClick).toHaveBeenCalledWith(ALLWYN_BANNER_NAME, ALLWYN_SECTION_NAME, url);
       expect(mockSetCurrentUrl).toHaveBeenCalledWith(url);
+      expect(mockNavigate).toHaveBeenCalledTimes(1);
+    });
+
+    it('opens the tapped feeling on Android too, where window coordinates leave out the status bar', () => {
+      mockBannerTop = 5000;
+      mockStatusBar = 48; // about one row of the reel on a phone
+      root = render();
+      tapRow(root, 0);
+
+      expect(mockLogBannerClick).toHaveBeenCalledTimes(1);
       expect(mockNavigate).toHaveBeenCalledTimes(1);
     });
 
