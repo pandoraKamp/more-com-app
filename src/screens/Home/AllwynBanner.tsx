@@ -14,6 +14,7 @@ import {
   ALLWYN_BANNER_NAME,
   ALLWYN_COLORS,
   ALLWYN_DESIGN_WIDTH,
+  ALLWYN_FEELING_KEYS,
   ALLWYN_SECTION_NAME,
   ICON_BOB_DISTANCE,
   ICON_BOB_DURATION,
@@ -55,7 +56,8 @@ const AllwynBanner = (props: AllwynBannerProps) => {
   const openLanding = useCallback(
     (feelingIndex: number) => {
       const url = buildAllwynLandingUrl(selectedCountry, selectedLanguage?.code, feelingIndex);
-      logBannerClick(ALLWYN_BANNER_NAME, ALLWYN_SECTION_NAME, url);
+      // emotion: the tapped feeling's key (curiosity, anticipation, joy, surprise), the same in every language
+      logBannerClick(ALLWYN_BANNER_NAME, ALLWYN_SECTION_NAME, url, { emotion: ALLWYN_FEELING_KEYS[feelingIndex] });
       setCurrentUrl(url);
       navigation.navigate(COMMON_ROUTES.EVENT_DETAILS as never);
     },

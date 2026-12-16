@@ -301,7 +301,9 @@ describe('AllwynBanner analytics', () => {
 
       const url = 'https://moreapp.more.com/gr-el/tickets/feel-it-all/#feel-curiosity';
       expect(mockLogBannerClick).toHaveBeenCalledTimes(1);
-      expect(mockLogBannerClick).toHaveBeenCalledWith(ALLWYN_BANNER_NAME, ALLWYN_SECTION_NAME, url);
+      expect(mockLogBannerClick).toHaveBeenCalledWith(ALLWYN_BANNER_NAME, ALLWYN_SECTION_NAME, url, {
+        emotion: 'curiosity',
+      });
       expect(mockSetCurrentUrl).toHaveBeenCalledWith(url);
       expect(mockNavigate).toHaveBeenCalledTimes(1);
     });
@@ -330,7 +332,9 @@ describe('AllwynBanner analytics', () => {
       const url = 'https://moreapp.more.com/gr-el/tickets/feel-it-all/#feel-anticipation';
       expect(selectedFeelingText(root)).toBe('anticipation');
       expect(mockLogBannerClick).toHaveBeenCalledTimes(1);
-      expect(mockLogBannerClick).toHaveBeenCalledWith(ALLWYN_BANNER_NAME, ALLWYN_SECTION_NAME, url);
+      expect(mockLogBannerClick).toHaveBeenCalledWith(ALLWYN_BANNER_NAME, ALLWYN_SECTION_NAME, url, {
+        emotion: 'anticipation',
+      });
       expect(mockNavigate).toHaveBeenCalledTimes(1);
     });
 
