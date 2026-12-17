@@ -107,7 +107,7 @@ const EventMediaScreen = ({ route }: any) => {
             </Pressable>
           </View>
 
-          <View style={{ flex: 1 }} onLayout={(e) => setContainerHeight(e.nativeEvent.layout.height)}>
+          <View style={styles.galleryBody} onLayout={(e) => setContainerHeight(e.nativeEvent.layout.height)}>
             <ScrollView
               ref={galleryScrollRef}
               horizontal
@@ -117,11 +117,10 @@ const EventMediaScreen = ({ route }: any) => {
               onMomentumScrollEnd={(e) => setCurrentPage(Math.round(e.nativeEvent.contentOffset.x / width))}
             >
               {media.images.map((img, idx) => (
-                <View
-                  key={idx}
-                  style={{ width, height: containerHeight, justifyContent: 'center', alignItems: 'center' }}
-                >
-                  <Zoomable isDoubleTapEnabled style={{ flex: 0, width: width - 32, height: width - 32 }}>
+                <View key={idx} style={[styles.galleryPage, { width, height: containerHeight }]}>
+                  {/* Zoomable must fill its page at (0, 0): the library takes its zoom center from the layout's
+                      x/y, while double-tap points are relative to the Zoomable, so an offset one zooms off-center */}
+                  <Zoomable isDoubleTapEnabled style={[styles.galleryZoomable, { width, height: containerHeight }]}>
                     <FastImage
                       source={{ uri: imageUrl(img.url) }}
                       style={{ width: width - 32, height: width - 32, borderRadius: 8 }}
@@ -175,6 +174,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Theme.colors.white,
   },
+  // Floats over the full-screen pages (no background), so a zoomed image is never cut off
   galleryHeader: {
     position: 'absolute',
     top: 0,
@@ -193,6 +193,18 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.caption,
     fontFamily: Theme.fonts.fontFamily.normal,
     color: Theme.colors.grey[900],
+  },
+  galleryBody: {
+    flex: 1,
+  },
+  // Keeps a zoomed image inside its own page, so it doesn't spill onto the neighbouring images
+  galleryPage: {
+    overflow: 'hidden',
+  },
+  galleryZoomable: {
+    flex: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   galleryCloseButton: {
     position: 'absolute',
