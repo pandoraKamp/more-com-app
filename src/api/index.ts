@@ -28,20 +28,6 @@ import {
   deleteFavouriteArtist,
 } from './favourites';
 import { getReservation, finalizeReservation, getCountryCodes, getGsisCompany, deleteReservation } from './reservation';
-import {
-  ShareApiError,
-  getShareStatus,
-  createEmailShare,
-  createLinkShare,
-  cancelTicketShare,
-  getInvite,
-  acceptInvite,
-  getSharedOrder,
-  getSharedTickets,
-  getSharedGoogleWalletUrl,
-  getShareFileRequest,
-  forceShareTokenRefresh,
-} from './ticketShares';
 
 export {
   login,
@@ -86,16 +72,4 @@ export {
   getCountryCodes,
   getGsisCompany,
   deleteReservation,
-  ShareApiError,
-  getShareStatus,
-  createEmailShare,
-  createLinkShare,
-  cancelTicketShare,
-  getInvite,
-  acceptInvite,
-  getSharedOrder,
-  getSharedTickets,
-  getSharedGoogleWalletUrl,
-  getShareFileRequest,
-  forceShareTokenRefresh,
 };

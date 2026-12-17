@@ -109,7 +109,6 @@ const OrderDetailsScreen = ({ navigation }) => {
   const orderDetailsMutation = useMutation({
     mutationFn: () => getOrderDetails(contentId).then(mapOrderDetails),
     onSuccess: (data) => {
-      if (useOrdersStore.getState().contentId !== contentId && !navigation.isFocused()) return;
       setIsError(false);
       setIsRefreshing(false);
       setContentId(contentId); // Track which order's data is in the store
@@ -143,7 +142,6 @@ const OrderDetailsScreen = ({ navigation }) => {
   const orderTicketsMutation = useMutation({
     mutationFn: () => getOrderTickets(contentId).then(mapOrderTickets),
     onSuccess: (data) => {
-      if (useOrdersStore.getState().contentId !== contentId && !navigation.isFocused()) return;
       if (data.length === 0 && orderStatus !== ORDER_STATUS.IN_PROGRESS) {
         orderDetailsMutation.mutate();
         return;
@@ -160,7 +158,6 @@ const OrderDetailsScreen = ({ navigation }) => {
   const orderStatusMutation = useMutation({
     mutationFn: () => getOrderStatus(contentId).then(mapOrderStatus),
     onSuccess: (data) => {
-      if (useOrdersStore.getState().contentId !== contentId && !navigation.isFocused()) return;
       setOrderStatus(data);
       handleOrderStatusChange(
         previousStatusRef.current,
@@ -202,11 +199,7 @@ const OrderDetailsScreen = ({ navigation }) => {
 
   const eventPropertiesMutation = useMutation({
     mutationFn: (eventId: number) => getEventProperties(eventId).then(mapEventProperties),
-    onSuccess: (data) => {
-      // A late holder save's refetch must not land in a shared order opened since (D8, D16)
-      if (useOrdersStore.getState().contentId !== contentId && !navigation.isFocused()) return;
-      setEventProperties(data);
-    },
+    onSuccess: setEventProperties,
     onError: showErrorToast,
   });
 
@@ -399,7 +392,7 @@ const OrderDetailsScreen = ({ navigation }) => {
         {showPendingWarning ? <PendingWarning /> : null}
         {showDelayedTicketBanner ? <DelayedTicketDeliveryWarning isLoading={isLoading} /> : null}
         {showIrisPendingWarning ? <IrisWarning /> : null}
-        <TicketCarousel tickets={orderTickets || []} isLoading={isTicketsLoading} onHolderSaved={refetchAll} />
+        <TicketCarousel tickets={orderTickets || []} isLoading={isTicketsLoading} />
         <ProductCarousel
           products={isStaleData ? [] : orderProducts || []}
           isLoading={hasProducts && isTicketsLoading}

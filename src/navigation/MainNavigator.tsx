@@ -10,7 +10,6 @@ import { useT } from '@transifex/react';
 import { MoreIcons } from '@components/icons';
 import { Theme } from '@theme';
 import { navigationEvents, NAVIGATION_EVENTS } from './navigationEvents';
-import { resetOrdersTab } from './ordersTabReset';
 import { useAuthStore, useEventStore } from '@store';
 import { safeNavigate } from '../helpers/safeNavigation';
 import { navigationRef } from '../helpers/navigationTracking';
@@ -366,7 +365,26 @@ export default function MainNavigator() {
 
               if (shouldReset) {
                 e.preventDefault();
-                resetOrdersTab(navigation, rootScreen);
+
+                // Use CommonActions.reset to properly clear stale navigation state
+                // This ensures OrderDetailsScreen from guest session is removed after login
+                navigation.dispatch(
+                  CommonActions.reset({
+                    index: ordersRouteIndex,
+                    routes: state.routes.map((r: any, index: number) => {
+                      if (index === ordersRouteIndex) {
+                        return {
+                          ...r,
+                          state: {
+                            index: 0,
+                            routes: [{ name: rootScreen }],
+                          },
+                        };
+                      }
+                      return r;
+                    }),
+                  }),
+                );
               }
 
               navigationEvents.emit(NAVIGATION_EVENTS.GLOBAL_TAB_PRESS, { routeName: route.name });

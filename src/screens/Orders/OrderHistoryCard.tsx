@@ -2,7 +2,6 @@ import React, { useMemo } from 'react';
 import { Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Config from 'react-native-config';
 import dayjs from 'dayjs';
 
@@ -17,8 +16,7 @@ import CompanyLogo from './CompanyLogo';
 import { Theme } from '@theme';
 import { ORDER_TYPE } from '../../constants/orders';
 import { EntertainmentOrder, Entity, FerryOrder } from '../../types/orders';
-import { COMMON_ROUTES, SHARE_ROUTES } from '../../constants/routes';
-import { getSharedShareId } from '../../helpers/ticketShareRules';
+import { COMMON_ROUTES } from '../../constants/routes';
 
 type OrderHistoryCardProps = {
   orderId: string;
@@ -27,7 +25,7 @@ type OrderHistoryCardProps = {
 
 const OrderHistoryCard = (props: OrderHistoryCardProps) => {
   const { orderId, orders } = props;
-  const navigation = useNavigation<NativeStackNavigationProp<any>>();
+  const navigation = useNavigation();
   const placeholderImage = require('../../../assets/images/placeholder.png');
   const { selectedLanguage, setCurrentUrl } = useUserStore();
   const selectedCode = useMemo(() => selectedLanguage.code, [selectedLanguage]);
@@ -97,8 +95,6 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
 
   const onPressHandler = () => {
     if (order.type === ORDER_TYPE.ENTERTAINMENT) {
-      const shareId = order.isShared ? getSharedShareId(order.orderHistoryPath) : null;
-      if (shareId) return navigation.navigate(SHARE_ROUTES.SHARED_ORDER, { shareId });
       // Extract contentId from orderHistoryPath (e.g., /order-details/abc-123)
       const orderIdMatch = order.orderHistoryPath.match(/order-details\/([^&]+)/);
       const contentId = orderIdMatch ? orderIdMatch[1] : null;
@@ -117,13 +113,9 @@ const OrderHistoryCard = (props: OrderHistoryCardProps) => {
     }
   };
 
-  // A shared row's list key is shared:<shareId>; the card prints the real order number (D11)
-  const headerId = order.isShared ? order.id : orderId;
-  const sharedBy = order.isShared ? order.sharedBy : undefined;
-
   return (
     <TouchableOpacity style={styles.container} onPress={onPressHandler}>
-      <OrderHeader id={headerId} sharedBy={sharedBy} status={order?.status} {...orderType} />
+      <OrderHeader id={orderId} status={order?.status} {...orderType} />
       <OrderDetails {...orderType} />
       {order.type === ORDER_TYPE.FERRY && orderType.secondary ? (
         <>

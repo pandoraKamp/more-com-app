@@ -9,7 +9,6 @@ import Config from 'react-native-config';
 import Toast from 'react-native-toast-message';
 
 import { useAuthStore } from '@store';
-import { forceShareTokenRefresh, getShareFileRequest, getSharedGoogleWalletUrl } from '../api/ticketShares';
 
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 import { OrderDetailsToastTypes } from '../constants/toast';
@@ -60,115 +59,45 @@ export const addToAppleWallet = async (t: any, contentId: string, ticketId: numb
     return;
   }
 
-  const statusCode = await downloadAndInstallPass(t, ticketId, url, { Authorization: `Bearer ${accessToken}` });
-  if (statusCode !== 200) {
-    throw new Error(`Download failed with status: ${statusCode}`);
-  }
-};
-
-/**
- * Download a .pkpass file to the temp directory and, when the download succeeded, add it to Apple Wallet.
- * Returns the HTTP status code of the download; the caller decides what a non-200 means.
- */
-const downloadAndInstallPass = async (
-  t: any,
-  ticketId: number | string,
-  url: string,
-  headers: Record<string, string>,
-): Promise<number> => {
+  // Download .pkpass file to temp directory
   const tempFilePath = `${RNFS.TemporaryDirectoryPath}/ticket_${ticketId}.pkpass`;
 
-  const downloadResult = await RNFS.downloadFile({ fromUrl: url, toFile: tempFilePath, headers }).promise;
+  const downloadResult = await RNFS.downloadFile({
+    fromUrl: url,
+    toFile: tempFilePath,
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  }).promise;
 
-  if (downloadResult.statusCode !== 200) {
-    await RNFS.unlink(tempFilePath).catch(() => {});
-    return downloadResult.statusCode;
-  }
-
-  if (await hasPassInWallet(Number(ticketId))) {
-    await RNFS.unlink(tempFilePath).catch(() => {});
-    Toast.show({
-      ...OrderDetailsToastTypes[TOAST_TYPES.ERROR],
-      text1: t('Tickets are already in your Wallet.'),
-    });
-    return downloadResult.statusCode;
-  }
-
-  const wasAdded = await RNWalletManager.addPassFromUrl(`file://${tempFilePath}`);
-
-  // Clean up temp file
-  try {
-    await RNFS.unlink(tempFilePath);
-    console.log('[Wallet] Temp file cleaned up');
-  } catch (cleanupError) {
-    console.warn('[Wallet] Failed to clean up temp file:', cleanupError);
-  }
-
-  if (wasAdded) {
-    Toast.show({
-      ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS],
-      text1: t('Ticket successfully added to Wallet.'),
-    });
-  }
-  return downloadResult.statusCode;
-};
-
-const showWalletErrorToast = () => Toast.show(OrderDetailsToastTypes[TOAST_TYPES.ERROR]);
-
-/**
- * Add one ticket of a shared order to Apple Wallet. The bearer-only URL cannot open in a browser, so there is no
- * Linking fallback: every failure shows the error toast. A 403 refreshes the share token and retries once.
- */
-export const addSharedPassToAppleWallet = async (t: any, shareId: string, ticketId: string): Promise<void> => {
-  if (Platform.OS !== 'ios') {
-    return;
-  }
-
-  try {
-    if (!RNWalletManager || !(await RNWalletManager.canAddPasses())) {
-      throw new Error('Apple Wallet is not available on this device');
-    }
-    const request = await getShareFileRequest(shareId, 'apple', [ticketId]);
-    let statusCode = await downloadAndInstallPass(t, ticketId, request.url, request.headers);
-    if (statusCode === 403) {
-      await forceShareTokenRefresh();
-      // The first headers hold the old token
-      const retry = await getShareFileRequest(shareId, 'apple', [ticketId]);
-      statusCode = await downloadAndInstallPass(t, ticketId, retry.url, retry.headers);
-    }
-    if (statusCode !== 200) {
-      throw new Error(`Download failed with status: ${statusCode}`);
-    }
-  } catch (error) {
-    console.error('[Wallet] Failed to add shared pass to Apple Wallet:', error);
-    showWalletErrorToast();
-  }
-};
-
-/**
- * Add one ticket of a shared order to Google Pay. The url is a public pay.google.com link. Every failure (a 403 32001
- * after the owner cancels, a network error) shows the error toast.
- */
-export const addSharedPassToGooglePay = async (shareId: string, ticketId: string): Promise<void> => {
-  if (Platform.OS !== 'android') {
-    return;
-  }
-
-  try {
-    const url = await getSharedGoogleWalletUrl(shareId, ticketId);
-    if (!RNWalletManager || !(await RNWalletManager.canAddPasses())) {
-      await Linking.openURL(url);
+  if (downloadResult.statusCode === 200) {
+    if (await hasPassInWallet(ticketId)) {
+      await RNFS.unlink(tempFilePath).catch(() => {});
+      Toast.show({
+        ...OrderDetailsToastTypes[TOAST_TYPES.ERROR],
+        text1: t('Tickets are already in your Wallet.'),
+      });
       return;
     }
+
+    const wasAdded = await RNWalletManager.addPassFromUrl(`file://${tempFilePath}`);
+
+    // Clean up temp file
     try {
-      await RNWalletManager.addPassFromUrl(url);
-    } catch (error) {
-      console.error('[Wallet] Failed to open Google Pay:', error);
-      await Linking.openURL(url);
+      await RNFS.unlink(tempFilePath);
+      console.log('[Wallet] Temp file cleaned up');
+    } catch (cleanupError) {
+      console.warn('[Wallet] Failed to clean up temp file:', cleanupError);
     }
-  } catch (error) {
-    console.error('[Wallet] Failed to add shared pass to Google Pay:', error);
-    showWalletErrorToast();
+
+    if (wasAdded) {
+      Toast.show({
+        ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS],
+        text1: t('Ticket successfully added to Wallet.'),
+      });
+    }
+  } else {
+    throw new Error(`Download failed with status: ${downloadResult.statusCode}`);
   }
 };
 

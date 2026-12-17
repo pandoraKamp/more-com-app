@@ -186,10 +186,7 @@ const getTicketPersonReasonMessage = (reasonCode: number, t: (s: string) => stri
   }
 };
 
-export const parsePerFieldErrors = (
-  metadata: Record<string, any> | undefined,
-  t: (s: string) => string,
-): PerFieldErrors => {
+const parsePerFieldErrors = (metadata: Record<string, any> | undefined, t: (s: string) => string): PerFieldErrors => {
   const result: PerFieldErrors = {};
   const ticketsData = metadata?.Tickets?.Ticket;
   if (!ticketsData) return result;

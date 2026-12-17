@@ -9,7 +9,6 @@ import { MoreIcons } from '@components/icons';
 
 import { Theme } from '@theme';
 import { ORDER_STATUS } from '../../constants/orderDetails';
-import { useSharedOrder } from './SharedOrderContext';
 
 const Tickets = ({ tickets, products }: { tickets: number; products: number }) => {
   const { fontScale } = useUserStore();
@@ -80,42 +79,6 @@ const OrderStatus = ({ status }: { status: string }) => {
   }
 };
 
-const OrderTitle = ({ orderNo }: { orderNo: string }) => {
-  const t = useT();
-  const shared = useSharedOrder();
-  return (
-    <View style={styles.titleColumn}>
-      <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
-      {shared ? (
-        <View style={[styles.pendingContainer, styles.sharedContainer]}>
-          <Text style={[styles.whiteText, styles.sharedText]} numberOfLines={1}>
-            {t('Shared by {name}', { name: shared.sharedBy })}
-          </Text>
-        </View>
-      ) : null}
-    </View>
-  );
-};
-
-/** The header while the order loads. A shared order adds a bar for its "Shared by" pill, so the box keeps its height. */
-const OrderDetailsSkeleton = () => {
-  const shared = useSharedOrder();
-  const layout = [
-    { key: 'switch', width: 176, height: 24, borderRadius: 4 },
-    ...(shared ? [{ key: 'sharedBy', width: 154, height: 24, borderRadius: 4, marginTop: 4 }] : []),
-  ];
-  return (
-    <View style={styles.wrapper}>
-      <SkeletonContent
-        containerStyle={styles.orderDetailsContainer}
-        isLoading={true}
-        boneColor={Theme.colors.grey[600]}
-        layout={layout}
-      />
-    </View>
-  );
-};
-
 const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
   const t = useT();
   const orderDetails = useOrdersStore()?.orderDetails;
@@ -129,20 +92,27 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
   const hasUnpaidServiceFee = useOrdersStore()?.orderDetails?.isUnpaidServiceFee || false;
   const hasDelayedTicketDelivery =
     useOrdersStore((state) => state.orderTickets?.some((ticket) => !ticket.isDeliveryAllowed)) ?? false;
-  // A shared order bottom-aligns its row: the count sits level with the "Shared by" pill.
-  const rowStyle = useSharedOrder() ? [styles.row, styles.rowShared] : styles.row;
 
   if (isLoading || !orderDetails) {
-    return <OrderDetailsSkeleton />;
+    return (
+      <View style={{ paddingHorizontal: 16 }}>
+        <SkeletonContent
+          containerStyle={styles.orderDetailsContainer}
+          isLoading={true}
+          boneColor={Theme.colors.grey[600]}
+          layout={[{ key: 'switch', width: 176, height: 24, borderRadius: 4 }]}
+        />
+      </View>
+    );
   }
 
   if (status === ORDER_STATUS.COMPLETED && hasDelayedTicketDelivery) {
     return (
-      <View style={styles.wrapper}>
+      <View style={{ paddingHorizontal: 16 }}>
         <View style={styles.orderDetailsContainer}>
           <View style={styles.column}>
-            <View style={rowStyle}>
-              <OrderTitle orderNo={orderNo} />
+            <View style={styles.row}>
+              <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
               <Tickets tickets={tickets} products={products} />
             </View>
             <Spacer spacing={4} />
@@ -157,11 +127,11 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
 
   if (status === ORDER_STATUS.COMPLETED && isIrisPending) {
     return (
-      <View style={styles.wrapper}>
+      <View style={{ paddingHorizontal: 16 }}>
         <View style={styles.orderDetailsContainer}>
           <View style={styles.column}>
-            <View style={rowStyle}>
-              <OrderTitle orderNo={orderNo} />
+            <View style={styles.row}>
+              <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
               <Badge text={t('Pending IRIS confirmation')} style={styles.pendingContainer} />
             </View>
             <Spacer spacing={4} />
@@ -174,11 +144,11 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
 
   if (status === ORDER_STATUS.IN_PROGRESS && hasUnpaidServiceFee) {
     return (
-      <View style={styles.wrapper}>
+      <View style={{ paddingHorizontal: 16 }}>
         <View style={styles.orderDetailsContainer}>
           <View style={styles.column}>
-            <View style={rowStyle}>
-              <OrderTitle orderNo={orderNo} />
+            <View style={styles.row}>
+              <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
               <Badge text={t('Pending payment')} style={styles.pendingContainer} />
             </View>
             <Spacer spacing={4} />
@@ -191,24 +161,24 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
 
   if (status === ORDER_STATUS.PENDING) {
     return (
-      <View style={styles.wrapper}>
+      <View style={{ paddingHorizontal: 16 }}>
         <View style={styles.orderDetailsContainer}>
-          <View style={rowStyle}>
-            <OrderTitle orderNo={orderNo} />
-            <Tickets tickets={pendingTickets} products={pendingProducts} />
+            <View style={styles.row}>
+              <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
+              <Tickets tickets={pendingTickets} products={pendingProducts} />
+            </View>
+              <Spacer spacing={4} />
+              <Badge text={t('Pending payment')} style={styles.pendingContainer} />
           </View>
-          <Spacer spacing={4} />
-          <Badge text={t('Pending payment')} style={styles.pendingContainer} />
-        </View>
       </View>
     );
   }
 
   return (
-    <View style={styles.wrapper}>
+    <View style={{ paddingHorizontal: 16 }}>
       <View style={styles.orderDetailsContainer}>
-        <View style={rowStyle}>
-          <OrderTitle orderNo={orderNo} />
+        <View style={styles.row}>
+          <Text style={styles.title}>{`${t('Order No:')} ${orderNo}`}</Text>
           <OrderStatus status={status} />
         </View>
       </View>
@@ -217,7 +187,6 @@ const OrderDetails = ({ isLoading }: { isLoading: boolean }) => {
 };
 
 const styles = StyleSheet.create({
-  wrapper: { paddingHorizontal: 16 },
   orderDetailsContainer: {
     backgroundColor: Theme.colors.white,
     padding: 8,
@@ -228,7 +197,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  rowShared: { alignItems: 'flex-end', gap: 8 },
   simpleRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -246,9 +214,6 @@ const styles = StyleSheet.create({
     fontSize: Theme.fonts.fontSize.body2,
     color: Theme.colors.darkBlue[900],
   },
-  titleColumn: { flexShrink: 1 },
-  sharedContainer: { backgroundColor: Theme.colors.oceanBlue[500], marginTop: 4 },
-  sharedText: { color: Theme.colors.darkBlue[900] },
   ticket: {
     fontFamily: Theme.fonts.fontFamily.normal,
     fontSize: Theme.fonts.fontSize.body2,
@@ -265,7 +230,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     paddingHorizontal: 8,
     backgroundColor: Theme.colors.orange[500],
-    alignSelf: 'flex-start',
+    alignSelf: 'flex-start'
   },
   delayedContainer: {
     borderRadius: 4,

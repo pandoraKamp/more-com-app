@@ -82,11 +82,12 @@ const OrderDetailsHeader = ({
       <Text style={styles.title} numberOfLines={1}>
         {title ?? ''}
       </Text>
-      {rightIconOnPress ? (
-        <IconButton name={rightIcon ?? 'export'} size={26} color={Theme.colors.darkBlue[900]} onPress={rightIconOnPress} />
-      ) : (
-        <View style={styles.iconPlaceholder} />
-      )}
+      <IconButton
+        name={rightIcon ?? 'export'}
+        size={26}
+        color={Theme.colors.darkBlue[900]}
+        onPress={rightIconOnPress}
+      />
     </View>
   );
 };
@@ -106,11 +107,6 @@ const styles = StyleSheet.create({
     fontFamily: Theme.fonts.fontFamily.semibold,
     fontSize: Theme.fonts.fontSize.body2,
     maxWidth: '70%',
-  },
-  // Keeps the title centred when there is no right icon: the row is space-between
-  iconPlaceholder: {
-    width: 26,
-    height: 26,
   },
 });
 

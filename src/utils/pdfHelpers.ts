@@ -67,10 +67,6 @@ export const convertImageToPDFAndShare = async (imageUri: string, filename: stri
   }
 };
 
-/** An HTTP failure; `status` lets callers react to a code (a 403, say) without parsing the message. */
-const httpError = (status: number): Error & { status: number } =>
-  Object.assign(new Error(`Failed to download PDF. Status code: ${status}`), { status });
-
 /**
  * Downloads a PDF using native fetch API (avoids HTTP/2 issues on Android)
  */
@@ -82,7 +78,7 @@ const downloadWithFetch = async (url: string, filePath: string, headers: Record<
   });
 
   if (!response.ok) {
-    throw httpError(response.status);
+    throw new Error(`Failed to download PDF. Status code: ${response.status}`);
   }
 
   const contentType = response.headers.get('Content-Type') || response.headers.get('content-type');
@@ -155,7 +151,7 @@ const downloadWithBlobUtil = async (
 
     return filePath;
   } else {
-    throw httpError(statusCode);
+    throw new Error(`Failed to download PDF. Status code: ${statusCode}`);
   }
 };
 
@@ -164,14 +160,8 @@ const downloadWithBlobUtil = async (
  * Includes authentication headers for authenticated endpoints
  * Implements retry logic for HTTP/2 stream errors
  * On Android, falls back to fetch API if ReactNativeBlobUtil fails with HTTP/2 errors
- * Given `customHeaders`, sends those instead of the cookie-bearing set
  */
-export const downloadPDF = async (
-  url: string,
-  filename: string,
-  maxRetries: number = 3,
-  customHeaders?: Record<string, string>,
-): Promise<string> => {
+export const downloadPDF = async (url: string, filename: string, maxRetries: number = 3): Promise<string> => {
   const { dirs } = ReactNativeBlobUtil.fs;
   // Use CacheDir on Android for better compatibility with FileProvider and sharing
   const downloadDir = Platform.OS === 'ios' ? dirs.DocumentDir : dirs.CacheDir;
@@ -181,16 +171,16 @@ export const downloadPDF = async (
   const authCookie = useAuthStore.getState().authCookie;
 
   // Build headers with authentication
-  const headers: Record<string, string> = customHeaders ?? {
+  const headers: Record<string, string> = {
     Accept: 'application/pdf,*/*',
     'Cache-Control': 'no-cache',
     'User-Agent':
       'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
   };
 
-  if (!customHeaders && authCookie) {
+  if (authCookie) {
     headers['Cookie'] = authCookie;
-  } else if (!customHeaders) {
+  } else {
     console.warn('[PDF Download] No auth cookie found - request may fail');
   }
 

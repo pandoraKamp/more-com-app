@@ -4,14 +4,7 @@ import FastImage from 'react-native-fast-image';
 import { View, TouchableOpacity, StyleSheet, Platform, Linking } from 'react-native';
 
 import useIsSamsungDevice from '../../hooks/useIsSamsungDevice';
-import {
-  addSharedPassToAppleWallet,
-  addSharedPassToGooglePay,
-  addToAppleWallet,
-  addToGooglePay,
-  addToSamsungWallet,
-} from '@utils/walletPasses';
-import { useSharedOrder } from './SharedOrderContext';
+import { addToAppleWallet, addToGooglePay, addToSamsungWallet } from '@utils/walletPasses';
 
 import AnimatedSpinner from '@components/spinners/AnimatedSpinner';
 
@@ -43,7 +36,6 @@ const WalletButtons: React.FC<WalletButtonsProps> = ({
   govCode,
 }) => {
   const t = useT();
-  const shared = useSharedOrder();
   const isSamsungDevice = useIsSamsungDevice();
   const [isLoading, setIsLoading] = useState(false);
   const [isSamsungLoading, setIsSamsungLoading] = useState(false);
@@ -60,9 +52,7 @@ const WalletButtons: React.FC<WalletButtonsProps> = ({
   const handleAppleWallet = async () => {
     setIsLoading(true);
     try {
-      await (shared
-        ? addSharedPassToAppleWallet(t, shared.shareId, String(ticketId))
-        : addToAppleWallet(t, contentId, ticketId));
+      await addToAppleWallet(t, contentId, ticketId);
       // Success - pass was added
     } finally {
       setIsLoading(false);
@@ -72,9 +62,7 @@ const WalletButtons: React.FC<WalletButtonsProps> = ({
   const handleGooglePay = async () => {
     setIsLoading(true);
     try {
-      await (shared
-        ? addSharedPassToGooglePay(shared.shareId, String(ticketId))
-        : addToGooglePay(contentId, ticketId));
+      await addToGooglePay(contentId, ticketId);
       // Success - Google Pay app opened
     } finally {
       setIsLoading(false);
@@ -145,7 +133,7 @@ const WalletButtons: React.FC<WalletButtonsProps> = ({
   if (Platform.OS === 'android') {
     return (
       <>
-        {isSamsungDevice && !shared ? (
+        {isSamsungDevice ? (
           <>
             <TouchableOpacity
               onPress={handleSamsungPay}

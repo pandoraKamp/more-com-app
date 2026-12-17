@@ -7,7 +7,6 @@ const {
   RESERVATION_ROUTES,
 } = require('../constants/routes');
 const { getLinkOrderState } = require('./linkOrderDeepLink');
-const { getShareInviteState } = require('./shareInviteDeepLink');
 const { getInitialURLWithTimeout } = require('./initialUrl');
 
 /**
@@ -75,10 +74,6 @@ export const linking = {
     const linkOrderState = getLinkOrderState(path);
     if (linkOrderState) {
       return linkOrderState;
-    }
-    const shareInviteState = getShareInviteState(path);
-    if (shareInviteState) {
-      return shareInviteState;
     }
 
     // Handle order-details deep links: search/event/order-details/{contentId}
@@ -693,7 +688,6 @@ export const linking = {
         screens: {
           HomeStack: {
             path: 'home',
-            initialRouteName: 'Home',
             screens: {
               Home: '',
             },

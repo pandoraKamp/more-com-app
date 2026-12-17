@@ -98,7 +98,6 @@ export interface OrderTicket {
   govShowBarcode: boolean;
   govTicketType: GovTicketType;
   publicCode: string;
-  holderDetailsMissing: boolean; // true while the ticket's holder details are still to be filled in after purchase
   isDeliveryAllowed: boolean;
   allowCancel: boolean;
   cancellationPolicy: number;

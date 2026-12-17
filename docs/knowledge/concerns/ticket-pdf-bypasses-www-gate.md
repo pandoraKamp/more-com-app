@@ -1,6 +1,0 @@
-# Ticket pdf bypasses www gate
-> The app downloads ticket PDFs straight from the Travel site's `theater-ticket.ashx` (`getTicketPdfUrl`, `src/utils/pdfHe
-
-## App ticket PDFs call theater-ticket.ashx directly and skip the www download gate
-<!-- meta: status=current confidence=verified scope=order-details last-verified=2026-11-22 -->
-The app downloads ticket PDFs straight from the Travel site's `theater-ticket.ashx` (`getTicketPdfUrl`, `src/utils/pdfHelpers.ts:399-404`, called by `downloadAndShareTickets`/`downloadAndSaveTickets` from `src/screens/OrderDetails/ExportTickets.tsx`). www's server-side delivery checks (delayed delivery, and the holder-after-purchase pending check `TicketHolderService.GetIncompleteTicketIds`) live in Ticketing.Web `App_Code/VBCode/Controllers/Services/InvoiceService.vb:213-228` behind `_api/invoice/download`, which only then redirects to `theater-ticket.ashx`. The app's path skips those checks, so any ticket the app must withhold has to be filtered on the client (ExportTickets' ticket list and its whole-order `exportAll` URL). Anyone holding the order GUID can call the handler directly. On 2026-11-22 the user chose a client-side gate for the holder-after-purchase feature and to raise handler hardening as a separate Ticketing.Web/Travel item (`docs/plans/PLAN-ticket-holder-after-purchase.md`).

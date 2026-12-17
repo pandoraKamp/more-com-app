@@ -1,7 +1,5 @@
 import { MutableRefObject, useEffect, useRef } from 'react';
-import { useOrdersStore } from '@store';
 import { ORDER_STATUS } from '../../../constants/orderDetails';
-import { hasHolderPending } from '../helpers/holderPending';
 import { OrderDetails, OrderProduct, OrderStatusInfo, OrderTicket } from '../../../types/orderDetails';
 
 interface MutationState {
@@ -149,8 +147,6 @@ export const useOrderPolling = ({
       if (!pollingIntervalRef.current) {
         hasStartedPollingRef.current = true;
         pollingIntervalRef.current = setInterval(() => {
-          // A blurred owner screen must not write the store while the recipient view owns it (D8)
-          if (useOrdersStore.getState().contentId !== contentId) return;
           didPollRef.current = true;
           orderStatusMutation.mutate();
           // Refetch tickets for delayed delivery orders to detect when isDeliveryAllowed becomes true
@@ -165,8 +161,6 @@ export const useOrderPolling = ({
         clearInterval(pollingIntervalRef.current);
         pollingIntervalRef.current = null;
       }
-
-      if (useOrdersStore.getState().contentId !== contentId) return;
 
       // Only refetch if we actually polled AND haven't refetched yet
       // This matches website's behavior: only refetch when didPoll is true (lines 286-326)
@@ -232,7 +226,7 @@ export const useOrderPolling = ({
   const isCompleted = orderDetails?.status === ORDER_STATUS.COMPLETED;
   const hasAllTicketsCancelled = orderTickets?.every((ticket) => ticket.status === ORDER_STATUS.CANCELLED);
   const showGovBanner = !isLoading && hasGovWallet;
-  const showStreamingBanner = !isLoading && isStreaming && !isCancelled && !isPending && !isUnpaidServiceFee && !hasHolderPending(orderTickets);
+  const showStreamingBanner = !isLoading && isStreaming && !isCancelled && !isPending && !isUnpaidServiceFee;
   const showServiceFeeWarning = !isLoading && isUnpaidServiceFee;
   const showPendingWarning = !isLoading && isPending;
   const showDelayedTicketBanner = hasDelayedTicketDelivery && !isCancelled && !isPending;

@@ -8,7 +8,6 @@ import {
   BottomSheetBackdropProps,
 } from '@gorhom/bottom-sheet';
 import type { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import Spacer from '@components/Spacer';
 import { Theme } from '@theme';
@@ -16,15 +15,6 @@ import { Theme } from '@theme';
 export type BottomSheetRef = {
   show: () => void;
   hide: () => void;
-};
-
-// Space under a sheet's last control: above the iOS home indicator, and on Android before the inset below.
-const SHEET_BOTTOM_PADDING = Platform.OS === 'ios' ? 48 : 32;
-
-/** The Android navigation bar's height: the app draws edge to edge, so a sheet adds it under its last control. */
-export const useSheetBottomInset = (): number => {
-  const { bottom } = useSafeAreaInsets();
-  return Platform.OS === 'android' ? bottom : 0;
 };
 
 type BottomSheetProps = {
@@ -82,8 +72,6 @@ const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>((props, ref) =>
   const canClose = gestureEnabled && closable !== false;
   const { height: screenHeight } = useWindowDimensions();
   const maxHeight = screenHeight - 64;
-  const bottomInset = useSheetBottomInset();
-  const bottomPadding = { paddingBottom: SHEET_BOTTOM_PADDING + bottomInset };
   const [scrollEnabled, setScrollEnabled] = useState(false);
 
   const renderBackdrop = useCallback(
@@ -125,17 +113,12 @@ const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>((props, ref) =>
         // Title is placed as the first item with stickyHeaderIndices to keep it pinned.
         <BottomSheetScrollView
           scrollEnabled={scrollEnabled}
-          onContentSizeChange={(_w, h) => setScrollEnabled(h > maxHeight)}
-          contentContainerStyle={StyleSheet.flatten([
-            styles.container,
-            styles.containerScrollable,
-            isCentered && styles.containerCentered,
-            bottomPadding,
-          ])}
+          onContentSizeChange={(_w, h) => setScrollEnabled(h > screenHeight)}
+          contentContainerStyle={[styles.container, styles.containerScrollable, isCentered && styles.containerCentered]}
           bounces={false}
-          stickyHeaderIndices={title || stickyHeader ? [0] : undefined}
+          stickyHeaderIndices={(title || stickyHeader) ? [0] : undefined}
         >
-          {title || stickyHeader ? (
+          {(title || stickyHeader) ? (
             <View style={styles.stickyTitle}>
               {title ? <Text style={[styles.title, isCentered && styles.titleCenter]}>{title}</Text> : null}
               {stickyHeader ?? null}
@@ -150,9 +133,7 @@ const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>((props, ref) =>
           {children}
         </BottomSheetScrollView>
       ) : (
-        <BottomSheetView
-          style={StyleSheet.flatten([styles.container, isCentered && styles.containerCentered, bottomPadding])}
-        >
+        <BottomSheetView style={[styles.container, isCentered && styles.containerCentered]}>
           {hasTopElement ? (
             <>
               {icon ?? <Image source={image!} resizeMode="contain" style={{ width: imageSize, height: imageSize }} />}
@@ -171,6 +152,7 @@ const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 16,
     paddingTop: 24,
+    paddingBottom: Platform.OS === 'ios' ? 48 : 32,
   },
   containerCentered: {
     alignItems: 'center',

@@ -11,8 +11,6 @@ const REMOTE_CONFIG_DEFAULTS = {
   in_app_review_enabled_android: true,
   in_app_review_delay_ms: 4000,
   in_app_review_comment_enabled: false,
-  // Share tickets feature; read through isShareTicketsEnabled() in helpers/shareTicketsFlag.ts
-  share_tickets_enabled: true,
   // Vodafone 1+1 banner on the home video carousel
   vodafone_banner_enabled: true,
   // Allwyn «Νιώθω» banner on Home, above Popular. Off until it is enabled in the console

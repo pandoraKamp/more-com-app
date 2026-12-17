@@ -16,8 +16,6 @@ export type EntertainmentOrder = {
   date: Date;
   venue: string;
   isSeasonTicket: boolean;
-  isShared: boolean;
-  sharedBy: string;
   orderHistoryPath: string;
 };
 
@@ -58,8 +56,6 @@ export type EntertainmentOrderDTO = {
   featuredImage: string;
   isSeasonTicket: boolean;
   dateCreated: string;
-  isShared?: boolean;
-  sharedBy?: string;
 };
 
 export type FerryOrderDTO = {

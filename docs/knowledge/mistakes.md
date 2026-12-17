@@ -24,9 +24,9 @@ state: undefined on a deep-link-mounted stack re-initialises to params.screen.
 Moved to → knowledge:mistakes/nested-navigator-undefined-state.md.
 
 ## Tab press resets confound probes
-<!-- meta: status=current confidence=verified scope=tab-press-resets-confound-probes last-verified=2026-11-24 -->
+<!-- meta: status=current confidence=verified scope=tab-press-resets-confound-probes last-verified=2026-11-05 -->
 Profile, Orders and Search tabPress listeners reset their stacks; probe history through Favourites or JS logs.
-2 sections; last added 2026-11-24.
+1 sections; last added 2026-11-05.
 Moved to → knowledge:mistakes/tab-press-resets-confound-probes.md.
 
 ## White screen diagnosis
@@ -34,33 +34,3 @@ Moved to → knowledge:mistakes/tab-press-resets-confound-probes.md.
 **What happened.** `docs/plans/PLAN-fix-offline-cold-start.md` blamed Android's offline white screen only on the Lottie 
 1 sections; last added 2026-11-13.
 Moved to → knowledge:mistakes/white-screen-diagnosis.md.
-
-## Git merge of knowledge files
-<!-- meta: status=current confidence=verified scope=git-merge-knowledge-files last-verified=2026-11-24 -->
-Merging `feature/share_ticket` into `release/1.6.0` (2026-11-24) left conflict markers in `docs/knowledge/concerns.md`, 
-1 sections; last added 2026-11-24.
-Moved to → knowledge:mistakes/git-merge-knowledge-files.md.
-
-## Server behaviour graded as defect
-<!-- meta: status=current confidence=verified scope=server-behaviour-graded-as-defect last-verified=2026-11-25 -->
-On the 2026-11-25 preview device run the main agent reported two server behaviours as defects: the idempotent re-accept 
-1 sections; last added 2026-11-25.
-Moved to → knowledge:mistakes/server-behaviour-graded-as-defect.md.
-
-## Plan baseline miscount
-<!-- meta: status=current confidence=verified scope=plan-baseline-miscount last-verified=2026-11-26 -->
-Record lint baselines as one command over HEAD text at the real path, with the findings listed
-1 sections; last added 2026-11-26.
-Moved to → knowledge:mistakes/plan-baseline-miscount.md.
-
-## Sibling plan acceptance
-<!-- meta: status=current confidence=verified scope=sibling-plan-acceptance last-verified=2026-11-30 -->
-A new plan must grep sibling plans acceptance lines over every file it writes.
-1 sections; last added 2026-11-30.
-Moved to → knowledge:mistakes/sibling-plan-acceptance.md.
-
-## Device tap coordinates
-<!-- meta: status=current confidence=verified scope=device-tap-coordinates last-verified=2026-12-02 -->
-Reused screen coordinates on adb device runs hit the wrong control; tap only nodes from the current dump.
-1 sections; last added 2026-12-02.
-Moved to → knowledge:mistakes/device-tap-coordinates.md.

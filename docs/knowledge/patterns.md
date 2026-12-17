@@ -22,8 +22,8 @@ Catch blocks across `src/api/*.ts` call `logEvent(<event>_failed, formatApiError
 `src/api/authInterceptor.ts` (axios global interceptors, iOS + Android-non-native paths) and `src/api/httpClient.ts` (Android native-OkHttp wrapper, falls back to axios) each independently reimplement: a `failedQueue` array + `processQueue`, an `isTokenExpired` 1-minute-buffer check, and a refresh-then-retry-with-queued-requests flow — `src/api/authInterceptor.ts:5-29,117-245` vs `src/api/httpClient.ts:53-196`. Both funnel through the same singleton `tokenRefreshManager.ts` (`isCurrentlyRefreshing`/`waitForRefresh`/`setRefreshPromise`, `src/api/tokenRefreshManager.ts:1-28`) to avoid concurrent refreshes across the two code paths, but the queue/retry logic itself is copy-pasted, not shared (→ knowledge:architecture.md#httpclientts-and-authinterceptorts-independently-re-implement-the-same-token-refresh401-logic-on-the-same-global-axios-instance).
 
 ## Session cookie (www.more.com) is re-established independently of the bearer-token refresh, keyed by URL shape
-<!-- meta: status=current confidence=verified scope=auth last-verified=2026-11-23 -->
-Many `www.more.com/_api/*` endpoints accept a cookie session; when that session expires the backend returns HTTP 200 with an HTML login page instead of a 401, detected by `isHtmlLoginPage` sniffing `content-type`/`<!DOCTYPE` (`src/api/authInterceptor.ts:110-115`) and re-established by re-calling `getUserCookie` from `src/api/auth.ts:92-125` then retrying the original request (`src/api/authInterceptor.ts:130-149`, mirrored for the native client at `src/api/httpClient.ts:97-114`). Bearer injection is NOT skipped for `www.more.com`: `httpClient` attaches `Authorization: Bearer` to every call whose URL lacks `/token-signin` and `/oauth/` (GET, PUT, DELETE always; POST unless `skipAuth`, `src/api/httpClient.ts:211,246-252,296,337`). The axios request interceptor's skip list is `/token-signin`, `/oauth/`, `/_api/follow` and `config.baseURL?.includes('www.more.com')` (`src/api/authInterceptor.ts:43-47`), and the last test is dead because no caller sets a `baseURL`. Corrected 2026-11-23; the earlier text said `www.more.com` was excluded from bearer injection.
+<!-- meta: status=current confidence=verified scope=auth last-verified=2026-09-18 -->
+Requests to `www.more.com/_api/*` use a cookie session, not the Bearer token; when that session expires the backend returns HTTP 200 with an HTML login page instead of a 401, detected by `isHtmlLoginPage` sniffing `content-type`/`<!DOCTYPE` (`src/api/authInterceptor.ts:110-115`) and re-established by re-calling `getUserCookie` from `src/api/auth.ts:92-125` then retrying the original request (`src/api/authInterceptor.ts:130-149`, mirrored for the native client at `src/api/httpClient.ts:97-114`). URL routing between the two auth modes is string-matched: `/token-signin`, `/oauth/`, `/_api/follow`, and `www.more.com` are all explicitly excluded from bearer-token injection (`src/api/authInterceptor.ts:43-50`).
 
 ## Zustand stores use MMKV persist with a literal placeholder encryption key across the whole app
 <!-- meta: status=current confidence=verified scope=state-management last-verified=2026-09-18 -->
@@ -68,39 +68,3 @@ Moved to → knowledge:patterns/link-order-screen-in-search-stack.md.
 useLeaveToHomeTab + buildLeaveToHomeState close a screen and land on Home without remounting MainNavigator.
 1 sections; last added 2026-11-05.
 Moved to → knowledge:patterns/leave-to-home-tab.md.
-
-## Ticket holder after purchase
-<!-- meta: status=current confidence=verified scope=ticket-holder-after-purchase last-verified=2026-12-03 -->
-A ticket is pending only when the server sends `holderDetailsMissing === true` (`isHolderPending`, `src/screens/OrderDet
-4 sections; last added 2026-12-03.
-Moved to → knowledge:patterns/ticket-holder-after-purchase.md.
-
-## Share tickets client and token
-<!-- meta: status=current confidence=verified scope=share-tickets-client last-verified=2026-11-23 -->
-The share client calls axios directly (no httpClient) and the invite token lives in memory only.
-2 sections; last added 2026-11-23.
-Moved to → knowledge:patterns/share-tickets-client.md.
-
-## Tab-level reset
-<!-- meta: status=current confidence=verified scope=tab-level-reset last-verified=2026-11-24 -->
-resetOrdersTab: navigate to the tab, then reset with the spread tab state (stale: false), so warm deep links do not replay.
-1 sections; last added 2026-11-24.
-Moved to → knowledge:patterns/tab-level-reset.md.
-
-## Design source precedence: prototype vs Figma and plans
-<!-- meta: status=current confidence=verified scope=design-source-precedence last-verified=2026-12-03 -->
-Owner rulings on where the HTML prototype overrides Figma or plan decisions for share tickets and ticket holder UI.
-11 sections; last added 2026-12-03.
-Moved to → knowledge:patterns/design-source-precedence.md.
-
-## Sheet bottom inset
-<!-- meta: status=current confidence=verified scope=sheet-bottom-inset last-verified=2026-11-26 -->
-useSheetBottomInset: designed padding plus the Android inset under every sheet; caps subtract it
-1 sections; last added 2026-11-26.
-Moved to → knowledge:patterns/sheet-bottom-inset.md.
-
-## Ticket card label and carousel start
-<!-- meta: status=current confidence=verified scope=ticket-card-label-and-carousel-start last-verified=2026-11-27 -->
-getTicketLabel and TICKET_LABEL_COLORS drive pill and border; ItemCarousel opens on a start index read once, one page per cell.
-2 sections; last added 2026-11-27.
-Moved to → knowledge:patterns/ticket-card-label-and-carousel-start.md.

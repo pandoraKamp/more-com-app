@@ -11,42 +11,30 @@ import {
   downloadAndSaveTickets,
   downloadAndSaveProducts,
 } from '@utils/pdfHelpers';
-import { downloadAndSaveSharedTickets, downloadAndShareSharedTickets } from '@utils/sharedTicketFiles';
 
 import Spacer from '@components/Spacer';
-import { useSheetBottomInset } from '@components/BottomSheet';
 import { PrimaryButton } from '@components/buttons';
 import ShareTicketCard from './ShareTicketCard';
 import SecondaryButton from '@components/buttons/SecondaryButton';
 
 import { Theme } from '@theme';
 import { ORDER_STATUS } from '../../constants/orderDetails';
-import { hasHolderPending, isHolderPending } from './helpers/holderPending';
 import { OrderDetailsToastTypes } from '../../constants/toast';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
-interface ExportTicketsProps {
+const ExportTickets = ({
+  mode,
+  title,
+  onClose,
+}: {
   mode: 'tickets' | 'products';
   title: string;
   onClose: () => void;
-  // A recipient's shared order: tickets export through the share id (D9)
-  shareId?: string;
-}
-
-// Never reads the order's contentId or base URL: the share id alone addresses the PDF.
-const exportSharedTickets = (shareId: string, action: 'share' | 'download', selected: Number[]) => {
-  const ticketIds = selected.map(String);
-  return action === 'share'
-    ? downloadAndShareSharedTickets(shareId, ticketIds)
-    : downloadAndSaveSharedTickets(shareId, ticketIds);
-};
-
-const ExportTickets = ({ mode, title, onClose, shareId }: ExportTicketsProps) => {
+}) => {
   const t = useT();
   const { height: screenHeight } = useWindowDimensions();
-  const bottomInset = useSheetBottomInset();
-  // Bottom sheet caps content at 90% of the screen, minus its 24px top padding and the navigation bar inset under it
-  const maxContainerHeight = screenHeight * 0.9 - 24 - bottomInset;
+  // Bottom sheet caps content at 90% of the screen, minus its 24px top padding
+  const maxContainerHeight = screenHeight * 0.9 - 24;
   const tickets = useOrdersStore()?.orderTickets ?? [];
   const products = useOrdersStore()?.orderProducts ?? [];
   const orderDetails = useOrdersStore()?.orderDetails;
@@ -55,7 +43,7 @@ const ExportTickets = ({ mode, title, onClose, shareId }: ExportTicketsProps) =>
   const [isDownloadLoading, setIsDownloadLoading] = useState(false);
   const itemsToDisplay =
     mode === 'tickets'
-      ? tickets.filter((ticket) => ticket.status !== ORDER_STATUS.CANCELLED && !isHolderPending(ticket))
+      ? tickets.filter((ticket) => ticket.status !== ORDER_STATUS.CANCELLED)
       : products.filter((product) => product.status !== ORDER_STATUS.CANCELLED);
 
   const handleTicketPress = (ticketId: Number | 'all') => {
@@ -81,41 +69,34 @@ const ExportTickets = ({ mode, title, onClose, shareId }: ExportTicketsProps) =>
     setIsDownloadLoading(action === 'download');
 
     try {
-      let wasSuccessful: boolean;
-      // Both paths export only itemsToDisplay, which leaves out holder-locked tickets (D16).
-      if (shareId) {
-        wasSuccessful = await exportSharedTickets(shareId, action, selectedTickets);
-      } else {
-        const contentId = mode === 'tickets' ? tickets[0]?.contentId : products[0]?.contentId;
-        const baseUrl = mode === 'tickets' ? orderDetails.travelBaseUrl : orderDetails.tellerBaseUrl;
-        const selectedIds = selectedTickets.join();
-        // A pending order never requests the whole-order ticket PDF; products keep theirs.
-        const exportAll =
-          selectedTickets.length === itemsToDisplay.length && (mode !== 'tickets' || !hasHolderPending(tickets));
+      const contentId = mode === 'tickets' ? tickets[0]?.contentId : products[0]?.contentId;
+      const baseUrl = mode === 'tickets' ? orderDetails.travelBaseUrl : orderDetails.tellerBaseUrl;
+      const selectedIds = selectedTickets.join();
+      const exportAll = selectedTickets.length === itemsToDisplay.length;
 
-        const exportFn =
-          action === 'share'
-            ? mode === 'tickets'
-              ? downloadAndShareTickets
-              : downloadAndShareProducts
-            : mode === 'tickets'
-            ? downloadAndSaveTickets
-            : downloadAndSaveProducts;
+      const exportFn =
+        action === 'share'
+          ? mode === 'tickets'
+            ? downloadAndShareTickets
+            : downloadAndShareProducts
+          : mode === 'tickets'
+          ? downloadAndSaveTickets
+          : downloadAndSaveProducts;
 
-        wasSuccessful = await exportFn(contentId, baseUrl, selectedIds, exportAll);
-      }
+      const wasSuccessful = await exportFn(contentId, baseUrl, selectedIds, exportAll);
 
       setIsShareLoading(false);
       setIsDownloadLoading(false);
       onClose();
       if (wasSuccessful) {
-        // Tickets offer Download alone on both platforms (iOS through the share sheet), so their toast says saved
         const toastLabel =
-          mode === 'tickets'
+          action === 'share'
+            ? mode === 'tickets'
+              ? t('Tickets shared successfully')
+              : t('Products shared successfully')
+            : mode === 'tickets'
             ? t('Tickets saved successfully')
-            : action === 'download'
-            ? t('Products saved successfully')
-            : t('Products shared successfully');
+            : t('Products saved successfully');
         Toast.show({
           ...OrderDetailsToastTypes[TOAST_TYPES.SUCCESS],
           text1: toastLabel,
@@ -165,20 +146,11 @@ const ExportTickets = ({ mode, title, onClose, shareId }: ExportTicketsProps) =>
       </ScrollView>
       <View style={styles.buttonContainer}>
         {Platform.OS === 'ios' ? (
-          // iOS saves through the share sheet, so its one button reads Download for tickets
           <PrimaryButton
-            primaryLabel={mode === 'tickets' ? t('Download') : t('Share')}
+            primaryLabel={t('Share')}
             onPress={() => handleExport('share')}
             isDisabled={selectedTickets.length === 0 || isShareLoading}
             isLoading={isShareLoading}
-          />
-        ) : mode === 'tickets' ? (
-          // Android saves tickets straight to the device: Download is their only button
-          <PrimaryButton
-            primaryLabel={t('Download')}
-            onPress={() => handleExport('download')}
-            isDisabled={selectedTickets.length === 0 || isDownloadLoading}
-            isLoading={isDownloadLoading}
           />
         ) : (
           <>

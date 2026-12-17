@@ -68,61 +68,50 @@ function formatDateForApi(value: string): string {
   return value.replace(/\//g, '-');
 }
 
-/**
- * Turns one ticket's form values into the attributes the server expects: drops null, '' and false values
- * and the `_prefix` keys, sends a Phone as `+<prefix> <digits>` (default prefix 30), filters names and
- * turns date slashes into dashes.
- */
-export function toTicketPersonAttributes(
-  fields: TicketPersonFormField[],
-  data: Record<string, string | boolean | null | undefined>,
-): { attributeId: string; dynamicValue: string }[] {
-  const nameAttributeIds = new Set(
-    fields
-      .filter((f) => f.ticketPersonMap !== null && NAME_MAPS.has(f.ticketPersonMap))
-      .map((f) => f.dynamicAttributeId),
-  );
-
-  const dateAttributeIds = new Set(
-    fields
-      .filter((f) => f.dataTypeCode === 3)
-      .map((f) => f.dynamicAttributeId),
-  );
-
-  const phoneAttributeIds = new Set(
-    fields
-      .filter((f) => f.ticketPersonMap === 'Phone')
-      .map((f) => f.dynamicAttributeId),
-  );
-
-  return Object.entries(data)
-    .filter(([, value]) => value !== null && value !== '' && value !== false)
-    .filter(([attributeId]) => !attributeId.endsWith('_prefix'))
-    .map(([attributeId, dynamicValue]) => {
-      let strVal = String(dynamicValue);
-      const prefix = phoneAttributeIds.has(attributeId)
-        ? (data[`${attributeId}_prefix`] as string | undefined) || '30'
-        : undefined;
-      if (prefix) {
-        strVal = `+${prefix} ${strVal}`;
-      } else if (nameAttributeIds.has(attributeId)) {
-        strVal = filterNameInput(strVal);
-      } else if (dateAttributeIds.has(attributeId)) {
-        strVal = formatDateForApi(strVal);
-      }
-      return { attributeId, dynamicValue: strVal };
-    });
-}
-
 function getTicketPersons(
   tickets: ReservationTicket[],
   ticketPersonData: Record<string, Record<string, string | boolean>>,
   ticketPersonFormFields: TicketPersonFormField[],
 ) {
+  const nameAttributeIds = new Set(
+    ticketPersonFormFields
+      .filter((f) => f.ticketPersonMap !== null && NAME_MAPS.has(f.ticketPersonMap))
+      .map((f) => f.dynamicAttributeId),
+  );
+
+  const dateAttributeIds = new Set(
+    ticketPersonFormFields
+      .filter((f) => f.dataTypeCode === 3)
+      .map((f) => f.dynamicAttributeId),
+  );
+
+  const phoneAttributeIds = new Set(
+    ticketPersonFormFields
+      .filter((f) => f.ticketPersonMap === 'Phone')
+      .map((f) => f.dynamicAttributeId),
+  );
+
   return tickets.map((ticket) => {
-    const attributes = toTicketPersonAttributes(ticketPersonFormFields, ticketPersonData[ticket.id] ?? {}).map(
-      (attribute) => ({ ticketId: ticket.id, ...attribute }),
-    );
+    const data = ticketPersonData[ticket.id] ?? {};
+    const entries = Object.entries(data).filter(([, value]) => value !== null && value !== '' && value !== false);
+
+    const attributes = entries
+      .filter(([attributeId]) => !attributeId.endsWith('_prefix'))
+      .map(([attributeId, dynamicValue]) => {
+        let strVal = String(dynamicValue);
+        const prefix = phoneAttributeIds.has(attributeId)
+          ? (data[`${attributeId}_prefix`] as string | undefined) || '30'
+          : undefined;
+        if (prefix) {
+          strVal = `+${prefix} ${strVal}`;
+        } else if (nameAttributeIds.has(attributeId)) {
+          strVal = filterNameInput(strVal);
+        } else if (dateAttributeIds.has(attributeId)) {
+          strVal = formatDateForApi(strVal);
+        }
+        return { ticketId: ticket.id, attributeId, dynamicValue: strVal };
+      });
+
     return { ticketId: ticket.id, seatId: ticket.seat?.id, attributes };
   });
 }

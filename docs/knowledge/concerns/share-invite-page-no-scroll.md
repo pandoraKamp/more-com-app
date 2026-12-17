@@ -1,6 +1,0 @@
-# Share invite page no scroll
-> Since batch 5 (`docs/plans/PLAN-preview-fixes-5-accept-screen.md`, I2) the share-invite accept page (`InvitePage`, `src/
-
-## The share-invite accept page has no scroll, so short screens may hide its buttons
-<!-- meta: status=current confidence=inferred scope=share-tickets last-verified=2026-11-30 -->
-Since batch 5 (`docs/plans/PLAN-preview-fixes-5-accept-screen.md`, I2) the share-invite accept page (`InvitePage`, `src/screens/ShareInvite/ShareInviteScreen.tsx`) is anchored to the top with `paddingTop: top + PAGE_TOP` (153dp) and an 84dp picture, and it has no `ScrollView`, as the owner approved ("No scroll"). Its content is roughly 640dp plus the safe-area insets: 153 + 84 + 8 + title + 8 + a 2-3 line subtitle + 24 + the card (about 145) + 27 + 48 + 16 + 48 (sum by the batch 5 code review). On the Samsung `RFGL517Q14Y` (about 832dp tall) "Back to homepage" ends at y 1873 of 2205, so it fits. On a 360×640dp Android phone, an iPhone SE or a large font scale, "Accept" or "Back to homepage" may fall off-screen with no way to reach it. Not checked: probe with `adb shell wm size 720x1280` plus `wm density 320` (360×640dp), or font scale 1.3, then force-stop and relaunch (→ knowledge:concerns/preview-device-run-2026-11-25.md, density section) and read the buttons' bounds.

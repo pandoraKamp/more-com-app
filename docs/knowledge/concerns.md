@@ -46,12 +46,12 @@ All four build configs sign with `ios/More/More.entitlements`, which hardcodes `
 `src/utils/orderDetailsHelpers.ts:268` sets `const apiKey = 'YOUR_GOOGLE_MAPS_API_KEY'; // TODO: Add to environment config`. Whatever consumes it is broken or silently degraded in production; it should read `Config.GOOGLE_MAPS_API_KEY_IOS/ANDROID`, which already exist in `.env` (and need adding to `src/types/react-native-config.d.ts`).
 
 ## Test coverage is one smoke test and no hooks enforce lint or commit format
-<!-- meta: status=current confidence=verified scope=quality last-verified=2026-11-23 -->
-Tests live only in `__tests__/` (nine files at `4dd29485`: `App.test.tsx`, `InitializationWrapper.test.tsx`, `NoInternetScreen.test.tsx`, `leaveToHomeState.test.ts`, `linking.test.js`, `mapOrderDetails.test.ts`, `netinfoNativeInterface.test.ts`, `networkState.test.ts`, `useAppLifecycle.test.tsx`); `src/` has zero `*.test.*` files. `jest.config.js` is `preset: 'react-native'` with no native-module mocks, so each test mocks what it imports and `App.test.tsx` fails (→ knowledge:concerns.md#all-three-repo-gates-tsc-eslint-jest-are-red-at-head-264e9d80--scope-any-plans-gate-to-the-files-it-writes). `lefthook.yml` is the unmodified upstream example, so the declared `commitlint` config and `yarn lint` run only by hand. No CI configuration is in the repo. Corrected 2026-11-23: the earlier text called `App.test.tsx` the only test.
+<!-- meta: status=current confidence=verified scope=quality last-verified=2026-09-18 -->
+The only test is `__tests__/App.test.tsx` rendering `<App />`; `src/` has zero `*.test.*` files and `jest.config.js` declares no native-module mocks, so even the smoke test is unlikely to pass against Firebase/Intercom/MMKV imports. `lefthook.yml` is the unmodified upstream example, so the declared `commitlint` config and `yarn lint` run only by hand. No CI configuration is in the repo.
 
 ## Thirteen source files exceed the 400-line limit
-<!-- meta: status=current confidence=verified scope=size last-verified=2026-11-24 -->
-`src/screens/Profile/MyProfile/components/CountriesList/countriesData.ts` 1450 (data), `src/screens/Home/EventDetailsScreen.tsx` 1398, `src/api/mockData.ts` 1344, `src/screens/Search/ExploreScreen.tsx` 741, `src/hooks/useInitialize.ts` 695, `src/mappings/getEvents.ts` 567, `src/utils/pdfHelpers.ts` 500, `src/screens/Search/hooks/useVisibleEvents.ts` 500, `src/navigation/MainNavigator.tsx` 437, `src/screens/Search/RecentlySearched.tsx` 431, `src/screens/Orders/OrderHistory.tsx` 424, `src/helpers/performanceMonitoring.ts` 422, `src/screens/Home/HomeScreen.tsx` 403. `EventDetailsScreen.tsx` and `useInitialize.ts` are the riskiest to touch — logic-dense, not data.
+<!-- meta: status=current confidence=verified scope=size last-verified=2026-09-18 -->
+`src/screens/Profile/MyProfile/components/CountriesList/countriesData.ts` 1450 (data), `src/screens/Home/EventDetailsScreen.tsx` 1398, `src/api/mockData.ts` 1344, `src/screens/Search/ExploreScreen.tsx` 741, `src/hooks/useInitialize.ts` 695, `src/mappings/getEvents.ts` 567, `src/utils/pdfHelpers.ts` 500, `src/screens/Search/hooks/useVisibleEvents.ts` 500, `src/navigation/MainNavigator.tsx` 455, `src/screens/Search/RecentlySearched.tsx` 431, `src/screens/Orders/OrderHistory.tsx` 424, `src/helpers/performanceMonitoring.ts` 422, `src/screens/Home/HomeScreen.tsx` 403. `EventDetailsScreen.tsx` and `useInitialize.ts` are the riskiest to touch — logic-dense, not data.
 
 ## Suspicious or stale dependency declarations
 <!-- meta: status=current confidence=inferred scope=deps last-verified=2026-09-18 -->
@@ -148,14 +148,12 @@ The backend flag `isReleaseSeatAllowed` (plus `releaseSeatPolicy`, `releaseSeatP
 The "session expired → backend returns 200 + HTML login page → re-run `getUserCookie` → retry" recovery lives only in the global axios response interceptor (`isHtmlLoginPage` `src/api/authInterceptor.ts:110-115`, branch `:118-149`). On Android, `httpClient.get/post/put/delete` dispatches first to `NativeHttpClient` (`src/api/httpClient.ts:214-236,262-281,299-320,340-360`), whose Kotlin backend `HttpModule.kt` only raises on non-2xx status (`throwIfErrorStatus`, `android/app/src/main/java/com/more/morecom/HttpModule.kt:14-25`) and returns an HTML body to JS as ordinary `data` (`src/api/NativeHttpClient.ts:66-72,88-94,109-115,125-131`). So a cookie-consuming `www.more.com/_api/*` call on Android that hits an expired session gets HTML as its "result" with no re-fetch; axios interceptors only see Android traffic when the native call throws and the fallback runs. The only Android mitigation is the proactive re-fetch after a bearer refresh (`httpClient.ts:96-115`), which fires only when a bearer refresh actually occurs. Also asymmetric: the axios interceptor excludes `/_api/follow` from bearer injection (`authInterceptor.ts:46`) but `httpClient.ts` has no such exclusion (`:210,251,295,336`); harmless today because `favourites.ts` sets the same header itself. No test references `getUserCookie`, `authCookie`, or `CookieManager`.
 
 ## Ticket-holder Phone field: country code is never combined with the number, and the selected prefix leaks out as a synthetic `<attributeId>_prefix` attribute
-<!-- meta: status=superseded confidence=verified scope=reservation last-verified=2026-11-22 -->
-Resolved in `7beca67c` (2026-09-23): `getTicketPersons` (`src/screens/Reservation/reservationPayloadUtils.ts:71-117`) now drops every `<attributeId>_prefix` key (`:99`) and sends a Phone attribute as `+<prefix> <digits>`, with the prefix read from that key or defaulting to `30` when the dropdown was never touched (`:102-106`). The finalize payload therefore carries the dial code and no synthetic attribute. The UI side is unchanged: the digits live under `field.dynamicAttributeId` and the selection under `` `${field.dynamicAttributeId}_prefix` `` in the per-ticket map (`src/screens/Reservation/ReservationTicketInformation.tsx:237-242`). Whether the server wants the `+30 6912345678` form is still decided by www, not by this repo. The pre-fix description (bare digits, leaked `_prefix` attribute) was written on 2026-09-23 against `474df596` and was corrected in place on 2026-11-22.
+<!-- meta: status=current confidence=verified scope=reservation last-verified=2026-09-23 -->
+For a `ticketPersonMap === 'Phone'` field the number digits are stored under `field.dynamicAttributeId` and the country-code selection under a client-invented sibling key `` `${field.dynamicAttributeId}_prefix` `` in the same per-ticket map (`src/screens/Reservation/ReservationTicketInformation.tsx:226-235`, via `setTicketPersonField`, `src/store/useReservationStore.ts:139-145`); validation checks digits only (`src/screens/Reservation/ticketPersonUtils.ts:64-67`). `getTicketPersons` (`src/screens/Reservation/reservationPayloadUtils.ts:75-90`) then serialises every non-empty key of that map as `{ ticketId, attributeId, dynamicValue }` with no Phone or `_prefix` special-casing, so the finalize payload (`POST /_api/reservations/{id}/finalize`, `src/api/reservation.ts:30-40`) carries the Phone attribute as bare digits with no dial code, plus, whenever the user touched the dropdown, an extra attribute whose `attributeId` is `"<id>_prefix"` and which the server never issued. When the dropdown is left alone, `PhoneField` displays `+30` (`src/components/fields/PhoneField.tsx:59`) but no prefix key is ever written, so nothing about the country code is sent. Contrast the buyer contact phone, which is resolved into `mobile` + `mobileCountryCode` (ISO code) by `getMobileFields` (`reservationPayloadUtils.ts:23-39`), and the profile update, which stores `"30 6912345678"` (`src/screens/Reservation/ReservationPaymentMethods.tsx:104`). Whether the server expects the Phone `dynamicValue` to include the dial code is not decidable from this repo; `_prefix` has exactly two references in `src/`, both in `ReservationTicketInformation.tsx`, introduced in `474df596`.
 
 ## All three repo gates (tsc, eslint, jest) are red at HEAD 264e9d80 — scope any plan's gate to the files it writes
-<!-- meta: status=current confidence=verified scope=quality last-verified=2026-11-24 -->
+<!-- meta: status=current confidence=verified scope=quality last-verified=2026-09-25 -->
 Measured on `release/1.4` at `264e9d80` on 2026-09-25, from the repo root: `node_modules/.bin/tsc --noEmit -p tsconfig.json` exits 2 with 529 `error TS` lines (there is no `typecheck` script in `package.json`; e.g. `src/utils/TikTokEventsLogger.ts:17` cannot resolve `react-native-tiktok-business`); `yarn lint` (`eslint .`) exits 1 with 2290 problems (375 errors, 1915 warnings); `yarn test` exits 1 with "Test Suites: 1 failed, 1 total / Tests: 0 total" because `__tests__/App.test.tsx` imports `App.tsx`, whose `@react-native-community/netinfo` import has no jest mock (`jest.config.js` is `preset: 'react-native'` only). Consequences: a feature plan cannot use the whole-repo gates as its acceptance criteria — it must record per-file baselines for the files it modifies (tsc/eslint error counts must not rise, new files must be clean) and run jest only on tests that do not import `App.tsx`, asserting the number of tests that ran. Repairing the 529 type errors and the missing native-module jest mocks is a separate cleanup task owned by the app team, not by any feature ticket. Per-file tsc baseline for files EVP-13207 touches: `src/screens/OrderDetails/OrderDetailsScreen.tsx` 3, `src/store/useUserStore.ts` 2, `src/helpers/deeplinkHelpers.ts` 2, `src/hooks/useRemoteConfig.ts` 0, `src/components/BottomSheet.tsx` 0, `src/screens/OrderDetails/hooks/useInAppReview.ts` 0.
-
-Corrected 2026-11-24 (measured at `fc4100b0`, `release/1.6.0`): `npx jest --ci` fails only `__tests__/App.test.tsx`, and 19 suites with 108 tests pass. The first failure is now a `SyntaxError` on `react-native-config`'s `import` (`App.tsx:4`, which loads before the netinfo import at `App.tsx:9`), an ES module the preset does not transform (→ knowledge:concerns/jest-untransformed-esm-native-modules.md). `tsc` reports 514 errors and `eslint .` 375 errors with 1923 warnings. The owner statement above covers the type errors and the jest mocks only; it names no owner for lint or Prettier problems.
 
 ## Linking js oversize
 <!-- meta: status=current confidence=verified scope=linking-js-oversize last-verified=2026-11-02 -->
@@ -182,9 +180,9 @@ Observed on a Samsung SM-A165F (Android 16), debug build served by Metro, 2026-1
 Moved to → knowledge:concerns/signed-in-cold-start-drops-deep-links.md.
 
 ## Web well known deeplink files
-<!-- meta: status=current confidence=verified scope=web-well-known-deeplink-files last-verified=2026-12-02 -->
+<!-- meta: status=current confidence=verified scope=web-well-known-deeplink-files last-verified=2026-11-05 -->
 iOS AASA now includes link-order (2026-11-05) but not order-details; bare more.com and preview.more.com fail verification. Web team owns both files.
-3 sections; last added 2026-12-02.
+1 sections; last added 2026-11-05.
 Moved to → knowledge:concerns/web-well-known-deeplink-files.md.
 
 ## Android push cold start link unverified
@@ -200,9 +198,9 @@ The react-native jest preset Linking methods are shared jest.fns: spyOn returns 
 Moved to → knowledge:concerns/jest-preset-linking-mocks.md.
 
 ## yarn tx-push needs a secret that is in no file, and may not expand on Windows
-<!-- meta: status=current confidence=verified scope=transifex-push-credentials last-verified=2026-11-26 -->
-`package.json:12` runs `txjs-cli push src/ --token=$TX_TOKEN_MORE --secret=$TX_SECRET_MORE`. Neither variable is in `.en
-2 sections; last added 2026-11-26.
+<!-- meta: status=current confidence=inferred scope=transifex-push-credentials last-verified=2026-11-02 -->
+The tx-push script needs TX_SECRET_MORE, which no file or env holds; on Windows yarn 1 runs scripts in cmd.exe, so call txjs-cli directly.
+1 sections; last added 2026-11-02.
 Moved to → knowledge:concerns/transifex-push-credentials.md.
 
 ## Debug builds never verify Android App Links
@@ -258,267 +256,3 @@ Moved to → knowledge:concerns/app-auth-prefetch-offline-deadlock.md.
 On Windows, patch-package 8.0.1 matches `--include` against backslash paths (`node_modules/patch-package/dist/filterFile
 1 sections; last added 2026-11-13.
 Moved to → knowledge:concerns/patch-package-include-windows.md.
-
-## Ticket pdf bypasses www gate
-<!-- meta: status=current confidence=verified scope=ticket-pdf-bypasses-www-gate last-verified=2026-11-22 -->
-The app downloads ticket PDFs straight from the Travel site's `theater-ticket.ashx` (`getTicketPdfUrl`, `src/utils/pdfHe
-1 sections; last added 2026-11-22.
-Moved to → knowledge:concerns/ticket-pdf-bypasses-www-gate.md.
-
-## Bare jsx namespace ts2503
-<!-- meta: status=current confidence=verified scope=bare-jsx-namespace-ts2503 last-verified=2026-11-22 -->
-This repo's `@types/react` is 19.2.13 (`node_modules/@types/react/package.json:3`), which declares `JSX` only inside `na
-1 sections; last added 2026-11-22.
-Moved to → knowledge:concerns/bare-jsx-namespace-ts2503.md.
-
-## Svg css var unpainted
-<!-- meta: status=current confidence=verified scope=svg-css-var-unpainted last-verified=2026-11-23 -->
-react-native-svg 15.15.3 hands every `fill`/`stroke` string to React Native's `processColor` (`node_modules/react-native
-2 sections; last added 2026-11-23.
-Moved to → knowledge:concerns/svg-css-var-unpainted.md.
-
-## Gorhom nested modal switch
-<!-- meta: status=current confidence=verified scope=gorhom-nested-modal-switch last-verified=2026-11-22 -->
-`@gorhom/bottom-sheet` 5.2.14 defaults `stackBehavior` to `'switch'` (`node_modules/@gorhom/bottom-sheet/src/components/
-1 sections; last added 2026-11-22.
-Moved to → knowledge:concerns/gorhom-nested-modal-switch.md.
-
-## Gorhom sheet keyboard and footer
-<!-- meta: status=current confidence=verified scope=gorhom-sheet-keyboard-and-footer last-verified=2026-11-26 -->
-Gorhom ignores the keyboard for plain TextInput and Android uses adjustNothing; a sheet footer covers content without enableFooterMarginAdjustment.
-7 sections; last added 2026-11-26.
-Moved to → knowledge:concerns/gorhom-sheet-keyboard-and-footer.md.
-
-## Order details size
-<!-- meta: status=current confidence=verified scope=order-details-size last-verified=2026-11-26 -->
-`src/screens/OrderDetails/OrderDetailsScreen.tsx` is 428 lines, over the 400-line file cap; TicketCard (183) and TicketCarousel (88) are over the 50-line function cap.
-2 sections; last added 2026-11-26.
-Moved to → knowledge:concerns/order-details-size.md.
-
-## Holder sheet reservation store
-<!-- meta: status=current confidence=verified scope=holder-sheet-reservation-store last-verified=2026-11-23 -->
-The Order Details holder sheet (`src/screens/OrderDetails/holder/TicketHolderSheet.tsx`) renders the Reservation's `Tick
-1 sections; last added 2026-11-23.
-Moved to → knowledge:concerns/holder-sheet-reservation-store.md.
-
-## Prettier crlf windows
-<!-- meta: status=current confidence=verified scope=prettier-crlf-windows last-verified=2026-11-23 -->
-core.autocrlf=true checks files out CRLF; prettier 2.8.8 defaults endOfLine lf, so gates need --end-of-line auto.
-1 sections; last added 2026-11-23.
-Moved to → knowledge:concerns/prettier-crlf-windows.md.
-
-## Portalize overlay in gorhom sheet
-<!-- meta: status=current confidence=verified scope=portalize-overlay-in-gorhom-sheet last-verified=2026-11-23 -->
-portalize Portal content inside a gorhom BottomSheetModal has no Host and throws.
-1 sections; last added 2026-11-23.
-Moved to → knowledge:concerns/portalize-overlay-in-gorhom-sheet.md.
-
-## React query v5 usequery callbacks
-<!-- meta: status=current confidence=verified scope=react-query-v5-usequery-callbacks last-verified=2026-11-23 -->
-react-query 5 ignores useQuery onSuccess; UsefulInformation renders only what OrderDetailsScreen stores.
-1 sections; last added 2026-11-23.
-Moved to → knowledge:concerns/react-query-v5-usequery-callbacks.md.
-
-## Jest untransformed esm native modules
-<!-- meta: status=current confidence=verified scope=jest-untransformed-esm-native-modules last-verified=2026-11-23 -->
-The RN jest preset leaves ESM native packages untransformed; the @store barrel chain reaches them.
-1 sections; last added 2026-11-23.
-Moved to → knowledge:concerns/jest-untransformed-esm-native-modules.md.
-
-## Remote config cold start defaults
-<!-- meta: status=current confidence=verified scope=remote-config-cold-start-defaults last-verified=2026-11-23 -->
-`@react-native-firebase/remote-config` 23.8.8 starts every JS runtime with `this._values = {}` (`node_modules/@react-nat
-1 sections; last added 2026-11-23.
-Moved to → knowledge:concerns/remote-config-cold-start-defaults.md.
-
-## Native stack freeze on blur noop
-<!-- meta: status=current confidence=verified scope=native-stack-freeze-on-blur-noop last-verified=2026-11-23 -->
-`freezeOnBlur: true` on the native stacks (`src/navigation/MainNavigator.tsx:67`, `src/navigation/OrdersStack.tsx:34,42,
-1 sections; last added 2026-11-23.
-Moved to → knowledge:concerns/native-stack-freeze-on-blur-noop.md.
-
-## Orders stack tab bar and auth reset
-<!-- meta: status=current confidence=verified scope=orders-stack-tab-bar-and-auth-reset last-verified=2026-11-23 -->
-Two navigation-option traps in OrdersStack, both read in the installed sources. (1) `OrderDetailsScreen`'s unmount clean
-1 sections; last added 2026-11-23.
-Moved to → knowledge:concerns/orders-stack-tab-bar-and-auth-reset.md.
-
-## Format event date time arrival time
-<!-- meta: status=current confidence=verified scope=format-event-date-time-arrival-time last-verified=2026-11-23 -->
-`formatEventDateTime` (`src/utils/orderDetailsHelpers.ts:15-35`) returns the date without the time whenever `arrivalTime
-1 sections; last added 2026-11-23.
-Moved to → knowledge:concerns/format-event-date-time-arrival-time.md.
-
-## Sign out sequence copies
-<!-- meta: status=current confidence=verified scope=sign-out-sequence-copies last-verified=2026-11-23 -->
-The sign-out sequence (delete the FCM token, `logout()`, clear cookies, `queryClient.clear()`, `resetUserStore()`, `setN
-1 sections; last added 2026-11-23.
-Moved to → knowledge:concerns/sign-out-sequence-copies.md.
-
-## Home stack sticky tab bar
-<!-- meta: status=current confidence=verified scope=home-stack-sticky-tab-bar last-verified=2026-11-23 -->
-`OrderDetailsScreen` is also registered in HomeStack (`src/navigation/HomeStack.tsx:68`), and its unmount cleanup sets a
-1 sections; last added 2026-11-23.
-Moved to → knowledge:concerns/home-stack-sticky-tab-bar.md.
-
-## Bottom sheet text input ref type
-<!-- meta: status=current confidence=verified scope=bottom-sheet-text-input-ref-type last-verified=2026-11-23 -->
-`@gorhom/bottom-sheet` 5.2.14 types `BottomSheetTextInput` as `ForwardRefExoticComponent<BottomSheetTextInputProps & Ref
-1 sections; last added 2026-11-23.
-Moved to → knowledge:concerns/bottom-sheet-text-input-ref-type.md.
-
-## Worktree Android build
-<!-- meta: status=current confidence=verified scope=worktree-missing-gradle-properties last-verified=2026-11-23 -->
-android/gradle.properties is gitignored; copy it into a new worktree before building.
-1 sections; last added 2026-11-23.
-Moved to → knowledge:concerns/worktree-missing-gradle-properties.md.
-
-## Transparent modal tap-through
-<!-- meta: status=current confidence=verified scope=transparent-modal-tap-through last-verified=2026-11-24 -->
-Android gesture handler only hit-tests ViewGroups that have a background; give transparent-modal pages an opaque root.
-1 sections; last added 2026-11-24.
-Moved to → knowledge:concerns/transparent-modal-tap-through.md.
-
-## Order details stale writes
-<!-- meta: status=current confidence=verified scope=order-details-stale-writes last-verified=2026-11-30 -->
-In `src/screens/OrderDetails/OrderDetailsScreen.tsx`, the details, tickets, status and event-properties mutations drop a
-2 sections; last added 2026-11-30.
-Moved to → knowledge:concerns/order-details-stale-writes.md.
-
-## Orders tab reset replays share link
-<!-- meta: status=current confidence=verified scope=orders-tab-reset-replays-share-link last-verified=2026-11-24 -->
-Fixed 2026-11-24 by resetOrdersTab: the Orders tab press resets with the full tab state, so a closed deep link no longer replays.
-2 sections; last added 2026-11-24.
-Moved to → knowledge:concerns/orders-tab-reset-replays-share-link.md.
-
-## Search tab reset stale history
-<!-- meta: status=current confidence=verified scope=search-tab-reset-stale-history last-verified=2026-11-24 -->
-The Search tab press reset keeps the previous tab history, so Back from the Search root is not handled by the tab navigator.
-1 sections; last added 2026-11-24.
-Moved to → knowledge:concerns/search-tab-reset-stale-history.md.
-
-## Knowledge page refs and removal
-<!-- meta: status=current confidence=verified scope=knowledge-page-refs-and-removal last-verified=2026-11-24 -->
-Index entries copy page descriptions and only knowledge-add rewrites them; --remove on a page's only section strands the page.
-1 sections; last added 2026-11-24.
-Moved to → knowledge:concerns/knowledge-page-refs-and-removal.md.
-
-## Preview device run 2026 11 25
-<!-- meta: status=current confidence=verified scope=preview-device-run-2026-11-25 last-verified=2026-11-30 -->
-Seen on the Samsung `RFGL517Q14Y`, preview debug build of `c5a7c8d1`, 2026-11-25:
-9 sections; last added 2026-11-30.
-Moved to → knowledge:concerns/preview-device-run-2026-11-25.md.
-
-## toastConfig gate debt
-<!-- meta: status=current confidence=verified scope=toast-config-gate-debt last-verified=2026-11-25 -->
-Pre-existing eslint and tsc failures in src/components/toasts/toastConfig.tsx that plans writing it must fix or hold
-1 sections; last added 2026-11-25.
-Moved to → knowledge:concerns/toast-config-gate-debt.md.
-
-## Copy confirmations on Android 13+
-<!-- meta: status=current confidence=verified scope=copy-confirmation-android13 last-verified=2026-11-25 -->
-App copy snackbars that duplicate the system clipboard confirmation on API 33+; systemConfirmsCopy is the guard
-1 sections; last added 2026-11-25.
-Moved to → knowledge:concerns/copy-confirmation-android13.md.
-
-## Preview share link fallback goes to production
-<!-- meta: status=current confidence=verified scope=preview-share-link-flag-off-fallback last-verified=2026-11-25 -->
-shareInviteDeepLink kill-switch fallback hard-codes www.more.com, so preview links that now enter the app lose their host
-1 sections; last added 2026-11-25.
-Moved to → knowledge:concerns/preview-share-link-flag-off-fallback.md.
-
-## Language choice lost on restart
-<!-- meta: status=current confidence=verified scope=language-choice-lost-on-restart last-verified=2026-11-25 -->
-Profile → Language choice came back as English after activity recreation and force-stop; cause not found
-1 sections; last added 2026-11-25.
-Moved to → knowledge:concerns/language-choice-lost-on-restart.md.
-
-## Manage sheet late close trap
-<!-- meta: status=current confidence=verified scope=manage-sheet-late-close-trap last-verified=2026-11-26 -->
-MoreOptionsSection dismisses without a presented check; a child onClose after an await can trap gorhom in DISMISSING
-1 sections; last added 2026-11-26.
-Moved to → knowledge:concerns/manage-sheet-late-close-trap.md.
-
-## Gorhom modal dismiss on blur
-<!-- meta: status=current confidence=verified scope=gorhom-modal-dismiss-on-blur last-verified=2026-11-26 -->
-Gorhom sheets stay over the next screen; dismiss on blur only while open, and before the tab freezes
-1 sections; last added 2026-11-26.
-Moved to → knowledge:concerns/gorhom-modal-dismiss-on-blur.md.
-
-## Manage sheet scroll threshold
-<!-- meta: status=current confidence=verified scope=manage-sheet-scroll-threshold last-verified=2026-11-26 -->
-MoreOptionsSection enables scrolling at h > screenHeight with a 0.9 cap; the inset can clip up to 48dp of uncapped children
-1 sections; last added 2026-11-26.
-Moved to → knowledge:concerns/manage-sheet-scroll-threshold.md.
-
-## Sign-in lost after custom tab
-<!-- meta: status=current confidence=verified scope=sign-in-lost-after-custom-tab last-verified=2026-11-26 -->
-Seen once on a debug build: the custom-tab sign-in returned to a new task, signed out; a retry worked
-1 sections; last added 2026-11-26.
-Moved to → knowledge:concerns/sign-in-lost-after-custom-tab.md.
-
-## TicketDetails JSX space
-<!-- meta: status=current confidence=verified scope=ticket-details-jsx-space last-verified=2026-11-26 -->
-TicketDetails rows need the JSX space between label and value; Prettier keeps it as {" "}, an edit can drop it.
-1 sections; last added 2026-11-26.
-Moved to → knowledge:concerns/ticket-details-jsx-space.md.
-
-## tsc includes build
-<!-- meta: status=current confidence=verified scope=tsc-includes-build last-verified=2026-11-26 -->
-tsconfig has no include: tsc reads build/ copies; anchor per-file tsc filters at ^src/.
-1 sections; last added 2026-11-26.
-Moved to → knowledge:concerns/tsc-includes-build.md.
-
-## Ticket carousel remount and start
-<!-- meta: status=current confidence=verified scope=ticket-carousel-remount last-verified=2026-11-27 -->
-When the ticket carousel remounts on a refetch, and why a start index must be read once at mount
-4 sections; last added 2026-11-27.
-Moved to → knowledge:concerns/ticket-carousel-remount.md.
-
-## Kiosk Test data
-<!-- meta: status=current confidence=verified scope=kiosk-test-data last-verified=2026-12-02 -->
-Where Kiosk Test holder rows live, how to find pending tickets, and preview Teller holder-tab failures.
-5 sections; last added 2026-12-02.
-Moved to → knowledge:concerns/kiosk-test-data.md.
-
-## CustomField Android cursor
-<!-- meta: status=current confidence=verified scope=custom-field-android-cursor last-verified=2026-11-27 -->
-CustomField resets the Android selection to 0 after keyboardDidHide; re-tapping a still-focused field types in reverse.
-1 sections; last added 2026-11-27.
-Moved to → knowledge:concerns/custom-field-android-cursor.md.
-
-## Prototype reading
-<!-- meta: status=current confidence=verified scope=prototype-reading last-verified=2026-11-30 -->
-How to read docs/design/prototype.html: sheet type scale, device-frame rules, and its sign-in image
-3 sections; last added 2026-11-30.
-Moved to → knowledge:concerns/prototype-reading.md.
-
-## Probe copy alias resolution
-<!-- meta: status=current confidence=verified scope=probe-copy-alias-resolution last-verified=2026-11-30 -->
-Planning dry runs on a src copy: @-aliases resolve to the repo, relative paths to the copy; mock by alias
-2 sections; last added 2026-11-30.
-Moved to → knowledge:concerns/probe-copy-alias-resolution.md.
-
-## Share invite page no scroll
-<!-- meta: status=current confidence=verified scope=share-invite-page-no-scroll last-verified=2026-11-30 -->
-Since batch 5 (`docs/plans/PLAN-preview-fixes-5-accept-screen.md`, I2) the share-invite accept page (`InvitePage`, `src/
-1 sections; last added 2026-11-30.
-Moved to → knowledge:concerns/share-invite-page-no-scroll.md.
-
-## Stale plan acceptance lines
-<!-- meta: status=current confidence=verified scope=stale-plan-acceptance-lines last-verified=2026-12-01 -->
-Acceptance lines of retired changes that were never marked superseded.
-6 sections; last added 2026-12-01.
-Moved to → knowledge:concerns/stale-plan-acceptance-lines.md.
-
-## Git autocrlf and stash
-<!-- meta: status=current confidence=verified scope=git-autocrlf-stash last-verified=2026-12-02 -->
-core.autocrlf=true rewrites LF working files as CRLF on stash pop; hash and back up before stashing.
-1 sections; last added 2026-12-02.
-Moved to → knowledge:concerns/git-autocrlf-stash.md.
-
-## Env baked at build
-<!-- meta: status=current confidence=verified scope=env-baked-at-build last-verified=2026-12-03 -->
-A debug rebuild bakes whatever `.env` names at build time (`android/app/build.gradle:78-84`, react-native-config), and a
-1 sections; last added 2026-12-03.
-Moved to → knowledge:concerns/env-baked-at-build.md.

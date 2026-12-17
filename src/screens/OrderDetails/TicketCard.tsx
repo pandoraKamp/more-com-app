@@ -15,8 +15,6 @@ import TicketDetails from './TicketDetails';
 import BarcodeDisplay from './BarcodeDisplay';
 import WalletButtons from './WalletButtons';
 import GovBarcode from './GovBarcode';
-import HolderLockedBox from './holder/HolderLockedBox';
-import { isHolderPending } from './helpers/holderPending';
 
 import { useCarouselSection } from './CarouselAlignmentContext';
 
@@ -32,15 +30,12 @@ const TicketCard = ({
   ticket,
   hasBothCanceledAndActive,
   hasBothGovAndNoGov,
-  labelColor,
 }: {
   ticket: OrderTicket;
   hasBothCanceledAndActive?: boolean;
   hasBothGovAndNoGov?: boolean;
-  labelColor?: string;
 }) => {
   const isCancelled = ticket.status === ORDER_STATUS.CANCELLED;
-  const isHolderLocked = isHolderPending(ticket);
   const isIrisPending = useOrdersStore()?.orderDetails?.hasPendingServiceFeePayment ?? false;
   const isPending =
     ticket.status === ORDER_STATUS.PENDING || ticket.status === ORDER_STATUS.IN_PROGRESS || isIrisPending;
@@ -69,7 +64,6 @@ const TicketCard = ({
       isCancelled={isCancelled}
       isPending={isPending}
       isDelayed={isDelayed}
-      labelColor={labelColor}
       minHeight={cardSection.minHeight}
       onLayout={cardSection.onLayout}
     >
@@ -110,14 +104,10 @@ const TicketCard = ({
         <OrderListItemRow title={ticket.location} icon={'location-marker'} />
       </ItemHeader>
       <Spacer spacing={16} />
-      <View
-        onLayout={detailsSection.onLayout}
-        style={detailsSection.minHeight ? { minHeight: detailsSection.minHeight } : undefined}
-      >
+      <View onLayout={detailsSection.onLayout} style={detailsSection.minHeight ? { minHeight: detailsSection.minHeight } : undefined}>
         <TicketDetails ticket={ticket} />
       </View>
-      {isHolderLocked ? <HolderLockedBox ticket={ticket} /> : null}
-      {!isHolderLocked && isCompleted && !isGov && !isDelayed ? (
+      {isCompleted && !isGov && !isDelayed ? (
         <>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
@@ -142,7 +132,7 @@ const TicketCard = ({
           <Spacer spacing={8} />
         </>
       ) : null}
-      {!isHolderLocked && isGov && !hasBothGovAndNoGov && !isCancelled && !isPending ? (
+      {isGov && !hasBothGovAndNoGov && !isCancelled && !isPending ? (
         <>
           <Spacer spacing={8} />
           <Spacer spacing={8} />
@@ -190,7 +180,7 @@ const TicketCard = ({
           </View>
         </View>
       ) : null}
-      {!isHolderLocked && hasBothGovAndNoGov && isGov && !isCancelled ? (
+      {hasBothGovAndNoGov && isGov && !isCancelled ? (
         <View>
           <Spacer spacing={8} />
           <Spacer spacing={8} />

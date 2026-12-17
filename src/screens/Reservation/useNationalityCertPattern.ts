@@ -4,18 +4,14 @@ import { useFormContext } from 'react-hook-form';
 import { useReservationStore } from '@store';
 
 import type { PickListOption, ReservationFormValues, TicketPersonFormField } from '../../types/reservation';
-import {
-  CERT_NUMBER_MAP,
-  GREEK_CERT_OPTION_VALUES,
-  GREEK_NATIONALITY_VALUE,
-  NATIONALITY_MAP,
-  OTHER_CERT_OPTION_VALUES,
-  OTHER_NATIONALITY_VALUE,
-  TYPE_OF_CERT_MAP,
-  certOptionsForNationality,
-  hasNationalityCertPattern as fieldsHaveNationalityCertPattern,
-  orderNationalityCertFields,
-} from './nationalityCertOrder';
+
+const NATIONALITY_MAP = 'Nationality';
+const TYPE_OF_CERT_MAP = 'TypeOfCertificate';
+const CERT_NUMBER_MAP = 'CertificationNumber';
+const GREEK_NATIONALITY_VALUE = '1';
+const OTHER_NATIONALITY_VALUE = '2';
+const GREEK_CERT_OPTION_VALUES = new Set(['5']);      // AMKA only
+const OTHER_CERT_OPTION_VALUES = new Set(['4', '2']); // Άδεια παραμονής, Διαβατήριο
 
 export function useNationalityCertPattern(ticketPersonFormFields: TicketPersonFormField[]) {
   const ticketPersonData = useReservationStore((state) => state.ticketPersonData);
@@ -27,7 +23,10 @@ export function useNationalityCertPattern(ticketPersonFormFields: TicketPersonFo
     [ticketPersonFormFields],
   );
 
-  const hasNationalityCertPattern = useMemo(() => fieldsHaveNationalityCertPattern(sortedFields), [sortedFields]);
+  const hasNationalityCertPattern = useMemo(() => {
+    const maps = new Set(sortedFields.map((f) => f.ticketPersonMap));
+    return maps.has(NATIONALITY_MAP) && maps.has(TYPE_OF_CERT_MAP) && maps.has(CERT_NUMBER_MAP);
+  }, [sortedFields]);
 
   const nationalityField = useMemo(
     () =>
@@ -38,18 +37,34 @@ export function useNationalityCertPattern(ticketPersonFormFields: TicketPersonFo
   );
 
   // Move TypeOfCertificate and CertificationNumber to appear right after Nationality
-  const displayFields = useMemo(() => orderNationalityCertFields(sortedFields), [sortedFields]);
+  const displayFields = useMemo(() => {
+    if (!hasNationalityCertPattern) return sortedFields;
+    const certMaps = new Set([TYPE_OF_CERT_MAP, CERT_NUMBER_MAP]);
+    const certFields = sortedFields.filter((f) => certMaps.has(f.ticketPersonMap ?? ''));
+    const otherFields = sortedFields.filter((f) => !certMaps.has(f.ticketPersonMap ?? ''));
+    const nationalityIndex = otherFields.findIndex((f) => f.ticketPersonMap === NATIONALITY_MAP);
+    if (nationalityIndex === -1) return sortedFields;
+    return [
+      ...otherFields.slice(0, nationalityIndex + 1),
+      ...certFields,
+      ...otherFields.slice(nationalityIndex + 1),
+    ];
+  }, [hasNationalityCertPattern, sortedFields]);
 
   /** Returns filtered options for the TypeOfCertificate dropdown based on the ticket's selected nationality. */
   const getCertOptions = (ticketId: string, field: TicketPersonFormField): PickListOption[] => {
-    const nationalityId =
-      hasNationalityCertPattern && field.ticketPersonMap === TYPE_OF_CERT_MAP
-        ? nationalityField?.dynamicAttributeId
-        : undefined;
-    const nationalityValue = nationalityId
-      ? (ticketPersonData[ticketId]?.[nationalityId] as string | undefined)
-      : undefined;
-    return certOptionsForNationality(nationalityValue, field.pickListOptions, !!nationalityId);
+    const options = [...field.pickListOptions].sort((a, b) => a.sortOrder - b.sortOrder);
+    if (!hasNationalityCertPattern || field.ticketPersonMap !== TYPE_OF_CERT_MAP || !nationalityField) {
+      return options;
+    }
+    const nationalityValue = ticketPersonData[ticketId]?.[nationalityField.dynamicAttributeId] as string | undefined;
+    if (nationalityValue === GREEK_NATIONALITY_VALUE) {
+      return options.filter((o) => GREEK_CERT_OPTION_VALUES.has(o.optionValue));
+    }
+    if (nationalityValue === OTHER_NATIONALITY_VALUE) {
+      return options.filter((o) => OTHER_CERT_OPTION_VALUES.has(o.optionValue));
+    }
+    return [];
   };
 
   /** Returns true when the TypeOfCertificate / CertificationNumber field should be hidden (no nationality selected yet). */

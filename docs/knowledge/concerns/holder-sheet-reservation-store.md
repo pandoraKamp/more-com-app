@@ -1,6 +1,0 @@
-# Holder sheet reservation store
-> The Order Details holder sheet (`src/screens/OrderDetails/holder/TicketHolderSheet.tsx`) renders the Reservation's `Tick
-
-## The holder sheet shares TicketFormField and CountryCodeDropdown, which read the reservation store
-<!-- meta: status=current confidence=verified scope=holder-sheet-reservation-store last-verified=2026-11-23 -->
-The Order Details holder sheet (`src/screens/OrderDetails/holder/TicketHolderSheet.tsx`) renders the Reservation's `TicketFormField`, which reads `producerId` from `useReservationStore` (`src/screens/Reservation/TicketFormField.tsx:52`) for the `SportsCard` producer rule, and `CountryCodeDropdown` reads `isExpired` from the same store (`src/components/fields/CountryCodeDropdown.tsx:74,82`) and blocks the prefix picker when it is true. In the sheet that store normally holds nothing: `ReservationScreen.tsx:105-110` resets it on unmount and checkout resets navigation to Order Details. If a Reservation were still mounted elsewhere in the stack, the sheet would inherit its producer rule (a cosmetic eager error; Save still validates without a producer, as the web's holder route does) and, if that reservation had expired, a disabled phone prefix. Fix when it bites: pass `producerId` and `isExpired` in as props from the Reservation callers instead of reading the store inside the shared fields.

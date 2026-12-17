@@ -16,14 +16,3 @@ Neither file is in this repo; the web team owns both. The iOS file was re-fetche
 **Bare `more.com`** answers both files with a 301 to `www.more.com`. Neither Apple (for AASA) nor Android App Link verification follows redirects, so links on `https://more.com/…` do not verify on either platform. **`preview.more.com`** returns a 500 HTML error for both files. On Android 11 and older, one failed host in an `autoVerify` filter fails verification for the whole app, `www.more.com` included. Android 12+ verifies each host separately.
 
 `GET https://www.more.com/_api/orders/00000000-0000-0000-0000-000000000000/link-order` (dummy id, browser UA) returned 500 with an empty body. Anyone without the app gets whatever the server returns for that path, so it needs a browser fallback page.
-
-## Share links use bare more.com, which opens neither app
-<!-- meta: status=current confidence=verified scope=deeplinks last-verified=2026-11-23 -->
-www builds share links on bare `https://more.com/[xx/]share/<64 hex>`. Bare `more.com` answers both association files with a 301 to www, and neither Apple nor Android verification follows redirects, so as of 2026-11-23 no share link opens either app. Users who tap one land on the web page.
-- The app side is ready. `android/app/src/main/AndroidManifest.xml:202-210` has an `autoVerify` filter for `more.com` and `www.more.com` with `pathPattern` `/share/.*` and `/../share/.*`, and `linking.js` routes both forms through `getShareInviteState`.
-- Fix (web team): serve `apple-app-site-association` and `assetlinks.json` on bare `more.com` with a 200, or build share links on `www.more.com`. iOS also needs the `/share` include entries in the www AASA, before its catch-all exclude.
-- For testing, debug builds never verify App Links (→ knowledge:concerns.md#debug-builds-never-verify-android-app-links). Use `adb shell pm set-app-links-user-selection --user cur --package com.more.morecom true www.more.com more.com` or `morecom://share/<token>`.
-
-## Android does not open www order links with a two-letter locale prefix (/en/order-details/)
-<!-- meta: status=current confidence=verified scope=deep-links last-verified=2026-12-02 -->
-www's own order list links an order as `https://www.more.com/en/order-details/<contentId>/` (seen 2026-12-02: Order history → order 3565554037 landed on `/en/order-details/60451d02-…/`). The app's Android filter accepts only `/order-details/.*` and `/..-../order-details/.*` (for example `/gr-en/`) on more.com, www and preview (`android/app/src/main/AndroidManifest.xml:184-188`), so `adb shell am start -a android.intent.action.VIEW -d https://www.more.com/en/order-details/<contentId>/ com.more.morecom` answers "unable to resolve Intent". A two-letter-only locale prefix never opens the app. Not checked: whether www emails or sends `/en/` order links to users (the in-site navigation does). For a device check, open the order from the Orders tab instead.

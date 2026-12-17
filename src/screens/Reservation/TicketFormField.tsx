@@ -4,13 +4,7 @@ import RenderHTML from 'react-native-render-html';
 import { useT } from '@transifex/react';
 import { useController, useFormContext } from 'react-hook-form';
 
-import {
-  validateTicketPersonField,
-  transformTicketPersonInput,
-  shouldEagerValidate,
-  needsUppercaseTransform,
-} from './ticketPersonUtils';
-import { DataTypeCode } from './dataTypeCode';
+import { validateTicketPersonField, transformTicketPersonInput, shouldEagerValidate, needsUppercaseTransform } from './ticketPersonUtils';
 import { useReservationStore, useUserStore } from '@store';
 
 import CustomField from '@components/fields/CustomField';
@@ -31,6 +25,15 @@ const TICKET_FIELD_AUTOCOMPLETE: Record<string, TextInputProps['autoComplete']> 
   PostalCode: 'postal-code',
 };
 
+export enum DataTypeCode {
+  text = 0,
+  checkbox = 1,
+  number = 2,
+  date = 3,
+  dropdown = 4,
+  warningMessage = 7,
+}
+
 type TicketFormFieldProps = {
   /** RHF field name: `ticketPersonData.${ticketId}.${field.dynamicAttributeId}` */
   name: string;
@@ -41,8 +44,6 @@ type TicketFormFieldProps = {
   onChangeCountryCode?: (value: string) => void;
   /** Current value of the sibling TypeOfCertificate field — required for CertificationNumber AMKA validation. */
   certificateType?: string;
-  /** The invalid-email message; the holder sheet passes its own (H4). Defaults to the Reservation's. */
-  invalidEmailMessage?: string;
 };
 
 const TicketFormField = ({
@@ -53,7 +54,6 @@ const TicketFormField = ({
   countryCodeValue,
   onChangeCountryCode,
   certificateType,
-  invalidEmailMessage,
 }: TicketFormFieldProps) => {
   const { width: screenWidth } = useWindowDimensions();
   const countryCodes = useReservationStore((state) => state.countryCodes);
@@ -63,7 +63,7 @@ const TicketFormField = ({
   const { control, setValue, setError, clearErrors, trigger } = useFormContext<ReservationFormValues>();
 
   const fieldErrors = {
-    invalidEmail: invalidEmailMessage ?? t('Invalid email address'),
+    invalidEmail: t('Invalid email address'),
     invalidPhone: t('Invalid phone number'),
     invalidAge: t('Age must be between 1 and 100'),
     cardInvalid: t('Invalid card number'),

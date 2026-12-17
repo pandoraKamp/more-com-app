@@ -54,11 +54,6 @@ export const LINK_ORDER_ROUTES = {
   LINK_ORDER: 'LinkOrderScreen',
 };
 
-export const SHARE_ROUTES = {
-  SHARED_ORDER: 'SharedOrderScreen',
-  SHARE_INVITE: 'ShareInviteScreen',
-} as const;
-
 export const PROFILE_ROUTES = {
   PROFILE: 'Profile',
   MY_PROFILE: 'MyProfile',

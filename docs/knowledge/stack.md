@@ -13,11 +13,11 @@ Write one self-contained `##` section per finding, naming concrete symbols and p
 - Package manager is yarn 1.22.22 (`packageManager` field), Node >=20.19.4; `postinstall` runs `patch-package`.
 
 ## Build toolchain: Metro + SVG transformer, Babel with Reanimated plugin, ESLint `@react-native`, Prettier 2.8.8
-<!-- meta: status=current confidence=verified scope=tooling last-verified=2026-11-23 -->
+<!-- meta: status=current confidence=verified scope=tooling last-verified=2026-09-18 -->
 `metro.config.js:17-28` sets `react-native-svg-transformer` as `babelTransformerPath` and moves `svg` from `assetExts` to `sourceExts`, so `.svg` files import as React components; `inlineRequires: true` is on.
 - `babel.config.js`: `@react-native/babel-preset` with `useTransformReactJSXExperimental`, `@babel/plugin-transform-react-jsx` automatic runtime, `react-native-reanimated/plugin` (`:15`), then `module-resolver` aliases (`:17-31`).
 - Lint: `.eslintrc.js` extends only `@react-native`. Format: `.prettierrc.js` = singleQuote, semi, trailingComma `all`, printWidth 120.
-- Tests: `jest.config.js` is `preset: 'react-native'` only. Tests live in `__tests__/` (nine files at `4dd29485`, among them `App.test.tsx`, `linking.test.js`, `mapOrderDetails.test.ts`, `leaveToHomeState.test.ts`); `src/` holds none. Corrected 2026-11-23: the earlier text called `App.test.tsx` the sole test.
+- Tests: `jest.config.js` is `preset: 'react-native'` only; the sole test is `__tests__/App.test.tsx` (smoke-renders `<App />`).
 - `commitlint` with `@commitlint/config-conventional` is declared in `package.json`, but `lefthook.yml` is the untouched upstream example (all commented out) — no git hook enforces lint or commit format.
 - Scripts (`package.json`): `yarn start | android | ios | lint | test`, `yarn pod-install`, `yarn config-clear` (deletes react-native-config's generated `GeneratedDotEnv.m`), `yarn tx-push` (pushes Transifex strings from `src/`, needs `TX_TOKEN_MORE` / `TX_SECRET_MORE` in the shell env).
 
