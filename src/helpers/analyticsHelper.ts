@@ -169,9 +169,16 @@ export const logBannerView = async (bannerName: string, sectionName: string, ban
  * Log banner click event when user taps on a banner
  * @param bannerName - The section/banner identifier (e.g., 'carousel', 'popular', 'featured')
  * @param destinationUrl - The URL the banner navigates to
+ * @param extraParams - Banner-specific params added to the event (e.g. the Allwyn banner's `emotion`)
  */
-export const logBannerClick = async (bannerName: string, sectionName: string, destinationUrl: string) => {
+export const logBannerClick = async (
+  bannerName: string,
+  sectionName: string,
+  destinationUrl: string,
+  extraParams?: Record<string, string>,
+) => {
   await logEvent('banner_click', {
+    ...extraParams,
     banner_name: bannerName,
     section_name: sectionName,
     destination_url: destinationUrl,

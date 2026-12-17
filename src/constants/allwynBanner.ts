@@ -43,6 +43,9 @@ export const REEL_DRAG_THRESHOLD = 4; // px of movement before a touch counts as
 // Spin when the banner comes into view
 export const VISIBILITY_POLL_INTERVAL = 250;
 export const VISIBILITY_SPIN_RATIO = 0.35;
+// The banner only counts as gone (and spins again when it comes back) after this many checks in a row
+// fully off screen, so a reading taken while Home's layout settles doesn't trigger a second spin
+export const VISIBILITY_AWAY_POLLS = 3;
 
 // Floating icon
 export const ICON_BOB_DURATION = 1600;

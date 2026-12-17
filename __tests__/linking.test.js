@@ -52,6 +52,40 @@ describe('linking getStateFromPath', () => {
   });
 });
 
+// Allwyn push notifications open the feel-it-all landing page; the link goes through React Navigation's own path
+// extraction first, so the tests do too
+describe('feel-it-all deep links', () => {
+  const extractPathFromURL = require('@react-navigation/native/lib/commonjs/extractPathFromURL').default;
+  const resolveUrl = (url) => resolve(extractPathFromURL(linking.prefixes, url));
+  const landing = (eventGroupId) => ({ name: 'EventDetails', params: { category: 'feel-it-all', eventGroupId } });
+
+  it('opens the feeling section of the landing page', () => {
+    expect(resolveUrl('morecom://tickets/feel-it-all/#feel-curiosity')).toEqual(landing('#feel-curiosity'));
+    expect(resolveUrl('morecom://gr-el/tickets/feel-it-all/#feel-joy')).toEqual(landing('#feel-joy'));
+    expect(resolveUrl('https://preview-moreapp.more.com/gr-el/tickets/feel-it-all/#feel-surprise')).toEqual(
+      landing('#feel-surprise'),
+    );
+  });
+
+  it('accepts the section %23-encoded, and a query string', () => {
+    expect(resolveUrl('morecom://tickets/feel-it-all/%23feel-curiosity')).toEqual(landing('#feel-curiosity'));
+    expect(resolveUrl('morecom://tickets/feel-it-all/?utm_source=push#feel-anticipation')).toEqual(
+      landing('#feel-anticipation'),
+    );
+  });
+
+  it('opens the landing page itself when there is no section (not an empty Explore category)', () => {
+    expect(resolveUrl('morecom://tickets/feel-it-all/')).toEqual(landing(''));
+    expect(resolveUrl('morecom://tickets/feel-it-all')).toEqual(landing(''));
+    expect(resolveUrl('morecom://gr-el/tickets/feel-it-all/?utm_source=push')).toEqual(landing(''));
+  });
+
+  it('leaves other ticket links alone', () => {
+    expect(resolve('tickets/feel-it-all-night/some-event')?.params?.category).toBe('feel-it-all-night');
+    expect(resolve('tickets/music/')?.name).toBe('ExploreScreen');
+  });
+});
+
 describe('linking launch URL', () => {
   const LAUNCH_URL = `morecom://link-order/${GUID}`;
   // The react-native preset's Linking methods are shared jest.fn()s; put their defaults back after each test

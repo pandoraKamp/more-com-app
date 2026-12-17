@@ -98,8 +98,8 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
       return { type: 'venue', slug: venue };
     }
 
-    // Handle ticket/event deep links
-    if (!category || !eventGroupId) return undefined;
+    // Handle ticket/event deep links. An empty eventGroupId is the category's own page (feel-it-all landing)
+    if (!category || eventGroupId == null) return undefined;
 
     let eventId: string;
 

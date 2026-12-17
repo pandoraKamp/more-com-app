@@ -391,6 +391,36 @@ export const linking = {
       };
     }
 
+    // Allwyn «Νιώθω» landing page: /{locale}/tickets/feel-it-all/ with an optional #feel-{feeling} section, also
+    // %23-encoded or missing, as push tools may send it → EventDetails on that page, in the user's locale.
+    // The generic handler below would treat feel-it-all as an Explore category, and reached EventDetails only
+    // by accident, when the #feel-… part counted as a second segment.
+    if (/^\/?(?:[a-z]{2}-[a-z]{2}\/)?tickets\/feel-it-all(?:[/?#%]|$)/i.test(path)) {
+      const feeling = path.match(/(?:#|%23)feel-([a-z]+)/i)?.[1]?.toLowerCase();
+      return {
+        routes: [
+          {
+            name: 'App',
+            state: {
+              routes: [
+                {
+                  name: TAB_ROUTES.SEARCH_STACK,
+                  state: {
+                    routes: [
+                      {
+                        name: COMMON_ROUTES.EVENT_DETAILS,
+                        params: { category: 'feel-it-all', eventGroupId: feeling ? `#feel-${feeling}` : '' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      };
+    }
+
     // Handle special category/landing pages that need custom mappings to ExploreScreen
     // These must be checked BEFORE the generic webUrlMatch handler
     const specialCategoryMappings = [
