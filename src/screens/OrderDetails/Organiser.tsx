@@ -1,4 +1,4 @@
-import { Linking, Pressable, StyleSheet, Text, View, Platform } from 'react-native';
+import { StyleSheet, View, Platform } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 import SkeletonContent from 'react-native-skeleton-content-nonexpo';
@@ -11,6 +11,7 @@ import { mapOrderProducersInfo } from '../../mappings/getOrderDetails';
 import Spacer from '@components/Spacer';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 import DrawerContent from './DrawerContent';
+import OrganiserInfo from '@components/OrganiserInfo';
 
 import { Theme } from '@theme';
 import { OrderDetailsToastTypes } from '../../constants/toast';
@@ -70,96 +71,14 @@ const Organiser = ({ onClose }: { onClose: () => void }) => {
     );
   }
 
-  const handleSendEmail = async () => {
-    if (!organiser?.email) {
-      return;
-    }
-    const url = `mailto:${organiser.email}`;
-    const canOpen = await Linking.canOpenURL(url);
-    if (canOpen) {
-      await Linking.openURL(url);
-    }
-  };
-
-  const handleCallProducer = async () => {
-    if (!organiser?.phone) {
-      return;
-    }
-    const url = `tel:${organiser.phone}`;
-    const canOpen = await Linking.canOpenURL(url);
-    if (canOpen) {
-      await Linking.openURL(url);
-    }
-  };
-
   return (
     <DrawerContent title={t('Organiser')}>
-      <View style={styles.sectionContainer}>
-        <Text style={styles.normalText}>{organiser?.name}</Text>
-        <Spacer spacing={8} />
-        <Text style={styles.titleText}>
-          {t('Address')}
-          <Spacer spacing={4} horizontal />
-          <Text style={styles.normalText}>{`${organiser?.address}, ${organiser?.city}, ${organiser?.postalCode}`}</Text>
-        </Text>
-        <Spacer spacing={8} />
-        <View style={styles.simpleRow}>
-          <Text style={styles.titleText}>{t('Email')}</Text>
-          <Spacer spacing={4} horizontal />
-          <Pressable onPress={handleSendEmail}>
-            {({ pressed }) => <Text style={pressed ? styles.pressedText : styles.linkText}>{organiser?.email}</Text>}
-          </Pressable>
-        </View>
-        <Spacer spacing={8} />
-        <View style={styles.simpleRow}>
-          <Text style={styles.titleText}>{t('Tel')}</Text>
-          <Spacer spacing={4} horizontal />
-          <Pressable onPress={handleCallProducer}>
-            {({ pressed }) => <Text style={pressed ? styles.pressedText : styles.linkText}>{organiser?.phone}</Text>}
-          </Pressable>
-        </View>
-        <Spacer spacing={8} />
-        <View style={styles.simpleRow}>
-          <Text style={styles.titleText}>{t('Tax ID')}</Text>
-          <Spacer spacing={4} horizontal />
-          <Text style={styles.normalText}>{organiser?.fiscalCode}</Text>
-        </View>
-        <Spacer spacing={8} />
-        <View style={styles.simpleRow}>
-          <Text style={styles.titleText}>{t('Tax office')}</Text>
-          <Spacer spacing={4} horizontal />
-          <Text style={styles.normalText}>{organiser?.fiscalOffice}</Text>
-        </View>
-      </View>
+      <OrganiserInfo organiser={organiser} />
     </DrawerContent>
   );
 };
 
 const styles = StyleSheet.create({
-  simpleRow: {
-    flexDirection: 'row',
-  },
-  normalText: {
-    color: Theme.colors.darkBlue[900],
-    fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body2,
-    flexShrink: 1,
-  },
-  titleText: {
-    color: Theme.colors.grey[700],
-    fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body2,
-  },
-  linkText: {
-    color: Theme.colors.purple[800],
-    fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body2,
-  },
-  pressedText: {
-    color: Theme.colors.purple[900],
-    fontFamily: Theme.fonts.fontFamily.normal,
-    fontSize: Theme.fonts.fontSize.body2,
-  },
   sectionContainer: {
     borderRadius: 8,
     padding: 8,

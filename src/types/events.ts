@@ -39,6 +39,7 @@ export type EventEntity = {
 
 export type HomeEventEntity = {
   eventGroupId: number;
+  eventGroupCode: string;
   categoryId: number;
   name: string;
   customDateLabel: string;
@@ -153,6 +154,7 @@ export type EventSettings = {
 export type HomeVenue = {
   venueName: string;
   venueUrl: string;
+  venueCode: string;
 };
 
 export type HomeVenueResponse = HomeVenue[];
@@ -173,6 +175,8 @@ export type CarouselResponse = CarouselItem[];
 export type HomeVenueEntity = {
   name: string;
   redirectUrl: string;
+  venueCode: string;
+  isVenue: boolean;
 };
 
 export type VenueEntity = {
@@ -219,6 +223,8 @@ export type Result = {
   type: string;
   url: string;
   code: string;
+  /** Venue results: venue code for /_api/venues/{code} — pending on the backend. */
+  eventCode?: string;
 };
 
 export type SearchTile = {

@@ -59,7 +59,7 @@ const AllwynBanner = (props: AllwynBannerProps) => {
       // emotion: the tapped feeling's key (curiosity, anticipation, joy, surprise), the same in every language
       logBannerClick(ALLWYN_BANNER_NAME, ALLWYN_SECTION_NAME, url, { emotion: ALLWYN_FEELING_KEYS[feelingIndex] });
       setCurrentUrl(url);
-      navigation.navigate(COMMON_ROUTES.EVENT_DETAILS as never);
+      navigation.navigate(COMMON_ROUTES.WEB_PAGE as never);
     },
     [navigation, selectedCountry, selectedLanguage?.code, setCurrentUrl],
   );

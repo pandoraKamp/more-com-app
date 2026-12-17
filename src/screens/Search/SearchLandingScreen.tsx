@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Config from 'react-native-config';
 
 import useEventStore from '../../store/useEventsStore';
-import { useUserStore } from '@store';
+import { useEventDetailsStore, useUserStore } from '@store';
 import { useBottomTabBarHeight } from '../../hooks/useBottomTabBarHeight';
 import useViewportImpressions from '../../hooks/useViewportImpressions';
 
@@ -28,6 +28,7 @@ const SEARCH_TILES_SECTION_NAME = 'search_tiles';
 const SearchLandingScreen = () => {
   const t = useT();
   const navigation = useNavigation();
+  const setSelectedVenueCode = useEventDetailsStore((state) => state.setSelectedVenueCode);
   const venues = useEventStore()?.homeVenues;
   const setSelectedCategory = useEventStore()?.setSelectedCategory;
   const searchTiles = useEventStore()?.searchTiles;
@@ -37,7 +38,8 @@ const SearchLandingScreen = () => {
   const setSelectedSubCategoryIds = useEventStore()?.setSelectedSubCategoryIds;
 
   const categories = useEventStore((state) => state.categories.ids);
-  const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
+  const { selectedLanguage, selectedCountry } = useUserStore();
+  const { setSelectedEventGroupCode } = useEventStore();
   const tabBarHeight = useBottomTabBarHeight();
   const insets = useSafeAreaInsets();
   const isFocused = useIsFocused();
@@ -59,9 +61,13 @@ const SearchLandingScreen = () => {
     return filteredCategories.sort((a, b) => CATEGORIES.indexOf(a) - CATEGORIES.indexOf(b));
   }, [categories]);
 
-  const handleNavigateToVenue = useCallback((url: string) => {
-    setCurrentUrl(url);
-    navigation.navigate(COMMON_ROUTES.EVENT_DETAILS);
+  const handleNavigateToVenue = useCallback((venueCode?: string, isVenue?: boolean) => {
+    if (isVenue) {
+      setSelectedVenueCode(venueCode);
+    } else {
+      setSelectedEventGroupCode(venueCode);
+    }
+    navigation.navigate(COMMON_ROUTES.EVENT_DETAILS, { isVenue: isVenue ?? true });
   }, []);
 
   const handleNavigateToCategory = useCallback((categoryId: string) => {
@@ -152,11 +158,7 @@ const SearchLandingScreen = () => {
         <Pressable
           style={({ pressed }) => [styles.vanueTile, pressed && { opacity: 0.5 }]}
           key={venueId}
-          onPress={() =>
-            handleNavigateToVenue(
-              `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${venue.redirectUrl}`,
-            )
-          }
+          onPress={() => handleNavigateToVenue(venue.venueCode, venue.isVenue)}
         >
           <Text style={styles.venueTileTitle} numberOfLines={1}>
             {venue.name}

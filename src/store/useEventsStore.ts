@@ -145,6 +145,8 @@ type EventStoreState = {
   setRefetchAllData: (fn: () => void) => void;
   isRefetching: boolean;
   setIsRefetching: (isRefetching: boolean) => void;
+  selectedEventGroupCode: string | null;
+  setSelectedEventGroupCode: (code: string | null) => void;
 };
 
 const useEventStore = create(
@@ -353,6 +355,8 @@ const useEventStore = create(
         });
       },
       resetFavourites: () => set({ favourites: { byId: {}, ids: [] }, isFavouritesLoading: true }),
+      selectedEventGroupCode: null,
+      setSelectedEventGroupCode: (code: string | null) => set({ selectedEventGroupCode: code }),
     }),
     {
       name: 'event-store',

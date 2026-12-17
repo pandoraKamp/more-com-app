@@ -12,6 +12,7 @@ type Props = {
   horizontal?: boolean;
   outline?: boolean;
   isLoading?: boolean;
+  primaryFirst?: boolean;
   onSecondaryPress: () => void;
   onPrimaryPress: () => void;
 };
@@ -21,6 +22,7 @@ const ButtonPair = (props: Props) => {
     horizontal = false,
     outline = true,
     isLoading = false,
+    primaryFirst = false,
     secondaryLabel,
     primaryLabel,
     isPrimaryDisabled,
@@ -49,9 +51,20 @@ const ButtonPair = (props: Props) => {
         />
       </View>
     </View>
+  ) : primaryFirst ? (
+    <>
+    <PrimaryButton
+      primaryLabel={primaryLabel}
+      isDisabled={isPrimaryDisabled}
+      onPress={onPrimaryPress}
+      isLoading={isLoading}
+    />
+      <Spacer spacing={8} />
+      <SecondaryButton label={secondaryLabel} isDisabled={isSecondaryDisabled} onPress={onSecondaryPress} outline/>
+    </>
   ) : (
     <View>
-      <SecondaryButton label={secondaryLabel} isDisabled={isSecondaryDisabled} onPress={onSecondaryPress} />
+      <SecondaryButton label={secondaryLabel} isDisabled={isSecondaryDisabled} onPress={onSecondaryPress} outline/>
       <Spacer spacing={16} horizontal />
       <PrimaryButton
         primaryLabel={primaryLabel}

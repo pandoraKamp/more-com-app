@@ -12,8 +12,6 @@ import CarouselItem from './CarouselItem';
 import CarouselItemSkeleton from './CarouselItemSkeleton';
 import { logBannerView, logBannerClick } from '../../helpers/analyticsHelper';
 
-import { Theme } from '@theme';
-
 type Props = {
   campaignEvents: string[];
   isLoading: boolean;
@@ -85,6 +83,7 @@ const HomeCarousel = (props: Props) => {
     ({ item }: { item: string }) => {
       const event = (events.byId as any)[item];
       const uri = event?.imageUrl;
+      const code = event?.code;
       const eventTitle = event?.name || '';
       const url = `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${
         event?.redirectUrl
@@ -105,6 +104,7 @@ const HomeCarousel = (props: Props) => {
         <View style={styles.item} onLayout={handleItemLayout}>
           <CarouselItem
             uri={uri}
+            code={code}
             isImageLoaded={isImageLoaded}
             onLoad={handleImageLoad}
             url={url}

@@ -57,7 +57,7 @@ describe('linking getStateFromPath', () => {
 describe('feel-it-all deep links', () => {
   const extractPathFromURL = require('@react-navigation/native/lib/commonjs/extractPathFromURL').default;
   const resolveUrl = (url) => resolve(extractPathFromURL(linking.prefixes, url));
-  const landing = (eventGroupId) => ({ name: 'EventDetails', params: { category: 'feel-it-all', eventGroupId } });
+  const landing = (eventGroupId) => ({ name: 'WebPageScreen', params: { category: 'feel-it-all', eventGroupId } });
 
   it('opens the feeling section of the landing page', () => {
     expect(resolveUrl('morecom://tickets/feel-it-all/#feel-curiosity')).toEqual(landing('#feel-curiosity'));

@@ -6,7 +6,9 @@ import { useNavigation } from '@react-navigation/native';
 import SearchScreen from '@screens/Search/SearchScreen';
 import ExploreScreen from '@screens/Search/ExploreScreen';
 import MapScreen from '@screens/Search/MapScreen';
-import EventDetailsScreen from '@screens/Home/EventDetailsScreen';
+import EventDetailsScreen, { getEventDetailsId } from '@screens/Details/EventDetailsScreen';
+import WebPageScreen from '@screens/WebPage/WebPageScreen';
+import EventMediaScreen from '@screens/Details/components/EventMediaScreen';
 import ReservationScreen from '@screens/Reservation/ReservationScreen';
 import LinkOrderScreen from '@screens/LinkOrder/LinkOrderScreen';
 import SmartCheckoutScreen from '@screens/SmartCheckout/SmartCheckoutScreen';
@@ -16,9 +18,17 @@ import LocationSearchScreen from '@screens/Search/LocationSearchScreen';
 import RegionScreen from '@screens/Search/RegionScreen';
 import VenueScreen from '@screens/Search/VenueScreen';
 import OrderDetailsScreen from '@screens/OrderDetails/OrderDetailsScreen';
+import EventDatesScreen from '@screens/NativeBooking/EventDatesScreen';
+import EventDatesVenueScreen from '@screens/NativeBooking/EventDatesVenueScreen';
+import EventDatesCitiesScreen from '@screens/NativeBooking/EventDatesCitiesScreen';
+import EventDatesLocationSearchScreen from '@screens/NativeBooking/EventDatesLocationSearchScreen';
+import EventDatesFilterScreen from '@screens/NativeBooking/EventDatesFilterScreen';
+import SectionPickerScreen from '@screens/NativeBooking/SectionPickerScreen';
+import TwoLevelSeatScreen from '@screens/NativeBooking/TwoLevelSeatScreen';
+import QueueScreen from '@screens/NativeBooking/QueueScreen';
 
 import { SORTING_VALUES } from '../constants/search';
-import { RESERVATION_ROUTES, SEARCH_ROUTES, COMMON_ROUTES, LINK_ORDER_ROUTES } from '../constants/routes';
+import { RESERVATION_ROUTES, SEARCH_ROUTES, COMMON_ROUTES, NATIVE_BOOKING_ROUTES, LINK_ORDER_ROUTES } from '../constants/routes';
 import { useEventStore } from '@store';
 import { navigationEvents, NAVIGATION_EVENTS } from './navigationEvents';
 
@@ -117,14 +127,25 @@ const SearchStack = () => {
         <Stack.Screen
           name={COMMON_ROUTES.EVENT_DETAILS}
           component={EventDetailsScreen}
+          getId={getEventDetailsId}
           options={{
             animation: 'none',
           }}
         />
+        <Stack.Screen name={COMMON_ROUTES.WEB_PAGE} component={WebPageScreen} options={{ animation: 'none' }} />
         <Stack.Screen name={RESERVATION_ROUTES.RESERVATION} component={ReservationScreen} options={{ animation: 'none', gestureEnabled: false  }} />
         <Stack.Screen name={LINK_ORDER_ROUTES.LINK_ORDER} component={LinkOrderScreen} options={{ animation: 'none', gestureEnabled: false }} />
         <Stack.Screen name={RESERVATION_ROUTES.SMART_CHECKOUT} component={SmartCheckoutScreen} options={{ animation: 'none' }} />
         <Stack.Screen name={COMMON_ROUTES.ORDER_DETAILS} component={OrderDetailsScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={COMMON_ROUTES.EVENT_MEDIA} component={EventMediaScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={NATIVE_BOOKING_ROUTES.EVENT_DATES} component={EventDatesScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={NATIVE_BOOKING_ROUTES.SECTION_PICKER} component={SectionPickerScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={NATIVE_BOOKING_ROUTES.TWO_LEVEL_SEAT} component={TwoLevelSeatScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={NATIVE_BOOKING_ROUTES.QUEUE} component={QueueScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={NATIVE_BOOKING_ROUTES.EVENT_DATES_VENUES} component={EventDatesVenueScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={NATIVE_BOOKING_ROUTES.EVENT_DATES_CITIES} component={EventDatesCitiesScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={NATIVE_BOOKING_ROUTES.EVENT_DATES_LOCATION_SEARCH} component={EventDatesLocationSearchScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name={NATIVE_BOOKING_ROUTES.EVENT_DATES_FILTER} component={EventDatesFilterScreen} options={{ animation: 'none' }} />
         <Stack.Screen
           name={SEARCH_ROUTES.FILTERS_SCREEN}
           component={FiltersScreen}

@@ -8,7 +8,7 @@ const Divider = ({ color, fullWidth }: { color?: string; fullWidth?: boolean }) 
     <View
       style={[
         styles.container,
-        { borderBottomColor: color ?? Theme.colors.grey[500] },
+        { borderBottomColor: color ?? Theme.colors.grey[600] },
         fullWidth && styles.fullWidth,
       ]}
     ></View>

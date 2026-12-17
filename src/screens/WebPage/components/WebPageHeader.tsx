@@ -6,7 +6,7 @@ import { IconButton } from '@components/buttons';
 
 import { Theme } from '@theme';
 
-interface EventDetailsHeaderProps {
+interface WebPageHeaderProps {
   currentUrl: string;
   backgroundColor: string;
   buttonTranslateY: Animated.Value;
@@ -14,7 +14,7 @@ interface EventDetailsHeaderProps {
   isFromCheckout: boolean;
 }
 
-const EventDetailsHeader: React.FC<EventDetailsHeaderProps> = ({
+const WebPageHeader: React.FC<WebPageHeaderProps> = ({
   currentUrl,
   backgroundColor,
   buttonTranslateY,
@@ -95,4 +95,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default EventDetailsHeader;
+export default WebPageHeader;

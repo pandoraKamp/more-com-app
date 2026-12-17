@@ -54,6 +54,13 @@ export const openLinkInApp = (url) => {
   return true;
 };
 
+// Event links carry their own event: drop the code a previously opened event left in the store,
+// so EventDetails resolves this one from the URL (getcode) instead of showing the old event.
+const clearSelectedEventGroupCode = () => {
+  const useEventStore = require('../store/useEventsStore').default;
+  useEventStore.getState().setSelectedEventGroupCode(null);
+};
+
 export const linking = {
   prefixes: [
     'morecom://',
@@ -392,8 +399,8 @@ export const linking = {
     }
 
     // Allwyn «Νιώθω» landing page: /{locale}/tickets/feel-it-all/ with an optional #feel-{feeling} section, also
-    // %23-encoded or missing, as push tools may send it → EventDetails on that page, in the user's locale.
-    // The generic handler below would treat feel-it-all as an Explore category, and reached EventDetails only
+    // %23-encoded or missing, as push tools may send it → WebPageScreen on that page, in the user's locale.
+    // The generic handler below would treat feel-it-all as an Explore category, and reached the web page only
     // by accident, when the #feel-… part counted as a second segment.
     if (/^\/?(?:[a-z]{2}-[a-z]{2}\/)?tickets\/feel-it-all(?:[/?#%]|$)/i.test(path)) {
       const feeling = path.match(/(?:#|%23)feel-([a-z]+)/i)?.[1]?.toLowerCase();
@@ -408,7 +415,7 @@ export const linking = {
                   state: {
                     routes: [
                       {
-                        name: COMMON_ROUTES.EVENT_DETAILS,
+                        name: COMMON_ROUTES.WEB_PAGE,
                         params: { category: 'feel-it-all', eventGroupId: feeling ? `#feel-${feeling}` : '' },
                       },
                     ],
@@ -498,6 +505,8 @@ export const linking = {
       };
 
       if (segments.length >= 2) {
+        // EventDetails resolves this link's event via getcode only without a selected code.
+        clearSelectedEventGroupCode();
         const rawCategory = segments[0];
         const category = categoryNormalization[rawCategory] || rawCategory; // e.g., "music"
         const eventGroupId = segments.slice(1).join('/'); // e.g., "festival/release-athens-2026/megadeth/sepultura"
@@ -618,6 +627,8 @@ export const linking = {
       const segments = fullPath.split('/').filter(Boolean); // Split into array and remove empty strings
 
       if (segments.length >= 2) {
+        // EventDetails resolves this link's event via getcode only without a selected code.
+        clearSelectedEventGroupCode();
         // First segment is category, rest is eventGroupId
         const category = segments[0];
         const eventGroupId = segments.slice(1).join('/');
@@ -648,6 +659,8 @@ export const linking = {
           ],
         };
       } else if (segments.length === 1) {
+        // EventDetails resolves this link's event via getcode only without a selected code.
+        clearSelectedEventGroupCode();
         // Only one segment - treat entire thing as eventGroupId with empty category
         return {
           routes: [

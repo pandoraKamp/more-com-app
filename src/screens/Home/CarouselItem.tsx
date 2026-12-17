@@ -4,13 +4,14 @@ import FastImage from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 
 import CarouselItemSkeleton from './CarouselItemSkeleton';
-import { useUserStore } from '@store';
+import { useEventStore, useUserStore } from '@store';
 import { COMMON_ROUTES } from '../../constants/routes';
 
 const CarouselItem = memo(
   ({
     uri,
     url,
+    code,
     eventTitle,
     isImageLoaded,
     isCarouselDragging,
@@ -18,6 +19,7 @@ const CarouselItem = memo(
     onBannerClick,
   }: {
     uri: string | undefined;
+    code: string;
     url: string;
     eventTitle: string;
     isImageLoaded: boolean;
@@ -27,6 +29,7 @@ const CarouselItem = memo(
   }) => {
     const navigation = useNavigation<any>();
     const { setCurrentUrl } = useUserStore();
+    const setSelectedEventGroupCode = useEventStore((state) => state.setSelectedEventGroupCode);
     // CRASH-004 fix: Track if onLoadEnd already fired for THIS component instance
     // Prevents infinite loop when parent re-renders with new onLoad reference
     const hasCalledOnLoad = useRef(false);
@@ -35,6 +38,7 @@ const CarouselItem = memo(
       if (isCarouselDragging) return;
       onBannerClick?.(eventTitle, url);
       setCurrentUrl(url);
+      setSelectedEventGroupCode(code);
       navigation.navigate(COMMON_ROUTES.EVENT_DETAILS);
     };
 

@@ -1,0 +1,120 @@
+import React from 'react';
+import { View, Image, StyleSheet } from 'react-native';
+import Svg, { Polygon, Rect } from 'react-native-svg';
+
+import { THUMB_SIZE, computeThumbScale } from '../helpers/floorplanHelper';
+import { seatStrips } from '../helpers/seatStrips';
+
+import { Theme } from '@theme';
+import type { SeatOverview } from '../../../utils/tellerParser';
+import type { Floorplan, SectionOffer } from '../../../types/ticketing';
+
+type ThumbProps = {
+  offer: SectionOffer;
+  floorplan: Floorplan | null;
+  seatOverview: SeatOverview | null;
+  imageSize: { width: number; height: number } | null;
+  floorplanImageUrl: string | null;
+};
+
+const OfferThumbnail: React.FC<ThumbProps> = ({ offer, floorplan, seatOverview, imageSize, floorplanImageUrl }) => {
+  const resolvedImageUrl = floorplanImageUrl ?? floorplan?.imageUrl ?? null;
+  if (floorplan && imageSize && resolvedImageUrl) {
+    const { scale } = computeThumbScale(imageSize);
+    const imgW = imageSize.width * scale;
+    const imgH = imageSize.height * scale;
+    const active = floorplan.sections.find((s) => s.sectionCode === offer.section.sectionCode);
+    const activePoints = active?.points.map((p) => `${p.x * scale},${p.y * scale}`).join(' ') ?? null;
+    return (
+      <View style={styles.thumb}>
+        <View style={{ width: imgW, height: imgH }}>
+          <Image
+            source={{ uri: resolvedImageUrl as string }}
+            style={{ width: imgW, height: imgH }}
+            resizeMode="contain"
+          />
+          {activePoints ? (
+            <Svg width={imgW} height={imgH} style={StyleSheet.absoluteFill}>
+              <Polygon
+                points={activePoints}
+                fill={offer.zone.colorHex}
+                fillOpacity={0.5}
+                stroke="#FFFFFF"
+                strokeWidth={0.5}
+              />
+            </Svg>
+          ) : null}
+        </View>
+      </View>
+    );
+  }
+
+  if (seatOverview) {
+    const { rowCount, columnCount } = seatOverview;
+    if (rowCount === 0 || columnCount === 0)
+      return <View style={[styles.thumb, { backgroundColor: offer.zone.colorHex + '22' }]} />;
+    const PAD = 8,
+      STAGE_H = 4;
+    const STEP_X = (THUMB_SIZE - PAD * 2) / columnCount;
+    const STEP_Y = (THUMB_SIZE - PAD * 2 - STAGE_H - 3) / rowCount;
+    const RW = Math.max(1, STEP_X * 0.85);
+    const RH = Math.max(1, STEP_Y * 0.6);
+    const stageBarX = (THUMB_SIZE - 20) / 2;
+    const stageBarY = THUMB_SIZE - PAD - STAGE_H;
+    return (
+      <View style={styles.thumb}>
+        <Svg width={THUMB_SIZE} height={THUMB_SIZE} style={StyleSheet.absoluteFill}>
+          <Rect x={stageBarX} y={stageBarY} width={20} height={STAGE_H} rx={0} fill={Theme.colors.grey[900]} />
+          {seatStrips(seatOverview).map((strip, i) => (
+            <Rect
+              key={i}
+              x={PAD + (strip.colStart - 1) * STEP_X + (STEP_X - RW) / 2}
+              y={PAD + (strip.row - 1) * STEP_Y + (STEP_Y - RH) / 2}
+              width={(strip.colEnd - strip.colStart) * STEP_X + RW}
+              height={RH}
+              rx={0.5}
+              fill={strip.zoneId === offer.zone.id ? offer.zone.colorHex : Theme.colors.grey[600]}
+            />
+          ))}
+        </Svg>
+      </View>
+    );
+  }
+
+  if (floorplanImageUrl) {
+    return (
+      <View style={styles.thumb}>
+        <Image
+          source={{ uri: floorplanImageUrl }}
+          style={[StyleSheet.absoluteFill, { borderRadius: 8 }]}
+          resizeMode="cover"
+        />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: offer.zone.colorHex + '44', borderRadius: 8 }]} />
+      </View>
+    );
+  }
+
+  return (
+    <View
+      style={[styles.thumb, { backgroundColor: offer.zone.colorHex + '22', borderColor: offer.zone.colorHex + '55' }]}
+    />
+  );
+};
+
+const styles = StyleSheet.create({
+  thumb: {
+    width: THUMB_SIZE,
+    height: THUMB_SIZE,
+    backgroundColor: Theme.colors.grey[200],
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: Theme.colors.grey[600],
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 4,
+    flexShrink: 0,
+    overflow: 'hidden',
+  },
+});
+
+export default React.memo(OfferThumbnail);

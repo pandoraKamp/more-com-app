@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
   container: {
     paddingTop: 8,
     paddingHorizontal: 8,
-    paddingBottom: 8,
+    paddingBottom: 12,
     borderRadius: 8,
     borderWidth: 1,
     alignItems: 'center',

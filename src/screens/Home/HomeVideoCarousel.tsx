@@ -55,7 +55,7 @@ const HomeCarousel = (props) => {
     const url = `${Config.MINI_SITE_URL}/${selectedCountry}-${selectedLanguage}${VODAFONE_URL}`;
     logBannerClick(VODAFONE_BANNER_NAME, VIDEO_CAROUSEL_SECTION_NAME, url);
     setCurrentUrl(url);
-    navigation.navigate(COMMON_ROUTES.EVENT_DETAILS);
+    navigation.navigate(COMMON_ROUTES.WEB_PAGE);
   };
 
   const video_data = useMemo(

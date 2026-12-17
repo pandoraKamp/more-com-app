@@ -83,10 +83,12 @@ const HomeArtsSection = (props: HomeSectionProps) => {
             const url = `${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${
               event?.redirectUrl
             }`;
+            
             return (
               <View key={eventId} style={{ marginTop: isFirst ? 0 : 4, marginBottom: isLast ? 0 : 4 }}>
                 <GenericCard
                   id={eventId}
+                  code={event?.code}
                   imageUrl={event?.mobileImageUrl}
                   title={event?.name}
                   dates={event?.dates}

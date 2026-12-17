@@ -7,7 +7,7 @@ import Toast from 'react-native-toast-message';
 import { BottomSheetRef } from '@components/BottomSheet';
 import { useMutation } from '@tanstack/react-query';
 
-import { useAuthStore, useUserStore } from '@store';
+import { useAuthStore, useEventDetailsStore, useUserStore } from '@store';
 import useEventStore from '../../store/useEventsStore';
 import { useHeartToggle } from '../../hooks/useHeartToggle';
 import useSearchAnalytics from '../../hooks/useSearchAnalytics';
@@ -25,6 +25,7 @@ import LoginPromptArtists from '@screens/Home/LoginPromptArtists';
 
 import { Theme } from '@theme';
 import { HomeToastTypes, SearchToastTypes } from '../../constants/toast';
+import { COMMON_ROUTES } from '../../constants/routes';
 import { Result, SearchResponse } from '../../types/events';
 import { TOAST_TYPES } from '@components/toasts/toastTypes';
 
@@ -32,16 +33,17 @@ const SearchScreen = () => {
   const t = useT();
   const {
     events,
-    venues,
     favourites,
     recentlySearchedVenues,
     setRecentlySearchedVenues,
     recentlySearchedEvents,
     setRecentlySearchedEvents,
     setRecentlySearchedArtists,
+    setSelectedEventGroupCode,
   } = useEventStore();
   const isFocused = useIsFocused();
   const navigation = useNavigation();
+  const setSelectedVenueCode = useEventDetailsStore((state) => state.setSelectedVenueCode);
   const inputRef = useRef<TextInput>(null);
   const favsRef = useRef<BottomSheetRef>(null);
   const artistRef = useRef<BottomSheetRef>(null);
@@ -123,16 +125,19 @@ const SearchScreen = () => {
   const handleNavigateToEventOrVenue = useCallback(() => {
     // A tapped result means the search is done: log it now rather than waiting for it to settle
     flushSearch();
-    navigation.navigate('EventDetails');
+    navigation.navigate(COMMON_ROUTES.EVENT_DETAILS);
   }, [flushSearch]);
 
   useEffect(() => {
     if (isAuthenticated) {
       // Delay hiding on Android to prevent bounce when returning from external browser
-      const timeout = setTimeout(() => {
-        favsRef?.current?.hide();
-        artistRef?.current?.hide();
-      }, Platform.OS === 'android' ? 300 : 0);
+      const timeout = setTimeout(
+        () => {
+          favsRef?.current?.hide();
+          artistRef?.current?.hide();
+        },
+        Platform.OS === 'android' ? 300 : 0,
+      );
       return () => clearTimeout(timeout);
     }
   }, [isAuthenticated]);
@@ -145,13 +150,15 @@ const SearchScreen = () => {
   useEffect(() => {
     if (isFocused) {
       // Add delay on Android to ensure screen transition is complete
-      const timeout = setTimeout(() => {
-        inputRef.current?.focus();
-      }, Platform.OS === 'android' ? 300 : 100);
+      const timeout = setTimeout(
+        () => {
+          inputRef.current?.focus();
+        },
+        Platform.OS === 'android' ? 300 : 100,
+      );
       return () => clearTimeout(timeout);
     }
   }, [isFocused]);
-
 
   const renderSectionHeader = useMemo(
     () =>
@@ -179,6 +186,7 @@ const SearchScreen = () => {
           return (
             <GenericCard
               id={result.resultId}
+              code={result.code}
               imageUrl={''}
               title={result.title}
               dates={[]}
@@ -191,6 +199,7 @@ const SearchScreen = () => {
                   prev.includes(result.resultId) ? prev : [result.resultId, ...prev],
                 );
                 setCurrentUrl(`${Config.MINI_SITE_URL}${result.url}`);
+                setSelectedEventGroupCode(result.code);
                 handleNavigateToEventOrVenue();
               }}
               onHeartPress={onHeartPress}
@@ -200,6 +209,7 @@ const SearchScreen = () => {
         return (
           <GenericCard
             id={result.resultId}
+            code={result.code}
             imageUrl={event.imageUrl}
             title={event.name}
             dates={event.dates}
@@ -216,6 +226,7 @@ const SearchScreen = () => {
                   event.redirectUrl
                 }`,
               );
+              setSelectedEventGroupCode(result?.code);
               handleNavigateToEventOrVenue();
             }}
             onHeartPress={onHeartPress}
@@ -238,7 +249,9 @@ const SearchScreen = () => {
                 prev.some((v) => v.resultId === result?.resultId) ? prev : [result, ...prev],
               );
               setCurrentUrl(`${Config.MINI_SITE_URL}${result.url}`);
-              handleNavigateToEventOrVenue();
+              console.log(result.code)
+              setSelectedVenueCode(result.code);
+              navigation.navigate(COMMON_ROUTES.EVENT_DETAILS, { isVenue: true });
             }}
           >
             <Text style={styles.title}>{result?.title}</Text>
@@ -266,13 +279,19 @@ const SearchScreen = () => {
               setRecentlySearchedArtists((prev) =>
                 prev.some((v) => v.resultId === result?.resultId) ? prev : [result, ...prev],
               );
-              handleNavigateToEventOrVenue();
+              navigation.navigate(COMMON_ROUTES.EVENT_DETAILS, { artistNodeId: result.resultId });
             }}
             onAuthRequired={() => artistRef.current?.show()}
           />
         );
       },
-    [filteredArtists, setCurrentUrl, setRecentlySearchedArtists, handleNavigateToEventOrVenue],
+    [
+      filteredArtists,
+      setCurrentUrl,
+      setSelectedEventGroupCode,
+      setRecentlySearchedArtists,
+      handleNavigateToEventOrVenue,
+    ],
   );
 
   const Separator = useMemo(
@@ -293,7 +312,11 @@ const SearchScreen = () => {
     () => () => {
       return (
         <View style={{ paddingHorizontal: 16 }}>
-          <Text style={styles.sectionHeader}>{t(`No matches for '`)}{searchPhrase}{`'`}</Text>
+          <Text style={styles.sectionHeader}>
+            {t(`No matches for '`)}
+            {searchPhrase}
+            {`'`}
+          </Text>
         </View>
       );
     },
@@ -310,7 +333,11 @@ const SearchScreen = () => {
       <View style={{ flex: 1 }}>
         {!searchPhrase ? (
           <RecentlySearched />
-        ) : !isLoading && !isIdle && filteredEvents.length === 0 && filteredVenues.length === 0 && filteredArtists.length === 0 ? (
+        ) : !isLoading &&
+          !isIdle &&
+          filteredEvents.length === 0 &&
+          filteredVenues.length === 0 &&
+          filteredArtists.length === 0 ? (
           <EmptyState />
         ) : searchPhrase && (isLoading || isIdle) ? (
           <SearchScreenSkeleton />

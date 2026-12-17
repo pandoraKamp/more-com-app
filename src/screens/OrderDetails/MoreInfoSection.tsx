@@ -187,8 +187,20 @@ const MoreOptionsSection = ({ isLoading, contentId }: { isLoading: boolean; cont
           contentContainerStyle={styles.actionSheetContainer}
         >
           {currentSelected === MoreInfoOptions.Manage ? <ManageOrder onClose={handleCloseDrawer} /> : null}
-          {currentSelected === MoreInfoOptions.Cancel ? <CancellationPolicy /> : null}
-          {currentSelected === MoreInfoOptions.Info ? <UsefulInformation onClose={handleCloseDrawer} /> : null}
+          {currentSelected === MoreInfoOptions.Cancel ? (
+            <CancellationPolicy
+              allowCancel={useOrdersStore.getState()?.orderDetails?.allowCancel}
+              allowUpdate={useOrdersStore.getState()?.orderDetails?.allowUpdate}
+              cancellationPolicy={useOrdersStore.getState()?.orderDetails?.cancellationPolicy}
+            />
+          ) : null}
+          {currentSelected === MoreInfoOptions.Info ? (
+            <UsefulInformation
+              eventId={useOrdersStore.getState()?.orderDetails?.eventId}
+              eventProperties={useOrdersStore.getState()?.eventProperties}
+              onClose={handleCloseDrawer}
+            />
+          ) : null}
           {currentSelected === MoreInfoOptions.Billing ? (
             <Billing contentId={contentId} onClose={handleCloseDrawer} />
           ) : null}

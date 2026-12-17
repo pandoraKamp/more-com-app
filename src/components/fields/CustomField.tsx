@@ -31,6 +31,8 @@ export interface CustomFieldProps extends TextInputProps {
   isDonationField?: boolean;
   prefix?: string;
   backgroundColor?: string;
+  /** Override the TextInput component, e.g. BottomSheetTextInput from @gorhom/bottom-sheet */
+  InputComponent?: React.ComponentType<TextInputProps & { ref?: any }>;
 }
 
 const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
@@ -50,6 +52,7 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
     style,
     height,
     backgroundColor = Theme.colors.white,
+    InputComponent = TextInput,
     ...otherTextInputProps
   } = props;
   const [isFocused, setIsFocused] = useState(false);
@@ -100,7 +103,7 @@ const CustomField: React.FC<CustomFieldProps> = (props: CustomFieldProps) => {
       <View style={styles.inputContainer}>
         {prefix ? <Text style={styles.prefix}>{prefix}</Text> : null}
         <View style={{ flex: 1 }}>
-          <TextInput
+          <InputComponent
             {...otherTextInputProps}
             autoComplete='off'
             autoCapitalize='off'

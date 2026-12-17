@@ -10,7 +10,7 @@ import { useMutation } from '@tanstack/react-query';
 import { getCrashlytics, recordError } from '@react-native-firebase/crashlytics';
 import { useT } from '@transifex/react';
 
-import { isTokenExpired } from '../../../App';
+import { isTokenExpired } from '../../helpers/appHelpers';
 import { setRefreshing, setRefreshPromise } from '@api/tokenRefreshManager';
 import { logEvent } from '../../helpers/analyticsHelper';
 import { logError, logBreadcrumb } from '../../helpers/breadcrumbs';
@@ -27,14 +27,14 @@ import {
   openAppDeepLink,
   setupCookies,
   shouldSkipNavigationUpdate,
-} from './helpers';
+} from '../Home/helpers';
 import { getFavourites } from '@api';
 import { mapFavourites } from '../../mappings/getFavourites';
 import { isReservationUrl, extractReservationId } from '../../helpers/reservationUrlUtils';
 
 import LoaderOverlay from '@components/LoaderOverlay';
-import EventDetailsHeader from './components/EventDetailsHeader';
-import OlympiacosTermsModal from './components/OlympiacosTermsModal';
+import WebPageHeader from './components/WebPageHeader';
+import OlympiacosTermsModal from '../Home/components/OlympiacosTermsModal';
 import ErrorScreen from '@components/errorHandling/ErrorScreen';
 
 import { Theme } from '@theme';
@@ -68,7 +68,7 @@ const SCROLL_TRACKING_SCRIPT = `
 
 const isOwnAppDeepLink = (url?: string) => !!url && url.toLowerCase().startsWith('morecom:');
 
-const EventDetailsScreen = ({ navigation, route }: any) => {
+const WebPageScreen = ({ navigation, route }: any) => {
   const insets = useSafeAreaInsets();
   const { currentUrl: url, setCurrentUrl: setStoreUrl } = useUserStore();
   const { login, tokens, refresh, authCookie } = useAuthStore();
@@ -872,7 +872,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
       error_description: errorDesc ? errorDesc.substring(0, 100) : 'unknown',
       url: (currentUrl || url || '').substring(0, 100),
     });
-    logBreadcrumb('EventDetailsScreen: renderError triggered', {
+    logBreadcrumb('WebPageScreen: renderError triggered', {
       category: 'error',
       level: 'error',
       metadata: { errorDomain, errorCode, errorDesc, url: currentUrl || url },
@@ -930,7 +930,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
           error_description: errorDescription.substring(0, 100),
           url: currentUrl?.substring(0, 100) ?? 'unknown',
         });
-        logBreadcrumb(`EventDetailsScreen: ${errorType}`, {
+        logBreadcrumb(`WebPageScreen: ${errorType}`, {
           category: 'error',
           level: 'error',
           metadata: { errorDescription, url: currentUrl },
@@ -941,7 +941,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
       }
 
       // For other errors, log but don't show error screen
-      logBreadcrumb('EventDetailsScreen: non-critical WebView error', {
+      logBreadcrumb('WebPageScreen: non-critical WebView error', {
         category: 'error',
         level: 'warning',
         metadata: { errorDescription, url: currentUrl },
@@ -955,7 +955,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
       error_type: 'unknown',
       url: currentUrl?.substring(0, 100) ?? 'unknown',
     });
-    logError('EventDetailsScreen: WebView error without nativeEvent', currentUrl ?? 'unknown');
+    logError('WebPageScreen: WebView error without nativeEvent', currentUrl ?? 'unknown');
     setShowError(true);
     setWebViewLoading(false);
   };
@@ -993,7 +993,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         status_code: String(statusCode),
         url: url.substring(0, 100),
       });
-      logBreadcrumb('EventDetailsScreen: HTTP error on main page', {
+      logBreadcrumb('WebPageScreen: HTTP error on main page', {
         category: 'error',
         level: 'error',
         metadata: { statusCode, url },
@@ -1015,7 +1015,7 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
         },
       ]}
     >
-      <EventDetailsHeader
+      <WebPageHeader
         currentUrl={currentUrl}
         backgroundColor={backgroundColor}
         buttonTranslateY={buttonTranslateY}
@@ -1473,4 +1473,4 @@ const EventDetailsScreen = ({ navigation, route }: any) => {
 const styles = StyleSheet.create({
   container: { flex: 1 },
 });
-export default EventDetailsScreen;
+export default WebPageScreen;

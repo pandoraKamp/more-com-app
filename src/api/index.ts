@@ -28,6 +28,8 @@ import {
   deleteFavouriteArtist,
 } from './favourites';
 import { getReservation, finalizeReservation, getCountryCodes, getGsisCompany, deleteReservation } from './reservation';
+import { fetchEventCode, fetchEventContent, fetchEventDates, fetchEventMedia, fetchEventProducers } from './eventDetails';
+import { fetchArtistDetails } from './artist';
 
 export {
   login,
@@ -72,4 +74,10 @@ export {
   getCountryCodes,
   getGsisCompany,
   deleteReservation,
+  fetchEventContent,
+  fetchEventDates,
+  fetchEventMedia,
+  fetchEventProducers,
+  fetchEventCode,
+  fetchArtistDetails
 };

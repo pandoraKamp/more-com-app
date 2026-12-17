@@ -144,12 +144,14 @@ export const Theme = {
       h3: 42,
       h4: 34,
       h5: 26,
+      h56: 24,
       h6: 22,
       h7: 20,
       body1: 18,
       body2: 16,
       caption: 14,
       overline: 12,
+      badge: 9
     },
   },
 };

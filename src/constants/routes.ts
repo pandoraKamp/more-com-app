@@ -13,6 +13,9 @@ export const TAB_ROUTES = {
 
 export const COMMON_ROUTES = {
   EVENT_DETAILS: 'EventDetails',
+  // Generic in-app web page (campaign landings like Allwyn and Vodafone) loaded from currentUrl
+  WEB_PAGE: 'WebPageScreen',
+  EVENT_MEDIA: 'EventMediaScreen',
   ORDER_DETAILS: 'OrderDetailsScreen',
 };
 
@@ -74,6 +77,17 @@ export const PROFILE_ROUTES = {
   NOTIFICATIONS: 'Notifications',
   NOTIFICATION_DETAILS: 'NotificationDetailsScreen',
   DELETE: 'DeleteScreen'
+};
+
+export const NATIVE_BOOKING_ROUTES = {
+  EVENT_DATES: 'NativeBookingEventDates',
+  SECTION_PICKER: 'NativeBookingSectionPicker',
+  TWO_LEVEL_SEAT: 'NativeBookingTwoLevelSeat',
+  EVENT_DATES_VENUES: 'NativeBookingEventDatesVenues',
+  EVENT_DATES_CITIES: 'NativeBookingEventDatesCities',
+  EVENT_DATES_LOCATION_SEARCH: 'NativeBookingEventDatesLocationSearch',
+  EVENT_DATES_FILTER: 'NativeBookingEventDatesFilter',
+  QUEUE: 'NativeBookingQueue',
 };
 
 export const DEEPLINKS = {

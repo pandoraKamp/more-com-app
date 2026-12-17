@@ -19,6 +19,7 @@ const unFavouriteAnimation = require('../../../assets/animations/Unfavourite.jso
 
 type GenericCardProps = {
   id: number;
+  code: string;
   imageUrl: string;
   title: string;
   customDateLabel: string;
@@ -39,6 +40,7 @@ const placeholderImage = require('../../../assets/images/placeholder.png');
 const GenericCard = (props: GenericCardProps) => {
   const {
     id,
+    code,
     imageUrl,
     title,
     dates,
@@ -54,7 +56,7 @@ const GenericCard = (props: GenericCardProps) => {
     containerHeight = 88,
     onBannerClick,
   } = props;
-  const { venues } = useEventStore();
+  const { venues, setSelectedEventGroupCode } = useEventStore();
   const { isAuthenticated } = useAuthStore();
   const { fontScale, setCurrentUrl, selectedLanguage } = useUserStore();
   const { width: screenWidth } = Dimensions.get('window');
@@ -110,6 +112,7 @@ const GenericCard = (props: GenericCardProps) => {
       onBannerClick?.(title, url);
     }
     setCurrentUrl(url);
+    setSelectedEventGroupCode(code);
     navigation.navigate(COMMON_ROUTES.EVENT_DETAILS);
   };
 

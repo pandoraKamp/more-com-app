@@ -669,6 +669,7 @@ const ExploreScreen = ({ route, navigation }: any) => {
         <View style={{ paddingHorizontal: 16 }}>
           <GenericCard
             id={item}
+            code={event.code}
             imageUrl={event.imageUrl}
             title={event.name}
             dates={event.dates}

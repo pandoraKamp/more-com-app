@@ -124,6 +124,7 @@ export const mapHomeEventData = (events: HomeEventEntity[]): Entity<any> => {
     if (!byId[eventId]) {
       byId[eventId] = {
         id: eventId,
+        code: event.eventGroupCode,
         categoryId: event.categoryId,
         name: event.name,
         dates: [event.nextEventDate, event.lastEventDate],
@@ -165,6 +166,7 @@ export const mapCarouselEventData = (events: CarouselResponse): Entity<any> => {
         imageUrl: `https://www.more.com${event.imageUrl}`,
         redirectUrl: event.redirectUrl,
         eventGroupId: event.eventGroupId,
+        code: event.eventGroupCode,
         name: event.title,
       };
       ids.push(String(eventId));
@@ -202,6 +204,7 @@ export const mapEventGroups = (result: EventGroupResponse): Entity<EventEntity> 
 
     byId[eventId] = {
       id: eventId,
+      code: event.eventGroupCode,
       cmsNodeId: event.cmsNodeId,
       categoryId: event.additionalCategories[0],
       subCategoryIds: event.subCategories[0] !== 'empty' ? event.subCategories : [],
@@ -260,10 +263,10 @@ export const mapVenueData = (
   const areaCitySets = new Map<string, Set<string>>();
 
   for (let i = 0; i < venues.length; i++) {
-    const { id, name, latitude, longitude, city, area, venueUrl, areaId } = venues[i];
+    const { id, name, latitude, longitude, city, area, venueUrl, areaId, code } = venues[i];
 
     if (!venueEntities.byId[id]) {
-      venueEntities.byId[id] = { id, name, latitude, longitude, city, area, venueUrl, areaId };
+      venueEntities.byId[id] = { id, name, latitude, longitude, city, area, venueUrl, areaId, code };
       venueEntities.ids.push(id);
 
       if (city && city !== '' && city !== '-' && !city.includes('[OLD]')) {
@@ -317,6 +320,8 @@ export const mapHomeVenueData = (homeVenues: HomeVenueResponse): Entity<HomeVenu
     finalVenues.byId[venueName] = {
       name: venueName,
       redirectUrl,
+      venueCode: homeVenues[i].venueCode,
+      isVenue: !homeVenues[i].venueCode.startsWith('evg'),
     };
 
     finalVenues.ids.push(venueName);

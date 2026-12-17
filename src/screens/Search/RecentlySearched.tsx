@@ -14,7 +14,7 @@ import Animated, {
 import { useNavigation } from '@react-navigation/native';
 import Config from 'react-native-config';
 
-import { useEventStore, useUserStore } from '@store';
+import { useEventDetailsStore, useEventStore, useUserStore } from '@store';
 import { getEventDate } from '../../mappings/getEvents';
 
 import Spacer from '@components/Spacer';
@@ -125,11 +125,13 @@ const RecentlySearched = () => {
     setRecentlySearchedEvents,
     setRecentlySearchedArtists,
   } = useEventStore();
+  const { setSelectedEventGroupCode } = useEventStore();
   const { width: screenWidth } = Dimensions.get('window');
   const placeholderImage = require('../../../assets/images/placeholder.png');
   const placeholder_location_image = require('../../../assets/images/location_placeholder.png');
   const placeholder_artist_image = require('../../../assets/images/artist_placeholder.png');
   const navigation = useNavigation();
+  const setSelectedVenueCode = useEventDetailsStore((state) => state.setSelectedVenueCode);
   const { selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
   const filteredEvents = useMemo(
     () => recentlySearchedEvents.filter((eventId: string) => events.ids.includes(eventId)),
@@ -137,16 +139,24 @@ const RecentlySearched = () => {
   );
 
   const handleNavigateToEvent = useCallback(
-    (url: string) => {
+    (code: string, url: string) => {
       setCurrentUrl(`${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedLanguage?.code}${url}`);
+      setSelectedEventGroupCode(code);
       navigation.navigate(COMMON_ROUTES.EVENT_DETAILS);
     },
     [selectedCountry, selectedLanguage],
   );
 
-  const handleNavigateToVenueOrArtist = useCallback((url: string) => {
-    setCurrentUrl(`${Config.MINI_SITE_URL}${url}`);
-    navigation.navigate('EventDetails');
+  // Artist / venue pages share currentUrl as their link.
+  const handleNavigateToVenue = useCallback((venueCode?: string, url?: string) => {
+    setCurrentUrl(url ? `${Config.MINI_SITE_URL}${url}` : '');
+    setSelectedVenueCode(venueCode);
+    navigation.navigate(COMMON_ROUTES.EVENT_DETAILS, { isVenue: true });
+  }, []);
+
+  const handleNavigateToArtist = useCallback((artistNodeId: number, url?: string) => {
+    setCurrentUrl(url ? `${Config.MINI_SITE_URL}${url}` : '');
+    navigation.navigate(COMMON_ROUTES.EVENT_DETAILS, { artistNodeId });
   }, []);
 
   const handleDelete = useCallback(
@@ -184,7 +194,7 @@ const RecentlySearched = () => {
             handleDelete(item);
           }}
         >
-          <Pressable style={styles.swipeableCard} onPress={() => handleNavigateToEvent(url)}>
+          <Pressable style={styles.swipeableCard} onPress={() => handleNavigateToEvent(event.code, url)}>
             <FastImage source={{ uri: event?.imageUrl }} style={styles.image} defaultSource={placeholderImage} />
             <Spacer spacing={8} horizontal />
             <View>
@@ -230,7 +240,8 @@ const RecentlySearched = () => {
           <Pressable
             style={styles.swipeableCard}
             onPress={() => {
-              handleNavigateToVenueOrArtist(url);
+              const result = venue as { code?: string; url?: string } | undefined;
+              handleNavigateToVenue(result?.code, result?.url);
             }}
           >
             <Image style={styles.image} source={placeholder_location_image} />
@@ -274,7 +285,7 @@ const RecentlySearched = () => {
           <Pressable
             style={styles.swipeableCard}
             onPress={() => {
-              handleNavigateToVenueOrArtist(url);
+              handleNavigateToArtist(artist.resultId, url);
             }}
           >
             <Image style={styles.image} source={placeholder_artist_image} />
