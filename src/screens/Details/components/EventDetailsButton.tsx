@@ -57,6 +57,15 @@ const EventDetailsButton = ({ label, onPress, loading = false, dates: ownDates }
     ? t('Multiple venues')
     : t('Multiple dates available');
 
+  // No dates at all (none announced or none on sale): the checks below would read an empty list as completed
+  if (!sortedDates.length) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.subtitle}>{t('No dates available')}</Text>
+      </View>
+    );
+  }
+
   if (isEventCompleted) {
     return (
       <View style={styles.container}>

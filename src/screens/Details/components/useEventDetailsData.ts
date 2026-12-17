@@ -93,14 +93,18 @@ const useEventDetailsData = () => {
     },
   });
 
+  // An event with no available dates (or organizers) can fail or answer with a non-list: store an
+  // empty list then, never leave the previous event's (the buy button and booking read the store).
   const { mutate: loadDates, isPending: datesLoading } = useMutation({
     mutationFn: () => fetchEventDates(eventGroupCode!),
-    onSuccess: (raw) => setDates(mapEventDates(raw)),
+    onSuccess: (raw) => setDates(Array.isArray(raw) ? mapEventDates(raw) : []),
+    onError: () => setDates([]),
   });
 
   const { mutate: loadProducers, isPending: producersLoading } = useMutation({
     mutationFn: () => fetchEventProducers(eventGroupCode!),
-    onSuccess: (raw) => setOrganizers(mapEventOrganizers(raw)),
+    onSuccess: (raw) => setOrganizers(Array.isArray(raw) ? mapEventOrganizers(raw) : []),
+    onError: () => setOrganizers([]),
   });
 
   // The fetch starts in an effect, so the first render after mount (or after the code
@@ -121,10 +125,13 @@ const useEventDetailsData = () => {
     }
     if (requestedCode === eventGroupCode) return;
     setRequestedCode(eventGroupCode);
+    // The store still holds the previous event's dates and organizers until these requests answer
+    setDates([]);
+    setOrganizers([]);
     loadContent();
     loadDates();
     loadProducers();
-  }, [eventGroupCode, isFocused, requestedCode, loadContent, loadDates, loadProducers]);
+  }, [eventGroupCode, isFocused, requestedCode, loadContent, loadDates, loadProducers, setDates, setOrganizers]);
 
   // Something else replaced the shared store's data while we were covered without changing the
   // event group code (e.g. a venue page's tickets button put its own dates there): reload ours.
