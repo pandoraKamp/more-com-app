@@ -5,7 +5,7 @@ import FastImage from 'react-native-fast-image';
 import { Dimensions, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
-import { useUserStore } from '@store';
+import { useEventStore, useUserStore } from '@store';
 
 import { Theme } from '@theme';
 import { LOGOS } from '../../constants/logos';
@@ -22,13 +22,18 @@ const SportsBanner = (props: SportsBannerProps) => {
   const t = useT();
   const { isLoading } = props;
   const { fontScale, selectedLanguage, selectedCountry, setCurrentUrl } = useUserStore();
+  const setSelectedEventGroupCode = useEventStore((state) => state.setSelectedEventGroupCode);
   const { width: screenWidth } = Dimensions.get('window');
   const navigation = useNavigation();
   const selectedCode = selectedLanguage?.code;
   const styles = useMemo(() => createStyles(fontScale), [fontScale]);
 
+  // The logos have no event group code: EventDetails resolves the team page's URL (/tickets/sports/<team>/)
+  // to its code via getcode. Clearing the selected code makes it do so instead of showing the last opened event.
   const handleNavigation = (url: string) => {
-    setCurrentUrl(`${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedCode}/tickets${url}`);
+    const path = url.endsWith('/') ? url : `${url}/`;
+    setCurrentUrl(`${Config.MINI_SITE_URL}/${selectedCountry.toLowerCase()}-${selectedCode}/tickets${path}`);
+    setSelectedEventGroupCode(null);
     navigation.navigate(COMMON_ROUTES.EVENT_DETAILS);
   };
 
