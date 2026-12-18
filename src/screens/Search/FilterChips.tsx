@@ -13,7 +13,7 @@ const FilterChips = () => {
         const filter = keyWords.byId[item];
         return (
           <FilterChip
-            url={filter.url}
+            url={filter.mobileLinkUrl}
             title={filter.title}
             value={filter.mobileLinkUrl}
             type={filter.type}
