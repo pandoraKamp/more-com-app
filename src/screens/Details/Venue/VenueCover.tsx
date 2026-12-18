@@ -23,7 +23,6 @@ const VenueCover: React.FC<Props> = ({ bannerUrl, logoUrl, onReady }) => {
   const [bannerDone, setBannerDone] = useState(!bannerUrl);
   const [logoDone, setLogoDone] = useState(!logoUrl);
   const onBannerLoadEnd = useCallback(() => setBannerDone(true), []);
-  const onLogoLoad = useCallback(() => setLogoDone(true), []);
 
   useEffect(() => {
     if (!bannerDone || !logoDone) return;
@@ -50,11 +49,6 @@ const VenueCover: React.FC<Props> = ({ bannerUrl, logoUrl, onReady }) => {
           {/* Keeps the white logo readable on light banners */}
           {logoUrl ? <View style={styles.scrim} /> : null}
         </>
-      ) : null}
-      {logoUrl ? (
-        <View style={styles.logo}>
-          <WhiteLogo uri={logoUrl} onLoad={onLogoLoad} />
-        </View>
       ) : null}
     </View>
   );

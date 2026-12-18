@@ -310,6 +310,7 @@ export const mapHomeVenueData = (homeVenues: HomeVenueResponse): Entity<HomeVenu
 
   for (let i = 0; i < homeVenues.length; i++) {
     const venueName = homeVenues[i].venueName.trim();
+    const { venueCode } = homeVenues[i];
 
     // Remove the fixed domain prefix - use slice for better performance
     const venueUrl = homeVenues[i].venueUrl;
@@ -320,8 +321,9 @@ export const mapHomeVenueData = (homeVenues: HomeVenueResponse): Entity<HomeVenu
     finalVenues.byId[venueName] = {
       name: venueName,
       redirectUrl,
-      venueCode: homeVenues[i].venueCode,
-      isVenue: !homeVenues[i].venueCode.startsWith('evg'),
+      // Some venues come without a code: calling startsWith on it threw and dropped every venue
+      venueCode: venueCode ?? undefined,
+      isVenue: !venueCode?.startsWith('evg'),
     };
 
     finalVenues.ids.push(venueName);

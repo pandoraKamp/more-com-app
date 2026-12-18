@@ -152,11 +152,11 @@ const FindSeatsSheet = forwardRef<FindSeatsSheetRef, Props>(
         ) : null}
         <Spacer spacing={16} />
         <Divider />
-        <Spacer spacing={16} />
+        {/* <Spacer spacing={16} />
         <View style={styles.togetherCard}>
           <Text style={[styles.label, !canBeTogether && styles.labelDisabled]}>{t('Seats together')}</Text>
           <CustomSwitch isOn={together} onToggle={setWantsTogether} disabled={!canBeTogether} />
-        </View>
+        </View> */}
 
         {noResults ? (
           <View style={styles.alert}>

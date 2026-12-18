@@ -154,7 +154,7 @@ export type EventSettings = {
 export type HomeVenue = {
   venueName: string;
   venueUrl: string;
-  venueCode: string;
+  venueCode: string | null;
 };
 
 export type HomeVenueResponse = HomeVenue[];
@@ -175,7 +175,7 @@ export type CarouselResponse = CarouselItem[];
 export type HomeVenueEntity = {
   name: string;
   redirectUrl: string;
-  venueCode: string;
+  venueCode?: string;
   isVenue: boolean;
 };
 
