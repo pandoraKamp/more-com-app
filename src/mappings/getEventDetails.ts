@@ -170,6 +170,7 @@ export function mapEventDate(raw: EventDate): MappedEventDate {
       city: raw.venueCity,
     },
     soldOut: raw.soldOut,
+    hasOffer: raw.hasOffer ?? false,
     hasParking: raw.hasParking,
     hasSeats: raw.hasSeats,
     allowCancel: raw.allowCancel,

@@ -167,6 +167,7 @@ export interface EventDate {
   accessInfo: string;
   venueMapUrl: string;
   isStreaming: boolean;
+  hasOffer: boolean;
   /**
    * Streaming page URL, when the backend provides it (mirrors web's `PlayEvent.GetStreamingPageURL`:
    * the play's `streaming-url` for external streams, otherwise `{host}/streaming/{eventId}/`).
@@ -204,6 +205,7 @@ export interface MappedEventDate {
   accessInfo: string;
   venueMapUrl: string;
   isStreaming: boolean;
+  hasOffer: boolean;
   /** URL opened by the "Watch Online" button; null when the date is not a streaming event. */
   streamingPageUrl: string | null;
   /** Season tickets: show the "Renew" button (needs the event GUID for the find-reservation URL). */

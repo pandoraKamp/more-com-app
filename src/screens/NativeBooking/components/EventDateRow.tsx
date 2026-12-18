@@ -18,6 +18,7 @@ type Props = {
 const EventDateRow: React.FC<Props> = ({ date, title, selectedLanguage, isCurrentDate, onPress }) => {
   const t = useT();
   const isSoldOut = date.soldOut;
+  const isOffer = date.hasOffer;
 
   return (
     <TouchableOpacity
@@ -55,11 +56,16 @@ const EventDateRow: React.FC<Props> = ({ date, title, selectedLanguage, isCurren
           <Text style={styles.whiteText}>{t('Sold out')}</Text>
         </View>
       ) : null}
+      {isOffer && !isCurrentDate ? (
+        <View style={styles.offerBadge}>
+          <Text style={styles.darkText}>{t('Offer')}</Text>
+        </View>
+      ) : null}
       {!isSoldOut && isCurrentDate ? (
         <View style={styles.currentBadge}>
           <Text style={styles.darkText}>{t('Current')}</Text>
         </View>
-      ) : !isSoldOut && (date.availabilityPercentage ?? 100) < 50 ? (
+      ) : !isSoldOut && !isOffer && (date.availabilityPercentage ?? 100) < 50 ? (
         <View style={styles.limitedTicketsBadge}>
           <Text style={styles.whiteText}>{t('Limited Tickets')}</Text>
         </View>
@@ -119,6 +125,13 @@ const styles = StyleSheet.create({
   },
   soldOutBadge: {
     backgroundColor: Theme.colors.red[500],
+    borderRadius: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    alignSelf: 'flex-start',
+  },
+  offerBadge: {
+    backgroundColor: Theme.colors.lime[500],
     borderRadius: 4,
     paddingHorizontal: 8,
     paddingVertical: 4,
