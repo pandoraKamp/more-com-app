@@ -26,11 +26,16 @@ type Props = {
 
 const TEXT_PRIMARY = Theme.colors.darkBlue[900];
 
-/** One stepper row per discount of each of the zone's seat types. */
+/**
+ * One stepper row per discount of the tapped section only. A zone can span many
+ * sections (e.g. one per time slot), and tickets are reserved under this offer's
+ * seat type, so other sections' discounts don't belong here.
+ */
 const rowsFor = (offer: SectionOffer) =>
-  offer.zone.sections.flatMap((section) =>
-    section.discounts.map((discount) => ({ key: `${section.seatTypeId}-${discount.discountId}`, discount })),
-  );
+  offer.zoneSection.discounts.map((discount) => ({
+    key: `${offer.zoneSection.seatTypeId}-${discount.discountId}`,
+    discount,
+  }));
 
 /** What the cart already holds for this section and zone, per row: the sheet's starting point. */
 const quantitiesInCart = (offer: SectionOffer): Record<string, number> => {
@@ -88,7 +93,11 @@ const NonNumberedSheet: React.FC<Props> = ({ offer, maxQuantity, reserving, curr
       <View style={styles.row}>
         <View style={[styles.colorBar, { backgroundColor: offer.zone.colorHex }]} />
         <Spacer spacing={10} horizontal />
-        <Text style={styles.zoneNameTitle}>{offer.zone.name}</Text>
+        <Text style={styles.zoneNameTitle}>
+          {offer.zoneSection.name && offer.zoneSection.name !== offer.zone.name
+            ? `${offer.zone.name} · ${offer.zoneSection.name}`
+            : offer.zone.name}
+        </Text>
       </View>
       <Spacer spacing={16} />
       <Divider />
