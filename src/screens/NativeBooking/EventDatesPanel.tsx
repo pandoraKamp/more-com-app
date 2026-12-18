@@ -7,8 +7,9 @@
  */
 
 import React, { useCallback, useMemo } from 'react';
-import { View, StyleSheet, ActivityIndicator, FlatList } from 'react-native';
+import { View, StyleSheet, FlatList, Text } from 'react-native';
 import dayjs from 'dayjs';
+import { useT } from '@transifex/react';
 
 import { useEventDetailsStore, useEventStore, useUserStore } from '@store';
 import { useNearbyEvents } from '../../hooks/useNearbyEvents';
@@ -26,6 +27,7 @@ type Props = {
 };
 
 const EventDatesPanel: React.FC<Props> = ({ onDateSelected, filterDate }) => {
+  const t = useT();
   const allDates = useEventDetailsStore((s) => s.dates);
   const appliedFilters = useEventDetailsStore((s) => s.eventDatesAppliedFilters);
   const venues = useEventStore((s) => s.venues);
@@ -79,8 +81,9 @@ const EventDatesPanel: React.FC<Props> = ({ onDateSelected, filterDate }) => {
 
   if (dates.length === 0) {
     return (
-      <View style={styles.loading}>
-        <ActivityIndicator color={Theme.colors.purple[500]} />
+      <View style={{ padding: 16 }}>
+        <Text style={[styles.title, { lineHeight: 24 }]}>{t('There are no results.')}</Text>
+        <Text style={styles.subtitle}>{t('Please try again with different filters or keywords.')}</Text>
       </View>
     );
   }
@@ -102,9 +105,16 @@ const styles = StyleSheet.create({
     backgroundColor: Theme.colors.white,
     flex: 1,
   },
-  loading: {
-    paddingVertical: 40,
-    alignItems: 'center',
+  title: {
+    fontFamily: Theme.fonts.fontFamily.semibold,
+    fontSize: Theme.fonts.fontSize.body2,
+    color: Theme.colors.darkBlue[900],
+  },
+  subtitle: {
+    fontFamily: Theme.fonts.fontFamily.normal,
+    fontSize: Theme.fonts.fontSize.body2,
+    lineHeight: 18,
+    color: Theme.colors.grey[900],
   },
 });
 

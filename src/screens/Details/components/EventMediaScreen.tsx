@@ -14,7 +14,7 @@ import type { MappedEventMedia } from '../../../types/eventDetails';
 import { Theme } from '@theme';
 import { MoreIcons } from '@components/icons';
 
-const imageUrl = (url: string) => `${Config.BASE_URL_HOME}${url}`;
+const imageUrl = (url: string) => `${Config.BASE_URL_HOME_API}${url}`;
 
 const renderRow = (images: { url: string }[], key: number, startIndex: number, onPress: (index: number) => void) => (
   <View key={key} style={styles.rowContainer}>

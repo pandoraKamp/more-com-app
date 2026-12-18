@@ -1,12 +1,8 @@
-import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { useT } from '@transifex/react';
 import Config from 'react-native-config';
-import FastImage from 'react-native-fast-image';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { Zoomable } from '@likashefqet/react-native-image-zoom';
 
 import { useEventDetailsStore } from '@store';
 
@@ -18,7 +14,7 @@ import { COMMON_ROUTES } from '../../../constants/routes';
 import type { MappedEventMedia } from '../../../types/eventDetails';
 import MediaTile, { MediaTileItem } from './MediaTile';
 
-const imageUrl = (url: string) => (/^https?:\/\//.test(url) ? url : `${Config.BASE_URL_HOME}${url}`);
+const imageUrl = (url: string) => (/^https?:\/\//.test(url) ? url : `${Config.BASE_URL_HOME_API}${url}`);
 
 type MediaSectionProps = {
   /** Media to show instead of the current event's (e.g. on the artist page). */
