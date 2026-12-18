@@ -71,18 +71,16 @@ export function useSectionPickerData(date: MappedEventDate, coupon?: string): Se
         setCampaigns(avail.campaigns);
         hasDataRef.current = true;
 
-        if (avail.floorplanImagePath) {
-          const base = (Config as any).BASE_URL_HOME_API ?? 'https://www.more.com';
-          Image.getSize(
-            `${base}${avail.floorplanImagePath}`,
-            (w, h) => { if (!cancelled) setImageSize({ width: w, height: h }); },
-            () => {},
-          );
-        } else if (avail.hasNumberedSeats) {
+        // Numbered seats are always picked on the section floorplan or the seat grid, like the
+        // web (ScheduleDisplayV3 routes them to SeatSelector). floorplanImagePath is only a
+        // preview image: it's shown when there's nothing interactive to pick seats on.
+        let hasSeatMap = false;
+        if (avail.hasNumberedSeats) {
           try {
             const fp = await getFloorplan(guid);
             if (cancelled) return;
             setFloorplan(fp);
+            hasSeatMap = true;
             Image.getSize(
               fp.imageUrl,
               (w, h) => { if (!cancelled) setImageSize({ width: w, height: h }); },
@@ -90,11 +88,21 @@ export function useSectionPickerData(date: MappedEventDate, coupon?: string): Se
             );
           } catch {
             const overview = await getAllSeatsOverview(guid, avail.seatSize || 10).catch(() => null);
-            if (!cancelled && overview) {
+            if (cancelled) return;
+            if (overview) {
               setSeatOverview(overview);
-
+              hasSeatMap = true;
             }
           }
+        }
+
+        if (!hasSeatMap && avail.floorplanImagePath) {
+          const base = (Config as any).BASE_URL_HOME_API ?? 'https://www.more.com';
+          Image.getSize(
+            `${base}${avail.floorplanImagePath}`,
+            (w, h) => { if (!cancelled) setImageSize({ width: w, height: h }); },
+            () => {},
+          );
         }
       })
       .catch((e) => { if (!cancelled) setError(e?.message ?? 'Something went wrong'); })

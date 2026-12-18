@@ -116,7 +116,7 @@ const FloorplanView: React.FC<Props> = ({ seatsOnly, onLayout, maxHeight, onZoom
   return (
     <View style={styles.wrapper} onLayout={onLayout ? (e) => onLayout(e.nativeEvent.layout.height) : undefined}>
       {/* Static floorplan image — zoomable */}
-      {floorplanImageUrl && imageSize && !seatOverview ? (
+      {floorplanImageUrl && imageSize && !seatOverview && !floorplan ? (
         <View style={{ width: FLOORPLAN_WIDTH, height: floorplanHeight }}>
           <GestureDetector gesture={imageGesture}>
             <Reanimated.View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
