@@ -52,7 +52,7 @@ const CinemaBannerInfo: React.FC<Props> = ({ content, duration, trailerUrl }) =>
           <Spacer spacing={12} />
           {/* WhitePrimaryButton translates the label itself */}
           <WhitePrimaryButton
-            primaryLabel="See trailer"
+            primaryLabel={t('See trailer')}
             onPress={() => Linking.openURL(trailerUrl)}
             fitContent
             containerStyle={styles.trailerButton}
