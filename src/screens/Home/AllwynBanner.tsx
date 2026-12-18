@@ -180,6 +180,7 @@ const createStyles = (scale: number) => {
       fontSize: s(22.3),
       lineHeight: s(32),
       color: ALLWYN_COLORS.teal,
+      fontStyle: 'italic',
     },
     subtitle: {
       marginTop: s(14), // a little room under the Allwyn logo
