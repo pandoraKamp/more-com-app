@@ -20,6 +20,7 @@ export const fetchHomeEvents = async () => {
     return response.data;
   } catch (error: any) {
     logEvent('get_home_events_failed', formatApiErrorParams(error));
+    throw error;
   }
 };
 
@@ -37,6 +38,7 @@ export const fetchCarouselEvents = async () => {
     return response.data;
   } catch (error: any) {
     logEvent('get_carousel_events_failed', formatApiErrorParams(error));
+    throw error;
   }
 };
 

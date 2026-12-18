@@ -277,11 +277,20 @@ const HomeScreen = () => {
     actionSheetRef.current?.hide();
   };
 
+  // A failed refetch on a flaky network must not replace content the user is already looking at
+  const hasContent = events.ids.length > 0 || carouselEvents.ids.length > 0;
+  useEffect(() => {
+    if (error && hasContent) {
+      Toast.show(HomeToastTypes[TOAST_TYPES.ERROR]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [error]);
+
   const openCountryModal = () => {
     actionSheetRef.current?.show();
   };
 
-  if (error) {
+  if (error && !hasContent) {
     return (
       <ErrorScreen
         title={t('Oops! Something went wrong while loading the app.')}

@@ -323,6 +323,8 @@ const useInitialize = () => {
   });
   const { mutate: getCarouselEvents, isPending: carouselEventsLoading } = useMutation({
     mutationFn: fetchCarouselEvents,
+    retry: shouldRetryApiMutation,
+    retryDelay: getApiMutationRetryDelay,
     onSuccess: (result: CarouselResponse[]) => {
       setCarouselEvents(mapCarouselEventData(result));
       markAsFetched('carouselEvents');

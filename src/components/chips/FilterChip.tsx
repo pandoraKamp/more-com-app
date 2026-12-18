@@ -36,7 +36,7 @@ const FilterChip = (props: Props) => {
     logTilePress('hashtag_tile_press', title);
 
     if (type === 'event' || type === 'link') {
-      navigation.navigate(COMMON_ROUTES.EVENT_DETAILS);
+      navigation.navigate(COMMON_ROUTES.WEB_PAGE);
       setCurrentUrl(url);
     }
     if (tags.length > 0) {
